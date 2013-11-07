@@ -1,0 +1,86 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0//EN">
+<html>
+	<head>
+		<title>BackUpTime - Редактор папки</title>
+		<meta name="keywords" content="BackUpTime, BackUp, Scheduling, tool">
+		<meta http-equiv="Content-Type" content="text/html; charset=windows-1251">
+		<link rel="stylesheet" href="styles.css" type="text/css">
+	</head>
+	<body text="#000000" bgcolor="#ffffff" link="#000000" vlink="#000000" alink="#000000" marginwidth="5" marginheight="5" topmargin="5" leftmargin="5">
+		<table cellspacing="0" cellpadding="0" border="0" width="100%">
+			<tr>
+				<td class="tab-header" height="25">&nbsp;<img src="images/foldersmall.png" width="16" height="16" align="middle">&nbsp;Редактор
+					папки</td>
+			</tr>
+		</table>
+		<br>
+		<!--BackupTimeStartMenu-->
+		<br>
+		&nbsp;&nbsp;&nbsp;Так выглядит редактор папки. Собственно саму папку вы не
+		можете редактировать, редактируются только фильтры.<br>
+		<br>
+		<center><img src="images/foldereditor.png" width="321" height="374"></center>
+		<br>
+		<br>
+		&nbsp;&nbsp;&nbsp;Здесь вы можете добавить фильтры к выбранной папке. Фильтры
+		нужны для того чтобы отсеивать ненужные для копирования файлы. Например, можно
+		установить фильтр на файлы .tmp, это обычное расширение временных файлов и
+		делать для них BackUp совершенно не нужно. Для этого вам надо нажать кнопку <a href="filter-editor.html">
+			<b>Добавить</b></a>, ввести в окне <a href="filter-editor.html">редактирования
+			фильтра</a> tmp и установить в этом окне режим <b>Исключить по маске</b>.<br>
+		&nbsp;&nbsp;&nbsp;Каждый раз, когда вы добавляете/удаляете фильтры, BackUpTime
+		пересчитывает размер папки в соответствии с фильтрами. Вы можете отключить эту
+		процедуру в <a href="settings.html">настройках</a>.<br>
+		<br>
+		<b class="color-three">&nbsp;Включая поддиректории&nbsp;</b> - Эта опция
+		указывает программе, просматривать ли поддиректории выбраной папки. Например,
+		для действия <a href="action-copy.html">копировать</a>и <a href="action-zip.html">
+			архивировать</a>
+		- это определяет, будут ли скопированы / заархивированны поддиректории и их
+		файлы.<br>
+		<b class="color-three">&nbsp;Только содержимое папки&nbsp;</b> - Эта опция
+		указывает программе, с чем ей работать. Например, для действий <a href="action-copy.html">
+			копировать</a> и <a href="action-zip.html">архивировать</a> - это
+		определяет, будет ли копироваться сама папка или только её содержимое.<br>
+		<br>
+		<table cellspacing="2" cellpadding="4" border="0" width="100%">
+			<tr class="color-two">
+				<td width="80"><b>Кнопка</b></td>
+				<td><b>Значение</b></td>
+			</tr>
+			<tr class="color-one">
+				<td width="80"><a href="filter-editor.html" class="anorm"><img src="images/btn_add.png" width="78" height="23" border="0"></a></td>
+				<td><a href="filter-editor.html" class="anorm">Добавить новый фильтр в список</a>.</td>
+			</tr>
+			<tr class="color-one">
+				<td><a href="filter-editor.html" class="anorm"><img src="images/btn_setup.png" width="78" height="23" border="0"></a></td>
+				<td><a href="filter-editor.html" class="anorm">Настроить выбранный фильтр</a>.</td>
+			</tr>
+			<tr class="color-one">
+				<td><img src="images/btn_delete.png" width="78" height="23" border="0"></td>
+				<td>Удалить выбранный фильтр из списка.</td>
+			</tr>
+		</table>
+		<br>
+		<b class="color-three">&nbsp;Режим фильтров&nbsp;</b> - Это опция управляет
+		работой фильтров. Если вы установите <b>Исключить по маске</b>, то BackUpTime
+		будет исключать из списка файлы, попадающие под этот фильтр. Если вы установите <b>
+			Включить
+			по маске</b>, BackUpTime оставит в списке только файлы попадающие под этот
+		фильтр; это удобно, когда вы, например, хотите копировать только .doc файлы -
+		настройте фильтр, и у вас не будет забот.
+		<br>
+		<br>
+		<img src="images/helpsmall.png" width="16" height="16" align="top">&nbsp;- Эта
+		кнопка открывает подсказку для данного окна.<br>
+		<br>
+		<!--BackUpTimeEndMenu-->
+		<br>
+		<center><a href="contact.html">Хотите отправить нам свой комментарий?</a></center>
+		<br>
+		<center>(c) 1995 - 2003 <a href="http://www.cezeo.ru/">CEZEO software</a> , <a href="http://www.lantalk.ru/">
+				LanTalk Network</a> , <a href="http://www.backuptime.ru/">BackUpTime website</a>,
+			<a href="http://www.cezeo.ru/secureword.php">SecureWord webpage</a><br>
+			Все права защищены.</center>
+	</body>
+</html>

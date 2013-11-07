@@ -1,0 +1,55 @@
+[OPTIONS]
+Binary TOC=Yes
+Compatibility=1.1 or later
+Compiled file=BackUpTime.chm
+Contents file=Table of Contents.hhc
+Default Font=Tahoma,8,204
+Default Window=default
+Default topic=html\index.html
+Display compile progress=Yes
+Index file=Index.hhk
+Language=0x409 English (United States)
+Title=BackUpTime
+
+[WINDOWS]
+default="BackUpTime","Table of Contents.hhc","Index.hhk","html\index.html","html\index.html",,,,,0x42120,,0x300e,[88,51,799,592],0x100b0000,,,,,,0
+
+
+[FILES]
+html\index.html
+html\event-time-editor.html
+html\toolbar.html
+html\main-window.html
+html\settings.html
+html\statusbar.html
+html\tabs.html
+html\about.html
+html\schedule-editor.html
+html\add-actions.html
+html\view-message.html
+html\action-show-message.html
+html\action-play-sound.html
+html\action-send-message.html
+html\action-execute.html
+html\strftime.html
+html\add-folder.html
+html\folder-editor.html
+html\action-copy.html
+html\contact.html
+html\license.html
+html\purchase.html
+html\folder-dynamic-editor.html
+html\filter-editor.html
+html\create-schedule.html
+html\translate.html
+html\action-pause.html
+html\action-7zip.html
+html\schedules-menu.html
+html\actions-menu.html
+html\environment-variables.html
+html\folder-custom-editor.html
+html\folders-menu.html
+html\action-delete.html
+
+[INFOTYPES]
+

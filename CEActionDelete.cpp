@@ -1,0 +1,103 @@
+// Document modified at : Wednesday, February 07, 2007 01:11:36 PM , by user : Pavel Sokolov , from computer : CREA7OR
+// CEActionDelete.cpp: implementation of the CEActionDelete class.
+#include "stdafx.h"
+#include "CEActionDelete.h"
+#include "CEActionDeleteDlg.h"
+#include "CEItemsContainer.h"
+
+#ifdef _DEBUG
+#undef THIS_FILE
+static char THIS_FILE[]=__FILE__;
+#define new DEBUG_NEW
+#endif
+
+#define ACTION_DELETE_VERSION 2
+
+CEActionDelete::CEActionDelete() : CEAction( TYPE_ACTION_DELETE )
+{
+	SetVersion( ACTION_DELETE_VERSION );
+	m_boolDeleteFolders = TRUE;
+	m_boolDeleteReadOnly = TRUE;
+}
+
+CEActionDelete::~CEActionDelete()
+{
+
+}
+
+CEActionDelete& CEActionDelete::operator=(const CEActionDelete & l_ceAction )
+{
+	CEEntry::operator =( l_ceAction );
+	m_boolDeleteFolders = l_ceAction.m_boolDeleteFolders;
+	m_ceSourceFolders = l_ceAction.m_ceSourceFolders;
+	m_boolDeleteReadOnly = l_ceAction.m_boolDeleteReadOnly;
+
+	return *this;
+}
+
+BOOL CEActionDelete::Serialize( CArchive* lp_mfcArchive )
+{
+	BOOL l_boolResult = TRUE;
+	l_boolResult = CEEntry::Serialize( lp_mfcArchive );
+	if ( lp_mfcArchive->IsStoring())
+	{
+		*lp_mfcArchive << m_boolDeleteFolders;
+		*lp_mfcArchive << m_boolDeleteReadOnly;
+	}
+	else
+	{
+		*lp_mfcArchive >> m_boolDeleteFolders;
+		if ( GetVersion() >= ACTION_DELETE_VERSION )
+		{
+			*lp_mfcArchive >> m_boolDeleteReadOnly;
+		}
+	}
+
+	SetVersion( ACTION_DELETE_VERSION );
+
+	m_ceSourceFolders.Serialize( lp_mfcArchive );
+	return l_boolResult;
+}
+
+LPENTRY CEActionDelete::GetNewCopy()
+{
+	LPACTIONDELETE lp_ceEntry = new CEActionDelete;
+	*lp_ceEntry = *this;
+	return lp_ceEntry;
+}
+
+BOOL CEActionDelete::StartAction()
+{
+	BOOL l_boolResult = TRUE;
+	CEItemsContainer l_ceItemsContainerSrc;
+	l_ceItemsContainerSrc.AddFoldersContainer( GetSourceFolders());
+	LPITEMROOT lp_ceItemRoot;
+	int l_intCount = l_ceItemsContainerSrc.GetSize();
+	for ( int l_intCnt = 0; l_intCnt < l_intCount; l_intCnt++ )
+	{
+		lp_ceItemRoot = l_ceItemsContainerSrc.GetAt( l_intCnt );
+		if( ! lp_ceItemRoot->RemoveItemsLocaly( TYPE_ITEM_FILE, m_boolDeleteReadOnly ))
+		{
+			l_boolResult = FALSE;
+		}
+		if ( m_boolDeleteFolders )
+		{
+			if( ! lp_ceItemRoot->RemoveItemsLocaly( TYPE_ITEM_FOLDER, m_boolDeleteReadOnly ))
+			{
+				l_boolResult = FALSE;
+			}
+		}
+	}
+	return l_boolResult;
+}
+
+BOOL CEActionDelete::Edit( DWORD )
+{
+	BOOL l_boolResult = FALSE;
+	CEActionDeleteDlg l_mfcDialog( this );
+	if ( l_mfcDialog.DoModal() == IDOK )
+	{
+		l_boolResult = TRUE;
+	}
+	return l_boolResult;
+}

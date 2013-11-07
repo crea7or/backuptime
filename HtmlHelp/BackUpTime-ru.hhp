@@ -1,0 +1,56 @@
+[OPTIONS]
+Compatibility=1.1 or later
+Compiled file=BackUpTime.chm
+Contents file=Table of Contents-ru.hhc
+Default Font=Tahoma,8,204
+Default Window=default
+Default topic=html-ru\index.html
+Display compile progress=Yes
+Full-text search=Yes
+Index file=Index.hhk
+Language=0x419 Russian
+Title=BackUpTime
+
+[WINDOWS]
+default="BackUpTime","Table of Contents-ru.hhc","Index.hhk","html-ru\index.html","html-ru\index.html",,,,,0x42120,,0x300e,[88,51,799,592],0x100b0000,,,,,,0
+
+
+[FILES]
+html-ru\index.html
+html-ru\event-time-editor.html
+html-ru\toolbar.html
+html-ru\main-window.html
+html-ru\settings.html
+html-ru\statusbar.html
+html-ru\tabs.html
+html-ru\about.html
+html-ru\schedule-editor.html
+html-ru\add-actions.html
+html-ru\view-message.html
+html-ru\action-show-message.html
+html-ru\action-play-sound.html
+html-ru\action-send-message.html
+html-ru\action-execute.html
+html-ru\strftime.html
+html-ru\add-folder.html
+html-ru\folder-editor.html
+html-ru\action-copy.html
+html-ru\contact.html
+html-ru\license.html
+html-ru\purchase.html
+html-ru\folder-dynamic-editor.html
+html-ru\filter-editor.html
+html-ru\create-schedule.html
+html-ru\translate.html
+html-ru\action-pause.html
+html-ru\action-zip.html
+html-ru\schedules-menu.html
+html-ru\actions-menu.html
+html-ru\environment-variables.html
+html-ru\folder-custom-editor.html
+html-ru\folders-menu.html
+html-ru\action-delete.html
+html-ru\list-of-changes.html
+
+[INFOTYPES]
+

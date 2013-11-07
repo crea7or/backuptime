@@ -1,0 +1,114 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0//EN">
+<html>
+<head>
+<title>BackUpTime - Action "Archive" Editor</title>
+<meta name="keywords" content="BackUpTime, BackUp, Scheduling, tool, Archive">
+<link rel="stylesheet" href="styles.css" type="text/css">
+</head>
+<body text="#000000" bgcolor="#ffffff" link="#000000" vlink="#000000" alink="#000000" marginwidth="5" marginheight="5" topmargin="5" leftmargin="5">
+<table cellspacing="0" cellpadding="0" border="0" width="100%">
+<tr>
+<td class="tab-header" height="25">Action "Archive" Editor</td>
+</tr>
+</table>
+<br>
+<!--BackupTimeStartMenu-->
+<br>
+This editor is used to perform another complex BackUpTime action - to archive your data (to a 7Zip archive).<br>
+<br>
+<center><img height="549" src="images/action7zip.png" width="404"></center>
+<br>
+<br>As you can see from picture above, the editor window consists of two lists, controls to edit them and a few options. Let's have a closer look at this window, top to bottom. The top list includes folders to be archived. BackUpTime works with folders not files. On the left of the list there are some list modifying controls:
+<br><br>
+<table cellspacing="2" cellpadding="4" border="0" width="100%">
+<tr class="color-two">
+<td width="80"><b>Button</b></td>
+<td><b>Description</b></td>
+</tr>
+<tr class="color-one">
+<td width="80"><a  href="add-folder.html"><img height="23" src="images/btn_add.png" width="78" border="0"></a></td>
+<td><a  href="add-folder.html">Add a new folder to the list</a>.</td>
+</tr>
+<tr class="color-one">
+<td width="80"><a  href="folder-custom-editor.html"><img height="23" src="images/btn_custom.png" width="78" border="0"></a></td>
+<td><a  href="folder-custom-editor.html">Add a new custom folder to the list</a>.</td>
+</tr>
+<tr class="color-one">
+<td><a  href="folder-editor.html"><img height="23" src="images/btn_setup.png" width="78" border="0"></a></td>
+<td><a  href="folder-editor.html">Change the selected folder settings (filters etc.)</a>.<br>If you click this button, while pressing the <b>SHIFT </b>key, the editor of the folder-specific settings will open (if it is a <a  href="folder-dynamic-editor.html">Dynamic</a> or a <a  href="folder-custom-editor.html">Custom</a> folder).</td>
+</tr>
+<tr class="color-one">
+<td><img height="23" src="images/btn_delete.png" width="78" border="0"></td>
+<td>Remove the selected folder from the list (it is not physically deleted from your hard drive).</td>
+</tr>
+</table>
+<br>
+<b>Notice :</b> All folder options can be accessed via the <a href="folders-menu.html">list context menu</a>.<br>
+<br>
+The bottom list displays the destination folders to store the archived data in. BackUpTime will store a copy of the archived data in EVERY FOLDER of the bottom list. Use the <a href="folder-editor.html">Folder Editor</a> to adjust the folders settings. You can specify whether to copy only the contents of the folder (the folder itself won't be created in the destination folders) and whether to include subdirectories or not. That is, BackUpTime will create identical copies of the archived data specified in the top list in every folder specified in the bottom list. Here is a description of the controls on the left of the bottom list:
+<br><br>
+<table cellspacing="2" cellpadding="4" border="0" width="100%">
+<tr class="color-two">
+<td width="80"><b>Button</b></td>
+<td><b>Description</b></td>
+</tr>
+<tr class="color-one">
+<td width="80"><a  href="add-folder.html"><img height="23" src="images/btn_add.png" width="78" border="0"></a></td>
+<td><a  href="add-folder.html">Add a new folder to the list</a>.</td>
+</tr>
+<tr class="color-one">
+<td><a  href="folder-dynamic-editor.html"><img height="23" src="images/btn_dynamic.png" width="78" border="0"></a></td>
+<td><a  href="folder-dynamic-editor.html">Add a new dynamic folder to the list</a>.</td>
+</tr>
+<tr class="color-one">
+<td><a  href="add-folder.html"><img height="23" src="images/btn_setup.png" width="78" border="0"></a></td>
+<td><a  href="add-folder.html">Change the selected folder settings</a> (by default, clicking this button brings up the folder-specific settings editor; if this is a regular folder you will be suggested to choose another one).<br>If you click this folder, while pressingthe <b>SHIFT</b> button, the folder settings editor will appear,although, it is of little use here.</td>
+</tr>
+<tr class="color-one">
+<td><img height="23" src="images/btn_delete.png" width="78" border="0"></td>
+<td>Remove the selected folder from the list (it is not physically deleted from your hard drive).</td>
+</tr>
+</table>
+<br>
+<b>Notice :</b> All folder options can be accessed via the <a href="folders-menu.html">list context menu</a>.<br>
+<br>
+<table cellspacing="2" cellpadding="4" border="0" width="100%">
+<tr class="color-two">
+<td><b>Option</b></td>
+<td><b>Description</b></td>
+</tr>
+<tr class="color-one">
+<td><nobr>Archive only new and modified files / folders</nobr></td>
+<td>This option, will allow you to archive only modified files since last backup. In the other words, this option enables incremental backup.</td>
+</tr>
+<tr class="color-one">
+<td><nobr>Archive all files every</nobr></td>
+<td>Because incremental backup will archive only modified files. You may want to archive all files sometimes to increase reliability of backup. This option will allow you to copy all files after some number of backups or some time. The option is disabled if value is 0.</td>
+</tr>
+<tr class="color-one">
+<td><nobr>Zip archive file name</nobr></td>
+<td>Here you specify a name for the archive. The name can include <b>strftime</b> codes which are described in detail <a href="strftime.html">here</a>. These codes, for example, allow you to include the current date or time in the archive name.</td>
+</tr>
+<tr class="color-one">
+<td><nobr>Zip archive name preview</nobr></td>
+<td>This field shows you how the name of the archive will look like for the current date and time.</td>
+</tr>
+<tr class="color-one">
+<td><nobr>Alias</nobr></td>
+<td>Specify a name here or keep the default one.</td>
+</tr>
+<tr class="color-one">
+<td><nobr>Description</nobr></td>
+<td>A brief memo.</td>
+</tr>
+</table>
+
+
+<br>
+<!--BackUpTimeEndMenu-->
+<br>
+<center><a href="contact.html">Do you want to send us a comment?</a></center>
+<br>
+<center>1999 - 2010 <a href="http://www.cezeo.com/">CEZEO software  Ltd.</a> , <a href="http://www.lantalk.net/">LanTalk LAN Messenger</a><br>All rights reserved.</center>
+</body>
+</html>

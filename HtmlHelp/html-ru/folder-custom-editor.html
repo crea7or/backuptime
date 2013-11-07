@@ -1,0 +1,96 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0//EN">
+<html>
+	<head>
+		<title>BackUpTime - Редактор специальной папки</title>
+		<meta name="keywords" content="BackUpTime, BackUp, Scheduling, tool, custom folder">
+		<meta http-equiv="Content-Type" content="text/html; charset=windows-1251">
+		<link rel="stylesheet" href="styles.css" type="text/css">
+	</head>
+	<body text="#000000" bgcolor="#FFFFFF" link="#000000" vlink="#000000" alink="#000000" marginwidth="5" marginheight="5" topmargin="5" leftmargin="5">
+
+		<table cellspacing="0" cellpadding="0" border="0" width="100%">
+			<tr>
+				<td class="tab-header" height="25">&nbsp;<img src="images/foldersmall.png" width="16" height="16" align="middle">&nbsp;Редактор
+					специальной папки</td>
+			</tr>
+		</table>
+		<br>
+		<!--BackupTimeStartMenu-->
+		<br>
+		&nbsp;&nbsp;&nbsp;Так выглядит редактор специальной папки. Здесь вы можете
+		редактировать как папку так и её конфигурацию.<br><br>
+		<center>( в режиме работы с реестром )</center>
+		<center><img src="images/foldercustomeditor.png" width="321" height="275"></center><br><br>
+		<center>( в режиме работы с переменными окружения )</center>
+		<center><img src="images/foldercustomeditor1.png" width="321" height="275"></center><br><br>
+		&nbsp;&nbsp;&nbsp;<b>Специальная папка</b> - это особый вид папок ( равно как и
+		Динамическая ), которая позволяет вам указывать в качестве папки переменные
+		окружения или данные из реестра. Поэтому работает специальная папка в двух
+		режимах, и они здесь описаны по очереди.<br>
+		&nbsp;&nbsp;&nbsp;Этот тип папок очень удобен для того, чтобы делать BackUp
+		какого-нибудь приложения ( это можно настроить примерно для 4 из 5 программ ).
+		А самая главная особенность в том, что эти значения можно сохранять с
+		специальный файл, а потом загрузить на любом другом компьютере, и даже если
+		программа на другом компьютере установлена в другое место, то папка всёравно
+		будет работать правильно ( или если вы переустановили программу программу на
+		своём компьютере ).<br>
+		&nbsp;&nbsp;&nbsp;Если вы сами не сможете настроить папку для необходимого вам
+		приложения, напишите нам и сообщите название приложения, возможно мы вам
+		поможем.<br>
+		&nbsp;&nbsp;&nbsp;На нашем сайте в разделе <b>загрузок</b> уже доступны
+		некоторые готовые к использованию папки.<br>
+		<br>
+		<b class="color-three">&nbsp;Брать значение из системного реестра&nbsp;</b>
+		- этот переключатель определяет режим работы Специальной папки, если он
+		установлен то папка работает в режиме работы с реестром, если сброшен то в
+		режиме работы с переменными окружения.<br><br>
+		<b>Режим работы с реестром</b><br><br>
+		<b class="color-three">&nbsp;Корень реестра&nbsp;</b>
+		- в этом списке вы должны выбрать корневое значение в реестре.<br>
+		<b class="color-three">&nbsp;Переменная&nbsp;</b>
+		- здесь надо указать имя переменной из которой брать значение папки.<br>
+		<b class="color-three">&nbsp;Путь в реестре&nbsp;</b>
+		- здесь надо указать полный путь от корневной папки до переменной ( сам корень
+		и переменную включать не надо ).<br><br>
+		<b>Режим работы с переменными окружения</b><br><br>
+		<b class="color-three">&nbsp;Строка конфигурации имени папки&nbsp;</b>
+		- здесь надо указать имя переменной окружения и если необходимо дополнительный
+		путь. Возможные названия переменных окружения можно увидеть в разделе <b>Дополнительно</b>, <a href="environment-variables.html">
+			переменные окружения</a>.<br>
+		<br>
+		<b>Общие Данные</b><br><br>
+		<b class="color-three">&nbsp;Предпросмотр получившегося значения&nbsp;</b> -
+		Здесь вы можете увидеть,
+		как будут обработаны ваши данные. Это даст вам представление о том, как
+		примерно
+		будет выглядеть ваша папка. Если вы здесь ничего не видите - возможно вы где то
+		ошиблись - посмотрите ещё раз.<br><br>
+		<table cellspacing="2" cellpadding="4" border="0" width="100%" id="Table1">
+			<tr class="color-two">
+				<td width="80"><b>Кнопка</b></td>
+				<td><b>Значение</b></td>
+			</tr>
+			<tr class="color-one">
+				<td width="80"><img src="images/btn_export.png" width="72" height="23"></td>
+				<td>Сохранить состояние папки в специальном файле.</td>
+			</tr>
+			<tr class="color-one">
+				<td width="80"><img src="images/btn_import.png" width="72" height="23"></td>
+				<td>Загрузить состояние папки из специального фала.</td>
+			</tr>
+		</table>
+		<br>
+
+		<img src="images/helpsmall.png" width="16" height="16" align="top">&nbsp;- Эта
+		кнопка открывает подсказку для данного окна.<br>
+		<br>
+		<!--BackUpTimeEndMenu-->
+		<br>
+		<center><a href="contact.html">Хотите отправить нам свой комментарий?</a></center>
+		<br>
+		<center>(c) 1995 - 2003 <a href="http://www.cezeo.ru/">CEZEO software</a> , <a href="http://www.lantalk.ru/">
+				LanTalk Network</a> , <a href="http://www.backuptime.ru/">BackUpTime website</a>,
+			<a href="http://www.cezeo.ru/secureword.php">SecureWord webpage</a><br>
+			Все права защищены.</center>
+	</body>
+</html>

@@ -1,0 +1,135 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0//EN">
+<html>
+	<head>
+		<title>BackUpTime - Нотация форматирования strftime</title>
+		<meta name="keywords" content="BackUpTime, BackUp, Scheduling, tool, about">
+		<meta http-equiv="Content-Type" content="text/html; charset=windows-1251">
+		<link rel="stylesheet" href="styles.css" type="text/css">
+	</head>
+	<body text="#000000" bgcolor="#FFFFFF" link="#000000" vlink="#000000" alink="#000000" marginwidth="5" marginheight="5" topmargin="5" leftmargin="5">
+
+		<table cellspacing="0" cellpadding="0" border="0" width="100%">
+			<tr>
+				<td class="tab-header" height="25">&nbsp;Нотация форматирования strftime</td>
+			</tr>
+		</table>
+		<br>
+		<!--BackupTimeStartMenu-->
+		<br>
+		Коды форматирования <b>strftime</b> представлены в списке ниже :<br><br>
+
+		<table cellspacing="2" cellpadding="4" border="0" width="100%">
+			<tr class="color-two">
+				<td width="40"><b>Код</b></td>
+				<td width="*/2"><b>Значение</b></td>
+				<td width="40"><b>Код</b></td>
+				<td width="*/2"><b>Значение</b></td>
+			</tr>
+			<tr class="color-one">
+				<td>%a</td>
+				<td>Короткое имя дня недели</td>
+				<td>%A</td>
+				<td>Имя дня недели полностью</td>
+			</tr>
+			<tr class="color-one">
+				<td>%b</td>
+				<td>Короткое название месяца</td>
+				<td>%B</td>
+				<td>Полное название месяца</td>
+			</tr>
+			<tr class="color-one">
+				<td>%c</td>
+				<td>Дата и время в формате, принятом в вашей стране</td>
+				<td>%d</td>
+				<td>День месяца (01 – 31)</td>
+			</tr>
+			<tr class="color-one">
+				<td>%H</td>
+				<td>Час в двадцатичетырехчасовом формате (00 – 23)</td>
+				<td>%I</td>
+				<td>Час в двенадцатиасовом формате (01 – 12)</td>
+			</tr>
+			<tr class="color-one">
+				<td>%j</td>
+				<td>Номер дня в году (001 – 366)</td>
+				<td>%m</td>
+				<td>Номер месяца (01 – 12)</td>
+			</tr>
+			<tr class="color-one">
+				<td>%M</td>
+				<td>Минута номером (00 – 59)</td>
+				<td>%p</td>
+				<td>A.M./P.M. индикатор для двенадцатичасового формата</td>
+			</tr>
+			<tr class="color-one">
+				<td>%S</td>
+				<td>Секунда номером (00 – 59)</td>
+				<td>%U</td>
+				<td>Номер недели, если первый день недели воскресенье (00 – 53)</td>
+			</tr>
+			<tr class="color-one">
+				<td>%w</td>
+				<td>Номер дня в неделе (0 – 6; Начиная с Воскресенья - 0)</td>
+				<td>%W</td>
+				<td>Номер недели, если первый день недели понедельник (00 – 53)</td>
+			</tr>
+			<tr class="color-one">
+				<td>%x</td>
+				<td>Дата в формате, принятом в вашей стране</td>
+				<td>%X</td>
+				<td>Время в формате, принятом в вашей стране</td>
+			</tr>
+			<tr class="color-one">
+				<td>%y</td>
+				<td>Год двумя числами (00 – 99)</td>
+				<td>%Y</td>
+				<td>Год четырьмя числами</td>
+			</tr>
+			<tr class="color-one">
+				<td>%z, %Z</td>
+				<td>Имя временной зоны; пустая строка если временная зона неизвестна</td>
+				<td>%%</td>
+				<td>Знак процента</td>
+			</tr>
+		</table>
+
+		<br>
+
+		Знак <b>#</b> может содержаться в коде форматирования. В таблице ниже показано
+		его значение.<p></p>
+
+		<table cellspacing="2" cellpadding="4" border="0" width="100%">
+			<tr class="color-two">
+				<td width="60"><b>Код</b></td>
+				<td width="*"><b>Значение</b></td>
+			</tr>
+			<tr class="color-one">
+				<td>%#a, %#A, %#b, %#B, %#p, %#X, %#z, %#Z, %#%</td>
+				<td>Знак # игнорируется</td>
+			</tr>
+			<tr class="color-one">
+				<td>%#c</td>
+				<td>Расширенный формат даты и времени, принятый в вашей стране. Например:
+					“Tuesday, March 14, 1995, 12:41:29”.</td>
+			</tr>
+			<tr class="color-one">
+				<td>%#x</td>
+				<td>Расширенный формат даты, принятый в вашей стране. Например: “Tuesday,
+					March 14, 1995”.</td>
+			</tr>
+			<tr class="color-one">
+				<td>%#d, %#H, %#I, %#j, %#m, %#M, %#S, %#U, %#w, %#W, %#y, %#Y</td>
+				<td>Удаляет нули в начале (если они есть).</td>
+			</tr>
+		</table>
+		<br>
+		<!--BackUpTimeEndMenu-->
+		<br>
+		<center><a href="contact.html">Хотите отправить нам свой комментарий?</a></center>
+		<br>
+		<center>(c) 1995 - 2003 <a href="http://www.cezeo.ru/">CEZEO software</a> , <a href="http://www.lantalk.ru/">
+				LanTalk Network</a> , <a href="http://www.backuptime.ru/">BackUpTime website</a>,
+			<a href="http://www.cezeo.ru/secureword.php">SecureWord webpage</a><br>
+			Все права защищены.</center>
+	</body>
+</html>

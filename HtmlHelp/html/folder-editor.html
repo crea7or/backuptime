@@ -1,0 +1,82 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0//EN">
+<html>
+<head>
+<title>BackUpTime - Folder Editor</title>
+<meta name="keywords" content="BackUpTime, BackUp, Scheduling, tool">
+<link rel="stylesheet" href="styles.css" type="text/css">
+</head>
+<body text="#000000" bgcolor="#ffffff" link="#000000" vlink="#000000" alink="#000000" marginwidth="5" marginheight="5" topmargin="5" leftmargin="5">
+<table cellspacing="0" cellpadding="0" border="0" width="100%">
+<tr>
+<td class="tab-header" height="25">Folder Editor</td>
+</tr>
+</table>
+<br>
+<!--BackupTimeStartMenu-->
+<br>The picture below shows the Folder Editor. Strictly speaking, you cannot edit folders, but filters associated with them.<br><br>
+<center><img height="447" src="images/foldereditor.png" width="323"></center>
+<br><br>Here you can associate filters with a folder. Filters allow you to skip files you don't want to copy. For example, you can filter all .tmp files, which usually are temporary files, so they don't get backed up. To do so, press the <a href="filter-editor.html"><b>Add</b></a> button, enter "*.tmp" in the <a href="filter-editor.html">Filter Editor</a>, and select <b>Exclude by mask</b> from the <b>Work mode for filters</b> list.<br>
+Every time you add or delete a filter BackUpTime recalculates the size of the folder in accordance with filters left. You can turn this feature off in the <a href="settings.html">settings</a>.<br><br>
+
+<table cellspacing="2" cellpadding="4" border="0" width="100%">
+<tr class="color-two">
+<td width="80"><b>Button</b></td>
+<td><b>Description</b></td>
+</tr>
+<tr class="color-one">
+<td width="80"><a  href="filter-editor.html"><img height="23" src="images/btn_add.png" width="78" border="0"></a></td>
+<td><a  href="filter-editor.html">Add a new filter to the list </a>.</td>
+</tr>
+<tr class="color-one">
+<td><a  href="filter-editor.html"><img height="23" src="images/btn_setup.png" width="78" border="0"></a></td>
+<td><a  href="filter-editor.html">Configure the selected filter</a>.</td>
+</tr>
+<tr class="color-one">
+<td><img height="23" src="images/btn_delete.png" width="78" border="0"></td>
+<td>Delete the selected filter from the list.</td>
+</tr>
+</table>
+
+<br>
+<br>
+
+<table cellspacing="2" cellpadding="4" border="0" width="100%">
+<tr class="color-two">
+<td><b>Option</b></td>
+<td><b>Description</b></td>
+</tr>
+<tr class="color-one">
+<td><nobr>Include subfolders</nobr></td>
+<td>This option toggles recursing through subdirectories. E.g., for the <a href="action-copy.html">copying</a> and <a href="action-zip.html">archiving</a> actions this determines whether subdirectories and their files will be copied/archived or not.</td>
+</tr>
+<tr class="color-one">
+<td><nobr>Only content of the folder</nobr></td>
+<td>This option specifies what the program should work with. E.g., for the <a href="action-copy.html">copying</a> and <a href="action-zip.html">archiving</a> actions this determines whether only the folder itself or its contents will be processed.</td>
+</tr>
+<tr class="color-one">
+<td><nobr>Filter hidden items</nobr></td>
+<td>This option specifies, include hidden items or filter them.</td>
+</tr>
+<tr class="color-one">
+<td><nobr>Filter system items</nobr></td>
+<td>This option specifies, include system items or filter them.</td>
+</tr>
+<tr class="color-one">
+<td><nobr>Apply filters to folders</nobr></td>
+<td>This option instruct BackUpTime to apply the filters to the names of folders. By default, filters will be applied to the files only.</td>
+</tr>
+<tr class="color-one">
+<td><nobr>Work mode for filters</nobr></td>
+<td>This option toggles the rules according to which the filters are applied. If you set it to <b>Exclude by mask</b>, BackUpTime will exclude files matching the filter's mask from the list of files to be processed. If you set the option to <b>Include by mask</b>, then only the files matching the mask will be processed. This is useful when you, for example, want to process all .doc files - setting the proper filter will help you.</td>
+</tr>
+</table>
+
+<br>
+<br>
+<!--BackUpTimeEndMenu-->
+<br>
+<center><a href="contact.html">Do you want to send us a comment?</a></center>
+<br>
+<center>1999 - 2010 <a href="http://www.cezeo.com/">CEZEO software  Ltd.</a> , <a href="http://www.lantalk.net/">LanTalk LAN Messenger</a><br>All rights reserved.</center>
+</body>
+</html>
