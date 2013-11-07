@@ -1,4 +1,4 @@
-// Document modified at : Thursday, February 03, 2011 2:34:23 AM , by user : Pavel Sokolov , from computer : CREA7OR
+// Document modified at : Thursday, November 07, 2013 9:47:20 PM , by user : Pavel Sokolov , from computer : XPDEVELOPMENT
 #include "stdafx.h"
 #include "CEFile.h"
 #include "CEItem.h"
@@ -418,7 +418,7 @@ BOOL CEFile::CopyFile( LPCTSTR lp_strFromName, LPCTSTR lp_strToName, const BOOL 
 		}
 		if ( l_boolCopy )
 		{			
-			if ( l_ceFromFile.Open( lp_strFromName , CEFile::eModeRead | CEFile::eShareDenyWrite ))
+			if ( l_ceFromFile.Open( lp_strFromName , CEFile::eModeRead ))
 			{
 				if ( l_ceToFile.Open( lp_strToName, l_dwordOpenFlags ))
 				{
@@ -497,7 +497,7 @@ BOOL CEFile::CopyFileAttributes( LPCTSTR lp_strFileFrom, LPCTSTR lp_strFileTo, B
 	BOOL l_boolResult = FALSE;
 
 	CEFile l_ceFileFrom, l_ceFileTo;
-	if ( l_ceFileFrom.Open( lp_strFileFrom, CEFile::eModeRead | CEFile::eShareDenyWrite ))
+	if ( l_ceFileFrom.Open( lp_strFileFrom, CEFile::eModeRead ))
 	{
 		if ( l_ceFileTo.Open( lp_strFileTo, CEFile::eModeReadWrite | CEFile::eShareDenyWrite | CEFile::eModeNoTruncate ))
 		{

@@ -1,4 +1,4 @@
-// Document modified at : Tuesday, May 04, 2010 1:45:38 AM , by user : Pavel Sokolov , from computer : CREA7OR
+// Document modified at : Thursday, November 07, 2013 9:48:44 PM , by user : Pavel Sokolov , from computer : XPDEVELOPMENT
 // CEItemFile.cpp: implementation of the CEItemFile class.
 #include "stdafx.h"
 #include "CEItemFile.h"
@@ -59,6 +59,7 @@ BOOL CEItemFile::ActionCopy( CEItemRoot* lp_ceItemRoot, CEActionCopy* lp_ceActio
 	DWORD l_dwordToAttr;
 	WIN32_FIND_DATA l_stToFile;// , l_stFromFile;
 	memset( &l_stToFile, 0, sizeof(WIN32_FIND_DATA ));
+	DWORD l_dwordToAttrBackUp = 0;
 
 	BOOL l_boolCopyFile = TRUE, l_boolReadOnlyReset = FALSE;
 	
@@ -82,6 +83,7 @@ BOOL CEItemFile::ActionCopy( CEItemRoot* lp_ceItemRoot, CEActionCopy* lp_ceActio
 			// target file is found
 			if ( CompareFileTime( &m_ftLastWriteTime, &l_stToFile.ftLastWriteTime ) > 0 )
 			{
+				l_dwordToAttrBackUp = l_stToFile.dwFileAttributes;
 				// we have newer file! backup it but check the read only flag first
 				if (( l_stToFile.dwFileAttributes & FILE_ATTRIBUTE_READONLY ) > 0 )
 				{
@@ -101,7 +103,7 @@ BOOL CEItemFile::ActionCopy( CEItemRoot* lp_ceItemRoot, CEActionCopy* lp_ceActio
 		//
 		// System file copying
 		//
-		if ( l_boolReadOnlyReset)
+		if ( l_boolReadOnlyReset )
 		{
 			// readonly flag found, remove it
 			l_stToFile.dwFileAttributes &= ~FILE_ATTRIBUTE_READONLY;
@@ -115,7 +117,7 @@ BOOL CEItemFile::ActionCopy( CEItemRoot* lp_ceItemRoot, CEActionCopy* lp_ceActio
 		
 		if ( l_boolCopyFile )
 		{
-			l_boolResult = CopyFileEx( l_csFromFile, l_csToFile , NULL, NULL, NULL, COPY_FILE_ALLOW_DECRYPTED_DESTINATION );
+			l_boolResult = CopyFileEx( l_csFromFile, l_csToFile , NULL, NULL, NULL, COPY_FILE_ALLOW_DECRYPTED_DESTINATION | 0x00000800 ); // 0x00000800 = COPY_FILE_COPY_SYMLINK
 			if ( l_boolResult )
 			{
 				l_boolResult = CEFile::CopyFileAttributes( l_csFromFile, l_csToFile , lp_ceAction->GetOptionCopyFileAccessRights());
@@ -128,8 +130,7 @@ BOOL CEItemFile::ActionCopy( CEItemRoot* lp_ceItemRoot, CEActionCopy* lp_ceActio
 					l_dwordToAttr = CEFile::GetFileAttributes( l_csToFile );
 					l_dwordToAttr |= FILE_ATTRIBUTE_READONLY;
 					CEFile::SetFileAttributes( l_csToFile, l_dwordToAttr );
-				}
-				
+				}				
 				CEFileError l_ceError( l_csFromFile );
 			}
 		}
