@@ -144,5 +144,5 @@ void CESettingsDlg::SelectLanguage()
 
 void CESettingsDlg::OnButtonHelp() 
 {
-	HtmlHelp( GetDesktopWindow()->m_hWnd,_T("backuptime.chm::/html/settings.html>default"), HH_DISPLAY_TOPIC, NULL );
+	ShellExecute(GetDesktopWindow()->m_hWnd, _T("open"), _T("HH.EXE"), _T("ms-its:backuptime.chm::/html/settings.html"), NULL,SW_SHOWDEFAULT );
 }

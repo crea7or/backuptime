@@ -1,4 +1,4 @@
-// Document modified at : Sunday, April 25, 2010 8:28:56 PM , by user : Pavel Sokolov , from computer : CREA7OR
+// Document modified at : Wednesday, July 09, 2014 7:08:43 PM , by user : Pavel Sokolov , from computer : XPDEVELOPMENT
 // CESettingsRunTime.h: interface for the CESettingsRunTime class.
 #pragma once
 
@@ -33,6 +33,8 @@ public:
 	CString m_csMyDocumentsPath;
 	BOOL m_boolPrivelegiesForShutdown;
 	BOOL m_boolSilentForShutdown;
+
+	BOOL m_boolWindows8andLater;
 
 
 protected:

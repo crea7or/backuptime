@@ -136,5 +136,5 @@ void CEAddEntrysDlg::OnDblClickList(NMHDR* /*pNMHDR*/, LRESULT* pResult)
 
 void CEAddEntrysDlg::OnButtonHelp() 
 {
-	HtmlHelp( GetDesktopWindow()->m_hWnd,_T("backuptime.chm::/html/add-entrys.html>default"), HH_DISPLAY_TOPIC, NULL );
+	ShellExecute(GetDesktopWindow()->m_hWnd, _T("open"), _T("HH.EXE"), _T("ms-its:backuptime.chm::/html/add-entrys.html"), NULL,SW_SHOWDEFAULT );
 }

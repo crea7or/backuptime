@@ -91,7 +91,7 @@ BOOL CEMessageDlg::OnInitDialog()
 
 void CEMessageDlg::OnButtonHelp() 
 {
-	HtmlHelp( GetDesktopWindow()->m_hWnd,_T("backuptime.chm::/html/view-message.html>default"), HH_DISPLAY_TOPIC, NULL );
+	ShellExecute(GetDesktopWindow()->m_hWnd, _T("open"), _T("HH.EXE"), _T("ms-its:backuptime.chm::/html/view-message.html"), NULL,SW_SHOWDEFAULT );
 }
 
 void CEMessageDlg::ReCalculateLayout() 

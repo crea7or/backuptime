@@ -64,3 +64,20 @@ void CEItem::GetRelativePath( LPSTRING lp_csString )
 		*lp_csString += GetName();
 	}
 }
+
+BOOL CEItem::IsAccessible()
+{
+	BOOL l_boolResult = FALSE;
+
+	CString l_csItemName;
+	GetPath( &l_csItemName );
+
+	m_dwordAttributes = GetFileAttributes( l_csItemName );
+
+	if ( m_dwordAttributes != INVALID_FILE_ATTRIBUTES )
+	{
+		l_boolResult = TRUE;
+	}
+
+	return l_boolResult;
+}

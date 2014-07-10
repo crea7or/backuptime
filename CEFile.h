@@ -89,9 +89,9 @@ public:
 	BOOL SetFileTime( LPFILETIME lpCreationTime, LPFILETIME lpLastAccessTime, LPFILETIME lpLastWriteTime );
 
 // Static Operatiors
-	static BOOL CopyFile( LPCTSTR lp_strFromName, LPCTSTR lp_strToName, const BOOL l_boolCopyAccessRights,  LPBYTE lp_byteBuffer, DWORD l_dwordBufferSize );
-	static BOOL CopyFileAttributes( LPCTSTR lp_strFileFrom, LPCTSTR lp_strFileTo, BOOL l_boolCopyAccessRights = FALSE );
-	static BOOL CopyFileAttributes( CEFile* lp_strFileFrom, CEFile* lp_strFileTo, BOOL l_boolCopyAccessRights = FALSE );
+//	static BOOL CopyFile( LPCTSTR lp_strFromName, LPCTSTR lp_strToName, const BOOL l_boolCopyAccessRights,  LPBYTE lp_byteBuffer, DWORD l_dwordBufferSize );
+	static BOOL CopyFileAttributes( LPCTSTR lp_strFileFrom, LPCTSTR lp_strFileTo );
+	static BOOL CopyFileAttributes( CEFile* lp_strFileFrom, CEFile* lp_strFileTo );
 	static BOOL CopyFolderAttributes( LPCTSTR lp_strFileFrom, LPCTSTR lp_strFileTo, BOOL l_boolCopyAccessRights = FALSE );
 
 	

@@ -175,7 +175,7 @@ void CEFolderDlg::OnSelChangeFilterMode()
 
 void CEFolderDlg::OnButtonHelp() 
 {
-	HtmlHelp( GetDesktopWindow()->m_hWnd,_T("backuptime.chm::/html/folder-editor.html>default"), HH_DISPLAY_TOPIC, NULL );
+	ShellExecute(GetDesktopWindow()->m_hWnd, _T("open"), _T("HH.EXE"), _T("ms-its:backuptime.chm::/html/folder-editor.html"), NULL,SW_SHOWDEFAULT );
 }
 
 void CEFolderDlg::OnCheckOnlyContent() 

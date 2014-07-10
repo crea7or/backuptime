@@ -1098,14 +1098,15 @@ void CERichEditCtrl::PrintRTF( HDC hPrinterDC, LPCTSTR lp_strDocName )
 	lTextLength = GetTextLength();
 	if ( lTextLength > 0 )
 	{
-		LPBYTE lp_byteText = LPBYTE( malloc( lTextLength ));
+		//LPBYTE lp_byteText = LPBYTE( malloc( lTextLength ));
 		CHARRANGE cr;
 		GetSel( cr );
 		SetSel( 0, -1 );
-		LONG l_longTextSize =  GetSelText( LPSTR( lp_byteText ));
+		CString text = GetSelText();
+		//LONG l_longTextSize =  GetSelText( LPSTR( lp_byteText ));
 		SetSel( cr );
-		free( lp_byteText );
-		lTextLength = l_longTextSize ;
+		//free( lp_byteText );
+		lTextLength = text.GetLength();
 	}
 	
 	do

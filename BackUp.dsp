@@ -119,6 +119,10 @@ SOURCE=.\BackUpDlg.h
 # End Source File
 # Begin Source File
 
+SOURCE=.\CEMemDC.h
+# End Source File
+# Begin Source File
+
 SOURCE=.\Definitions.h
 # End Source File
 # Begin Source File
@@ -919,10 +923,6 @@ SOURCE=.\CHyperLink.cpp
 
 SOURCE=.\CHyperLink.h
 # End Source File
-# Begin Source File
-
-SOURCE=.\CMemDC.h
-# End Source File
 # End Group
 # Begin Group "System Classes"
 
@@ -958,10 +958,12 @@ SOURCE=.\CEFileError.h
 # Begin Source File
 
 SOURCE=.\CEFilesCopier.cpp
+# PROP Exclude_From_Build 1
 # End Source File
 # Begin Source File
 
 SOURCE=.\CEFilesCopier.h
+# PROP Exclude_From_Build 1
 # End Source File
 # Begin Source File
 

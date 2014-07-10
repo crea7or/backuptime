@@ -41,14 +41,11 @@ CEActionCopy& CEActionCopy::operator=(const CEActionCopy & l_ceAction )
 
 	m_ceSourceFolders = l_ceAction.m_ceSourceFolders;
 	m_ceDestinationFolders = l_ceAction.m_ceDestinationFolders;
-//	m_boolCopyFileAccessRights = l_ceAction.m_boolCopyFileAccessRights;
 
 	mp_ceParentCopy = LPACTIONCOPY( &l_ceAction );
 
 	return *this;
 }
-
-
 
 BOOL CEActionCopy::Serialize( CArchive* lp_mfcArchive )
 {
@@ -124,14 +121,25 @@ BOOL CEActionCopy::StartAction()
 		lp_ceItemRoot = l_ceItemsContainerDst.GetAt( l_intInd );
 		if ( lp_ceItemRoot->CreateLocaly( lp_ceItemRoot->GetName()))
 		{
-			for ( int l_intCnt = 0; l_intCnt < l_intCount; l_intCnt++ )
+			if ( lp_ceItemRoot->IsAccessible())
 			{
-				lp_ceItemFromRoot = l_ceItemsContainerSrc.GetAt( l_intCnt );
-				if ( lp_ceItemFromRoot->ActionCopy(  lp_ceItemRoot , this ) == FALSE )
+				for ( int l_intCnt = 0; l_intCnt < l_intCount; l_intCnt++ )
 				{
-					// to prevent error reset with next success
-					l_boolResult = FALSE;
+					lp_ceItemFromRoot = l_ceItemsContainerSrc.GetAt( l_intCnt );
+					if ( lp_ceItemFromRoot->ActionCopy(  lp_ceItemRoot , this ) == FALSE )
+					{
+						// to prevent error reset with next success
+						l_boolResult = FALSE;
+					}
 				}
+			}
+			else
+			{
+				CString l_csTemp, l_csMessage, l_csName;
+				Core()->GetLanguage()->GetString(0, 0x30, &l_csTemp );
+				lp_ceItemRoot->GetPath( &l_csName );
+				l_csMessage.Format( l_csTemp, l_csName );
+				Core()->GetMessages()->AddMessage( l_csMessage, MICON_ERROR );
 			}
 		}
 	}

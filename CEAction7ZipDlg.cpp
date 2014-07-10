@@ -205,7 +205,7 @@ void CEAction7ZipDlg::DestinationDelete()
 
 void CEAction7ZipDlg::OnButtonHelp() 
 {
-	HtmlHelp( GetDesktopWindow()->m_hWnd,_T("backuptime.chm::/html/action-zip.html>default"), HH_DISPLAY_TOPIC, NULL );
+	ShellExecute(GetDesktopWindow()->m_hWnd, _T("open"), _T("HH.EXE"), _T("ms-its:backuptime.chm::/html/action-zip.html"), NULL,SW_SHOWDEFAULT );
 }
 
 void CEAction7ZipDlg::DestinationAddDynamic() 

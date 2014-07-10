@@ -86,5 +86,5 @@ BOOL CEActionPlaySoundDlg::OnInitDialog()
 
 void CEActionPlaySoundDlg::OnButtonHelp() 
 {
-	HtmlHelp( GetDesktopWindow()->m_hWnd,_T("backuptime.chm::/html/action-play-sound.html>default"), HH_DISPLAY_TOPIC, NULL );
+	ShellExecute(GetDesktopWindow()->m_hWnd, _T("open"), _T("HH.EXE"), _T("ms-its:backuptime.chm::/html/action-play-sound.html"), NULL,SW_SHOWDEFAULT );
 }

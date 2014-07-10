@@ -242,5 +242,5 @@ void CEEventTimeDlg::ZeroSeconds()
 
 void CEEventTimeDlg::OnButtonHelp() 
 {
-	HtmlHelp( GetDesktopWindow()->m_hWnd,_T("backuptime.chm::/html/event-time-editor.html>default"), HH_DISPLAY_TOPIC, NULL );
+	ShellExecute(GetDesktopWindow()->m_hWnd, _T("open"), _T("HH.EXE"), _T("ms-its:backuptime.chm::/html/event-time-editor.html"), NULL,SW_SHOWDEFAULT );
 }

@@ -1,4 +1,4 @@
-// Document modified at : Tuesday, May 11, 2010 11:56:27 PM , by user : Pavel Sokolov , from computer : CREA7OR
+// Document modified at : Wednesday, July 09, 2014 7:06:48 PM , by user : Pavel Sokolov , from computer : XPDEVELOPMENT
 // CESettingsRunTime.cpp: implementation of the CESettingsRunTime class.
 #include "stdafx.h"
 #include "CESettingsRunTime.h"
@@ -35,10 +35,9 @@ CESettingsRunTime::CESettingsRunTime() : CESettings( _T( "RunTime Settings" ))
 {
 	m_dwordRegNumber = 0;
 	mp_strHardwareID = g_strHardKey;
-//	m_intTotal = g_intTotal;
-//	m_intLeft = g_intLeft;
 	m_boolPrivelegiesForShutdown = TRUE;
 	m_boolSilentForShutdown = FALSE;
+	m_boolWindows8andLater = FALSE;
 
 /*	
 	m_intTotal = 30;
@@ -73,6 +72,20 @@ BOOL CESettingsRunTime::LoadSettings()
 
 //   HKEY_CURRENT_USER\Software\CEZEO software\BackUpTime\RunTime Settings
 //	  m_csExePath
+
+
+	DWORD dwVersion = GetVersion();
+	
+    // Get the Windows version.
+	
+    DWORD dwMajorVersion = (DWORD)(LOBYTE(LOWORD(dwVersion)));
+    DWORD dwMinorVersion = (DWORD)(HIBYTE(LOWORD(dwVersion)));
+
+	if ( dwMajorVersion >= 6 && dwMinorVersion >= 2 )
+	{
+		m_boolWindows8andLater = TRUE;
+	}
+	
 
     // End NT check
 	// Get local computer name

@@ -149,16 +149,9 @@ BOOL CEEntry::IsReadOnly()
 BOOL CEEntry::IsValid( CEEntry* lp_ceEntry )
 {
 	BOOL l_boolResult = FALSE;
-	try
+	if ( dynamic_cast< LPENTRY >( lp_ceEntry ) != NULL )
 	{
-		if ( dynamic_cast< LPENTRY >( lp_ceEntry ) != NULL )
-		{
-			l_boolResult = TRUE;
-		}
-	}
-	catch(...)
-	{
-		Core()->GetMessages()->AddMessage( _T("Entry Access Violation"), MICON_ERROR );
+		l_boolResult = TRUE;
 	}
 	return l_boolResult;
 }

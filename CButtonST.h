@@ -1,7 +1,7 @@
 // Document modified at : Friday, November 15, 2002 04:05:28 AM , by user : Pavel Sokolov , from computer : CREA7OR
 #pragma once
 
-#include "CMemDC.h"
+#include "CEMemDC.h"
 
 class CButtonST : public CButton
 {

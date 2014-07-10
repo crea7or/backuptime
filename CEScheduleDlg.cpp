@@ -212,7 +212,7 @@ void CEScheduleDlg::TaskSetup()
 
 void CEScheduleDlg::OnButtonHelp() 
 {
-	HtmlHelp( GetDesktopWindow()->m_hWnd,_T("backuptime.chm::/html/schedule-editor.html>default"), HH_DISPLAY_TOPIC, NULL );
+	ShellExecute(GetDesktopWindow()->m_hWnd, _T("open"), _T("HH.EXE"), _T("ms-its:backuptime.chm::/html/schedule-editor.html"), NULL,SW_SHOWDEFAULT );
 }
 
 void CEScheduleDlg::OnCheckActive() 

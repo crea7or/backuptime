@@ -149,7 +149,7 @@ void CButtonST::OnCaptureChanged( CWnd *pWnd )
 void CButtonST::DrawItem( LPDRAWITEMSTRUCT lpDIS )
 {
 	CDC  *pdrawDC = CDC::FromHandle( lpDIS->hDC );
-	CMemDC memDC( pdrawDC );
+	CEMemDC memDC( pdrawDC );
 	CDC  *pDC = &memDC;
 	
 	CPen *pOldPen;

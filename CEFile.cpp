@@ -1,4 +1,4 @@
-// Document modified at : Thursday, November 07, 2013 9:47:20 PM , by user : Pavel Sokolov , from computer : XPDEVELOPMENT
+// Document modified at : Wednesday, July 09, 2014 7:08:43 PM , by user : Pavel Sokolov , from computer : XPDEVELOPMENT
 #include "stdafx.h"
 #include "CEFile.h"
 #include "CEItem.h"
@@ -383,7 +383,7 @@ BOOL CEFile::SetFileTime( LPFILETIME lpCreationTime, LPFILETIME lpLastAccessTime
 	}
 	return l_boolResult;
 }
-
+/*
 BOOL CEFile::CopyFile( LPCTSTR lp_strFromName, LPCTSTR lp_strToName, const BOOL l_boolCopyAccessRights,  const LPBYTE lp_byteBuffer , const DWORD l_dwordBufferSize )
 {
 	BOOL l_boolResult = FALSE, l_boolCopy = TRUE, l_boolReadOnlyReset = FALSE;
@@ -457,7 +457,7 @@ BOOL CEFile::CopyFile( LPCTSTR lp_strFromName, LPCTSTR lp_strToName, const BOOL 
 					
 					if ( l_boolResult )
 					{
-						l_boolResult = CEFile::CopyFileAttributes( &l_ceFromFile, &l_ceToFile , l_boolCopyAccessRights );
+						l_boolResult = CEFile::CopyFileAttributes( &l_ceFromFile, &l_ceToFile );
 					}
 					else
 					{
@@ -474,7 +474,7 @@ BOOL CEFile::CopyFile( LPCTSTR lp_strFromName, LPCTSTR lp_strToName, const BOOL 
 	}
 	return l_boolResult;
 }
-
+*/
 BOOL CEFile::GetStatus( WIN32_FIND_DATA* lp_stStatus )
 {
 	return GetStatus( m_csFileName , lp_stStatus );
@@ -492,7 +492,7 @@ BOOL CEFile::GetStatus( LPCTSTR lp_strFileName, WIN32_FIND_DATA* lp_stStatus )
 	return l_boolResult;
 }
 
-BOOL CEFile::CopyFileAttributes( LPCTSTR lp_strFileFrom, LPCTSTR lp_strFileTo, BOOL l_boolCopyAccessRights )
+BOOL CEFile::CopyFileAttributes( LPCTSTR lp_strFileFrom, LPCTSTR lp_strFileTo )
 {
 	BOOL l_boolResult = FALSE;
 
@@ -501,7 +501,7 @@ BOOL CEFile::CopyFileAttributes( LPCTSTR lp_strFileFrom, LPCTSTR lp_strFileTo, B
 	{
 		if ( l_ceFileTo.Open( lp_strFileTo, CEFile::eModeReadWrite | CEFile::eShareDenyWrite | CEFile::eModeNoTruncate ))
 		{
-			l_boolResult = CopyFileAttributes( &l_ceFileFrom, &l_ceFileTo, l_boolCopyAccessRights );
+			l_boolResult = CopyFileAttributes( &l_ceFileFrom, &l_ceFileTo );
 			l_ceFileTo.Close();
 		}
 		l_ceFileFrom.Close();
@@ -510,7 +510,7 @@ BOOL CEFile::CopyFileAttributes( LPCTSTR lp_strFileFrom, LPCTSTR lp_strFileTo, B
 	return l_boolResult;
 }
 
-BOOL CEFile::CopyFileAttributes( CEFile* lp_ceFileFrom, CEFile* lp_ceFileTo, BOOL l_boolCopyAccessRights )
+BOOL CEFile::CopyFileAttributes( CEFile* lp_ceFileFrom, CEFile* lp_ceFileTo )
 {
 	BOOL l_boolResult = FALSE;
 	DWORD l_dwordToFileAttr;
@@ -527,35 +527,35 @@ BOOL CEFile::CopyFileAttributes( CEFile* lp_ceFileFrom, CEFile* lp_ceFileTo, BOO
 		{
 			if ( lp_ceFileTo->SetFileAttributes( l_stFromFile.dwFileAttributes ))
 			{
-				if ( l_boolCopyAccessRights )
-				{
-					PSECURITY_DESCRIPTOR lp_stSecurityDescriptor = NULL;
-					PSID lp_sidOwner = NULL;
-					PSID lp_sidGroup = NULL;
-					PACL lp_Dacl = NULL;
-					PACL lp_Sacl = NULL;
-					if ( GetSecurityInfo( lp_ceFileFrom->GetHandle() , SE_FILE_OBJECT , DACL_SECURITY_INFORMATION | GROUP_SECURITY_INFORMATION | OWNER_SECURITY_INFORMATION | SACL_SECURITY_INFORMATION , &lp_sidOwner , &lp_sidGroup , &lp_Dacl , &lp_Sacl , &lp_stSecurityDescriptor))
-					{
-						//using psd
-						if ( SetSecurityInfo( lp_ceFileTo->GetHandle(), SE_FILE_OBJECT , DACL_SECURITY_INFORMATION | GROUP_SECURITY_INFORMATION | OWNER_SECURITY_INFORMATION | SACL_SECURITY_INFORMATION , lp_sidOwner , lp_sidGroup , lp_Dacl , lp_Sacl ))
-						{
-							l_boolResult = TRUE;
-						}
-						else
-						{
-							CEFileError l_ceError( lp_ceFileTo->GetFileName() );
-						}
-						LocalFree( lp_stSecurityDescriptor);
-					}
-					else
-					{
-						CEFileError l_ceError( lp_ceFileFrom->GetFileName());
-					}
-				}
-				else
-				{
+// 				if ( l_boolCopyAccessRights )
+// 				{
+// 					PSECURITY_DESCRIPTOR lp_stSecurityDescriptor = NULL;
+// 					PSID lp_sidOwner = NULL;
+// 					PSID lp_sidGroup = NULL;
+// 					PACL lp_Dacl = NULL;
+// 					PACL lp_Sacl = NULL;
+// 					if ( GetSecurityInfo( lp_ceFileFrom->GetHandle() , SE_FILE_OBJECT , DACL_SECURITY_INFORMATION | GROUP_SECURITY_INFORMATION | OWNER_SECURITY_INFORMATION | SACL_SECURITY_INFORMATION , &lp_sidOwner , &lp_sidGroup , &lp_Dacl , &lp_Sacl , &lp_stSecurityDescriptor))
+// 					{
+// 						//using psd
+// 						if ( SetSecurityInfo( lp_ceFileTo->GetHandle(), SE_FILE_OBJECT , DACL_SECURITY_INFORMATION | GROUP_SECURITY_INFORMATION | OWNER_SECURITY_INFORMATION | SACL_SECURITY_INFORMATION , lp_sidOwner , lp_sidGroup , lp_Dacl , lp_Sacl ))
+// 						{
+// 							l_boolResult = TRUE;
+// 						}
+// 						else
+// 						{
+// 							CEFileError l_ceError( lp_ceFileTo->GetFileName() );
+// 						}
+// 						LocalFree( lp_stSecurityDescriptor);
+// 					}
+// 					else
+// 					{
+// 						CEFileError l_ceError( lp_ceFileFrom->GetFileName());
+// 					}
+// 				}
+// 				else
+//				{
 					l_boolResult = TRUE;
-				}
+//			}
 			}
 		}
 		else

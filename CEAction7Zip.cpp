@@ -120,27 +120,38 @@ BOOL CEAction7Zip::StartAction()
 		lp_ceItemRoot = l_ceItemsContainerDst.GetAt( l_intInd );
 		if ( lp_ceItemRoot->CreateLocaly( lp_ceItemRoot->GetName()))
 		{
-			l_csZipName.Empty();
-			lp_ceItemRoot->GetPath( &l_csZipName );
-			CEHelper::CompleteSlash( &l_csZipName );
-			l_csZipName += l_csName;
-			l_ce7ZipFile.SetArchiveName( l_csZipName );
-
-			for ( int l_intCnt = 0; l_intCnt < l_intSrcCount; l_intCnt++ )
+			if ( lp_ceItemRoot->IsAccessible())
 			{
-				if( ! l_ceItemsContainerSrc.GetAt( l_intCnt )->ActionZip( &l_ce7ZipFile, this ))
+				l_csZipName.Empty();
+				lp_ceItemRoot->GetPath( &l_csZipName );
+				CEHelper::CompleteSlash( &l_csZipName );
+				l_csZipName += l_csName;
+				l_ce7ZipFile.SetArchiveName( l_csZipName );
+
+				for ( int l_intCnt = 0; l_intCnt < l_intSrcCount; l_intCnt++ )
 				{
+					if( ! l_ceItemsContainerSrc.GetAt( l_intCnt )->ActionZip( &l_ce7ZipFile, this ))
+					{
+						l_boolResult = FALSE;
+					}
+				}
+
+				if ( l_ce7ZipFile.CloseArhive(  l_csZipName ) == FALSE )
+				{
+					Core()->GetLanguage()->GetString( 0x00, 0x17 , &l_csTemp );
+					l_csError.Format( l_csTemp, l_csZipName );
+					Core()->GetMessages()->AddMessage( l_csError, MICON_ERROR );
 					l_boolResult = FALSE;
+					break;
 				}
 			}
-
-			if ( l_ce7ZipFile.CloseArhive(  l_csZipName ) == FALSE )
+			else
 			{
-				Core()->GetLanguage()->GetString( 0x00, 0x17 , &l_csTemp );
-				l_csError.Format( l_csTemp, l_csZipName );
-				Core()->GetMessages()->AddMessage( l_csError, MICON_ERROR );
-				l_boolResult = FALSE;
-				break;
+				CString l_csTemp, l_csMessage, l_csName;
+				Core()->GetLanguage()->GetString(0, 0x30, &l_csTemp );
+				lp_ceItemRoot->GetPath( &l_csName );
+				l_csMessage.Format( l_csTemp, l_csName );
+				Core()->GetMessages()->AddMessage( l_csMessage, MICON_ERROR );
 			}
 		}
 	}
@@ -149,8 +160,6 @@ BOOL CEAction7Zip::StartAction()
 	{
 		UpdateValues( &l_stCurrentFileTime );
 	}
-
-
 	return l_boolResult;
 }
 

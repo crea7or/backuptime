@@ -94,7 +94,7 @@ BOOL CEActionPowerDlg::OnInitDialog()
 
 void CEActionPowerDlg::OnButtonHelp() 
 {
-	HtmlHelp( GetDesktopWindow()->m_hWnd,_T("backuptime.chm::/html/action-power.html>default"), HH_DISPLAY_TOPIC, NULL );
+	ShellExecute(GetDesktopWindow()->m_hWnd, _T("open"), _T("HH.EXE"), _T("ms-its:backuptime.chm::/html/action-power.html"), NULL,SW_SHOWDEFAULT );
 }
 
 void CEActionPowerDlg::OnOK() 

@@ -3,7 +3,6 @@
 #pragma once
 
 #include "CEAction.h"
-#include "CEFilesCopier.h"
 #include "CEAdvancedFilter.h"
 
 

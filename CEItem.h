@@ -105,6 +105,7 @@ public:
 	virtual BOOL ActionZip( const LP7ZIP lp_ce7ZipFile,  CEAction7Zip* lp_ceAction  ) = 0;
 	virtual BOOL ActionCopy( CEItemRoot* lp_ceItemRoot, CEActionCopy* lp_ceAction ) = 0;
 
+	BOOL IsAccessible();
 
 protected:
 

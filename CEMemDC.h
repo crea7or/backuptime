@@ -1,7 +1,7 @@
-// Document modified at : Sunday, August 18, 2002 11:54:47 PM , by user : Pavel Sokolov , from computer : CREA7OR
+// Document modified at : Thursday, July 10, 2014 3:22:02 AM , by user : Pavel Sokolov , from computer : XPDEVELOPMENT
 #pragma once
 //////////////////////////////////////////////////
-// CMemDC - memory DC
+// CEMemDC - memory DC
 //
 // Author: Keith Rule
 // Email:  keithr@europa.com
@@ -16,12 +16,12 @@
 //
 // This class implements a memory Device Context
 
-class CMemDC : public CDC
+class CEMemDC : public CDC
 {
 public:
     
     // constructor sets up the memory DC
-    CMemDC( CDC* pDC ) : CDC()
+    CEMemDC( CDC* pDC ) : CDC()
     {
         ASSERT( pDC != NULL );
         
@@ -46,7 +46,7 @@ public:
     }
     
     // Destructor copies the contents of the mem DC to the original DC
-    ~CMemDC()
+    ~CEMemDC()
     {
         if ( m_boolMemDC ) 
         {    
@@ -64,19 +64,19 @@ public:
     }
     
     // Allow usage as a pointer
-    CMemDC* operator->()
+    CEMemDC* operator->()
 	{
 		return this;
 	}
     // Allow usage as a pointer
-    operator CMemDC*()
+    operator CEMemDC*()
 	{
 		return this;
 	}
     
 private:
     CBitmap  m_boolitmap;      // Offscreen bitmap
-    CBitmap* m_pOldBitmap;  // bitmap originally found in CMemDC
+    CBitmap* m_pOldBitmap;  // bitmap originally found in CEMemDC
     CDC*     m_pDC;         // Saves CDC passed in constructor
     CRect    m_rect;        // Rectangle of drawing area.
     BOOL     m_boolMemDC;      // TRUE if CDC really is a Memory DC.

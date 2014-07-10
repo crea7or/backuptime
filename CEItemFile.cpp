@@ -56,12 +56,12 @@ BOOL CEItemFile::ActionCopy( CEItemRoot* lp_ceItemRoot, CEActionCopy* lp_ceActio
 	CString l_csFromFile, l_csToFile, l_csError, l_csTemp, l_csMessage;
 	GetPath( &l_csFromFile );
 	GetPathByRoot( &l_csToFile , lp_ceItemRoot );
-	DWORD l_dwordToAttr;
+//	DWORD l_dwordToAttr;
 	WIN32_FIND_DATA l_stToFile;// , l_stFromFile;
 	memset( &l_stToFile, 0, sizeof(WIN32_FIND_DATA ));
 	DWORD l_dwordToAttrBackUp = 0;
 
-	BOOL l_boolCopyFile = TRUE, l_boolReadOnlyReset = FALSE;
+	BOOL l_boolCopyFile = TRUE, l_boolFixTargetAttributes = FALSE;
 	
 	// only new or modified?
 	if ( lp_ceAction->GetOptionOnlyNewAndModified())
@@ -87,7 +87,11 @@ BOOL CEItemFile::ActionCopy( CEItemRoot* lp_ceItemRoot, CEActionCopy* lp_ceActio
 				// we have newer file! backup it but check the read only flag first
 				if (( l_stToFile.dwFileAttributes & FILE_ATTRIBUTE_READONLY ) > 0 )
 				{
-					l_boolReadOnlyReset = TRUE;
+					l_boolFixTargetAttributes = TRUE;
+				}
+				if (( l_stToFile.dwFileAttributes & FILE_ATTRIBUTE_HIDDEN ) > 0 )
+				{
+					l_boolFixTargetAttributes = TRUE;
 				}
 			}
 			else
@@ -103,10 +107,10 @@ BOOL CEItemFile::ActionCopy( CEItemRoot* lp_ceItemRoot, CEActionCopy* lp_ceActio
 		//
 		// System file copying
 		//
-		if ( l_boolReadOnlyReset )
+		if ( l_boolFixTargetAttributes )
 		{
-			// readonly flag found, remove it
-			l_stToFile.dwFileAttributes &= ~FILE_ATTRIBUTE_READONLY;
+			// readonly or hidden flag found, remove it
+			l_stToFile.dwFileAttributes &= ~( FILE_ATTRIBUTE_READONLY | FILE_ATTRIBUTE_HIDDEN );
 			if ( CEFile::SetFileAttributes( l_csToFile, l_stToFile.dwFileAttributes ) == FALSE )
 			{
 				l_boolCopyFile = FALSE;
@@ -120,16 +124,14 @@ BOOL CEItemFile::ActionCopy( CEItemRoot* lp_ceItemRoot, CEActionCopy* lp_ceActio
 			l_boolResult = CopyFileEx( l_csFromFile, l_csToFile , NULL, NULL, NULL, COPY_FILE_ALLOW_DECRYPTED_DESTINATION | 0x00000800 ); // 0x00000800 = COPY_FILE_COPY_SYMLINK
 			if ( l_boolResult )
 			{
-				l_boolResult = CEFile::CopyFileAttributes( l_csFromFile, l_csToFile , lp_ceAction->GetOptionCopyFileAccessRights());
+				l_boolResult = CEFile::CopyFileAttributes( l_csFromFile, l_csToFile );
 			}
 			else
 			{
-				// Restore read only flag if set
-				if ( l_boolReadOnlyReset )
+				// Restore original attributes if changed
+				if ( l_boolFixTargetAttributes )
 				{
-					l_dwordToAttr = CEFile::GetFileAttributes( l_csToFile );
-					l_dwordToAttr |= FILE_ATTRIBUTE_READONLY;
-					CEFile::SetFileAttributes( l_csToFile, l_dwordToAttr );
+					CEFile::SetFileAttributes( l_csToFile, l_dwordToAttrBackUp );
 				}				
 				CEFileError l_ceError( l_csFromFile );
 			}

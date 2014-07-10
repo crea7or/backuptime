@@ -24,8 +24,9 @@ public:
 
 	LPFILTERSCONTAINER GetFilters();
 
-protected:
 
+
+protected:
 
 	LPFOLDER GetOwner()
 	{

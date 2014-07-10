@@ -376,16 +376,9 @@ BOOL CEAbstractContainer::Serialize( CArchive* lp_mfcArchive )
 BOOL CEAbstractContainer::IsValid( CEAbstractContainer* lp_ceContainer)
 {
 	BOOL l_boolResult = FALSE;
-	try
+	if ( dynamic_cast< LPABSTRACTCONTAINER >( lp_ceContainer ) != NULL )
 	{
-		if ( dynamic_cast< LPABSTRACTCONTAINER >( lp_ceContainer ) != NULL )
-		{
-			l_boolResult = TRUE;
-		}
-	}
-	catch(...)
-	{
-		Core()->GetMessages()->AddMessage( _T("Container Access Violation"), MICON_ERROR );
+		l_boolResult = TRUE;
 	}
 	return l_boolResult;
 }
