@@ -38,10 +38,7 @@ public:
 	{
 		return 0;
 	};
-	virtual BOOL RemoveLocaly( BOOL )
-	{
-		return FALSE;
-	};
+		
 	virtual void SetSize( DWORD64 )
 	{
 	};
@@ -102,8 +99,12 @@ public:
 	void GetPathByRoot( LPSTRING lp_csString , CEItemRoot* lp_ceItemRoot );
 	void GetRelativePath( LPSTRING lp_csString );
 
-	virtual BOOL ActionZip( const LP7ZIP lp_ce7ZipFile,  CEAction7Zip* lp_ceAction  ) = 0;
+	virtual BOOL ActionZip( const LP7ZIP lp_ce7ZipFile, CEAction7Zip* lp_ceAction ) = 0;
 	virtual BOOL ActionCopy( CEItemRoot* lp_ceItemRoot, CEActionCopy* lp_ceAction ) = 0;
+	virtual BOOL RemoveLocaly( BOOL, CEActionDelete* ) = 0;
+//	{
+//		return FALSE;
+//	};
 
 	BOOL IsAccessible();
 

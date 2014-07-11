@@ -86,7 +86,9 @@ BOOL CEAction7Zip::StartAction()
 	FILETIME l_stCurrentFileTime;
 	GetSystemTimeAsFileTime( &l_stCurrentFileTime );
 	// time of the last backup
-		
+	
+
+
 	// precalculate time of next backup
 	CalculateFullBackup( &l_stCurrentFileTime );
 	// precalculate time of next backup
@@ -122,6 +124,10 @@ BOOL CEAction7Zip::StartAction()
 		{
 			if ( lp_ceItemRoot->IsAccessible())
 			{
+				m_dword64CopiedFiles = 0;
+				m_dword64NotCopiedFiles = 0;
+				m_dword64CopiedSize = 0;
+
 				l_csZipName.Empty();
 				lp_ceItemRoot->GetPath( &l_csZipName );
 				CEHelper::CompleteSlash( &l_csZipName );
@@ -144,9 +150,29 @@ BOOL CEAction7Zip::StartAction()
 					l_boolResult = FALSE;
 					break;
 				}
+				else
+				{
+					CString l_csTemp, l_csMessage, l_csSizeFiles, l_csSizeArchive;
+					Core()->GetLanguage()->GetString(0, 0x32, &l_csTemp );
+					CEHelper::MakeBytesSizeString( &l_csSizeFiles, m_dword64CopiedSize );
+					
+					DWORD64 l_dword64SizeFile = 0;
+					CEFile::GetLength( l_csZipName, &l_dword64SizeFile );
+					CEHelper::MakeBytesSizeString( &l_csSizeArchive, l_dword64SizeFile );
+				
+					l_csMessage.Format( l_csTemp, l_csZipName, m_dword64CopiedFiles, m_dword64NotCopiedFiles );
+					l_csMessage += _T(" ") + l_csSizeFiles;
+
+					Core()->GetLanguage()->GetString(0, 0x33, &l_csTemp );
+					l_csSizeFiles.Format( l_csTemp, l_csSizeArchive );
+					l_csMessage += l_csSizeFiles;
+					
+					Core()->GetMessages()->AddMessage( l_csMessage, MICON_INFO );
+				}
 			}
 			else
 			{
+				l_boolResult = FALSE;
 				CString l_csTemp, l_csMessage, l_csName;
 				Core()->GetLanguage()->GetString(0, 0x30, &l_csTemp );
 				lp_ceItemRoot->GetPath( &l_csName );

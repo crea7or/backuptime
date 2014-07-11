@@ -30,6 +30,19 @@ public:
 
 	virtual BOOL Serialize( CArchive* lp_mfcArchive );
 
+	void CountFileCopied()
+	{
+		m_dword64CopiedFiles++;
+	}
+	void CountFileNotCopied()
+	{
+		m_dword64NotCopiedFiles++;
+	}
+	void AddCopiedSize( DWORD64 l_dword64Size)
+	{
+		m_dword64CopiedSize += l_dword64Size;
+	}
+
 protected:
 
 	CEFoldersContainer m_ceSourceFolders;
@@ -37,6 +50,9 @@ protected:
 	
 	CEAction7Zip* mp_ceParentCopy;
 
+	DWORD64 m_dword64CopiedFiles;
+	DWORD64 m_dword64NotCopiedFiles;
+	DWORD64 m_dword64CopiedSize;
 
 };
 

@@ -20,9 +20,7 @@ CEActionCopy::CEActionCopy() : CEAction( TYPE_ACTION_COPY )
 {
 	m_byteVersion = ACTION_COPY_VERSION;
 	mp_ceParentCopy = NULL;
-
-	m_boolCopyFileAccessRights = FALSE;
-
+	m_boolUnusedOption = FALSE;
 }
 
 CEActionCopy::~CEActionCopy()
@@ -58,7 +56,7 @@ BOOL CEActionCopy::Serialize( CArchive* lp_mfcArchive )
 		if ( lp_mfcArchive->IsStoring())
 		{
 			l_boolResult = CEAdvancedFilter::Serialize( lp_mfcArchive );
-			*lp_mfcArchive << m_boolCopyFileAccessRights;
+			*lp_mfcArchive << m_boolUnusedOption;
 		}
 		else
 		{
@@ -73,7 +71,7 @@ BOOL CEActionCopy::Serialize( CArchive* lp_mfcArchive )
 			else
 			{
 				l_boolResult = CEAdvancedFilter::Serialize( lp_mfcArchive );
-				*lp_mfcArchive >> m_boolCopyFileAccessRights;
+				*lp_mfcArchive >> m_boolUnusedOption;
 			}
 		}
 	}
@@ -95,6 +93,8 @@ LPENTRY CEActionCopy::GetNewCopy()
 BOOL CEActionCopy::StartAction()
 {
 	BOOL l_boolResult = TRUE;
+
+
 
 	// time of the last backup
 	FILETIME l_stCurrentFileTime;
@@ -123,6 +123,10 @@ BOOL CEActionCopy::StartAction()
 		{
 			if ( lp_ceItemRoot->IsAccessible())
 			{
+				m_dword64CopiedFiles = 0;
+				m_dword64NotCopiedFiles = 0;
+				m_dword64CopiedSize = 0;
+
 				for ( int l_intCnt = 0; l_intCnt < l_intCount; l_intCnt++ )
 				{
 					lp_ceItemFromRoot = l_ceItemsContainerSrc.GetAt( l_intCnt );
@@ -132,9 +136,18 @@ BOOL CEActionCopy::StartAction()
 						l_boolResult = FALSE;
 					}
 				}
+
+				CString l_csTemp, l_csMessage, l_csName, l_csSize;
+				Core()->GetLanguage()->GetString(0, 0x31, &l_csTemp );
+				lp_ceItemRoot->GetPath( &l_csName );
+				CEHelper::MakeBytesSizeString( &l_csSize, m_dword64CopiedSize );
+				l_csMessage.Format( l_csTemp, l_csName, m_dword64CopiedFiles, m_dword64NotCopiedFiles );
+				l_csMessage += _T(" ") + l_csSize;
+				Core()->GetMessages()->AddMessage( l_csMessage, MICON_INFO );
 			}
 			else
 			{
+				l_boolResult = FALSE;
 				CString l_csTemp, l_csMessage, l_csName;
 				Core()->GetLanguage()->GetString(0, 0x30, &l_csTemp );
 				lp_ceItemRoot->GetPath( &l_csName );

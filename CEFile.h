@@ -89,10 +89,10 @@ public:
 	BOOL SetFileTime( LPFILETIME lpCreationTime, LPFILETIME lpLastAccessTime, LPFILETIME lpLastWriteTime );
 
 // Static Operatiors
-//	static BOOL CopyFile( LPCTSTR lp_strFromName, LPCTSTR lp_strToName, const BOOL l_boolCopyAccessRights,  LPBYTE lp_byteBuffer, DWORD l_dwordBufferSize );
+//	static BOOL CopyFile( LPCTSTR lp_strFromName, LPCTSTR lp_strToName, LPBYTE lp_byteBuffer, DWORD l_dwordBufferSize );
 	static BOOL CopyFileAttributes( LPCTSTR lp_strFileFrom, LPCTSTR lp_strFileTo );
 	static BOOL CopyFileAttributes( CEFile* lp_strFileFrom, CEFile* lp_strFileTo );
-	static BOOL CopyFolderAttributes( LPCTSTR lp_strFileFrom, LPCTSTR lp_strFileTo, BOOL l_boolCopyAccessRights = FALSE );
+	static BOOL CopyFolderAttributes( LPCTSTR lp_strFileFrom, LPCTSTR lp_strFileTo );
 
 	
 	static BOOL SetFileAttributes( LPCTSTR lp_strName, DWORD l_dwordAttr );
@@ -106,6 +106,7 @@ public:
 	static BOOL RemoveFolder( LPCTSTR lpszFolderName );
 	static BOOL GetStatus( LPCTSTR lp_strFileName , WIN32_FIND_DATA* lp_stStatus );
 	static BOOL GetLength( LPCTSTR lp_strFileName , LPDWORD lp_dwordSize );
+	static BOOL GetLength( LPCTSTR lp_strFileName , DWORD64* lp_dword64Size );
 	static BOOL IsExist( LPCTSTR lp_strName );
 	static BOOL DeleteExist( LPCTSTR lp_strName );
 	static BOOL IsDriveName( LPCTSTR lp_strName );

@@ -1,4 +1,4 @@
-// Document modified at : Saturday, March 09, 2013 5:34:01 PM , by user : Pavel Sokolov , from computer : CREA7OR
+// Document modified at : Friday, July 11, 2014 8:24:47 PM , by user : Pavel Sokolov , from computer : XPDEVELOPMENT
 // modified at : Sunday, December 01, 2002 05:52:55 PM , by user : Pavel Sokolov , from computer : CREA7OR, build 3408
 // modified at : Wednesday, November 27, 2002 04:15:04 AM , by user : Pavel Sokolov , from computer : CREA7OR, build 3207
 // modified at : Saturday, November 16, 2002 10:04:26 PM , by user : Pavel Sokolov , from computer : CREA7OR, build 3078
@@ -6,12 +6,10 @@
 // modified at : Thursday, April 18, 2002 00:33:00 AM , by user : Pavel Sokolov , from computer : CREA7OR
 #pragma once
 
-/*
 #ifdef NDEBUG // /Og (global optimizations), /Os (favor small code), /Oy (no frame pointers)
 #pragma optimize("gy",on)
 #pragma comment(linker,"/FILEALIGN:0x200")
 #endif
-*/
 
 #define WINVER 0x0501
 #define _WIN32_WINNT 0x0501
@@ -19,6 +17,7 @@
 #define _AFX_NO_MFC_CONTROLS_IN_DIALOGS 
 #pragma warning( disable : 4097 ) //7zip
 #pragma warning( disable : 4150 )  // CDirItem
+#pragma warning( disable : 4711 )  // automatic inline expansion
 
 #define _CRT_SECURE_NO_WARNINGS
 

@@ -76,13 +76,27 @@ BOOL CEActionDelete::StartAction()
 	for ( int l_intCnt = 0; l_intCnt < l_intCount; l_intCnt++ )
 	{
 		lp_ceItemRoot = l_ceItemsContainerSrc.GetAt( l_intCnt );
-		if( ! lp_ceItemRoot->RemoveItemsLocaly( TYPE_ITEM_FILE, m_boolDeleteReadOnly ))
+
+		m_dword64CopiedFiles = 0;
+		m_dword64NotCopiedFiles = 0;
+		m_dword64CopiedSize = 0;
+
+		if( ! lp_ceItemRoot->RemoveItemsLocaly( TYPE_ITEM_FILE, m_boolDeleteReadOnly, this ))
 		{
 			l_boolResult = FALSE;
 		}
+
+		CString l_csTemp, l_csMessage, l_csName, l_csSize;
+		Core()->GetLanguage()->GetString(0, 0x34, &l_csTemp );
+		lp_ceItemRoot->GetPath( &l_csName );
+		CEHelper::MakeBytesSizeString( &l_csSize, m_dword64CopiedSize );
+		l_csMessage.Format( l_csTemp, l_csName, m_dword64CopiedFiles, m_dword64NotCopiedFiles );
+		l_csMessage += _T(" ") + l_csSize;
+		Core()->GetMessages()->AddMessage( l_csMessage, MICON_INFO );
+
 		if ( m_boolDeleteFolders )
 		{
-			if( ! lp_ceItemRoot->RemoveItemsLocaly( TYPE_ITEM_FOLDER, m_boolDeleteReadOnly ))
+			if( ! lp_ceItemRoot->RemoveItemsLocaly( TYPE_ITEM_FOLDER, m_boolDeleteReadOnly, this ))
 			{
 				l_boolResult = FALSE;
 			}

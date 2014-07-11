@@ -56,8 +56,7 @@ BOOL CEItemFile::ActionCopy( CEItemRoot* lp_ceItemRoot, CEActionCopy* lp_ceActio
 	CString l_csFromFile, l_csToFile, l_csError, l_csTemp, l_csMessage;
 	GetPath( &l_csFromFile );
 	GetPathByRoot( &l_csToFile , lp_ceItemRoot );
-//	DWORD l_dwordToAttr;
-	WIN32_FIND_DATA l_stToFile;// , l_stFromFile;
+	WIN32_FIND_DATA l_stToFile;
 	memset( &l_stToFile, 0, sizeof(WIN32_FIND_DATA ));
 	DWORD l_dwordToAttrBackUp = 0;
 
@@ -124,10 +123,20 @@ BOOL CEItemFile::ActionCopy( CEItemRoot* lp_ceItemRoot, CEActionCopy* lp_ceActio
 			l_boolResult = CopyFileEx( l_csFromFile, l_csToFile , NULL, NULL, NULL, COPY_FILE_ALLOW_DECRYPTED_DESTINATION | 0x00000800 ); // 0x00000800 = COPY_FILE_COPY_SYMLINK
 			if ( l_boolResult )
 			{
+				// Stats
+				lp_ceAction->CountFileCopied();
+				DWORD64 l_dword64SizeFile = l_stToFile.nFileSizeLow | ( DWORD64(l_stToFile.nFileSizeHigh) << 32 );
+				lp_ceAction->AddCopiedSize( l_dword64SizeFile );
+				// Stats
+
 				l_boolResult = CEFile::CopyFileAttributes( l_csFromFile, l_csToFile );
 			}
 			else
 			{
+				// Stats
+				lp_ceAction->CountFileNotCopied();
+				// Stats
+
 				// Restore original attributes if changed
 				if ( l_boolFixTargetAttributes )
 				{
@@ -187,6 +196,15 @@ BOOL CEItemFile::ActionZip( const LP7ZIP lp_ce7ZipFile,  CEAction7Zip* lp_ceActi
 		
 		if ( l_boolResult )
 		{
+			//Stats
+			lp_ceAction->CountFileCopied();
+			DWORD64 l_dword64SizeFile = 0;
+			if ( CEFile::GetLength( l_csFullFileName, &l_dword64SizeFile ))
+			{
+				lp_ceAction->AddCopiedSize( l_dword64SizeFile );
+			}
+			//Stats
+
 			if ( Core()->GetSystemSet()->m_boolIncludeCopiedFilesInLog )
 			{
 				Core()->GetLanguage()->GetString( 0x00, 0x2E, &l_csTemp );
@@ -196,6 +214,10 @@ BOOL CEItemFile::ActionZip( const LP7ZIP lp_ce7ZipFile,  CEAction7Zip* lp_ceActi
 		}
 		else
 		{
+			//Stats
+			lp_ceAction->CountFileNotCopied();
+			//Stats
+
 			//
 			Core()->GetLanguage()->GetString( 0x00, 0x20, &l_csTemp );
 			l_csError.Format( l_csTemp, l_csFullFileName );
@@ -225,7 +247,7 @@ BOOL CEItemFile::ActionZip( const LP7ZIP lp_ce7ZipFile,  CEAction7Zip* lp_ceActi
 	return l_boolResult;
 }*/
 
-BOOL CEItemFile::RemoveLocaly( BOOL l_boolRemoveReadOnly )
+BOOL CEItemFile::RemoveLocaly( BOOL l_boolRemoveReadOnly, CEActionDelete* lp_ceActionDelete )
 {
 	BOOL l_boolResult;
 	CString l_csFullFileName;
@@ -240,7 +262,23 @@ BOOL CEItemFile::RemoveLocaly( BOOL l_boolRemoveReadOnly )
 			CEFile::SetFileAttributes( l_csFullFileName, l_dwordAttr );
 		}
 	}
+	
+	DWORD64 l_dword64Size = 0;
+	CEFile::GetLength( l_csFullFileName, &l_dword64Size );
 	l_boolResult = CEFile::Remove( l_csFullFileName );
+
+	// stats
+	if ( l_boolResult )
+	{
+		lp_ceActionDelete->CountFileCopied();
+		lp_ceActionDelete->AddCopiedSize( l_dword64Size );
+	}
+	else
+	{
+		lp_ceActionDelete->CountFileNotCopied();
+	}
+	// stats
+
 	return l_boolResult;
 }
 

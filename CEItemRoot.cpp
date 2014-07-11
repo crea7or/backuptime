@@ -84,7 +84,7 @@ DWORD64 CEItemRoot::GetTypesCount( const TYPE_ITEM l_enType )
 	return l_dword64Count;
 }
 
-BOOL CEItemRoot::RemoveItemsLocaly( const TYPE_ITEM l_enType, BOOL l_boolRemoveReadOnly  )
+BOOL CEItemRoot::RemoveItemsLocaly( const TYPE_ITEM l_enType, BOOL l_boolRemoveReadOnly, CEActionDelete* lp_ceActionDelete )
 {
 	BOOL l_boolResult = TRUE;
 	int l_intCount = m_caItems.GetSize();
@@ -94,7 +94,7 @@ BOOL CEItemRoot::RemoveItemsLocaly( const TYPE_ITEM l_enType, BOOL l_boolRemoveR
 
 		if ( m_caItems[ l_intCount ]->GetType() == l_enType )
 		{
-			if( ! m_caItems[ l_intCount ]->RemoveLocaly( l_boolRemoveReadOnly ))
+			if( ! m_caItems[ l_intCount ]->RemoveLocaly( l_boolRemoveReadOnly, lp_ceActionDelete ))
 			{
 				l_boolResult = FALSE;
 			}

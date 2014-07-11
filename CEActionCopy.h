@@ -31,13 +31,18 @@ public:
 	{
 		return &m_ceDestinationFolders;
 	}
-	BOOL GetOptionCopyFileAccessRights()
+
+	void CountFileCopied()
 	{
-		return m_boolCopyFileAccessRights;
+		m_dword64CopiedFiles++;
 	}
-	void SetOptionCopyFileAccessRights( BOOL l_boolCopy )
+	void CountFileNotCopied()
 	{
-		m_boolCopyFileAccessRights = l_boolCopy;
+		m_dword64NotCopiedFiles++;
+	}
+	void AddCopiedSize( DWORD64 l_dword64Size)
+	{
+		m_dword64CopiedSize += l_dword64Size;
 	}
 
 protected:
@@ -55,7 +60,11 @@ protected:
 
 	// local, precalculated value
 //	BOOL m_boolNextFullBackup;
-	BOOL m_boolCopyFileAccessRights;
+	BOOL m_boolUnusedOption;
+
+	DWORD64 m_dword64CopiedFiles;
+	DWORD64 m_dword64NotCopiedFiles;
+	DWORD64 m_dword64CopiedSize;
 
 
 	CEFoldersContainer m_ceSourceFolders;

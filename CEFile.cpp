@@ -295,6 +295,22 @@ DWORD64 CEFile::GetLength()
 	return l_dword64size;
 }
 
+BOOL CEFile::GetLength( LPCTSTR lp_strFileName , DWORD64* lp_dword64Size )
+{
+	BOOL l_boolResult = TRUE;
+	WIN32_FIND_DATA l_stToFile;
+	memset( &l_stToFile, 0, sizeof(WIN32_FIND_DATA ));
+	if ( CEFile::GetStatus( lp_strFileName , &l_stToFile ))
+	{
+		*lp_dword64Size = l_stToFile.nFileSizeLow | ( DWORD64(l_stToFile.nFileSizeHigh) << 32 );
+	}
+	else
+	{
+		l_boolResult = FALSE;
+	}
+	return l_boolResult;
+}
+
 BOOL CEFile::IsValid()
 {
 	if ( m_hFile != INVALID_HANDLE_VALUE )
@@ -554,8 +570,9 @@ BOOL CEFile::CopyFileAttributes( CEFile* lp_ceFileFrom, CEFile* lp_ceFileTo )
 // 				}
 // 				else
 //				{
-					l_boolResult = TRUE;
-//			}
+//					l_boolResult = TRUE;
+//				}
+				l_boolResult = TRUE;
 			}
 		}
 		else
@@ -566,7 +583,7 @@ BOOL CEFile::CopyFileAttributes( CEFile* lp_ceFileFrom, CEFile* lp_ceFileTo )
 	return l_boolResult;
 }
 
-BOOL CEFile::CopyFolderAttributes( LPCTSTR lp_strFileFrom, LPCTSTR lp_strFileTo, BOOL l_boolCopyAccessRights )
+BOOL CEFile::CopyFolderAttributes( LPCTSTR lp_strFileFrom, LPCTSTR lp_strFileTo )
 {
 	BOOL l_boolResult = FALSE;
 	DWORD l_dwordToFileAttr;
@@ -576,6 +593,7 @@ BOOL CEFile::CopyFolderAttributes( LPCTSTR lp_strFileFrom, LPCTSTR lp_strFileTo,
 	{
 		if ( SetFileAttributes( lp_strFileTo, l_dwordToFileAttr ))
 		{
+			/*
 			if ( l_boolCopyAccessRights )
 			{
 				PSECURITY_DESCRIPTOR lp_stSecurityDescriptor = NULL;
@@ -605,6 +623,8 @@ BOOL CEFile::CopyFolderAttributes( LPCTSTR lp_strFileFrom, LPCTSTR lp_strFileTo,
 			{
 				l_boolResult = TRUE;
 			}
+			*/
+			l_boolResult = TRUE;
 		}
 		else
 		{

@@ -43,7 +43,7 @@ CEItemFolder* CEItemFolder::GetRoot()
 	}
 }
 
-BOOL CEItemFolder::RemoveLocaly( BOOL l_boolRemoveReadOnly )
+BOOL CEItemFolder::RemoveLocaly( BOOL l_boolRemoveReadOnly, CEActionDelete* /*lp_ceActionDelete*/ )
 {
 	BOOL l_boolResult = FALSE;
 	CString l_csRequest;
@@ -129,24 +129,7 @@ void CEItemFolder::EnumLocalFolder( BOOL l_boolEnumerateSubFolders )
     FindClose( l_hHandle );
 }
 
-//BOOL CEItemFolder::CopyLocaly( CEItemRoot* lp_ceItemRoot, const DWORD /*l_dwordCopyFlags*/, LPBYTE /*lp_byteBuffer*/, DWORD /*l_dwordSize*/ )
-//{
-//	BOOL l_boolResult = FALSE;
-//	DWORD l_dwordAttr;
-//	CString l_csFolder;
-//	GetPath( &l_csFolder );
-//	l_dwordAttr = CEFile::GetFileAttributes( l_csFolder );
-//	l_csFolder.Empty();
-//	GetPathByRoot( &l_csFolder, lp_ceItemRoot );
-//	l_boolResult = CreateLocaly( l_csFolder );
-//	if ( l_dwordAttr != INVALID_FILE_ATTRIBUTES )
-//	{
-//		CEFile::SetFileAttributes( l_csFolder, l_dwordAttr );
-//	}
-//	return l_boolResult;
-//}
-
-BOOL CEItemFolder::ActionCopy( CEItemRoot* lp_ceItemRoot, CEActionCopy* lp_ceAction )
+BOOL CEItemFolder::ActionCopy( CEItemRoot* lp_ceItemRoot, CEActionCopy* /*lp_ceAction*/ )
 {
 	BOOL l_boolResult = FALSE;
 	CString l_csFolderFrom, l_csFolderTo;
@@ -156,7 +139,7 @@ BOOL CEItemFolder::ActionCopy( CEItemRoot* lp_ceItemRoot, CEActionCopy* lp_ceAct
 	l_boolResult = CreateLocaly( l_csFolderTo );
 	if ( l_boolResult )
 	{
-		l_boolResult = CEFile::CopyFolderAttributes( l_csFolderFrom, l_csFolderTo, lp_ceAction->GetOptionCopyFileAccessRights());
+		l_boolResult = CEFile::CopyFolderAttributes( l_csFolderFrom, l_csFolderTo );
 	}
 
 	return l_boolResult;

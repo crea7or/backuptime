@@ -43,7 +43,24 @@ public:
 		m_boolDeleteReadOnly = l_boolDelereReadOnly;
 	}
 
+	void CountFileCopied()
+	{
+		m_dword64CopiedFiles++;
+	}
+	void CountFileNotCopied()
+	{
+		m_dword64NotCopiedFiles++;
+	}
+	void AddCopiedSize( DWORD64 l_dword64Size)
+	{
+		m_dword64CopiedSize += l_dword64Size;
+	}
+
 protected:
+
+	DWORD64 m_dword64CopiedFiles;
+	DWORD64 m_dword64NotCopiedFiles;
+	DWORD64 m_dword64CopiedSize;
 
 	CEFoldersContainer m_ceSourceFolders;
 	BOOL m_boolDeleteFolders;

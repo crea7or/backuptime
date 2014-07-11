@@ -14,7 +14,7 @@ public:
 
 	virtual void GetMostHighSize( DWORD64* lp_dword64size );
 	virtual DWORD64 GetSize();
-	BOOL RemoveItemsLocaly( const TYPE_ITEM l_enType, BOOL l_boolRemoveReadOnly );
+	BOOL RemoveItemsLocaly( const TYPE_ITEM l_enType, BOOL l_boolRemoveReadOnly, CEActionDelete* lp_ceActionDelete );
 	DWORD64 GetTypesCount( const TYPE_ITEM l_enType );
 
 	void SetUp( LPFOLDER lp_ceFolder, BOOL l_boolEnumerate = TRUE );
