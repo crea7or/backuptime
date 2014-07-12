@@ -639,6 +639,52 @@ BOOL CEFile::CopyFolderAttributes( LPCTSTR lp_strFileFrom, LPCTSTR lp_strFileTo 
 	return l_boolResult;
 }
 
+BOOL CEFile::ShellCopy( LPCTSTR lp_strFileFrom, LPCTSTR lp_strFileTo )
+{
+	BOOL l_boolResult = FALSE;
+		
+	int l_intSizeFrom = _tcslen( lp_strFileFrom );
+	LPWSTR lp_strFrom = (LPWSTR)malloc(( l_intSizeFrom + 2 ) * sizeof( TCHAR ));
+	memset( lp_strFrom, 0, ( l_intSizeFrom + 2 ) * sizeof( TCHAR ));
+	memcpy( lp_strFrom, lp_strFileFrom, l_intSizeFrom * sizeof( TCHAR ));
+
+	int l_intSizeTo = _tcslen( lp_strFileTo );
+	LPWSTR lp_strTo = (LPWSTR)malloc(( l_intSizeTo + 2 ) * sizeof( TCHAR ));
+	memset( lp_strTo, 0, ( l_intSizeTo + 2 ) * sizeof( TCHAR ));
+	memcpy( lp_strTo, lp_strFileTo, l_intSizeTo * sizeof( TCHAR ));
+
+	SHFILEOPSTRUCT l_stFileOp;
+	memset( &l_stFileOp, 0, sizeof( l_stFileOp ));
+
+	l_stFileOp.hwnd = 0;
+	l_stFileOp.wFunc = FO_COPY;
+	l_stFileOp.pFrom = lp_strFrom;
+	l_stFileOp.pTo = lp_strTo;
+	l_stFileOp.fFlags = FOF_SILENT | FOF_NOCONFIRMATION | FOF_NOERRORUI | FOF_NOCONFIRMMKDIR;
+
+	int l_intResult = SHFileOperation( &l_stFileOp );
+	if( l_intResult == 0 )
+	{
+		l_boolResult = TRUE;
+	}
+
+	free( lp_strFrom );
+	free( lp_strTo );
+
+	return l_boolResult;
+}
+
+BOOL CEFile::ApiCopy( LPCTSTR lp_strFileFrom, LPCTSTR lp_strFileTo )
+{
+	return CopyFileEx( lp_strFileFrom, lp_strFileTo , NULL, NULL, NULL, COPY_FILE_ALLOW_DECRYPTED_DESTINATION | 0x00000800 ); // 0x00000800 = COPY_FILE_COPY_SYMLINK
+}
+
+BOOL CEFile::IsSameFileTime( FILETIME* lp_strFileFirst, FILETIME* lp_strFileSecond, DWORD l_dwordResolution )
+{
+	DWORD64 l_dword64fileTime1 = ( lp_strFileFirst->dwLowDateTime | ( DWORD64(lp_strFileFirst->dwHighDateTime) << 32 )) / l_dwordResolution;
+	DWORD64 l_dword64fileTime2 = ( lp_strFileSecond->dwLowDateTime | ( DWORD64(lp_strFileSecond->dwHighDateTime) << 32 )) / l_dwordResolution;
+	return ( l_dword64fileTime1 == l_dword64fileTime2 );
+}
 
 BOOL CEFile::IsExist( LPCTSTR lp_strName )
 {
@@ -1013,3 +1059,4 @@ BOOL CEFile::IsDots( LPCTSTR lp_strName )
 		return TRUE;
 	}
 }
+

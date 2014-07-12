@@ -18,37 +18,6 @@ CEItemFile::~CEItemFile()
 {
 }
 
-//BOOL CEItemFile::CopyLocaly( CEItemRoot* /*lp_ceItemRoot*/, const DWORD /*l_dwordCopyFlags*/, LPBYTE /*lp_byteBuffer*/, DWORD /*l_dwordSize*/ )
-//{
-//	return FALSE;
-//}
-/*
-BOOL CEItemFile::CopyLocaly( CEItemRoot* lp_ceItemRoot, const DWORD l_dwordCopyFlags, LPBYTE lp_byteBuffer, DWORD l_dwordSize )
-{
-	BOOL l_boolResult = FALSE;
-	CString l_csFromFile, l_csToFile, l_csError, l_csTemp;
-	GetPath( &l_csFromFile );
-	GetPathByRoot( &l_csToFile , lp_ceItemRoot );
-	
-	if ( Core()->GetRunTimeSet()->m_boolSystemCopy )
-	{
-		l_boolResult = CEFile::CopyFileSystem( l_csFromFile , l_csToFile , l_dwordCopyFlags );
-	}
-	else
-	{
-		l_boolResult = CEFile::CopyFile( l_csFromFile , l_csToFile , l_dwordCopyFlags, lp_byteBuffer, l_dwordSize );
-	}
-
-	if ( ! l_boolResult )
-	{
-		Core()->GetLanguage()->GetString( 0x00, 0x18, &l_csTemp );
-		l_csError.Format( l_csTemp, l_csFromFile ,  l_csToFile );
-		Core()->GetMessages()->AddMessage( l_csError, MICON_ERROR );
-	}
-	return l_boolResult;
-}
-*/
-
 BOOL CEItemFile::ActionCopy( CEItemRoot* lp_ceItemRoot, CEActionCopy* lp_ceAction )
 {
 	BOOL l_boolResult = TRUE;
@@ -79,10 +48,17 @@ BOOL CEItemFile::ActionCopy( CEItemRoot* lp_ceItemRoot, CEActionCopy* lp_ceActio
 		//check target
 		if ( CEFile::GetStatus( l_csToFile , &l_stToFile ))
 		{
+			l_dwordToAttrBackUp = l_stToFile.dwFileAttributes;
+
 			// target file is found
-			if ( CompareFileTime( &m_ftLastWriteTime, &l_stToFile.ftLastWriteTime ) > 0 )
+			DWORD l_dwordResolution = 1;
+			if ( l_dwordToAttrBackUp & FILE_ATTRIBUTE_OFFLINE )
 			{
-				l_dwordToAttrBackUp = l_stToFile.dwFileAttributes;
+				// Offline files in OneDrive have resolutions 1 sec.
+				l_dwordResolution = 10000000;
+			}
+			if ( CEFile::IsSameFileTime( &m_ftLastWriteTime, &l_stToFile.ftLastWriteTime, l_dwordResolution ) == FALSE )
+			{				
 				// we have newer file! backup it but check the read only flag first
 				if (( l_stToFile.dwFileAttributes & FILE_ATTRIBUTE_READONLY ) > 0 )
 				{
@@ -92,6 +68,10 @@ BOOL CEItemFile::ActionCopy( CEItemRoot* lp_ceItemRoot, CEActionCopy* lp_ceActio
 				{
 					l_boolFixTargetAttributes = TRUE;
 				}
+				// 128 809 273 928 753 750 normal ntfs
+				// 128 809 273 920 000 000 onedrive offline
+				// 128 809 274 038 597 500
+				// 128 809 274 030 000 000 
 			}
 			else
 			{
@@ -120,7 +100,15 @@ BOOL CEItemFile::ActionCopy( CEItemRoot* lp_ceItemRoot, CEActionCopy* lp_ceActio
 		
 		if ( l_boolCopyFile )
 		{
-			l_boolResult = CopyFileEx( l_csFromFile, l_csToFile , NULL, NULL, NULL, COPY_FILE_ALLOW_DECRYPTED_DESTINATION | 0x00000800 ); // 0x00000800 = COPY_FILE_COPY_SYMLINK
+			if ( l_dwordToAttrBackUp & FILE_ATTRIBUTE_OFFLINE )
+			{
+				l_boolResult = CEFile::ShellCopy( l_csFromFile, l_csToFile );
+			}
+			else
+			{
+				l_boolResult = CopyFileEx( l_csFromFile, l_csToFile , NULL, NULL, NULL, COPY_FILE_ALLOW_DECRYPTED_DESTINATION | 0x00000800 ); // 0x00000800 = COPY_FILE_COPY_SYMLINK
+			}
+			
 			if ( l_boolResult )
 			{
 				// Stats
@@ -227,25 +215,6 @@ BOOL CEItemFile::ActionZip( const LP7ZIP lp_ce7ZipFile,  CEAction7Zip* lp_ceActi
 	
 	return l_boolResult;
 }
-
-/*BOOL CEItemFile::Zip( const LP7ZIP lp_ce7ZipFile )
-//{
-	//BOOL l_boolResult = FALSE;
-	//CString l_csFullFileName, l_csShortFileName, l_csError, l_csTemp;
-	//GetPath( &l_csFullFileName );
-	GetRelativePath( &l_csShortFileName );
-	if ( lp_ce7ZipFile->AddFileToArchive( l_csShortFileName, l_csFullFileName ))
-	{
-		l_boolResult = TRUE;
-	}
-	else
-	{
-		Core()->GetLanguage()->GetString( 0x00, 0x20, &l_csTemp );
-		l_csError.Format( l_csTemp, l_csFullFileName );
-		Core()->GetMessages()->AddMessage( l_csError, MICON_ERROR );
-	}
-	return l_boolResult;
-}*/
 
 BOOL CEItemFile::RemoveLocaly( BOOL l_boolRemoveReadOnly, CEActionDelete* lp_ceActionDelete )
 {

@@ -94,6 +94,9 @@ public:
 	static BOOL CopyFileAttributes( CEFile* lp_strFileFrom, CEFile* lp_strFileTo );
 	static BOOL CopyFolderAttributes( LPCTSTR lp_strFileFrom, LPCTSTR lp_strFileTo );
 
+	static BOOL ShellCopy( LPCTSTR lp_strFileFrom, LPCTSTR lp_strFileTo );
+	static BOOL ApiCopy( LPCTSTR lp_strFileFrom, LPCTSTR lp_strFileTo );
+	static BOOL IsSameFileTime( FILETIME* lp_strFileFirst, FILETIME* lp_strFileSecond, DWORD l_dwordResolution = 1 );
 	
 	static BOOL SetFileAttributes( LPCTSTR lp_strName, DWORD l_dwordAttr );
 	static DWORD GetFileAttributes( LPCTSTR lp_strName );
