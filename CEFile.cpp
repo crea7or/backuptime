@@ -674,6 +674,56 @@ BOOL CEFile::ShellCopy( LPCTSTR lp_strFileFrom, LPCTSTR lp_strFileTo )
 	return l_boolResult;
 }
 
+BOOL CEFile::IsAccessible( LPCTSTR lp_strFilename, DWORD l_dwordRetries  )
+{
+	BOOL l_boolResult = FALSE;
+
+	DWORD l_dwordAccess = GENERIC_READ | GENERIC_WRITE;
+
+	// map share mode
+	DWORD l_dwordShareMode = 0;
+
+	// map modeNoInherit flag
+	SECURITY_ATTRIBUTES l_saAttr;
+	l_saAttr.nLength = sizeof( l_saAttr );
+	l_saAttr.lpSecurityDescriptor = NULL;
+	l_saAttr.bInheritHandle = TRUE;
+
+	// map creation flags
+	DWORD l_dwordCreateFlag = OPEN_EXISTING;
+	
+	HANDLE l_hFile;
+
+	DWORD l_dwordLastError;
+	// attempt file creation
+	
+
+	while ( l_dwordRetries > 0 )
+	{
+		l_hFile = ::CreateFile( lp_strFilename, l_dwordAccess, l_dwordShareMode, &l_saAttr, l_dwordCreateFlag, FILE_ATTRIBUTE_NORMAL, NULL );
+		if ( l_hFile != INVALID_HANDLE_VALUE )
+		{
+			::CloseHandle( l_hFile );
+			l_boolResult = TRUE;
+			break;
+		}
+		else
+		{
+			l_dwordLastError = GetLastError();
+			if ( l_dwordLastError == 0x05 )
+			{
+				l_dwordRetries--;
+			}
+			else
+			{
+				break;
+			}
+		}
+	}
+
+	return l_boolResult;
+}
+
 BOOL CEFile::ApiCopy( LPCTSTR lp_strFileFrom, LPCTSTR lp_strFileTo )
 {
 	return CopyFileEx( lp_strFileFrom, lp_strFileTo , NULL, NULL, NULL, COPY_FILE_ALLOW_DECRYPTED_DESTINATION | 0x00000800 ); // 0x00000800 = COPY_FILE_COPY_SYMLINK

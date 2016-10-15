@@ -23,6 +23,7 @@ BuildLog.htm
 *.log
 *.tlog
 *.lastbuildstate
+*.positions
 *.exe
 *.sdf
 *.ipch

@@ -1,4 +1,4 @@
-// Document modified at : Wednesday, February 07, 2007 11:53:44 AM , by user : Pavel Sokolov , from computer : CREA7OR
+// Document modified at : Saturday, October 15, 2016 11:30:05 PM , by user : Pavel , from computer : CREA7OR
 #pragma once
 
 #include "resource.h"
@@ -20,6 +20,7 @@ public:
 	CEListCtrl	m_ctrlFiltersList;
 	BOOL	m_boolContentOnly;
 	BOOL	m_boolSubFolders;
+	BOOL	m_boolFilterSymLinks;
 	BOOL	m_boolFilterFolders;
 	BOOL	m_boolFilterHidden;
 	BOOL	m_boolFilterSystem;
@@ -59,6 +60,7 @@ protected:
 	afx_msg void OnCheckFilterFolderNames();
 	afx_msg void OnCheckFilterHiddenFiles();
 	afx_msg void OnCheckFilterSystemFiles();
+	afx_msg void OnCheckFilterSymLinks();
 	//}}AFX_MSG
 	DECLARE_MESSAGE_MAP()
 };

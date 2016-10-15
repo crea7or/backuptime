@@ -1,4 +1,4 @@
-// Document modified at : Sunday, January 24, 2010 4:12:20 AM , by user : Pavel Sokolov , from computer : CREA7OR
+// Document modified at : Sunday, October 16, 2016 2:22:31 AM , by user : Pavel , from computer : CREA7OR
 // CEFolderDlg.cpp : implementation file
 #include "stdafx.h"
 #include "CEFolderDlg.h"
@@ -28,6 +28,7 @@ DWORD gControls009[]=
 	0x0905,	IDC_09_CHECK_FILTER_SYSTEM_FILES,
 	0x0906, IDC_09_CHECK_FILTER_HIDDEN_FILES,
 	0x0907, IDC_09_CHECK_FILTER_FOLDER_NAMES,
+	0x0908, IDC_09_CHECK_FILTER_SYMLINKS,
 	0
 };
 
@@ -57,6 +58,7 @@ CEFolderDlg::CEFolderDlg( LPFOLDER lp_ceFolder , CWnd* pParent /*=NULL*/ )	: CER
 	m_boolFilterFolders = mp_ceFolder->GetFilters()->GetFlags()->GetFlag( enFILTERS_FOLDERS );
 	m_boolFilterHidden = mp_ceFolder->GetFilters()->GetFlags()->GetFlag( enFILTERS_HIDDEN );
 	m_boolFilterSystem = mp_ceFolder->GetFilters()->GetFlags()->GetFlag( enFILTERS_SYSTEM );
+	m_boolFilterSymLinks = mp_ceFolder->GetFilters()->GetFlags()->GetFlag( enFILTERS_SYMLINK );
 }
 
 void CEFolderDlg::DoDataExchange( CDataExchange* pDX )
@@ -72,6 +74,7 @@ void CEFolderDlg::DoDataExchange( CDataExchange* pDX )
 	DDX_Check(pDX, IDC_09_CHECK_FILTER_FOLDER_NAMES, m_boolFilterFolders);
 	DDX_Check(pDX, IDC_09_CHECK_FILTER_HIDDEN_FILES, m_boolFilterHidden);
 	DDX_Check(pDX, IDC_09_CHECK_FILTER_SYSTEM_FILES, m_boolFilterSystem);
+	DDX_Check(pDX, IDC_09_CHECK_FILTER_SYMLINKS, m_boolFilterSymLinks );
 	//}}AFX_DATA_MAP
 }
 
@@ -91,6 +94,7 @@ BEGIN_MESSAGE_MAP( CEFolderDlg, CEResizeDialog )
 	ON_BN_CLICKED(IDC_09_CHECK_FILTER_FOLDER_NAMES, OnCheckFilterFolderNames)
 	ON_BN_CLICKED(IDC_09_CHECK_FILTER_HIDDEN_FILES, OnCheckFilterHiddenFiles)
 	ON_BN_CLICKED(IDC_09_CHECK_FILTER_SYSTEM_FILES, OnCheckFilterSystemFiles)
+	ON_BN_CLICKED(IDC_09_CHECK_FILTER_SYMLINKS, OnCheckFilterSymLinks)
 	//}}AFX_MSG_MAP
 END_MESSAGE_MAP()
 
@@ -235,6 +239,7 @@ void  CEFolderDlg::ReCalculateLayout()
 	MoveSizeTop( IDC_09_CHECK_FILTER_SYSTEM_FILES ,l_intDy );
 	MoveSizeTop( IDC_09_CHECK_FILTER_HIDDEN_FILES ,l_intDy );
 	MoveSizeTop( IDC_09_CHECK_FILTER_FOLDER_NAMES ,l_intDy );
+	MoveSizeTop( IDC_09_CHECK_FILTER_SYMLINKS,l_intDy );
 
 	InvalidateAllControls();
 }
@@ -244,6 +249,14 @@ void CEFolderDlg::OnCheckFilterFolderNames()
 {
 	UpdateData();
 	mp_ceFolder->GetFilters()->GetFlags()->SetFlag( enFILTERS_FOLDERS, m_boolFilterFolders );
+	mp_ceFolder->Calculate();
+	m_ctrlFolderList.RedrawItems( 0, 1 );	
+}
+
+void CEFolderDlg::OnCheckFilterSymLinks()
+{
+	UpdateData();
+	mp_ceFolder->GetFilters()->GetFlags()->SetFlag( enFILTERS_SYMLINK, m_boolFilterFolders );
 	mp_ceFolder->Calculate();
 	m_ctrlFolderList.RedrawItems( 0, 1 );	
 }

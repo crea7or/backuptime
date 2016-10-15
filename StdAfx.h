@@ -1,4 +1,4 @@
-// Document modified at : Friday, July 11, 2014 8:24:47 PM , by user : Pavel Sokolov , from computer : XPDEVELOPMENT
+// Document modified at : Wednesday, July 23, 2014 12:53:42 AM , by user : Pavel Sokolov , from computer : XPDEVELOPMENT
 // modified at : Sunday, December 01, 2002 05:52:55 PM , by user : Pavel Sokolov , from computer : CREA7OR, build 3408
 // modified at : Wednesday, November 27, 2002 04:15:04 AM , by user : Pavel Sokolov , from computer : CREA7OR, build 3207
 // modified at : Saturday, November 16, 2002 10:04:26 PM , by user : Pavel Sokolov , from computer : CREA7OR, build 3078
@@ -51,16 +51,11 @@ typedef CWinThread* LPWINTHREAD;
 #include "CEOArray.h"
 #include "CECore.h"
 
-
-
-
-
 #pragma message( "Linking Ws2_32.lib" )
 #pragma comment( lib, "Ws2_32.lib" )
 
 #pragma message( "Linking Wininet.lib" )
 #pragma comment( lib, "Wininet.lib" )
-
 
 // Controlls
 #include "resource.h"

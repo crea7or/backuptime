@@ -162,6 +162,7 @@
 #define IDC_0A_STATIC                   284
 #define IDC_09_CHECK_FILTER_FOLDER_NAMES 284
 #define IDC_0B_BUTTON_HELP              285
+#define IDC_09_CHECK_FILTER_SYMLINKS    285
 #define IDC_0B_ICON                     286
 #define IDC_0B_STATIC                   287
 #define IDC_0B_STATIC_TIME              288

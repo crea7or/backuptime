@@ -1,4 +1,4 @@
-// Document modified at : Wednesday, February 07, 2007 01:05:41 PM , by user : Pavel Sokolov , from computer : CREA7OR
+// Document modified at : Sunday, October 16, 2016 2:16:37 AM , by user : Pavel , from computer : CREA7OR
 // CEFiltersContainer.cpp: implementation of the CEFiltersContainer class.
 #include "stdafx.h"
 #include "CEFiltersContainer.h"
@@ -151,6 +151,10 @@ BOOL CEFiltersContainer::MatchBy( WIN32_FIND_DATA* lp_stFindData )
 		l_boolResult = TRUE;
 	}
 	else if (( GetFlags()->GetFlag( enFILTERS_SYSTEM ) == TRUE ) && (( lp_stFindData->dwFileAttributes & FILE_ATTRIBUTE_SYSTEM ) > 0 ))
+	{
+		l_boolResult = TRUE;
+	}
+	else if (( GetFlags()->GetFlag( enFILTERS_SYMLINK ) == TRUE ) && (( lp_stFindData->dwFileAttributes & FILE_ATTRIBUTE_REPARSE_POINT ) > 0 ))
 	{
 		l_boolResult = TRUE;
 	}

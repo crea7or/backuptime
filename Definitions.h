@@ -1,4 +1,4 @@
-// Document modified at : Wednesday, February 07, 2007 12:07:19 PM , by user : Pavel Sokolov , from computer : CREA7OR
+// Document modified at : Sunday, October 16, 2016 2:16:40 AM , by user : Pavel , from computer : CREA7OR
 
 #pragma once
 
@@ -132,4 +132,5 @@ enum enFILTERS_FLAGS
 	enFILTERS_FOLDERS = 0x01,
 	enFILTERS_HIDDEN = 0x02,
 	enFILTERS_SYSTEM = 0x04,
+	enFILTERS_SYMLINK = 0x08,
 };
