@@ -1,3 +1,4 @@
+// Document modified at : Wednesday, October 10, 2018 1:05:13 AM , by user : Pavel , from computer : CREA7OR
 // Document modified at : Wednesday, July 09, 2014 7:08:43 PM , by user : Pavel Sokolov , from computer : XPDEVELOPMENT
 #include "stdafx.h"
 #include "CEFile.h"
@@ -674,54 +675,9 @@ BOOL CEFile::ShellCopy( LPCTSTR lp_strFileFrom, LPCTSTR lp_strFileTo )
 	return l_boolResult;
 }
 
-BOOL CEFile::IsAccessible( LPCTSTR lp_strFilename, DWORD l_dwordRetries  )
+BOOL CEFile::IsAccessible( LPCTSTR lp_strFilename )
 {
-	BOOL l_boolResult = FALSE;
-
-	DWORD l_dwordAccess = GENERIC_READ | GENERIC_WRITE;
-
-	// map share mode
-	DWORD l_dwordShareMode = 0;
-
-	// map modeNoInherit flag
-	SECURITY_ATTRIBUTES l_saAttr;
-	l_saAttr.nLength = sizeof( l_saAttr );
-	l_saAttr.lpSecurityDescriptor = NULL;
-	l_saAttr.bInheritHandle = TRUE;
-
-	// map creation flags
-	DWORD l_dwordCreateFlag = OPEN_EXISTING;
-
-	HANDLE l_hFile;
-
-	DWORD l_dwordLastError;
-	// attempt file creation
-
-
-	while ( l_dwordRetries > 0 )
-	{
-		l_hFile = ::CreateFile( lp_strFilename, l_dwordAccess, l_dwordShareMode, &l_saAttr, l_dwordCreateFlag, FILE_ATTRIBUTE_NORMAL, NULL );
-		if ( l_hFile != INVALID_HANDLE_VALUE )
-		{
-			::CloseHandle( l_hFile );
-			l_boolResult = TRUE;
-			break;
-		}
-		else
-		{
-			l_dwordLastError = GetLastError();
-			if ( l_dwordLastError == 0x05 )
-			{
-				l_dwordRetries--;
-			}
-			else
-			{
-				break;
-			}
-		}
-	}
-
-	return l_boolResult;
+	return ::GetFileAttributes( lp_strFilename ) != INVALID_FILE_ATTRIBUTES;
 }
 
 BOOL CEFile::ApiCopy( LPCTSTR lp_strFileFrom, LPCTSTR lp_strFileTo )

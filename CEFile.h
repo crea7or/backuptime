@@ -1,3 +1,4 @@
+// Document modified at : Wednesday, October 10, 2018 1:06:17 AM , by user : Pavel , from computer : CREA7OR
 // Document modified at : Monday, April 26, 2010 2:19:21 AM , by user : Pavel Sokolov , from computer : CREA7OR
 #pragma once
 
@@ -97,7 +98,7 @@ public:
 	static BOOL ShellCopy( LPCTSTR lp_strFileFrom, LPCTSTR lp_strFileTo );
 	static BOOL ApiCopy( LPCTSTR lp_strFileFrom, LPCTSTR lp_strFileTo );
 	static BOOL IsSameFileTime( FILETIME* lp_strFileFirst, FILETIME* lp_strFileSecond, DWORD l_dwordResolution = 1 );
-	static BOOL IsAccessible( LPCTSTR lp_strFilename, DWORD l_dwordRetries  );
+	static BOOL IsAccessible( LPCTSTR lp_strFilename );
 	static BOOL SetFileAttributes( LPCTSTR lp_strName, DWORD l_dwordAttr );
 	static DWORD GetFileAttributes( LPCTSTR lp_strName );
 
