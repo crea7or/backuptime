@@ -39,12 +39,12 @@ LPSTR CEHelper::UNICODEtoASCII( CString* lp_csUnicode, UINT l_uCodePage )
 	LPSTR lp_strNewASCII = NULL;
 
 	int l_intSize = WideCharToMultiByte( l_uCodePage, NULL, LPCWSTR( *lp_csUnicode ), lp_csUnicode->GetLength() , NULL, NULL, NULL, NULL );
-	
+
 	if ( l_intSize > 0 )
 	{
 		lp_strNewASCII = LPSTR( malloc( l_intSize + 1 ));
 		memset( lp_strNewASCII, 0, l_intSize + 1 );
-		l_intSize = WideCharToMultiByte( l_uCodePage, NULL, LPCWSTR( *lp_csUnicode ), lp_csUnicode->GetLength(), lp_strNewASCII, l_intSize, NULL, NULL );		
+		l_intSize = WideCharToMultiByte( l_uCodePage, NULL, LPCWSTR( *lp_csUnicode ), lp_csUnicode->GetLength(), lp_strNewASCII, l_intSize, NULL, NULL );
 	}
 
 	return lp_strNewASCII;
@@ -53,44 +53,44 @@ LPSTR CEHelper::UNICODEtoASCII( CString* lp_csUnicode, UINT l_uCodePage )
 #endif
 
 
-// CreateLink - uses the Shell's IShellLink and IPersistFile interfaces 
-//   to create and store a shortcut to the specified object. 
-// Returns the result of calling the member functions of the interfaces. 
-// lpszPathObj - address of a buffer containing the path of the object. 
-// lpszPathLink - address of a buffer containing the path where the 
-//   Shell link is to be stored. 
-// lpszDesc - address of a buffer containing the description of the 
-//   Shell link. 
+// CreateLink - uses the Shell's IShellLink and IPersistFile interfaces
+//   to create and store a shortcut to the specified object.
+// Returns the result of calling the member functions of the interfaces.
+// lpszPathObj - address of a buffer containing the path of the object.
+// lpszPathLink - address of a buffer containing the path where the
+//   Shell link is to be stored.
+// lpszDesc - address of a buffer containing the description of the
+//   Shell link.
 /*
 HRESULT CEHelper::CreateShortcutLink( LPCWSTR lpszPathObj, LPCWSTR lpszPathLink, LPCWSTR lpszDesc )
-{ 
-    HRESULT hres; 
-    IShellLink* psl; 
-	
-    // Get a pointer to the IShellLink interface. 
-    hres = CoCreateInstance( CLSID_ShellLink, NULL, CLSCTX_INPROC_SERVER, IID_IShellLink, ( LPVOID * ) &psl ); 
-    if ( SUCCEEDED( hres )) 
-	{ 
-        IPersistFile* ppf; 
-		
-        // Set the path to the shortcut target and add the 
-        // description. 
-        psl->SetPath( lpszPathObj ); 
-        psl->SetDescription( lpszDesc ); 
-		
-		// Query IShellLink for the IPersistFile interface for saving the 
-		// shortcut in persistent storage. 
-        hres = psl->QueryInterface( &IID_IPersistFile, ( LPVOID* )&ppf ); 
-		
-        if ( SUCCEEDED( hres )) 
-		{ 
-            // Save the link by calling IPersistFile::Save. 
-            hres = ppf->Save( lpszPathLink, TRUE ); 
-            ppf->Release(); 
-        } 
-        psl->Release(); 
-    } 
-    return hres; 
+{
+    HRESULT hres;
+    IShellLink* psl;
+
+    // Get a pointer to the IShellLink interface.
+    hres = CoCreateInstance( CLSID_ShellLink, NULL, CLSCTX_INPROC_SERVER, IID_IShellLink, ( LPVOID * ) &psl );
+    if ( SUCCEEDED( hres ))
+	{
+        IPersistFile* ppf;
+
+        // Set the path to the shortcut target and add the
+        // description.
+        psl->SetPath( lpszPathObj );
+        psl->SetDescription( lpszDesc );
+
+		// Query IShellLink for the IPersistFile interface for saving the
+		// shortcut in persistent storage.
+        hres = psl->QueryInterface( &IID_IPersistFile, ( LPVOID* )&ppf );
+
+        if ( SUCCEEDED( hres ))
+		{
+            // Save the link by calling IPersistFile::Save.
+            hres = ppf->Save( lpszPathLink, TRUE );
+            ppf->Release();
+        }
+        psl->Release();
+    }
+    return hres;
 } */
 
 void CEHelper::GetTDFormat( CTime* lp_mfcTime, CString* lp_csResult, BOOL l_boolNoSec )
@@ -118,7 +118,7 @@ void CEHelper::GetTimeDateFormat( SYSTEMTIME* lp_stSystemTime, LPCTSTR lp_strFor
 	{
 		l_dwordTimeFlags = TIME_NOSECONDS;
 	}
-	
+
 	// Date gettings
 	if ( lp_strFormatDate == NULL )
 	{
@@ -131,7 +131,7 @@ void CEHelper::GetTimeDateFormat( SYSTEMTIME* lp_stSystemTime, LPCTSTR lp_strFor
 			lp_strFormatDate = lp_tcharDateTimeFormat;
 		}
 	}
-	
+
 	if( lp_strFormatDate != NULL )
 	{
 		l_intBufferSize = GetDateFormat( LOCALE_SYSTEM_DEFAULT, 0, lp_stSystemTime,  lp_strFormatDate, NULL, 0 );
@@ -148,8 +148,8 @@ void CEHelper::GetTimeDateFormat( SYSTEMTIME* lp_stSystemTime, LPCTSTR lp_strFor
 		free( lp_tcharDateTimeFormat );
 		lp_tcharDateTimeFormat = NULL;
 	}
-	
-	
+
+
 	// Time gettings
 	if ( lp_strFormatTime == NULL )
 	{
@@ -232,7 +232,7 @@ void CEHelper::FreeBuffer( LPBYTE lp_byteBuffer )
     va_list va;
     va_start( va, nCount );
 
-    if (( *hLibrary = LoadLibrary( lpszLibrary )) 
+    if (( *hLibrary = LoadLibrary( lpszLibrary ))
         != NULL )
     {
         FARPROC * lpfProcFunction = NULL;
@@ -242,8 +242,8 @@ void CEHelper::FreeBuffer( LPBYTE lp_byteBuffer )
         {
             lpfProcFunction = va_arg( va, FARPROC* );
             lpszFuncName = va_arg( va, LPSTR );
-            if (( *lpfProcFunction = 
-                GetProcAddress( *hLibrary, 
+            if (( *lpfProcFunction =
+                GetProcAddress( *hLibrary,
                     lpszFuncName )) == NULL )
             {
                 lpfProcFunction = NULL;
@@ -524,7 +524,7 @@ BOOL CEHelper::GetHexFromText( LPCSTR lp_strStr , DWORD l_dwordBytes , DWORD& l_
 			return FALSE;
 		}
 		l_tcharChar -= 48;
-		if ( l_tcharChar > 9 ) 
+		if ( l_tcharChar > 9 )
 		{
 			l_tcharChar &= ( ~32 );
 			l_tcharChar -= 7;
@@ -550,7 +550,7 @@ BOOL CEHelper::GetHexFromText( LPCWSTR lp_strStr , DWORD l_dwordBytes , DWORD& l
 			return FALSE;
 		}
 		l_tcharChar -= 48;
-		if ( l_tcharChar > 9 ) 
+		if ( l_tcharChar > 9 )
 		{
 			l_tcharChar &= ( ~32 );
 			l_tcharChar -= 7;
@@ -638,7 +638,7 @@ BOOL CEHelper::GetStringHex( CString* lp_csString  , DWORD  l_dwordNum , BYTE l_
 	lp_csString->Empty();
 	for ( BYTE l_byteMakeSigns = 0; l_byteMakeSigns < l_byteSigns; l_byteMakeSigns++ )
 	{
-		
+
 		l_byteTemp = BYTE( l_dwordNum & 0x0F );
 		l_byteTemp += 48;
 		if ( l_byteTemp > 57 )
@@ -820,7 +820,7 @@ BOOL CEHelper::GetCurrentTimeString( CString* lp_csTime )
 }
 
 BOOL CEHelper::GetDateString( SYSTEMTIME* lp_stSys , CString* lp_csDate )
-{ //"dd MMMM yyyy" 
+{ //"dd MMMM yyyy"
 	GetDateFormat( LOCALE_SYSTEM_DEFAULT , LOCALE_NOUSEROVERRIDE  | DATE_LONGDATE , lp_stSys , 0, lp_csDate->GetBufferSetLength( 256 ) , 256 );
 	lp_csDate->ReleaseBuffer();
 	return TRUE;

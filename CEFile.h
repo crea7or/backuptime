@@ -28,11 +28,11 @@ public:
 	eModeCreate =        0x1000,
 	eModeNoTruncate =    0x2000
 	};
-	enum SeekPosition 
+	enum SeekPosition
 	{
-		eFileBegin = 0x0, 
-		eFileCurrent = 0x1, 
-		eFileEnd = 0x2 
+		eFileBegin = 0x0,
+		eFileCurrent = 0x1,
+		eFileEnd = 0x2
 	};
 
 // Constructors
@@ -43,7 +43,7 @@ public:
 
 // Attributes
 	operator HFILE()
-	{ 
+	{
 		return UINT( m_hFile );
 	}
 
@@ -119,8 +119,8 @@ public:
 	static void ReplaceBadSymbols( LPSTRING lp_csString );
 	static BOOL IsDots( LPCTSTR lp_strName );
 
-	struct OPENFILENAMEEX : public OPENFILENAME 
-	{ 
+	struct OPENFILENAMEEX : public OPENFILENAME
+	{
 		void*	pvReserved;
 		DWORD	dwReserved;
 		DWORD	FlagsEx;

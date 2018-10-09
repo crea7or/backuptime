@@ -2,7 +2,7 @@
 // CEMailSlotMessage.h: interface for the CEMailSlotMessage class.
 #pragma once
 
-class CEMailSlotMessage  
+class CEMailSlotMessage
 {
 public:
 	CEMailSlotMessage();

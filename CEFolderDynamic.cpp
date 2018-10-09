@@ -67,7 +67,7 @@ BOOL CEFolderDynamic::Serialize( CArchive* lp_mfcArchive )
 	else
 	{
 		*lp_mfcArchive >> m_csConfiguration;
-	}	
+	}
 	return l_boolResult;
 }
 

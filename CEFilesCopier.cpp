@@ -28,7 +28,7 @@ void CEFilesCopier::ClearBuffer()
 BOOL CEFilesCopier::AddFile( LPITEMFILE lp_ceItem, LPITEMROOT lp_ceItemRoot )
 {
 	BOOL l_boolCopyResult = FALSE;
-	
+
 	DWORD64 l_dword64NotCopiedFileSize;
 	DWORD64 l_dwordPositionInBuffer;
 	DWORD l_dwordSizeToAdd, l_dwordOpSize;
@@ -37,30 +37,30 @@ BOOL CEFilesCopier::AddFile( LPITEMFILE lp_ceItem, LPITEMROOT lp_ceItemRoot )
 
 	LPBYTE lp_byteBuffer;
 	LPFILESCOPIERITEM lp_stFileCopyItem;
-	
+
 	lp_ceItem->GetPath( &l_csFromFile );
 	lp_ceItem->GetPathByRoot( &l_csToFile , lp_ceItemRoot );
-	
-	
+
+
 	if ( m_ceFiles.GetSize() > 1024 * 256 )
 	{
 		FlushBuffers();
 	}
-	
-	
+
+
 	CEFile l_ceFile;
 	l_boolCopyResult = l_ceFile.Open( l_csFromFile, CEFile::eModeRead | CEFile::eShareDenyWrite | CEFile::eModeNoTruncate );
 	if ( l_boolCopyResult )
 	{
 		l_dword64NotCopiedFileSize = l_ceFile.GetLength();
 		lp_ceItem->SetSize( l_dword64NotCopiedFileSize );
-		
+
 		// cleanup buffer if there is no space
 		if (( l_dword64NotCopiedFileSize > m_dwordFreeSpaceInBuffer ) && ( m_dwordFreeSpaceInBuffer < m_ceBuffer.GetBufferSize()))
 		{
 			FlushBuffers();
 		}
-		
+
 		if ( l_dword64NotCopiedFileSize > m_dwordFreeSpaceInBuffer )
 		{
 			// copy one file
@@ -73,10 +73,10 @@ BOOL CEFilesCopier::AddFile( LPITEMFILE lp_ceItem, LPITEMROOT lp_ceItemRoot )
 			// copy file to the buffer
 			l_dwordPositionInBuffer = m_ceBuffer.GetBufferSize() - m_dwordFreeSpaceInBuffer;
 			lp_byteBuffer = m_ceBuffer.GetBuffer() + l_dwordPositionInBuffer;
-			
+
 			l_boolCopyResult = l_ceFile.Read( lp_byteBuffer, l_dwordSizeToAdd, &l_dwordOpSize );
 			l_ceFile.Close();
-			
+
 			if ( l_boolCopyResult )
 			{
 				m_dwordFreeSpaceInBuffer -= l_dwordSizeToAdd;
@@ -115,12 +115,12 @@ BOOL CEFilesCopier::FlushBuffers()
 
 		l_boolReadOnlyReset = FALSE;
 		l_dwordOpenFlags = CEFile::eModeReadWrite | CEFile::eShareExclusive;
-		
+
 		if ( CEFile::GetStatus( l_csToFile , &l_stToFile ) == FALSE )
 		{
 			// we should create file
 			l_dwordOpenFlags |= CEFile::eModeCreate;
-				
+
 			if (( l_stToFile.dwFileAttributes & FILE_ATTRIBUTE_READONLY ) > 0 )
 			{
 				// Read Only should be reset
@@ -171,6 +171,6 @@ BOOL CEFilesCopier::FlushBuffers()
 
 	ClearBuffer();
 
-		
+
 	return l_boolResult;
 }

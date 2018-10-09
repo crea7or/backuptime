@@ -69,7 +69,7 @@ BOOL CECheckStatic::Init()
 
 BOOL CECheckStatic::GetCheck()
 {
-	return m_ctrlCheckBox.GetCheck(); 
+	return m_ctrlCheckBox.GetCheck();
 }
 
 void CECheckStatic::AddItem( int l_intID )
@@ -82,7 +82,7 @@ void CECheckStatic::ClearItems()
 	m_caItemsList.RemoveAll();
 }
 
-BOOL CECheckStatic::OnCommand( WPARAM wParam, LPARAM lParam ) 
+BOOL CECheckStatic::OnCommand( WPARAM wParam, LPARAM lParam )
 {
 	if ( wParam == UINT( GetDlgCtrlID()))
 	{

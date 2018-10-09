@@ -49,9 +49,9 @@ protected:
 
 	CRect m_mfcMainWindowRect;
 	int m_intMinWidth, m_intMinHeight;
-	
+
 protected:
-	
+
 	void SetCurrentMinSize();
 	BOOL m_boolMainWindow;
 

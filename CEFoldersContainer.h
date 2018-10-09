@@ -7,7 +7,7 @@
 
 class CEActionFTP;
 
-class CEFoldersContainer : public CEAbstractContainer  
+class CEFoldersContainer : public CEAbstractContainer
 {
 public:
 	CEFoldersContainer();

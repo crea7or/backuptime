@@ -18,7 +18,7 @@ enum TYPE_ITEM
 class CEActionCopy;
 class CEAction7Zip;
 
-class CEItem  
+class CEItem
 {
 public:
 
@@ -38,7 +38,7 @@ public:
 	{
 		return 0;
 	};
-		
+
 	virtual void SetSize( DWORD64 )
 	{
 	};

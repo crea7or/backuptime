@@ -4,7 +4,7 @@
 
 #include "CEAction.h"
 
-class CEActionPower : public CEAction  
+class CEActionPower : public CEAction
 {
 public:
 	CEActionPower();

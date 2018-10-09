@@ -12,7 +12,7 @@ static char THIS_FILE[] = __FILE__;
 #define THIS_WND	0x14
 
 DWORD gControls014[]=
-{ 
+{
 	0x1400, IDC_14_STATIC_00,
 	0x0200, IDOK,
 	0x0201, IDCANCEL,
@@ -22,7 +22,7 @@ DWORD gControls014[]=
 };
 
 DWORD gToolTips014[]=
-{ 
+{
 	0xA000, IDC_14_BUTTON_HELP,
 	0
 };
@@ -55,7 +55,7 @@ BEGIN_MESSAGE_MAP(CEActionExecuteDlg, CEActionDialog)
 	//}}AFX_MSG_MAP
 END_MESSAGE_MAP()
 
-void CEActionExecuteDlg::OnOK() 
+void CEActionExecuteDlg::OnOK()
 {
 	if ( CheckAndSaveAlias())
 	{
@@ -64,7 +64,7 @@ void CEActionExecuteDlg::OnOK()
 	}
 }
 
-void CEActionExecuteDlg::Browse() 
+void CEActionExecuteDlg::Browse()
 {
 	CString l_csExec;
 	if ( CEFile::PickTheFile( this, &l_csExec , _T( "All files\0*.*\0" )))
@@ -74,18 +74,18 @@ void CEActionExecuteDlg::Browse()
 	}
 }
 
-BOOL CEActionExecuteDlg::OnInitDialog() 
+BOOL CEActionExecuteDlg::OnInitDialog()
 {
 	CEActionDialog::OnInitDialog();
-	
+
 	Core()->GetLanguage()->OnInitWindow( this, gControls014 );
-	
+
 	m_ctrlButtonHelp14.SetIcon( IDI_ICON_HELP_SMALL );
 
 	return TRUE;
 }
 
-void CEActionExecuteDlg::OnButtonHelp() 
+void CEActionExecuteDlg::OnButtonHelp()
 {
 	ShellExecute(GetDesktopWindow()->m_hWnd, _T("open"), _T("HH.EXE"), _T("ms-its:backuptime.chm::/html/action-execute.html"), NULL,SW_SHOWDEFAULT );
 }

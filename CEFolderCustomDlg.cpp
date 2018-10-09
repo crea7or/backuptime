@@ -12,7 +12,7 @@ static char THIS_FILE[] = __FILE__;
 #define THIS_WND	0x0F
 
 DWORD gControls00F[]=
-{ 
+{
 	0x0F00, IDC_0F_STATIC_00,
 	0x0200, IDOK,
 	0x0201, IDCANCEL,
@@ -27,7 +27,7 @@ DWORD gControls00F[]=
 };
 
 DWORD gToolTips00F[]=
-{ 
+{
 	0xA000, IDC_0F_BUTTON_HELP,
 	0
 };
@@ -71,21 +71,21 @@ BEGIN_MESSAGE_MAP(CEFolderCustomDlg, CEResizeDialog)
 	//}}AFX_MSG_MAP
 END_MESSAGE_MAP()
 
-BOOL CEFolderCustomDlg::OnInitDialog() 
+BOOL CEFolderCustomDlg::OnInitDialog()
 {
 	CEResizeDialog::OnInitDialog();
-	
+
 	m_ctrlRegistryData.AddControlToList( IDC_0F_STATIC_01 );
 	m_ctrlRegistryData.AddControlToList( IDC_0F_STATIC_02 );
 	m_ctrlRegistryData.AddControlToList( IDC_0F_COMBO_HKEY );
 	m_ctrlRegistryData.AddControlToList( IDC_0F_EDIT_VALUE );
 	m_ctrlRegistryData.SetCheck( mp_ceFolder->GetRegMode());
 	m_mfcComboHkey.SetCurSel( mp_ceFolder->GetHkey());
-	
+
 	Core()->GetLanguage()->OnInitWindow( this, gControls00F );
 
 	m_ctrlButtonHelp0F.SetIcon( IDI_ICON_HELP_SMALL );
-	
+
 	ShowPreview();
 
 
@@ -93,8 +93,8 @@ BOOL CEFolderCustomDlg::OnInitDialog()
 	return TRUE;
 }
 
-void CEFolderCustomDlg::OnOK() 
-{	
+void CEFolderCustomDlg::OnOK()
+{
 	UpdateData();
 	if ( m_csConfiguration.IsEmpty())
 	{
@@ -110,12 +110,12 @@ void CEFolderCustomDlg::OnOK()
 	}
 }
 
-void CEFolderCustomDlg::OnButtonHelp() 
+void CEFolderCustomDlg::OnButtonHelp()
 {
 	ShellExecute(GetDesktopWindow()->m_hWnd, _T("open"), _T("HH.EXE"), _T("ms-its:backuptime.chm::/html/folder-custom-editor.html"), NULL,SW_SHOWDEFAULT );
 }
 
-void CEFolderCustomDlg::OnButtonImport() 
+void CEFolderCustomDlg::OnButtonImport()
 {
 	CEFolderCustom l_ceFolder;
 	BOOL l_boolResult = FALSE;
@@ -142,8 +142,8 @@ void CEFolderCustomDlg::OnButtonImport()
 		{
 			Core()->GetLanguage()->Warning( 0x1B, l_csFile );
 		}
-	}	
-	
+	}
+
 	if ( l_boolResult )
 	{
 		*mp_ceFolder = l_ceFolder;
@@ -153,10 +153,10 @@ void CEFolderCustomDlg::OnButtonImport()
 		m_mfcComboHkey.SetCurSel( mp_ceFolder->GetHkey());
 		UpdateData( FALSE );
 		ShowPreview();
-	}	
+	}
 }
 
-void CEFolderCustomDlg::OnButtonExport() 
+void CEFolderCustomDlg::OnButtonExport()
 {
 	UpdateData();
 	CEFolderCustom l_ceFolder;
@@ -199,7 +199,7 @@ void CEFolderCustomDlg::ShowPreview()
 	SetDlgItemText( IDC_0F_EDIT_PREVIEW, l_csPreview );
 }
 
-void CEFolderCustomDlg::OnCheckRegistry() 
+void CEFolderCustomDlg::OnCheckRegistry()
 {
 	UpdateData();
 	CString l_csPreview;

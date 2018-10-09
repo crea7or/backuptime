@@ -26,7 +26,7 @@ CEActionPlaySound& CEActionPlaySound::operator=(const CEActionPlaySound & l_ceAc
 }
 
 CEActionPlaySound::CEActionPlaySound( const CEActionPlaySound &l_ceAction ) // copy
-{ 
+{
 	*this = l_ceAction;
 }
 

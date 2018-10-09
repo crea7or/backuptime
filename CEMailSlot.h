@@ -4,12 +4,12 @@
 
 #include "CEMailSlotMessage.h"
 
-class CEMailSlot  
+class CEMailSlot
 {
 public:
 	CEMailSlot( LPCTSTR lp_strName = NULL );
 	~CEMailSlot();
-	
+
 	BOOL CreateReceiver();
 	void DestroyReceiver();
 
@@ -20,7 +20,7 @@ public:
 	void SetName(  LPCTSTR lp_strName );
 
 protected:
-	
+
 	CString m_csSlotName;
 	HANDLE m_hReceiver;
 

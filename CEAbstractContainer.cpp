@@ -154,7 +154,7 @@ BOOL CEAbstractContainer::AddNewCopy( const LPENTRY lp_ceEntry, const LPELISTCTR
 		{
 			delete lp_ceNewEntry;
 		}
-	}				
+	}
 	return l_boolResult;
 }
 
@@ -169,7 +169,7 @@ BOOL CEAbstractContainer::DeleteEntry( const LPENTRY lp_ceEntry )
 		l_csLogText.Format( l_csText, lp_ceEntry->GetItemName(), lp_ceEntry->GetAlias());
 
 		m_caEntrys.SelfRemoveAt( l_intCnt );
-		
+
 		Core()->GetMessages()->AddMessage( l_csLogText, MICON_INFO );
 		l_boolReturn = TRUE;
 	}
@@ -263,7 +263,7 @@ BOOL CEAbstractContainer::EditEntryPlus( const LPELISTCTRL lp_ceListCtrl )
 	{
 		l_boolResult = EditEntry( lp_ceEntry );
 		lp_ceListCtrl->RedrawItems( 0 , lp_ceListCtrl->GetItemCount());
-	}	
+	}
 	return l_boolResult;
 }
 */
@@ -304,7 +304,7 @@ LPCTSTR CEAbstractContainer::GetEntrysNamesList()
 		}
 		m_csEntrysNamesList += lp_ceEntry->GetAlias();
 		lp_ceEntry = GetNextEntry();
-	}	
+	}
 	return m_csEntrysNamesList;
 }
 
@@ -331,7 +331,7 @@ BOOL CEAbstractContainer::Serialize( CArchive* lp_mfcArchive )
 			*lp_mfcArchive << l_byteValue;
 			lp_ceEntry->Serialize( lp_mfcArchive );
 			lp_ceEntry = GetNextEntry();
-		}	
+		}
 	}
 	else
 	{
@@ -356,7 +356,7 @@ BOOL CEAbstractContainer::Serialize( CArchive* lp_mfcArchive )
 					lp_ceEntry = NULL;
 				}
 			}
-			
+
 		}
 	}
 

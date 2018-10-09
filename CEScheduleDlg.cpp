@@ -13,7 +13,7 @@ static char THIS_FILE[] = __FILE__;
 #define THIS_WND	0x07
 
 DWORD gControls007[]=
-{ 
+{
 	0x0700, IDC_07_STATIC_00,
 	0x0200, IDOK,
 	0x0201, IDCANCEL,
@@ -33,7 +33,7 @@ DWORD gControls007[]=
 };
 
 DWORD gToolTips007[]=
-{ 
+{
 	0xA000, IDC_07_BUTTON_HELP,
 	0xA700,	IDC_07_BUTTON_ACTION_ADD,
 	0xA701,	IDC_07_BUTTON_ACTION_DELETE,
@@ -104,10 +104,10 @@ BEGIN_MESSAGE_MAP( CEScheduleDlg, CEResizeDialog )
 END_MESSAGE_MAP()
 
 
-BOOL CEScheduleDlg::OnInitDialog() 
+BOOL CEScheduleDlg::OnInitDialog()
 {
 	CEResizeDialog::OnInitDialog();
-		
+
 	Core()->GetLanguage()->OnInitWindow( this, gControls007 );
 
 	mp_ceSchedule->GetEvents()->AddListCtrlColumns( &m_ctrlListEvents , TRUE );
@@ -118,12 +118,12 @@ BOOL CEScheduleDlg::OnInitDialog()
 	ChangeTasksSelection();
 	ChangeActionsSelection();
 
-	m_ctrlButtonHelp07.SetIcon( IDI_ICON_HELP_SMALL ); 
+	m_ctrlButtonHelp07.SetIcon( IDI_ICON_HELP_SMALL );
 
 	return TRUE;
 }
 
-void CEScheduleDlg::OnOK() 
+void CEScheduleDlg::OnOK()
 {
 	UpdateData();
 	int l_intIndex, l_intCompare;
@@ -150,8 +150,8 @@ void CEScheduleDlg::OnOK()
 	}
 }
 
-void CEScheduleDlg::OnCancel() 
-{	
+void CEScheduleDlg::OnCancel()
+{
 	CEResizeDialog ::OnCancel();
 }
 
@@ -168,66 +168,66 @@ void CEScheduleDlg::ActionAdd()
 	}
 }
 
-void CEScheduleDlg::TaskAdd() 
+void CEScheduleDlg::TaskAdd()
 {
 	mp_ceSchedule->GetEvents()->AddNew( TYPE_EVENT_TIME , 0,&m_ctrlListEvents );
 }
 
-void CEScheduleDlg::ActionDelete() 
+void CEScheduleDlg::ActionDelete()
 {
 	mp_ceSchedule->GetActions()->DeleteEntryPlus( &m_ctrlListActions );
 }
 
-void CEScheduleDlg::ActionSetup() 
+void CEScheduleDlg::ActionSetup()
 {
 	mp_ceSchedule->GetActions()->EditEntry( &m_ctrlListActions );
 }
 
-void CEScheduleDlg::ActionMove() 
+void CEScheduleDlg::ActionMove()
 {
 	mp_ceSchedule->GetActions()->MoveUpAction( &m_ctrlListActions );
 }
 
-void CEScheduleDlg::TaskDelete() 
+void CEScheduleDlg::TaskDelete()
 {
 	mp_ceSchedule->GetEvents()->DeleteEntryPlus( &m_ctrlListEvents );
 }
 
-void CEScheduleDlg::DblClickListActions( NMHDR* /*pNMHDR*/, LRESULT* pResult ) 
+void CEScheduleDlg::DblClickListActions( NMHDR* /*pNMHDR*/, LRESULT* pResult )
 {
-	ActionSetup();	
+	ActionSetup();
 	*pResult = 0;
 }
 
-void CEScheduleDlg::DblClickListEvents( NMHDR* /*pNMHDR*/, LRESULT* pResult ) 
+void CEScheduleDlg::DblClickListEvents( NMHDR* /*pNMHDR*/, LRESULT* pResult )
 {
-	TaskSetup();	
+	TaskSetup();
 	*pResult = 0;
 }
 
-void CEScheduleDlg::TaskSetup() 
+void CEScheduleDlg::TaskSetup()
 {
 	mp_ceSchedule->GetEvents()->EditEntry( &m_ctrlListEvents );
 }
 
-void CEScheduleDlg::OnButtonHelp() 
+void CEScheduleDlg::OnButtonHelp()
 {
 	ShellExecute(GetDesktopWindow()->m_hWnd, _T("open"), _T("HH.EXE"), _T("ms-its:backuptime.chm::/html/schedule-editor.html"), NULL,SW_SHOWDEFAULT );
 }
 
-void CEScheduleDlg::OnCheckActive() 
+void CEScheduleDlg::OnCheckActive()
 {
 	UpdateData();
 	mp_ceSchedule->SetActive( m_boolActive );
 }
 
-void CEScheduleDlg::OnItemChangedActions(NMHDR* /*pNMHDR*/, LRESULT* pResult) 
+void CEScheduleDlg::OnItemChangedActions(NMHDR* /*pNMHDR*/, LRESULT* pResult)
 {
 	ChangeActionsSelection();
 	*pResult = 0;
 }
 
-void CEScheduleDlg::OnItemChangedTasks(NMHDR* /*pNMHDR*/, LRESULT* pResult) 
+void CEScheduleDlg::OnItemChangedTasks(NMHDR* /*pNMHDR*/, LRESULT* pResult)
 {
 	ChangeTasksSelection();
 	*pResult = 0;
@@ -258,7 +258,7 @@ void CEScheduleDlg::ChangeTasksSelection()
 	EnableControl( l_boolEnable, IDC_07_BUTTON_TASK_SETUP );
 }
 
-void CEScheduleDlg::OnRclickListActions(NMHDR* /*pNMHDR*/, LRESULT* pResult) 
+void CEScheduleDlg::OnRclickListActions(NMHDR* /*pNMHDR*/, LRESULT* pResult)
 {
 	LPENTRY lp_ceEntry = CEAbstractContainer::GetEntryFromList( &m_ctrlListActions );
 	CMenu l_mfcMenu;
@@ -274,7 +274,7 @@ void CEScheduleDlg::OnRclickListActions(NMHDR* /*pNMHDR*/, LRESULT* pResult)
 		m_ctrlListActions.GetItemRect( lp_ceEntry->GetListItem(), &l_stRect, LVIR_LABEL );
 		l_stPoint.y += l_stRect.bottom + 1;
 	}
-	
+
 	if ( Core()->GetLanguage()->GetMenu( 0xF2, &l_mfcMenu ))
 	{
 		CString l_csText;
@@ -307,7 +307,7 @@ void CEScheduleDlg::OnRclickListActions(NMHDR* /*pNMHDR*/, LRESULT* pResult)
 				ActionDelete();
 				break;
 			}
-		}	
+		}
 	}
 /*
 ;

@@ -4,12 +4,12 @@
 
 #include "CEFolderDynamic.h"
 
-class CEFolderDynamic : public CEFolder  
+class CEFolderDynamic : public CEFolder
 {
 public:
 	CEFolderDynamic();
 	virtual ~CEFolderDynamic();
-	
+
 	CEFolderDynamic& operator=( const CEFolderDynamic& l_ceListEntry );
 	CEFolderDynamic( const CEFolderDynamic &l_ceListEntry );
 

@@ -5,7 +5,7 @@
 #include "CEImages.h"
 #include "CEEvent.h"
 
-class CEEventTime : public CEEvent  
+class CEEventTime : public CEEvent
 {
 public:
 	CEEventTime();
@@ -82,7 +82,7 @@ protected:
 	BOOL	m_boolThursday;
 	BOOL	m_boolTuesday;
 	BOOL	m_boolWednesday;
-	
+
 	int		m_intPereodicitySelection;
 	int		m_intDaysCount;
 	int		m_intHoursCount;

@@ -1,4 +1,4 @@
-// Document modified at : Saturday, March 20, 2010 5:44:44 PM , by user : Pavel Sokolov , from computer : CREA7OR
+// Document modified at : Thursday, April 20, 2017 3:42:15 AM , by user : Pavel , from computer : CREA7OR
 // BackUpDlg.cpp : implementation file
 #include "stdafx.h"
 #include "BackUpDlg.h"
@@ -13,7 +13,7 @@ static char THIS_FILE[] = __FILE__;
 #define THIS_WND	0x03
 
 DWORD gControls003[]=
-{ 
+{
 	0x0310, IDC_03_BUTTON_NEW,
 	0x0311, IDC_03_BUTTON_RUNNOW,
 	0x0312, IDC_03_BUTTON_SETTING,
@@ -21,7 +21,7 @@ DWORD gControls003[]=
 };
 
 DWORD gToolTips003[]=
-{ 
+{
 	0xA301, IDC_03_BUTTON_NEW,
 	0xA302, IDC_03_BUTTON_EDIT,
 	0xA303, IDC_03_BUTTON_DELETE,
@@ -48,18 +48,7 @@ CBackUpDlg::CBackUpDlg( CWnd* pParent /*=NULL*/ ) : CEResizeDialog( CBackUpDlg::
 	m_dwordSelectedListCtrl = 0;
 	m_boolAccessMessages = FALSE;
 
-//	REG_CRYPT_BEGIN
-//	if ( Core()->GetRunTimeSet()->m_dwordRegType != 255 )
-//	{
-//		m_ceProtectionMailSlot.SetName( _T( "cezeo//backuptime" ));
-//		m_ceProtectionMailSlot.Send( _T( "*" ), Core()->GetRunTimeSet()->m_csID ); 
-//	}
-//	REG_CRYPT_END
-
-
-
 	m_ceUpdaterService.CheckForUpdates();
-
 }
 
 void CBackUpDlg::DoDataExchange( CDataExchange* pDX )
@@ -92,7 +81,7 @@ BEGIN_MESSAGE_MAP( CBackUpDlg, CEResizeDialog )
 	ON_NOTIFY( TCN_SELCHANGE, IDC_03_TAB_MAIN, OnSelectChangeTab )
 	ON_BN_CLICKED( IDC_03_BUTTON_EDIT, OnButtonEdit )
 	ON_WM_TIMER()
-	
+
 	ON_NOTIFY( NM_DBLCLK, IDC_03_LIST_SCHEDULES, OnDblClickList )
 	ON_NOTIFY( LVN_ITEMCHANGED, IDC_03_LIST_SCHEDULES, OnChangedListItem )
 	ON_NOTIFY(NM_RCLICK, IDC_03_LIST_SCHEDULES, OnRclickList)
@@ -200,22 +189,22 @@ BOOL CBackUpDlg::OnInitDialog()
 	return TRUE;
 }
 /*
-BOOL CBackUpDlg::OnEraseBkgnd( CDC* pDC ) 
+BOOL CBackUpDlg::OnEraseBkgnd( CDC* pDC )
 {
     CRect bgRect;
-	pDC->GetClipBox( &bgRect );   
+	pDC->GetClipBox( &bgRect );
 	pDC->FillSolidRect( &bgRect, GetSysColor( COLOR_3DFACE ));
     return TRUE;
 }
 */
-void CBackUpDlg::OnSelectChangeTab( NMHDR* pNMHDR, LRESULT* pResult ) 
+void CBackUpDlg::OnSelectChangeTab( NMHDR* pNMHDR, LRESULT* pResult )
 {
 	int l_intSelected = TabCtrl_GetCurSel( pNMHDR->hwndFrom );
 	ChangeTab( l_intSelected );
 	*pResult = 0;
 }
 
-void CBackUpDlg::ChangeTab( const int l_intSelected ) 
+void CBackUpDlg::ChangeTab( const int l_intSelected )
 {
 //	m_mfcListCtrl.SetRedraw( FALSE );
 
@@ -234,7 +223,7 @@ void CBackUpDlg::ChangeTab( const int l_intSelected )
 		m_mfcListCtrlSchedules.ShowWindow( SW_SHOW );
 
 		m_dwordSelectedListCtrl = 0;
-		
+
 //		Core()->GetSchedules()->AddListCtrlColumns( GetCurrentListCtrl() , FALSE );
 //		Core()->GetSchedules()->AddItemsToListCtrl(  GetCurrentListCtrl() );
 
@@ -257,7 +246,7 @@ void CBackUpDlg::ChangeTab( const int l_intSelected )
 	case 2:
 		EnableControl( FALSE, IDC_03_BUTTON_NEW );
 
-		
+
 		m_mfcListCtrlSchedules.ShowWindow( SW_HIDE );
 		m_mfcListCtrlActions.ShowWindow( SW_HIDE );
 		m_mfcListCtrlLog.ShowWindow( SW_SHOW );
@@ -275,7 +264,7 @@ void CBackUpDlg::ChangeTab( const int l_intSelected )
 	};
 
 	ChangeListSelection();
-//	m_mfcListCtrl.SetRedraw( TRUE );      // turn drawing back on 
+//	m_mfcListCtrl.SetRedraw( TRUE );      // turn drawing back on
 
 	GetCurrentListCtrl()->CheckColumnsWidth();
     GetCurrentListCtrl()->Invalidate();         // to guarantee repaint
@@ -299,7 +288,7 @@ CEListCtrl* CBackUpDlg::GetCurrentListCtrl()
 	{
 		lp_ctrlCurrentList = &m_mfcListCtrlLog;
 	}
-	
+
 	return lp_ctrlCurrentList;
 }
 
@@ -324,7 +313,7 @@ void CBackUpDlg::TrayRightClick()
 	}
 }
 
-void CBackUpDlg::ChangeListSelection() 
+void CBackUpDlg::ChangeListSelection()
 {
 	if ( CEAbstractContainer::IsSelectedReadOnly( GetCurrentListCtrl() ))
 	{
@@ -341,7 +330,7 @@ void CBackUpDlg::ChangeListSelection()
 
 //#include "CEFtpFolderDynamicDlg.h"
 
-void CBackUpDlg::OnButtonNew() 
+void CBackUpDlg::OnButtonNew()
 {
 //	CEFolderDynamic l_cd;
 //	CEFtpFolderDynamicDlg dlg( &l_cd );
@@ -353,7 +342,7 @@ void CBackUpDlg::OnButtonNew()
 	//	{
 			//LPSCHEDULE lp_ceNewSchedule = new CESchedule;
 
-			
+
 
 
 	//	}
@@ -386,7 +375,7 @@ void CBackUpDlg::OnButtonEdit()
 	};
 }
 
-void CBackUpDlg::OnButtonDelete() 
+void CBackUpDlg::OnButtonDelete()
 {
 	if( m_mfcTabCtrl.GetCurSel() == 0 )
 	{
@@ -395,14 +384,14 @@ void CBackUpDlg::OnButtonDelete()
 	};
 }
 
-void CBackUpDlg::OnDblClickList( NMHDR* /*pNMHDR*/, LRESULT* pResult ) 
+void CBackUpDlg::OnDblClickList( NMHDR* /*pNMHDR*/, LRESULT* pResult )
 {
-	OnButtonEdit();	
+	OnButtonEdit();
 	*pResult = 0;
 }
 
 
-void CBackUpDlg::OnPaint() 
+void CBackUpDlg::OnPaint()
 {
 	if ( IsIconic())
 	{
@@ -428,20 +417,20 @@ void CBackUpDlg::OnPaint()
 	}
 }
 
-void CBackUpDlg::ReCalculateLayout() 
+void CBackUpDlg::ReCalculateLayout()
 {
 	CRect l_mfcRectCtrl;
 //	CWnd* lp_mfcWnd;
-	
+
 	int l_intDx, l_intDy;
 	GetNewOffset( l_intDx, l_intDy );
 
 	MoveSizeSize( IDC_03_TAB_MAIN , l_intDx, l_intDy );
-//	MoveSizeSize( IDC_03_LIST , l_intDx, l_intDy );	
+//	MoveSizeSize( IDC_03_LIST , l_intDx, l_intDy );
 
-	MoveSizeSize( IDC_03_LIST_SCHEDULES , l_intDx, l_intDy );	
-	MoveSizeSize( IDC_03_LIST_ACTIONS , l_intDx, l_intDy );	
-	MoveSizeSize( IDC_03_LIST_LOG , l_intDx, l_intDy );	
+	MoveSizeSize( IDC_03_LIST_SCHEDULES , l_intDx, l_intDy );
+	MoveSizeSize( IDC_03_LIST_ACTIONS , l_intDx, l_intDy );
+	MoveSizeSize( IDC_03_LIST_LOG , l_intDx, l_intDy );
 
 	MoveSizeTopWidth( IDC_03_STATIC_STATUS , l_intDy , l_intDx );
 	MoveSizeLeft( IDC_03_STATIC_SEPARATOR , l_intDx );
@@ -473,7 +462,7 @@ void CBackUpDlg::ReCalculateLayout()
 */
 }
 
-void CBackUpDlg::OnTimer( UINT nIDEvent ) 
+void CBackUpDlg::OnTimer( UINT nIDEvent )
 {
 	if ( m_boolAllowTimer )
 	{
@@ -485,17 +474,17 @@ void CBackUpDlg::OnTimer( UINT nIDEvent )
 		l_stSystemTime.wSecond = 0;
 		l_stSystemTime.wMilliseconds = 0;
 		CTime l_mfcTimeCheck( l_stSystemTime );
-		
+
 		Core()->GetSchedules()->Check( &l_mfcTimeCheck );
-		
+
 		Core()->GetWorks()->FreeMemory();
-		
+
 		CString l_csTemp, l_csMessage;
 		Core()->GetLanguage()->GetString( 0x00, 0x0E, &l_csTemp ); // Status bar info
 		l_csMessage.Format( l_csTemp, Core()->GetSchedules()->GetEntriesCount(), Core()->GetActiveWorksCount());
 		l_csMessage = _T( " " ) + l_csMessage;
 		SetDlgItemText( IDC_03_STATIC_STATUS, l_csMessage );
-		
+
 		if ( Core()->GetInterfaceSet()->m_boolSystemTray )
 		{
 			HWND l_hWndTray = ::FindWindow( _T( "Shell_TrayWnd" ),_T(""));
@@ -574,7 +563,7 @@ void CBackUpDlg::OnTimer( UINT nIDEvent )
 			Core()->GetMessages()->CleanUp( &m_mfcListCtrlLog );
 			Core()->GetMessages()->AutoAdd( &m_mfcListCtrlLog );
 		}
-			
+
 		Core()->GetMessages()->GetCriticalSection()->Exit();
 	}
 
@@ -584,13 +573,13 @@ void CBackUpDlg::OnTimer( UINT nIDEvent )
 	CEResizeDialog ::OnTimer( nIDEvent );
 }
 
-void CBackUpDlg::OnChangedListItem( NMHDR* /*pNMHDR*/, LRESULT* pResult ) 
+void CBackUpDlg::OnChangedListItem( NMHDR* /*pNMHDR*/, LRESULT* pResult )
 {
 	ChangeListSelection();
 	*pResult = 0;
 }
 
-void CBackUpDlg::OnButtonRunnow() 
+void CBackUpDlg::OnButtonRunnow()
 {
 	LPSCHEDULE lp_ceSchedule = dynamic_cast< LPSCHEDULE >( CEAbstractContainer::GetEntryFromList( GetCurrentListCtrl() ));
 	if ( lp_ceSchedule != NULL )
@@ -604,7 +593,7 @@ void CBackUpDlg::OnButtonRunnow()
 	}
 }
 
-void CBackUpDlg::OnButtonSetting() 
+void CBackUpDlg::OnButtonSetting()
 {
 	CESettingsDlg l_mfcSettingsDlg;
 	BOOL l_boolTray = Core()->GetInterfaceSet()->m_boolSystemTray;
@@ -620,19 +609,19 @@ void CBackUpDlg::OnButtonSetting()
 			else
 			{
 				Tray( NIM_DELETE, Core()->GetImages()->GetIconTray( m_boolTrayIconType ), BACKUPTIME );
-			}			
+			}
 		}
 		Core()->SaveSettings();
 	}
 }
 
-void CBackUpDlg::OnButtonHelp() 
+void CBackUpDlg::OnButtonHelp()
 {
 //	HtmlHelp( GetDesktopWindow()->m_hWnd,_T("backuptime.chm::/html/main-window.html>default"), HH_DISPLAY_TOPIC, NULL );
 	ShellExecute(GetDesktopWindow()->m_hWnd, _T("open"), _T("HH.EXE"), _T("ms-its:backuptime.chm::/html/main-window.html"), NULL,SW_SHOWDEFAULT );
 }
 
-BOOL CBackUpDlg::PreTranslateMessage( MSG* pMsg ) 
+BOOL CBackUpDlg::PreTranslateMessage( MSG* pMsg )
 {
 	if ( pMsg->message == WM_KEYDOWN )
 	{
@@ -654,11 +643,11 @@ BOOL CBackUpDlg::PreTranslateMessage( MSG* pMsg )
 	return CEResizeDialog ::PreTranslateMessage( pMsg );
 }
 
-void CBackUpDlg::OnOK() 
+void CBackUpDlg::OnOK()
 {
 }
 
-void CBackUpDlg::OnCancel() 
+void CBackUpDlg::OnCancel()
 {
 	if (( ! Core()->GetInterfaceSet()->m_boolAskForExit ) || ( Core()->GetLanguage()->Question( BYTE( 0x00 ))))
 	{
@@ -667,7 +656,7 @@ void CBackUpDlg::OnCancel()
 			m_boolAccessMessages = FALSE;
 			CEResizeDialog::OnCancel();
 		}
-	}	
+	}
 }
 
 BOOL CBackUpDlg::OnExitDialog()
@@ -697,7 +686,7 @@ BOOL CBackUpDlg::OnExitDialog()
 	Core()->GetMessages()->AddMessage( l_csText, MICON_INFO );
 	Core()->SaveSettings();
 
-	
+
 	return TRUE;
 }
 
@@ -706,7 +695,7 @@ BOOL CBackUpDlg::OnQueryEndSession()
 	return OnExitDialog();
 }
 
-void CBackUpDlg::OnRclickList(NMHDR* /*pNMHDR*/, LRESULT* pResult) 
+void CBackUpDlg::OnRclickList(NMHDR* /*pNMHDR*/, LRESULT* pResult)
 {
 	LPENTRY lp_ceEntry = CEAbstractContainer::GetEntryFromList( GetCurrentListCtrl() );
 	CMenu l_mfcMenu;
@@ -725,7 +714,7 @@ void CBackUpDlg::OnRclickList(NMHDR* /*pNMHDR*/, LRESULT* pResult)
 		l_stPoint.y += l_stRect.bottom + 1;
 	}
 	l_intSelected = m_mfcTabCtrl.GetCurSel();
-	
+
 	switch( l_intSelected )
 	{
 	case 0:
@@ -781,16 +770,16 @@ void CBackUpDlg::OnRclickList(NMHDR* /*pNMHDR*/, LRESULT* pResult)
 				}
 			}
 		}
-		
+
 		break;
 	case 1:
 		break;
 	case 2:
 		break;
 	};
-	
+
 	//	l_mfcMenu.Detach();
 	//	DestroyMenu( l_hMenu );
-	
+
 	*pResult = 0;
 }

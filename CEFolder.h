@@ -5,17 +5,17 @@
 #include "CEEntry.h"
 #include "CEFiltersContainer.h"
 
-class CEFolder : public CEEntry  
+class CEFolder : public CEEntry
 {
 public:
 	CEFolder( LPCTSTR lp_strName = NULL );
 	virtual ~CEFolder();
-	
+
 	CEFolder& operator=(const CEFolder& l_ceListEntry );
 	CEFolder( const CEFolder &l_ceListEntry );
 
 	virtual BOOL Serialize( CArchive* lp_mfcArchive );
-	
+
 	virtual BOOL Edit( DWORD l_dwordValue = 0 );
 
 	LPENTRY GetNewCopy();

@@ -1,4 +1,4 @@
-// Document modified at : Saturday, May 15, 2010 11:13:02 PM , by user : Pavel Sokolov , from computer : CREA7OR
+// Document modified at : Thursday, April 20, 2017 3:41:51 AM , by user : Pavel , from computer : CREA7OR
 // BackUp.cpp : Defines the class behaviors for the application.
 #include "stdafx.h"
 #include "BackUp.h"
@@ -36,13 +36,10 @@ BOOL CBackUpApp::InitInstance()
 #else
 	Enable3dControlsStatic();	// Call this when linking to MFC statically
 #endif
-	
+
 	HANDLE l_hQuit = CreateMutex( NULL , TRUE , _T("CEZEO software BackUpTime Application"));
 	if ( ::GetLastError() != ERROR_ALREADY_EXISTS )
 	{
-
-
-
 		// Change App Name! ###
 		TCHAR l_charNewAppName[] = _T("BackUpTime");
 		LPCTSTR lp_charNameApp = m_pszAppName;
@@ -56,7 +53,7 @@ BOOL CBackUpApp::InitInstance()
 		_tsplitpath( m_pszHelpFilePath, l_strPath , l_strDir, NULL, NULL );
 		_tcscat( l_strPath , l_strDir );
 		SetCurrentDirectory( l_strPath );
-	
+
 		CoInitialize( NULL );
 
 		if ( AfxInitRichEditEx())
@@ -66,16 +63,6 @@ BOOL CBackUpApp::InitInstance()
 
 			if ( Core()->Start())
 			{
-	
-
-//				if ( Core()->GetRunTimeSet()->m_dwordRegNumber == 0 )
-//				{
-//					CAboutDlg dlgAbout;
-//					dlgAbout.DoModal();
-//				}
-				
-//				if (( Core()->GetRunTimeSet()->m_dwordRegNumber > 0 ) || ( Core()->GetRunTimeSet()->m_intLeft > 0 ))
-//				{
 					try
 					{
 						CBackUpDlg dlg;
@@ -87,13 +74,12 @@ BOOL CBackUpApp::InitInstance()
 					{
 						AfxMessageBox(_T("Internal error"));
 					}
-//				}
 			}
 			else
 			{
 				AfxMessageBox(_T("Core Initialization failed"));
 			}
-			// Delete core component		
+			// Delete core component
 			DeleteCore();
 		}
 		else
@@ -104,7 +90,7 @@ BOOL CBackUpApp::InitInstance()
 		// Restore App Name ! ###
 		m_pszAppName = lp_charNameApp;
 		// End Restore App Name ! ###
-		
+
 		ReleaseMutex( l_hQuit );
 		CloseHandle( l_hQuit );
 	}

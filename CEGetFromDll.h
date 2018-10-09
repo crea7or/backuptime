@@ -2,7 +2,7 @@
 // CEGetFromDll.h: interface for the CEGetFromDll class.
 #pragma once
 
-class CEGetFromDll  
+class CEGetFromDll
 {
 public:
 	CEGetFromDll( LPCTSTR lp_strName );

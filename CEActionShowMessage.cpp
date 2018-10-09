@@ -26,7 +26,7 @@ CEActionShowMessage& CEActionShowMessage::operator=(const CEActionShowMessage & 
 }
 
 CEActionShowMessage::CEActionShowMessage( const CEActionShowMessage &l_ceAction ) // copy
-{ 
+{
 	*this = l_ceAction;
 }
 

@@ -12,7 +12,7 @@ static char THIS_FILE[] = __FILE__;
 #define THIS_WND	0x18
 
 DWORD gControls018[]=
-{ 
+{
 	0x1800, IDC_18_STATIC_00,
 	0x1801, IDC_18_CHECK_DELETE_FOLDERS,
 	0x1802, IDC_18_CHECK_DELETE_READONLY,
@@ -23,12 +23,12 @@ DWORD gControls018[]=
 	0x0204, IDC_18_BUTTON_SOURCE_ADD,
 	0x0205, IDC_18_BUTTON_SOURCE_DELETE,
 	0x0206, IDC_18_BUTTON_SOURCE_EDIT,
-	0x020D, IDC_18_BUTTON_SOURCE_CUSTOM,	
+	0x020D, IDC_18_BUTTON_SOURCE_CUSTOM,
 	0
 };
 
 DWORD gToolTips018[]=
-{ 
+{
 	0xA000, IDC_18_BUTTON_HELP,
 	0xB200,	IDC_18_CHECK_DELETE_FOLDERS,
 	0
@@ -71,10 +71,10 @@ BEGIN_MESSAGE_MAP(CEActionDeleteDlg, CEActionDialog)
 	//}}AFX_MSG_MAP
 END_MESSAGE_MAP()
 
-BOOL CEActionDeleteDlg::OnInitDialog() 
+BOOL CEActionDeleteDlg::OnInitDialog()
 {
 	CEActionDialog::OnInitDialog();
-	
+
 	Core()->GetLanguage()->OnInitWindow( this, gControls018 );
 
 	mp_ceAction->GetSourceFolders()->AddListCtrlColumns( &m_ctrlListSource , TRUE );
@@ -83,11 +83,11 @@ BOOL CEActionDeleteDlg::OnInitDialog()
 	m_ctrlButtonHelp18.SetIcon( IDI_ICON_HELP_SMALL );
 
 	ChangeSourceSelection();
-	
+
 	return TRUE;
 }
 
-void CEActionDeleteDlg::OnOK() 
+void CEActionDeleteDlg::OnOK()
 {
 	if ( CheckAndSaveAlias())
 	{
@@ -98,23 +98,23 @@ void CEActionDeleteDlg::OnOK()
 	}
 }
 
-void CEActionDeleteDlg::OnDblclkListSource(NMHDR* /*pNMHDR*/, LRESULT* pResult) 
+void CEActionDeleteDlg::OnDblclkListSource(NMHDR* /*pNMHDR*/, LRESULT* pResult)
 {
-	OnSourceEdit();	
+	OnSourceEdit();
 	*pResult = 0;
 }
 
-void CEActionDeleteDlg::OnSourceAdd() 
+void CEActionDeleteDlg::OnSourceAdd()
 {
 	mp_ceAction->GetSourceFolders()->AddNew( TYPE_FOLDER, 1, &m_ctrlListSource );
 }
 
-void CEActionDeleteDlg::OnAddSourceCustom() 
+void CEActionDeleteDlg::OnAddSourceCustom()
 {
 	mp_ceAction->GetSourceFolders()->AddNew( TYPE_FOLDER_CUSTOM, 1, &m_ctrlListSource );
 }
 
-void CEActionDeleteDlg::OnSourceEdit() 
+void CEActionDeleteDlg::OnSourceEdit()
 {
 	if ((( GetKeyState( VK_LSHIFT ) & 0x8000 ) == 0x8000 ) || (( GetKeyState( VK_RSHIFT ) & 0x8000 ) == 0x8000 ))
 	{
@@ -126,13 +126,13 @@ void CEActionDeleteDlg::OnSourceEdit()
 	}
 }
 
-void CEActionDeleteDlg::OnSourceDelete() 
+void CEActionDeleteDlg::OnSourceDelete()
 {
 	mp_ceAction->GetSourceFolders()->DeleteEntryPlus( &m_ctrlListSource );
 
 }
 
-void CEActionDeleteDlg::OnButtonHelp() 
+void CEActionDeleteDlg::OnButtonHelp()
 {
 	ShellExecute(GetDesktopWindow()->m_hWnd, _T("open"), _T("HH.EXE"), _T("ms-its:backuptime.chm::/html/action-delete.html"), NULL,SW_SHOWDEFAULT );
 }
@@ -149,13 +149,13 @@ void CEActionDeleteDlg::ChangeSourceSelection()
 	EnableControl( l_boolEnableEditDelete, IDC_18_BUTTON_SOURCE_DELETE );
 }
 
-void CEActionDeleteDlg::OnItemchangedListSource(NMHDR* /*pNMHDR*/, LRESULT* pResult) 
+void CEActionDeleteDlg::OnItemchangedListSource(NMHDR* /*pNMHDR*/, LRESULT* pResult)
 {
-	ChangeSourceSelection();	
+	ChangeSourceSelection();
 	*pResult = 0;
 }
 
-void CEActionDeleteDlg::OnRclickListSource(NMHDR* /*pNMHDR*/, LRESULT* pResult) 
+void CEActionDeleteDlg::OnRclickListSource(NMHDR* /*pNMHDR*/, LRESULT* pResult)
 {
 	mp_ceAction->GetSourceFolders()->ContextMenu( &m_ctrlListSource , this );
 	*pResult = 0;

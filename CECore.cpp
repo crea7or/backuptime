@@ -18,14 +18,14 @@ CECore::CECore()
 }
 
 CECore::~CECore()
-{	
+{
 	delete mp_ceSchedules;
 	delete mp_ceActions;
 	delete mp_ceMessages;
 }
 
 BOOL CECore::SaveSettings()
-{	
+{
 	BOOL l_boolResult = FALSE;
 //	REG_CRYPT_BEGIN
 	m_ceSettingsInterface.SaveSettings();
@@ -38,7 +38,7 @@ BOOL CECore::SaveSettings()
 }
 
 BOOL CECore::Start()
-{	
+{
 	BOOL l_boolResult = FALSE;
 	// Settings loading
 	m_ceSettingsInterface.LoadSettings();
@@ -70,8 +70,8 @@ BOOL CECore::Start()
 			{
 				AfxMessageBox(_T("Can not activate language"));
 				return FALSE;
-			}		
-		}		
+			}
+		}
 	}
 	else
 	{
@@ -92,7 +92,7 @@ BOOL CECore::Start()
 	lp_ceAction = new CEActionExecute;
 	GetActions()->AddEntry( lp_ceAction );
 	lp_ceAction = new CEActionShowMessage;
-	GetActions()->AddEntry( lp_ceAction );	
+	GetActions()->AddEntry( lp_ceAction );
 	lp_ceAction = new CEActionSendMessage;
 	GetActions()->AddEntry( lp_ceAction );
 	lp_ceAction = new CEActionPlaySound;

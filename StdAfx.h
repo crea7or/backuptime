@@ -1,4 +1,4 @@
-// Document modified at : Wednesday, July 23, 2014 12:53:42 AM , by user : Pavel Sokolov , from computer : XPDEVELOPMENT
+// Document modified at : Thursday, April 20, 2017 3:48:18 AM , by user : Pavel , from computer : CREA7OR
 // modified at : Sunday, December 01, 2002 05:52:55 PM , by user : Pavel Sokolov , from computer : CREA7OR, build 3408
 // modified at : Wednesday, November 27, 2002 04:15:04 AM , by user : Pavel Sokolov , from computer : CREA7OR, build 3207
 // modified at : Saturday, November 16, 2002 10:04:26 PM , by user : Pavel Sokolov , from computer : CREA7OR, build 3078
@@ -14,8 +14,8 @@
 #define WINVER 0x0501
 #define _WIN32_WINNT 0x0501
 
-#define _AFX_NO_MFC_CONTROLS_IN_DIALOGS 
-#pragma warning( disable : 4097 ) //7zip
+#define _AFX_NO_MFC_CONTROLS_IN_DIALOGS
+#pragma warning( disable : 4097 )  // 7zip
 #pragma warning( disable : 4150 )  // CDirItem
 #pragma warning( disable : 4711 )  // automatic inline expansion
 
@@ -33,7 +33,6 @@
 #include <afxpriv.h>
 #include <afxinet.h>
 #include <HtmlHelp.h>
-#include "asprotect.h"
 
 #include "Definitions.h"
 
@@ -81,38 +80,32 @@ inline LPCORE Core()
 void NewCore();
 void DeleteCore();
 
-#define BACKUPTIME _T("BackUpTime v1.7")
+#define BACKUPTIME _T("BackUpTime v1.8")
 
 #ifdef VERSION_RUS
-	#define BACKUPTIME_INFO_PAGE _T("http://www.cezeo.ru/products/backuptime/?r3=backuptime17")
-	#define BACKUPTIME_REG_PAGE _T("http://www.cezeo.ru/purchase/backuptime/?r3=backuptime17")
-	#define BACKUPTIME_ABT_INFO_PAGE _T("http://www.cezeo.ru/products/backuptime/?r3=backuptime17abt")
-	#define BACKUPTIME_ABT_REG_PAGE _T("http://www.cezeo.ru/purchase/backuptime/?r3=backuptime17")
-	#define BACKUPTIME_ABT_CORP_PAGE _T("http://www.cezeo.ru/?r3=backuptime17")
-	#define BACKUPTIME_SUPPORT _T("mailto:backuptime@cezeoru?subject=About %s")
+	#define BACKUPTIME_INFO_PAGE _T("http://www.cezeo.ru/products/backuptime/?r3=backuptime18")
+	#define BACKUPTIME_REG_PAGE _T("http://www.cezeo.ru/purchase/backuptime/?r3=backuptime18")
+	#define BACKUPTIME_CORP_PAGE _T("http://www.cezeo.ru/?r3=backuptime18")
+	#define BACKUPTIME_SUPPORT _T("mailto:support@cezeo.ru?subject=About %s")
 	#define BACKUPTIME_URL_CORP _T("www.cezeo.ru")
-	#define BACKUPTIME_URL_WEB _T("http://www.cezeo.ru/products/backuptime/")
-	#define BACKUPTIME_URL_EMAIL _T("backuptime@cezeo.ru")
+	#define BACKUPTIME_URL_EMAIL _T("support@cezeo.ru")
 
 	#define BACKUPTIME_URL_BUILD_NUMBER _T("http://www.cezeo.ru/files/backuptime.build")
 	#define BACKUPTIME_URL_INFO_FILE _T("http://www.cezeo.ru/files/backuptime.info")
-	#define BACKUPTIME_URL_SETUP_FILE _T("http://www.cezeo.ru/downloads/backuptime.exe?event3=backuptime17")
+	#define BACKUPTIME_URL_SETUP_FILE _T("http://www.cezeo.ru/downloads/backuptime.exe?event3=backuptime18")
 
 #endif
 #ifdef VERSION_ENG
-	#define BACKUPTIME_INFO_PAGE _T("http://www.cezeo.com/products/backuptime/?r3=backuptime17")
-	#define BACKUPTIME_REG_PAGE _T("http://www.cezeo.com/purchase/backuptime/?r3=backuptime17")
-	#define BACKUPTIME_ABT_INFO_PAGE _T("http://www.cezeo.com/products/backuptime/?r3=backuptime17abt")
-	#define BACKUPTIME_ABT_REG_PAGE _T("http://www.cezeo.com/purchase/backuptime/?r3=backuptime17")
-	#define BACKUPTIME_ABT_CORP_PAGE _T("http://www.cezeo.com/?r3=backuptime17")
-	#define BACKUPTIME_SUPPORT _T("mailto:backuptime@cezeo.com?subject=About %s")
+	#define BACKUPTIME_INFO_PAGE _T("http://www.cezeo.com/products/backuptime/?r3=backuptime18")
+	#define BACKUPTIME_REG_PAGE _T("http://www.cezeo.com/purchase/backuptime/?r3=backuptime18")
+	#define BACKUPTIME_CORP_PAGE _T("http://www.cezeo.com/?r3=backuptime18")
+	#define BACKUPTIME_SUPPORT _T("mailto:support@cezeo.com?subject=About %s")
 	#define BACKUPTIME_URL_CORP _T("www.cezeo.com")
-	#define BACKUPTIME_URL_WEB _T("www.backuptime.com")
-	#define BACKUPTIME_URL_EMAIL _T("backuptime@cezeo.com")
+	#define BACKUPTIME_URL_EMAIL _T("support@cezeo.com")
 
 	#define BACKUPTIME_URL_BUILD_NUMBER _T("http://www.cezeo.com/files/backuptime.build")
 	#define BACKUPTIME_URL_INFO_FILE _T("http://www.cezeo.com/files/backuptime.info")
-	#define BACKUPTIME_URL_SETUP_FILE _T("http://www.cezeo.com/downloads/backuptime.exe?event3=backuptime17")
+	#define BACKUPTIME_URL_SETUP_FILE _T("http://www.cezeo.com/downloads/backuptime.exe?event3=backuptime18")
 
 #endif
 

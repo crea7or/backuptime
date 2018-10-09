@@ -2,7 +2,7 @@
 // CEZEO Time Stamp AddIn. Document modified at : 14 Ноябрь 2001 г. 20:30:35 , by user : Paul Falcon , from computer : CREA7OR
 #pragma once
 
-class CECriticalSection  
+class CECriticalSection
 {
 public:
 	CECriticalSection()
@@ -23,12 +23,12 @@ public:
 		return m_boolInside;
 	};
 	void Enter()
-	{ 
+	{
 		::EnterCriticalSection ( &m_cCriticalSection );
 		m_boolInside = TRUE;
 	};
 	void Exit()
-	{ 
+	{
 		::LeaveCriticalSection ( &m_cCriticalSection );
 		m_boolInside = FALSE;
 	};

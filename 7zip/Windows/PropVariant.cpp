@@ -137,7 +137,7 @@ CPropVariant& CPropVariant::operator=(Int32 value)
     vt = VT_I4;
   }
   lVal = value;
-  
+
   return *this;
 }
 
@@ -285,7 +285,7 @@ int CPropVariant::Compare(const CPropVariant &a)
   {
     case VT_EMPTY:
       return 0;
-    
+
     /*
     case VT_I1:
       return MyCompare(cVal, a.cVal);
@@ -297,7 +297,7 @@ int CPropVariant::Compare(const CPropVariant &a)
       return MyCompare(iVal, a.iVal);
     case VT_UI2:
       return MyCompare(uiVal, a.uiVal);
-    
+
     case VT_I4:
       return MyCompare(lVal, a.lVal);
     /*

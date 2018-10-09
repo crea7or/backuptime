@@ -4,7 +4,7 @@
 
 #include "CEAction.h"
 
-class CEActionSendMessage : public CEAction  
+class CEActionSendMessage : public CEAction
 {
 public:
 	CEActionSendMessage();
@@ -24,7 +24,7 @@ public:
 	{
 		return m_csText;
 	}
-	
+
 	void CEActionSendMessage::SetText( LPCTSTR lp_strText )
 	{
 		m_csText = lp_strText;

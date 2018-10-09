@@ -13,7 +13,7 @@ static char THIS_FILE[] = __FILE__;
 #define THIS_WND	0x06
 
 DWORD gControls006[]=
-{ 
+{
 	0x0600, IDC_06_STATIC_00,
 	0x0200, IDOK,
 	0x0201, IDCANCEL,
@@ -39,7 +39,7 @@ DWORD gControls006[]=
 };
 
 DWORD gToolTips006[]=
-{ 
+{
 	0xA000, IDC_06_BUTTON_HELP,
 	0
 };
@@ -111,17 +111,17 @@ BEGIN_MESSAGE_MAP( CEEventTimeDlg, CEDialog )
 END_MESSAGE_MAP()
 
 
-BOOL CEEventTimeDlg::OnInitDialog() 
+BOOL CEEventTimeDlg::OnInitDialog()
 {
 	CEDialog::OnInitDialog();
-	
+
 	Core()->GetLanguage()->OnInitWindow( this, gControls006 );
 
 	m_ctrlPeriodicity.Init();
 	m_ctrlDaysOfWeek.Init();
 	m_ctrlPeriodicity.SetCheck( mp_ceEvent->GetPereodicityFilter());
 	m_ctrlDaysOfWeek.SetCheck( mp_ceEvent->GetDaysOfWeekFilter());
-	
+
 	int l_intCheckButton;
 	switch( m_intPereodicitySelection )
 	{
@@ -143,18 +143,18 @@ BOOL CEEventTimeDlg::OnInitDialog()
 	CheckRadioButton( IDC_06_RADIO_DAY , IDC_06_RADIO_YEAR , l_intCheckButton );
 	ZeroSeconds();
 
-	m_ctrlButtonHelp06.SetIcon( IDI_ICON_HELP_SMALL ); 
+	m_ctrlButtonHelp06.SetIcon( IDI_ICON_HELP_SMALL );
 
 
-	return TRUE; 
+	return TRUE;
 }
 
-void CEEventTimeDlg::OnCancel() 
-{	
+void CEEventTimeDlg::OnCancel()
+{
 	CEDialog::OnCancel();
 }
 
-void CEEventTimeDlg::OnOK() 
+void CEEventTimeDlg::OnOK()
 {
 	UpdateData();
 	//	int l_intIndex, l_intCompare;
@@ -173,13 +173,13 @@ void CEEventTimeDlg::OnOK()
 	//	if ( l_intIndex != -1 && l_intCompare != 0 )
 	//	{
 	//		throw 0x04;
-	//	}		
+	//	}
 	mp_ceEvent->SetAlias( m_csAlias );
 	mp_ceEvent->SetDescription( m_csDescription );
-	
+
 	mp_ceEvent->SetPereodicityFilter( m_ctrlPeriodicity.GetCheck());
 	mp_ceEvent->SetDaysOfWeekFilter( m_ctrlDaysOfWeek.GetCheck());
-	
+
 	mp_ceEvent->SetFridayFilter( m_boolFriday );
 	mp_ceEvent->SetMondayFilter( m_boolMonday );
 	mp_ceEvent->SetSundayFilter( m_boolSunday );
@@ -190,7 +190,7 @@ void CEEventTimeDlg::OnOK()
 	mp_ceEvent->SetDaysCountFilter( m_intDaysCount );
 	mp_ceEvent->SetHoursCountFilter( m_intHoursCount );
 	mp_ceEvent->SetMinutesCountFilter( m_intMinutesCount );
-	
+
 	if ( IsDlgButtonChecked( IDC_06_RADIO_YEAR ) == BST_CHECKED )
 	{
 		m_intPereodicitySelection = 0;
@@ -211,10 +211,10 @@ void CEEventTimeDlg::OnOK()
 	{
 		m_intPereodicitySelection = 4;
 	}
-	
+
 	mp_ceEvent->SetPereodicitySelectionFilter( m_intPereodicitySelection );
 	mp_ceEvent->SetActivationTime( &l_mfcTime );
-	
+
 	CEDialog ::OnOK();
 //	}
 //	else
@@ -223,7 +223,7 @@ void CEEventTimeDlg::OnOK()
 //	}
 }
 
-void CEEventTimeDlg::TimePickerChange( NMHDR* /*pNMHDR*/, LRESULT* pResult ) 
+void CEEventTimeDlg::TimePickerChange( NMHDR* /*pNMHDR*/, LRESULT* pResult )
 {
 	ZeroSeconds();
 	*pResult = 0;
@@ -240,7 +240,7 @@ void CEEventTimeDlg::ZeroSeconds()
    }
 }
 
-void CEEventTimeDlg::OnButtonHelp() 
+void CEEventTimeDlg::OnButtonHelp()
 {
 	ShellExecute(GetDesktopWindow()->m_hWnd, _T("open"), _T("HH.EXE"), _T("ms-its:backuptime.chm::/html/event-time-editor.html"), NULL,SW_SHOWDEFAULT );
 }

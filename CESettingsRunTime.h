@@ -1,10 +1,10 @@
-// Document modified at : Wednesday, July 09, 2014 7:08:43 PM , by user : Pavel Sokolov , from computer : XPDEVELOPMENT
+// Document modified at : Thursday, April 20, 2017 3:45:42 AM , by user : Pavel , from computer : CREA7OR
 // CESettingsRunTime.h: interface for the CESettingsRunTime class.
 #pragma once
 
 #include "CESettings.h"
 
-class CESettingsRunTime : public CESettings  
+class CESettingsRunTime : public CESettings
 {
 public:
 	CESettingsRunTime();
@@ -22,13 +22,6 @@ public:
 	CString m_csUserName;
 	CString m_csUserDataFolder;
 	HWND m_hSystemTrayWnd;
-	DWORD m_dwordRegNumber;
-	DWORD m_dwordRegType;
-	CString m_csRegInfo;
-	int m_intTotal;
-	int m_intLeft;
-	LPSTR mp_strHardwareID;
-	CString m_csID;
 	CString m_csExePath;
 	CString m_csMyDocumentsPath;
 	BOOL m_boolPrivelegiesForShutdown;

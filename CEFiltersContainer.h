@@ -5,7 +5,7 @@
 #include "CEAbstractContainer.h"
 #include "CEFilter.h"
 
-class CEFiltersContainer : public CEAbstractContainer  
+class CEFiltersContainer : public CEAbstractContainer
 {
 public:
 	CEFiltersContainer();
@@ -17,7 +17,7 @@ public:
 	int AddNew( const TYPE_ENTRY l_enType ,const DWORD l_dwordValue = 0, const LPELISTCTRL lp_ceListCtrl = NULL);
 	virtual void SetColumnsWidth( LPELISTCTRL, int = 0  );
 	void AddListCtrlColumns( CEListCtrl* lp_ceListCtrl , const BOOL l_boolTwoColumns = TRUE );
-	
+
 	virtual LPENTRY GetNew( const TYPE_ENTRY );
 	virtual BOOL Serialize( CArchive* lp_mfcArchive );
 
@@ -43,7 +43,7 @@ public:
 	}
 
 protected:
-	
+
 	int m_intMode;
 
 	NET_BIT_FLAGS m_stFlags;

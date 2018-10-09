@@ -31,7 +31,7 @@ public:
 
 // Implementation
 public:
-	
+
 	virtual ~CECheckStatic();
 	BOOL Init();  // Though shalt always call this before using my class.
 	// Generated message map functions

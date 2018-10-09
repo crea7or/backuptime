@@ -2,7 +2,7 @@
 // CEHelper.h: interface for the CEHelper class.
 #pragma once
 
-class CEHelper  
+class CEHelper
 {
 public:
 	CEHelper();
@@ -49,11 +49,11 @@ public:
 	static BOOL GetHexFromText( LPCSTR lp_strStr , DWORD l_dwordBytes , DWORD& l_dwordOutput );
 	static BOOL GetHexFromText( LPCWSTR lp_strStr , DWORD l_dwordBytes , DWORD& l_dwordOutput );
 	static BOOL GetTextFromHex( CString* lp_csStr , DWORD l_dwordBytes , DWORD l_dwordInput );
-	
+
 	static void WriteStringToRegistry( HKEY l_hRootKey ,  LPCTSTR lp_strSubKey , LPCTSTR lp_strValueName , LPCTSTR lp_strValue );
 	static void DeleteStringFromRegistry( HKEY l_hRootKey , LPCTSTR lp_strSubKey , LPCTSTR lp_strValueName );
 
-	
+
 	#ifdef _UNICODE
 	static CString CEHelper::ASCIItoUNICODE( LPCSTR lp_strASCII );
 	static LPSTR CEHelper::UNICODEtoASCII( CString* l_csUnicode , UINT l_uCodePage = CP_ACP ); // free string after use!

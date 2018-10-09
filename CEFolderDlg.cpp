@@ -14,7 +14,7 @@ static char THIS_FILE[] = __FILE__;
 #define THIS_WND	0x09
 
 DWORD gControls009[]=
-{ 
+{
 	0x0900, IDC_09_STATIC_00,
 	0x0200, IDOK,
 	0x0201, IDCANCEL,
@@ -33,7 +33,7 @@ DWORD gControls009[]=
 };
 
 DWORD gToolTips009[]=
-{ 
+{
 	0xA000, IDC_09_BUTTON_HELP,
 	0xA900,	IDC_09_BUTTON_ADD,
 	0xA901,	IDC_09_BUTTON_DELETE,
@@ -98,7 +98,7 @@ BEGIN_MESSAGE_MAP( CEFolderDlg, CEResizeDialog )
 	//}}AFX_MSG_MAP
 END_MESSAGE_MAP()
 
-BOOL CEFolderDlg::OnInitDialog() 
+BOOL CEFolderDlg::OnInitDialog()
 {
 	CEResizeDialog ::OnInitDialog();
 
@@ -114,7 +114,7 @@ BOOL CEFolderDlg::OnInitDialog()
 	CStringArray l_csaArray;
 	Core()->GetLanguage()->GetArray( 0x87, &l_csaArray );
 	CEHelper::ArrayToCombo( &m_mfcComboCtrl, &l_csaArray );
-	
+
 	m_mfcComboCtrl.SetCurSel( mp_ceFolder->GetFilters()->GetMode());
 
 	m_ctrlButtonHelp09.SetIcon( IDI_ICON_HELP_SMALL );
@@ -124,7 +124,7 @@ BOOL CEFolderDlg::OnInitDialog()
 	return TRUE;
 }
 
-void CEFolderDlg::Add() 
+void CEFolderDlg::Add()
 {
 	if( mp_ceFolder->GetFilters()->AddNew( TYPE_FILTER, 0, &m_ctrlFiltersList ))
 	{
@@ -133,16 +133,16 @@ void CEFolderDlg::Add()
 	}
 }
 
-void CEFolderDlg::Edit() 
+void CEFolderDlg::Edit()
 {
 	if ( mp_ceFolder->GetFilters()->EditEntry( &m_ctrlFiltersList ))
 	{
 		mp_ceFolder->Calculate();
-		m_ctrlFolderList.RedrawItems( 0, 1 );	
+		m_ctrlFolderList.RedrawItems( 0, 1 );
 	}
 }
 
-void CEFolderDlg::Delete() 
+void CEFolderDlg::Delete()
 {
 	if ( mp_ceFolder->GetFilters()->DeleteEntryPlus( &m_ctrlFiltersList ))
 	{
@@ -151,13 +151,13 @@ void CEFolderDlg::Delete()
 	}
 }
 
-void CEFolderDlg::OnDblClickListFilters( NMHDR* /*pNMHDR*/, LRESULT* pResult ) 
+void CEFolderDlg::OnDblClickListFilters( NMHDR* /*pNMHDR*/, LRESULT* pResult )
 {
 	Edit();
 	*pResult = 0;
 }
 
-void CEFolderDlg::OnOK() 
+void CEFolderDlg::OnOK()
 {
 	UpdateData();
 	mp_ceFolder->GetFilters()->SetMode( m_mfcComboCtrl.GetCurSel());
@@ -170,19 +170,19 @@ void CEFolderDlg::OnOK()
 	CEResizeDialog ::OnOK();
 }
 
-void CEFolderDlg::OnSelChangeFilterMode() 
+void CEFolderDlg::OnSelChangeFilterMode()
 {
 	mp_ceFolder->GetFilters()->SetMode( m_mfcComboCtrl.GetCurSel());
 	mp_ceFolder->Calculate();
 	m_ctrlFolderList.RedrawItems( 0, 1 );
 }
 
-void CEFolderDlg::OnButtonHelp() 
+void CEFolderDlg::OnButtonHelp()
 {
 	ShellExecute(GetDesktopWindow()->m_hWnd, _T("open"), _T("HH.EXE"), _T("ms-its:backuptime.chm::/html/folder-editor.html"), NULL,SW_SHOWDEFAULT );
 }
 
-void CEFolderDlg::OnCheckOnlyContent() 
+void CEFolderDlg::OnCheckOnlyContent()
 {
 	UpdateData();
 	mp_ceFolder->SetContent( m_boolContentOnly );
@@ -190,7 +190,7 @@ void CEFolderDlg::OnCheckOnlyContent()
 	m_ctrlFolderList.RedrawItems( 0, 1 );
 }
 
-void CEFolderDlg::OnCheckSubfolders() 
+void CEFolderDlg::OnCheckSubfolders()
 {
 	UpdateData();
 	mp_ceFolder->SetSubFolders( m_boolSubFolders );
@@ -198,7 +198,7 @@ void CEFolderDlg::OnCheckSubfolders()
 	m_ctrlFolderList.RedrawItems( 0, 1 );
 }
 
-void CEFolderDlg::OnItemchangedListFilters(NMHDR* /*pNMHDR*/, LRESULT* pResult) 
+void CEFolderDlg::OnItemchangedListFilters(NMHDR* /*pNMHDR*/, LRESULT* pResult)
 {
 	ChangeFiltersSelection();
 	*pResult = 0;
@@ -216,7 +216,7 @@ void CEFolderDlg::ChangeFiltersSelection()
 	EnableControl( l_boolEnable, IDC_09_BUTTON_DELETE );
 }
 
-void CEFolderDlg::OnDblclkListFolder(NMHDR* /*pNMHDR*/, LRESULT* pResult) 
+void CEFolderDlg::OnDblclkListFolder(NMHDR* /*pNMHDR*/, LRESULT* pResult)
 {
 	mp_ceFolder->Edit( 1 );
 	mp_ceFolder->Calculate();
@@ -245,12 +245,12 @@ void  CEFolderDlg::ReCalculateLayout()
 }
 
 
-void CEFolderDlg::OnCheckFilterFolderNames() 
+void CEFolderDlg::OnCheckFilterFolderNames()
 {
 	UpdateData();
 	mp_ceFolder->GetFilters()->GetFlags()->SetFlag( enFILTERS_FOLDERS, m_boolFilterFolders );
 	mp_ceFolder->Calculate();
-	m_ctrlFolderList.RedrawItems( 0, 1 );	
+	m_ctrlFolderList.RedrawItems( 0, 1 );
 }
 
 void CEFolderDlg::OnCheckFilterSymLinks()
@@ -258,21 +258,21 @@ void CEFolderDlg::OnCheckFilterSymLinks()
 	UpdateData();
 	mp_ceFolder->GetFilters()->GetFlags()->SetFlag( enFILTERS_SYMLINK, m_boolFilterFolders );
 	mp_ceFolder->Calculate();
-	m_ctrlFolderList.RedrawItems( 0, 1 );	
+	m_ctrlFolderList.RedrawItems( 0, 1 );
 }
 
-void CEFolderDlg::OnCheckFilterHiddenFiles() 
+void CEFolderDlg::OnCheckFilterHiddenFiles()
 {
 	UpdateData();
 	mp_ceFolder->GetFilters()->GetFlags()->SetFlag( enFILTERS_HIDDEN, m_boolFilterHidden );
 	mp_ceFolder->Calculate();
-	m_ctrlFolderList.RedrawItems( 0, 1 );	
+	m_ctrlFolderList.RedrawItems( 0, 1 );
 }
 
-void CEFolderDlg::OnCheckFilterSystemFiles() 
+void CEFolderDlg::OnCheckFilterSystemFiles()
 {
 	UpdateData();
 	mp_ceFolder->GetFilters()->GetFlags()->SetFlag( enFILTERS_SYSTEM, m_boolFilterSystem );
 	mp_ceFolder->Calculate();
-	m_ctrlFolderList.RedrawItems( 0, 1 );	
+	m_ctrlFolderList.RedrawItems( 0, 1 );
 }

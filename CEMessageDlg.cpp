@@ -13,7 +13,7 @@ static char THIS_FILE[] = __FILE__;
 #define THIS_WND	0x0B
 
 DWORD gControls00B[]=
-{ 
+{
 	0x0B00, IDC_0B_STATIC,
 	0x0200, IDOK,
 	0
@@ -21,7 +21,7 @@ DWORD gControls00B[]=
 
 
 DWORD gToolTips00B[]=
-{ 
+{
 	0xA000, IDC_0B_BUTTON_HELP,
 	0
 };
@@ -56,7 +56,7 @@ BEGIN_MESSAGE_MAP(CEMessageDlg, CEResizeDialog)
 	//}}AFX_MSG_MAP
 END_MESSAGE_MAP()
 
-BOOL CEMessageDlg::OnInitDialog() 
+BOOL CEMessageDlg::OnInitDialog()
 {
 	CEResizeDialog::OnInitDialog();
 
@@ -89,21 +89,21 @@ BOOL CEMessageDlg::OnInitDialog()
 	return TRUE;
 }
 
-void CEMessageDlg::OnButtonHelp() 
+void CEMessageDlg::OnButtonHelp()
 {
 	ShellExecute(GetDesktopWindow()->m_hWnd, _T("open"), _T("HH.EXE"), _T("ms-its:backuptime.chm::/html/view-message.html"), NULL,SW_SHOWDEFAULT );
 }
 
-void CEMessageDlg::ReCalculateLayout() 
+void CEMessageDlg::ReCalculateLayout()
 {
 	int l_intDx, l_intDy;
 	GetNewOffset( l_intDx, l_intDy );
-	
+
 	MoveSizeTopWidth( IDC_0B_STATIC_SEPARATOR, l_intDy, l_intDx );
 	MoveSizeLeft( IDC_0B_BUTTON_HELP, l_intDx );
 	MoveSizePos( IDOK, l_intDx, l_intDy );
 	MoveSizeSize( IDC_0B_TEXT, l_intDx, l_intDy );
-	
+
 	InvalidateAllControls();
 
 }

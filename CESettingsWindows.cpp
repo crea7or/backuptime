@@ -23,7 +23,7 @@ CESettingsWindows::CESettingsWindows() : CESettings( _T( "Windows Settings" ))
 	memset( &m_stFtpSelectDlg, 0 , sizeof( WINDOW_SETTINGS ));
 	memset( &m_stAction7ZipEditor, 0 , sizeof( WINDOW_SETTINGS ));
 
-	
+
 }
 
 CESettingsWindows::~CESettingsWindows()

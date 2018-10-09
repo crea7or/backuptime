@@ -30,7 +30,7 @@ BOOL CELanguagesContainer::GetLanguagesList()
 	BOOL l_boolResult = FALSE;
 	CString l_csPath;
 	CStringArray l_csaLNGfilesArray;
-	LPLANGUAGE lp_ceLanguage; 
+	LPLANGUAGE lp_ceLanguage;
 	m_caLanguages.SelfRemoveAll();
 	CEFile::GetFilesByMask( &l_csaLNGfilesArray , _T("Languages\\*.language"));
 	CEFile l_ceLngFile;
@@ -60,7 +60,7 @@ BOOL CELanguagesContainer::GetNames( CStringArray* lp_csaNames )
 {
 	BOOL l_boolResult = FALSE;
 	lp_csaNames->RemoveAll();
-	LPLANGUAGE lp_ceLanguage; 
+	LPLANGUAGE lp_ceLanguage;
 	for ( int l_intIter = 0 ; l_intIter < m_caLanguages.GetSize() ; l_intIter++ )
 	{
 		lp_ceLanguage = m_caLanguages.GetAt( l_intIter );
@@ -74,7 +74,7 @@ BOOL CELanguagesContainer::GetNames( CStringArray* lp_csaNames )
 BOOL CELanguagesContainer::ActivateLanguage( LPCTSTR l_strLanguageName )
 {
 	BOOL l_boolResult = FALSE;
-	LPLANGUAGE lp_ceLanguage; 
+	LPLANGUAGE lp_ceLanguage;
 	for ( int l_intIter = 0 ; l_intIter < m_caLanguages.GetSize() ; l_intIter++ )
 	{
 		lp_ceLanguage = m_caLanguages.GetAt( l_intIter );

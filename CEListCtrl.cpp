@@ -37,7 +37,7 @@ BOOL CEListCtrl::CtrlMoveUpItem( const LPENTRY lp_ceItem )
 	BOOL l_boolResult = FALSE;
 
 
-	
+
 
 	LPENTRY lp_ceEntryUp;
 	int l_intItemId = lp_ceItem->GetListItem();
@@ -65,14 +65,14 @@ BOOL CEListCtrl::CtrlMoveUpItem( const LPENTRY lp_ceItem )
 		l_boolResult = TRUE;
 	}
 
-	
+
 
 	return l_boolResult;
 }
 
 void CEListCtrl::MakeLastVisible()
 {
-	
+
 
 	int l_intCount = GetItemCount();
 	if ( l_intCount > 0)
@@ -80,7 +80,7 @@ void CEListCtrl::MakeLastVisible()
 		EnsureVisible( l_intCount-1, FALSE);
 	}
 
-	
+
 
 }
 
@@ -143,7 +143,7 @@ int CEListCtrl::FindByData( const DWORD lParam )
 	l_stFindItem.lParam = LPARAM( lParam );
 
 	int l_intItem = FindItem( &l_stFindItem );
-	
+
 
 
 /*
@@ -159,7 +159,7 @@ int CEListCtrl::FindByData( const DWORD lParam )
 		}
 	}
 */
-	
+
 
 	return l_intItem;
 }
@@ -168,7 +168,7 @@ BOOL CEListCtrl::DeleteAllItems()
 {
 	BOOL l_boolResult = FALSE;
 
-	
+
 
 	l_boolResult = CListCtrl::DeleteAllItems();
 	if ( l_boolResult )
@@ -187,7 +187,7 @@ BOOL CEListCtrl::DeleteAllItems()
 	CheckColumnsWidth();
 
 
-	
+
 
 	return l_boolResult;
 }
@@ -196,12 +196,12 @@ BOOL CEListCtrl::DeleteItem( int nItem )
 {
 	BOOL l_boolResult = FALSE;
 
-	
+
 
 	l_boolResult = CListCtrl::DeleteItem( nItem );
 	CheckColumnsWidth();
 
-	
+
 
 	return l_boolResult;
 }
@@ -230,7 +230,7 @@ void CEListCtrl::SubclassList( UINT l_uintID , CWnd* lp_cWnd )
 	SubclassDlgItem( l_uintID , lp_cWnd );
 }
 
-int CEListCtrl::GetSelectedItem( int &l_intSelected ) 
+int CEListCtrl::GetSelectedItem( int &l_intSelected )
 {
 	int l_intCount;
 	l_intSelected = -1;
@@ -242,7 +242,7 @@ int CEListCtrl::GetSelectedItem( int &l_intSelected )
 	return l_intCount;
 }
 
-void CEListCtrl::OnSize( UINT nType, int cx, int cy ) 
+void CEListCtrl::OnSize( UINT nType, int cx, int cy )
 {
 	CListCtrl::OnSize( nType, cx, cy );
 }
@@ -250,7 +250,7 @@ void CEListCtrl::OnSize( UINT nType, int cx, int cy )
 int CEListCtrl::GetColumnsSize()
 {
 
-	
+
 
 	int l_intSize = 0;
 	int l_intCount = GetColumnsCount();
@@ -262,7 +262,7 @@ int CEListCtrl::GetColumnsSize()
 		}
 	}
 
-	
+
 
 	return l_intSize;
 }
@@ -270,7 +270,7 @@ int CEListCtrl::GetColumnsSize()
 int CEListCtrl::GetColumnsCount()
 {
 
-	
+
 
 	int l_intColumns = 0;
 	CHeaderCtrl* lp_mfcListHeader = GetHeaderCtrl();
@@ -280,14 +280,14 @@ int CEListCtrl::GetColumnsCount()
 		l_intColumns = 0;
 	}
 
-	
+
 
 	return l_intColumns;
 }
 
 void CEListCtrl::DeleteAllColumns()
 {
-	
+
 
 	int l_intColumnCount = GetColumnsCount();
 	for ( int l_intCnt = 0; l_intCnt < l_intColumnCount ; l_intCnt++ )
@@ -296,30 +296,30 @@ void CEListCtrl::DeleteAllColumns()
 	}
 	CheckColumnsWidth();
 
-	
+
 
 }
 
-void CEListCtrl::OnWindowPosChanging( WINDOWPOS FAR* lpwndpos ) 
+void CEListCtrl::OnWindowPosChanging( WINDOWPOS FAR* lpwndpos )
 {
 	CListCtrl::OnWindowPosChanging( lpwndpos );
 }
 
-void CEListCtrl::OnWindowPosChanged( WINDOWPOS FAR* lpwndpos ) 
+void CEListCtrl::OnWindowPosChanged( WINDOWPOS FAR* lpwndpos )
 {
 	if ( m_hWnd != NULL )
 	{
 		if ((( lpwndpos->flags & SWP_NOSIZE )) == 0 && (( lpwndpos->flags & SWP_SHOWWINDOW ) == 0 ))
-		{			
-			SetRedraw( FALSE );      // turn drawing back on 
+		{
+			SetRedraw( FALSE );      // turn drawing back on
 			CheckColumnsWidth();
-			SetRedraw( TRUE );      // turn drawing back on 
+			SetRedraw( TRUE );      // turn drawing back on
 		}
 	}
 }
 
 
-void CEListCtrl::CheckColumnsWidth() 
+void CEListCtrl::CheckColumnsWidth()
 {
 	int l_intSizesDifference;
 	CRect l_mfcNewClientRect;

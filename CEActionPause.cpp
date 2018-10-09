@@ -21,7 +21,7 @@ CEActionPause::~CEActionPause()
 }
 
 CEActionPause::CEActionPause( const CEActionPause &l_ceAction ) // copy
-{ 
+{
 	*this = l_ceAction;
 }
 

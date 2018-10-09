@@ -2,7 +2,7 @@
 // CEUpdaterService.h: interface for the CEUpdaterService class.
 #pragma once
 
-class CEUpdaterService  
+class CEUpdaterService
 {
 public:
 	CEUpdaterService();

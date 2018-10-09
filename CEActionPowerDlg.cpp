@@ -12,7 +12,7 @@ static char THIS_FILE[] = __FILE__;
 #define THIS_WND	0x19
 
 DWORD gControls019[]=
-{ 
+{
 	0x1900, IDC_19_STATIC_00,
 	0x0200, IDOK,
 	0x0201, IDCANCEL,
@@ -24,7 +24,7 @@ DWORD gControls019[]=
 };
 
 DWORD gToolTips019[]=
-{ 
+{
 	0xA000, IDC_19_BUTTON_HELP,
 	0
 };
@@ -58,10 +58,10 @@ BEGIN_MESSAGE_MAP(CEActionPowerDlg, CEActionDialog)
 END_MESSAGE_MAP()
 
 
-BOOL CEActionPowerDlg::OnInitDialog() 
+BOOL CEActionPowerDlg::OnInitDialog()
 {
 	CEActionDialog::OnInitDialog();
-		
+
 	Core()->GetLanguage()->OnInitWindow( this, gControls019 );
 
 	CStringArray l_csaArray;
@@ -92,12 +92,12 @@ BOOL CEActionPowerDlg::OnInitDialog()
 	return TRUE;
 }
 
-void CEActionPowerDlg::OnButtonHelp() 
+void CEActionPowerDlg::OnButtonHelp()
 {
 	ShellExecute(GetDesktopWindow()->m_hWnd, _T("open"), _T("HH.EXE"), _T("ms-its:backuptime.chm::/html/action-power.html"), NULL,SW_SHOWDEFAULT );
 }
 
-void CEActionPowerDlg::OnOK() 
+void CEActionPowerDlg::OnOK()
 {
 	if ( CheckAndSaveAlias())
 	{

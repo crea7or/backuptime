@@ -12,7 +12,7 @@ static char THIS_FILE[] = __FILE__;
 #define THIS_WND	0x11
 
 DWORD gControls011[]=
-{ 
+{
 	0x1100, IDC_11_STATIC_00,
 	0x0200, IDOK,
 	0x0201, IDCANCEL,
@@ -22,7 +22,7 @@ DWORD gControls011[]=
 };
 
 DWORD gToolTips011[]=
-{ 
+{
 	0xA000, IDC_11_BUTTON_HELP,
 	0
 };
@@ -51,7 +51,7 @@ BEGIN_MESSAGE_MAP( CEActionShowMessageDlg, CEActionDialog )
 	//}}AFX_MSG_MAP
 END_MESSAGE_MAP()
 
-void CEActionShowMessageDlg::OnOK() 
+void CEActionShowMessageDlg::OnOK()
 {
 	if ( CheckAndSaveAlias())
 	{
@@ -59,18 +59,18 @@ void CEActionShowMessageDlg::OnOK()
 	}
 }
 
-BOOL CEActionShowMessageDlg::OnInitDialog() 
+BOOL CEActionShowMessageDlg::OnInitDialog()
 {
 	CEActionDialog ::OnInitDialog();
-	
+
 	Core()->GetLanguage()->OnInitWindow( this, gControls011 );
-	
+
 	m_ctrlButtonHelp11.SetIcon( IDI_ICON_HELP_SMALL );
 
-	return TRUE; 
+	return TRUE;
 }
 
-void CEActionShowMessageDlg::OnButtonHelp() 
+void CEActionShowMessageDlg::OnButtonHelp()
 {
 	ShellExecute(GetDesktopWindow()->m_hWnd, _T("open"), _T("HH.EXE"), _T("ms-its:backuptime.chm::/html/action-show-message.html"), NULL,SW_SHOWDEFAULT );
 }

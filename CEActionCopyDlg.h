@@ -1,4 +1,4 @@
-// Document modified at : Sunday, May 09, 2010 8:12:48 PM , by user : Pavel Sokolov , from computer : CREA7OR
+// Document modified at : Thursday, April 20, 2017 3:50:08 AM , by user : Pavel , from computer : CREA7OR
 #pragma once
 
 #include "CEActionCopy.h"
@@ -57,7 +57,6 @@ protected:
 	afx_msg void OnButtonSourceCustom();
 	afx_msg void OnRclickListSource(NMHDR* pNMHDR, LRESULT* pResult);
 	afx_msg void OnRclickListDestination(NMHDR* pNMHDR, LRESULT* pResult);
-	afx_msg void OnCheckOnlyNewModified();
 	//}}AFX_MSG
 	DECLARE_MESSAGE_MAP()
 };

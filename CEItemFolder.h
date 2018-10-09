@@ -4,7 +4,7 @@
 
 #include "CEItem.h"
 
-class CEItemFolder : public CEItem  
+class CEItemFolder : public CEItem
 {
 public:
 	CEItemFolder( CEItemFolder* lp_ceParentItemFolder = NULL );

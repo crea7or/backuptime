@@ -2,14 +2,14 @@
 // CELanguage.h: interface for the CELanguage class.
 #pragma once
 
-class CELanguage  
+class CELanguage
 {
 public:
 	CELanguage( LPCTSTR lp_strPath = NULL );
 	~CELanguage();
 
 	CString GetName();
-	
+
 	void GetName( CString* lp_csName );
 
 	BOOL LoadLanguage();
@@ -24,7 +24,7 @@ private:
 	BOOL ParseLine( LPCTSTR lp_strDataLine, BYTE& l_byteHigh, BYTE& l_byteLow );
 
 private:
-	
+
 	BOOL HexTextToInt( LPCTSTR lp_strHexText, DWORD& l_dwordOutput, DWORD l_dwordDigits );
 	int MakeArrayOfLines( CStringArray* lp_csaLineArray ,  LPCTSTR lp_strText , DWORD l_dwordSizeInBytes );
 

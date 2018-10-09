@@ -24,7 +24,7 @@ public:
 	void StartFilesCopier();
 	BOOL AddFile( LPITEMFILE lp_ceItem, LPITEMROOT lp_ceItemRoot );
 	void EndFilesCopier();
-	
+
 	LPMEMORYBUFFER GetMemoryBuffer()
 	{
 		return &m_ceBuffer;
@@ -45,7 +45,7 @@ private:
 
 	DWORD m_dwordFreeSpaceInBuffer;
 	BOOL m_boolCopyFileAccessRights;
-	CEPtrAutoArray < LPFILESCOPIERITEM > m_ceFiles; 
+	CEPtrAutoArray < LPFILESCOPIERITEM > m_ceFiles;
 	CEMemoryBuffer m_ceBuffer;
 
 };

@@ -5,7 +5,7 @@
 #include "CEEntry.h"
 #include "CEListCtrl.h"
 
-class CEAbstractContainer  
+class CEAbstractContainer
 {
 public:
 	CEAbstractContainer();
@@ -37,7 +37,7 @@ public:
 	};
 	BOOL DeleteEntry( const LPENTRY lp_ceEntry );
 	BOOL DeleteEntryPlus( const LPELISTCTRL lp_ceListCtrl );
-	
+
 	virtual BOOL EditEntry( const LPELISTCTRL lp_ceListCtrl ,  const DWORD l_dwordValue = 0 );
 	virtual int AddNew( const TYPE_ENTRY, const DWORD l_dwordValue = 0 , const LPELISTCTRL lp_ceListCtrl = NULL );
 	virtual BOOL AddNewCopy( const LPENTRY lp_ceEntry, const LPELISTCTRL lp_ceListCtrl = NULL );
@@ -79,7 +79,7 @@ public:
 	static LPENTRY GetEntryFromList( const LPELISTCTRL );
 	static BOOL IsValid( CEAbstractContainer* );
 
-	
+
 
 protected:
 

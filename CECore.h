@@ -13,7 +13,7 @@
 #include "CEImages.h"
 #include "CEWorksContainer.h"
 
-class CECore  
+class CECore
 {
 public:
 	CECore();
@@ -73,14 +73,14 @@ public:
 	{
 		return &m_ceWorksArray;
 	};
-	
+
 protected:
 
 	CESettingsWindows m_ceSettingsWindows;
 	CESettingsRunTime m_ceSettingsRunTime;
 	CESettingsInterface m_ceSettingsInterface;
 	CESettingsSystem m_ceSettingsSystem;
-	
+
 	CEImages m_ceImages;
 	CELanguagesContainer m_ceLanguagesContainer;
 

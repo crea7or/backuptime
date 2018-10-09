@@ -12,7 +12,7 @@ static char THIS_FILE[] = __FILE__;
 #define THIS_WND	0x12
 
 DWORD gControls012[]=
-{ 
+{
 	0x1200, IDC_12_STATIC_00,
 	0x0200, IDOK,
 	0x0201, IDCANCEL,
@@ -23,7 +23,7 @@ DWORD gControls012[]=
 };
 
 DWORD gToolTips012[]=
-{ 
+{
 	0xA000, IDC_12_BUTTON_HELP,
 	0
 };
@@ -55,17 +55,17 @@ BEGIN_MESSAGE_MAP(CEActionPlaySoundDlg, CEActionDialog)
 END_MESSAGE_MAP()
 
 
-void CEActionPlaySoundDlg::OnBrowse() 
+void CEActionPlaySoundDlg::OnBrowse()
 {
 	CString l_csExec;
 	if ( CEFile::PickTheFile( this, &l_csExec , _T( "Sound files ( *.wav )\0*.wav\0" )))
 	{
 		m_csInfo = l_csExec;
 		SetDlgItemText( IDC_EDIT_INFO , m_csInfo );
-	}	
+	}
 }
 
-void CEActionPlaySoundDlg::OnOK() 
+void CEActionPlaySoundDlg::OnOK()
 {
 	if ( CheckAndSaveAlias())
 	{
@@ -73,18 +73,18 @@ void CEActionPlaySoundDlg::OnOK()
 	}
 }
 
-BOOL CEActionPlaySoundDlg::OnInitDialog() 
+BOOL CEActionPlaySoundDlg::OnInitDialog()
 {
 	CEActionDialog::OnInitDialog();
-	
+
 	Core()->GetLanguage()->OnInitWindow( this, gControls012 );
-	
+
 	m_ctrlButtonHelp12.SetIcon( IDI_ICON_HELP_SMALL );
 
 	return TRUE;
 }
 
-void CEActionPlaySoundDlg::OnButtonHelp() 
+void CEActionPlaySoundDlg::OnButtonHelp()
 {
 	ShellExecute(GetDesktopWindow()->m_hWnd, _T("open"), _T("HH.EXE"), _T("ms-its:backuptime.chm::/html/action-play-sound.html"), NULL,SW_SHOWDEFAULT );
 }

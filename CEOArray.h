@@ -4,7 +4,7 @@
 
 #include <afxtempl.h>
 
-template<class TYPE> 
+template<class TYPE>
 class CEOArray : public CArray< TYPE, TYPE >
 {
 public:
@@ -56,7 +56,7 @@ public:
 		ASSERT( 0 <= l_intIndex && l_intIndex < GetSize());
 		return ( GetData()[l_intIndex] );
 	};
-	
+
 	void SelfRemoveAt( int nIndex )
 	{
 		if ( GetSize() > nIndex )

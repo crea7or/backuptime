@@ -4,7 +4,7 @@
 
 #include <mmsystem.h>
 
-class CEMMtimer  
+class CEMMtimer
 {
 public:
 	CEMMtimer();

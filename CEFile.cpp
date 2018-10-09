@@ -75,7 +75,7 @@ BOOL CEFile::Open( LPCTSTR lp_strFileName, DWORD l_dwordOpenFlags, HANDLE l_hTem
 	default:
 		ASSERT( FALSE );  // invalid share mode
 	}
-	
+
 	// map share mode
 	DWORD l_dwordShareMode = 0;
 	switch ( l_dwordOpenFlags & 0x70 )    // map compatibility mode to exclusive
@@ -96,13 +96,13 @@ BOOL CEFile::Open( LPCTSTR lp_strFileName, DWORD l_dwordOpenFlags, HANDLE l_hTem
 	default:
 		ASSERT( FALSE );  // invalid share mode?
 	}
-	
+
 	// map modeNoInherit flag
 	SECURITY_ATTRIBUTES l_saAttr;
 	l_saAttr.nLength = sizeof( l_saAttr );
 	l_saAttr.lpSecurityDescriptor = NULL;
 	l_saAttr.bInheritHandle = ( l_dwordOpenFlags & eModeNoInherit ) == 0;
-	
+
 	// map creation flags
 	DWORD l_dwordCreateFlag;
 	if ( l_dwordOpenFlags & eModeCreate )
@@ -144,7 +144,7 @@ BOOL CEFile::Read( void* lp_voidBuffer, DWORD l_dwordCount , LPDWORD lp_dwordRea
 		return TRUE;
 	}
 	if ( ::ReadFile( m_hFile, lp_voidBuffer, l_dwordCount, lp_dwordRead, NULL ))
-	{	
+	{
 		l_boolResult = TRUE;
 	}
 	else
@@ -163,7 +163,7 @@ BOOL CEFile::Write( const LPVOID lp_voidBuffer, DWORD l_dwordCount, LPDWORD lp_d
 		return TRUE;
 	}
 	if ( ::WriteFile( m_hFile, lp_voidBuffer, l_dwordCount, lp_dwordWritten, NULL ))
-	{	
+	{
 		l_boolResult = TRUE;
 	}
 	else
@@ -250,7 +250,7 @@ BOOL CEFile::Flush()
 {
 	BOOL l_boolResult = FALSE;
 	if ( ::FlushFileBuffers( m_hFile ))
-	{	
+	{
 		l_boolResult = TRUE;
 	}
 	else
@@ -282,14 +282,14 @@ DWORD64 CEFile::GetLength()
 	DWORD64 l_dword64size = 0;
 	DWORD l_dwordHi, l_dwordLo;
 	l_dwordLo = ::GetFileSize( m_hFile, &l_dwordHi );
-	// If we failed ... 
+	// If we failed ...
 	if ( l_dwordLo == INVALID_FILE_SIZE && ( GetLastError()) != NO_ERROR )
 	{
 		CEFileError l_ceError( GetFileName());
     }
-	// End of error handler. 
+	// End of error handler.
 	else
-	{	
+	{
 		l_dword64size = CEHelper::MakeDword64( l_dwordLo , l_dwordHi );
 	}
 	return l_dword64size;
@@ -369,7 +369,7 @@ DWORD CEFile::GetFileAttributes( LPCTSTR lp_strName )
 	if ( l_dwordAttr == INVALID_FILE_ATTRIBUTES )
 	{
 		CEFileError l_ceError( lp_strName );
-	}	
+	}
 	return l_dwordAttr;
 }
 
@@ -403,21 +403,21 @@ BOOL CEFile::SetFileTime( LPFILETIME lpCreationTime, LPFILETIME lpLastAccessTime
 BOOL CEFile::CopyFile( LPCTSTR lp_strFromName, LPCTSTR lp_strToName, const BOOL l_boolCopyAccessRights,  const LPBYTE lp_byteBuffer , const DWORD l_dwordBufferSize )
 {
 	BOOL l_boolResult = FALSE, l_boolCopy = TRUE, l_boolReadOnlyReset = FALSE;
-	
+
 	CString l_csMessage;
-	
+
 	WIN32_FIND_DATA l_stFromFile, l_stToFile;
 	CEFile l_ceFromFile, l_ceToFile;
 	CString l_csError, l_csTemp;
 	DWORD l_dwordOpenFlags = CEFile::eModeReadWrite | CEFile::eShareExclusive;
-	
+
 	if ( GetStatus( lp_strFromName , &l_stFromFile ))
 	{
 		if ( GetStatus( lp_strToName , &l_stToFile ) == FALSE )
 		{
 			// we should create file
 			l_dwordOpenFlags |= CEFile::eModeCreate;
-			
+
 			if (( l_stToFile.dwFileAttributes & FILE_ATTRIBUTE_READONLY ) > 0 )
 			{
 				// Read Only should be reset
@@ -433,13 +433,13 @@ BOOL CEFile::CopyFile( LPCTSTR lp_strFromName, LPCTSTR lp_strToName, const BOOL 
 			}
 		}
 		if ( l_boolCopy )
-		{			
+		{
 			if ( l_ceFromFile.Open( lp_strFromName , CEFile::eModeRead ))
 			{
 				if ( l_ceToFile.Open( lp_strToName, l_dwordOpenFlags ))
 				{
 					// set lenght may be neccessary for a class 3 security
-					
+
 					DWORD l_dwordOp;
 					DWORD64 l_dword64ReadBytes;
 					DWORD64 l_dword64FileLength;
@@ -470,7 +470,7 @@ BOOL CEFile::CopyFile( LPCTSTR lp_strFromName, LPCTSTR lp_strToName, const BOOL 
 							break;
 						}
 					};
-					
+
 					if ( l_boolResult )
 					{
 						l_boolResult = CEFile::CopyFileAttributes( &l_ceFromFile, &l_ceToFile );
@@ -522,7 +522,7 @@ BOOL CEFile::CopyFileAttributes( LPCTSTR lp_strFileFrom, LPCTSTR lp_strFileTo )
 		}
 		l_ceFileFrom.Close();
 	}
-	
+
 	return l_boolResult;
 }
 
@@ -642,7 +642,7 @@ BOOL CEFile::CopyFolderAttributes( LPCTSTR lp_strFileFrom, LPCTSTR lp_strFileTo 
 BOOL CEFile::ShellCopy( LPCTSTR lp_strFileFrom, LPCTSTR lp_strFileTo )
 {
 	BOOL l_boolResult = FALSE;
-		
+
 	int l_intSizeFrom = _tcslen( lp_strFileFrom );
 	LPWSTR lp_strFrom = (LPWSTR)malloc(( l_intSizeFrom + 2 ) * sizeof( TCHAR ));
 	memset( lp_strFrom, 0, ( l_intSizeFrom + 2 ) * sizeof( TCHAR ));
@@ -691,12 +691,12 @@ BOOL CEFile::IsAccessible( LPCTSTR lp_strFilename, DWORD l_dwordRetries  )
 
 	// map creation flags
 	DWORD l_dwordCreateFlag = OPEN_EXISTING;
-	
+
 	HANDLE l_hFile;
 
 	DWORD l_dwordLastError;
 	// attempt file creation
-	
+
 
 	while ( l_dwordRetries > 0 )
 	{
@@ -865,7 +865,7 @@ int CEFile::GetFilesByMask( CStringArray* lp_csaNames , LPCTSTR lp_strPath , BOO
 		}
 		if ( l_boolFodlers == l_boolDir )
 		{
-			if( _tcscmp( l_stFindFileData.cFileName, _T( "." )) != 0 && _tcscmp( l_stFindFileData.cFileName, _T( ".." )) != 0 ) 
+			if( _tcscmp( l_stFindFileData.cFileName, _T( "." )) != 0 && _tcscmp( l_stFindFileData.cFileName, _T( ".." )) != 0 )
 			{
 	            lp_csaNames->Add(  l_stFindFileData.cFileName );
 			}
@@ -961,14 +961,14 @@ BOOL CEFile::PickTheFolder( CWnd* lp_mfcWnd, CString *lp_csFolder )
 	LPMALLOC		pMalloc;
 	BROWSEINFO		bi;
 	LPITEMIDLIST	pidl;
-	
+
 	::ZeroMemory( &bi, sizeof( bi ));
 	CString l_csStartPath;
 	l_csStartPath = _T("C:\\");
 	TCHAR	m_szSelectedFolder[MAX_PATH];
 	memset( m_szSelectedFolder,0, sizeof( m_szSelectedFolder ));
 
-	
+
 	// Gets the Shell's default allocator
 	if ( ::SHGetMalloc( &pMalloc ) == NOERROR )
 	{
@@ -987,7 +987,7 @@ BOOL CEFile::PickTheFolder( CWnd* lp_mfcWnd, CString *lp_csFolder )
 		if (( pidl = ::SHBrowseForFolder( &bi )) != NULL )
 		{
 			if ( ::SHGetPathFromIDList( pidl, m_szSelectedFolder ))
-			{ 
+			{
 				// At this point pszBuffer contains the selected path
 				lp_csFolder->Empty();
 				*lp_csFolder = m_szSelectedFolder;
@@ -999,7 +999,7 @@ BOOL CEFile::PickTheFolder( CWnd* lp_mfcWnd, CString *lp_csFolder )
 		// Release the shell's allocator.
 		pMalloc->Release();
 	} // if
-	
+
 
 
 	return l_boolResult;
@@ -1038,7 +1038,7 @@ BOOL CEFile::PickTheFile( CWnd* lp_mfcWnd, CString *lp_csFolder, LPCTSTR lp_strM
 
 	l_stOpenFile.lStructSize = sizeof( l_stOpenFile );
 	l_stOpenFile.hwndOwner = lp_mfcWnd->GetSafeHwnd();
-	l_stOpenFile.lpstrFilter = lp_strMask;	
+	l_stOpenFile.lpstrFilter = lp_strMask;
 	l_stOpenFile.lpstrFile = l_tcharFilePath;
 	l_stOpenFile.nMaxFile = sizeof( l_tcharFilePath );
 	l_stOpenFile.Flags = OFN_ENABLESIZING | OFN_FILEMUSTEXIST | OFN_PATHMUSTEXIST;
@@ -1090,17 +1090,17 @@ void CEFile::ReplaceBadSymbols( LPSTRING lp_csString )
 	lp_csString->Replace( _T( "/" ), _T( "-" )); //  / -> -
 	lp_csString->Replace( _T( "\\" ), _T( "-" )); //  \ -> -
 	lp_csString->Replace( _T( "|" ), _T( "-" )); //  | -> -
-	lp_csString->Replace( _T( "<" ), _T( "( " )); //  < -> ( 
+	lp_csString->Replace( _T( "<" ), _T( "( " )); //  < -> (
 	lp_csString->Replace( _T( ">" ), _T( " )" )); //  > -> )
 	lp_csString->Replace( _T( "\"" ), _T( "'" )); //  " -> '
 	lp_csString->Replace( _T( "*" ), _T( "+" )); //  * -> +
-	lp_csString->Replace( _T( "?" ), _T( "-" )); //  ? -> - 
+	lp_csString->Replace( _T( "?" ), _T( "-" )); //  ? -> -
 
 }
 
 BOOL CEFile::IsDots( LPCTSTR lp_strName )
 {
-	if( _tcscmp( lp_strName , _T( "." )) != 0 && _tcscmp( lp_strName, _T( ".." )) != 0 ) 
+	if( _tcscmp( lp_strName , _T( "." )) != 0 && _tcscmp( lp_strName, _T( ".." )) != 0 )
 	{
 		return FALSE;
 	}

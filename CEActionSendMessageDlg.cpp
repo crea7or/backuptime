@@ -12,7 +12,7 @@ static char THIS_FILE[] = __FILE__;
 #define THIS_WND	0x13
 
 DWORD gControls013[]=
-{ 
+{
 	0x1300, IDC_13_STATIC_00,
 	0x0200, IDOK,
 	0x0201, IDCANCEL,
@@ -23,7 +23,7 @@ DWORD gControls013[]=
 };
 
 DWORD gToolTips013[]=
-{ 
+{
 	0xA000, IDC_13_BUTTON_HELP,
 	0
 };
@@ -55,27 +55,27 @@ BEGIN_MESSAGE_MAP(CEActionSendMessageDlg, CEActionDialog)
 	//}}AFX_MSG_MAP
 END_MESSAGE_MAP()
 
-void CEActionSendMessageDlg::OnOK() 
+void CEActionSendMessageDlg::OnOK()
 {
 	if ( CheckAndSaveAlias())
 	{
-		mp_ceActionSendMessage->SetText( m_csText );	
+		mp_ceActionSendMessage->SetText( m_csText );
 		CEActionDialog ::OnOK();
 	}
 }
 
-BOOL CEActionSendMessageDlg::OnInitDialog() 
+BOOL CEActionSendMessageDlg::OnInitDialog()
 {
 	CEActionDialog::OnInitDialog();
 
 	Core()->GetLanguage()->OnInitWindow( this, gControls013 );
-	
+
 	m_ctrlButtonHelp13.SetIcon( IDI_ICON_HELP_SMALL );
 
 	return TRUE;
 }
 
-void CEActionSendMessageDlg::OnButtonHelp() 
+void CEActionSendMessageDlg::OnButtonHelp()
 {
 	ShellExecute(GetDesktopWindow()->m_hWnd, _T("open"), _T("HH.EXE"), _T("ms-its:backuptime.chm::/html/action-send-message.html"), NULL,SW_SHOWDEFAULT );
 }

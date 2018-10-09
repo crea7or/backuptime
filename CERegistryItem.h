@@ -1,7 +1,7 @@
 // Document modified at : Thursday, October 03, 2002 01:23:57 AM , by user : Pavel Sokolov , from computer : CREA7OR
 // CERegistryItem.h: interface for the CERegistryItem class.
 
-class CERegistryItem  
+class CERegistryItem
 {
 public:
 	CERegistryItem();

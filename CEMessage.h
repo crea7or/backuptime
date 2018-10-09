@@ -12,12 +12,12 @@ enum TYPE_MESSAGE_ICON
 	MICON_ERROR = 3
 };
 
-class CEMessage : public CEEntry  
+class CEMessage : public CEEntry
 {
 public:
 	CEMessage( LPCTSTR lp_strMessage = NULL );
 	virtual ~CEMessage();
-	
+
 	CEMessage& operator=(const CEMessage& l_ceMessage );
 	CEMessage( const CEMessage &l_ceMessage );
 

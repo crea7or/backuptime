@@ -25,7 +25,7 @@ CEEventTime::CEEventTime() : CEEvent( TYPE_EVENT_TIME )
 	m_boolThursday = FALSE;
 	m_boolTuesday = FALSE;
 	m_boolWednesday = FALSE;
-	
+
 	m_intPereodicitySelection = 0;
 	m_intDaysCount = 10;
 	m_intHoursCount = 12;
@@ -54,7 +54,7 @@ CEEventTime& CEEventTime::operator=(const CEEventTime & l_ceEvent )
 	m_boolThursday = l_ceEvent.m_boolThursday;
 	m_boolTuesday = l_ceEvent.m_boolTuesday;
 	m_boolWednesday = l_ceEvent.m_boolWednesday;
-	
+
 	m_intPereodicitySelection = l_ceEvent.m_intPereodicitySelection;
 	m_intDaysCount = l_ceEvent.m_intDaysCount;
 	m_intHoursCount =  l_ceEvent.m_intHoursCount;
@@ -64,7 +64,7 @@ CEEventTime& CEEventTime::operator=(const CEEventTime & l_ceEvent )
 }
 
 CEEventTime::CEEventTime( const CEEventTime &l_ceEvent ) // copy
-{ 
+{
 	*this = l_ceEvent;
 }
 
@@ -81,7 +81,7 @@ int CEEventTime::GetImage()
 {
 	return ICON_EVENT_TIME;
 }
-	
+
 BOOL CEEventTime::GetFridayFilter()
 {
 	return m_boolFriday;

@@ -41,7 +41,7 @@ struct CDirItem
   UString Name;
   UString FullPath;
   UInt32 Attrib;
-	
+
 	bool isDir() const { return (Attrib & FILE_ATTRIBUTE_DIRECTORY) != 0 ; }
 };
 
@@ -99,11 +99,11 @@ public CMyUnknownImp
 {
 public:
 	MY_UNKNOWN_IMP2(IArchiveUpdateCallback2, ICryptoGetTextPassword2)
-		
+
 	// IProgress
 	STDMETHOD(SetTotal)(UInt64 size);
 	STDMETHOD(SetCompleted)(const UInt64 *completeValue);
-	
+
 	// IUpdateCallback2
 	STDMETHOD(EnumProperties)(IEnumSTATPROPSTG **enumerator);
 	STDMETHOD(GetUpdateItemInfo)(UInt32 index,	Int32 *newData, Int32 *newProperties, UInt32 *indexInArchive);
@@ -113,30 +113,30 @@ public:
 	STDMETHOD(GetVolumeSize)(UInt32 index, UInt64 *size);
 	STDMETHOD(GetVolumeStream)(UInt32 index, ISequentialOutStream **volumeStream);
 	STDMETHOD(CryptoGetTextPassword2)(Int32 *passwordIsDefined, BSTR *password);
-	
+
 public:
 
 	CRecordVector<UInt64> VolumesSizes;
 	UString VolName;
 	UString VolExt;
-	
+
 	UString DirPrefix;
 	const CObjectVector<CDirItem> *DirItems;
-	
+
 	bool PasswordIsDefined;
 	UString Password;
 	bool AskPassword;
-	
+
 	bool m_NeedBeClosed;
-	
+
 	UStringVector FailedFiles;
 	CRecordVector<HRESULT> FailedCodes;
-	
+
 	CArchiveUpdateCallback(): PasswordIsDefined(false), AskPassword(false), DirItems(0) {};
-	
+
 	~CArchiveUpdateCallback() { Finilize(); }
 	HRESULT Finilize();
-	
+
 	void Init(const CObjectVector<CDirItem> *dirItems)
 	{
 		DirItems = dirItems;
@@ -176,14 +176,14 @@ STDMETHODIMP CArchiveUpdateCallback::GetUpdateItemInfo(UInt32 /* index */,  Int3
 STDMETHODIMP CArchiveUpdateCallback::GetProperty(UInt32 index, PROPID propID, PROPVARIANT *value)
 {
 	NWindows::NCOM::CPropVariant prop;
-	
+
 	if (propID == kpidIsAnti)
 	{
 		prop = false;
 		prop.Detach(value);
 		return S_OK;
 	}
-	
+
 	{
 		const CDirItem &dirItem = (*DirItems)[index];
 		switch(propID)
@@ -222,13 +222,13 @@ HRESULT CArchiveUpdateCallback::Finilize()
 STDMETHODIMP CArchiveUpdateCallback::GetStream(UInt32 index, ISequentialInStream **inStream)
 {
 	RINOK(Finilize());
-	
+
 	const CDirItem &dirItem = (*DirItems)[index];
 //	GetStream2(dirItem.Name);
-	
+
 	if (dirItem.isDir())
 		return S_OK;
-	
+
 	{
 		CInFileStream *inStreamSpec = new CInFileStream;
 		CMyComPtr<ISequentialInStream> inStreamLoc(inStreamSpec);
@@ -311,9 +311,9 @@ BOOL CE7Zip::AddFileToArchive( LPCTSTR lp_wstrFileName,  LPCTSTR lp_wstrFullPath
 	CDirItem di;
 	UString name = lp_wstrFullPath;
 	UString ustringOnlyname = lp_wstrFileName;
-	
+
 	NFile::NFind::CFileInfoW fi;
-	
+
 	if (!fi.Find( name ))
 	{
 		//		  PrintString(UString(L"Can't find file") + name);
@@ -338,21 +338,21 @@ BOOL CE7Zip::AddFileToArchive( LPCTSTR lp_wstrFileName,  LPCTSTR lp_wstrFullPath
 BOOL CE7Zip::CloseArhive( LPCTSTR lp_wstrArchiveName )
 {
 	BOOL l_boolResult = FALSE;
-	
+
 	NWindows::NDLL::CLibrary lib;
 	if (!lib.Load(TEXT(kDllName)))
 	{
 		//PrintError("Can not load 7-zip library");
 		return l_boolResult;
 	}
-	
+
 	CreateObjectFunc createObjectFunc = (CreateObjectFunc)lib.GetProc("CreateObject");
 	if (createObjectFunc != 0)
 	{
 		//PrintError("Can not get CreateObject");
 		l_boolResult = TRUE;
 	}
-	
+
 	COutFileStream *outFileStreamSpec = new COutFileStream;
 	CMyComPtr<IOutStream> outFileStream = outFileStreamSpec;
 
@@ -361,22 +361,22 @@ BOOL CE7Zip::CloseArhive( LPCTSTR lp_wstrArchiveName )
 //		PrintError("can't create archive file");
 		return FALSE;
 	}
-	
+
 	CMyComPtr<IOutArchive> outArchive;
 	if (createObjectFunc(&CLSID_CFormat7z, &IID_IOutArchive, (void **)&outArchive) != S_OK)
 	{
 //		PrintError("Can not get class object");
 		return FALSE;
 	}
-	
+
 	CArchiveUpdateCallback *updateCallbackSpec = new CArchiveUpdateCallback;
 	CMyComPtr<IArchiveUpdateCallback2> updateCallback(updateCallbackSpec);
 	updateCallbackSpec->Init(&dirItems);
 	// updateCallbackSpec->PasswordIsDefined = true;
 	// updateCallbackSpec->Password = L"1";
-	
-	
-	
+
+
+
 	HRESULT result = outArchive->UpdateItems(outFileStream, dirItems.Size(), updateCallback);
 	updateCallbackSpec->Finilize();
 	if (result != S_OK)

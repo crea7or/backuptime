@@ -5,7 +5,7 @@
 #include "CEImages.h"
 #include "CEEvent.h"
 
-class CEEventSystem : public CEEvent  
+class CEEventSystem : public CEEvent
 {
 public:
 	CEEventSystem();

@@ -30,18 +30,18 @@ BOOL CEItemFile::ActionCopy( CEItemRoot* lp_ceItemRoot, CEActionCopy* lp_ceActio
 	DWORD l_dwordToAttrBackUp = 0;
 
 	BOOL l_boolCopyFile = TRUE, l_boolFixTargetAttributes = FALSE;
-	
+
 	// only new or modified?
 	if ( lp_ceAction->GetOptionOnlyNewAndModified())
 	{
-		if ( CompareFileTime( &m_ftLastWriteTime, lp_ceAction->GetTimeOfLastBackUpPtr()) < 0 ) 
+		if ( CompareFileTime( &m_ftLastWriteTime, lp_ceAction->GetTimeOfLastBackUpPtr()) < 0 )
 		{
 			// file is not so new
 			// maybe a full backup?
 			l_boolCopyFile = lp_ceAction->DoFullBackup();
 		}
 	}
-	
+
 	// copy a file
 	if ( l_boolCopyFile )
 	{
@@ -58,7 +58,7 @@ BOOL CEItemFile::ActionCopy( CEItemRoot* lp_ceItemRoot, CEActionCopy* lp_ceActio
 				l_dwordResolution = 10000000;
 			}
 			if ( CEFile::IsSameFileTime( &m_ftLastWriteTime, &l_stToFile.ftLastWriteTime, l_dwordResolution ) == FALSE )
-			{				
+			{
 				// we have newer file! backup it but check the read only flag first
 				if (( l_stToFile.dwFileAttributes & FILE_ATTRIBUTE_READONLY ) > 0 )
 				{
@@ -71,7 +71,7 @@ BOOL CEItemFile::ActionCopy( CEItemRoot* lp_ceItemRoot, CEActionCopy* lp_ceActio
 				// 128 809 273 928 753 750 normal ntfs
 				// 128 809 273 920 000 000 onedrive offline
 				// 128 809 274 038 597 500
-				// 128 809 274 030 000 000 
+				// 128 809 274 030 000 000
 				// 129 596 627 900 000 000 --
 			}
 			else
@@ -79,10 +79,10 @@ BOOL CEItemFile::ActionCopy( CEItemRoot* lp_ceItemRoot, CEActionCopy* lp_ceActio
 				l_boolCopyFile = FALSE;
 			}
 		}
-	}	
-	
+	}
+
 	if ( l_boolCopyFile )
-	{	
+	{
 		//
 		// System file copying
 		//
@@ -97,7 +97,7 @@ BOOL CEItemFile::ActionCopy( CEItemRoot* lp_ceItemRoot, CEActionCopy* lp_ceActio
 				CEFileError l_ceError( l_csToFile );
 			}
 		}
-		
+
 		if ( l_boolCopyFile )
 		{
 			if ( l_dwordToAttrBackUp & FILE_ATTRIBUTE_OFFLINE )
@@ -108,7 +108,7 @@ BOOL CEItemFile::ActionCopy( CEItemRoot* lp_ceItemRoot, CEActionCopy* lp_ceActio
 			{
 				l_boolResult = CopyFileEx( l_csFromFile, l_csToFile , NULL, NULL, NULL, COPY_FILE_ALLOW_DECRYPTED_DESTINATION | 0x00000800 ); // 0x00000800 = COPY_FILE_COPY_SYMLINK
 			}
-			
+
 			//SleepEx( 1000, TRUE );
 
 			if ( l_boolResult )
@@ -131,12 +131,12 @@ BOOL CEItemFile::ActionCopy( CEItemRoot* lp_ceItemRoot, CEActionCopy* lp_ceActio
 				if ( l_boolFixTargetAttributes )
 				{
 					CEFile::SetFileAttributes( l_csToFile, l_dwordToAttrBackUp );
-				}				
+				}
 				CEFileError l_ceError( l_csFromFile );
 			}
 		}
 	}
-	
+
 	// copy a file
 
 	if ( l_boolCopyFile )
@@ -171,19 +171,19 @@ BOOL CEItemFile::ActionZip( const LP7ZIP lp_ce7ZipFile,  CEAction7Zip* lp_ceActi
 	// only new or modified?
 	if ( lp_ceAction->GetOptionOnlyNewAndModified())
 	{
-		if ( CompareFileTime( &m_ftLastWriteTime, lp_ceAction->GetTimeOfLastBackUpPtr()) < 0 ) 
+		if ( CompareFileTime( &m_ftLastWriteTime, lp_ceAction->GetTimeOfLastBackUpPtr()) < 0 )
 		{
 			// file is not so new
 			// maybe a full backup?
 			l_boolZipFile = lp_ceAction->DoFullBackup();
 		}
 	}
-	
+
 	if ( l_boolZipFile )
 	{
 		l_boolResult = lp_ce7ZipFile->AddFileToArchive( l_csShortFileName, l_csFullFileName );
-		
-		
+
+
 		if ( l_boolResult )
 		{
 			//Stats
@@ -214,7 +214,7 @@ BOOL CEItemFile::ActionZip( const LP7ZIP lp_ce7ZipFile,  CEAction7Zip* lp_ceActi
 			Core()->GetMessages()->AddMessage( l_csError, MICON_ERROR );
 		}
 	}
-	
+
 	return l_boolResult;
 }
 
@@ -233,7 +233,7 @@ BOOL CEItemFile::RemoveLocaly( BOOL l_boolRemoveReadOnly, CEActionDelete* lp_ceA
 			CEFile::SetFileAttributes( l_csFullFileName, l_dwordAttr );
 		}
 	}
-	
+
 	DWORD64 l_dword64Size = 0;
 	CEFile::GetLength( l_csFullFileName, &l_dword64Size );
 	l_boolResult = CEFile::Remove( l_csFullFileName );

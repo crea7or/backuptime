@@ -21,12 +21,12 @@ public:
 	BOOL Edit( DWORD );
 
 	virtual BOOL Serialize( CArchive* lp_mfcArchive );
-	
+
 	LPFOLDERSCONTAINER GetSourceFolders()
 	{
 		return &m_ceSourceFolders;
 	}
-	
+
 	LPFOLDERSCONTAINER GetDestinationFolders()
 	{
 		return &m_ceDestinationFolders;
@@ -69,7 +69,7 @@ protected:
 
 	CEFoldersContainer m_ceSourceFolders;
 	CEFoldersContainer m_ceDestinationFolders;
-	
+
 };
 
 typedef CEActionCopy* LPACTIONCOPY;

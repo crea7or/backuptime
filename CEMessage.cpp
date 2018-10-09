@@ -109,7 +109,7 @@ BOOL CEMessage::Serialize( CArchive* lp_mfcArchive )
 			m_enIconType = TYPE_MESSAGE_ICON( l_byteValue );
 			*lp_mfcArchive >> m_mfcMessageTime;
 		}
-		
+
 //	}
 //	catch( CArchiveException* e )
 //	{

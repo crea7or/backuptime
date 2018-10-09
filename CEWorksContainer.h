@@ -4,7 +4,7 @@
 
 #include "CEWork.h"
 
-class CEWorksContainer  
+class CEWorksContainer
 {
 public:
 	CEWorksContainer();

@@ -3,7 +3,7 @@
 
 #include "CERegistryItem.h"
 
-class CERegistryFolder : public CERegistryItem  
+class CERegistryFolder : public CERegistryItem
 {
 public:
 	CERegistryFolder();

@@ -38,10 +38,10 @@ BEGIN_MESSAGE_MAP(CENewScheduleDlg, CEResizeDialog)
 	//}}AFX_MSG_MAP
 END_MESSAGE_MAP()
 
-BOOL CENewScheduleDlg::OnInitDialog() 
+BOOL CENewScheduleDlg::OnInitDialog()
 {
 	CEResizeDialog::OnInitDialog();
-	
-	
+
+
 	return TRUE;
 }

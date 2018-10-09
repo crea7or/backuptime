@@ -12,7 +12,7 @@ static char THIS_FILE[] = __FILE__;
 #define THIS_WND	0x0D
 
 DWORD gControls00D[]=
-{ 
+{
 	0x0D00, IDC_0D_STATIC_00,
 	0x0200, IDOK,
 	0x0201, IDCANCEL,
@@ -23,7 +23,7 @@ DWORD gControls00D[]=
 };
 
 DWORD gToolTips00D[]=
-{ 
+{
 	0xA000, IDC_0D_BUTTON_HELP,
 	0
 };
@@ -60,25 +60,25 @@ BEGIN_MESSAGE_MAP(CEFolderDynamicDlg, CEResizeDialog)
 	//}}AFX_MSG_MAP
 END_MESSAGE_MAP()
 
-BOOL CEFolderDynamicDlg::OnInitDialog() 
+BOOL CEFolderDynamicDlg::OnInitDialog()
 {
 	CEResizeDialog::OnInitDialog();
-	
+
 	Core()->GetLanguage()->OnInitWindow( this, gControls00D );
 
 	m_ctrlButtonHelp0D.SetIcon( IDI_ICON_HELP_SMALL );
-	
+
 	ShowPreview();
 
 	return TRUE;
 }
 
-void CEFolderDynamicDlg::OnButtonHelp() 
+void CEFolderDynamicDlg::OnButtonHelp()
 {
 	ShellExecute(GetDesktopWindow()->m_hWnd, _T("open"), _T("HH.EXE"), _T("ms-its:backuptime.chm::/html/folder-dynamic-editor.html"), NULL,SW_SHOWDEFAULT );
 }
 
-void CEFolderDynamicDlg::OnOK() 
+void CEFolderDynamicDlg::OnOK()
 {
 	UpdateData();
 	if ( m_csConfiguration.IsEmpty())
@@ -100,12 +100,12 @@ void CEFolderDynamicDlg::OnOK()
 	}
 }
 
-void CEFolderDynamicDlg::OnCancel() 
+void CEFolderDynamicDlg::OnCancel()
 {
 	CEResizeDialog::OnCancel();
 }
 
-void CEFolderDynamicDlg::OnButtonBrowse() 
+void CEFolderDynamicDlg::OnButtonBrowse()
 {
 	CString l_csFolder;
 	if ( CEFile::PickTheFolder( AfxGetMainWnd() , &l_csFolder ))
@@ -130,7 +130,7 @@ void CEFolderDynamicDlg::ShowPreview()
 	SetDlgItemText( IDC_0D_STATIC_03, l_csPreview );
 }
 
-void CEFolderDynamicDlg::ConfigurationChanged() 
+void CEFolderDynamicDlg::ConfigurationChanged()
 {
 	ShowPreview();
 }

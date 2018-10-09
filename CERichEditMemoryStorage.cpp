@@ -15,7 +15,7 @@ CERichEditMemoryStorage::CERichEditMemoryStorage( LPBYTE lp_byteBuffer, DWORD l_
 	SetBuffer( lp_byteBuffer );
 	SetBufferSize( l_dwordBufferSize );
 	SetCopiedSize( 0 );
-	
+
 	dwError = 0;
 	dwCookie = DWORD( this );
 
@@ -31,7 +31,7 @@ CERichEditMemoryStorage::CERichEditMemoryStorage( LPBYTE lp_byteBuffer, DWORD l_
 /*
 CERichEditMemoryStorage::CERichEditMemoryStorage( CEMessage* lp_ceMessage, DWORD l_dwordMode )
 {
-	
+
 	SetMessage( lp_ceMessage );
 	SetBuffer( lp_ceMessage->GetMessageText());
 	SetBufferSize( lp_ceMessage->GetMessageTextSize());
@@ -127,16 +127,16 @@ DWORD CERichEditMemoryStorage::InCallback( DWORD l_dwordCookie, LPBYTE lp_byteBu
 	{
 		l_dwordCopied = l_longBytes;
 	}
-	
+
 	if( l_dwordCopied )
 	{
 		memcpy( lp_byteBuffer, lp_byteFrom, l_dwordCopied );
 	}
-	
+
 	*lp_longWritten = l_dwordCopied;
-	
+
 	l_dwordCopied += lp_ceMemoryStorage->GetCopiedSize();
 	lp_ceMemoryStorage->SetCopiedSize( l_dwordCopied );
-	
+
 	return 0;
 }

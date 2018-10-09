@@ -40,7 +40,7 @@ public:
   #ifdef SUPPORT_DEVICE_FILE
   CInFileStream();
   #endif
-  
+
   bool Open(LPCTSTR fileName);
   #ifdef USE_WIN_FILE
   #ifndef _UNICODE
@@ -111,7 +111,7 @@ public:
   #endif
 
   HRESULT Close();
-  
+
   UInt64 ProcessedSize;
 
   #ifdef USE_WIN_FILE

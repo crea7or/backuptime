@@ -21,7 +21,7 @@ CEActionSendMessage::~CEActionSendMessage()
 }
 
 CEActionSendMessage::CEActionSendMessage( const CEActionSendMessage &l_ceAction ) // copy
-{ 
+{
 	*this = l_ceAction;
 }
 

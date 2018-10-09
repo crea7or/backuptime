@@ -3,7 +3,7 @@
 
 #include "CERegistryItem.h"
 
-class CERegistryValue : public CERegistryItem  
+class CERegistryValue : public CERegistryItem
 {
 public:
 	CERegistryValue();
@@ -18,7 +18,7 @@ protected:
 };
 
 /*
-REG_BINARY Binary data in any form. 
-REG_DWORD A 32-bit number. 
-REG_SZ 
+REG_BINARY Binary data in any form.
+REG_DWORD A 32-bit number.
+REG_SZ
 */

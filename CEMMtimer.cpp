@@ -18,13 +18,13 @@ CEMMtimer::CEMMtimer()
 {
 
 //	DWORD start, finish, duration, i;
-	
+
 	if (timeGetDevCaps (&l_stResolution, sizeof (TIMECAPS)) == TIMERR_NOERROR)
     {
 		//printf ("Minimum supported resolution = %d\n", resolution.wPeriodMin);
 		//printf ("Maximum supported resolution = %d\n", resolution.wPeriodMax);
     }
-	
+
 //	if (resolution.wPeriodMin <= 1)
    // {
 	//	if (timeBeginPeriod (1) == TIMERR_NOERROR)

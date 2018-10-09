@@ -35,7 +35,7 @@ CEActionPower& CEActionPower::operator=(const CEActionPower & l_ceAction )
 }
 
 CEActionPower::CEActionPower( const CEActionPower &l_ceAction ) // copy
-{ 
+{
 	*this = l_ceAction;
 }
 
@@ -68,7 +68,7 @@ LPENTRY CEActionPower::GetNewCopy()
 BOOL CEActionPower::StartAction()
 {
 	BOOL l_boolResult = FALSE;
-	
+
 	Core()->SaveSettings();
 
 	Core()->GetRunTimeSet()->m_boolSilentForShutdown = TRUE;

@@ -18,10 +18,10 @@ CEBmpButton::CEBmpButton()
 	m_hIconGray = NULL;
 	m_cxIcon = 0;
 	m_cyIcon = 0;
-	
+
 	// By default the button is not the default button
 	m_boolIsDefault = FALSE;
-	
+
 	m_crColorBg = GetSysColor( COLOR_BTNFACE );
 	m_crColorFg = GetSysColor( COLOR_BTNTEXT );
 }
@@ -80,19 +80,19 @@ void CEBmpButton::OnMouseMove( UINT nFlags, CPoint point )
 {
 	CWnd* pWnd;  // Finestra attiva
 	CWnd* pParent; // Finestra che contiene il bottone
-	
+
 	CButton::OnMouseMove( nFlags, point );
-	
+
 	// If the mouse enter the button with the left button pressed
 	// then do nothing
 	if ( nFlags & MK_LBUTTON && m_MouseOnButton == FALSE ) return;
-	
+
 	// If our button is not flat then do nothing
-	
+
 	pWnd = GetActiveWindow();
 	pParent = GetOwner();
-	
-	if (( GetCapture() != this ) && ( pWnd != NULL && pParent != NULL )) 
+
+	if (( GetCapture() != this ) && ( pWnd != NULL && pParent != NULL ))
 	{
 		m_MouseOnButton = TRUE;
 		SetCapture();
@@ -123,7 +123,7 @@ void CEBmpButton::OnMouseMove( UINT nFlags, CPoint point )
 void CEBmpButton::OnKillFocus( CWnd * pNewWnd )
 {
 	CButton::OnKillFocus( pNewWnd );
-	
+
 	if ( m_MouseOnButton == TRUE )
 	{
 		m_MouseOnButton = FALSE;
@@ -132,14 +132,14 @@ void CEBmpButton::OnKillFocus( CWnd * pNewWnd )
 } // End of OnKillFocus
 
 
-void CEBmpButton::OnCaptureChanged( CWnd *pWnd ) 
+void CEBmpButton::OnCaptureChanged( CWnd *pWnd )
 {
 	if ( m_MouseOnButton == TRUE )
 	{
 		ReleaseCapture();
 		Invalidate();
 	}
-	
+
 	// Call base message handler
 	CButton::OnCaptureChanged( pWnd );
 } // End of OnCaptureChanged
@@ -150,21 +150,21 @@ void CEBmpButton::DrawItem( LPDRAWITEMSTRUCT lpDIS )
 	CDC  *pdrawDC = CDC::FromHandle( lpDIS->hDC );
 	CMemDC memDC( pdrawDC );
 	CDC  *pDC = &memDC;
-	
+
 	CPen *pOldPen;
 	BOOL bIsPressed  = ( lpDIS->itemState & ODS_SELECTED );
 	BOOL bIsDisabled = ( lpDIS->itemState & ODS_DISABLED );
-	
+
 	CRect itemRect = lpDIS->rcItem;
-	
-	
+
+
 	// Prepare draw... paint button's area with background color
 //	COLORREF bgColor;
 //	bgColor = m_crColorBg;
-	
+
 	CBrush br( m_crColorBg );
 	pDC->FillRect( &itemRect, &br );
-	
+
 	// Draw pressed button
 	if ( bIsPressed )
 	{
@@ -191,7 +191,7 @@ void CEBmpButton::DrawItem( LPDRAWITEMSTRUCT lpDIS )
 		CPen pen3DLight( PS_SOLID, 0, GetSysColor( COLOR_3DLIGHT ));	   // Light gray
 		CPen penBtnShadow( PS_SOLID, 0, GetSysColor( COLOR_BTNSHADOW ));   // Dark gray
 		CPen pen3DDKShadow( PS_SOLID, 0, GetSysColor( COLOR_3DDKSHADOW )); // Black
-		
+
 		if ( m_MouseOnButton )
 		{
 			// Disegno i bordi a sinistra e in alto
@@ -210,26 +210,26 @@ void CEBmpButton::DrawItem( LPDRAWITEMSTRUCT lpDIS )
 			pDC->SelectObject( pOldPen );
 		}
 	}
-	
+
 	// Read the button's title
 	CString sTitle;
 	GetWindowText( sTitle );
-	
+
 	CRect captionRect = lpDIS->rcItem;
-	
+
 	// Draw the icon
 	if ( m_hIconIn != NULL )
 	{
 		DrawTheIcon( pDC, &sTitle, &lpDIS->rcItem, &captionRect, bIsPressed, bIsDisabled );
 	}
-	
+
 	if ( bIsPressed )
 	{
 		captionRect.OffsetRect( 1, 1 );
 	}
-	
+
 	// Get dialog's font
-	CFont *pCurrentFont = GetFont(); 
+	CFont *pCurrentFont = GetFont();
 	CFont *pOldFont = pDC->SelectObject( pCurrentFont );
 
 	pDC->SetTextColor( m_crColorFg );
@@ -239,17 +239,17 @@ void CEBmpButton::DrawItem( LPDRAWITEMSTRUCT lpDIS )
 	CRect centerRect = captionRect;
 	pDC->DrawText( sTitle, -1, captionRect, DT_SINGLELINE|DT_CALCRECT );
 	captionRect.OffsetRect(( centerRect.Width() - captionRect.Width())/2, ( centerRect.Height() - captionRect.Height())/2 );
-	
+
 	pDC->SetBkMode( TRANSPARENT );
 	pDC->DrawState( captionRect.TopLeft(), captionRect.Size(), ( LPCTSTR )sTitle, ( bIsDisabled ? DSS_DISABLED : DSS_NORMAL ), TRUE, 0, ( CBrush* )NULL );
 	pDC->SelectObject( pOldFont );
-	
+
 }
 
 void CEBmpButton::DrawTheIcon( CDC* pDC, CString* title, RECT* rcItem, CRect* captionRect, BOOL IsPressed, BOOL IsDisabled )
 {
 	CRect iconRect = rcItem;
-	
+
 	if ( title->IsEmpty())
 	{
 		// Center the icon horizontally
@@ -258,12 +258,12 @@ void CEBmpButton::DrawTheIcon( CDC* pDC, CString* title, RECT* rcItem, CRect* ca
 	else
 	{
 		// L'icona deve vedersi subito dentro il focus rect
-		iconRect.left += 3;  
+		iconRect.left += 3;
 		captionRect->left += m_cxIcon + 3;
 	}
 	// Center the icon vertically
 	iconRect.top += (( iconRect.Height() - m_cyIcon )/2 );
-	
+
 	// If button is pressed then press the icon also
 	if ( IsPressed ) iconRect.OffsetRect( 1, 1 );
 	// Ole'!
@@ -279,7 +279,7 @@ void CEBmpButton::DrawTheIcon( CDC* pDC, CString* title, RECT* rcItem, CRect* ca
 } // End of DrawTheIcon
 
 
-void CEBmpButton::PreSubclassWindow() 
+void CEBmpButton::PreSubclassWindow()
 {
 	UINT nBS;
 	nBS = GetButtonStyle();
@@ -290,7 +290,7 @@ void CEBmpButton::PreSubclassWindow()
 	CButton::PreSubclassWindow();
 } // End of PreSubclassWindow
 
-LRESULT CEBmpButton::DefWindowProc( UINT message, WPARAM wParam, LPARAM lParam ) 
+LRESULT CEBmpButton::DefWindowProc( UINT message, WPARAM wParam, LPARAM lParam )
 {
 	if ( message == WM_LBUTTONDBLCLK )
 	{
@@ -307,7 +307,7 @@ LRESULT CEBmpButton::DefWindowProc( UINT message, WPARAM wParam, LPARAM lParam )
 //              Handle to the original icon.
 //
 // Return value:
-//      If the function succeeds, the return value is the handle to 
+//      If the function succeeds, the return value is the handle to
 //      the newly created grayscale icon.
 //      If the function fails, the return value is NULL.
 //
@@ -327,20 +327,20 @@ HICON CEBmpButton::CreateGrayscaleIcon( HICON hIcon )
     hMemDC1 = ::CreateCompatibleDC( hMainDC );
     hMemDC2 = ::CreateCompatibleDC( hMainDC );
     if ( hMainDC == NULL || hMemDC1 == NULL || hMemDC2 == NULL ) return NULL;
-  
+
     if ( ::GetObject( csII.hbmColor, sizeof( BITMAP ), &bmp ))
     {
         DWORD   dwWidth = csII.xHotspot*2;
         DWORD   dwHeight = csII.yHotspot*2;
 
-        csGrayII.hbmColor = ::CreateBitmap( dwWidth, dwHeight, bmp.bmPlanes, 
+        csGrayII.hbmColor = ::CreateBitmap( dwWidth, dwHeight, bmp.bmPlanes,
                                            bmp.bmBitsPixel, NULL );
         if ( csGrayII.hbmColor )
         {
             hOldBmp1 = ( HBITMAP )::SelectObject( hMemDC1, csII.hbmColor );
             hOldBmp2 = ( HBITMAP )::SelectObject( hMemDC2, csGrayII.hbmColor );
 
-            //::BitBlt( hMemDC2, 0, 0, dwWidth, dwHeight, hMemDC1, 0, 0, 
+            //::BitBlt( hMemDC2, 0, 0, dwWidth, dwHeight, hMemDC1, 0, 0,
             //         SRCCOPY );
 
             DWORD    dwLoopY = 0, dwLoopX = 0;

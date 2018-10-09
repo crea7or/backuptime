@@ -17,7 +17,7 @@ static char THIS_FILE[] = __FILE__;
 #define THIS_WND	0x3F
 
 DWORD gControls03F[]=
-{ 
+{
 	0x3F00, IDC_3F_STATIC_00,
 	0x3F01, IDC_3F_STATIC_01,
 	0x3FFF, IDC_3F_CHECK_FOR_UPDATES,
@@ -27,7 +27,7 @@ DWORD gControls03F[]=
 };
 
 DWORD gToolTips03F[]=
-{ 
+{
 //	0xA000, IDC_04_BUTTON_HELP,
 	0
 };
@@ -62,7 +62,7 @@ void CEUpdaterDlg::DoDataExchange(CDataExchange* pDX)
 	DDX_Control(pDX, IDC_3F_BUTTON_BROWSE, m_ctrlButtonBrowse);
 	DDX_Text(pDX, IDC_3F_PATH, m_csPath);
 	DDV_MaxChars(pDX, m_csPath, 250);
-	DDX_Control(pDX, IDC_3F_MESSAGE, m_ctrlRichEditMessage);	
+	DDX_Control(pDX, IDC_3F_MESSAGE, m_ctrlRichEditMessage);
 	DDX_Check(pDX, IDC_3F_CHECK_FOR_UPDATES, m_boolCheckForUpdates);
 	//}}AFX_DATA_MAP
 }
@@ -76,7 +76,7 @@ BEGIN_MESSAGE_MAP(CEUpdaterDlg, CDialog)
 END_MESSAGE_MAP()
 
 
-BOOL CEUpdaterDlg::OnInitDialog() 
+BOOL CEUpdaterDlg::OnInitDialog()
 {
 	CDialog::OnInitDialog();
 
@@ -90,16 +90,16 @@ BOOL CEUpdaterDlg::OnInitDialog()
 
 	CERichEditMemoryStorage l_ceRichEditBuffer( mp_byteMessage, m_dwordMessageSize, CERichEditMemoryStorage::enModeStreamIn );
 	m_ctrlRichEditMessage.StreamIn( SF_RTF , l_ceRichEditBuffer );
-	
+
 
 	SetForegroundWindow();
 
 //	WndShow();
 
-	return TRUE; 
+	return TRUE;
 }
 
-void CEUpdaterDlg::OnCancel() 
+void CEUpdaterDlg::OnCancel()
 {
 	UpdateData();
 	Core()->GetSystemSet()->m_csUpdateSavePath= m_csPath;
@@ -107,12 +107,12 @@ void CEUpdaterDlg::OnCancel()
 	CDialog::OnCancel();
 }
 
-void CEUpdaterDlg::OnButtonHelp() 
+void CEUpdaterDlg::OnButtonHelp()
 {
-	
+
 }
 
-void CEUpdaterDlg::OnButtonBrowse() 
+void CEUpdaterDlg::OnButtonBrowse()
 {
 	UpdateData();
 	CString l_csFolder;
@@ -123,13 +123,13 @@ void CEUpdaterDlg::OnButtonBrowse()
 	}
 }
 
-void CEUpdaterDlg::OnOK() 
+void CEUpdaterDlg::OnOK()
 {
 	Core()->GetLanguage()->Warning( 0x29, MB_ICONINFORMATION );
 
 	UpdateData();
 	Core()->GetSystemSet()->m_csUpdateSavePath= m_csPath;
 	Core()->GetInterfaceSet()->m_boolCheckForUpdates = m_boolCheckForUpdates;
-	
+
 	CDialog::OnOK();
 }

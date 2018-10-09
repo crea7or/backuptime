@@ -4,7 +4,7 @@
 
 #include "CEItemRoot.h"
 
-class CEItemsContainer  
+class CEItemsContainer
 {
 public:
 	CEItemsContainer();

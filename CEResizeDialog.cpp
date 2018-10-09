@@ -37,10 +37,10 @@ END_MESSAGE_MAP()
 /////////////////////////////////////////////////////////////////////////////
 // CEResizeDialog message handlers
 
-BOOL CEResizeDialog::OnInitDialog() 
+BOOL CEResizeDialog::OnInitDialog()
 {
 	CEDialog::OnInitDialog();
-	
+
 	GetWindowRect( m_mfcMainWindowRect );
 	m_intMinHeight = m_mfcMainWindowRect.Height();
 	m_intMinWidth = m_mfcMainWindowRect.Width();
@@ -55,12 +55,12 @@ BOOL CEResizeDialog::OnInitDialog()
 
 	m_boolAllowResize =	TRUE;
 	ReCalculateLayout();
-	
 
-	return TRUE; 
+
+	return TRUE;
 }
 
-void CEResizeDialog::OnSize(UINT nType, int cx, int cy) 
+void CEResizeDialog::OnSize(UINT nType, int cx, int cy)
 {
 	CEDialog::OnSize(nType, cx, cy);
 	if (( nType != SIZE_MINIMIZED ) && ( m_boolAllowResize == TRUE ))
@@ -72,9 +72,9 @@ void CEResizeDialog::OnSize(UINT nType, int cx, int cy)
 	}
 }
 
-void CEResizeDialog::OnClose() 
+void CEResizeDialog::OnClose()
 {
-//	SetWindowRectangle();	
+//	SetWindowRectangle();
 	CEDialog::OnClose();
 }
 
@@ -97,7 +97,7 @@ void CEResizeDialog::GetNewOffset( int& l_intDx, int& l_intDy )
 	l_mfcRectCtrl = m_mfcMainWindowRect;
 	SetWindowRectangle();
 
-	CleanWnds();	
+	CleanWnds();
 
 	l_intDx = m_mfcMainWindowRect.Width() - l_mfcRectCtrl.Width();
 	l_intDy = m_mfcMainWindowRect.Height() - l_mfcRectCtrl.Height();
@@ -121,7 +121,7 @@ void CEResizeDialog::SetWindowRectangle()
 
 CWnd* CEResizeDialog::GetAddControl( UINT l_uintID, CRect* lp_mfcRect )
 {
-	CWnd* lp_mfcWnd; 
+	CWnd* lp_mfcWnd;
 	lp_mfcWnd = GetDlgItem( l_uintID );
 	lp_mfcWnd->GetWindowRect( *lp_mfcRect );
 	ScreenToClient( *lp_mfcRect );
@@ -133,7 +133,7 @@ void CEResizeDialog::MoveSizeControl( UINT l_uintID, int l_intDx, int l_intDy, i
 {
 	CRect l_mfcRect;
 	CWnd* lp_mfcWnd = GetAddControl( l_uintID, &l_mfcRect );
-	lp_mfcWnd->MoveWindow( l_mfcRect.left +l_intDx  , l_mfcRect.top + l_intDy, l_mfcRect.Width() + l_intDxW, l_mfcRect.Height() + l_intDyH ); 
+	lp_mfcWnd->MoveWindow( l_mfcRect.left +l_intDx  , l_mfcRect.top + l_intDy, l_mfcRect.Width() + l_intDxW, l_mfcRect.Height() + l_intDyH );
 }
 
 void CEResizeDialog::InvalidateAllControls()

@@ -10,7 +10,7 @@ enum TYPE_FULL_BACKUPS_AFTER
 	enTYPE_BACKUPS_DAYS = 3,
 };
 
-class CEAdvancedFilter  
+class CEAdvancedFilter
 {
 public:
 	CEAdvancedFilter();
@@ -24,7 +24,7 @@ public:
 	void SetOptionOnlyNewAndModified( const BOOL l_boolOnlyNewAndModified )
 	{
 		m_boolOnlyNewAndModified = l_boolOnlyNewAndModified;
-	}	
+	}
 	void SetOptionCopyFullSourceEveryValue( const DWORD l_dwordCopyFullSourceEveryValue)
 	{
 		m_dwordCopyFullSourceEveryValue = l_dwordCopyFullSourceEveryValue;
@@ -32,7 +32,7 @@ public:
 	void SetOptionCopyFullSourceEveryType( const DWORD l_dwordCopyFullSourceEveryType)
 	{
 		m_dwordCopyFullSourceEveryType = l_dwordCopyFullSourceEveryType;
-	}	
+	}
 
 	BOOL GetOptionOnlyNewAndModified()
 	{
@@ -46,9 +46,9 @@ public:
 	{
 		return m_dwordCopyFullSourceEveryType;
 	}
-	
 
-	
+
+
 	DWORD GetBackupsSinceFullSource()
 	{
 		return m_dwordBackupsSinceFullSource;
@@ -65,13 +65,13 @@ public:
 	{
 		return m_boolNextFullBackup;
 	}
-	
-	
+
+
 	void SetTimeOfLastBackup( FILETIME* lp_stFileTime )
 	{
 		m_stTimeOfLastBackup = *lp_stFileTime;
 	}
-	
+
 	void SetBackupsSinceFullSource( DWORD l_dwordCount )
 	{
 		m_dwordBackupsSinceFullSource = l_dwordCount;
@@ -85,7 +85,7 @@ protected:
 	DWORD m_dwordCopyFullSourceEveryType;
 	DWORD m_dwordBackupsSinceFullSource;
 	FILETIME m_stTimeOfLastBackup;
-	
+
 	// local, precalculated value
 	BOOL m_boolNextFullBackup;
 

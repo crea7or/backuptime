@@ -12,7 +12,7 @@ static char THIS_FILE[] = __FILE__;
 #define THIS_WND	0x0C
 
 DWORD gControls00C[]=
-{ 
+{
 	0x0C00, IDC_0C_CHECK_STARTUP,
 	0x0200, IDOK,
 	0x0201, IDCANCEL,
@@ -31,7 +31,7 @@ DWORD gControls00C[]=
 };
 
 DWORD gToolTips00C[]=
-{ 
+{
 	0xA000, IDC_0C_BUTTON_HELP,
 	0
 };
@@ -85,7 +85,7 @@ BEGIN_MESSAGE_MAP(CESettingsDlg, CEDialog)
 END_MESSAGE_MAP()
 
 
-BOOL CESettingsDlg::OnInitDialog() 
+BOOL CESettingsDlg::OnInitDialog()
 {
 	CEDialog::OnInitDialog();
 
@@ -104,7 +104,7 @@ BOOL CESettingsDlg::OnInitDialog()
 	return TRUE;
 }
 
-void CESettingsDlg::OnOK() 
+void CESettingsDlg::OnOK()
 {
 	UpdateData( TRUE );
 
@@ -122,7 +122,7 @@ void CESettingsDlg::OnOK()
 	CEDialog::OnOK();
 }
 
-void CESettingsDlg::SelectLanguage() 
+void CESettingsDlg::SelectLanguage()
 {
 	CString l_csString;
 	int l_intCnt = m_mfcLanguageCtrl.GetCurSel();
@@ -142,7 +142,7 @@ void CESettingsDlg::SelectLanguage()
 	}
 }
 
-void CESettingsDlg::OnButtonHelp() 
+void CESettingsDlg::OnButtonHelp()
 {
 	ShellExecute(GetDesktopWindow()->m_hWnd, _T("open"), _T("HH.EXE"), _T("ms-its:backuptime.chm::/html/settings.html"), NULL,SW_SHOWDEFAULT );
 }

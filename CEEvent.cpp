@@ -30,7 +30,7 @@ CEEvent& CEEvent::operator=(const CEEvent & l_ceEvent )
 }
 
 CEEvent::CEEvent( const CEEvent &l_ceEvent ) // copy
-{ 
+{
 	*this = l_ceEvent;
 }
 

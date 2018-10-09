@@ -4,7 +4,7 @@
 
 #include "CEMemoryBuffer.h"
 
-class CEHTTPReader  
+class CEHTTPReader
 {
 public:
 	CEHTTPReader();
@@ -12,7 +12,7 @@ public:
 
 	DWORD GetInternetFileIntoMemory( LPCTSTR lp_strUrl );
 	DWORD SaveInternetFileToDisk( LPCTSTR lp_strUrl, LPCTSTR lp_strPath );
-	
+
 
 	void SetUserAgent( LPCTSTR lp_strAgent )
 	{

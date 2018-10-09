@@ -4,7 +4,7 @@
 
 #include "CEEntryFolder.h"
 
-class CEEntryDisk : public CEEntryFolder  
+class CEEntryDisk : public CEEntryFolder
 {
 public:
 	CEEntryDisk();

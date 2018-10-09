@@ -9,9 +9,9 @@ class CButtonST : public CButton
 public:
     CButtonST();
     virtual ~CButtonST();
-    
+
 public:
-    
+
     // Overrides
     // ClassWizard generated virtual function overrides
     //{{AFX_VIRTUAL( CButtonST )
@@ -22,20 +22,20 @@ protected:
     virtual void PreSubclassWindow();
     virtual LRESULT DefWindowProc( UINT message, WPARAM wParam, LPARAM lParam );
     //}}AFX_VIRTUAL
-    
+
     // Implementation
 public:
 
     void DeleteIcon();
     void SetIcon( int nIconInId );
-  
+
 protected:
     //{{AFX_MSG( CButtonST )
     afx_msg void OnCaptureChanged( CWnd *pWnd );
     afx_msg void OnKillFocus( CWnd* pNewWnd );
     afx_msg void OnMouseMove( UINT nFlags, CPoint point );
     //}}AFX_MSG
-    
+
     DECLARE_MESSAGE_MAP()
 private:
     void DrawTheIcon( CDC* pDC, CString* title, RECT* rcItem, CRect* captionRect, BOOL IsPressed, BOOL IsDisabled );
@@ -43,7 +43,7 @@ private:
 
     BOOL m_MouseOnButton;
     BOOL m_boolIsDefault;
-	
+
     HICON m_hIconIn;
     HICON m_hIconGray;
 /*    HBITMAP m_hBmpIn;
@@ -51,7 +51,7 @@ private:
 
     BYTE m_cyIcon;
     BYTE m_cxIcon;
-    
+
     COLORREF  m_crColorBg;
     COLORREF  m_crColorFg;
 

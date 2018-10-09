@@ -25,7 +25,7 @@
 #define ICON_FTP_SERVER 18
 
 
-class CEImages  
+class CEImages
 {
 public:
 	CEImages();
@@ -36,7 +36,7 @@ public:
 	HICON GetIconTray( const BOOL l_boolOn = TRUE ) const;
 
 protected:
-	
+
 	CImageList m_mfcSmallImageList;
 
 	HICON m_hiMainIcon;

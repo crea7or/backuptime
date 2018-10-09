@@ -1,4 +1,4 @@
-// Document modified at : Thursday, May 13, 2010 9:14:32 PM , by user : Pavel Sokolov , from computer : CREA7OR
+// Document modified at : Saturday, April 22, 2017 7:10:12 PM , by user : Pavel , from computer : CREA7OR
 // CESchedule.h: interface for the CESchedule class.
 #pragma once
 
@@ -17,7 +17,7 @@ public:
 
 	BOOL GetListDispInfo( LVITEM* lp_mfcListItem );
 	virtual int GetImage();
-	
+
 	BOOL Edit( DWORD l_dwordValue = 0 );
 
 	BOOL Check( const LPTIME lp_mfcTime );
@@ -42,9 +42,11 @@ protected:
 	CTime m_mfcLastActivationTime;
 	BOOL m_boolDeleteAfterEvent;
 	DWORD m_dwordTicks;
-	
+
 	CEActionsContainer m_ceActions;
 	CEEventsContainer m_ceEvents;
+
+
 
 };
 

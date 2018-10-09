@@ -6,11 +6,11 @@
 class CERichEditCtrl : public CRichEditCtrl
 {
 public:
-	
+
 	CERichEditCtrl();
 	virtual ~CERichEditCtrl();
 
-	// Formatting 
+	// Formatting
 // Character and Font Attributes
 	int IsBold();
 	int IsItalic();
@@ -45,7 +45,7 @@ public:
 	int IsCentered();
 	int IsJustified();
 	int IsBulleted();
-	
+
 	void SetRight();
 	void SetLeft();
 	void SetCenter();
@@ -58,10 +58,10 @@ public:
 // Visual Appearance
     void SetWordWrap(const bool bOn=true, const int iLineWidth=0);
 
-	 // Formatting 
+	 // Formatting
 
 public:
-	
+
 	virtual BOOL AutoURLDetect( BOOL in_fEnable );
 	void InitRichEdit();
 //	void InitRichEditFormat();
@@ -76,20 +76,20 @@ private:
 
 	//{{AFX_VIRTUAL( CERichEditCtrl )
 public:
-	
+
 	virtual BOOL Create( DWORD in_dwStyle, const RECT& in_rcRect, CWnd* in_pParentWnd, UINT in_nID );
 	virtual BOOL CreateEx(	DWORD dwExStyle, DWORD dwStyle, 	const RECT& rect,	CWnd* pParentWnd, UINT nID );
 
 	//}}AFX_VIRTUAL
-	
+
 protected:
 
 //	void ConvertColorrefToRtf( COLORREF* lp_crSrc, DWORD l_dwordCountOfColorRefs, LPBYTE lp_byteOut, DWORD l_dwordBufferSize );
 	void ProcessRichLinkClick( NMHDR* pNMHDR, LRESULT* pResult );
-	
+
 	//{{AFX_MSG( CERichEditCtrl )
 	//}}AFX_MSG
-	
+
 	DECLARE_MESSAGE_MAP()
 };
 

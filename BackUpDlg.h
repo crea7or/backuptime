@@ -53,7 +53,7 @@ public:
 protected:
 
 	BOOL m_boolAccessMessages;
-	
+
 	void ChangeTab( const int l_intSelected );
 	void ChangeListSelection();
 	void ReCalculateLayout();

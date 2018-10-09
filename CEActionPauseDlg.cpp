@@ -14,7 +14,7 @@ static char THIS_FILE[] = __FILE__;
 #define THIS_WND	0x17
 
 DWORD gControls017[]=
-{ 
+{
 	0x1700, IDC_17_STATIC_00,
 	0x0200, IDOK,
 	0x0201, IDCANCEL,
@@ -25,7 +25,7 @@ DWORD gControls017[]=
 };
 
 DWORD gToolTips017[]=
-{ 
+{
 	0xA000, IDC_17_BUTTON_HELP,
 	0xB100,	IDC_17_EDIT_MILLISEC,
 	0
@@ -59,7 +59,7 @@ BEGIN_MESSAGE_MAP(CEActionPauseDlg, CEActionDialog)
 END_MESSAGE_MAP()
 
 
-void CEActionPauseDlg::OnOK() 
+void CEActionPauseDlg::OnOK()
 {
 	if ( CheckAndSaveAlias())
 	{
@@ -68,19 +68,19 @@ void CEActionPauseDlg::OnOK()
 	}
 }
 
-BOOL CEActionPauseDlg::OnInitDialog() 
+BOOL CEActionPauseDlg::OnInitDialog()
 {
 	CEActionDialog::OnInitDialog();
-	
+
 	Core()->GetLanguage()->OnInitWindow( this, gControls017 );
 
 	m_ctrlButtonHelp17.SetIcon( IDI_ICON_HELP_SMALL );
-	
+
 	return TRUE;  // return TRUE unless you set the focus to a control
 	              // EXCEPTION: OCX Property Pages should return FALSE
 }
 
-void CEActionPauseDlg::OnButtonHelp() 
+void CEActionPauseDlg::OnButtonHelp()
 {
 	ShellExecute(GetDesktopWindow()->m_hWnd, _T("open"), _T("HH.EXE"), _T("ms-its:backuptime.chm::/html/action-pause.html"), NULL,SW_SHOWDEFAULT );
 }

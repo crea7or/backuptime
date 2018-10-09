@@ -27,7 +27,7 @@ CEEventSystem& CEEventSystem::operator=(const CEEventSystem & l_ceEvent )
 }
 
 CEEventSystem::CEEventSystem( const CEEventSystem &l_ceEvent ) // copy
-{ 
+{
 	*this = l_ceEvent;
 }
 

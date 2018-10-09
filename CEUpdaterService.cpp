@@ -27,11 +27,11 @@ void CEUpdaterService::CheckForUpdates()
 
 	CTime l_mfcTime = CTime::GetCurrentTime();
 	DWORD l_dwordTime = DWORD( l_mfcTime.GetTime()); // 60*60*24*7
-	
+
 	if ( Core()->GetInterfaceSet()->m_boolCheckForUpdates &&  (( l_dwordTime - Core()->GetSystemSet()->m_dwordCheckedTime ) > ( 604800 ))) //            60*60*24*7
 	{
 		Core()->GetSystemSet()->m_dwordCheckedTime = l_dwordTime;
-		
+
 		DWORD l_dwordThreadId;
 		m_hDownloadUpdateThread = CreateThread( NULL, 0, DownloadUpdateThread , NULL,  0, &l_dwordThreadId );
 		if ( m_hDownloadUpdateThread != INVALID_HANDLE_VALUE )
@@ -61,12 +61,12 @@ DWORD CEUpdaterService::DownloadUpdateThread( LPVOID /*lp_voidParam*/ )
 		if ( Core()->GetSystemSet()->m_dwordAppBuild < l_dwordBuildNumber && l_dwordBuildNumber > Core()->GetSystemSet()->m_dwordCheckedBuild )
 		{
 			Core()->GetSystemSet()->m_dwordCheckedBuild = l_dwordBuildNumber;
-			
+
 			l_ceHttpFile.AllocateBuffer( 16384 );
 			l_dwordSize = l_ceHttpFile.GetInternetFileIntoMemory( BACKUPTIME_URL_INFO_FILE );
 
 			CEUpdaterDlg l_ceDlg;
-			l_ceDlg.SetMessage(  l_ceHttpFile.GetBuffer(), l_ceHttpFile.GetBufferSize());				
+			l_ceDlg.SetMessage(  l_ceHttpFile.GetBuffer(), l_ceHttpFile.GetBufferSize());
 			if ( l_ceDlg.DoModal() == IDOK )
 			{
 				l_csDownloadPath = Core()->GetSystemSet()->m_csUpdateSavePath;
@@ -75,9 +75,9 @@ DWORD CEUpdaterService::DownloadUpdateThread( LPVOID /*lp_voidParam*/ )
 				l_csDownloadPath += l_csBuildString;
 				l_csDownloadPath += _T(".exe");
 				l_csUpdateName = l_csDownloadPath;
-				l_csDownloadPath += _T(".download");				
-				
-				
+				l_csDownloadPath += _T(".download");
+
+
 				CEHTTPReader l_ceHttpFile;
 				if ( l_ceHttpFile.SaveInternetFileToDisk( BACKUPTIME_URL_SETUP_FILE, l_csDownloadPath ) > 0 )
 				{
@@ -86,12 +86,12 @@ DWORD CEUpdaterService::DownloadUpdateThread( LPVOID /*lp_voidParam*/ )
 						CEFile::Remove( l_csUpdateName );
 					}
 					CEFile::Rename( l_csDownloadPath, l_csUpdateName );
-					
+
 					if( Core()->GetLanguage()->Question( 0x06, l_csUpdateName ))
 					{
 						TCHAR l_strDrive[_MAX_DRIVE];
 						TCHAR l_strDir[_MAX_DIR];
-						
+
 						CString l_csDir;
 						_tsplitpath( l_csUpdateName, l_strDrive, l_strDir , NULL, NULL );
 						l_csDir = l_strDrive;
@@ -100,11 +100,11 @@ DWORD CEUpdaterService::DownloadUpdateThread( LPVOID /*lp_voidParam*/ )
 						ShellExecute( NULL, _T("explore"), l_csDir,NULL, NULL, SW_SHOW );
 					}
 				}
-				
+
 			}
 		}
-	}		
+	}
 
-	
+
 	return 0;
 }

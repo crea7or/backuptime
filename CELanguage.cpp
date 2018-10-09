@@ -48,7 +48,7 @@ BOOL CELanguage::LoadLanguage()
 
 		lp_byteLanguageFile = LPBYTE( malloc( l_dwordFileSize + 1));
 		memset( lp_byteLanguageFile , 0 , ( l_dwordFileSize + 1));
-		
+
 		lp_byteLanguageBuffer = lp_byteLanguageFile;
 		if ( l_ceLngFile.Read( lp_byteLanguageFile ,  l_dwordFileSize, &l_dwordReadSize ))
 		{
@@ -56,7 +56,7 @@ BOOL CELanguage::LoadLanguage()
 			{
 				lp_byteLanguageBuffer +=2;
 				l_dwordFileSize -= 2;
-				
+
 				if ( MakeArrayOfLines( &l_csaLines , LPCTSTR( lp_byteLanguageBuffer ), l_dwordFileSize ) > 4 )
 				{
 					m_csLanguageName = l_csaLines.GetAt( 0 ); // First string is language name
@@ -74,14 +74,14 @@ BOOL CELanguage::LoadLanguage()
 							delete lp_stLanguageLine;
 						}
 					}
-					
+
 					m_boolLoaded = TRUE;
 				} // MakeArrayOfLines
 			} // not an unicode
 		}
-				
+
 		free ( lp_byteLanguageFile );
-		
+
 	} // while
 	return m_boolLoaded;
 }
@@ -190,16 +190,16 @@ BYTE CELanguage::GetArray( const BYTE l_byteHigh , CMenu* lp_cMenu , CStringArra
 BOOL CELanguage::HexTextToInt( LPCTSTR lp_strHexText, DWORD& l_dwordOutput, DWORD l_dwordDigits )
 {
 	BOOL l_boolResult = FALSE;
-	
+
 	DWORD l_dwordTextLength = _tcslen( lp_strHexText );
 	if ( l_dwordTextLength > 0 )
 	{
-		
+
 		TCHAR l_tcharChar;
 		l_dwordOutput = 0;
 		DWORD l_dwordIndex;
 		DWORD l_dwordMultiplier = 0x01;
-		
+
 		if ( l_dwordDigits == 0 )
 		{
 			for ( l_dwordIndex = 0; l_dwordIndex < l_dwordTextLength; l_dwordIndex++ )
@@ -220,16 +220,16 @@ BOOL CELanguage::HexTextToInt( LPCTSTR lp_strHexText, DWORD& l_dwordOutput, DWOR
 			// to get the number of octo
 			l_dwordDigits <<= 1;
 		}
-		
+
 		if ( l_dwordDigits > 0 )
 		{
 			l_dwordDigits--;
 			l_dwordDigits <<= 2;
 			l_dwordMultiplier <<= l_dwordDigits;
 			l_dwordIndex = 0;
-			
+
 			l_boolResult = TRUE;
-			
+
 			do
 			{
 				l_tcharChar = lp_strHexText[ l_dwordIndex ];
@@ -238,9 +238,9 @@ BOOL CELanguage::HexTextToInt( LPCTSTR lp_strHexText, DWORD& l_dwordOutput, DWOR
 					l_boolResult = FALSE;
 					break;
 				}
-				
+
 				l_tcharChar -= 48;
-				if ( l_tcharChar > 9 ) 
+				if ( l_tcharChar > 9 )
 				{
 					l_tcharChar &= ( ~32 );
 					l_tcharChar -= 7;
@@ -251,7 +251,7 @@ BOOL CELanguage::HexTextToInt( LPCTSTR lp_strHexText, DWORD& l_dwordOutput, DWOR
 			}while ( l_dwordMultiplier > 0 );
 		}
 	}
-	
+
 	return l_boolResult;
 }
 

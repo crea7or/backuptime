@@ -1,4 +1,4 @@
-// Document modified at : Sunday, May 09, 2010 8:16:52 PM , by user : Pavel Sokolov , from computer : CREA7OR
+// Document modified at : Thursday, April 20, 2017 3:50:09 AM , by user : Pavel , from computer : CREA7OR
 // CEActionCopyDlg.cpp : implementation file
 #include "stdafx.h"
 #include "CEActionCopyDlg.h"
@@ -12,7 +12,7 @@ static char THIS_FILE[] = __FILE__;
 #define THIS_WND	0x10
 
 DWORD gControls010[]=
-{ 
+{
 	0x1000, IDC_10_STATIC_00,
 	0x0200, IDOK,
 	0x0201, IDCANCEL,
@@ -36,7 +36,7 @@ DWORD gControls010[]=
 };
 
 DWORD gToolTips010[]=
-{ 
+{
 	0xA000, IDC_10_BUTTON_HELP,
 	0xB000,	IDC_10_BUTTON_SOURCE_ADD,
 	0xB001,	IDC_10_BUTTON_SOURCE_EDIT,
@@ -54,7 +54,7 @@ CEActionCopyDlg::CEActionCopyDlg( LPACTIONCOPY lp_ceFolder, CWnd* pParent /*=NUL
 {
 	SetWindowSettingsStructure( &Core()->GetWindowsSet()->m_stActionCopyEditor );
 	mp_dwordToolTips = gToolTips010;
-	
+
 	//{{AFX_DATA_INIT(CEActionCopyDlg)
 	//}}AFX_DATA_INIT
 
@@ -98,12 +98,11 @@ BEGIN_MESSAGE_MAP(CEActionCopyDlg, CEActionDialog)
 	ON_BN_CLICKED(IDC_10_BUTTON_SOURCE_CUSTOM, OnButtonSourceCustom)
 	ON_NOTIFY(NM_RCLICK, IDC_10_LIST_SOURCE, OnRclickListSource)
 	ON_NOTIFY(NM_RCLICK, IDC_10_LIST_DESTINATION, OnRclickListDestination)
-	ON_BN_CLICKED(IDC_10_CHECK_ONLY_NEW_MODIFIED, OnCheckOnlyNewModified)
 	//}}AFX_MSG_MAP
 END_MESSAGE_MAP()
 
 
-BOOL CEActionCopyDlg::OnInitDialog() 
+BOOL CEActionCopyDlg::OnInitDialog()
 {
 	CEActionDialog::OnInitDialog();
 
@@ -143,22 +142,22 @@ BOOL CEActionCopyDlg::OnInitDialog()
 	return TRUE;
 }
 
-void CEActionCopyDlg::DestinationAdd() 
+void CEActionCopyDlg::DestinationAdd()
 {
 	mp_ceAction->GetDestinationFolders()->AddNew( TYPE_FOLDER,1, &m_ctrlListDestination );
 }
 
-void CEActionCopyDlg::SourceAdd() 
+void CEActionCopyDlg::SourceAdd()
 {
 	mp_ceAction->GetSourceFolders()->AddNew( TYPE_FOLDER, 1, &m_ctrlListSource );
 }
 
-void CEActionCopyDlg::OnButtonSourceCustom() 
+void CEActionCopyDlg::OnButtonSourceCustom()
 {
 	mp_ceAction->GetSourceFolders()->AddNew( TYPE_FOLDER_CUSTOM ,1,  &m_ctrlListSource );
 }
 
-void CEActionCopyDlg::SourceFolderEdit() 
+void CEActionCopyDlg::SourceFolderEdit()
 {
 	if ((( GetKeyState( VK_LSHIFT ) & 0x8000 ) == 0x8000 ) || (( GetKeyState( VK_RSHIFT ) & 0x8000 ) == 0x8000 ))
 	{
@@ -170,7 +169,7 @@ void CEActionCopyDlg::SourceFolderEdit()
 	}
 }
 
-void CEActionCopyDlg::OnOK() 
+void CEActionCopyDlg::OnOK()
 {
 	if ( CheckAndSaveAlias())
 	{
@@ -182,39 +181,39 @@ void CEActionCopyDlg::OnOK()
 	}
 }
 
-void CEActionCopyDlg::DblClickListSource(NMHDR* /*pNMHDR*/, LRESULT* pResult) 
+void CEActionCopyDlg::DblClickListSource(NMHDR* /*pNMHDR*/, LRESULT* pResult)
 {
-	SourceFolderEdit();	
+	SourceFolderEdit();
 	*pResult = 0;
 }
 
-void CEActionCopyDlg::DblClickListDestination(NMHDR* /*pNMHDR*/, LRESULT* pResult) 
+void CEActionCopyDlg::DblClickListDestination(NMHDR* /*pNMHDR*/, LRESULT* pResult)
 {
 	DestinationEdit();
 	*pResult = 0;
 }
 
-void CEActionCopyDlg::SourceDelete() 
+void CEActionCopyDlg::SourceDelete()
 {
 	mp_ceAction->GetSourceFolders()->DeleteEntryPlus( &m_ctrlListSource );
 }
 
-void CEActionCopyDlg::DestinationDelete() 
+void CEActionCopyDlg::DestinationDelete()
 {
-	mp_ceAction->GetDestinationFolders()->DeleteEntryPlus( &m_ctrlListDestination );	
+	mp_ceAction->GetDestinationFolders()->DeleteEntryPlus( &m_ctrlListDestination );
 }
 
-void CEActionCopyDlg::OnButtonHelp() 
+void CEActionCopyDlg::OnButtonHelp()
 {
 	ShellExecute(GetDesktopWindow()->m_hWnd, _T("open"), _T("HH.EXE"), _T("ms-its:backuptime.chm::/html/action-copy.html"), NULL,SW_SHOWDEFAULT );
 }
 
-void CEActionCopyDlg::DestinationAddDynamic() 
+void CEActionCopyDlg::DestinationAddDynamic()
 {
 	mp_ceAction->GetDestinationFolders()->AddNew( TYPE_FOLDER_DYNAMIC, 1, &m_ctrlListDestination );
 }
 
-void CEActionCopyDlg::DestinationEdit() 
+void CEActionCopyDlg::DestinationEdit()
 {
 	if ((( GetKeyState( VK_LSHIFT ) & 0x8000 ) == 0x8000 ) || (( GetKeyState( VK_RSHIFT ) & 0x8000 ) == 0x8000 ))
 	{
@@ -226,7 +225,7 @@ void CEActionCopyDlg::DestinationEdit()
 	}
 }
 
-void CEActionCopyDlg::OnChangeDestination(NMHDR* /*pNMHDR*/, LRESULT* pResult) 
+void CEActionCopyDlg::OnChangeDestination(NMHDR* /*pNMHDR*/, LRESULT* pResult)
 {
 	ChangeDestinationSelection();
 	*pResult = 0;
@@ -256,19 +255,19 @@ void CEActionCopyDlg::ChangeSourceSelection()
 	EnableControl( l_boolEnableEditDelete, IDC_10_BUTTON_SOURCE_DELETE );
 }
 
-void CEActionCopyDlg::OnChangeSource(NMHDR* /*pNMHDR*/, LRESULT* pResult) 
+void CEActionCopyDlg::OnChangeSource(NMHDR* /*pNMHDR*/, LRESULT* pResult)
 {
 	ChangeSourceSelection();
 	*pResult = 0;
 }
 
-void CEActionCopyDlg::OnRclickListSource(NMHDR* /*pNMHDR*/, LRESULT* pResult) 
+void CEActionCopyDlg::OnRclickListSource(NMHDR* /*pNMHDR*/, LRESULT* pResult)
 {
 	mp_ceAction->GetSourceFolders()->ContextMenu( &m_ctrlListSource , this );
 	*pResult = 0;
 }
 
-void CEActionCopyDlg::OnRclickListDestination(NMHDR* /*pNMHDR*/, LRESULT* pResult) 
+void CEActionCopyDlg::OnRclickListDestination(NMHDR* /*pNMHDR*/, LRESULT* pResult)
 {
 	mp_ceAction->GetDestinationFolders()->ContextMenu( &m_ctrlListDestination , this );
 	*pResult = 0;
@@ -311,20 +310,7 @@ void  CEActionCopyDlg::ReCalculateLayout()
 //	MoveSizeTopWidth( IDC_10_CHECK_KEEPLAST , l_intDy , l_intDx );
 //	MoveSizePos( IDC_10_EDIT_COPIES , l_intDx, l_intDy );
 //	MoveSizePos( IDC_10_STATIC_KEEPLAST , l_intDx, l_intDy );
-	
+
 
 	InvalidateAllControls();
-}
-
-void CEActionCopyDlg::OnCheckOnlyNewModified() 
-{
-	if ( Core()->GetRunTimeSet()->m_dwordRegNumber == 0 )
-	{
-		Core()->GetLanguage()->Warning( 0x2F );
-		UpdateData( TRUE );
-		m_boolOnlyNewModified = FALSE;
-		UpdateData( FALSE );
-
-
-	}	
 }

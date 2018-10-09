@@ -4,7 +4,7 @@
 
 #include "CEPtrArray.h"
 
-template<class TYPE> 
+template<class TYPE>
 class CEPtrAutoArray : public CEPtrArray< TYPE >
 {
 public:
@@ -29,7 +29,7 @@ public:
 	{
 		ASSERT( 0 <= l_dwordIndex && l_dwordIndex < GetSize());
 		return ( GetData()[l_dwordIndex] );
-	};	
+	};
 	void SelfRemoveAt( const DWORD nIndex )
 	{
 		if ( GetSize() > nIndex )

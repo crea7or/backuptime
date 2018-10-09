@@ -2,7 +2,7 @@
 // CEMemoryBuffer.h: interface for the CEMemoryBuffer class.
 #pragma once
 
-class CEMemoryBuffer  
+class CEMemoryBuffer
 {
 public:
 	CEMemoryBuffer();

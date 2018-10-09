@@ -42,7 +42,7 @@ END_MESSAGE_MAP()
 
 
 /*
-void CEDialog::OnWindowPosChanging( WINDOWPOS *lpwndpos) 
+void CEDialog::OnWindowPosChanging( WINDOWPOS *lpwndpos)
 {
     if( m_boolFirstTimeShow == TRUE && Core()->GetInterfaceSet()->m_boolRunMinimised == TRUE )
 	{
@@ -154,33 +154,33 @@ void CEDialog::EnableControls( BOOL l_boolEnable, UINT l_uintCtrlID , ... )
 {
    UINT l_uintID  = l_uintCtrlID;
    va_list l_vaMarker;
-   va_start( l_vaMarker, l_uintCtrlID );     // Initialize variable arguments. 
+   va_start( l_vaMarker, l_uintCtrlID );     // Initialize variable arguments.
    while( l_uintID != 0 )
    {
 		EnableControl( l_boolEnable , l_uintID );
 		l_uintID = va_arg( l_vaMarker, UINT );
    }
-   va_end( l_vaMarker );              // Reset variable arguments.      
+   va_end( l_vaMarker );              // Reset variable arguments.
 }
 
 void CEDialog::ShowWindows( UINT l_uintCmd, CWnd* lp_mfcWnd , ... )
 {
    CWnd* lp_mfcWindow  = lp_mfcWnd;
    va_list l_vaMarker;
-   va_start( l_vaMarker, lp_mfcWnd );     // Initialize variable arguments. 
+   va_start( l_vaMarker, lp_mfcWnd );     // Initialize variable arguments.
    while( lp_mfcWindow != NULL )
    {
 		lp_mfcWindow->ShowWindow( l_uintCmd );
 		lp_mfcWindow = va_arg( l_vaMarker, CWnd* );
    }
-   va_end( l_vaMarker );              // Reset variable arguments.      
+   va_end( l_vaMarker );              // Reset variable arguments.
 }
 */
 
-BOOL CEDialog::OnInitDialog() 
+BOOL CEDialog::OnInitDialog()
 {
 	CDialog ::OnInitDialog();
-	
+
 	ASSERT(( IDM_ABOUTBOX & 0xFFF0 ) == IDM_ABOUTBOX );
 	ASSERT( IDM_ABOUTBOX < 0xF000 );
 	CMenu* pSysMenu = GetSystemMenu( FALSE );
@@ -208,7 +208,7 @@ BOOL CEDialog::OnInitDialog()
 	}
 	SendMessage( DM_REPOSITION );
 
-	return TRUE; 
+	return TRUE;
 }
 
 void CEDialog::OnSysCommand( UINT nID, LPARAM lParam )
@@ -220,14 +220,14 @@ void CEDialog::OnSysCommand( UINT nID, LPARAM lParam )
 	else
 	{
 		CDialog::OnSysCommand( nID, lParam );
-		if ( nID == SC_MINIMIZE )   
+		if ( nID == SC_MINIMIZE )
 		{
 			WndMinimize();
 		}
 	}
 }
 
-void CEDialog::ShowAboutBox() 
+void CEDialog::ShowAboutBox()
 {
 		CAboutDlg dlgAbout;
 		dlgAbout.DoModal();
@@ -242,9 +242,9 @@ HCURSOR CEDialog::OnQueryDragIcon()
 void CEDialog::OnGetMinMaxInfo(MINMAXINFO *lpMMI)
 {
     if ( ! m_boolAllowResize )
-	{ 
-       CDialog::OnGetMinMaxInfo(lpMMI); 
-	} 
+	{
+       CDialog::OnGetMinMaxInfo(lpMMI);
+	}
 	else
 	{
 		lpMMI->ptMinTrackSize.y = m_intMinHeight;
@@ -265,7 +265,7 @@ void CEDialog::WndOnTop( const BOOL l_boolAction )
 	}
 }
 
-void CEDialog::WndResetPosition() 
+void CEDialog::WndResetPosition()
 {
 	SendMessage( DM_REPOSITION );
 	WndShow();
@@ -294,8 +294,8 @@ void CEDialog::Tray( const DWORD l_dwordMsgType , const HICON hIconAtIndex, LPCT
 	l_stIconData.hWnd = GetSafeHwnd();
 	l_stIconData.uID = 100 ;
 	l_stIconData.uFlags = NIF_MESSAGE | NIF_ICON | NIF_TIP;
-	l_stIconData.uCallbackMessage = MSG_NOTIFYICON; 
-	l_stIconData.hIcon = hIconAtIndex;	  
+	l_stIconData.uCallbackMessage = MSG_NOTIFYICON;
+	l_stIconData.hIcon = hIconAtIndex;
 	lstrcpyn( l_stIconData.szTip, lp_strToolTip, _tcslen( lp_strToolTip ) + 1 );
 	Shell_NotifyIcon( l_dwordMsgType, &l_stIconData );
 }
@@ -406,12 +406,12 @@ int CEDialog::OnToolHitTest( CPoint l_cpPoint, TOOLINFO*  lp_tiToolInfo ) const
 
 BOOL CEDialog::IsScreenSaver()
 {
-   BOOL l_boolActive;  
-   SystemParametersInfo( SPI_GETSCREENSAVERRUNNING, NULL,( LPVOID ) &l_boolActive, NULL ); 
+   BOOL l_boolActive;
+   SystemParametersInfo( SPI_GETSCREENSAVERRUNNING, NULL,( LPVOID ) &l_boolActive, NULL );
    return l_boolActive;
 }
 
-void CEDialog::WinHelp(DWORD /*dwData*/, UINT /*nCmd*/) 
+void CEDialog::WinHelp(DWORD /*dwData*/, UINT /*nCmd*/)
 {
 	// TODO: Add your specialized code here and/or call the base class
 	OnButtonHelp();

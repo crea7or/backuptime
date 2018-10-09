@@ -28,7 +28,7 @@ enum TYPE_ENTRY
 	TYPE_ACTION_POWER = 0x2F // next 32
 };
 
-class CEEntry  
+class CEEntry
 {
 public:
 	CEEntry( TYPE_ENTRY l_enType = TYPE_NULL );

@@ -19,16 +19,16 @@
 class CEMemDC : public CDC
 {
 public:
-    
+
     // constructor sets up the memory DC
     CEMemDC( CDC* pDC ) : CDC()
     {
         ASSERT( pDC != NULL );
-        
+
         m_pDC = pDC;
         m_pOldBitmap = NULL;
         m_boolMemDC = !pDC->IsPrinting();
-        
+
         if ( m_boolMemDC )    // Create a Memory DC
         {
             pDC->GetClipBox( &m_rect );
@@ -44,17 +44,17 @@ public:
             m_hAttribDC = pDC->m_hAttribDC;
         }
     }
-    
+
     // Destructor copies the contents of the mem DC to the original DC
     ~CEMemDC()
     {
-        if ( m_boolMemDC ) 
-        {    
+        if ( m_boolMemDC )
+        {
             // Copy the offscreen bitmap onto the screen.
             m_pDC->BitBlt( m_rect.left, m_rect.top, m_rect.Width(), m_rect.Height(), this, m_rect.left, m_rect.top, SRCCOPY );
             //Swap back the original bitmap.
             SelectObject( m_pOldBitmap );
-        } else 
+        } else
 		{
             // All we need to do is replace the DC with an illegal value,
             // this keeps us from accidently deleting the handles associated with
@@ -62,7 +62,7 @@ public:
             m_hDC = m_hAttribDC = NULL;
         }
     }
-    
+
     // Allow usage as a pointer
     CEMemDC* operator->()
 	{
@@ -73,7 +73,7 @@ public:
 	{
 		return this;
 	}
-    
+
 private:
     CBitmap  m_boolitmap;      // Offscreen bitmap
     CBitmap* m_pOldBitmap;  // bitmap originally found in CEMemDC

@@ -88,11 +88,11 @@ void CEAdvButton::EnableList( BOOL l_boolEnable )
 				{
 					lp_ceAdvButton->EnableList( FALSE ); //  hide
 				}
-			}			
+			}
 		}
 	}
 }
-BOOL  CEAdvButton::OnClicked() 
+BOOL  CEAdvButton::OnClicked()
 {
 	SetCheck( GetCheck());
 	return FALSE;

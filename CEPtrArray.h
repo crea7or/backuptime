@@ -23,10 +23,10 @@ template<class TYPE>
 inline void ConstructItems( TYPE* pElements, DWORD nCount )
 {
 	ASSERT( nCount == 0 || AfxIsValidAddress( pElements, nCount * sizeof( TYPE )));
-	
+
 	// first do bit-wise zero initialization
 	memset(( void* )pElements, 0, nCount * sizeof( TYPE ));
-	
+
 	// then call the constructor( s )
 	for ( ; nCount--; pElements++ )
 	{
@@ -38,7 +38,7 @@ template<class TYPE>
 inline void DestructItems( TYPE* pElements, DWORD nCount )
 {
 	ASSERT( nCount == 0 || AfxIsValidAddress( pElements, nCount * sizeof( TYPE )));
-	
+
 	// call the destructor( s )
 	for ( ; nCount--; pElements++ )
 	{
@@ -51,7 +51,7 @@ inline void CopyItems( TYPE* pDest, const TYPE* pSrc, DWORD nCount )
 {
 	ASSERT( nCount == 0 || AfxIsValidAddress( pDest, nCount * sizeof( TYPE )));
 	ASSERT( nCount == 0 || AfxIsValidAddress( pSrc, nCount * sizeof( TYPE )));
-	
+
 	// default is element-copy using assignment
 	while ( nCount-- )
 	{
@@ -64,7 +64,7 @@ BOOL CompareItems( const TYPE* pElement1, const TYPE* pElement2 )
 {
 	ASSERT( AfxIsValidAddress( pElement1, sizeof( TYPE ), FALSE ));
 	ASSERT( AfxIsValidAddress( pElement2, sizeof( TYPE ), FALSE ));
-	
+
 	return *pElement1 == *pElement2;
 }
 
@@ -75,41 +75,41 @@ public:
 	// Construction
 	CEPtrArray();
 	virtual ~CEPtrArray();
-	
+
 	// Attributes
 	DWORD GetSize() const;
 	DWORD GetUpperBound() const;
 	void SetSize( DWORD nNewSize, DWORD nGrowBy = -1 );
-	
+
 	// Operations
 	// Clean up
 	void FreeExtra();
 	void RemoveAll();
-	
+
 	// Accessing elements
 	TYPE GetAt( DWORD nIndex ) const;
 	void SetAt( DWORD nIndex, TYPE newElement );
 	TYPE& ElementAt( DWORD nIndex );
-	
+
 	// Direct Access to the element data ( may return NULL )
 	const TYPE* GetData() const;
 	TYPE* GetData();
-	
+
 	// Potentially growing the array
 	void SetAtGrow( DWORD nIndex, TYPE newElement );
 	DWORD Add( TYPE newElement );
 	DWORD Append( const CEPtrArray& src );
 	void Copy( const CEPtrArray& src );
-	
+
 	// overloaded operator helpers
 	TYPE operator[]( DWORD nIndex ) const;
 	TYPE& operator[]( DWORD nIndex );
-	
+
 	// Operations that move elements around
 	void InsertAt( DWORD nIndex, TYPE newElement, DWORD nCount = 1 );
 	void RemoveAt( DWORD nIndex, DWORD nCount = 1 );
 	void InsertAt( DWORD nStartIndex, CEPtrArray* pNewArray );
-	
+
 	// Implementation
 	DWORD GetIndex( TYPE l_typeIndexValue );
 
@@ -118,12 +118,12 @@ protected:
 #ifdef _DEBUG
 	void AssertValid() const;
 #endif
-	
+
 	TYPE* m_pData;	 // the actual array of data
 	DWORD m_nSize;	   // # of elements ( upperBound - 1 )
 	DWORD m_nMaxSize;  // max allocated
 	DWORD m_nGrowBy;   // grow amount
-	
+
 };
 
 /////////////////////////////////////////////////////////////////////////////
@@ -147,8 +147,8 @@ DWORD CEPtrArray<TYPE>::GetIndex( TYPE l_typeIndexValue )
 
 template<class TYPE>
 inline DWORD CEPtrArray<TYPE>::GetSize() const
-{ 
-	return m_nSize; 
+{
+	return m_nSize;
 }
 template<class TYPE>
 inline DWORD CEPtrArray<TYPE>::GetUpperBound() const
@@ -157,52 +157,52 @@ inline DWORD CEPtrArray<TYPE>::GetUpperBound() const
 }
 template<class TYPE>
 inline void CEPtrArray<TYPE>::RemoveAll()
-{ 
-	SetSize( 0, DWORD( -1 )); 
+{
+	SetSize( 0, DWORD( -1 ));
 }
 template<class TYPE>
 inline TYPE CEPtrArray<TYPE>::GetAt( DWORD nIndex ) const
-{ 
+{
 	ASSERT( nIndex >= 0 && nIndex < m_nSize );
-	return m_pData[nIndex]; 
+	return m_pData[nIndex];
 }
 template<class TYPE>
 inline void CEPtrArray<TYPE>::SetAt( DWORD nIndex, TYPE newElement )
-{ 
+{
 	ASSERT( nIndex >= 0 && nIndex < m_nSize );
-	m_pData[nIndex] = newElement; 
+	m_pData[nIndex] = newElement;
 }
 template<class TYPE>
 inline TYPE& CEPtrArray<TYPE>::ElementAt( DWORD nIndex )
-{ 
+{
 	ASSERT( nIndex >= 0 && nIndex < m_nSize );
-	return m_pData[nIndex]; 
+	return m_pData[nIndex];
 }
 template<class TYPE>
 inline const TYPE* CEPtrArray<TYPE>::GetData() const
 {
-	return ( const TYPE* )m_pData; 
+	return ( const TYPE* )m_pData;
 }
 template<class TYPE>
 inline TYPE* CEPtrArray<TYPE>::GetData()
-{ 
-	return ( TYPE* )m_pData; 
+{
+	return ( TYPE* )m_pData;
 }
 template<class TYPE>
 inline DWORD CEPtrArray<TYPE>::Add( TYPE newElement )
-{ 
+{
 	DWORD nIndex = m_nSize;
 	SetAtGrow( nIndex, newElement );
-	return nIndex; 
+	return nIndex;
 }
 template<class TYPE>
 inline TYPE CEPtrArray<TYPE>::operator[]( DWORD nIndex ) const
-{ 
+{
 	return GetAt( nIndex );
 }
 template<class TYPE>
 inline TYPE& CEPtrArray<TYPE>::operator[]( DWORD nIndex )
-{ 
+{
 	return ElementAt( nIndex );
 }
 
@@ -220,7 +220,7 @@ template<class TYPE>
 CEPtrArray<TYPE>::~CEPtrArray()
 {
 	ASSERT_VALID_CEZEO( this );
-	
+
 	if ( m_pData != NULL )
 	{
 		DestructItems<TYPE>( m_pData, m_nSize );
@@ -233,10 +233,10 @@ void CEPtrArray<TYPE>::SetSize( DWORD nNewSize, DWORD nGrowBy )
 {
 	ASSERT_VALID_CEZEO( this );
 	ASSERT( nNewSize >= 0 );
-	
+
 	if ( nGrowBy != -1 )
 		m_nGrowBy = nGrowBy;  // set new size
-	
+
 	if ( nNewSize == 0 )
 	{
 		// shrink to nothing
@@ -286,17 +286,17 @@ void CEPtrArray<TYPE>::SetSize( DWORD nNewSize, DWORD nGrowBy )
 			nNewMax = m_nMaxSize + nGrowBy;  // granularity
 		else
 			nNewMax = nNewSize;  // no slush
-		
+
 		ASSERT( nNewMax >= m_nMaxSize );  // no wrap around
 		TYPE* pNewData = ( TYPE* ) new BYTE[nNewMax * sizeof( TYPE )];
-		
+
 		// copy new data from old
 		memcpy( pNewData, m_pData, m_nSize * sizeof( TYPE ));
-		
+
 		// construct remaining elements
 		ASSERT( nNewSize > m_nSize );
 		ConstructItems<TYPE>( &pNewData[m_nSize], nNewSize-m_nSize );
-		
+
 		// get rid of old stuff ( note: no destructors called )
 		delete[] ( BYTE* )m_pData;
 		m_pData = pNewData;
@@ -310,7 +310,7 @@ DWORD CEPtrArray<TYPE>::Append( const CEPtrArray& src )
 {
 	ASSERT_VALID_CEZEO( this );
 	ASSERT( this != &src );   // cannot append to itself
-	
+
 	DWORD nOldSize = m_nSize;
 	SetSize( m_nSize + src.m_nSize );
 	CopyItems<TYPE>( m_pData + nOldSize, src.m_pData, src.m_nSize );
@@ -322,7 +322,7 @@ void CEPtrArray<TYPE>::Copy( const CEPtrArray& src )
 {
 	ASSERT_VALID_CEZEO( this );
 	ASSERT( this != &src );   // cannot append to itself
-	
+
 	SetSize( src.m_nSize );
 	CopyItems<TYPE>( m_pData, src.m_pData, src.m_nSize );
 }
@@ -331,7 +331,7 @@ template<class TYPE>
 void CEPtrArray<TYPE>::FreeExtra()
 {
 	ASSERT_VALID_CEZEO( this );
-	
+
 	if ( m_nSize != m_nMaxSize )
 	{
 		// shrink to desired size
@@ -342,7 +342,7 @@ void CEPtrArray<TYPE>::FreeExtra()
 			// copy new data from old
 			memcpy( pNewData, m_pData, m_nSize * sizeof( TYPE ));
 		}
-		
+
 		// get rid of old stuff ( note: no destructors called )
 		delete[] ( BYTE* )m_pData;
 		m_pData = pNewData;
@@ -355,7 +355,7 @@ void CEPtrArray<TYPE>::SetAtGrow( DWORD nIndex, TYPE newElement )
 {
 	ASSERT_VALID_CEZEO( this );
 	ASSERT( nIndex >= 0 );
-	
+
 	if ( nIndex >= m_nSize )
 		SetSize( nIndex+1, DWORD( -1 ));
 	m_pData[nIndex] = newElement;
@@ -367,7 +367,7 @@ void CEPtrArray<TYPE>::InsertAt( DWORD nIndex, TYPE newElement, DWORD nCount /*=
 	ASSERT_VALID_CEZEO( this );
 	ASSERT( nIndex >= 0 );	  // will expand to meet need
 	ASSERT( nCount > 0 );	  // zero or negative size not allowed
-	
+
 	if ( nIndex >= m_nSize )
 	{
 		// adding after the end of the array
@@ -385,7 +385,7 @@ void CEPtrArray<TYPE>::InsertAt( DWORD nIndex, TYPE newElement, DWORD nCount /*=
 		// re-init slots we copied from
 		ConstructItems<TYPE>( &m_pData[nIndex], nCount );
 	}
-	
+
 	// insert new value in the gap
 	ASSERT( nIndex + nCount <= m_nSize );
 	while ( nCount-- )
@@ -401,7 +401,7 @@ void CEPtrArray<TYPE>::RemoveAt( DWORD nIndex, DWORD nCount )
 	ASSERT( nIndex >= 0 );
 	ASSERT( nCount >= 0 );
 	ASSERT( nIndex + nCount <= m_nSize );
-	
+
 	// just remove a range
 	DWORD nMoveCount = m_nSize - ( nIndex + nCount );
 	DestructItems<TYPE>( &m_pData[nIndex], nCount );
@@ -419,7 +419,7 @@ void CEPtrArray<TYPE>::InsertAt( DWORD nStartIndex, CEPtrArray* pNewArray )
 	ASSERT( pNewArray != NULL );
 	ASSERT_VALID_CEZEO( pNewArray );
 	ASSERT( nStartIndex >= 0 );
-	
+
 	if ( pNewArray->GetSize() > 0 )
 	{
 		InsertAt( nStartIndex, pNewArray->GetAt( 0 ), pNewArray->GetSize());

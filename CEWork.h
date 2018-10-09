@@ -2,14 +2,14 @@
 // CEWork.h: interface for the CEWork class.
 #pragma once
 
-class CEWork  
+class CEWork
 {
 public:
 	CEWork();
 	~CEWork();
 
 	void StartActions();
-	
+
 	void SetActions( const LPACTIONSCONTAINER lp_ceActionsContainer );
 	void SetName( LPCTSTR lp_strName );
 	void SetThreadClass( CWinThread* lp_mfcThread );

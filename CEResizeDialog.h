@@ -37,7 +37,7 @@ protected:
 
 	CWnd* GetAddControl( UINT l_uintID, CRect* );
 	void MoveSizeControl( UINT l_uintID, int l_intDx, int l_intDy, int l_intDxW, int l_intDyH );
-	
+
 	void MoveSizeWidth( UINT l_uintID, int l_intDxW );
 	void MoveSizeTop( UINT l_uintID, int l_intDy );
 	void MoveSizeLeft( UINT l_uintID, int l_intDx );

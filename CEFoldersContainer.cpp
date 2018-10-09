@@ -134,7 +134,7 @@ void CEFoldersContainer::ContextMenu( const LPELISTCTRL lp_ceListCtrl ,  CWnd* l
 		l_stPoint.y = l_stRect.top;
 		lp_ceListCtrl->GetItemRect( lp_ceFolder->GetListItem(), &l_stRect, LVIR_LABEL );
 		l_stPoint.y += l_stRect.bottom + 1;
-	}	
+	}
 	if ( Core()->GetLanguage()->GetMenu( 0xF3, &l_mfcMenu ))
 	{
 		CString l_csText;
@@ -180,7 +180,7 @@ void CEFoldersContainer::ContextMenu( const LPELISTCTRL lp_ceListCtrl ,  CWnd* l
 				DeleteEntryPlus( lp_ceListCtrl );
 				break;
 			}
-		}	
+		}
 	}
 /*
 F3,01. Add Folder

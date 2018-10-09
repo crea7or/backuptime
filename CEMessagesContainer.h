@@ -5,7 +5,7 @@
 #include "CEAbstractContainer.h"
 #include "CEMessage.h"
 
-class CEMessagesContainer : public CEAbstractContainer  
+class CEMessagesContainer : public CEAbstractContainer
 {
 public:
 	CEMessagesContainer();
@@ -20,8 +20,8 @@ public:
 	{
 		return &m_ceCriticalSection;
 	}
-	
-	
+
+
 	void CleanUp( const LPELISTCTRL );
 	void AutoAdd( const LPELISTCTRL lp_mfcList );
 
@@ -30,7 +30,7 @@ public:
 	{
 		return m_boolUpdated;
 	}
-	
+
 	void CEMessagesContainer::ResetUpdated()
 	{
 		m_boolUpdated = FALSE;

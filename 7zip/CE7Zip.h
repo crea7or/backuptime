@@ -7,7 +7,7 @@
 struct CDirItem;
 
 
-class CE7Zip  
+class CE7Zip
 {
 public:
 	CE7Zip();

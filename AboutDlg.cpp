@@ -1,3 +1,4 @@
+// Document modified at : Thursday, April 20, 2017 3:49:23 AM , by user : Pavel , from computer : CREA7OR
 // Document modified at : Sunday, May 16, 2010 2:42:26 AM , by user : Pavel Sokolov , from computer : CREA7OR
 // AboutDlg.cpp : implementation file
 #include "stdafx.h"
@@ -14,7 +15,7 @@ static char THIS_FILE[] = __FILE__;
 #define THIS_WND	0x04
 
 DWORD gControls004[]=
-{ 
+{
 	0x0400, IDC_04_STATIC_00,
 	0x0200, IDOK,
 	0x0401, IDC_04_STATIC_01,
@@ -26,7 +27,7 @@ DWORD gControls004[]=
 };
 
 DWORD gToolTips004[]=
-{ 
+{
 	0xA000, IDC_04_BUTTON_HELP,
 	0xA001, IDC_04_STATIC_WEB,
 	0xA001, IDC_04_STATIC_INFO,
@@ -60,25 +61,25 @@ BEGIN_MESSAGE_MAP(CAboutDlg, CEDialog)
 	//}}AFX_MSG_MAP
 END_MESSAGE_MAP()
 
-BOOL CAboutDlg::OnInitDialog() 
+BOOL CAboutDlg::OnInitDialog()
 {
 	CEDialog::OnInitDialog();
-	
+
 //	#ifdef VERSION_ENG
 	Core()->GetLanguage()->OnInitWindow( this, gControls004 );
 //	#endif
 
-	SetDlgItemText( IDC_04_STATIC_WEB , BACKUPTIME_URL_CORP);
-	SetDlgItemText( IDC_04_STATIC_INFO , BACKUPTIME_URL_WEB );
-	SetDlgItemText( IDC_04_STATIC_EMAIL , BACKUPTIME_URL_EMAIL );
+	SetDlgItemText( IDC_04_STATIC_WEB , BACKUPTIME_CORP_PAGE);
+	SetDlgItemText( IDC_04_STATIC_INFO , BACKUPTIME_INFO_PAGE );
+	SetDlgItemText( IDC_04_STATIC_EMAIL , BACKUPTIME_SUPPORT );
 
-	m_ctrlWebPage.SetURL( BACKUPTIME_ABT_CORP_PAGE );
+	m_ctrlWebPage.SetURL( BACKUPTIME_CORP_PAGE );
 	m_ctrlWebPage.SetLinkCursor( LoadCursor( AfxGetInstanceHandle(), MAKEINTRESOURCE( IDC_CURSOR_HAND )));
 
-	m_ctrlPurchasePage.SetURL( BACKUPTIME_ABT_REG_PAGE );
+	m_ctrlPurchasePage.SetURL( BACKUPTIME_REG_PAGE );
 	m_ctrlPurchasePage.SetLinkCursor( LoadCursor( AfxGetInstanceHandle(), MAKEINTRESOURCE( IDC_CURSOR_HAND )));
 
-	m_ctrlInfoPage.SetURL( BACKUPTIME_ABT_INFO_PAGE );
+	m_ctrlInfoPage.SetURL( BACKUPTIME_INFO_PAGE );
 	m_ctrlInfoPage.SetLinkCursor( LoadCursor( AfxGetInstanceHandle(), MAKEINTRESOURCE( IDC_CURSOR_HAND )));
 
 	CString l_csSubj;
@@ -92,35 +93,13 @@ BOOL CAboutDlg::OnInitDialog()
 	SetDlgItemText( IDC_04_STATIC_BUILD , l_csText );
 	SetDlgItemText( IDC_04_STATIC_VERSION , BACKUPTIME );
 
-	m_ctrlButtonHelp04.SetIcon( IDI_ICON_HELP_SMALL ); 
+	m_ctrlButtonHelp04.SetIcon( IDI_ICON_HELP_SMALL );
 
-	if ( Core()->GetRunTimeSet()->m_dwordRegNumber != 0 )
-	{
-		SetDlgItemText( IDC_04_STATIC_REGINFO, Core()->GetRunTimeSet()->m_csRegInfo );
-		EnableControl( FALSE, IDC_04_STATIC_PURCHASE );
-	}
-	else
-	{
-//		if ( Core()->GetRunTimeSet()->m_intLeft > 0 )
-//		{
-			Core()->GetLanguage()->GetString( 0x00, 0x1F, &l_csTemp );
-			l_csText.Format( l_csTemp, Core()->GetRunTimeSet()->m_intLeft );
-
-			l_csTemp = l_csText.Left( l_csText.Find( _T(".") ));
-
-			SetDlgItemText( IDC_04_STATIC_REGINFO, l_csTemp );
-//		}
-//		else
-//		{
-//			Core()->GetLanguage()->GetString( 0x00, 0x2A, &l_csTemp );
-//			SetDlgItemText( IDC_04_STATIC_REGINFO, l_csTemp );
-//		}
-	}
 
 	return TRUE;
 }
 
-void CAboutDlg::OnButtonHelp() 
+void CAboutDlg::OnButtonHelp()
 {
 	ShellExecute(GetDesktopWindow()->m_hWnd, _T("open"), _T("HH.EXE"), _T("ms-its:backuptime.chm::/html/about.html"), NULL,SW_SHOWDEFAULT );
 }

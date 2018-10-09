@@ -19,7 +19,7 @@ CEActionExecute::~CEActionExecute()
 }
 
 CEActionExecute::CEActionExecute( const CEActionExecute &l_ceAction ) // copy
-{ 
+{
 	*this = l_ceAction;
 }
 

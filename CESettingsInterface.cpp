@@ -32,13 +32,13 @@ BOOL CESettingsInterface::SaveSettings()
 
 
 	AfxGetApp()->WriteProfileInt( m_csSection , _T("m_boolCheckForUpdates"), m_boolCheckForUpdates );
-	 
+
 
 	if ( m_boolStartUp )
 	{
 		CEHelper::WriteStringToRegistry( HKEY_LOCAL_MACHINE , _T("Software\\Microsoft\\Windows\\CurrentVersion\\Run") , _T("BackUpTime") , _T("\"") + Core()->GetRunTimeSet()->m_csAppPath + _T("BackUp.exe\"") );
 	}
-	else 
+	else
 	{
 		CEHelper::DeleteStringFromRegistry( HKEY_LOCAL_MACHINE , _T("Software\\Microsoft\\Windows\\CurrentVersion\\Run") , _T("BackUpTime") );
 	}

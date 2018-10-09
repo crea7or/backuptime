@@ -1,4 +1,4 @@
-// Document modified at : Monday, May 10, 2010 4:29:41 AM , by user : Pavel Sokolov , from computer : CREA7OR
+// Document modified at : Thursday, April 20, 2017 3:50:09 AM , by user : Pavel , from computer : CREA7OR
 // CEAction7ZipDlg.cpp : implementation file
 #include "stdafx.h"
 #include "CEAction7ZipDlg.h"
@@ -12,7 +12,7 @@ static char THIS_FILE[] = __FILE__;
 #define THIS_WND	0x16
 
 DWORD gControls016[]=
-{ 
+{
 	0x1600, IDC_16_STATIC_00,
 	0x0200, IDOK,
 	0x0201, IDCANCEL,
@@ -37,7 +37,7 @@ DWORD gControls016[]=
 };
 
 DWORD gToolTips016[]=
-{ 
+{
 	0xA000, IDC_16_BUTTON_HELP,
 	0xB000,	IDC_16_BUTTON_SOURCE_ADD,
 	0xB001,	IDC_16_BUTTON_SOURCE_EDIT,
@@ -96,12 +96,11 @@ BEGIN_MESSAGE_MAP(CEAction7ZipDlg, CEActionDialog)
 	ON_BN_CLICKED(IDC_16_BUTTON_SOURCE_CUSTOM, OnButtonSourceCustom)
 	ON_NOTIFY(NM_RCLICK, IDC_16_LIST_SOURCE, OnRclickListSource)
 	ON_NOTIFY(NM_RCLICK, IDC_16_LIST_DESTINATION, OnRclickListDestination)
-	ON_BN_CLICKED(IDC_16_CHECK_ONLY_NEW_MODIFIED, OnCheckOnlyNewModified)
 	//}}AFX_MSG_MAP
 END_MESSAGE_MAP()
 
 
-BOOL CEAction7ZipDlg::OnInitDialog() 
+BOOL CEAction7ZipDlg::OnInitDialog()
 {
 	CEActionDialog::OnInitDialog();
 
@@ -116,15 +115,15 @@ BOOL CEAction7ZipDlg::OnInitDialog()
 	m_ctrlButtonHelp16.SetIcon( IDI_ICON_HELP_SMALL );
 
 	Core()->GetLanguage()->GetCombobox( 0x89,  &m_ctrlComboBoxFullType );
-	
+
 	// dependent checks
 	//	m_ctrlCopyEvenIfUnchanged.AddControlToList( IDC_10_CHECK_ONLY_NEW_MODIFIED );
-	
+
 	m_ctrlOnlyNewButton.AddControlToList( IDC_16_EDIT_FULL_VALUE );
 	m_ctrlOnlyNewButton.AddControlToList( IDC_16_COMBO_FULL_TYPE );
 	m_ctrlOnlyNewButton.AddControlToList( IDC_16_STATIC_04 );
 	m_ctrlOnlyNewButton.SetCheck( m_boolOnlyNewModified ? 1 : 0  );
-	
+
 	m_ctrlComboBoxFullType.SetCurSel( mp_ceAction->GetOptionCopyFullSourceEveryType());
 
 
@@ -147,17 +146,17 @@ void CEAction7ZipDlg::ShowPreview()
 	SetDlgItemText( IDC_16_STATIC_ZIP_PREVIEW, l_csPreview );
 }
 
-void CEAction7ZipDlg::DestinationAdd() 
+void CEAction7ZipDlg::DestinationAdd()
 {
 	mp_ceAction->GetDestinationFolders()->AddNew( TYPE_FOLDER, 1, &m_ctrlListDestination );
 }
 
-void CEAction7ZipDlg::SourceAdd() 
+void CEAction7ZipDlg::SourceAdd()
 {
 	mp_ceAction->GetSourceFolders()->AddNew( TYPE_FOLDER, 1, &m_ctrlListSource );
 }
 
-void CEAction7ZipDlg::SourceFolderEdit() 
+void CEAction7ZipDlg::SourceFolderEdit()
 {
 	if ((( GetKeyState( VK_LSHIFT ) & 0x8000 ) == 0x8000 ) || (( GetKeyState( VK_RSHIFT ) & 0x8000 ) == 0x8000 ))
 	{
@@ -169,7 +168,7 @@ void CEAction7ZipDlg::SourceFolderEdit()
 	}
 }
 
-void CEAction7ZipDlg::OnOK() 
+void CEAction7ZipDlg::OnOK()
 {
 	if ( CheckAndSaveAlias())
 	{
@@ -181,39 +180,39 @@ void CEAction7ZipDlg::OnOK()
 	}
 }
 
-void CEAction7ZipDlg::DblClickListSource(NMHDR* /*pNMHDR*/, LRESULT* pResult) 
+void CEAction7ZipDlg::DblClickListSource(NMHDR* /*pNMHDR*/, LRESULT* pResult)
 {
-	SourceFolderEdit();	
+	SourceFolderEdit();
 	*pResult = 0;
 }
 
-void CEAction7ZipDlg::DblClickListDestination(NMHDR* /*pNMHDR*/, LRESULT* pResult) 
+void CEAction7ZipDlg::DblClickListDestination(NMHDR* /*pNMHDR*/, LRESULT* pResult)
 {
 	DestinationEdit();
 	*pResult = 0;
 }
 
-void CEAction7ZipDlg::SourceDelete() 
+void CEAction7ZipDlg::SourceDelete()
 {
 	mp_ceAction->GetSourceFolders()->DeleteEntryPlus( &m_ctrlListSource );
 }
 
-void CEAction7ZipDlg::DestinationDelete() 
+void CEAction7ZipDlg::DestinationDelete()
 {
-	mp_ceAction->GetDestinationFolders()->DeleteEntryPlus( &m_ctrlListDestination );	
+	mp_ceAction->GetDestinationFolders()->DeleteEntryPlus( &m_ctrlListDestination );
 }
 
-void CEAction7ZipDlg::OnButtonHelp() 
+void CEAction7ZipDlg::OnButtonHelp()
 {
 	ShellExecute(GetDesktopWindow()->m_hWnd, _T("open"), _T("HH.EXE"), _T("ms-its:backuptime.chm::/html/action-zip.html"), NULL,SW_SHOWDEFAULT );
 }
 
-void CEAction7ZipDlg::DestinationAddDynamic() 
+void CEAction7ZipDlg::DestinationAddDynamic()
 {
 	mp_ceAction->GetDestinationFolders()->AddNew( TYPE_FOLDER_DYNAMIC, 1, &m_ctrlListDestination );
 }
 
-void CEAction7ZipDlg::DestinationEdit() 
+void CEAction7ZipDlg::DestinationEdit()
 {
 	if ((( GetKeyState( VK_LSHIFT ) & 0x8000 ) == 0x8000 ) || (( GetKeyState( VK_RSHIFT ) & 0x8000 ) == 0x8000 ))
 	{
@@ -225,12 +224,12 @@ void CEAction7ZipDlg::DestinationEdit()
 	}
 }
 
-void CEAction7ZipDlg::OnChangeZipName() 
+void CEAction7ZipDlg::OnChangeZipName()
 {
 	ShowPreview();
 }
 
-void CEAction7ZipDlg::OnChangeDestination(NMHDR* /*pNMHDR*/, LRESULT* pResult) 
+void CEAction7ZipDlg::OnChangeDestination(NMHDR* /*pNMHDR*/, LRESULT* pResult)
 {
 /*	NM_LISTVIEW* pNMListView = (NM_LISTVIEW*)pNMHDR;*/
 	ChangeDestinationSelection();
@@ -261,26 +260,26 @@ void CEAction7ZipDlg::ChangeSourceSelection()
 	EnableControl( l_boolEnableEditDelete, IDC_16_BUTTON_SOURCE_DELETE );
 }
 
-void CEAction7ZipDlg::OnChangeSource(NMHDR* /*pNMHDR*/, LRESULT* pResult) 
+void CEAction7ZipDlg::OnChangeSource(NMHDR* /*pNMHDR*/, LRESULT* pResult)
 {
 	ChangeSourceSelection();
 	*pResult = 0;
 }
 
-void CEAction7ZipDlg::OnButtonSourceCustom() 
+void CEAction7ZipDlg::OnButtonSourceCustom()
 {
 	mp_ceAction->GetSourceFolders()->AddNew( TYPE_FOLDER_CUSTOM, 1, &m_ctrlListSource );
 }
 
-void CEAction7ZipDlg::OnRclickListSource(NMHDR* /*pNMHDR*/, LRESULT* pResult) 
+void CEAction7ZipDlg::OnRclickListSource(NMHDR* /*pNMHDR*/, LRESULT* pResult)
 {
-	mp_ceAction->GetSourceFolders()->ContextMenu( &m_ctrlListSource , this );	
+	mp_ceAction->GetSourceFolders()->ContextMenu( &m_ctrlListSource , this );
 	*pResult = 0;
 }
 
-void CEAction7ZipDlg::OnRclickListDestination(NMHDR* /*pNMHDR*/, LRESULT* pResult) 
+void CEAction7ZipDlg::OnRclickListDestination(NMHDR* /*pNMHDR*/, LRESULT* pResult)
 {
-	mp_ceAction->GetDestinationFolders()->ContextMenu( &m_ctrlListDestination , this );	
+	mp_ceAction->GetDestinationFolders()->ContextMenu( &m_ctrlListDestination , this );
 	*pResult = 0;
 }
 
@@ -319,17 +318,4 @@ void  CEAction7ZipDlg::ReCalculateLayout()
 	MoveSizePos( IDCANCEL , l_intDx, l_intDy );
 
 	InvalidateAllControls();
-}
-
-void CEAction7ZipDlg::OnCheckOnlyNewModified() 
-{
-	if ( Core()->GetRunTimeSet()->m_dwordRegNumber == 0 )
-	{
-		Core()->GetLanguage()->Warning( 0x2F );
-		UpdateData( TRUE );
-		m_boolOnlyNewModified = FALSE;
-		UpdateData( FALSE );
-		
-		
-	}		
 }

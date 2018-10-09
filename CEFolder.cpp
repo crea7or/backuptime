@@ -88,7 +88,7 @@ BOOL CEFolder::Serialize( CArchive* lp_mfcArchive )
 	{
 		*lp_mfcArchive >> m_boolContentOnly;
 		*lp_mfcArchive >> m_boolSubFolders;
-	}	
+	}
 	m_ceFilters.Serialize( lp_mfcArchive );
 	return l_boolResult;
 }

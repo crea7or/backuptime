@@ -52,7 +52,7 @@ LPBYTE CEMemoryBuffer::AllocateBuffer( const SIZE_T l_dwordBufferSize )
 BOOL CEMemoryBuffer::TestMemory()
 {
 	BOOL l_boolResult = FALSE;
-	do 
+	do
 	{
 		FillMemoryWith( 0xFF );
 		if ( CheckMemoryWith( 0xFF ) == FALSE )
@@ -105,12 +105,12 @@ BOOL CEMemoryBuffer::CheckMemoryWith( BYTE l_byteToFill )
 DWORD64 CEMemoryBuffer::CalculateMemorySize( const DWORD64 l_dword64SizeOfFiles , const BYTE l_bytePercentage )
 {
 	DWORD64 l_dword64Result = 0;
-	
+
 	MEMORYSTATUSEX l_stBuffer;
 	memset( &l_stBuffer, 0, sizeof( MEMORYSTATUSEX ));
 	l_stBuffer.dwLength = sizeof( MEMORYSTATUSEX );
 	DWORD64 l_dword64MemoryRecom;
-	
+
 	if ( GlobalMemoryStatusEx( &l_stBuffer ))
 	{
 		l_dword64MemoryRecom = (( l_stBuffer.ullAvailPhys / 100 ) * l_bytePercentage );

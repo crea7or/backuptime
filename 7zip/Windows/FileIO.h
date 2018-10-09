@@ -27,7 +27,7 @@ class CFileBase
 {
 protected:
   HANDLE _handle;
-  
+
   bool Create(LPCTSTR fileName, DWORD desiredAccess,
       DWORD shareMode, DWORD creationDisposition, DWORD flagsAndAttributes);
   #ifndef _UNICODE
@@ -54,7 +54,7 @@ public:
   bool Seek(UInt64 position, UInt64 &newPosition);
   bool SeekToBegin();
   bool SeekToEnd(UInt64 &newPosition);
-  
+
   bool GetFileInformation(CByHandleFileInfo &fileInfo) const;
 };
 
@@ -88,7 +88,7 @@ class CInFile: public CFileBase
 
   bool GetCdRomGeometry(DISK_GEOMETRY *res) const
     { return DeviceIoControlOut(IOCTL_CDROM_GET_DRIVE_GEOMETRY, res, sizeof(*res)); }
-  
+
   bool GetPartitionInfo(PARTITION_INFORMATION *res)
     { return DeviceIoControlOut(IOCTL_DISK_GET_PARTITION_INFO, LPVOID(res), sizeof(*res)); }
   #endif

@@ -12,7 +12,7 @@ static char THIS_FILE[] = __FILE__;
 #define THIS_WND	0x0A
 
 DWORD gControls00A[]=
-{ 
+{
 	0x0A00, IDC_0A_STATIC,
 	0x0200, IDOK,
 	0x0201, IDCANCEL,
@@ -20,7 +20,7 @@ DWORD gControls00A[]=
 };
 
 DWORD gToolTips00A[]=
-{ 
+{
 	0xA000, IDC_0A_BUTTON_HELP,
 	0
 };
@@ -50,7 +50,7 @@ BEGIN_MESSAGE_MAP(CEFilterDlg, CEDialog)
 	//}}AFX_MSG_MAP
 END_MESSAGE_MAP()
 
-void CEFilterDlg::OnOK() 
+void CEFilterDlg::OnOK()
 {
 	UpdateData( TRUE );
 	if ( m_csMask.IsEmpty())
@@ -61,15 +61,15 @@ void CEFilterDlg::OnOK()
 	{
 		mp_ceFilter->SetAlias( m_csMask );
 		CEDialog::OnOK();
-	}		
+	}
 }
 
-void CEFilterDlg::OnCancel() 
+void CEFilterDlg::OnCancel()
 {
 	CEDialog::OnCancel();
 }
 
-BOOL CEFilterDlg::OnInitDialog() 
+BOOL CEFilterDlg::OnInitDialog()
 {
 	CEDialog::OnInitDialog();
 	Core()->GetLanguage()->OnInitWindow( this, gControls00A );
@@ -79,7 +79,7 @@ BOOL CEFilterDlg::OnInitDialog()
 	return TRUE;
 }
 
-void CEFilterDlg::OnButtonHelp() 
+void CEFilterDlg::OnButtonHelp()
 {
 	ShellExecute(GetDesktopWindow()->m_hWnd, _T("open"), _T("HH.EXE"), _T("ms-its:backuptime.chm::/html/filter-editor.html"), NULL,SW_SHOWDEFAULT );
 }

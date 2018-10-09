@@ -13,7 +13,7 @@ namespace NDLL {
 #else
 #define My_GetProcAddress(module, proceName) ::GetProcAddress(module, proceName)
 #endif
- 
+
 class CLibrary
 {
   bool LoadOperations(HMODULE newModule);

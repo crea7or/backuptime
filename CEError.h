@@ -1,7 +1,7 @@
 // Document modified at : Tuesday, September 17, 2002 10:11:36 PM , by user : Pavel Sokolov , from computer : CREA7OR
 #pragma once
 
-class CEError  
+class CEError
 {
 public:
 	CEError();

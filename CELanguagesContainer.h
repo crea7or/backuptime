@@ -4,7 +4,7 @@
 
 #include "CELanguage.h"
 
-class CELanguagesContainer  
+class CELanguagesContainer
 {
 public:
 	CELanguagesContainer();

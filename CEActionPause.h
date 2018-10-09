@@ -4,7 +4,7 @@
 
 #include "CEAction.h"
 
-class CEActionPause : public CEAction  
+class CEActionPause : public CEAction
 {
 public:
 	CEActionPause();

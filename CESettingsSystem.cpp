@@ -43,7 +43,7 @@ BOOL CESettingsSystem::SaveSettings()
 	AfxGetApp()->WriteProfileInt( m_csSection , _T("m_dwordCheckedTime"), m_dwordCheckedTime );
 	AfxGetApp()->WriteProfileInt( m_csSection , _T("m_dwordCheckedBuild"), m_dwordCheckedBuild );
 	AfxGetApp()->WriteProfileInt( m_csSection , _T("m_boolIncludeCopiedFilesInLog"), m_boolIncludeCopiedFilesInLog );
-	
+
 //	AfxGetApp()->WriteProfileInt( m_csSection , _T("m_dwordMemoryToCopy"), m_dwordMemoryToCopy );
 
 

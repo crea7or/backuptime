@@ -4,7 +4,7 @@
 
 #include "CESettings.h"
 
-class CESettingsInterface : public CESettings  
+class CESettingsInterface : public CESettings
 {
 public:
 	CESettingsInterface();

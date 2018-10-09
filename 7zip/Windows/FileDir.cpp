@@ -649,7 +649,7 @@ bool MySearchPath(LPCWSTR path, LPCWSTR fileName, LPCWSTR extension,
     resultPath.ReleaseBuffer();
     return (value > 0 && value <= MAX_PATH);
   }
-  
+
   CSysString sysPath;
   if (!MySearchPath(
       path != 0 ? (LPCTSTR)GetSysPath(path): 0,

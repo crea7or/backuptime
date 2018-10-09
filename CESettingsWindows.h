@@ -13,10 +13,10 @@ struct WINDOW_SETTINGS
 	BYTE m_byteValid;
 	BYTE m_byteIsMaximized;
 	BYTE m_byteIsMinimized;
-	BYTE m_byteReserved[ 32 ];	
+	BYTE m_byteReserved[ 32 ];
 };
 
-class CESettingsWindows : public CESettings  
+class CESettingsWindows : public CESettings
 {
 public:
 	CESettingsWindows();

@@ -51,7 +51,7 @@ void CEMessagesContainer::CleanUp( const LPELISTCTRL lp_mfcList )
 void CEMessagesContainer::AutoAdd( const LPELISTCTRL lp_mfcList )
 {
 	m_ceCriticalSection.Enter();
-	
+
 	if (( IsUpdated()) && ( m_intLastIndex < m_caEntrys.GetSize()))
 	{
 		for ( int l_intCnt = m_intLastIndex; l_intCnt < m_caEntrys.GetSize(); l_intCnt++ )
@@ -113,7 +113,7 @@ void CEMessagesContainer::AddMessage( LPCTSTR lp_strMessage, const TYPE_MESSAGE_
 			if ( Core()->GetLogControl() != NULL )
 			{
 				Core()->GetLogControl()->CtrlDeleteItem( m_caEntrys.GetAt( 0 ));
-			}		
+			}
 			m_caEntrys.SelfRemoveAt( 0 );
 		}
 
@@ -131,7 +131,7 @@ void CEMessagesContainer::AddMessage( LPCTSTR lp_strMessage, const TYPE_MESSAGE_
 		m_intLastIndex = m_caEntrys.GetSize();
 	}
 	AddEntry( lp_ceMessage );
-/*	
+/*
 	if ( Core()->GetLogControl() != NULL )
 	{
 		Core()->GetLogControl()->CtrlAddItem( lp_ceMessage );
@@ -150,7 +150,7 @@ void CEMessagesContainer::AddMessage( LPCTSTR lp_strMessage, const TYPE_MESSAGE_
 			{
 				MessageBeep( MB_ICONEXCLAMATION );
 			}
-		}	
+		}
 	}
 
 	m_boolUpdated = TRUE;

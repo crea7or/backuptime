@@ -63,7 +63,7 @@ LPENTRY CEActionsContainer::GetNew( const TYPE_ENTRY l_enType )
 		break;
 	case TYPE_ACTION_POWER:
 		lp_ceEntry = new CEActionPower;
-		break;	
+		break;
 	}
 
 	return lp_ceEntry;
@@ -123,7 +123,7 @@ void CEActionsContainer::MoveUpAction( const LPELISTCTRL lp_ceListCtrl )
 		if ( m_caEntrys.MoveUp( lp_ceEntry ) > 0 )
 		{
 			lp_ceListCtrl->CtrlMoveUpItem( lp_ceEntry );
-		}		
+		}
 	}
 }
 /*
@@ -139,7 +139,7 @@ void CEActionsContainer::StartActions( LPCTSTR lp_strName )
 {
 	LPACTION lp_ceAction;
 	CString l_csString, l_csTemp, l_csTempT;
-//	DWORD l_dwordTemp;	
+//	DWORD l_dwordTemp;
 
 
 	Core()->GetLanguage()->GetString( 0x00, 0x10, &l_csTemp );
@@ -190,7 +190,7 @@ void CEActionsContainer::StartActions( LPCTSTR lp_strName )
 	Core()->GetMessages()->AddMessage( l_csString , MICON_INFO );
 
 	l_ceTimer.StopTimer();
-	
+
 
 	Core()->GetLanguage()->GetString( 0x00, 0x11, &l_csTemp );
 	l_csString.Format( l_csTemp, lp_strName );

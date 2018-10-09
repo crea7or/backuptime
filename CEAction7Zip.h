@@ -22,7 +22,7 @@ public:
 	{
 		return &m_ceSourceFolders;
 	}
-	
+
 	LPFOLDERSCONTAINER CEAction7Zip::GetDestinationFolders()
 	{
 		return &m_ceDestinationFolders;
@@ -47,7 +47,7 @@ protected:
 
 	CEFoldersContainer m_ceSourceFolders;
 	CEFoldersContainer m_ceDestinationFolders;
-	
+
 	CEAction7Zip* mp_ceParentCopy;
 
 	DWORD64 m_dword64CopiedFiles;

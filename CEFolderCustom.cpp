@@ -51,7 +51,7 @@ BOOL CEFolderCustom::Serialize( CArchive* lp_mfcArchive )
 	{
 		*lp_mfcArchive >> m_boolRegMode;
 		*lp_mfcArchive >> m_byteHkey;
-	}	
+	}
 	return l_boolResult;
 }
 
@@ -108,7 +108,7 @@ void CEFolderCustom::MakePreview( LPSTRING lp_csString, BOOL l_boolRegMode, LPCT
 			l_hkRoot = HKEY_CURRENT_USER;
 			break;
 
-		};		
+		};
 		if( RegOpenKeyEx( l_hkRoot, lp_strConfiguration , 0, KEY_QUERY_VALUE, &l_hkKey ) == ERROR_SUCCESS )
 		{
 		    RegQueryValueEx( l_hkKey, lp_strDescription , NULL, NULL, LPBYTE( l_tcharValue ), &l_dwordValue );

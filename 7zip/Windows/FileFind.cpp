@@ -90,7 +90,7 @@ static void ConvertWIN32_FIND_DATA_To_FileInfo(const WIN32_FIND_DATA &fd, CFileI
   fi.Name = GetUnicodeString(fd.cFileName, GetCurrentCodePage());
 }
 #endif
-  
+
 ////////////////////////////////
 // CFindFile
 
@@ -104,7 +104,7 @@ bool CFindFile::Close()
   return true;
 }
 
-          
+
 bool CFindFile::FindFirst(LPCTSTR wildcard, CFileInfo &fi)
 {
   if (!Close())
@@ -197,7 +197,7 @@ void CFileInfoBase::Clear()
   MY_CLEAR_FILETIME(MTime);
   Attrib = 0;
 }
-  
+
 bool CFileInfo::Find(LPCTSTR wildcard)
 {
   #ifdef SUPPORT_DEVICE_FILE
@@ -357,7 +357,7 @@ bool CFindChangeNotification::Close()
   _handle = INVALID_HANDLE_VALUE;
   return true;
 }
-           
+
 HANDLE CFindChangeNotification::FindFirst(LPCTSTR pathName, bool watchSubtree, DWORD notifyFilter)
 {
   _handle = ::FindFirstChangeNotification(pathName, BoolToBOOL(watchSubtree), notifyFilter);

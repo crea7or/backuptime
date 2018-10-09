@@ -91,7 +91,7 @@ void CEEntry::SetListItem( const int l_intListItem )
 }
 
 CEEntry::CEEntry( const CEEntry &l_ceListEntry ) // copy
-{ 
+{
 	*this = l_ceListEntry;
 }
 

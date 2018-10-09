@@ -15,8 +15,8 @@ typedef struct NET_BIT_FLAGS
 	{
 		struct
 		{
-			BYTE m_byteFlagsOne; 
-			BYTE m_byteFlagsTwo; 
+			BYTE m_byteFlagsOne;
+			BYTE m_byteFlagsTwo;
 			BYTE m_byteFlagsThree;
 			BYTE m_byteFlagsFour;
 		} m_unBitByteFlags;
@@ -58,7 +58,7 @@ typedef struct NET_BIT_FLAGS
 			m_unBitFlags.m_dwordBitFlags &= ~ l_dwordFlag;
 		}
 	};
-	
+
 	BYTE GetByteFlags()
 	{
 		return m_unBitFlags.m_unBitByteFlags.m_byteFlagsOne;

@@ -4,7 +4,7 @@
 
 #include "CEError.h"
 
-class CEFileError : public CEError  
+class CEFileError : public CEError
 {
 public:
 	CEFileError( LPCTSTR lp_strFile = NULL, LPCSTR lp_strFunc = NULL );

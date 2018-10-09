@@ -28,7 +28,7 @@ CEActionCopy::~CEActionCopy()
 }
 
 CEActionCopy::CEActionCopy( const CEActionCopy &l_ceAction ) // copy
-{ 
+{
 	*this = l_ceAction;
 }
 

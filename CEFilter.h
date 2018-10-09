@@ -4,7 +4,7 @@
 
 #include "CEEntry.h"
 
-class CEFilter : public CEEntry  
+class CEFilter : public CEEntry
 {
 public:
 	CEFilter();

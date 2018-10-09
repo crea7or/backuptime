@@ -4,7 +4,7 @@
 
 #include "CEEntryFileSystemObject.h"
 
-class CEEntryFolder : public CEEntryFileSystemObject  
+class CEEntryFolder : public CEEntryFileSystemObject
 {
 public:
 	CEEntryFolder();

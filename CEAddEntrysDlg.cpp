@@ -12,7 +12,7 @@ static char THIS_FILE[] = __FILE__;
 #define THIS_WND	0x08
 
 DWORD gControls008[]=
-{ 
+{
 	0x0800, IDC_08_STATIC_HEADTEXT,
 	0x0200, IDOK,
 	0x0201, IDCANCEL,
@@ -21,7 +21,7 @@ DWORD gControls008[]=
 };
 
 DWORD gToolTips008[]=
-{ 
+{
 	0xA000, IDC_08_BUTTON_HELP,
 	0xA800,	IDC_08_LIST_SOURCE_ENTRYS,
 	0
@@ -58,7 +58,7 @@ BEGIN_MESSAGE_MAP(CEAddEntrysDlg, CEResizeDialog)
 	//}}AFX_MSG_MAP
 END_MESSAGE_MAP()
 
-BOOL CEAddEntrysDlg::OnInitDialog() 
+BOOL CEAddEntrysDlg::OnInitDialog()
 {
 	CEResizeDialog::OnInitDialog();
 
@@ -66,7 +66,7 @@ BOOL CEAddEntrysDlg::OnInitDialog()
 
 	mp_ceSource->AddListCtrlColumns( &m_mfcListCtrl , TRUE );
 	mp_ceSource->AddItemsToListCtrl(  &m_mfcListCtrl );
-	
+
 	GetDlgItem( IDC_08_BUTTON_NEW_ENTRY )->EnableWindow( mp_ceSource->GetUserAccess());
 
 	m_ctrlButtonHelp08.SetIcon( IDI_ICON_HELP_SMALL );
@@ -74,7 +74,7 @@ BOOL CEAddEntrysDlg::OnInitDialog()
 	return TRUE;
 }
 
-void CEAddEntrysDlg::OnOK() 
+void CEAddEntrysDlg::OnOK()
 {
 	int l_intItem;
 	POSITION l_stPos = m_mfcListCtrl.GetFirstSelectedItemPosition();
@@ -83,17 +83,17 @@ void CEAddEntrysDlg::OnOK()
 		while ( l_stPos )
 		{
 			l_intItem = m_mfcListCtrl.GetNextSelectedItem( l_stPos );
-			CopyItem( l_intItem );						
+			CopyItem( l_intItem );
 		}
 		CEResizeDialog::OnOK();
 	}
 	else
 	{
 		Core()->GetLanguage()->Warning( 0x05 );
-	}	
+	}
 }
 
-BOOL CEAddEntrysDlg::CopyItem( int l_intItem ) 
+BOOL CEAddEntrysDlg::CopyItem( int l_intItem )
 {
 	BOOL l_boolResult = FALSE;
 	CString l_csTemp, l_csMsg;
@@ -110,7 +110,7 @@ void CEAddEntrysDlg::ReCalculateLayout()
 {
 	int l_intDx, l_intDy;
 	GetNewOffset( l_intDx, l_intDy );
-			 
+
 	MoveSizeSize( IDC_08_LIST_SOURCE_ENTRYS, l_intDx, l_intDy );
 	MoveSizeTopWidth( IDC_08_STATIC_SEPARATOR, l_intDy, l_intDx );
 	MoveSizeLeft( IDC_08_BUTTON_HELP, l_intDx );
@@ -121,20 +121,20 @@ void CEAddEntrysDlg::ReCalculateLayout()
 	InvalidateAllControls();
 }
 
-void CEAddEntrysDlg::NewEntry() 
+void CEAddEntrysDlg::NewEntry()
 {
 //	mp_ceSource->AddNewEntry();
 //	mp_ceSource->AddItemsToListCtrl( &m_mfcListCtrl , TRUE );
 }
 
-void CEAddEntrysDlg::OnDblClickList(NMHDR* /*pNMHDR*/, LRESULT* pResult) 
+void CEAddEntrysDlg::OnDblClickList(NMHDR* /*pNMHDR*/, LRESULT* pResult)
 {
-	OnOK();	
+	OnOK();
 	*pResult = 0;
 }
 
 
-void CEAddEntrysDlg::OnButtonHelp() 
+void CEAddEntrysDlg::OnButtonHelp()
 {
 	ShellExecute(GetDesktopWindow()->m_hWnd, _T("open"), _T("HH.EXE"), _T("ms-its:backuptime.chm::/html/add-entrys.html"), NULL,SW_SHOWDEFAULT );
 }

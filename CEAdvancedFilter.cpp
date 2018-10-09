@@ -14,15 +14,15 @@ static char THIS_FILE[]=__FILE__;
 CEAdvancedFilter::CEAdvancedFilter()
 {
 	m_boolOnlyNewAndModified = FALSE;
-	
+
 	m_dwordCopyFullSourceEveryValue = 0;
 	m_dwordCopyFullSourceEveryType = 0;
-	
+
 	// internals
 	m_stTimeOfLastBackup.dwHighDateTime = 0;
 	m_stTimeOfLastBackup.dwLowDateTime	= 0;
 	m_dwordBackupsSinceFullSource = 0;
-	
+
 	// local, isn't storable
 	m_boolNextFullBackup = FALSE;
 }
@@ -33,7 +33,7 @@ CEAdvancedFilter::~CEAdvancedFilter()
 }
 
 CEAdvancedFilter::CEAdvancedFilter( const CEAdvancedFilter &l_ceAction ) // copy
-{ 
+{
 	*this = l_ceAction;
 }
 
@@ -41,20 +41,20 @@ CEAdvancedFilter& CEAdvancedFilter::operator=(const CEAdvancedFilter & l_ceActio
 {
 	m_dwordCopyFullSourceEveryValue = l_ceAction.m_dwordCopyFullSourceEveryValue;
 	m_dwordCopyFullSourceEveryType = l_ceAction.m_dwordCopyFullSourceEveryType;
-	
+
 	m_dwordBackupsSinceFullSource = l_ceAction.m_dwordBackupsSinceFullSource;
 	m_boolOnlyNewAndModified = l_ceAction.m_boolOnlyNewAndModified;
 	m_stTimeOfLastBackup = l_ceAction.m_stTimeOfLastBackup;
-		
+
 	mp_ceAdvancedFilterParentCopy = LPADVANCEDFILTER( &l_ceAction );
-	
+
 	return *this;
 }
 
 BOOL CEAdvancedFilter::Serialize( CArchive* lp_mfcArchive )
 {
 	BOOL l_boolResult = TRUE;
-	
+
 	BYTE m_byteVersion = ADVANCED_FILTER_VERSION;
 
 	if ( lp_mfcArchive->IsStoring())
@@ -75,10 +75,10 @@ BOOL CEAdvancedFilter::Serialize( CArchive* lp_mfcArchive )
 		*lp_mfcArchive >> m_dwordBackupsSinceFullSource;
 		lp_mfcArchive->Read( &m_stTimeOfLastBackup, sizeof( m_stTimeOfLastBackup ));
 	}
-		
+
 	m_byteVersion = ADVANCED_FILTER_VERSION;
 
-	
+
 	return l_boolResult;
 }
 
@@ -88,7 +88,7 @@ void CEAdvancedFilter::CalculateFullBackup( FILETIME* lp_stCurrentFileTime )
 	// precalculate time of next backup
 	m_boolNextFullBackup = FALSE;
 	if ( m_dwordCopyFullSourceEveryValue != 0 )
-	{		
+	{
 		switch ( m_dwordCopyFullSourceEveryType )
 		{
 		case enTYPE_BACKUPS_COUNT:
@@ -107,10 +107,10 @@ void CEAdvancedFilter::CalculateFullBackup( FILETIME* lp_stCurrentFileTime )
 			l_dwordFullBackUpSeconds = 3600 * 60 * m_dwordCopyFullSourceEveryValue;
 			break;
 		}
-		
+
 		if ( l_dwordFullBackUpSeconds > 0 )
 		{
-			
+
 			CTime l_mfcTimeOfNextBackup( m_stTimeOfLastBackup );
 			CTimeSpan l_mfcTimeSpan( l_dwordFullBackUpSeconds );
 			l_mfcTimeOfNextBackup = l_mfcTimeOfNextBackup + l_mfcTimeSpan;
@@ -132,7 +132,7 @@ void CEAdvancedFilter::UpdateValues( FILETIME* lp_stCurrentFileTime )
 		// full backups enabled
 		if ( m_dwordCopyFullSourceEveryValue == m_dwordBackupsSinceFullSource )
 		{
-			m_dwordBackupsSinceFullSource = 0;	
+			m_dwordBackupsSinceFullSource = 0;
 		}
 		else
 		{
@@ -144,7 +144,7 @@ void CEAdvancedFilter::UpdateValues( FILETIME* lp_stCurrentFileTime )
 		//full backups disabled
 		m_dwordBackupsSinceFullSource = 0;
 	}
-	
+
 	// few variables (time & cnt ) should be saved to the  the real copyaction!!!!!!!!!!!!!!!
 	if ( mp_ceAdvancedFilterParentCopy != NULL )
 	{

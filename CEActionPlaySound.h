@@ -4,7 +4,7 @@
 
 #include "CEAction.h"
 
-class CEActionPlaySound : public CEAction  
+class CEActionPlaySound : public CEAction
 {
 public:
 	CEActionPlaySound();
