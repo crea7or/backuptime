@@ -7,6 +7,6 @@
 class CEFileError : public CEError
 {
 public:
-	CEFileError( LPCTSTR lp_strFile = NULL, LPCSTR lp_strFunc = NULL );
-	virtual ~CEFileError();
+  CEFileError( LPCTSTR lp_strFile = NULL, LPCSTR lp_strFunc = NULL );
+  virtual ~CEFileError();
 };

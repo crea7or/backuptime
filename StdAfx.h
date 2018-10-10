@@ -8,7 +8,6 @@
 
 #ifdef NDEBUG // /Og (global optimizations), /Os (favor small code), /Oy (no frame pointers)
 #pragma optimize("gy",on)
-#pragma comment(linker,"/FILEALIGN:0x200")
 #endif
 
 #define WINVER 0x0501

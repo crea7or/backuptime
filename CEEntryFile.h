@@ -7,8 +7,8 @@
 class CEEntryFile : public CEEntryFileSystemObject
 {
 public:
-	CEEntryFile();
-	virtual ~CEEntryFile();
+  CEEntryFile();
+  virtual ~CEEntryFile();
 
 
 

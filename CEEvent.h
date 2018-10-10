@@ -7,18 +7,18 @@
 class CEEvent : public  CEEntry
 {
 public:
-	CEEvent( TYPE_ENTRY l_enType = TYPE_NULL );
-	virtual ~CEEvent();
+  CEEvent( TYPE_ENTRY l_enType = TYPE_NULL );
+  virtual ~CEEvent();
 
-	CEEvent& operator=(const CEEvent& l_ceTask );
-	CEEvent( const CEEvent &l_ceTask );
+  CEEvent& operator=( const CEEvent& l_ceTask );
+  CEEvent( const CEEvent &l_ceTask );
 
-	LPENTRY GetNewCopy() = 0;
-	BOOL GetListDispInfo( LVITEM* lp_mfcListItem );
-	virtual int GetImage() = 0;
+  LPENTRY GetNewCopy() = 0;
+  BOOL GetListDispInfo( LVITEM* lp_mfcListItem );
+  virtual int GetImage() = 0;
 
-	virtual BOOL Check( const UINT l_uintMessage ) = 0;
-	virtual BOOL Check( const CTime* lp_mfcCheckTime  ) = 0;
+  virtual BOOL Check( const UINT l_uintMessage ) = 0;
+  virtual BOOL Check( const CTime* lp_mfcCheckTime ) = 0;
 };
 
 

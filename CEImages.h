@@ -28,22 +28,22 @@
 class CEImages
 {
 public:
-	CEImages();
-	~CEImages();
+  CEImages();
+  ~CEImages();
 
-	CImageList* GetSmallImagesList();
-	HICON GetIconMain() const;
-	HICON GetIconTray( const BOOL l_boolOn = TRUE ) const;
+  CImageList* GetSmallImagesList();
+  HICON GetIconMain() const;
+  HICON GetIconTray( const BOOL l_boolOn = TRUE ) const;
 
 protected:
 
-	CImageList m_mfcSmallImageList;
+  CImageList m_mfcSmallImageList;
 
-	HICON m_hiMainIcon;
-	HICON m_hiTrayOn;
-	HICON m_hiTrayOff;
+  HICON m_hiMainIcon;
+  HICON m_hiTrayOn;
+  HICON m_hiTrayOff;
 
-	HCURSOR	m_hcHand;
+  HCURSOR	m_hcHand;
 
 
 };

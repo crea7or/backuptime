@@ -5,25 +5,24 @@
 
 #ifdef _DEBUG
 #undef THIS_FILE
-static char THIS_FILE[]=__FILE__;
+static char THIS_FILE[] = __FILE__;
 #define new DEBUG_NEW
 #endif
 
-CEFileError::CEFileError( LPCTSTR lp_strFile, LPCSTR lp_strFunc  )
+CEFileError::CEFileError( LPCTSTR lp_strFile, LPCSTR lp_strFunc )
 {
-	CString l_csError, l_csTemp, l_csSystemError;
-	Core()->GetLanguage()->GetString( 0 , 0x25, &l_csTemp );
-	GetErrorString( &l_csSystemError );
-	l_csError.Format( l_csTemp, lp_strFile, l_csSystemError );
-	if ( lp_strFunc != NULL )
-	{
-		l_csError += "Function: ";
-		l_csError += lp_strFunc;
+  CString l_csError, l_csTemp, l_csSystemError;
+  Core()->GetLanguage()->GetString( 0, 0x25, &l_csTemp );
+  GetErrorString( &l_csSystemError );
+  l_csError.Format( l_csTemp, lp_strFile, l_csSystemError );
+  if ( lp_strFunc != NULL )
+  {
+    l_csError += "Function: ";
+    l_csError += lp_strFunc;
 
-	}
-	Core()->GetMessages()->AddMessage( l_csError , MICON_ERROR );
+  }
+  Core()->GetMessages()->AddMessage( l_csError, MICON_ERROR );
 }
 
 CEFileError::~CEFileError()
-{
-}
+{}

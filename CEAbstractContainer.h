@@ -8,87 +8,87 @@
 class CEAbstractContainer
 {
 public:
-	CEAbstractContainer();
-	virtual ~CEAbstractContainer();
+  CEAbstractContainer();
+  virtual ~CEAbstractContainer();
 
-	CEAbstractContainer& operator=(const CEAbstractContainer& l_ceAbstractContainer );
-	CEAbstractContainer( const CEAbstractContainer &l_ceAbstractContainer );
+  CEAbstractContainer& operator=( const CEAbstractContainer& l_ceAbstractContainer );
+  CEAbstractContainer( const CEAbstractContainer &l_ceAbstractContainer );
 
-	LPENTRY GetFirstEntry()
-	{
-		return m_caEntrys.GetFirst();
-	};
-	LPENTRY GetNextEntry()
-	{
-		return m_caEntrys.GetNext();
-	};
-	LPENTRY GetEntry( const int l_intIndex )
-	{
-		return m_caEntrys[ l_intIndex ];
-	};
-	void GetBackIterator()
-	{
-		m_caEntrys.GetBackIterator();
-	};
+  LPENTRY GetFirstEntry()
+  {
+    return m_caEntrys.GetFirst();
+  };
+  LPENTRY GetNextEntry()
+  {
+    return m_caEntrys.GetNext();
+  };
+  LPENTRY GetEntry( const int l_intIndex )
+  {
+    return m_caEntrys[ l_intIndex ];
+  };
+  void GetBackIterator()
+  {
+    m_caEntrys.GetBackIterator();
+  };
 
-	virtual int AddEntry( const LPENTRY lp_ceEntry )
-	{
-		return m_caEntrys.Add( lp_ceEntry );
-	};
-	BOOL DeleteEntry( const LPENTRY lp_ceEntry );
-	BOOL DeleteEntryPlus( const LPELISTCTRL lp_ceListCtrl );
+  virtual int AddEntry( const LPENTRY lp_ceEntry )
+  {
+    return m_caEntrys.Add( lp_ceEntry );
+  };
+  BOOL DeleteEntry( const LPENTRY lp_ceEntry );
+  BOOL DeleteEntryPlus( const LPELISTCTRL lp_ceListCtrl );
 
-	virtual BOOL EditEntry( const LPELISTCTRL lp_ceListCtrl ,  const DWORD l_dwordValue = 0 );
-	virtual int AddNew( const TYPE_ENTRY, const DWORD l_dwordValue = 0 , const LPELISTCTRL lp_ceListCtrl = NULL );
-	virtual BOOL AddNewCopy( const LPENTRY lp_ceEntry, const LPELISTCTRL lp_ceListCtrl = NULL );
-	virtual int AddAndList( const LPENTRY lp_ceEntry, const LPELISTCTRL lp_ceListCtrl = NULL );
-	virtual void AddListCtrlColumns( LPELISTCTRL lp_ceListCtrl, const BOOL l_boolTwoColumns = TRUE );
-	virtual void AddItemsToListCtrl( const LPELISTCTRL lp_ceListCtrl , const BOOL l_boolOnlyNew = FALSE );
-	virtual void SetColumnsWidth( LPELISTCTRL , int = 0 ) = 0;
+  virtual BOOL EditEntry( const LPELISTCTRL lp_ceListCtrl, const DWORD l_dwordValue = 0 );
+  virtual int AddNew( const TYPE_ENTRY, const DWORD l_dwordValue = 0, const LPELISTCTRL lp_ceListCtrl = NULL );
+  virtual BOOL AddNewCopy( const LPENTRY lp_ceEntry, const LPELISTCTRL lp_ceListCtrl = NULL );
+  virtual int AddAndList( const LPENTRY lp_ceEntry, const LPELISTCTRL lp_ceListCtrl = NULL );
+  virtual void AddListCtrlColumns( LPELISTCTRL lp_ceListCtrl, const BOOL l_boolTwoColumns = TRUE );
+  virtual void AddItemsToListCtrl( const LPELISTCTRL lp_ceListCtrl, const BOOL l_boolOnlyNew = FALSE );
+  virtual void SetColumnsWidth( LPELISTCTRL, int = 0 ) = 0;
 
 
-	int SearchBy( const LPENTRY lp_ceEntry );
-	int SearchBy( LPCTSTR lp_strAlias );
-	LPENTRY GetByAlias( LPCTSTR lp_strAlias );
-	LPCTSTR GetEntrysNamesList();
-	virtual LPENTRY GetNew( const TYPE_ENTRY ) = 0;
-	virtual BOOL Serialize( CArchive* lp_mfcArchive );
+  int SearchBy( const LPENTRY lp_ceEntry );
+  int SearchBy( LPCTSTR lp_strAlias );
+  LPENTRY GetByAlias( LPCTSTR lp_strAlias );
+  LPCTSTR GetEntrysNamesList();
+  virtual LPENTRY GetNew( const TYPE_ENTRY ) = 0;
+  virtual BOOL Serialize( CArchive* lp_mfcArchive );
 
-	BOOL GetUserAccess()
-	{
-		return m_boolUserAccess;
-	};
-	int GetEntriesCount()
-	{
-		return m_caEntrys.GetSize();
-	};
-	void DeleteAll()
-	{
-		m_caEntrys.SelfRemoveAll();
-	};
-	DWORD GetVersion()
-	{
-		return m_dwordVersion;
-	};
-	void SetVersion( DWORD l_dwordVersion)
-	{
-		m_dwordVersion = l_dwordVersion;
-	};
+  BOOL GetUserAccess()
+  {
+    return m_boolUserAccess;
+  };
+  int GetEntriesCount()
+  {
+    return m_caEntrys.GetSize();
+  };
+  void DeleteAll()
+  {
+    m_caEntrys.SelfRemoveAll();
+  };
+  DWORD GetVersion()
+  {
+    return m_dwordVersion;
+  };
+  void SetVersion( DWORD l_dwordVersion )
+  {
+    m_dwordVersion = l_dwordVersion;
+  };
 
-	static BOOL IsSelectedReadOnly( const LPELISTCTRL );
-	static LPENTRY GetEntryFromList( const LPELISTCTRL );
-	static BOOL IsValid( CEAbstractContainer* );
+  static BOOL IsSelectedReadOnly( const LPELISTCTRL );
+  static LPENTRY GetEntryFromList( const LPELISTCTRL );
+  static BOOL IsValid( CEAbstractContainer* );
 
 
 
 protected:
 
-	DWORD m_dwordVersion;
-	BOOL m_boolUserAccess;
-	BOOL m_boolTwoColumns;
-	CEOArray < LPENTRY > m_caEntrys;
-	CString m_csEntrysNamesList;
-	int m_intEntry;
+  DWORD m_dwordVersion;
+  BOOL m_boolUserAccess;
+  BOOL m_boolTwoColumns;
+  CEOArray < LPENTRY > m_caEntrys;
+  CString m_csEntrysNamesList;
+  int m_intEntry;
 
 };
 

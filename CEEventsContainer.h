@@ -9,17 +9,17 @@
 class CEEventsContainer : public CEAbstractContainer
 {
 public:
-	CEEventsContainer();
-	virtual ~CEEventsContainer();
+  CEEventsContainer();
+  virtual ~CEEventsContainer();
 
-/*	LPENTRY AddNewEntry();
-	BOOL EditEntry( LPENTRY lp_ceEntry );*/
+  /*	LPENTRY AddNewEntry();
+    BOOL EditEntry( LPENTRY lp_ceEntry );*/
 
-	void Check( const LPTIME lp_mfcTime );
-	virtual void SetColumnsWidth( LPELISTCTRL, int = 0  );
-	void AddListCtrlColumns( CEListCtrl* lp_ceListCtrl , const BOOL l_boolTwoColumns = TRUE );
+  void Check( const LPTIME lp_mfcTime );
+  virtual void SetColumnsWidth( LPELISTCTRL, int = 0 );
+  void AddListCtrlColumns( CEListCtrl* lp_ceListCtrl, const BOOL l_boolTwoColumns = TRUE );
 
-	virtual LPENTRY GetNew( const TYPE_ENTRY );
+  virtual LPENTRY GetNew( const TYPE_ENTRY );
 
 };
 

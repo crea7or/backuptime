@@ -5,31 +5,31 @@
 
 #ifdef _DEBUG
 #undef THIS_FILE
-static char THIS_FILE[]=__FILE__;
+static char THIS_FILE[] = __FILE__;
 #define new DEBUG_NEW
 #endif
 
 CEGetFromDll::CEGetFromDll( LPCTSTR lp_strName )
 {
-	OpenDll( lp_strName );
+  OpenDll( lp_strName );
 }
 
 CEGetFromDll::~CEGetFromDll()
 {
-	CloseDll();
+  CloseDll();
 }
 
 void CEGetFromDll::OpenDll( LPCTSTR lp_strName )
 {
-	m_hInst = ::LoadLibrary( lp_strName );
+  m_hInst = ::LoadLibrary( lp_strName );
 }
 
 void CEGetFromDll::CloseDll()
 {
-	::FreeLibrary( m_hInst );
+  ::FreeLibrary( m_hInst );
 }
 
 FARPROC CEGetFromDll::GetProcAddress( LPCSTR lp_strName )
 {
-	return ::GetProcAddress( m_hInst, lp_strName );
+  return ::GetProcAddress( m_hInst, lp_strName );
 }

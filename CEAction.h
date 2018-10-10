@@ -9,36 +9,36 @@
 class CEAction : public CEEntry
 {
 public:
-	CEAction( TYPE_ENTRY l_enType = TYPE_NULL );
-	virtual ~CEAction();
+  CEAction( TYPE_ENTRY l_enType = TYPE_NULL );
+  virtual ~CEAction();
 
-	virtual LPENTRY GetNewCopy() = 0;
-	virtual BOOL StartAction() = 0;
-	virtual BOOL GetListDispInfo( LVITEM* lp_mfcListItem );
-	virtual int GetImage()
-	{
-		return ICON_ACTION;
-	}
+  virtual LPENTRY GetNewCopy() = 0;
+  virtual BOOL StartAction() = 0;
+  virtual BOOL GetListDispInfo( LVITEM* lp_mfcListItem );
+  virtual int GetImage()
+  {
+    return ICON_ACTION;
+  }
 
-	DWORD GetActionErrors()
-	{
-		return m_dwordActionErrors;
-	}
-	void ResetActionErrors()
-	{
-		 m_dwordActionErrors = 0;
-	}
-	void AddActionError()
-	{
-		if (  m_dwordActionErrors < 0xFFFFFFFF )
-		{
-			m_dwordActionErrors++;
-		}
-	}
+  DWORD GetActionErrors()
+  {
+    return m_dwordActionErrors;
+  }
+  void ResetActionErrors()
+  {
+    m_dwordActionErrors = 0;
+  }
+  void AddActionError()
+  {
+    if ( m_dwordActionErrors < 0xFFFFFFFF )
+    {
+      m_dwordActionErrors++;
+    }
+  }
 
 private:
 
-	DWORD m_dwordActionErrors;
+  DWORD m_dwordActionErrors;
 
 };
 

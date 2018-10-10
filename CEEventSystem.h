@@ -8,30 +8,30 @@
 class CEEventSystem : public CEEvent
 {
 public:
-	CEEventSystem();
-	virtual ~CEEventSystem();
+  CEEventSystem();
+  virtual ~CEEventSystem();
 
-	CEEventSystem& operator=(const CEEventSystem& l_ceTask );
-	CEEventSystem( const CEEventSystem &l_ceTask );
+  CEEventSystem& operator=( const CEEventSystem& l_ceTask );
+  CEEventSystem( const CEEventSystem &l_ceTask );
 
-	LPENTRY GetNewCopy();
-	virtual BOOL Edit( DWORD  = 0 )
-	{
-		return FALSE;
-	};
+  LPENTRY GetNewCopy();
+  virtual BOOL Edit( DWORD = 0 )
+  {
+    return FALSE;
+  };
 
-	virtual BOOL GetListDispInfo( LVITEM* lp_mfcListItem );
-	virtual int GetImage();
+  virtual BOOL GetListDispInfo( LVITEM* lp_mfcListItem );
+  virtual int GetImage();
 
-	virtual BOOL Check( const UINT l_uintMessage );
-	virtual BOOL Check( const CTime* lp_mfcCheckTime );
+  virtual BOOL Check( const UINT l_uintMessage );
+  virtual BOOL Check( const CTime* lp_mfcCheckTime );
 
-	void SetEvent( const UINT );
-	UINT GetEvent();
+  void SetEvent( const UINT );
+  UINT GetEvent();
 
 protected:
 
-	UINT m_uintEvent;
+  UINT m_uintEvent;
 
 };
 

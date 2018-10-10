@@ -631,16 +631,6 @@ SOURCE=.\CEFolderDynamicDlg.cpp
 
 SOURCE=.\CEFolderDynamicDlg.h
 # End Source File
-# Begin Source File
-
-SOURCE=.\CEFtpFolderDynamicDlg.cpp
-# PROP Exclude_From_Build 1
-# End Source File
-# Begin Source File
-
-SOURCE=.\CEFtpFolderDynamicDlg.h
-# PROP Exclude_From_Build 1
-# End Source File
 # End Group
 # Begin Source File
 
@@ -673,26 +663,6 @@ SOURCE=.\CEFoldersContainer.cpp
 # Begin Source File
 
 SOURCE=.\CEFoldersContainer.h
-# End Source File
-# Begin Source File
-
-SOURCE=.\CEFtpFolder.cpp
-# PROP Exclude_From_Build 1
-# End Source File
-# Begin Source File
-
-SOURCE=.\CEFtpFolder.h
-# PROP Exclude_From_Build 1
-# End Source File
-# Begin Source File
-
-SOURCE=.\CEFtpFolderDynamic.cpp
-# PROP Exclude_From_Build 1
-# End Source File
-# Begin Source File
-
-SOURCE=.\CEFtpFolderDynamic.h
-# PROP Exclude_From_Build 1
 # End Source File
 # End Group
 # Begin Group "Filters"
@@ -859,16 +829,6 @@ SOURCE=.\CEEntry.cpp
 
 SOURCE=.\CEEntry.h
 # End Source File
-# Begin Source File
-
-SOURCE=.\CENewScheduleDlg.cpp
-# PROP Exclude_From_Build 1
-# End Source File
-# Begin Source File
-
-SOURCE=.\CENewScheduleDlg.h
-# PROP Exclude_From_Build 1
-# End Source File
 # End Group
 # Begin Group "Controls Classes"
 
@@ -980,22 +940,6 @@ SOURCE=.\CEHelper.cpp
 # Begin Source File
 
 SOURCE=.\CEHelper.h
-# End Source File
-# Begin Source File
-
-SOURCE=.\CEMailSlot.cpp
-# End Source File
-# Begin Source File
-
-SOURCE=.\CEMailSlot.h
-# End Source File
-# Begin Source File
-
-SOURCE=.\CEMailSlotMessage.cpp
-# End Source File
-# Begin Source File
-
-SOURCE=.\CEMailSlotMessage.h
 # End Source File
 # Begin Source File
 

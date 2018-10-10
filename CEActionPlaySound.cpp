@@ -7,58 +7,56 @@
 
 #ifdef _DEBUG
 #undef THIS_FILE
-static char THIS_FILE[]=__FILE__;
+static char THIS_FILE[] = __FILE__;
 #define new DEBUG_NEW
 #endif
 
 CEActionPlaySound::CEActionPlaySound() : CEAction( TYPE_ACTION_PLAYSOUND )
-{
-}
+{}
 
 CEActionPlaySound::~CEActionPlaySound()
-{
-}
+{}
 
-CEActionPlaySound& CEActionPlaySound::operator=(const CEActionPlaySound & l_ceAction )
+CEActionPlaySound& CEActionPlaySound::operator=( const CEActionPlaySound & l_ceAction )
 {
-	CEEntry::operator =( l_ceAction );
-	return *this;
+  CEEntry::operator =( l_ceAction );
+  return *this;
 }
 
 CEActionPlaySound::CEActionPlaySound( const CEActionPlaySound &l_ceAction ) // copy
 {
-	*this = l_ceAction;
+  *this = l_ceAction;
 }
 
 BOOL CEActionPlaySound::Serialize( CArchive* lp_mfcArchive )
 {
-	BOOL l_boolResult = TRUE;
-	l_boolResult = CEEntry::Serialize( lp_mfcArchive );
-	return l_boolResult;
+  BOOL l_boolResult = TRUE;
+  l_boolResult = CEEntry::Serialize( lp_mfcArchive );
+  return l_boolResult;
 }
 
 LPENTRY CEActionPlaySound::GetNewCopy()
 {
-	LPACTIONPLAYSOUND lp_ceEntry = new CEActionPlaySound;
-	*lp_ceEntry = *this;
-	return lp_ceEntry;
+  LPACTIONPLAYSOUND lp_ceEntry = new CEActionPlaySound;
+  *lp_ceEntry = *this;
+  return lp_ceEntry;
 }
 
 BOOL CEActionPlaySound::StartAction()
 {
-	BOOL l_boolResult = FALSE;
-	PlaySound( m_csInfo , NULL, SND_ASYNC | SND_FILENAME );
-	l_boolResult = TRUE;
-	return l_boolResult;
+  BOOL l_boolResult = FALSE;
+  PlaySound( m_csInfo, NULL, SND_ASYNC | SND_FILENAME );
+  l_boolResult = TRUE;
+  return l_boolResult;
 }
 
 BOOL CEActionPlaySound::Edit( DWORD )
 {
-	BOOL l_boolResult = FALSE;
-	CEActionPlaySoundDlg l_mfcDialog( this );
-	if ( l_mfcDialog.DoModal() == IDOK )
-	{
-		l_boolResult = TRUE;
-	}
-	return l_boolResult;
+  BOOL l_boolResult = FALSE;
+  CEActionPlaySoundDlg l_mfcDialog( this );
+  if ( l_mfcDialog.DoModal() == IDOK )
+  {
+    l_boolResult = TRUE;
+  }
+  return l_boolResult;
 }

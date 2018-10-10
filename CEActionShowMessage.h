@@ -7,17 +7,17 @@
 class CEActionShowMessage : public CEAction
 {
 public:
-	CEActionShowMessage();
-	virtual ~CEActionShowMessage();
+  CEActionShowMessage();
+  virtual ~CEActionShowMessage();
 
-	CEActionShowMessage& operator=(const CEActionShowMessage& l_ceAction );
-	CEActionShowMessage( const CEActionShowMessage &l_ceAction );
+  CEActionShowMessage& operator=( const CEActionShowMessage& l_ceAction );
+  CEActionShowMessage( const CEActionShowMessage &l_ceAction );
 
-	virtual BOOL Serialize( CArchive* lp_mfcArchive );
-	LPENTRY GetNewCopy();
+  virtual BOOL Serialize( CArchive* lp_mfcArchive );
+  LPENTRY GetNewCopy();
 
-	BOOL StartAction();
-	BOOL Edit( DWORD );
+  BOOL StartAction();
+  BOOL Edit( DWORD );
 };
 
 typedef CEActionShowMessage* LPACTIONSHOWMESSAGE;

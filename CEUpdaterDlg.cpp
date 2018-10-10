@@ -40,7 +40,7 @@ CEUpdaterDlg::CEUpdaterDlg(CWnd* pParent /*=NULL*/)	: CDialog(CEUpdaterDlg::IDD,
 //	mp_dwordToolTips = gToolTips03F;
 
 	m_csPath = Core()->GetSystemSet()->m_csUpdateSavePath;
-	if ( m_csPath.IsEmpty() )
+	if ( m_csPath.IsEmpty())
 	{
 		if ( Core()->GetRunTimeSet()->m_csMyDocumentsPath.IsEmpty())
 		{

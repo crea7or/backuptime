@@ -7,19 +7,19 @@
 class CEWorksContainer
 {
 public:
-	CEWorksContainer();
-	virtual ~CEWorksContainer();
+  CEWorksContainer();
+  virtual ~CEWorksContainer();
 
-	void StartNew( const LPSCHEDULE lp_ceSchedule );
-	void FreeMemory();
-	int GetSize();
+  void StartNew( const LPSCHEDULE lp_ceSchedule );
+  void FreeMemory();
+  int GetSize();
 
 protected:
 
-	static UINT StartTheThread( LPVOID lp_voidWork );
+  static UINT StartTheThread( LPVOID lp_voidWork );
 
-	CECriticalSection m_ccCriticalSection;
-	CEOArray < LPWORK > m_caWorks;
+  CECriticalSection m_ccCriticalSection;
+  CEOArray < LPWORK > m_caWorks;
 
 };
 

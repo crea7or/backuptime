@@ -4,9 +4,9 @@
 class CEError
 {
 public:
-	CEError();
-	virtual ~CEError();
-	void ShowError( DWORD l_dwordError = 0xFFFFFFFF );
-	void GetErrorString( LPSTRING lp_csString );
+  CEError();
+  virtual ~CEError();
+  void ShowError( DWORD l_dwordError = 0xFFFFFFFF );
+  void GetErrorString( LPSTRING lp_csString );
 
 };

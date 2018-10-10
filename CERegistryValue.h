@@ -6,19 +6,12 @@
 class CERegistryValue : public CERegistryItem
 {
 public:
-	CERegistryValue();
-	virtual ~CERegistryValue();
+  CERegistryValue();
+  virtual ~CERegistryValue();
 
 protected:
 
-	DWORD m_dwordType;
-	LPBYTE  mp_byteValue;
-	DWORD  m_dwordValueSize;
-
+  DWORD m_dwordType;
+  LPBYTE  mp_byteValue;
+  DWORD  m_dwordValueSize;
 };
-
-/*
-REG_BINARY Binary data in any form.
-REG_DWORD A 32-bit number.
-REG_SZ
-*/

@@ -2,10 +2,7 @@
 // BackUpDlg.h : header file
 #pragma once
 
-//#include "CEMailSlot.h"
-//#include "CEStaticCtrl.h"
 #include "CEResizeDialog.h"
-
 #include "CEUpdaterService.h"
 
 

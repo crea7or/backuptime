@@ -31,10 +31,12 @@ BOOL CBackUpApp::InitInstance()
 
 	CWinApp::InitInstance(); // call parent class method
 
+#ifdef VC6
 #ifdef _AFXDLL
 	Enable3dControls();			// Call this when using MFC in a shared DLL
 #else
 	Enable3dControlsStatic();	// Call this when linking to MFC statically
+#endif
 #endif
 
 	HANDLE l_hQuit = CreateMutex( NULL , TRUE , _T("CEZEO software BackUpTime Application"));

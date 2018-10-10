@@ -7,20 +7,20 @@
 class CEEntryFileSystemObject : public CEEntry
 {
 public:
-	CEEntryFileSystemObject();
-	virtual ~CEEntryFileSystemObject();
+  CEEntryFileSystemObject();
+  virtual ~CEEntryFileSystemObject();
 
-	DWORD GetAttributes()
-	{
-		return m_dwordAttributes;
-	};
-	void SetAttributes( DWORD l_dwordAttributes )
-	{
-		m_dwordAttributes = l_dwordAttributes;
-	};
+  DWORD GetAttributes()
+  {
+    return m_dwordAttributes;
+  };
+  void SetAttributes( DWORD l_dwordAttributes )
+  {
+    m_dwordAttributes = l_dwordAttributes;
+  };
 
 protected:
 
-	DWORD m_dwordAttributes;
+  DWORD m_dwordAttributes;
 
 };

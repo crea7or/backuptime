@@ -7,8 +7,8 @@
 class CEEntryDisk : public CEEntryFolder
 {
 public:
-	CEEntryDisk();
-	virtual ~CEEntryDisk();
+  CEEntryDisk();
+  virtual ~CEEntryDisk();
 
 };
 

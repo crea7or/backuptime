@@ -7,37 +7,37 @@
 class CEMMtimer
 {
 public:
-	CEMMtimer();
-	 ~CEMMtimer();
+  CEMMtimer();
+  ~CEMMtimer();
 
-	DWORD GetTime()
-	{
-		return timeGetTime();
-	}
+  DWORD GetTime()
+  {
+    return timeGetTime();
+  }
 
-	void StartTimer()
-	{
-		m_dwordStartTime = GetTime();
-	}
-	void StopTimer()
-	{
-		m_dwordEndTime = GetTime();
-	}
-	void ShowTimer()
-	{
-		CEHelper::PN( m_dwordEndTime - m_dwordStartTime );
-	}
+  void StartTimer()
+  {
+    m_dwordStartTime = GetTime();
+  }
+  void StopTimer()
+  {
+    m_dwordEndTime = GetTime();
+  }
+  void ShowTimer()
+  {
+    CEHelper::PN( m_dwordEndTime - m_dwordStartTime );
+  }
 
-	DWORD GetDifference()
-	{
-		return ( m_dwordEndTime - m_dwordStartTime );
-	}
+  DWORD GetDifference()
+  {
+    return ( m_dwordEndTime - m_dwordStartTime );
+  }
 
 
-	DWORD m_dwordStartTime;
-	DWORD m_dwordEndTime;
+  DWORD m_dwordStartTime;
+  DWORD m_dwordEndTime;
 
-	TIMECAPS l_stResolution;
+  TIMECAPS l_stResolution;
 };
 
 typedef CEMMtimer* LPMMTIMER;

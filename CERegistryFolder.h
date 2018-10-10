@@ -6,8 +6,8 @@
 class CERegistryFolder : public CERegistryItem
 {
 public:
-	CERegistryFolder();
-	virtual ~CERegistryFolder();
+  CERegistryFolder();
+  virtual ~CERegistryFolder();
 
 };
 

@@ -7,7 +7,7 @@
 
 #ifdef _DEBUG
 #undef THIS_FILE
-static char THIS_FILE[]=__FILE__;
+static char THIS_FILE[] = __FILE__;
 #define new DEBUG_NEW
 #endif
 
@@ -15,9 +15,9 @@ static char THIS_FILE[]=__FILE__;
 
 CEActionDelete::CEActionDelete() : CEAction( TYPE_ACTION_DELETE )
 {
-	SetVersion( ACTION_DELETE_VERSION );
-	m_boolDeleteFolders = TRUE;
-	m_boolDeleteReadOnly = TRUE;
+  SetVersion( ACTION_DELETE_VERSION );
+  m_boolDeleteFolders = TRUE;
+  m_boolDeleteReadOnly = TRUE;
 }
 
 CEActionDelete::~CEActionDelete()
@@ -25,93 +25,93 @@ CEActionDelete::~CEActionDelete()
 
 }
 
-CEActionDelete& CEActionDelete::operator=(const CEActionDelete & l_ceAction )
+CEActionDelete& CEActionDelete::operator=( const CEActionDelete & l_ceAction )
 {
-	CEEntry::operator =( l_ceAction );
-	m_boolDeleteFolders = l_ceAction.m_boolDeleteFolders;
-	m_ceSourceFolders = l_ceAction.m_ceSourceFolders;
-	m_boolDeleteReadOnly = l_ceAction.m_boolDeleteReadOnly;
+  CEEntry::operator =( l_ceAction );
+  m_boolDeleteFolders = l_ceAction.m_boolDeleteFolders;
+  m_ceSourceFolders = l_ceAction.m_ceSourceFolders;
+  m_boolDeleteReadOnly = l_ceAction.m_boolDeleteReadOnly;
 
-	return *this;
+  return *this;
 }
 
 BOOL CEActionDelete::Serialize( CArchive* lp_mfcArchive )
 {
-	BOOL l_boolResult = TRUE;
-	l_boolResult = CEEntry::Serialize( lp_mfcArchive );
-	if ( lp_mfcArchive->IsStoring())
-	{
-		*lp_mfcArchive << m_boolDeleteFolders;
-		*lp_mfcArchive << m_boolDeleteReadOnly;
-	}
-	else
-	{
-		*lp_mfcArchive >> m_boolDeleteFolders;
-		if ( GetVersion() >= ACTION_DELETE_VERSION )
-		{
-			*lp_mfcArchive >> m_boolDeleteReadOnly;
-		}
-	}
+  BOOL l_boolResult = TRUE;
+  l_boolResult = CEEntry::Serialize( lp_mfcArchive );
+  if ( lp_mfcArchive->IsStoring())
+  {
+    *lp_mfcArchive << m_boolDeleteFolders;
+    *lp_mfcArchive << m_boolDeleteReadOnly;
+  }
+  else
+  {
+    *lp_mfcArchive >> m_boolDeleteFolders;
+    if ( GetVersion() >= ACTION_DELETE_VERSION )
+    {
+      *lp_mfcArchive >> m_boolDeleteReadOnly;
+    }
+  }
 
-	SetVersion( ACTION_DELETE_VERSION );
+  SetVersion( ACTION_DELETE_VERSION );
 
-	m_ceSourceFolders.Serialize( lp_mfcArchive );
-	return l_boolResult;
+  m_ceSourceFolders.Serialize( lp_mfcArchive );
+  return l_boolResult;
 }
 
 LPENTRY CEActionDelete::GetNewCopy()
 {
-	LPACTIONDELETE lp_ceEntry = new CEActionDelete;
-	*lp_ceEntry = *this;
-	return lp_ceEntry;
+  LPACTIONDELETE lp_ceEntry = new CEActionDelete;
+  *lp_ceEntry = *this;
+  return lp_ceEntry;
 }
 
 BOOL CEActionDelete::StartAction()
 {
-	BOOL l_boolResult = TRUE;
-	CEItemsContainer l_ceItemsContainerSrc;
-	l_ceItemsContainerSrc.AddFoldersContainer( GetSourceFolders());
-	LPITEMROOT lp_ceItemRoot;
-	int l_intCount = l_ceItemsContainerSrc.GetSize();
-	for ( int l_intCnt = 0; l_intCnt < l_intCount; l_intCnt++ )
-	{
-		lp_ceItemRoot = l_ceItemsContainerSrc.GetAt( l_intCnt );
+  BOOL l_boolResult = TRUE;
+  CEItemsContainer l_ceItemsContainerSrc;
+  l_ceItemsContainerSrc.AddFoldersContainer( GetSourceFolders());
+  LPITEMROOT lp_ceItemRoot;
+  int l_intCount = l_ceItemsContainerSrc.GetSize();
+  for ( int l_intCnt = 0; l_intCnt < l_intCount; l_intCnt++ )
+  {
+    lp_ceItemRoot = l_ceItemsContainerSrc.GetAt( l_intCnt );
 
-		m_dword64CopiedFiles = 0;
-		m_dword64NotCopiedFiles = 0;
-		m_dword64CopiedSize = 0;
+    m_dword64CopiedFiles = 0;
+    m_dword64NotCopiedFiles = 0;
+    m_dword64CopiedSize = 0;
 
-		if( ! lp_ceItemRoot->RemoveItemsLocaly( TYPE_ITEM_FILE, m_boolDeleteReadOnly, this ))
-		{
-			l_boolResult = FALSE;
-		}
+    if ( !lp_ceItemRoot->RemoveItemsLocaly( TYPE_ITEM_FILE, m_boolDeleteReadOnly, this ))
+    {
+      l_boolResult = FALSE;
+    }
 
-		CString l_csTemp, l_csMessage, l_csName, l_csSize;
-		Core()->GetLanguage()->GetString(0, 0x34, &l_csTemp );
-		lp_ceItemRoot->GetPath( &l_csName );
-		CEHelper::MakeBytesSizeString( &l_csSize, m_dword64CopiedSize );
-		l_csMessage.Format( l_csTemp, l_csName, m_dword64CopiedFiles, m_dword64NotCopiedFiles );
-		l_csMessage += _T(" ") + l_csSize;
-		Core()->GetMessages()->AddMessage( l_csMessage, MICON_INFO );
+    CString l_csTemp, l_csMessage, l_csName, l_csSize;
+    Core()->GetLanguage()->GetString( 0, 0x34, &l_csTemp );
+    lp_ceItemRoot->GetPath( &l_csName );
+    CEHelper::MakeBytesSizeString( &l_csSize, m_dword64CopiedSize );
+    l_csMessage.Format( l_csTemp, l_csName, m_dword64CopiedFiles, m_dword64NotCopiedFiles );
+    l_csMessage += _T( " " ) + l_csSize;
+    Core()->GetMessages()->AddMessage( l_csMessage, MICON_INFO );
 
-		if ( m_boolDeleteFolders )
-		{
-			if( ! lp_ceItemRoot->RemoveItemsLocaly( TYPE_ITEM_FOLDER, m_boolDeleteReadOnly, this ))
-			{
-				l_boolResult = FALSE;
-			}
-		}
-	}
-	return l_boolResult;
+    if ( m_boolDeleteFolders )
+    {
+      if ( !lp_ceItemRoot->RemoveItemsLocaly( TYPE_ITEM_FOLDER, m_boolDeleteReadOnly, this ))
+      {
+        l_boolResult = FALSE;
+      }
+    }
+  }
+  return l_boolResult;
 }
 
 BOOL CEActionDelete::Edit( DWORD )
 {
-	BOOL l_boolResult = FALSE;
-	CEActionDeleteDlg l_mfcDialog( this );
-	if ( l_mfcDialog.DoModal() == IDOK )
-	{
-		l_boolResult = TRUE;
-	}
-	return l_boolResult;
+  BOOL l_boolResult = FALSE;
+  CEActionDeleteDlg l_mfcDialog( this );
+  if ( l_mfcDialog.DoModal() == IDOK )
+  {
+    l_boolResult = TRUE;
+  }
+  return l_boolResult;
 }

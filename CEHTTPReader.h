@@ -7,43 +7,43 @@
 class CEHTTPReader
 {
 public:
-	CEHTTPReader();
-	virtual ~CEHTTPReader();
+  CEHTTPReader();
+  virtual ~CEHTTPReader();
 
-	DWORD GetInternetFileIntoMemory( LPCTSTR lp_strUrl );
-	DWORD SaveInternetFileToDisk( LPCTSTR lp_strUrl, LPCTSTR lp_strPath );
+  DWORD GetInternetFileIntoMemory( LPCTSTR lp_strUrl );
+  DWORD SaveInternetFileToDisk( LPCTSTR lp_strUrl, LPCTSTR lp_strPath );
 
 
-	void SetUserAgent( LPCTSTR lp_strAgent )
-	{
-		m_csUserAgent = lp_strAgent;
-	}
-	LPCTSTR GetUserAgent()
-	{
-		return m_csUserAgent;
-	}
+  void SetUserAgent( LPCTSTR lp_strAgent )
+  {
+    m_csUserAgent = lp_strAgent;
+  }
+  LPCTSTR GetUserAgent()
+  {
+    return m_csUserAgent;
+  }
 
-	void FreeBuffer()
-	{
-		m_ceBuffer.FreeBuffer();
-	}
-	void AllocateBuffer( DWORD l_dwordSize )
-	{
-		m_ceBuffer.AllocateBuffer( l_dwordSize );
-	}
-	LPBYTE GetBuffer()
-	{
-		return m_ceBuffer.GetBuffer();
-	}
-	DWORD GetBufferSize()
-	{
-		return m_ceBuffer.GetBufferSize();
-	}
+  void FreeBuffer()
+  {
+    m_ceBuffer.FreeBuffer();
+  }
+  void AllocateBuffer( DWORD l_dwordSize )
+  {
+    m_ceBuffer.AllocateBuffer( l_dwordSize );
+  }
+  LPBYTE GetBuffer()
+  {
+    return m_ceBuffer.GetBuffer();
+  }
+  DWORD GetBufferSize()
+  {
+    return m_ceBuffer.GetBufferSize();
+  }
 
 protected:
 
-	CEMemoryBuffer m_ceBuffer;
-	CString m_csUserAgent;
+  CEMemoryBuffer m_ceBuffer;
+  CString m_csUserAgent;
 
 };
 

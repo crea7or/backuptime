@@ -5,36 +5,36 @@
 class CECriticalSection
 {
 public:
-	CECriticalSection()
-	{
-		::InitializeCriticalSection( &m_cCriticalSection );
-		m_boolInside = FALSE;
-	};
-	~CECriticalSection()
-	{
-		if ( m_boolInside )
-		{
-			Exit();
-		}
-		::DeleteCriticalSection( &m_cCriticalSection );
-	};
-	BOOL IsInside()
-	{
-		return m_boolInside;
-	};
-	void Enter()
-	{
-		::EnterCriticalSection ( &m_cCriticalSection );
-		m_boolInside = TRUE;
-	};
-	void Exit()
-	{
-		::LeaveCriticalSection ( &m_cCriticalSection );
-		m_boolInside = FALSE;
-	};
+  CECriticalSection()
+  {
+    ::InitializeCriticalSection( &m_cCriticalSection );
+    m_boolInside = FALSE;
+  };
+  ~CECriticalSection()
+  {
+    if ( m_boolInside )
+    {
+      Exit();
+    }
+    ::DeleteCriticalSection( &m_cCriticalSection );
+  };
+  BOOL IsInside()
+  {
+    return m_boolInside;
+  };
+  void Enter()
+  {
+    ::EnterCriticalSection( &m_cCriticalSection );
+    m_boolInside = TRUE;
+  };
+  void Exit()
+  {
+    ::LeaveCriticalSection( &m_cCriticalSection );
+    m_boolInside = FALSE;
+  };
 
 private:
 
-	CRITICAL_SECTION	m_cCriticalSection;
-	BOOL	m_boolInside;
+  CRITICAL_SECTION	m_cCriticalSection;
+  BOOL	m_boolInside;
 };

@@ -8,41 +8,41 @@
 class CEMessagesContainer : public CEAbstractContainer
 {
 public:
-	CEMessagesContainer();
-	virtual ~CEMessagesContainer();
+  CEMessagesContainer();
+  virtual ~CEMessagesContainer();
 
-	void AddMessage( LPCTSTR lp_strMessage , const TYPE_MESSAGE_ICON l_enType = MICON_INFO );
-	void AddListCtrlColumns( CEListCtrl* lp_ceListCtrl , const BOOL l_boolTwoColumns = TRUE );
-	virtual void SetColumnsWidth( LPELISTCTRL, int = 0  );
-	virtual LPENTRY GetNew( const TYPE_ENTRY );
+  void AddMessage( LPCTSTR lp_strMessage, const TYPE_MESSAGE_ICON l_enType = MICON_INFO );
+  void AddListCtrlColumns( CEListCtrl* lp_ceListCtrl, const BOOL l_boolTwoColumns = TRUE );
+  virtual void SetColumnsWidth( LPELISTCTRL, int = 0 );
+  virtual LPENTRY GetNew( const TYPE_ENTRY );
 
-	CECriticalSection* GetCriticalSection()
-	{
-		return &m_ceCriticalSection;
-	}
-
-
-	void CleanUp( const LPELISTCTRL );
-	void AutoAdd( const LPELISTCTRL lp_mfcList );
+  CECriticalSection* GetCriticalSection()
+  {
+    return &m_ceCriticalSection;
+  }
 
 
-	BOOL CEMessagesContainer::IsUpdated()
-	{
-		return m_boolUpdated;
-	}
+  void CleanUp( const LPELISTCTRL );
+  void AutoAdd( const LPELISTCTRL lp_mfcList );
 
-	void CEMessagesContainer::ResetUpdated()
-	{
-		m_boolUpdated = FALSE;
-	}
+
+  BOOL CEMessagesContainer::IsUpdated()
+  {
+    return m_boolUpdated;
+  }
+
+  void CEMessagesContainer::ResetUpdated()
+  {
+    m_boolUpdated = FALSE;
+  }
 
 
 protected:
 
-	BOOL m_boolUpdated;
-	int m_intLastIndex;
+  BOOL m_boolUpdated;
+  int m_intLastIndex;
 
-	CECriticalSection m_ceCriticalSection;
+  CECriticalSection m_ceCriticalSection;
 
 };
 

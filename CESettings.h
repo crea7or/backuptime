@@ -4,14 +4,14 @@
 class CESettings
 {
 public:
-	CESettings( LPCTSTR lp_strSection );
-	virtual ~CESettings();
+  CESettings( LPCTSTR lp_strSection );
+  virtual ~CESettings();
 
-	virtual BOOL SaveSettings() = 0;
-	virtual BOOL LoadSettings() = 0;
+  virtual BOOL SaveSettings() = 0;
+  virtual BOOL LoadSettings() = 0;
 
 protected:
 
-	CString m_csSection;
+  CString m_csSection;
 
 };

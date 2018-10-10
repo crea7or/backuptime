@@ -5,32 +5,32 @@
 
 class CEBmpButton : public CButton
 {
-// Construction
+  // Construction
 public:
-	CEBmpButton();
+  CEBmpButton();
 
-// Attributes
-public:
-
-// Operations
+  // Attributes
 public:
 
-// Overrides
-	// ClassWizard generated virtual function overrides
-	//{{AFX_VIRTUAL(CEBmpButton)
-	//}}AFX_VIRTUAL
-
-// Implementation
+  // Operations
 public:
-	virtual ~CEBmpButton();
 
-	// Generated message map functions
+  // Overrides
+    // ClassWizard generated virtual function overrides
+    //{{AFX_VIRTUAL(CEBmpButton)
+    //}}AFX_VIRTUAL
+
+  // Implementation
+public:
+  virtual ~CEBmpButton();
+
+  // Generated message map functions
 protected:
-	//{{AFX_MSG(CEBmpButton)
-		// NOTE - the ClassWizard will add and remove member functions here.
-	//}}AFX_MSG
+  //{{AFX_MSG(CEBmpButton)
+    // NOTE - the ClassWizard will add and remove member functions here.
+  //}}AFX_MSG
 
-	DECLARE_MESSAGE_MAP()
+  DECLARE_MESSAGE_MAP()
 };
 
 typedef CEBmpButton* LPBMPBUTTON;

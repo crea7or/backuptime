@@ -7,22 +7,22 @@
 class CESettingsInterface : public CESettings
 {
 public:
-	CESettingsInterface();
-	virtual ~CESettingsInterface();
+  CESettingsInterface();
+  virtual ~CESettingsInterface();
 
-	virtual BOOL SaveSettings();
-	virtual BOOL LoadSettings();
+  virtual BOOL SaveSettings();
+  virtual BOOL LoadSettings();
 
-	CString m_csLanguage;
-	BOOL m_boolListCtrlGrid;
-	BOOL m_boolRunMinimised;
-	BOOL m_boolAskForExit;
-	BOOL m_boolStartUp;
-	BOOL m_boolSystemTray;
-	BOOL m_boolSimpleScheduleCreation;
+  CString m_csLanguage;
+  BOOL m_boolListCtrlGrid;
+  BOOL m_boolRunMinimised;
+  BOOL m_boolAskForExit;
+  BOOL m_boolStartUp;
+  BOOL m_boolSystemTray;
+  BOOL m_boolSimpleScheduleCreation;
 
-	BOOL m_boolCheckForUpdates;
+  BOOL m_boolCheckForUpdates;
 
-	LOGFONT    m_stFontStyleText;
+  LOGFONT    m_stFontStyleText;
 
 };

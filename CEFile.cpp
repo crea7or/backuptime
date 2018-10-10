@@ -560,7 +560,7 @@ BOOL CEFile::CopyFileAttributes( CEFile* lp_ceFileFrom, CEFile* lp_ceFileTo )
 // 						}
 // 						else
 // 						{
-// 							CEFileError l_ceError( lp_ceFileTo->GetFileName() );
+// 							CEFileError l_ceError( lp_ceFileTo->GetFileName());
 // 						}
 // 						LocalFree( lp_stSecurityDescriptor);
 // 					}

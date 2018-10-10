@@ -7,27 +7,27 @@
 class CEItemsContainer
 {
 public:
-	CEItemsContainer();
-	virtual ~CEItemsContainer();
+  CEItemsContainer();
+  virtual ~CEItemsContainer();
 
-	DWORD64 GetFilesSize();
-	DWORD64 GetTypesCount( const TYPE_ITEM l_enType );
-	DWORD64 GetMostHighSize();
-	void AddFolder( LPFOLDER , BOOL l_boolEnum = TRUE );
-	void AddFoldersContainer( LPFOLDERSCONTAINER lp_ceContainer, BOOL l_boolEnum = TRUE );
+  DWORD64 GetFilesSize();
+  DWORD64 GetTypesCount( const TYPE_ITEM l_enType );
+  DWORD64 GetMostHighSize();
+  void AddFolder( LPFOLDER, BOOL l_boolEnum = TRUE );
+  void AddFoldersContainer( LPFOLDERSCONTAINER lp_ceContainer, BOOL l_boolEnum = TRUE );
 
-	LPITEMROOT GetAt( const int l_intIndex )
-	{
-		return m_caRootFolders.GetAt( l_intIndex );
-	};
-	int GetSize()
-	{
-		return m_caRootFolders.GetSize();
-	};
+  LPITEMROOT GetAt( const int l_intIndex )
+  {
+    return m_caRootFolders.GetAt( l_intIndex );
+  };
+  int GetSize()
+  {
+    return m_caRootFolders.GetSize();
+  };
 
 protected:
 
-	CEOArray < LPITEMROOT > m_caRootFolders;
+  CEOArray < LPITEMROOT > m_caRootFolders;
 
 };
 

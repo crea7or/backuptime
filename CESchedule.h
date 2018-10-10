@@ -7,44 +7,44 @@
 #include "CEActionsContainer.h"
 #include "CEEventsContainer.h"
 
-class CESchedule  : public CEEntry
+class CESchedule : public CEEntry
 {
 public:
-	CESchedule();
-	virtual ~CESchedule();
+  CESchedule();
+  virtual ~CESchedule();
 
-	LPENTRY GetNewCopy();
+  LPENTRY GetNewCopy();
 
-	BOOL GetListDispInfo( LVITEM* lp_mfcListItem );
-	virtual int GetImage();
+  BOOL GetListDispInfo( LVITEM* lp_mfcListItem );
+  virtual int GetImage();
 
-	BOOL Edit( DWORD l_dwordValue = 0 );
+  BOOL Edit( DWORD l_dwordValue = 0 );
 
-	BOOL Check( const LPTIME lp_mfcTime );
-	void StartActions();
+  BOOL Check( const LPTIME lp_mfcTime );
+  void StartActions();
 
-	LPACTIONSCONTAINER GetActions();
-	LPEVENTSCONTAINER GetEvents();
+  LPACTIONSCONTAINER GetActions();
+  LPEVENTSCONTAINER GetEvents();
 
-	virtual BOOL Serialize( CArchive* lp_mfcArchive );
+  virtual BOOL Serialize( CArchive* lp_mfcArchive );
 
-	BOOL IsDeleteAfterEvent()
-	{
-		return m_boolDeleteAfterEvent;
-	};
-	void SetDeleteAfterEvent( BOOL l_boolDeleteAfterEvent )
-	{
-		m_boolDeleteAfterEvent = l_boolDeleteAfterEvent;
-	};
+  BOOL IsDeleteAfterEvent()
+  {
+    return m_boolDeleteAfterEvent;
+  };
+  void SetDeleteAfterEvent( BOOL l_boolDeleteAfterEvent )
+  {
+    m_boolDeleteAfterEvent = l_boolDeleteAfterEvent;
+  };
 
 protected:
 
-	CTime m_mfcLastActivationTime;
-	BOOL m_boolDeleteAfterEvent;
-	DWORD m_dwordTicks;
+  CTime m_mfcLastActivationTime;
+  BOOL m_boolDeleteAfterEvent;
+  DWORD m_dwordTicks;
 
-	CEActionsContainer m_ceActions;
-	CEEventsContainer m_ceEvents;
+  CEActionsContainer m_ceActions;
+  CEEventsContainer m_ceEvents;
 
 
 

@@ -6,35 +6,38 @@
 
 class CEActionPlaySoundDlg : public CEActionDialog
 {
-// Construction
+  // Construction
 public:
-	CEActionPlaySoundDlg( LPACTIONPLAYSOUND lp_ceAction, CWnd* pParent = NULL);   // standard constructor
+  CEActionPlaySoundDlg( LPACTIONPLAYSOUND lp_ceAction, CWnd* pParent = NULL );   // standard constructor
 
 // Dialog Data
-	//{{AFX_DATA(CEActionPlaySoundDlg)
-	enum { IDD = IDD_12_ACTION_PLAYSOUND };
-	CButtonST	m_ctrlButtonHelp12;
-	//}}AFX_DATA
+  //{{AFX_DATA(CEActionPlaySoundDlg)
+  enum
+  {
+    IDD = IDD_12_ACTION_PLAYSOUND
+  };
+  CButtonST	m_ctrlButtonHelp12;
+  //}}AFX_DATA
 
 
 // Overrides
-	// ClassWizard generated virtual function overrides
-	//{{AFX_VIRTUAL(CEActionPlaySoundDlg)
-	protected:
-	virtual void DoDataExchange(CDataExchange* pDX);    // DDX/DDV support
-	//}}AFX_VIRTUAL
+  // ClassWizard generated virtual function overrides
+  //{{AFX_VIRTUAL(CEActionPlaySoundDlg)
+protected:
+  virtual void DoDataExchange( CDataExchange* pDX );    // DDX/DDV support
+  //}}AFX_VIRTUAL
 
 // Implementation
 protected:
 
-	LPACTIONPLAYSOUND mp_ceAction;
+  LPACTIONPLAYSOUND mp_ceAction;
 
-	// Generated message map functions
-	//{{AFX_MSG(CEActionPlaySoundDlg)
-	afx_msg void OnBrowse();
-	virtual void OnOK();
-	virtual BOOL OnInitDialog();
-	afx_msg void OnButtonHelp();
-	//}}AFX_MSG
-	DECLARE_MESSAGE_MAP()
+  // Generated message map functions
+  //{{AFX_MSG(CEActionPlaySoundDlg)
+  afx_msg void OnBrowse();
+  virtual void OnOK();
+  virtual BOOL OnInitDialog();
+  afx_msg void OnButtonHelp();
+  //}}AFX_MSG
+  DECLARE_MESSAGE_MAP()
 };

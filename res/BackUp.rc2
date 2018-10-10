@@ -17,8 +17,8 @@
 //
 
 VS_VERSION_INFO VERSIONINFO
-	FILEVERSION       1,7,37,63
-	PRODUCTVERSION       1,7,37,63
+	FILEVERSION       1,7,37,68
+	PRODUCTVERSION       1,7,37,68
  FILEFLAGSMASK 0x3fL
 #ifdef _DEBUG
  FILEFLAGS 0x1L
@@ -36,15 +36,15 @@ BEGIN
             VALUE "Comments", "http://www.cezeo.com\0"
             VALUE "CompanyName", "CEZEO software Ltd.\0"
             VALUE "FileDescription", "Residental BackUp Tool and Scheduler\0"
-		VALUE "FileVersion",     "1, 7, 37, 63\0"
+		VALUE "FileVersion",     "1, 7, 37, 68\0"
             VALUE "InternalName", "BackUp.exe\0"
             VALUE "LegalCopyright", "CEZEO software Ltd. (c) 1999 - 2014\0"
             VALUE "LegalTrademarks", "http://www.cezeo.com\0"
             VALUE "OriginalFilename", "BackUp.exe\0"
-		VALUE "PrivateBuild",     "4184\0"
+		VALUE "PrivateBuild",     "4189\0"
             VALUE "ProductName", "BackUp\0"
-		VALUE "ProductVersion",     "1, 7, 37, 63\0"
-		VALUE "SpecialBuild",     "3763\0"
+		VALUE "ProductVersion",     "1, 7, 37, 68\0"
+		VALUE "SpecialBuild",     "3768\0"
         END
     END
     BLOCK "VarFileInfo"

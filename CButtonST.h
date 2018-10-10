@@ -5,54 +5,54 @@
 
 class CButtonST : public CButton
 {
-    // Construction
+  // Construction
 public:
-    CButtonST();
-    virtual ~CButtonST();
+  CButtonST();
+  virtual ~CButtonST();
 
 public:
 
-    // Overrides
-    // ClassWizard generated virtual function overrides
-    //{{AFX_VIRTUAL( CButtonST )
+  // Overrides
+  // ClassWizard generated virtual function overrides
+  //{{AFX_VIRTUAL( CButtonST )
 public:
-    virtual void DrawItem( LPDRAWITEMSTRUCT lpDrawItemStruct );
-//   virtual BOOL PreTranslateMessage( MSG* pMsg );
+  virtual void DrawItem( LPDRAWITEMSTRUCT lpDrawItemStruct );
+  //   virtual BOOL PreTranslateMessage( MSG* pMsg );
 protected:
-    virtual void PreSubclassWindow();
-    virtual LRESULT DefWindowProc( UINT message, WPARAM wParam, LPARAM lParam );
-    //}}AFX_VIRTUAL
+  virtual void PreSubclassWindow();
+  virtual LRESULT DefWindowProc( UINT message, WPARAM wParam, LPARAM lParam );
+  //}}AFX_VIRTUAL
 
-    // Implementation
+  // Implementation
 public:
 
-    void DeleteIcon();
-    void SetIcon( int nIconInId );
+  void DeleteIcon();
+  void SetIcon( int nIconInId );
 
 protected:
-    //{{AFX_MSG( CButtonST )
-    afx_msg void OnCaptureChanged( CWnd *pWnd );
-    afx_msg void OnKillFocus( CWnd* pNewWnd );
-    afx_msg void OnMouseMove( UINT nFlags, CPoint point );
-    //}}AFX_MSG
+  //{{AFX_MSG( CButtonST )
+  afx_msg void OnCaptureChanged( CWnd *pWnd );
+  afx_msg void OnKillFocus( CWnd* pNewWnd );
+  afx_msg void OnMouseMove( UINT nFlags, CPoint point );
+  //}}AFX_MSG
 
-    DECLARE_MESSAGE_MAP()
+  DECLARE_MESSAGE_MAP()
 private:
-    void DrawTheIcon( CDC* pDC, CString* title, RECT* rcItem, CRect* captionRect, BOOL IsPressed, BOOL IsDisabled );
-	HICON CreateGrayscaleIcon( HICON hIcon );
+  void DrawTheIcon( CDC* pDC, CString* title, RECT* rcItem, CRect* captionRect, BOOL IsPressed, BOOL IsDisabled );
+  HICON CreateGrayscaleIcon( HICON hIcon );
 
-    BOOL m_MouseOnButton;
-    BOOL m_boolIsDefault;
+  BOOL m_MouseOnButton;
+  BOOL m_boolIsDefault;
 
-    HICON m_hIconIn;
-    HICON m_hIconGray;
-/*    HBITMAP m_hBmpIn;
-    HBITMAP m_hBmpGray;*/
+  HICON m_hIconIn;
+  HICON m_hIconGray;
+  /*    HBITMAP m_hBmpIn;
+      HBITMAP m_hBmpGray;*/
 
-    BYTE m_cyIcon;
-    BYTE m_cxIcon;
+  BYTE m_cyIcon;
+  BYTE m_cxIcon;
 
-    COLORREF  m_crColorBg;
-    COLORREF  m_crColorFg;
+  COLORREF  m_crColorBg;
+  COLORREF  m_crColorFg;
 
 };

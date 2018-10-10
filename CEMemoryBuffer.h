@@ -5,35 +5,35 @@
 class CEMemoryBuffer
 {
 public:
-	CEMemoryBuffer();
-	~CEMemoryBuffer();
+  CEMemoryBuffer();
+  ~CEMemoryBuffer();
 
-	LPBYTE AllocateBuffer( const DWORD l_dwordBufferSize );
-	BOOL FreeBuffer();
+  LPBYTE AllocateBuffer( const DWORD l_dwordBufferSize );
+  BOOL FreeBuffer();
 
-	LPBYTE GetBuffer()
-	{
-		return mp_byteBuffer;
-	};
+  LPBYTE GetBuffer()
+  {
+    return mp_byteBuffer;
+  };
 
-	DWORD GetBufferSize()
-	{
-		return m_dwordBufferSize;
-	};
+  DWORD GetBufferSize()
+  {
+    return m_dwordBufferSize;
+  };
 
-	DWORD64 CalculateMemorySize( const DWORD64 l_dword64SizeOfFiles, const BYTE l_bytePercentage );
+  DWORD64 CalculateMemorySize( const DWORD64 l_dword64SizeOfFiles, const BYTE l_bytePercentage );
 
-	BOOL TestMemory();
-	void FillMemoryWith( BYTE l_byteToFill );
+  BOOL TestMemory();
+  void FillMemoryWith( BYTE l_byteToFill );
 
 private:
 
-	void ResetValues();
+  void ResetValues();
 
-	BOOL CheckMemoryWith( BYTE l_byteToFill );
+  BOOL CheckMemoryWith( BYTE l_byteToFill );
 
-	DWORD m_dwordBufferSize; // SIZE_T can be used
-	LPBYTE mp_byteBuffer;
+  DWORD m_dwordBufferSize; // SIZE_T can be used
+  LPBYTE mp_byteBuffer;
 
 };
 

@@ -4,20 +4,20 @@
 class CERegistryItem
 {
 public:
-	CERegistryItem();
-	virtual ~CERegistryItem();
+  CERegistryItem();
+  virtual ~CERegistryItem();
 
-	LPCTSTR GetName()
-	{
-		return m_csName;
-	};
-	void SetName( LPCTSTR lp_strName )
-	{
-		m_csName = lp_strName;
-	};
+  LPCTSTR GetName()
+  {
+    return m_csName;
+  };
+  void SetName( LPCTSTR lp_strName )
+  {
+    m_csName = lp_strName;
+  };
 
 protected:
 
-	CString m_csName;
+  CString m_csName;
 
 };

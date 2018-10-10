@@ -11,75 +11,75 @@ static char THIS_FILE[] = __FILE__;
 
 #define THIS_WND	0x0A
 
-DWORD gControls00A[]=
+DWORD gControls00A[] =
 {
-	0x0A00, IDC_0A_STATIC,
-	0x0200, IDOK,
-	0x0201, IDCANCEL,
-	0
+  0x0A00, IDC_0A_STATIC,
+  0x0200, IDOK,
+  0x0201, IDCANCEL,
+  0
 };
 
-DWORD gToolTips00A[]=
+DWORD gToolTips00A[] =
 {
-	0xA000, IDC_0A_BUTTON_HELP,
-	0
+  0xA000, IDC_0A_BUTTON_HELP,
+  0
 };
 
-CEFilterDlg::CEFilterDlg( LPFILTER lp_ceFilter , CWnd* pParent /*=NULL*/) : CEDialog(CEFilterDlg::IDD, pParent)
+CEFilterDlg::CEFilterDlg( LPFILTER lp_ceFilter, CWnd* pParent /*=NULL*/ ) : CEDialog( CEFilterDlg::IDD, pParent )
 {
-	//{{AFX_DATA_INIT(CEFilterDlg)
-	//}}AFX_DATA_INIT
-	mp_ceFilter = lp_ceFilter;
-	m_csMask = mp_ceFilter->GetAlias();
-	mp_dwordToolTips = gToolTips00A;
+  //{{AFX_DATA_INIT(CEFilterDlg)
+  //}}AFX_DATA_INIT
+  mp_ceFilter = lp_ceFilter;
+  m_csMask = mp_ceFilter->GetAlias();
+  mp_dwordToolTips = gToolTips00A;
 }
 
-void CEFilterDlg::DoDataExchange(CDataExchange* pDX)
+void CEFilterDlg::DoDataExchange( CDataExchange* pDX )
 {
-	CEDialog::DoDataExchange(pDX);
-	//{{AFX_DATA_MAP(CEFilterDlg)
-	DDX_Control(pDX, IDC_0A_BUTTON_HELP, m_ctrlButtonHelp0A);
-	DDX_Text(pDX, IDC_0A_EDIT_MASK, m_csMask);
-	DDV_MaxChars(pDX, m_csMask, 64);
-	//}}AFX_DATA_MAP
+  CEDialog::DoDataExchange( pDX );
+  //{{AFX_DATA_MAP(CEFilterDlg)
+  DDX_Control( pDX, IDC_0A_BUTTON_HELP, m_ctrlButtonHelp0A );
+  DDX_Text( pDX, IDC_0A_EDIT_MASK, m_csMask );
+  DDV_MaxChars( pDX, m_csMask, 64 );
+  //}}AFX_DATA_MAP
 }
 
-BEGIN_MESSAGE_MAP(CEFilterDlg, CEDialog)
-	//{{AFX_MSG_MAP(CEFilterDlg)
-	ON_BN_CLICKED(IDC_0A_BUTTON_HELP, OnButtonHelp)
-	//}}AFX_MSG_MAP
+BEGIN_MESSAGE_MAP( CEFilterDlg, CEDialog )
+  //{{AFX_MSG_MAP(CEFilterDlg)
+  ON_BN_CLICKED( IDC_0A_BUTTON_HELP, OnButtonHelp )
+  //}}AFX_MSG_MAP
 END_MESSAGE_MAP()
 
 void CEFilterDlg::OnOK()
 {
-	UpdateData( TRUE );
-	if ( m_csMask.IsEmpty())
-	{
-		Core()->GetLanguage()->Warning( 0x08 );
-	}
-	else
-	{
-		mp_ceFilter->SetAlias( m_csMask );
-		CEDialog::OnOK();
-	}
+  UpdateData( TRUE );
+  if ( m_csMask.IsEmpty())
+  {
+    Core()->GetLanguage()->Warning( 0x08 );
+  }
+  else
+  {
+    mp_ceFilter->SetAlias( m_csMask );
+    CEDialog::OnOK();
+  }
 }
 
 void CEFilterDlg::OnCancel()
 {
-	CEDialog::OnCancel();
+  CEDialog::OnCancel();
 }
 
 BOOL CEFilterDlg::OnInitDialog()
 {
-	CEDialog::OnInitDialog();
-	Core()->GetLanguage()->OnInitWindow( this, gControls00A );
+  CEDialog::OnInitDialog();
+  Core()->GetLanguage()->OnInitWindow( this, gControls00A );
 
-	m_ctrlButtonHelp0A.SetIcon( IDI_ICON_HELP_SMALL );
+  m_ctrlButtonHelp0A.SetIcon( IDI_ICON_HELP_SMALL );
 
-	return TRUE;
+  return TRUE;
 }
 
 void CEFilterDlg::OnButtonHelp()
 {
-	ShellExecute(GetDesktopWindow()->m_hWnd, _T("open"), _T("HH.EXE"), _T("ms-its:backuptime.chm::/html/filter-editor.html"), NULL,SW_SHOWDEFAULT );
+  ShellExecute( GetDesktopWindow()->m_hWnd, _T( "open" ), _T( "HH.EXE" ), _T( "ms-its:backuptime.chm::/html/filter-editor.html" ), NULL, SW_SHOWDEFAULT );
 }

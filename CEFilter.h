@@ -7,22 +7,22 @@
 class CEFilter : public CEEntry
 {
 public:
-	CEFilter();
-	virtual ~CEFilter();
+  CEFilter();
+  virtual ~CEFilter();
 
-	CEFilter& operator=(const CEFilter& l_ceListEntry );
-	CEFilter( const CEFilter &l_ceListEntry );
+  CEFilter& operator=( const CEFilter& l_ceListEntry );
+  CEFilter( const CEFilter &l_ceListEntry );
 
-	LPENTRY GetNewCopy();
-	BOOL Edit( DWORD = 0);
+  LPENTRY GetNewCopy();
+  BOOL Edit( DWORD = 0 );
 
-	virtual BOOL Serialize( CArchive* lp_mfcArchive );
+  virtual BOOL Serialize( CArchive* lp_mfcArchive );
 
-	virtual BOOL GetListDispInfo( LVITEM* lp_mfcListItem );
-	virtual int GetImage();
-	BOOL Match( LPCTSTR lp_strFilename );
+  virtual BOOL GetListDispInfo( LVITEM* lp_mfcListItem );
+  virtual int GetImage();
+  BOOL Match( LPCTSTR lp_strFilename );
 
-	BOOL CheckExtension( LPCTSTR lp_strExt );
+  BOOL CheckExtension( LPCTSTR lp_strExt );
 
 };
 

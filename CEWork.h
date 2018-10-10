@@ -5,26 +5,26 @@
 class CEWork
 {
 public:
-	CEWork();
-	~CEWork();
+  CEWork();
+  ~CEWork();
 
-	void StartActions();
+  void StartActions();
 
-	void SetActions( const LPACTIONSCONTAINER lp_ceActionsContainer );
-	void SetName( LPCTSTR lp_strName );
-	void SetThreadClass( CWinThread* lp_mfcThread );
-	CWinThread* GetThreadClass();
-	LPCTSTR GetName();
-	LPACTIONSCONTAINER GetActions();
-	void SetActive( const BOOL l_boolActive );
-	BOOL GetActive();
+  void SetActions( const LPACTIONSCONTAINER lp_ceActionsContainer );
+  void SetName( LPCTSTR lp_strName );
+  void SetThreadClass( CWinThread* lp_mfcThread );
+  CWinThread* GetThreadClass();
+  LPCTSTR GetName();
+  LPACTIONSCONTAINER GetActions();
+  void SetActive( const BOOL l_boolActive );
+  BOOL GetActive();
 
 protected:
 
-	BOOL m_boolActive;
-	CWinThread* mp_mfcWinThread;
-	CString m_csName;
-	CEActionsContainer m_ceActionsContainer;
+  BOOL m_boolActive;
+  CWinThread* mp_mfcWinThread;
+  CString m_csName;
+  CEActionsContainer m_ceActionsContainer;
 
 };
 

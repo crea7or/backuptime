@@ -7,64 +7,64 @@
 class CEActionDelete : public CEAction
 {
 public:
-	CEActionDelete();
-	virtual ~CEActionDelete();
+  CEActionDelete();
+  virtual ~CEActionDelete();
 
-	CEActionDelete& operator=(const CEActionDelete& l_ceAction );
-	CEActionDelete( const CEActionDelete &l_ceAction );
+  CEActionDelete& operator=( const CEActionDelete& l_ceAction );
+  CEActionDelete( const CEActionDelete &l_ceAction );
 
-	LPENTRY GetNewCopy();
+  LPENTRY GetNewCopy();
 
-	BOOL StartAction();
-	BOOL Edit( DWORD );
+  BOOL StartAction();
+  BOOL Edit( DWORD );
 
-	LPFOLDERSCONTAINER GetSourceFolders()
-	{
-		return &m_ceSourceFolders;
-	};
+  LPFOLDERSCONTAINER GetSourceFolders()
+  {
+    return &m_ceSourceFolders;
+  };
 
-	virtual BOOL Serialize( CArchive* lp_mfcArchive );
+  virtual BOOL Serialize( CArchive* lp_mfcArchive );
 
-	BOOL GetOptionDeleteFolders()
-	{
-		return m_boolDeleteFolders;
-	};
-	void SetOptionDeleteFolders( const BOOL l_boolDeleteFolders )
-	{
-		m_boolDeleteFolders = l_boolDeleteFolders;
-	};
+  BOOL GetOptionDeleteFolders()
+  {
+    return m_boolDeleteFolders;
+  };
+  void SetOptionDeleteFolders( const BOOL l_boolDeleteFolders )
+  {
+    m_boolDeleteFolders = l_boolDeleteFolders;
+  };
 
-	BOOL GetOptionDeleteReadOnly()
-	{
-		return m_boolDeleteReadOnly;
-	}
-	void SetOptionDeleteReadOnly( const BOOL l_boolDelereReadOnly )
-	{
-		m_boolDeleteReadOnly = l_boolDelereReadOnly;
-	}
+  BOOL GetOptionDeleteReadOnly()
+  {
+    return m_boolDeleteReadOnly;
+  }
+  void SetOptionDeleteReadOnly( const BOOL l_boolDelereReadOnly )
+  {
+    m_boolDeleteReadOnly = l_boolDelereReadOnly;
+  }
 
-	void CountFileCopied()
-	{
-		m_dword64CopiedFiles++;
-	}
-	void CountFileNotCopied()
-	{
-		m_dword64NotCopiedFiles++;
-	}
-	void AddCopiedSize( DWORD64 l_dword64Size)
-	{
-		m_dword64CopiedSize += l_dword64Size;
-	}
+  void CountFileCopied()
+  {
+    m_dword64CopiedFiles++;
+  }
+  void CountFileNotCopied()
+  {
+    m_dword64NotCopiedFiles++;
+  }
+  void AddCopiedSize( DWORD64 l_dword64Size )
+  {
+    m_dword64CopiedSize += l_dword64Size;
+  }
 
 protected:
 
-	DWORD64 m_dword64CopiedFiles;
-	DWORD64 m_dword64NotCopiedFiles;
-	DWORD64 m_dword64CopiedSize;
+  DWORD64 m_dword64CopiedFiles;
+  DWORD64 m_dword64NotCopiedFiles;
+  DWORD64 m_dword64CopiedSize;
 
-	CEFoldersContainer m_ceSourceFolders;
-	BOOL m_boolDeleteFolders;
-	BOOL m_boolDeleteReadOnly;
+  CEFoldersContainer m_ceSourceFolders;
+  BOOL m_boolDeleteFolders;
+  BOOL m_boolDeleteReadOnly;
 
 };
 

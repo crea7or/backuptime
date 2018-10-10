@@ -11,144 +11,144 @@ static char THIS_FILE[] = __FILE__;
 
 #define THIS_WND	0x0D
 
-DWORD gControls00D[]=
+DWORD gControls00D[] =
 {
-	0x0D00, IDC_0D_STATIC_00,
-	0x0200, IDOK,
-	0x0201, IDCANCEL,
-	0x020A, IDC_0D_BUTTON_BROWSE,
-	0x0D01, IDC_0D_STATIC_01,
-	0x0D02, IDC_0D_STATIC_02,
-	0
+  0x0D00, IDC_0D_STATIC_00,
+  0x0200, IDOK,
+  0x0201, IDCANCEL,
+  0x020A, IDC_0D_BUTTON_BROWSE,
+  0x0D01, IDC_0D_STATIC_01,
+  0x0D02, IDC_0D_STATIC_02,
+  0
 };
 
-DWORD gToolTips00D[]=
+DWORD gToolTips00D[] =
 {
-	0xA000, IDC_0D_BUTTON_HELP,
-	0
+  0xA000, IDC_0D_BUTTON_HELP,
+  0
 };
 
-CEFolderDynamicDlg::CEFolderDynamicDlg( LPFOLDERDYNAMIC lp_ceFolder , CWnd* pParent /*=NULL*/)	: CEResizeDialog( CEFolderDynamicDlg::IDD, pParent)
+CEFolderDynamicDlg::CEFolderDynamicDlg( LPFOLDERDYNAMIC lp_ceFolder, CWnd* pParent /*=NULL*/ ) : CEResizeDialog( CEFolderDynamicDlg::IDD, pParent )
 {
-	SetWindowSettingsStructure( &Core()->GetWindowsSet()->m_stFolderDynamicEditor );
-	mp_dwordToolTips = gToolTips00D;
-	//{{AFX_DATA_INIT(CEFolderDynamicDlg)
-	//}}AFX_DATA_INIT
-	mp_ceFolder = lp_ceFolder;
-	m_csConfiguration = mp_ceFolder->GetConfiguration();
-	m_csDescription = mp_ceFolder->GetDescription();
+  SetWindowSettingsStructure( &Core()->GetWindowsSet()->m_stFolderDynamicEditor );
+  mp_dwordToolTips = gToolTips00D;
+  //{{AFX_DATA_INIT(CEFolderDynamicDlg)
+  //}}AFX_DATA_INIT
+  mp_ceFolder = lp_ceFolder;
+  m_csConfiguration = mp_ceFolder->GetConfiguration();
+  m_csDescription = mp_ceFolder->GetDescription();
 }
 
-void CEFolderDynamicDlg::DoDataExchange(CDataExchange* pDX)
+void CEFolderDynamicDlg::DoDataExchange( CDataExchange* pDX )
 {
-	CEResizeDialog::DoDataExchange(pDX);
-	//{{AFX_DATA_MAP(CEFolderDynamicDlg)
-	DDX_Control(pDX, IDC_0D_BUTTON_HELP, m_ctrlButtonHelp0D);
-	DDX_Text(pDX, IDC_0D_EDIT_CONFIGURATION, m_csConfiguration);
-	DDV_MaxChars(pDX, m_csConfiguration, 255);
-	DDX_Text(pDX, IDC_0D_EDIT_ROOT, m_csDescription);
-	DDV_MaxChars(pDX, m_csDescription, 255);
-	//}}AFX_DATA_MAP
+  CEResizeDialog::DoDataExchange( pDX );
+  //{{AFX_DATA_MAP(CEFolderDynamicDlg)
+  DDX_Control( pDX, IDC_0D_BUTTON_HELP, m_ctrlButtonHelp0D );
+  DDX_Text( pDX, IDC_0D_EDIT_CONFIGURATION, m_csConfiguration );
+  DDV_MaxChars( pDX, m_csConfiguration, 255 );
+  DDX_Text( pDX, IDC_0D_EDIT_ROOT, m_csDescription );
+  DDV_MaxChars( pDX, m_csDescription, 255 );
+  //}}AFX_DATA_MAP
 }
 
 
-BEGIN_MESSAGE_MAP(CEFolderDynamicDlg, CEResizeDialog)
-	//{{AFX_MSG_MAP(CEFolderDynamicDlg)
-	ON_BN_CLICKED(IDC_0D_BUTTON_HELP, OnButtonHelp)
-	ON_BN_CLICKED(IDC_0D_BUTTON_BROWSE, OnButtonBrowse)
-	ON_EN_CHANGE(IDC_0D_EDIT_CONFIGURATION, ConfigurationChanged)
-	//}}AFX_MSG_MAP
+BEGIN_MESSAGE_MAP( CEFolderDynamicDlg, CEResizeDialog )
+  //{{AFX_MSG_MAP(CEFolderDynamicDlg)
+  ON_BN_CLICKED( IDC_0D_BUTTON_HELP, OnButtonHelp )
+  ON_BN_CLICKED( IDC_0D_BUTTON_BROWSE, OnButtonBrowse )
+  ON_EN_CHANGE( IDC_0D_EDIT_CONFIGURATION, ConfigurationChanged )
+  //}}AFX_MSG_MAP
 END_MESSAGE_MAP()
 
 BOOL CEFolderDynamicDlg::OnInitDialog()
 {
-	CEResizeDialog::OnInitDialog();
+  CEResizeDialog::OnInitDialog();
 
-	Core()->GetLanguage()->OnInitWindow( this, gControls00D );
+  Core()->GetLanguage()->OnInitWindow( this, gControls00D );
 
-	m_ctrlButtonHelp0D.SetIcon( IDI_ICON_HELP_SMALL );
+  m_ctrlButtonHelp0D.SetIcon( IDI_ICON_HELP_SMALL );
 
-	ShowPreview();
+  ShowPreview();
 
-	return TRUE;
+  return TRUE;
 }
 
 void CEFolderDynamicDlg::OnButtonHelp()
 {
-	ShellExecute(GetDesktopWindow()->m_hWnd, _T("open"), _T("HH.EXE"), _T("ms-its:backuptime.chm::/html/folder-dynamic-editor.html"), NULL,SW_SHOWDEFAULT );
+  ShellExecute( GetDesktopWindow()->m_hWnd, _T( "open" ), _T( "HH.EXE" ), _T( "ms-its:backuptime.chm::/html/folder-dynamic-editor.html" ), NULL, SW_SHOWDEFAULT );
 }
 
 void CEFolderDynamicDlg::OnOK()
 {
-	UpdateData();
-	if ( m_csConfiguration.IsEmpty())
-	{
-		Core()->GetLanguage()->Warning( 0x1C );
-	}
-	else
-	{
-		if ( m_csDescription.IsEmpty())
-		{
-			Core()->GetLanguage()->Warning( 0x1D );
-		}
-		else
-		{
-			mp_ceFolder->SetConfiguration( m_csConfiguration );
-			mp_ceFolder->SetDescription( m_csDescription );
-			CEResizeDialog::OnOK();
-		}
-	}
+  UpdateData();
+  if ( m_csConfiguration.IsEmpty())
+  {
+    Core()->GetLanguage()->Warning( 0x1C );
+  }
+  else
+  {
+    if ( m_csDescription.IsEmpty())
+    {
+      Core()->GetLanguage()->Warning( 0x1D );
+    }
+    else
+    {
+      mp_ceFolder->SetConfiguration( m_csConfiguration );
+      mp_ceFolder->SetDescription( m_csDescription );
+      CEResizeDialog::OnOK();
+    }
+  }
 }
 
 void CEFolderDynamicDlg::OnCancel()
 {
-	CEResizeDialog::OnCancel();
+  CEResizeDialog::OnCancel();
 }
 
 void CEFolderDynamicDlg::OnButtonBrowse()
 {
-	CString l_csFolder;
-	if ( CEFile::PickTheFolder( AfxGetMainWnd() , &l_csFolder ))
-	{
-		m_csDescription = l_csFolder;
-		SetDlgItemText( IDC_0D_EDIT_ROOT , m_csDescription );
-		ShowPreview();
-	}
+  CString l_csFolder;
+  if ( CEFile::PickTheFolder( AfxGetMainWnd(), &l_csFolder ))
+  {
+    m_csDescription = l_csFolder;
+    SetDlgItemText( IDC_0D_EDIT_ROOT, m_csDescription );
+    ShowPreview();
+  }
 }
 
 void CEFolderDynamicDlg::ShowPreview()
 {
-	UpdateData();
-	CTime l_mfcTime;
-	l_mfcTime = CTime::GetCurrentTime();
-	CString l_csPreview(" "), l_csConfiguration;
-	l_csPreview += m_csDescription;
-	CEHelper::CompleteSlash( &l_csPreview );
-	l_csConfiguration = l_mfcTime.Format( m_csConfiguration );
-	CEFile::ReplaceBadSymbols( &l_csConfiguration );
-	l_csPreview += l_csConfiguration;
-	SetDlgItemText( IDC_0D_STATIC_03, l_csPreview );
+  UpdateData();
+  CTime l_mfcTime;
+  l_mfcTime = CTime::GetCurrentTime();
+  CString l_csPreview( " " ), l_csConfiguration;
+  l_csPreview += m_csDescription;
+  CEHelper::CompleteSlash( &l_csPreview );
+  l_csConfiguration = l_mfcTime.Format( m_csConfiguration );
+  CEFile::ReplaceBadSymbols( &l_csConfiguration );
+  l_csPreview += l_csConfiguration;
+  SetDlgItemText( IDC_0D_STATIC_03, l_csPreview );
 }
 
 void CEFolderDynamicDlg::ConfigurationChanged()
 {
-	ShowPreview();
+  ShowPreview();
 }
 
 
 void  CEFolderDynamicDlg::ReCalculateLayout()
 {
-	int l_intDx, l_intDy;
-	GetNewOffset( l_intDx, l_intDy );
+  int l_intDx, l_intDy;
+  GetNewOffset( l_intDx, l_intDy );
 
-	MoveSizeLeft( IDC_0D_BUTTON_HELP , l_intDx );
-	MoveSizeLeft( IDC_0D_BUTTON_BROWSE , l_intDx );
-	MoveSizeWidth( IDC_0D_EDIT_ROOT , l_intDx );
-	MoveSizeWidth( IDC_0D_EDIT_CONFIGURATION , l_intDx );
-	MoveSizeWidth( IDC_0D_STATIC_03 , l_intDx );
-	MoveSizeTopWidth( IDC_0D_STATIC_SEPARATOR , l_intDy, l_intDx );
-	MoveSizePos( IDOK , l_intDx, l_intDy );
-	MoveSizePos( IDCANCEL , l_intDx, l_intDy );
+  MoveSizeLeft( IDC_0D_BUTTON_HELP, l_intDx );
+  MoveSizeLeft( IDC_0D_BUTTON_BROWSE, l_intDx );
+  MoveSizeWidth( IDC_0D_EDIT_ROOT, l_intDx );
+  MoveSizeWidth( IDC_0D_EDIT_CONFIGURATION, l_intDx );
+  MoveSizeWidth( IDC_0D_STATIC_03, l_intDx );
+  MoveSizeTopWidth( IDC_0D_STATIC_SEPARATOR, l_intDy, l_intDx );
+  MoveSizePos( IDOK, l_intDx, l_intDy );
+  MoveSizePos( IDCANCEL, l_intDx, l_intDy );
 
-	InvalidateAllControls();
+  InvalidateAllControls();
 }

@@ -5,19 +5,19 @@
 class CEUpdaterService
 {
 public:
-	CEUpdaterService();
-	virtual ~CEUpdaterService();
+  CEUpdaterService();
+  virtual ~CEUpdaterService();
 
-	void CheckForUpdates();
+  void CheckForUpdates();
 
-	static DWORD WINAPI DownloadUpdateThread( LPVOID lp_voidParam );
+  static DWORD WINAPI DownloadUpdateThread( LPVOID lp_voidParam );
 
-//	BOOL StartDownloadThread();
+  //	BOOL StartDownloadThread();
 
 protected:
 
-	BOOL m_boolShutdownDownloadUpdateThread;
-	HANDLE m_hDownloadUpdateThread;
+  BOOL m_boolShutdownDownloadUpdateThread;
+  HANDLE m_hDownloadUpdateThread;
 
 };
 

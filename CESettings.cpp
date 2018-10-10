@@ -4,9 +4,8 @@
 
 CESettings::CESettings( LPCTSTR lp_strSection )
 {
-	m_csSection = lp_strSection;
+  m_csSection = lp_strSection;
 }
 
 CESettings::~CESettings()
-{
-}
+{}

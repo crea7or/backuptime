@@ -8,18 +8,18 @@
 class CESchedulesContainer : public CEAbstractContainer
 {
 public:
-	CESchedulesContainer();
-	virtual ~CESchedulesContainer();
+  CESchedulesContainer();
+  virtual ~CESchedulesContainer();
 
-//	LPENTRY AddNewEntry();
-//	BOOL EditEntry( LPENTRY lp_ceEntry );
+  //	LPENTRY AddNewEntry();
+  //	BOOL EditEntry( LPENTRY lp_ceEntry );
 
-	void Check( const LPTIME lp_mfcTime );
+  void Check( const LPTIME lp_mfcTime );
 
-	void AddListCtrlColumns( CEListCtrl* lp_ceListCtrl , const BOOL l_boolTwoColumns = TRUE );
-	virtual void SetColumnsWidth( LPELISTCTRL, int = 0  );
-	BOOL IsActive( const LPELISTCTRL );
-	virtual LPENTRY GetNew( const TYPE_ENTRY );
+  void AddListCtrlColumns( CEListCtrl* lp_ceListCtrl, const BOOL l_boolTwoColumns = TRUE );
+  virtual void SetColumnsWidth( LPELISTCTRL, int = 0 );
+  BOOL IsActive( const LPELISTCTRL );
+  virtual LPENTRY GetNew( const TYPE_ENTRY );
 
 };
 

@@ -8,38 +8,38 @@
 class CEFolder : public CEEntry
 {
 public:
-	CEFolder( LPCTSTR lp_strName = NULL );
-	virtual ~CEFolder();
+  CEFolder( LPCTSTR lp_strName = NULL );
+  virtual ~CEFolder();
 
-	CEFolder& operator=(const CEFolder& l_ceListEntry );
-	CEFolder( const CEFolder &l_ceListEntry );
+  CEFolder& operator=( const CEFolder& l_ceListEntry );
+  CEFolder( const CEFolder &l_ceListEntry );
 
-	virtual BOOL Serialize( CArchive* lp_mfcArchive );
+  virtual BOOL Serialize( CArchive* lp_mfcArchive );
 
-	virtual BOOL Edit( DWORD l_dwordValue = 0 );
+  virtual BOOL Edit( DWORD l_dwordValue = 0 );
 
-	LPENTRY GetNewCopy();
+  LPENTRY GetNewCopy();
 
-	virtual BOOL GetListDispInfo( LVITEM* lp_mfcListItem );
-	virtual int GetImage();
+  virtual BOOL GetListDispInfo( LVITEM* lp_mfcListItem );
+  virtual int GetImage();
 
-	LPFILTERSCONTAINER GetFilters();
+  LPFILTERSCONTAINER GetFilters();
 
-	void Calculate();
+  void Calculate();
 
-	void SetContent( const BOOL l_boolContent );
-	BOOL GetContent();
-	void SetSubFolders( const BOOL l_boolSubFolders );
-	BOOL GetSubFolders();
+  void SetContent( const BOOL l_boolContent );
+  BOOL GetContent();
+  void SetSubFolders( const BOOL l_boolSubFolders );
+  BOOL GetSubFolders();
 
 protected:
 
-	CEFiltersContainer m_ceFilters;
-	DWORD64 m_dword64Size;
-	DWORD64 m_dword64Folders;
-	DWORD64 m_dword64Files;
-	BOOL m_boolContentOnly;
-	BOOL m_boolSubFolders;
+  CEFiltersContainer m_ceFilters;
+  DWORD64 m_dword64Size;
+  DWORD64 m_dword64Folders;
+  DWORD64 m_dword64Files;
+  BOOL m_boolContentOnly;
+  BOOL m_boolSubFolders;
 
 };
 

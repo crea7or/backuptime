@@ -7,36 +7,39 @@
 
 class CEFilterDlg : public CEDialog
 {
-// Construction
+  // Construction
 public:
 
-	CEFilterDlg( LPFILTER lp_ceFilter , CWnd* pParent = NULL);   // standard constructor
+  CEFilterDlg( LPFILTER lp_ceFilter, CWnd* pParent = NULL );   // standard constructor
 
 // Dialog Data
-	//{{AFX_DATA(CEFilterDlg)
-	enum { IDD = IDD_0A_FILTER };
-	CButtonST	m_ctrlButtonHelp0A;
-	CString	m_csMask;
-	//}}AFX_DATA
+  //{{AFX_DATA(CEFilterDlg)
+  enum
+  {
+    IDD = IDD_0A_FILTER
+  };
+  CButtonST	m_ctrlButtonHelp0A;
+  CString	m_csMask;
+  //}}AFX_DATA
 
-	LPFILTER mp_ceFilter;
+  LPFILTER mp_ceFilter;
 
-// Overrides
-	// ClassWizard generated virtual function overrides
-	//{{AFX_VIRTUAL(CEFilterDlg)
-	protected:
-	virtual void DoDataExchange(CDataExchange* pDX);    // DDX/DDV support
-	//}}AFX_VIRTUAL
+  // Overrides
+    // ClassWizard generated virtual function overrides
+    //{{AFX_VIRTUAL(CEFilterDlg)
+protected:
+  virtual void DoDataExchange( CDataExchange* pDX );    // DDX/DDV support
+  //}}AFX_VIRTUAL
 
 // Implementation
 protected:
 
-	// Generated message map functions
-	//{{AFX_MSG(CEFilterDlg)
-	virtual void OnOK();
-	virtual void OnCancel();
-	virtual BOOL OnInitDialog();
-	afx_msg void OnButtonHelp();
-	//}}AFX_MSG
-	DECLARE_MESSAGE_MAP()
+  // Generated message map functions
+  //{{AFX_MSG(CEFilterDlg)
+  virtual void OnOK();
+  virtual void OnCancel();
+  virtual BOOL OnInitDialog();
+  afx_msg void OnButtonHelp();
+  //}}AFX_MSG
+  DECLARE_MESSAGE_MAP()
 };

@@ -6,36 +6,39 @@
 
 class CEActionExecuteDlg : public CEActionDialog
 {
-// Construction
+  // Construction
 public:
-	CEActionExecuteDlg( LPACTIONEXECUTE lp_ceAction , CWnd* pParent = NULL);   // standard constructor
+  CEActionExecuteDlg( LPACTIONEXECUTE lp_ceAction, CWnd* pParent = NULL );   // standard constructor
 
 // Dialog Data
-	//{{AFX_DATA(CEActionExecuteDlg)
-	enum { IDD = IDD_14_ACTION_EXECUTE };
-	CButtonST	m_ctrlButtonHelp14;
-	CString	m_csArguments;
-	//}}AFX_DATA
+  //{{AFX_DATA(CEActionExecuteDlg)
+  enum
+  {
+    IDD = IDD_14_ACTION_EXECUTE
+  };
+  CButtonST	m_ctrlButtonHelp14;
+  CString	m_csArguments;
+  //}}AFX_DATA
 
 
 // Overrides
-	// ClassWizard generated virtual function overrides
-	//{{AFX_VIRTUAL(CEActionExecuteDlg)
-	protected:
-	virtual void DoDataExchange(CDataExchange* pDX);    // DDX/DDV support
-	//}}AFX_VIRTUAL
+  // ClassWizard generated virtual function overrides
+  //{{AFX_VIRTUAL(CEActionExecuteDlg)
+protected:
+  virtual void DoDataExchange( CDataExchange* pDX );    // DDX/DDV support
+  //}}AFX_VIRTUAL
 
 // Implementation
 protected:
 
-	LPACTIONEXECUTE mp_ceAction;
+  LPACTIONEXECUTE mp_ceAction;
 
-	// Generated message map functions
-	//{{AFX_MSG(CEActionExecuteDlg)
-	virtual void OnOK();
-	afx_msg void Browse();
-	virtual BOOL OnInitDialog();
-	afx_msg void OnButtonHelp();
-	//}}AFX_MSG
-	DECLARE_MESSAGE_MAP()
+  // Generated message map functions
+  //{{AFX_MSG(CEActionExecuteDlg)
+  virtual void OnOK();
+  afx_msg void Browse();
+  virtual BOOL OnInitDialog();
+  afx_msg void OnButtonHelp();
+  //}}AFX_MSG
+  DECLARE_MESSAGE_MAP()
 };

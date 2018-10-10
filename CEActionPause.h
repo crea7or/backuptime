@@ -7,24 +7,24 @@
 class CEActionPause : public CEAction
 {
 public:
-	CEActionPause();
-	virtual ~CEActionPause();
+  CEActionPause();
+  virtual ~CEActionPause();
 
-	CEActionPause& operator=(const CEActionPause& l_ceAction );
-	CEActionPause( const CEActionPause &l_ceAction );
+  CEActionPause& operator=( const CEActionPause& l_ceAction );
+  CEActionPause( const CEActionPause &l_ceAction );
 
-	virtual BOOL Serialize( CArchive* lp_mfcArchive );
-	LPENTRY GetNewCopy();
+  virtual BOOL Serialize( CArchive* lp_mfcArchive );
+  LPENTRY GetNewCopy();
 
-	virtual BOOL StartAction();
-	virtual BOOL Edit( DWORD );
+  virtual BOOL StartAction();
+  virtual BOOL Edit( DWORD );
 
-	DWORD GetPause();
-	void SetPause( DWORD );
+  DWORD GetPause();
+  void SetPause( DWORD );
 
 protected:
 
-	DWORD m_dwordMilliseconds;
+  DWORD m_dwordMilliseconds;
 
 };
 

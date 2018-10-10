@@ -7,25 +7,25 @@
 class CEFolderDynamic : public CEFolder
 {
 public:
-	CEFolderDynamic();
-	virtual ~CEFolderDynamic();
+  CEFolderDynamic();
+  virtual ~CEFolderDynamic();
 
-	CEFolderDynamic& operator=( const CEFolderDynamic& l_ceListEntry );
-	CEFolderDynamic( const CEFolderDynamic &l_ceListEntry );
+  CEFolderDynamic& operator=( const CEFolderDynamic& l_ceListEntry );
+  CEFolderDynamic( const CEFolderDynamic &l_ceListEntry );
 
-	virtual int GetImage();
+  virtual int GetImage();
 
-	virtual BOOL Edit( DWORD l_dwordValue = 0 );
+  virtual BOOL Edit( DWORD l_dwordValue = 0 );
 
-	virtual BOOL Serialize( CArchive* lp_mfcArchive );
-	virtual LPENTRY GetNewCopy();
-	virtual LPCTSTR GetAlias();
-	LPCTSTR GetConfiguration();
-	void SetConfiguration( LPCTSTR lp_strConfig );
+  virtual BOOL Serialize( CArchive* lp_mfcArchive );
+  virtual LPENTRY GetNewCopy();
+  virtual LPCTSTR GetAlias();
+  LPCTSTR GetConfiguration();
+  void SetConfiguration( LPCTSTR lp_strConfig );
 
 protected:
 
-	CString m_csConfiguration;
+  CString m_csConfiguration;
 
 };
 

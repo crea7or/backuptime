@@ -7,24 +7,24 @@
 class CEActionExecute : public CEAction
 {
 public:
-	CEActionExecute();
-	virtual ~CEActionExecute();
+  CEActionExecute();
+  virtual ~CEActionExecute();
 
-	CEActionExecute& operator=(const CEActionExecute& l_ceAction );
-	CEActionExecute( const CEActionExecute &l_ceAction );
+  CEActionExecute& operator=( const CEActionExecute& l_ceAction );
+  CEActionExecute( const CEActionExecute &l_ceAction );
 
-	virtual BOOL Serialize( CArchive* lp_mfcArchive );
-	LPENTRY GetNewCopy();
+  virtual BOOL Serialize( CArchive* lp_mfcArchive );
+  LPENTRY GetNewCopy();
 
-	virtual BOOL StartAction();
-	virtual BOOL Edit( DWORD );
+  virtual BOOL StartAction();
+  virtual BOOL Edit( DWORD );
 
-	LPCTSTR GetArguments();
-	void SetArguments( LPCTSTR );
+  LPCTSTR GetArguments();
+  void SetArguments( LPCTSTR );
 
 protected:
 
-	CString m_csArguments;
+  CString m_csArguments;
 
 };
 

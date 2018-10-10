@@ -7,17 +7,17 @@
 class CEActionPlaySound : public CEAction
 {
 public:
-	CEActionPlaySound();
-	virtual ~CEActionPlaySound();
+  CEActionPlaySound();
+  virtual ~CEActionPlaySound();
 
-	CEActionPlaySound& operator=(const CEActionPlaySound& l_ceAction );
-	CEActionPlaySound( const CEActionPlaySound &l_ceAction );
+  CEActionPlaySound& operator=( const CEActionPlaySound& l_ceAction );
+  CEActionPlaySound( const CEActionPlaySound &l_ceAction );
 
-	virtual BOOL Serialize( CArchive* lp_mfcArchive );
-	LPENTRY GetNewCopy();
+  virtual BOOL Serialize( CArchive* lp_mfcArchive );
+  LPENTRY GetNewCopy();
 
-	virtual BOOL StartAction();
-	virtual BOOL Edit( DWORD );
+  virtual BOOL StartAction();
+  virtual BOOL Edit( DWORD );
 
 
 };
