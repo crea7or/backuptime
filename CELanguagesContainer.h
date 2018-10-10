@@ -1,10 +1,8 @@
-// Document modified at : Thursday, March 25, 2010 2:01:58 AM , by user : Pavel Sokolov , from computer : CREA7OR
+// Document modified at : Thursday, October 11, 2018 2:45:10 AM , by user : Pavel , from computer : CREA7OR
 // CELanguagesContainer.h: interface for the CELanguagesContainer class.
 #pragma once
 
 #include "CELanguage.h"
-#include <vector>
-#include <string>
 
 class CELanguagesContainer
 {

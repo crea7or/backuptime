@@ -377,14 +377,6 @@ SOURCE=.\CEActionPowerDlg.h
 # End Source File
 # Begin Source File
 
-SOURCE=.\CEActionSendMessageDlg.cpp
-# End Source File
-# Begin Source File
-
-SOURCE=.\CEActionSendMessageDlg.h
-# End Source File
-# Begin Source File
-
 SOURCE=.\CEActionShowMessageDlg.cpp
 # End Source File
 # Begin Source File
@@ -463,14 +455,6 @@ SOURCE=.\CEActionsContainer.cpp
 # Begin Source File
 
 SOURCE=.\CEActionsContainer.h
-# End Source File
-# Begin Source File
-
-SOURCE=.\CEActionSendMessage.cpp
-# End Source File
-# Begin Source File
-
-SOURCE=.\CEActionSendMessage.h
 # End Source File
 # Begin Source File
 
