@@ -1,0 +1,448 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|Win32">
+      <Configuration>Debug</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|Win32">
+      <Configuration>Release</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <SccProjectName />
+    <SccLocalPath />
+    <Keyword>MFCProj</Keyword>
+    <ProjectGuid>{230A4968-5864-4644-8AFD-126982F8B589}</ProjectGuid>
+    <WindowsTargetPlatformVersion>8.1</WindowsTargetPlatformVersion>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <PlatformToolset>v110_xp</PlatformToolset>
+    <UseOfMfc>Static</UseOfMfc>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <PlatformToolset>v110_xp</PlatformToolset>
+    <UseOfMfc>Dynamic</UseOfMfc>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <ImportGroup Label="ExtensionSettings">
+  </ImportGroup>
+  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'" Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+    <Import Project="$(VCTargetsPath)Microsoft.Cpp.UpgradeFromVC60.props" />
+  </ImportGroup>
+  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'" Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+    <Import Project="$(VCTargetsPath)Microsoft.Cpp.UpgradeFromVC60.props" />
+  </ImportGroup>
+  <PropertyGroup Label="UserMacros" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+    <OutDir>.\Debug\</OutDir>
+    <IntDir>.\Debug\</IntDir>
+    <LinkIncremental>true</LinkIncremental>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <OutDir>.\Release\</OutDir>
+    <IntDir>.\Release\</IntDir>
+    <LinkIncremental>false</LinkIncremental>
+  </PropertyGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+    <ClCompile>
+      <RuntimeLibrary>MultiThreadedDebugDLL</RuntimeLibrary>
+      <InlineFunctionExpansion>Default</InlineFunctionExpansion>
+      <FunctionLevelLinking>false</FunctionLevelLinking>
+      <Optimization>Disabled</Optimization>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <WarningLevel>Level4</WarningLevel>
+      <MinimalRebuild>true</MinimalRebuild>
+      <RuntimeTypeInfo>true</RuntimeTypeInfo>
+      <DebugInformationFormat>EditAndContinue</DebugInformationFormat>
+      <PreprocessorDefinitions>WIN32;_DEBUG;_WINDOWS;UNICODE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AssemblerListingLocation>.\Debug\</AssemblerListingLocation>
+      <PrecompiledHeaderOutputFile>.\Debug\BackUp.pch</PrecompiledHeaderOutputFile>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <PrecompiledHeaderFile>stdafx.h</PrecompiledHeaderFile>
+      <ObjectFileName>.\Debug\</ObjectFileName>
+      <ProgramDataBaseFileName>.\Debug\</ProgramDataBaseFileName>
+      <BasicRuntimeChecks>EnableFastChecks</BasicRuntimeChecks>
+    </ClCompile>
+    <Midl>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <PreprocessorDefinitions>_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <TypeLibraryName>.\Debug\BackUp.tlb</TypeLibraryName>
+      <MkTypLibCompatible>true</MkTypLibCompatible>
+      <TargetEnvironment>Win32</TargetEnvironment>
+    </Midl>
+    <ResourceCompile>
+      <Culture>0x0419</Culture>
+      <PreprocessorDefinitions>_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ResourceCompile>
+    <Bscmake>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <OutputFile>.\Debug\BackUp.bsc</OutputFile>
+    </Bscmake>
+    <Link>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <SubSystem>Windows</SubSystem>
+      <OutputFile>.\Debug\BackUp.exe</OutputFile>
+      <AdditionalDependencies>Winmm.lib;htmlhelp.lib;Shlwapi.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <EntryPointSymbol>wWinMainCRTStartup</EntryPointSymbol>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <ClCompile>
+      <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
+      <InlineFunctionExpansion>Default</InlineFunctionExpansion>
+      <StringPooling>true</StringPooling>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <Optimization>MinSpace</Optimization>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <WarningLevel>Level4</WarningLevel>
+      <RuntimeTypeInfo>true</RuntimeTypeInfo>
+      <PreprocessorDefinitions>WIN32;NDEBUG;_WINDOWS;UNICODE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AssemblerListingLocation>.\Release\</AssemblerListingLocation>
+      <BrowseInformation>true</BrowseInformation>
+      <PrecompiledHeaderOutputFile>.\Release\BackUp.pch</PrecompiledHeaderOutputFile>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <PrecompiledHeaderFile>stdafx.h</PrecompiledHeaderFile>
+      <ObjectFileName>.\Release\</ObjectFileName>
+      <ProgramDataBaseFileName>.\Release\</ProgramDataBaseFileName>
+    </ClCompile>
+    <Midl>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <PreprocessorDefinitions>NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <TypeLibraryName>.\Release\BackUp.tlb</TypeLibraryName>
+      <MkTypLibCompatible>true</MkTypLibCompatible>
+      <TargetEnvironment>Win32</TargetEnvironment>
+    </Midl>
+    <ResourceCompile>
+      <Culture>0x0419</Culture>
+      <PreprocessorDefinitions>NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ResourceCompile>
+    <Bscmake>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <OutputFile>.\Release\BackUp.bsc</OutputFile>
+    </Bscmake>
+    <Link>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <SubSystem>Windows</SubSystem>
+      <IgnoreAllDefaultLibraries>false</IgnoreAllDefaultLibraries>
+      <OutputFile>.\Release\BackUp.exe</OutputFile>
+      <AdditionalDependencies>Winmm.lib;htmlhelp.lib;Shlwapi.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <EntryPointSymbol>wWinMainCRTStartup</EntryPointSymbol>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <ClCompile Include="7zip\7zip\Common\FileStreams.cpp" />
+    <ClCompile Include="7zip\CE7Zip.cpp" />
+    <ClCompile Include="7zip\Common\IntToString.cpp" />
+    <ClCompile Include="7zip\Common\MyString.cpp" />
+    <ClCompile Include="7zip\Common\MyVector.cpp" />
+    <ClCompile Include="7zip\Common\StringConvert.cpp" />
+    <ClCompile Include="7zip\Common\Wildcard.cpp" />
+    <ClCompile Include="7zip\Windows\DLL.cpp" />
+    <ClCompile Include="7zip\Windows\FileDir.cpp" />
+    <ClCompile Include="7zip\Windows\FileFind.cpp" />
+    <ClCompile Include="7zip\Windows\FileIO.cpp" />
+    <ClCompile Include="7zip\Windows\FileName.cpp" />
+    <ClCompile Include="7zip\Windows\PropVariant.cpp" />
+    <ClCompile Include="7zip\Windows\PropVariantConversions.cpp" />
+    <ClCompile Include="AboutDlg.cpp" />
+    <ClCompile Include="BackUp.cpp" />
+    <ClCompile Include="BackUpDlg.cpp" />
+    <ClCompile Include="CButtonST.cpp" />
+    <ClCompile Include="CEAbstractContainer.cpp" />
+    <ClCompile Include="CEAction.cpp" />
+    <ClCompile Include="CEAction7Zip.cpp" />
+    <ClCompile Include="CEAction7ZipDlg.cpp" />
+    <ClCompile Include="CEActionCopy.cpp" />
+    <ClCompile Include="CEActionCopyDlg.cpp" />
+    <ClCompile Include="CEActionDelete.cpp" />
+    <ClCompile Include="CEActionDeleteDlg.cpp" />
+    <ClCompile Include="CEActionDialog.cpp" />
+    <ClCompile Include="CEActionExecute.cpp" />
+    <ClCompile Include="CEActionExecuteDlg.cpp" />
+    <ClCompile Include="CEActionPause.cpp" />
+    <ClCompile Include="CEActionPauseDlg.cpp" />
+    <ClCompile Include="CEActionPlaySound.cpp" />
+    <ClCompile Include="CEActionPlaySoundDlg.cpp" />
+    <ClCompile Include="CEActionPower.cpp" />
+    <ClCompile Include="CEActionPowerDlg.cpp" />
+    <ClCompile Include="CEActionsContainer.cpp" />
+    <ClCompile Include="CEActionShowMessage.cpp" />
+    <ClCompile Include="CEActionShowMessageDlg.cpp" />
+    <ClCompile Include="CEAddEntrysDlg.cpp" />
+    <ClCompile Include="CEAdvancedFilter.cpp" />
+    <ClCompile Include="CEAdvButton.cpp" />
+    <ClCompile Include="CEBmpButton.cpp">
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">true</ExcludedFromBuild>
+    </ClCompile>
+    <ClCompile Include="CECheckStatic.cpp" />
+    <ClCompile Include="CECore.cpp" />
+    <ClCompile Include="CEDialog.cpp" />
+    <ClCompile Include="CEEntry.cpp" />
+    <ClCompile Include="CEEntryDisk.cpp" />
+    <ClCompile Include="CEEntryFile.cpp" />
+    <ClCompile Include="CEEntryFileSystemObject.cpp" />
+    <ClCompile Include="CEEntryFolder.cpp" />
+    <ClCompile Include="CEError.cpp" />
+    <ClCompile Include="CEEvent.cpp" />
+    <ClCompile Include="CEEventsContainer.cpp" />
+    <ClCompile Include="CEEventSystem.cpp" />
+    <ClCompile Include="CEEventTime.cpp" />
+    <ClCompile Include="CEEventTimeDlg.cpp" />
+    <ClCompile Include="CEFile.cpp" />
+    <ClCompile Include="CEFileError.cpp" />
+    <ClCompile Include="CEFilesCopier.cpp">
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">true</ExcludedFromBuild>
+    </ClCompile>
+    <ClCompile Include="CEFilter.cpp" />
+    <ClCompile Include="CEFilterDlg.cpp" />
+    <ClCompile Include="CEFiltersContainer.cpp" />
+    <ClCompile Include="CEFolder.cpp" />
+    <ClCompile Include="CEFolderCustom.cpp" />
+    <ClCompile Include="CEFolderCustomDlg.cpp" />
+    <ClCompile Include="CEFolderDlg.cpp" />
+    <ClCompile Include="CEFolderDynamic.cpp" />
+    <ClCompile Include="CEFolderDynamicDlg.cpp" />
+    <ClCompile Include="CEFoldersContainer.cpp" />
+    <ClCompile Include="CEGetFromDll.cpp" />
+    <ClCompile Include="CEHelper.cpp" />
+    <ClCompile Include="CEHTTPReader.cpp" />
+    <ClCompile Include="CEImages.cpp" />
+    <ClCompile Include="CEItem.cpp" />
+    <ClCompile Include="CEItemFile.cpp" />
+    <ClCompile Include="CEItemFolder.cpp" />
+    <ClCompile Include="CEItemRoot.cpp" />
+    <ClCompile Include="CEItemsContainer.cpp" />
+    <ClCompile Include="CELanguage.cpp" />
+    <ClCompile Include="CELanguagesContainer.cpp" />
+    <ClCompile Include="CEListCtrl.cpp" />
+    <ClCompile Include="CEMemoryBuffer.cpp" />
+    <ClCompile Include="CEMessage.cpp" />
+    <ClCompile Include="CEMessageDlg.cpp" />
+    <ClCompile Include="CEMessagesContainer.cpp" />
+    <ClCompile Include="CEMMtimer.cpp" />
+    <ClCompile Include="CERegistryFolder.cpp">
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</ExcludedFromBuild>
+    </ClCompile>
+    <ClCompile Include="CERegistryItem.cpp">
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</ExcludedFromBuild>
+    </ClCompile>
+    <ClCompile Include="CERegistryValue.cpp">
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</ExcludedFromBuild>
+    </ClCompile>
+    <ClCompile Include="CEResizeDialog.cpp" />
+    <ClCompile Include="CERichEditCtrl.cpp" />
+    <ClCompile Include="CERichEditMemoryStorage.cpp" />
+    <ClCompile Include="CESchedule.cpp" />
+    <ClCompile Include="CEScheduleDlg.cpp" />
+    <ClCompile Include="CESchedulesContainer.cpp" />
+    <ClCompile Include="CESettings.cpp" />
+    <ClCompile Include="CESettingsDlg.cpp" />
+    <ClCompile Include="CESettingsInterface.cpp" />
+    <ClCompile Include="CESettingsRunTime.cpp" />
+    <ClCompile Include="CESettingsSystem.cpp" />
+    <ClCompile Include="CESettingsWindows.cpp" />
+    <ClCompile Include="CEUpdaterDlg.cpp" />
+    <ClCompile Include="CEUpdaterService.cpp" />
+    <ClCompile Include="CEWork.cpp" />
+    <ClCompile Include="CEWorksContainer.cpp" />
+    <ClCompile Include="CHyperLink.cpp" />
+    <ClCompile Include="StdAfx.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">Create</PrecompiledHeader>
+      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">stdafx.h</PrecompiledHeaderFile>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">Create</PrecompiledHeader>
+      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">stdafx.h</PrecompiledHeaderFile>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="7zip\7zip\Common\FileStreams.h" />
+    <ClInclude Include="7zip\CE7Zip.h" />
+    <ClInclude Include="7zip\Common\IntToString.h" />
+    <ClInclude Include="7zip\Common\MyString.h" />
+    <ClInclude Include="7zip\Common\MyVector.h" />
+    <ClInclude Include="7zip\Common\StringConvert.h" />
+    <ClInclude Include="7zip\Common\Wildcard.h" />
+    <ClInclude Include="7zip\Windows\DLL.h" />
+    <ClInclude Include="7zip\Windows\FileDir.h" />
+    <ClInclude Include="7zip\Windows\FileFind.h" />
+    <ClInclude Include="7zip\Windows\FileIO.h" />
+    <ClInclude Include="7zip\Windows\FileName.h" />
+    <ClInclude Include="7zip\Windows\PropVariant.h" />
+    <ClInclude Include="7zip\Windows\PropVariantConversions.h" />
+    <ClInclude Include="AboutDlg.h" />
+    <ClInclude Include="BackUp.h" />
+    <ClInclude Include="BackUpDlg.h" />
+    <ClInclude Include="CButtonST.h" />
+    <ClInclude Include="CEAbstractContainer.h" />
+    <ClInclude Include="CEAction.h" />
+    <ClInclude Include="CEAction7Zip.h" />
+    <ClInclude Include="CEAction7ZipDlg.h" />
+    <ClInclude Include="CEActionCopy.h" />
+    <ClInclude Include="CEActionCopyDlg.h" />
+    <ClInclude Include="CEActionDelete.h" />
+    <ClInclude Include="CEActionDeleteDlg.h" />
+    <ClInclude Include="CEActionDialog.h" />
+    <ClInclude Include="CEActionExecute.h" />
+    <ClInclude Include="CEActionExecuteDlg.h" />
+    <ClInclude Include="CEActionPause.h" />
+    <ClInclude Include="CEActionPauseDlg.h" />
+    <ClInclude Include="CEActionPlaySound.h" />
+    <ClInclude Include="CEActionPlaySoundDlg.h" />
+    <ClInclude Include="CEActionPower.h" />
+    <ClInclude Include="CEActionPowerDlg.h" />
+    <ClInclude Include="CEActionsContainer.h" />
+    <ClInclude Include="CEActionShowMessage.h" />
+    <ClInclude Include="CEActionShowMessageDlg.h" />
+    <ClInclude Include="CEAddEntrysDlg.h" />
+    <ClInclude Include="CEAdvancedFilter.h" />
+    <ClInclude Include="CEAdvButton.h" />
+    <ClInclude Include="CEBmpButton.h">
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">true</ExcludedFromBuild>
+    </ClInclude>
+    <ClInclude Include="CECheckStatic.h" />
+    <ClInclude Include="CECore.h" />
+    <ClInclude Include="CECriticalSection.h" />
+    <ClInclude Include="CEDialog.h" />
+    <ClInclude Include="CEEntry.h" />
+    <ClInclude Include="CEEntryDisk.h" />
+    <ClInclude Include="CEEntryFile.h" />
+    <ClInclude Include="CEEntryFileSystemObject.h" />
+    <ClInclude Include="CEEntryFolder.h" />
+    <ClInclude Include="CEError.h" />
+    <ClInclude Include="CEEvent.h" />
+    <ClInclude Include="CEEventsContainer.h" />
+    <ClInclude Include="CEEventSystem.h" />
+    <ClInclude Include="CEEventTime.h" />
+    <ClInclude Include="CEEventTimeDlg.h" />
+    <ClInclude Include="CEFile.h" />
+    <ClInclude Include="CEFileError.h" />
+    <ClInclude Include="CEFilesCopier.h">
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">true</ExcludedFromBuild>
+    </ClInclude>
+    <ClInclude Include="CEFilter.h" />
+    <ClInclude Include="CEFilterDlg.h" />
+    <ClInclude Include="CEFiltersContainer.h" />
+    <ClInclude Include="CEFolder.h" />
+    <ClInclude Include="CEFolderCustom.h" />
+    <ClInclude Include="CEFolderCustomDlg.h" />
+    <ClInclude Include="CEFolderDlg.h" />
+    <ClInclude Include="CEFolderDynamic.h" />
+    <ClInclude Include="CEFolderDynamicDlg.h" />
+    <ClInclude Include="CEFoldersContainer.h" />
+    <ClInclude Include="CEGetFromDll.h" />
+    <ClInclude Include="CEHelper.h" />
+    <ClInclude Include="CEHTTPReader.h" />
+    <ClInclude Include="CEImages.h" />
+    <ClInclude Include="CEItem.h" />
+    <ClInclude Include="CEItemFile.h" />
+    <ClInclude Include="CEItemFolder.h" />
+    <ClInclude Include="CEItemRoot.h" />
+    <ClInclude Include="CEItemsContainer.h" />
+    <ClInclude Include="CELanguage.h" />
+    <ClInclude Include="CELanguagesContainer.h" />
+    <ClInclude Include="CEListCtrl.h" />
+    <ClInclude Include="CEMemDC.h" />
+    <ClInclude Include="CEMemoryBuffer.h" />
+    <ClInclude Include="CEMessage.h" />
+    <ClInclude Include="CEMessageDlg.h" />
+    <ClInclude Include="CEMessagesContainer.h" />
+    <ClInclude Include="CEMMtimer.h" />
+    <ClInclude Include="CEOArray.h" />
+    <ClInclude Include="CEPtrArray.h" />
+    <ClInclude Include="CEPtrAutoArray.h" />
+    <ClInclude Include="CERegistryFolder.h">
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</ExcludedFromBuild>
+    </ClInclude>
+    <ClInclude Include="CERegistryItem.h">
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</ExcludedFromBuild>
+    </ClInclude>
+    <ClInclude Include="CERegistryValue.h">
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</ExcludedFromBuild>
+    </ClInclude>
+    <ClInclude Include="CEResizeDialog.h" />
+    <ClInclude Include="CERichEditCtrl.h" />
+    <ClInclude Include="CERichEditMemoryStorage.h" />
+    <ClInclude Include="CESchedule.h" />
+    <ClInclude Include="CEScheduleDlg.h" />
+    <ClInclude Include="CESchedulesContainer.h" />
+    <ClInclude Include="CESettings.h" />
+    <ClInclude Include="CESettingsDlg.h" />
+    <ClInclude Include="CESettingsInterface.h" />
+    <ClInclude Include="CESettingsRunTime.h" />
+    <ClInclude Include="CESettingsSystem.h" />
+    <ClInclude Include="CESettingsWindows.h" />
+    <ClInclude Include="CEUpdaterDlg.h" />
+    <ClInclude Include="CEUpdaterService.h" />
+    <ClInclude Include="CEWork.h" />
+    <ClInclude Include="CEWorksContainer.h" />
+    <ClInclude Include="CHyperLink.h" />
+    <ClInclude Include="Definitions.h" />
+    <ClInclude Include="Resource.h" />
+    <ClInclude Include="StdAfx.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <Image Include="res\Action.ico" />
+    <Image Include="res\Actions.ico" />
+    <Image Include="res\BackUp.ico" />
+    <Image Include="res\error.ico" />
+    <Image Include="res\error_big.ico" />
+    <Image Include="res\events.ico" />
+    <Image Include="res\event_system.ico" />
+    <Image Include="res\event_time.ico" />
+    <Image Include="res\filter.ico" />
+    <Image Include="res\folder.ico" />
+    <Image Include="res\folder_custom.ico" />
+    <Image Include="res\folder_dynamic.ico" />
+    <Image Include="res\ftp_file.ico" />
+    <Image Include="res\ftp_folder.ico" />
+    <Image Include="res\ftp_folder_look.ico" />
+    <Image Include="res\ftp_server.ico" />
+    <Image Include="res\help_small.ico" />
+    <Image Include="res\info.ico" />
+    <Image Include="res\info_big.ico" />
+    <Image Include="res\logotype.bmp" />
+    <Image Include="res\Messages.ico" />
+    <Image Include="res\question.ico" />
+    <Image Include="res\question_big.ico" />
+    <Image Include="res\schedule.ico" />
+    <Image Include="res\schedules.ico" />
+    <Image Include="res\schedule_gray.ico" />
+    <Image Include="res\toolbar_about.ico" />
+    <Image Include="res\toolbar_delete.ico" />
+    <Image Include="res\toolbar_edit.ico" />
+    <Image Include="res\toolbar_help.ico" />
+    <Image Include="res\toolbar_new.ico" />
+    <Image Include="res\toolbar_run.ico" />
+    <Image Include="res\toolbar_settings.ico" />
+    <Image Include="res\tray_off.ico" />
+    <Image Include="res\tray_on.ico" />
+    <Image Include="res\warning.ico" />
+    <Image Include="res\warning_big.ico" />
+  </ItemGroup>
+  <ItemGroup>
+    <ResourceCompile Include="BackUp.rc" />
+  </ItemGroup>
+  <ItemGroup>
+    <CustomBuild Include="res\BackUp.rc2" />
+    <CustomBuild Include="res\handy.cur" />
+  </ItemGroup>
+  <ItemGroup>
+    <Manifest Include="res\backuptime.exe.manifest" />
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <ImportGroup Label="ExtensionTargets">
+  </ImportGroup>
+</Project>

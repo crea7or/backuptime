@@ -1,0 +1,896 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="Source Files">
+      <UniqueIdentifier>{cb91c69d-97e1-431a-aa6f-f46f10788fbc}</UniqueIdentifier>
+      <Extensions>cpp;c;cxx;rc;def;r;odl;idl;hpj;bat</Extensions>
+    </Filter>
+    <Filter Include="Header Files">
+      <UniqueIdentifier>{150a7a2f-1731-4847-ade3-523fb0f45b4f}</UniqueIdentifier>
+      <Extensions>h;hpp;hxx;hm;inl</Extensions>
+    </Filter>
+    <Filter Include="Resource Files">
+      <UniqueIdentifier>{43489078-0c6d-4c99-bb25-997c21daf214}</UniqueIdentifier>
+      <Extensions>ico;cur;bmp;dlg;rc2;rct;bin;rgs;gif;jpg;jpeg;jpe</Extensions>
+    </Filter>
+    <Filter Include="Core Classes">
+      <UniqueIdentifier>{38ed17ad-037d-4a47-94a9-386e825c9f86}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Core Classes\Actions">
+      <UniqueIdentifier>{9874e8d5-2a44-49ac-ac44-a8cc2b1bfbfc}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Core Classes\Actions\Actions Dialogs">
+      <UniqueIdentifier>{69966fea-886e-49fe-8947-3e4d2e19493b}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Core Classes\Schedules">
+      <UniqueIdentifier>{de9be531-5787-4a1d-a7e2-e9dd82370010}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Core Classes\Schedules\Schedules Dialogs">
+      <UniqueIdentifier>{23aee29c-59fe-405d-854c-7c2fa1dc5fa3}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Core Classes\Events">
+      <UniqueIdentifier>{1434362c-b404-499a-a5f2-f124e0b5820b}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Core Classes\Events\Events Dialogs">
+      <UniqueIdentifier>{8918e4be-b71b-419a-bd22-e1ecf885f479}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Core Classes\Messages">
+      <UniqueIdentifier>{9ea88427-20b4-42e1-b5d3-a7d3ad52cc90}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Core Classes\Messages\Messages Dialogs">
+      <UniqueIdentifier>{1006e486-7bca-4b22-aabe-dfac9fa3d76e}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Core Classes\Folders">
+      <UniqueIdentifier>{2a7e7041-7a1f-4a94-b0fc-f1d0116a353c}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Core Classes\Folders\Folders Dialogs">
+      <UniqueIdentifier>{4a11727f-9c2d-452a-b2e8-7d063f2a1c34}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Core Classes\Filters">
+      <UniqueIdentifier>{79c19341-5668-4b1f-9c22-0c4b1e13aac4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Core Classes\Filters\Filters Dialogs">
+      <UniqueIdentifier>{edee64eb-a24e-4cc4-b142-1e3394528c6c}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Core Classes\Work classes">
+      <UniqueIdentifier>{89260230-bee1-4437-b1ee-d1a2850a7d53}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Core Classes\Items">
+      <UniqueIdentifier>{d63b05fb-4b87-4ae6-b726-270a08fd683e}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Core Classes\Entrys">
+      <UniqueIdentifier>{5bc0236a-6bcc-40c1-ab86-6dfabea76ca0}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Controls Classes">
+      <UniqueIdentifier>{0815ec47-97ba-484c-b56b-23b609151fcf}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="System Classes">
+      <UniqueIdentifier>{102b3145-ed77-43e7-9611-dddd5ef8d9bc}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Interface Casses">
+      <UniqueIdentifier>{1f26354d-821b-4c1d-83b4-2e87f627894b}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Dialogs Files">
+      <UniqueIdentifier>{6d945cd8-32f7-43b4-bfe5-c8fbfb029174}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Settings Classess">
+      <UniqueIdentifier>{d759e13f-7aa6-4285-add7-28acb49472e7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Registry Classes">
+      <UniqueIdentifier>{171c7939-7743-4783-bcdf-e4bba78bf822}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Services Classes">
+      <UniqueIdentifier>{157daa96-5fdd-44bb-8315-bd12647f3fb2}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="7zip">
+      <UniqueIdentifier>{cd898df7-3dcc-447d-bb27-904364c8b192}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="7zip\Windows">
+      <UniqueIdentifier>{8501f56a-3028-42b0-a7a5-4fc72fa23642}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="7zip\Common">
+      <UniqueIdentifier>{97928ad1-e628-4100-947d-d5f12bbb155b}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="7zip\7zip Common">
+      <UniqueIdentifier>{9bbd9208-fb18-4b85-99ae-34345bfdf9bb}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="BackUp.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="BackUpDlg.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="StdAfx.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="CEAction7ZipDlg.cpp">
+      <Filter>Core Classes\Actions\Actions Dialogs</Filter>
+    </ClCompile>
+    <ClCompile Include="CEActionCopyDlg.cpp">
+      <Filter>Core Classes\Actions\Actions Dialogs</Filter>
+    </ClCompile>
+    <ClCompile Include="CEActionDeleteDlg.cpp">
+      <Filter>Core Classes\Actions\Actions Dialogs</Filter>
+    </ClCompile>
+    <ClCompile Include="CEActionDialog.cpp">
+      <Filter>Core Classes\Actions\Actions Dialogs</Filter>
+    </ClCompile>
+    <ClCompile Include="CEActionExecuteDlg.cpp">
+      <Filter>Core Classes\Actions\Actions Dialogs</Filter>
+    </ClCompile>
+    <ClCompile Include="CEActionPauseDlg.cpp">
+      <Filter>Core Classes\Actions\Actions Dialogs</Filter>
+    </ClCompile>
+    <ClCompile Include="CEActionPlaySoundDlg.cpp">
+      <Filter>Core Classes\Actions\Actions Dialogs</Filter>
+    </ClCompile>
+    <ClCompile Include="CEActionPowerDlg.cpp">
+      <Filter>Core Classes\Actions\Actions Dialogs</Filter>
+    </ClCompile>
+    <ClCompile Include="CEActionShowMessageDlg.cpp">
+      <Filter>Core Classes\Actions\Actions Dialogs</Filter>
+    </ClCompile>
+    <ClCompile Include="CEAction.cpp">
+      <Filter>Core Classes\Actions</Filter>
+    </ClCompile>
+    <ClCompile Include="CEAction7Zip.cpp">
+      <Filter>Core Classes\Actions</Filter>
+    </ClCompile>
+    <ClCompile Include="CEActionCopy.cpp">
+      <Filter>Core Classes\Actions</Filter>
+    </ClCompile>
+    <ClCompile Include="CEActionDelete.cpp">
+      <Filter>Core Classes\Actions</Filter>
+    </ClCompile>
+    <ClCompile Include="CEActionExecute.cpp">
+      <Filter>Core Classes\Actions</Filter>
+    </ClCompile>
+    <ClCompile Include="CEActionPause.cpp">
+      <Filter>Core Classes\Actions</Filter>
+    </ClCompile>
+    <ClCompile Include="CEActionPlaySound.cpp">
+      <Filter>Core Classes\Actions</Filter>
+    </ClCompile>
+    <ClCompile Include="CEActionPower.cpp">
+      <Filter>Core Classes\Actions</Filter>
+    </ClCompile>
+    <ClCompile Include="CEActionsContainer.cpp">
+      <Filter>Core Classes\Actions</Filter>
+    </ClCompile>
+    <ClCompile Include="CEActionShowMessage.cpp">
+      <Filter>Core Classes\Actions</Filter>
+    </ClCompile>
+    <ClCompile Include="CEAdvancedFilter.cpp">
+      <Filter>Core Classes\Actions</Filter>
+    </ClCompile>
+    <ClCompile Include="CEScheduleDlg.cpp">
+      <Filter>Core Classes\Schedules\Schedules Dialogs</Filter>
+    </ClCompile>
+    <ClCompile Include="CESchedule.cpp">
+      <Filter>Core Classes\Schedules</Filter>
+    </ClCompile>
+    <ClCompile Include="CESchedulesContainer.cpp">
+      <Filter>Core Classes\Schedules</Filter>
+    </ClCompile>
+    <ClCompile Include="CEEventTimeDlg.cpp">
+      <Filter>Core Classes\Events\Events Dialogs</Filter>
+    </ClCompile>
+    <ClCompile Include="CEEvent.cpp">
+      <Filter>Core Classes\Events</Filter>
+    </ClCompile>
+    <ClCompile Include="CEEventsContainer.cpp">
+      <Filter>Core Classes\Events</Filter>
+    </ClCompile>
+    <ClCompile Include="CEEventSystem.cpp">
+      <Filter>Core Classes\Events</Filter>
+    </ClCompile>
+    <ClCompile Include="CEEventTime.cpp">
+      <Filter>Core Classes\Events</Filter>
+    </ClCompile>
+    <ClCompile Include="CEMessageDlg.cpp">
+      <Filter>Core Classes\Messages\Messages Dialogs</Filter>
+    </ClCompile>
+    <ClCompile Include="CEMessage.cpp">
+      <Filter>Core Classes\Messages</Filter>
+    </ClCompile>
+    <ClCompile Include="CEMessagesContainer.cpp">
+      <Filter>Core Classes\Messages</Filter>
+    </ClCompile>
+    <ClCompile Include="CEFolderCustomDlg.cpp">
+      <Filter>Core Classes\Folders\Folders Dialogs</Filter>
+    </ClCompile>
+    <ClCompile Include="CEFolderDlg.cpp">
+      <Filter>Core Classes\Folders\Folders Dialogs</Filter>
+    </ClCompile>
+    <ClCompile Include="CEFolderDynamicDlg.cpp">
+      <Filter>Core Classes\Folders\Folders Dialogs</Filter>
+    </ClCompile>
+    <ClCompile Include="CEFolder.cpp">
+      <Filter>Core Classes\Folders</Filter>
+    </ClCompile>
+    <ClCompile Include="CEFolderCustom.cpp">
+      <Filter>Core Classes\Folders</Filter>
+    </ClCompile>
+    <ClCompile Include="CEFolderDynamic.cpp">
+      <Filter>Core Classes\Folders</Filter>
+    </ClCompile>
+    <ClCompile Include="CEFoldersContainer.cpp">
+      <Filter>Core Classes\Folders</Filter>
+    </ClCompile>
+    <ClCompile Include="CEFilterDlg.cpp">
+      <Filter>Core Classes\Filters\Filters Dialogs</Filter>
+    </ClCompile>
+    <ClCompile Include="CEFilter.cpp">
+      <Filter>Core Classes\Filters</Filter>
+    </ClCompile>
+    <ClCompile Include="CEFiltersContainer.cpp">
+      <Filter>Core Classes\Filters</Filter>
+    </ClCompile>
+    <ClCompile Include="CEWork.cpp">
+      <Filter>Core Classes\Work classes</Filter>
+    </ClCompile>
+    <ClCompile Include="CEWorksContainer.cpp">
+      <Filter>Core Classes\Work classes</Filter>
+    </ClCompile>
+    <ClCompile Include="CEItem.cpp">
+      <Filter>Core Classes\Items</Filter>
+    </ClCompile>
+    <ClCompile Include="CEItemFile.cpp">
+      <Filter>Core Classes\Items</Filter>
+    </ClCompile>
+    <ClCompile Include="CEItemFolder.cpp">
+      <Filter>Core Classes\Items</Filter>
+    </ClCompile>
+    <ClCompile Include="CEItemRoot.cpp">
+      <Filter>Core Classes\Items</Filter>
+    </ClCompile>
+    <ClCompile Include="CEItemsContainer.cpp">
+      <Filter>Core Classes\Items</Filter>
+    </ClCompile>
+    <ClCompile Include="CEEntryDisk.cpp">
+      <Filter>Core Classes\Entrys</Filter>
+    </ClCompile>
+    <ClCompile Include="CEEntryFile.cpp">
+      <Filter>Core Classes\Entrys</Filter>
+    </ClCompile>
+    <ClCompile Include="CEEntryFileSystemObject.cpp">
+      <Filter>Core Classes\Entrys</Filter>
+    </ClCompile>
+    <ClCompile Include="CEEntryFolder.cpp">
+      <Filter>Core Classes\Entrys</Filter>
+    </ClCompile>
+    <ClCompile Include="CEAbstractContainer.cpp">
+      <Filter>Core Classes</Filter>
+    </ClCompile>
+    <ClCompile Include="CEAddEntrysDlg.cpp">
+      <Filter>Core Classes</Filter>
+    </ClCompile>
+    <ClCompile Include="CECore.cpp">
+      <Filter>Core Classes</Filter>
+    </ClCompile>
+    <ClCompile Include="CEEntry.cpp">
+      <Filter>Core Classes</Filter>
+    </ClCompile>
+    <ClCompile Include="CButtonST.cpp">
+      <Filter>Controls Classes</Filter>
+    </ClCompile>
+    <ClCompile Include="CEAdvButton.cpp">
+      <Filter>Controls Classes</Filter>
+    </ClCompile>
+    <ClCompile Include="CEBmpButton.cpp">
+      <Filter>Controls Classes</Filter>
+    </ClCompile>
+    <ClCompile Include="CECheckStatic.cpp">
+      <Filter>Controls Classes</Filter>
+    </ClCompile>
+    <ClCompile Include="CEListCtrl.cpp">
+      <Filter>Controls Classes</Filter>
+    </ClCompile>
+    <ClCompile Include="CHyperLink.cpp">
+      <Filter>Controls Classes</Filter>
+    </ClCompile>
+    <ClCompile Include="CEError.cpp">
+      <Filter>System Classes</Filter>
+    </ClCompile>
+    <ClCompile Include="CEFile.cpp">
+      <Filter>System Classes</Filter>
+    </ClCompile>
+    <ClCompile Include="CEFileError.cpp">
+      <Filter>System Classes</Filter>
+    </ClCompile>
+    <ClCompile Include="CEFilesCopier.cpp">
+      <Filter>System Classes</Filter>
+    </ClCompile>
+    <ClCompile Include="CEGetFromDll.cpp">
+      <Filter>System Classes</Filter>
+    </ClCompile>
+    <ClCompile Include="CEHelper.cpp">
+      <Filter>System Classes</Filter>
+    </ClCompile>
+    <ClCompile Include="CEMemoryBuffer.cpp">
+      <Filter>System Classes</Filter>
+    </ClCompile>
+    <ClCompile Include="CEMMtimer.cpp">
+      <Filter>System Classes</Filter>
+    </ClCompile>
+    <ClCompile Include="CEImages.cpp">
+      <Filter>Interface Casses</Filter>
+    </ClCompile>
+    <ClCompile Include="CELanguage.cpp">
+      <Filter>Interface Casses</Filter>
+    </ClCompile>
+    <ClCompile Include="CELanguagesContainer.cpp">
+      <Filter>Interface Casses</Filter>
+    </ClCompile>
+    <ClCompile Include="AboutDlg.cpp">
+      <Filter>Dialogs Files</Filter>
+    </ClCompile>
+    <ClCompile Include="CEDialog.cpp">
+      <Filter>Dialogs Files</Filter>
+    </ClCompile>
+    <ClCompile Include="CEResizeDialog.cpp">
+      <Filter>Dialogs Files</Filter>
+    </ClCompile>
+    <ClCompile Include="CEUpdaterDlg.cpp">
+      <Filter>Dialogs Files</Filter>
+    </ClCompile>
+    <ClCompile Include="CESettings.cpp">
+      <Filter>Settings Classess</Filter>
+    </ClCompile>
+    <ClCompile Include="CESettingsDlg.cpp">
+      <Filter>Settings Classess</Filter>
+    </ClCompile>
+    <ClCompile Include="CESettingsInterface.cpp">
+      <Filter>Settings Classess</Filter>
+    </ClCompile>
+    <ClCompile Include="CESettingsRunTime.cpp">
+      <Filter>Settings Classess</Filter>
+    </ClCompile>
+    <ClCompile Include="CESettingsSystem.cpp">
+      <Filter>Settings Classess</Filter>
+    </ClCompile>
+    <ClCompile Include="CESettingsWindows.cpp">
+      <Filter>Settings Classess</Filter>
+    </ClCompile>
+    <ClCompile Include="CERegistryFolder.cpp">
+      <Filter>Registry Classes</Filter>
+    </ClCompile>
+    <ClCompile Include="CERegistryItem.cpp">
+      <Filter>Registry Classes</Filter>
+    </ClCompile>
+    <ClCompile Include="CERegistryValue.cpp">
+      <Filter>Registry Classes</Filter>
+    </ClCompile>
+    <ClCompile Include="CEHTTPReader.cpp">
+      <Filter>Services Classes</Filter>
+    </ClCompile>
+    <ClCompile Include="CERichEditCtrl.cpp">
+      <Filter>Services Classes</Filter>
+    </ClCompile>
+    <ClCompile Include="CERichEditMemoryStorage.cpp">
+      <Filter>Services Classes</Filter>
+    </ClCompile>
+    <ClCompile Include="CEUpdaterService.cpp">
+      <Filter>Services Classes</Filter>
+    </ClCompile>
+    <ClCompile Include="7zip\Windows\DLL.cpp">
+      <Filter>7zip\Windows</Filter>
+    </ClCompile>
+    <ClCompile Include="7zip\Windows\FileDir.cpp">
+      <Filter>7zip\Windows</Filter>
+    </ClCompile>
+    <ClCompile Include="7zip\Windows\FileFind.cpp">
+      <Filter>7zip\Windows</Filter>
+    </ClCompile>
+    <ClCompile Include="7zip\Windows\FileIO.cpp">
+      <Filter>7zip\Windows</Filter>
+    </ClCompile>
+    <ClCompile Include="7zip\Windows\FileName.cpp">
+      <Filter>7zip\Windows</Filter>
+    </ClCompile>
+    <ClCompile Include="7zip\Windows\PropVariant.cpp">
+      <Filter>7zip\Windows</Filter>
+    </ClCompile>
+    <ClCompile Include="7zip\Windows\PropVariantConversions.cpp">
+      <Filter>7zip\Windows</Filter>
+    </ClCompile>
+    <ClCompile Include="7zip\Common\IntToString.cpp">
+      <Filter>7zip\Common</Filter>
+    </ClCompile>
+    <ClCompile Include="7zip\Common\MyString.cpp">
+      <Filter>7zip\Common</Filter>
+    </ClCompile>
+    <ClCompile Include="7zip\Common\MyVector.cpp">
+      <Filter>7zip\Common</Filter>
+    </ClCompile>
+    <ClCompile Include="7zip\Common\StringConvert.cpp">
+      <Filter>7zip\Common</Filter>
+    </ClCompile>
+    <ClCompile Include="7zip\Common\Wildcard.cpp">
+      <Filter>7zip\Common</Filter>
+    </ClCompile>
+    <ClCompile Include="7zip\7zip\Common\FileStreams.cpp">
+      <Filter>7zip\7zip Common</Filter>
+    </ClCompile>
+    <ClCompile Include="7zip\CE7Zip.cpp">
+      <Filter>7zip</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="BackUp.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="BackUpDlg.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="CEMemDC.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Definitions.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Resource.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="StdAfx.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="CEAction7ZipDlg.h">
+      <Filter>Core Classes\Actions\Actions Dialogs</Filter>
+    </ClInclude>
+    <ClInclude Include="CEActionCopyDlg.h">
+      <Filter>Core Classes\Actions\Actions Dialogs</Filter>
+    </ClInclude>
+    <ClInclude Include="CEActionDeleteDlg.h">
+      <Filter>Core Classes\Actions\Actions Dialogs</Filter>
+    </ClInclude>
+    <ClInclude Include="CEActionDialog.h">
+      <Filter>Core Classes\Actions\Actions Dialogs</Filter>
+    </ClInclude>
+    <ClInclude Include="CEActionExecuteDlg.h">
+      <Filter>Core Classes\Actions\Actions Dialogs</Filter>
+    </ClInclude>
+    <ClInclude Include="CEActionPauseDlg.h">
+      <Filter>Core Classes\Actions\Actions Dialogs</Filter>
+    </ClInclude>
+    <ClInclude Include="CEActionPlaySoundDlg.h">
+      <Filter>Core Classes\Actions\Actions Dialogs</Filter>
+    </ClInclude>
+    <ClInclude Include="CEActionPowerDlg.h">
+      <Filter>Core Classes\Actions\Actions Dialogs</Filter>
+    </ClInclude>
+    <ClInclude Include="CEActionShowMessageDlg.h">
+      <Filter>Core Classes\Actions\Actions Dialogs</Filter>
+    </ClInclude>
+    <ClInclude Include="CEAction.h">
+      <Filter>Core Classes\Actions</Filter>
+    </ClInclude>
+    <ClInclude Include="CEAction7Zip.h">
+      <Filter>Core Classes\Actions</Filter>
+    </ClInclude>
+    <ClInclude Include="CEActionCopy.h">
+      <Filter>Core Classes\Actions</Filter>
+    </ClInclude>
+    <ClInclude Include="CEActionDelete.h">
+      <Filter>Core Classes\Actions</Filter>
+    </ClInclude>
+    <ClInclude Include="CEActionExecute.h">
+      <Filter>Core Classes\Actions</Filter>
+    </ClInclude>
+    <ClInclude Include="CEActionPause.h">
+      <Filter>Core Classes\Actions</Filter>
+    </ClInclude>
+    <ClInclude Include="CEActionPlaySound.h">
+      <Filter>Core Classes\Actions</Filter>
+    </ClInclude>
+    <ClInclude Include="CEActionPower.h">
+      <Filter>Core Classes\Actions</Filter>
+    </ClInclude>
+    <ClInclude Include="CEActionsContainer.h">
+      <Filter>Core Classes\Actions</Filter>
+    </ClInclude>
+    <ClInclude Include="CEActionShowMessage.h">
+      <Filter>Core Classes\Actions</Filter>
+    </ClInclude>
+    <ClInclude Include="CEAdvancedFilter.h">
+      <Filter>Core Classes\Actions</Filter>
+    </ClInclude>
+    <ClInclude Include="CEScheduleDlg.h">
+      <Filter>Core Classes\Schedules\Schedules Dialogs</Filter>
+    </ClInclude>
+    <ClInclude Include="CESchedule.h">
+      <Filter>Core Classes\Schedules</Filter>
+    </ClInclude>
+    <ClInclude Include="CESchedulesContainer.h">
+      <Filter>Core Classes\Schedules</Filter>
+    </ClInclude>
+    <ClInclude Include="CEEventTimeDlg.h">
+      <Filter>Core Classes\Events\Events Dialogs</Filter>
+    </ClInclude>
+    <ClInclude Include="CEEvent.h">
+      <Filter>Core Classes\Events</Filter>
+    </ClInclude>
+    <ClInclude Include="CEEventsContainer.h">
+      <Filter>Core Classes\Events</Filter>
+    </ClInclude>
+    <ClInclude Include="CEEventSystem.h">
+      <Filter>Core Classes\Events</Filter>
+    </ClInclude>
+    <ClInclude Include="CEEventTime.h">
+      <Filter>Core Classes\Events</Filter>
+    </ClInclude>
+    <ClInclude Include="CEMessageDlg.h">
+      <Filter>Core Classes\Messages\Messages Dialogs</Filter>
+    </ClInclude>
+    <ClInclude Include="CEMessage.h">
+      <Filter>Core Classes\Messages</Filter>
+    </ClInclude>
+    <ClInclude Include="CEMessagesContainer.h">
+      <Filter>Core Classes\Messages</Filter>
+    </ClInclude>
+    <ClInclude Include="CEFolderCustomDlg.h">
+      <Filter>Core Classes\Folders\Folders Dialogs</Filter>
+    </ClInclude>
+    <ClInclude Include="CEFolderDlg.h">
+      <Filter>Core Classes\Folders\Folders Dialogs</Filter>
+    </ClInclude>
+    <ClInclude Include="CEFolderDynamicDlg.h">
+      <Filter>Core Classes\Folders\Folders Dialogs</Filter>
+    </ClInclude>
+    <ClInclude Include="CEFolder.h">
+      <Filter>Core Classes\Folders</Filter>
+    </ClInclude>
+    <ClInclude Include="CEFolderCustom.h">
+      <Filter>Core Classes\Folders</Filter>
+    </ClInclude>
+    <ClInclude Include="CEFolderDynamic.h">
+      <Filter>Core Classes\Folders</Filter>
+    </ClInclude>
+    <ClInclude Include="CEFoldersContainer.h">
+      <Filter>Core Classes\Folders</Filter>
+    </ClInclude>
+    <ClInclude Include="CEFilterDlg.h">
+      <Filter>Core Classes\Filters\Filters Dialogs</Filter>
+    </ClInclude>
+    <ClInclude Include="CEFilter.h">
+      <Filter>Core Classes\Filters</Filter>
+    </ClInclude>
+    <ClInclude Include="CEFiltersContainer.h">
+      <Filter>Core Classes\Filters</Filter>
+    </ClInclude>
+    <ClInclude Include="CEWork.h">
+      <Filter>Core Classes\Work classes</Filter>
+    </ClInclude>
+    <ClInclude Include="CEWorksContainer.h">
+      <Filter>Core Classes\Work classes</Filter>
+    </ClInclude>
+    <ClInclude Include="CEItem.h">
+      <Filter>Core Classes\Items</Filter>
+    </ClInclude>
+    <ClInclude Include="CEItemFile.h">
+      <Filter>Core Classes\Items</Filter>
+    </ClInclude>
+    <ClInclude Include="CEItemFolder.h">
+      <Filter>Core Classes\Items</Filter>
+    </ClInclude>
+    <ClInclude Include="CEItemRoot.h">
+      <Filter>Core Classes\Items</Filter>
+    </ClInclude>
+    <ClInclude Include="CEItemsContainer.h">
+      <Filter>Core Classes\Items</Filter>
+    </ClInclude>
+    <ClInclude Include="CEEntryDisk.h">
+      <Filter>Core Classes\Entrys</Filter>
+    </ClInclude>
+    <ClInclude Include="CEEntryFile.h">
+      <Filter>Core Classes\Entrys</Filter>
+    </ClInclude>
+    <ClInclude Include="CEEntryFileSystemObject.h">
+      <Filter>Core Classes\Entrys</Filter>
+    </ClInclude>
+    <ClInclude Include="CEEntryFolder.h">
+      <Filter>Core Classes\Entrys</Filter>
+    </ClInclude>
+    <ClInclude Include="CEAbstractContainer.h">
+      <Filter>Core Classes</Filter>
+    </ClInclude>
+    <ClInclude Include="CEAddEntrysDlg.h">
+      <Filter>Core Classes</Filter>
+    </ClInclude>
+    <ClInclude Include="CECore.h">
+      <Filter>Core Classes</Filter>
+    </ClInclude>
+    <ClInclude Include="CEEntry.h">
+      <Filter>Core Classes</Filter>
+    </ClInclude>
+    <ClInclude Include="CButtonST.h">
+      <Filter>Controls Classes</Filter>
+    </ClInclude>
+    <ClInclude Include="CEAdvButton.h">
+      <Filter>Controls Classes</Filter>
+    </ClInclude>
+    <ClInclude Include="CEBmpButton.h">
+      <Filter>Controls Classes</Filter>
+    </ClInclude>
+    <ClInclude Include="CECheckStatic.h">
+      <Filter>Controls Classes</Filter>
+    </ClInclude>
+    <ClInclude Include="CEListCtrl.h">
+      <Filter>Controls Classes</Filter>
+    </ClInclude>
+    <ClInclude Include="CHyperLink.h">
+      <Filter>Controls Classes</Filter>
+    </ClInclude>
+    <ClInclude Include="CECriticalSection.h">
+      <Filter>System Classes</Filter>
+    </ClInclude>
+    <ClInclude Include="CEError.h">
+      <Filter>System Classes</Filter>
+    </ClInclude>
+    <ClInclude Include="CEFile.h">
+      <Filter>System Classes</Filter>
+    </ClInclude>
+    <ClInclude Include="CEFileError.h">
+      <Filter>System Classes</Filter>
+    </ClInclude>
+    <ClInclude Include="CEFilesCopier.h">
+      <Filter>System Classes</Filter>
+    </ClInclude>
+    <ClInclude Include="CEGetFromDll.h">
+      <Filter>System Classes</Filter>
+    </ClInclude>
+    <ClInclude Include="CEHelper.h">
+      <Filter>System Classes</Filter>
+    </ClInclude>
+    <ClInclude Include="CEMemoryBuffer.h">
+      <Filter>System Classes</Filter>
+    </ClInclude>
+    <ClInclude Include="CEMMtimer.h">
+      <Filter>System Classes</Filter>
+    </ClInclude>
+    <ClInclude Include="CEOArray.h">
+      <Filter>System Classes</Filter>
+    </ClInclude>
+    <ClInclude Include="CEPtrArray.h">
+      <Filter>System Classes</Filter>
+    </ClInclude>
+    <ClInclude Include="CEPtrAutoArray.h">
+      <Filter>System Classes</Filter>
+    </ClInclude>
+    <ClInclude Include="CEImages.h">
+      <Filter>Interface Casses</Filter>
+    </ClInclude>
+    <ClInclude Include="CELanguage.h">
+      <Filter>Interface Casses</Filter>
+    </ClInclude>
+    <ClInclude Include="CELanguagesContainer.h">
+      <Filter>Interface Casses</Filter>
+    </ClInclude>
+    <ClInclude Include="AboutDlg.h">
+      <Filter>Dialogs Files</Filter>
+    </ClInclude>
+    <ClInclude Include="CEDialog.h">
+      <Filter>Dialogs Files</Filter>
+    </ClInclude>
+    <ClInclude Include="CEResizeDialog.h">
+      <Filter>Dialogs Files</Filter>
+    </ClInclude>
+    <ClInclude Include="CEUpdaterDlg.h">
+      <Filter>Dialogs Files</Filter>
+    </ClInclude>
+    <ClInclude Include="CESettings.h">
+      <Filter>Settings Classess</Filter>
+    </ClInclude>
+    <ClInclude Include="CESettingsDlg.h">
+      <Filter>Settings Classess</Filter>
+    </ClInclude>
+    <ClInclude Include="CESettingsInterface.h">
+      <Filter>Settings Classess</Filter>
+    </ClInclude>
+    <ClInclude Include="CESettingsRunTime.h">
+      <Filter>Settings Classess</Filter>
+    </ClInclude>
+    <ClInclude Include="CESettingsSystem.h">
+      <Filter>Settings Classess</Filter>
+    </ClInclude>
+    <ClInclude Include="CESettingsWindows.h">
+      <Filter>Settings Classess</Filter>
+    </ClInclude>
+    <ClInclude Include="CERegistryFolder.h">
+      <Filter>Registry Classes</Filter>
+    </ClInclude>
+    <ClInclude Include="CERegistryItem.h">
+      <Filter>Registry Classes</Filter>
+    </ClInclude>
+    <ClInclude Include="CERegistryValue.h">
+      <Filter>Registry Classes</Filter>
+    </ClInclude>
+    <ClInclude Include="CEHTTPReader.h">
+      <Filter>Services Classes</Filter>
+    </ClInclude>
+    <ClInclude Include="CERichEditCtrl.h">
+      <Filter>Services Classes</Filter>
+    </ClInclude>
+    <ClInclude Include="CERichEditMemoryStorage.h">
+      <Filter>Services Classes</Filter>
+    </ClInclude>
+    <ClInclude Include="CEUpdaterService.h">
+      <Filter>Services Classes</Filter>
+    </ClInclude>
+    <ClInclude Include="7zip\Windows\DLL.h">
+      <Filter>7zip\Windows</Filter>
+    </ClInclude>
+    <ClInclude Include="7zip\Windows\FileDir.h">
+      <Filter>7zip\Windows</Filter>
+    </ClInclude>
+    <ClInclude Include="7zip\Windows\FileFind.h">
+      <Filter>7zip\Windows</Filter>
+    </ClInclude>
+    <ClInclude Include="7zip\Windows\FileIO.h">
+      <Filter>7zip\Windows</Filter>
+    </ClInclude>
+    <ClInclude Include="7zip\Windows\FileName.h">
+      <Filter>7zip\Windows</Filter>
+    </ClInclude>
+    <ClInclude Include="7zip\Windows\PropVariant.h">
+      <Filter>7zip\Windows</Filter>
+    </ClInclude>
+    <ClInclude Include="7zip\Windows\PropVariantConversions.h">
+      <Filter>7zip\Windows</Filter>
+    </ClInclude>
+    <ClInclude Include="7zip\Common\IntToString.h">
+      <Filter>7zip\Common</Filter>
+    </ClInclude>
+    <ClInclude Include="7zip\Common\MyString.h">
+      <Filter>7zip\Common</Filter>
+    </ClInclude>
+    <ClInclude Include="7zip\Common\MyVector.h">
+      <Filter>7zip\Common</Filter>
+    </ClInclude>
+    <ClInclude Include="7zip\Common\StringConvert.h">
+      <Filter>7zip\Common</Filter>
+    </ClInclude>
+    <ClInclude Include="7zip\Common\Wildcard.h">
+      <Filter>7zip\Common</Filter>
+    </ClInclude>
+    <ClInclude Include="7zip\7zip\Common\FileStreams.h">
+      <Filter>7zip\7zip Common</Filter>
+    </ClInclude>
+    <ClInclude Include="7zip\CE7Zip.h">
+      <Filter>7zip</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <Image Include="res\Action.ico">
+      <Filter>Resource Files</Filter>
+    </Image>
+    <Image Include="res\Actions.ico">
+      <Filter>Resource Files</Filter>
+    </Image>
+    <Image Include="res\BackUp.ico">
+      <Filter>Resource Files</Filter>
+    </Image>
+    <Image Include="res\error.ico">
+      <Filter>Resource Files</Filter>
+    </Image>
+    <Image Include="res\error_big.ico">
+      <Filter>Resource Files</Filter>
+    </Image>
+    <Image Include="res\event_system.ico">
+      <Filter>Resource Files</Filter>
+    </Image>
+    <Image Include="res\event_time.ico">
+      <Filter>Resource Files</Filter>
+    </Image>
+    <Image Include="res\events.ico">
+      <Filter>Resource Files</Filter>
+    </Image>
+    <Image Include="res\filter.ico">
+      <Filter>Resource Files</Filter>
+    </Image>
+    <Image Include="res\folder.ico">
+      <Filter>Resource Files</Filter>
+    </Image>
+    <Image Include="res\folder_custom.ico">
+      <Filter>Resource Files</Filter>
+    </Image>
+    <Image Include="res\folder_dynamic.ico">
+      <Filter>Resource Files</Filter>
+    </Image>
+    <Image Include="res\ftp_file.ico">
+      <Filter>Resource Files</Filter>
+    </Image>
+    <Image Include="res\ftp_folder.ico">
+      <Filter>Resource Files</Filter>
+    </Image>
+    <Image Include="res\ftp_folder_look.ico">
+      <Filter>Resource Files</Filter>
+    </Image>
+    <Image Include="res\ftp_server.ico">
+      <Filter>Resource Files</Filter>
+    </Image>
+    <Image Include="res\help_small.ico">
+      <Filter>Resource Files</Filter>
+    </Image>
+    <Image Include="res\info.ico">
+      <Filter>Resource Files</Filter>
+    </Image>
+    <Image Include="res\info_big.ico">
+      <Filter>Resource Files</Filter>
+    </Image>
+    <Image Include="res\logotype.bmp">
+      <Filter>Resource Files</Filter>
+    </Image>
+    <Image Include="res\Messages.ico">
+      <Filter>Resource Files</Filter>
+    </Image>
+    <Image Include="res\question.ico">
+      <Filter>Resource Files</Filter>
+    </Image>
+    <Image Include="res\question_big.ico">
+      <Filter>Resource Files</Filter>
+    </Image>
+    <Image Include="res\schedule.ico">
+      <Filter>Resource Files</Filter>
+    </Image>
+    <Image Include="res\schedule_gray.ico">
+      <Filter>Resource Files</Filter>
+    </Image>
+    <Image Include="res\schedules.ico">
+      <Filter>Resource Files</Filter>
+    </Image>
+    <Image Include="res\toolbar_about.ico">
+      <Filter>Resource Files</Filter>
+    </Image>
+    <Image Include="res\toolbar_delete.ico">
+      <Filter>Resource Files</Filter>
+    </Image>
+    <Image Include="res\toolbar_edit.ico">
+      <Filter>Resource Files</Filter>
+    </Image>
+    <Image Include="res\toolbar_help.ico">
+      <Filter>Resource Files</Filter>
+    </Image>
+    <Image Include="res\toolbar_new.ico">
+      <Filter>Resource Files</Filter>
+    </Image>
+    <Image Include="res\toolbar_run.ico">
+      <Filter>Resource Files</Filter>
+    </Image>
+    <Image Include="res\toolbar_settings.ico">
+      <Filter>Resource Files</Filter>
+    </Image>
+    <Image Include="res\tray_off.ico">
+      <Filter>Resource Files</Filter>
+    </Image>
+    <Image Include="res\tray_on.ico">
+      <Filter>Resource Files</Filter>
+    </Image>
+    <Image Include="res\warning.ico">
+      <Filter>Resource Files</Filter>
+    </Image>
+    <Image Include="res\warning_big.ico">
+      <Filter>Resource Files</Filter>
+    </Image>
+  </ItemGroup>
+  <ItemGroup>
+    <ResourceCompile Include="BackUp.rc">
+      <Filter>Resource Files</Filter>
+    </ResourceCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <Manifest Include="res\backuptime.exe.manifest">
+      <Filter>Resource Files</Filter>
+    </Manifest>
+  </ItemGroup>
+  <ItemGroup>
+    <CustomBuild Include="res\BackUp.rc2">
+      <Filter>Resource Files</Filter>
+    </CustomBuild>
+    <CustomBuild Include="res\handy.cur">
+      <Filter>Resource Files</Filter>
+    </CustomBuild>
+  </ItemGroup>
+</Project>
