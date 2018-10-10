@@ -9,6 +9,10 @@
 *.bsc
 *.exp
 *.pch
+*.vc.db
+*.vc.opendb
+*.opt
+*.positions
 release/*.lib
 release/*.res
 release/*.manifest
