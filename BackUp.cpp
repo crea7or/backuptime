@@ -31,7 +31,7 @@ BOOL CBackUpApp::InitInstance()
 
 	CWinApp::InitInstance(); // call parent class method
 
-#ifdef VC6
+#ifndef VCNEW
 #ifdef _AFXDLL
 	Enable3dControls();			// Call this when using MFC in a shared DLL
 #else
@@ -39,21 +39,21 @@ BOOL CBackUpApp::InitInstance()
 #endif
 #endif
 
-	HANDLE l_hQuit = CreateMutex( NULL , TRUE , _T("CEZEO software BackUpTime Application"));
+	HANDLE l_hQuit = CreateMutex( NULL , TRUE , L"CEZEO software BackUpTime Application" );
 	if ( ::GetLastError() != ERROR_ALREADY_EXISTS )
 	{
 		// Change App Name! ###
-		TCHAR l_charNewAppName[] = _T("BackUpTime");
-		LPCTSTR lp_charNameApp = m_pszAppName;
-		m_pszAppName = l_charNewAppName;
+		const wchar_t newAppName[] = L"BackUpTime";
+		LPCWSTR oldNameApp = m_pszAppName;
+		m_pszAppName = newAppName;
 		// End Change App Name ###
 
-		SetRegistryKey( _T( "CEZEO software" ));
+		SetRegistryKey( L"CEZEO software" );
 
-		TCHAR l_strPath[MAX_PATH];
-		TCHAR l_strDir[MAX_PATH];
-		_tsplitpath( m_pszHelpFilePath, l_strPath , l_strDir, NULL, NULL );
-		_tcscat( l_strPath , l_strDir );
+		wchar_t l_strPath[MAX_PATH];
+    wchar_t l_strDir[MAX_PATH];
+    _wsplitpath( m_pszHelpFilePath, l_strPath , l_strDir, NULL, NULL );
+		wcscat( l_strPath , l_strDir );
 		SetCurrentDirectory( l_strPath );
 
 		CoInitialize( NULL );
@@ -74,23 +74,23 @@ BOOL CBackUpApp::InitInstance()
 					}
 					catch( ... )
 					{
-						AfxMessageBox(_T("Internal error"));
+						AfxMessageBox( L"Internal error" );
 					}
 			}
 			else
 			{
-				AfxMessageBox(_T("Core Initialization failed"));
+				AfxMessageBox( L"Core Initialization failed" );
 			}
 			// Delete core component
 			DeleteCore();
 		}
 		else
 		{
-			AfxMessageBox(_T("Can't init RichEdit control"));
+			AfxMessageBox( L"Can't init RichEdit control" );
 		}
 
 		// Restore App Name ! ###
-		m_pszAppName = lp_charNameApp;
+		m_pszAppName = oldNameApp;
 		// End Restore App Name ! ###
 
 		ReleaseMutex( l_hQuit );
