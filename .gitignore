@@ -13,13 +13,9 @@
 *.vc.opendb
 *.opt
 *.positions
-release/*.lib
-release/*.res
-release/*.manifest
-debug/*.lib
-debug/*.res
+release/*
+debug/*
 *.manifest
-BuildLog.htm
 *.dep
 *.ipch
 *.suo
