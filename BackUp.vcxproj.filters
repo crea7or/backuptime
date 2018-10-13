@@ -58,9 +58,6 @@
     <Filter Include="Core Classes\Items">
       <UniqueIdentifier>{d63b05fb-4b87-4ae6-b726-270a08fd683e}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Core Classes\Entrys">
-      <UniqueIdentifier>{5bc0236a-6bcc-40c1-ab86-6dfabea76ca0}</UniqueIdentifier>
-    </Filter>
     <Filter Include="Controls Classes">
       <UniqueIdentifier>{0815ec47-97ba-484c-b56b-23b609151fcf}</UniqueIdentifier>
     </Filter>
@@ -248,18 +245,6 @@
     </ClCompile>
     <ClCompile Include="CEItemsContainer.cpp">
       <Filter>Core Classes\Items</Filter>
-    </ClCompile>
-    <ClCompile Include="CEEntryDisk.cpp">
-      <Filter>Core Classes\Entrys</Filter>
-    </ClCompile>
-    <ClCompile Include="CEEntryFile.cpp">
-      <Filter>Core Classes\Entrys</Filter>
-    </ClCompile>
-    <ClCompile Include="CEEntryFileSystemObject.cpp">
-      <Filter>Core Classes\Entrys</Filter>
-    </ClCompile>
-    <ClCompile Include="CEEntryFolder.cpp">
-      <Filter>Core Classes\Entrys</Filter>
     </ClCompile>
     <ClCompile Include="CEAbstractContainer.cpp">
       <Filter>Core Classes</Filter>
@@ -580,18 +565,6 @@
     </ClInclude>
     <ClInclude Include="CEItemsContainer.h">
       <Filter>Core Classes\Items</Filter>
-    </ClInclude>
-    <ClInclude Include="CEEntryDisk.h">
-      <Filter>Core Classes\Entrys</Filter>
-    </ClInclude>
-    <ClInclude Include="CEEntryFile.h">
-      <Filter>Core Classes\Entrys</Filter>
-    </ClInclude>
-    <ClInclude Include="CEEntryFileSystemObject.h">
-      <Filter>Core Classes\Entrys</Filter>
-    </ClInclude>
-    <ClInclude Include="CEEntryFolder.h">
-      <Filter>Core Classes\Entrys</Filter>
     </ClInclude>
     <ClInclude Include="CEAbstractContainer.h">
       <Filter>Core Classes</Filter>

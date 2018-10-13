@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <Project DefaultTargets="Build" ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup Label="ProjectConfigurations">
     <ProjectConfiguration Include="Debug|Win32">
@@ -189,10 +189,6 @@
     <ClCompile Include="CECore.cpp" />
     <ClCompile Include="CEDialog.cpp" />
     <ClCompile Include="CEEntry.cpp" />
-    <ClCompile Include="CEEntryDisk.cpp" />
-    <ClCompile Include="CEEntryFile.cpp" />
-    <ClCompile Include="CEEntryFileSystemObject.cpp" />
-    <ClCompile Include="CEEntryFolder.cpp" />
     <ClCompile Include="CEError.cpp" />
     <ClCompile Include="CEEvent.cpp" />
     <ClCompile Include="CEEventsContainer.cpp" />
@@ -316,10 +312,6 @@
     <ClInclude Include="CECriticalSection.h" />
     <ClInclude Include="CEDialog.h" />
     <ClInclude Include="CEEntry.h" />
-    <ClInclude Include="CEEntryDisk.h" />
-    <ClInclude Include="CEEntryFile.h" />
-    <ClInclude Include="CEEntryFileSystemObject.h" />
-    <ClInclude Include="CEEntryFolder.h" />
     <ClInclude Include="CEError.h" />
     <ClInclude Include="CEEvent.h" />
     <ClInclude Include="CEEventsContainer.h" />
