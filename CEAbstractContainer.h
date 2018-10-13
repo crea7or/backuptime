@@ -4,6 +4,7 @@
 
 #include "CEEntry.h"
 #include "CEListCtrl.h"
+#include "picojson_utils.h"
 
 class CEAbstractContainer
 {
@@ -18,14 +19,17 @@ public:
   {
     return m_caEntrys.GetFirst();
   };
+
   LPENTRY GetNextEntry()
   {
     return m_caEntrys.GetNext();
   };
+
   LPENTRY GetEntry( const int l_intIndex )
   {
     return m_caEntrys[ l_intIndex ];
   };
+
   void GetBackIterator()
   {
     m_caEntrys.GetBackIterator();
@@ -35,6 +39,7 @@ public:
   {
     return m_caEntrys.Add( lp_ceEntry );
   };
+
   BOOL DeleteEntry( const LPENTRY lp_ceEntry );
   BOOL DeleteEntryPlus( const LPELISTCTRL lp_ceListCtrl );
 
@@ -45,7 +50,6 @@ public:
   virtual void AddListCtrlColumns( LPELISTCTRL lp_ceListCtrl, const BOOL l_boolTwoColumns = TRUE );
   virtual void AddItemsToListCtrl( const LPELISTCTRL lp_ceListCtrl, const BOOL l_boolOnlyNew = FALSE );
   virtual void SetColumnsWidth( LPELISTCTRL, int = 0 ) = 0;
-
 
   int SearchBy( const LPENTRY lp_ceEntry );
   int SearchBy( LPCTSTR lp_strAlias );
@@ -58,18 +62,22 @@ public:
   {
     return m_boolUserAccess;
   };
+
   int GetEntriesCount()
   {
     return m_caEntrys.GetSize();
   };
+
   void DeleteAll()
   {
     m_caEntrys.SelfRemoveAll();
   };
+
   DWORD GetVersion()
   {
     return m_dwordVersion;
   };
+
   void SetVersion( DWORD l_dwordVersion )
   {
     m_dwordVersion = l_dwordVersion;
@@ -79,8 +87,6 @@ public:
   static LPENTRY GetEntryFromList( const LPELISTCTRL );
   static BOOL IsValid( CEAbstractContainer* );
 
-
-
 protected:
 
   DWORD m_dwordVersion;
@@ -89,7 +95,6 @@ protected:
   CEOArray < LPENTRY > m_caEntrys;
   CString m_csEntrysNamesList;
   int m_intEntry;
-
 };
 
 typedef CEAbstractContainer* LPABSTRACTCONTAINER;

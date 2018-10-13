@@ -21,10 +21,8 @@ public:
     return &m_ceCriticalSection;
   }
 
-
   void CleanUp( const LPELISTCTRL );
   void AutoAdd( const LPELISTCTRL lp_mfcList );
-
 
   BOOL CEMessagesContainer::IsUpdated()
   {
@@ -36,12 +34,10 @@ public:
     m_boolUpdated = FALSE;
   }
 
-
 protected:
 
   BOOL m_boolUpdated;
   int m_intLastIndex;
-
   CECriticalSection m_ceCriticalSection;
 
 };

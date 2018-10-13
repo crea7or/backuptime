@@ -25,7 +25,6 @@ LPENTRY CEMessagesContainer::GetNew( const TYPE_ENTRY l_enType )
   return lp_ceEntry;
 }
 
-
 void CEMessagesContainer::CleanUp( const LPELISTCTRL lp_mfcList )
 {
   m_ceCriticalSection.Enter();
@@ -45,7 +44,6 @@ void CEMessagesContainer::CleanUp( const LPELISTCTRL lp_mfcList )
 
   m_ceCriticalSection.Exit();
 }
-
 
 void CEMessagesContainer::AutoAdd( const LPELISTCTRL lp_mfcList )
 {
@@ -67,7 +65,6 @@ void CEMessagesContainer::AutoAdd( const LPELISTCTRL lp_mfcList )
 
   m_ceCriticalSection.Exit();
 }
-
 
 void CEMessagesContainer::AddListCtrlColumns( CEListCtrl* lp_ceListCtrl, const BOOL /*l_boolTwoColumns */ )
 {
@@ -104,25 +101,6 @@ void CEMessagesContainer::AddMessage( LPCTSTR lp_strMessage, const TYPE_MESSAGE_
 {
   m_ceCriticalSection.Enter();
 
-  //	if (( Core()->GetSystemSet()->m_intEntriesInTheLog + 256 ) < m_caEntrys.GetSize())
-  //	{
-  /*
-      while( Core()->GetSystemSet()->m_intEntriesInTheLog < m_caEntrys.GetSize())
-      {
-        if ( Core()->GetLogControl() != NULL )
-        {
-          Core()->GetLogControl()->CtrlDeleteItem( m_caEntrys.GetAt( 0 ));
-        }
-        m_caEntrys.SelfRemoveAt( 0 );
-      }
-
-      if (( Core()->GetLogControl() != NULL ) && ( l_boolSectionUsed == TRUE ))
-      {
-        Core()->GetLogControl()->m_ceSection.Exit();
-      }
-  //	}
-  */
-
   LPMESSAGE lp_ceMessage = new CEMessage( lp_strMessage );
   lp_ceMessage->SetIcon( l_enType );
   if ( IsUpdated() == FALSE )
@@ -130,13 +108,7 @@ void CEMessagesContainer::AddMessage( LPCTSTR lp_strMessage, const TYPE_MESSAGE_
     m_intLastIndex = m_caEntrys.GetSize();
   }
   AddEntry( lp_ceMessage );
-  /*
-    if ( Core()->GetLogControl() != NULL )
-    {
-      Core()->GetLogControl()->CtrlAddItem( lp_ceMessage );
-      Core()->GetLogControl()->MakeLastVisible();
-    }
-  */
+
   if ( Core()->GetSystemSet()->m_boolBeepOnError )
   {
     if ( l_enType == MICON_ERROR )
@@ -153,7 +125,5 @@ void CEMessagesContainer::AddMessage( LPCTSTR lp_strMessage, const TYPE_MESSAGE_
   }
 
   m_boolUpdated = TRUE;
-
   m_ceCriticalSection.Exit();
 }
-

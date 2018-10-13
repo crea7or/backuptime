@@ -24,7 +24,6 @@
 #define ICON_FTP_FOLDER 17
 #define ICON_FTP_SERVER 18
 
-
 class CEImages
 {
 public:
@@ -44,9 +43,6 @@ protected:
   HICON m_hiTrayOff;
 
   HCURSOR	m_hcHand;
-
-
 };
-
 
 typedef CEImages* LPIMAGES;

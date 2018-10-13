@@ -8,30 +8,33 @@
 class CAboutDlg : public CEDialog
 {
 public:
-	CAboutDlg();
+  CAboutDlg();
 
-	CHyperLink m_ctrlWebPage;
-	CHyperLink m_ctrlPurchasePage;
-	CHyperLink m_ctrlSupportEmail;
-	CHyperLink m_ctrlInfoPage;
+  CHyperLink m_ctrlWebPage;
+  CHyperLink m_ctrlPurchasePage;
+  CHyperLink m_ctrlSupportEmail;
+  CHyperLink m_ctrlInfoPage;
 
-// Dialog Data
-	//{{AFX_DATA(CAboutDlg)
-	enum { IDD = IDD_04_ABOUTBOX };
-	CButtonST	m_ctrlButtonHelp04;
-	//}}AFX_DATA
+  // Dialog Data
+  //{{AFX_DATA(CAboutDlg)
+  enum
+  {
+    IDD = IDD_04_ABOUTBOX
+  };
+  CButtonST	m_ctrlButtonHelp04;
+  //}}AFX_DATA
 
-	// ClassWizard generated virtual function overrides
-	//{{AFX_VIRTUAL(CAboutDlg)
-	protected:
-	virtual void DoDataExchange(CDataExchange* pDX);    // DDX/DDV support
-	//}}AFX_VIRTUAL
+  // ClassWizard generated virtual function overrides
+  //{{AFX_VIRTUAL(CAboutDlg)
+protected:
+  virtual void DoDataExchange( CDataExchange* pDX );    // DDX/DDV support
+  //}}AFX_VIRTUAL
 
 // Implementation
 protected:
-	//{{AFX_MSG(CAboutDlg)
-	virtual BOOL OnInitDialog();
-	afx_msg void OnButtonHelp();
-	//}}AFX_MSG
-	DECLARE_MESSAGE_MAP()
+  //{{AFX_MSG(CAboutDlg)
+  virtual BOOL OnInitDialog();
+  afx_msg void OnButtonHelp();
+  //}}AFX_MSG
+  DECLARE_MESSAGE_MAP()
 };

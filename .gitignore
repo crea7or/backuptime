@@ -13,6 +13,7 @@
 *.vc.opendb
 *.opt
 *.positions
+.vs/*
 release/*
 debug/*
 *.manifest

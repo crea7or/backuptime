@@ -46,7 +46,6 @@ BOOL CEFilesCopier::AddFile( LPITEMFILE lp_ceItem, LPITEMROOT lp_ceItemRoot )
     FlushBuffers();
   }
 
-
   CEFile l_ceFile;
   l_boolCopyResult = l_ceFile.Open( l_csFromFile, CEFile::eModeRead | CEFile::eShareDenyWrite | CEFile::eModeNoTruncate );
   if ( l_boolCopyResult )
@@ -88,7 +87,6 @@ BOOL CEFilesCopier::AddFile( LPITEMFILE lp_ceItem, LPITEMROOT lp_ceItemRoot )
   }
   return l_boolCopyResult;
 }
-
 
 BOOL CEFilesCopier::FlushBuffers()
 {
@@ -167,9 +165,7 @@ BOOL CEFilesCopier::FlushBuffers()
 
   }; // while more files
 
-
   ClearBuffer();
-
 
   return l_boolResult;
 }

@@ -65,7 +65,6 @@ typedef CWinThread* LPWINTHREAD;
 #include "CERichEditCtrl.h"
 #include "CEMMtimer.h"
 
-
 #define MSG_NOTIFYICON ( WM_USER + 100 )
 #define MSG_SHOWWINDOW ( WM_USER + 101 )
 #define MSG_MESSAGE_DELETE_ENRTY ( WM_USER + 102 )
@@ -73,7 +72,7 @@ typedef CWinThread* LPWINTHREAD;
 extern LPCORE mp_ceCore;
 inline LPCORE Core()
 {
-	return mp_ceCore;
+  return mp_ceCore;
 };
 
 void NewCore();
@@ -82,32 +81,28 @@ void DeleteCore();
 #define BACKUPTIME _T("BackUpTime v1.8")
 
 #ifdef VERSION_RUS
-	#define BACKUPTIME_INFO_PAGE _T("http://www.cezeo.ru/products/backuptime/?r3=backuptime18")
-	#define BACKUPTIME_REG_PAGE _T("http://www.cezeo.ru/purchase/backuptime/?r3=backuptime18")
-	#define BACKUPTIME_CORP_PAGE _T("http://www.cezeo.ru/?r3=backuptime18")
-	#define BACKUPTIME_SUPPORT _T("mailto:support@cezeo.ru?subject=About %s")
-	#define BACKUPTIME_URL_CORP _T("www.cezeo.ru")
-	#define BACKUPTIME_URL_EMAIL _T("support@cezeo.ru")
+#define BACKUPTIME_INFO_PAGE _T("http://www.cezeo.ru/products/backuptime/?r3=backuptime18")
+#define BACKUPTIME_REG_PAGE _T("http://www.cezeo.ru/purchase/backuptime/?r3=backuptime18")
+#define BACKUPTIME_CORP_PAGE _T("http://www.cezeo.ru/?r3=backuptime18")
+#define BACKUPTIME_SUPPORT _T("mailto:support@cezeo.ru?subject=About %s")
+#define BACKUPTIME_URL_CORP _T("www.cezeo.ru")
+#define BACKUPTIME_URL_EMAIL _T("support@cezeo.ru")
 
-	#define BACKUPTIME_URL_BUILD_NUMBER _T("http://www.cezeo.ru/files/backuptime.build")
-	#define BACKUPTIME_URL_INFO_FILE _T("http://www.cezeo.ru/files/backuptime.info")
-	#define BACKUPTIME_URL_SETUP_FILE _T("http://www.cezeo.ru/downloads/backuptime.exe?event3=backuptime18")
+#define BACKUPTIME_URL_BUILD_NUMBER _T("http://www.cezeo.ru/files/backuptime.build")
+#define BACKUPTIME_URL_INFO_FILE _T("http://www.cezeo.ru/files/backuptime.info")
+#define BACKUPTIME_URL_SETUP_FILE _T("http://www.cezeo.ru/downloads/backuptime.exe?event3=backuptime18")
 
 #endif
 #ifdef VERSION_ENG
-	#define BACKUPTIME_INFO_PAGE _T("http://www.cezeo.com/products/backuptime/?r3=backuptime18")
-	#define BACKUPTIME_REG_PAGE _T("http://www.cezeo.com/purchase/backuptime/?r3=backuptime18")
-	#define BACKUPTIME_CORP_PAGE _T("http://www.cezeo.com/?r3=backuptime18")
-	#define BACKUPTIME_SUPPORT _T("mailto:support@cezeo.com?subject=About %s")
-	#define BACKUPTIME_URL_CORP _T("www.cezeo.com")
-	#define BACKUPTIME_URL_EMAIL _T("support@cezeo.com")
+#define BACKUPTIME_INFO_PAGE _T("http://www.cezeo.com/products/backuptime/?r3=backuptime18")
+#define BACKUPTIME_REG_PAGE _T("http://www.cezeo.com/purchase/backuptime/?r3=backuptime18")
+#define BACKUPTIME_CORP_PAGE _T("http://www.cezeo.com/?r3=backuptime18")
+#define BACKUPTIME_SUPPORT _T("mailto:support@cezeo.com?subject=About %s")
+#define BACKUPTIME_URL_CORP _T("www.cezeo.com")
+#define BACKUPTIME_URL_EMAIL _T("support@cezeo.com")
 
-	#define BACKUPTIME_URL_BUILD_NUMBER _T("http://www.cezeo.com/files/backuptime.build")
-	#define BACKUPTIME_URL_INFO_FILE _T("http://www.cezeo.com/files/backuptime.info")
-	#define BACKUPTIME_URL_SETUP_FILE _T("http://www.cezeo.com/downloads/backuptime.exe?event3=backuptime18")
+#define BACKUPTIME_URL_BUILD_NUMBER _T("http://www.cezeo.com/files/backuptime.build")
+#define BACKUPTIME_URL_INFO_FILE _T("http://www.cezeo.com/files/backuptime.info")
+#define BACKUPTIME_URL_SETUP_FILE _T("http://www.cezeo.com/downloads/backuptime.exe?event3=backuptime18")
 
 #endif
-
-//	BACKUPTIME_ABT_REG_PAGE _T("http://www.regnow.com/softsell/nph-softsell.cgi?item=3452-8&affiliate=5300")
-
-

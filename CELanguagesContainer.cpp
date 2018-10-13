@@ -19,11 +19,6 @@ CELanguagesContainer::CELanguagesContainer()
 CELanguagesContainer::~CELanguagesContainer()
 {}
 
-/*LPLANGUAGE CELanguagesContainer::GetLanguage()
-{
-  return mp_ceLanguage;
-}*/
-
 BOOL CELanguagesContainer::GetLanguagesList()
 {
   BOOL l_boolResult = FALSE;
@@ -39,7 +34,6 @@ BOOL CELanguagesContainer::GetLanguagesList()
     CEHelper::CompleteSlash( &l_csPath );
     l_csPath += _T( "Languages\\" );
     l_csPath += l_csaLNGfilesArray.GetAt( l_intIter );
-    //		CEFile::NormalizingPath( &l_csPath );
     lp_ceLanguage = new CELanguage( l_csPath );
     if ( lp_ceLanguage->LoadLanguage())
     {
@@ -84,7 +78,6 @@ BOOL CELanguagesContainer::ActivateLanguage( LPCTSTR l_strLanguageName )
       break;
     }
   }
-  //		PrintActiveLanguage();
   return l_boolResult;
 }
 
@@ -257,14 +250,7 @@ BOOL CELanguagesContainer::Warning( const BYTE l_byteLow )
   mp_ceLanguage->GetString( 0, l_byteLow, &l_csString );
   return Warning( l_csString );
 }
-/*
-BOOL CELanguagesContainer::Warning( BYTE l_byteHigh , BYTE l_byteLow )
-{
-  CString l_csString;
-  mp_ceLanguage->GetString( l_byteHigh , l_byteLow , &l_csString );
-  return Warning( l_csString );
-}
-*/
+
 BOOL CELanguagesContainer::Warning( const BYTE l_byteLow, LPCTSTR lp_strString )
 {
   CString l_csString, l_csTemp;

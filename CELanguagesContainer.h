@@ -39,7 +39,6 @@ private:
 
   LPLANGUAGE mp_ceLanguage;
   CEOArray < LPLANGUAGE > m_caLanguages;
-
 };
 
 typedef CELanguagesContainer* LPLANGUAGESCONTAINER;
