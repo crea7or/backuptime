@@ -63,7 +63,6 @@ BOOL CEItemFolder::RemoveLocaly( BOOL l_boolRemoveReadOnly, CEActionDelete* /*lp
   return l_boolResult;
 }
 
-
 void CEItemFolder::EnumLocalFolder( BOOL l_boolEnumerateSubFolders )
 {
   HANDLE l_hHandle;

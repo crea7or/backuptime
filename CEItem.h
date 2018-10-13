@@ -22,7 +22,6 @@ class CEItem
 {
 public:
 
-
   enum COPY_FLAGS
   {
     CCF_ONLY_NEW = 0x0001,
@@ -41,30 +40,37 @@ public:
 
   virtual void SetSize( DWORD64 )
   {};
+
   LPCTSTR GetName()
   {
     return m_csName;
   };
+
   void SetName( LPCTSTR lp_strName )
   {
     m_csName = lp_strName;
   };
+
   LPCTSTR GetPath()
   {
     return m_csPath;
   };
+
   void SetPath( LPCTSTR lp_strPath )
   {
     m_csPath = lp_strPath;
   };
+
   DWORD GetAttributes()
   {
     return m_dwordAttributes;
   };
+
   void SetAttributes( DWORD l_dwordAttributes )
   {
     m_dwordAttributes = l_dwordAttributes;
   };
+
   FILETIME GetLastWriteTime()
   {
     return m_ftLastWriteTime;
@@ -74,18 +80,22 @@ public:
   {
     m_ftLastWriteTime = l_ftLastWriteTime;
   };
+
   CEItemFolder* GetParentFolder()
   {
     return mp_ceParentItemFolder;
   };
+
   void SetParentFolder( CEItemFolder* lp_ceParentItemFolder )
   {
     mp_ceParentItemFolder = lp_ceParentItemFolder;
   };
+
   TYPE_ITEM GetType()
   {
     return m_enType;
   };
+
   virtual void GetMostHighSize( DWORD64* lp_dword64size )
   {
     if ( GetSize() > *lp_dword64size )
@@ -101,9 +111,6 @@ public:
   virtual BOOL ActionZip( const LP7ZIP lp_ce7ZipFile, CEAction7Zip* lp_ceAction ) = 0;
   virtual BOOL ActionCopy( CEItemRoot* lp_ceItemRoot, CEActionCopy* lp_ceAction ) = 0;
   virtual BOOL RemoveLocaly( BOOL, CEActionDelete* ) = 0;
-  //	{
-  //		return FALSE;
-  //	};
 
   BOOL IsAccessible();
 
@@ -115,8 +122,6 @@ protected:
   CString m_csName;
   CString m_csPath;
   TYPE_ITEM m_enType;
-
 };
 
 typedef CEItem* LPITEM;
-

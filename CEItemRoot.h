@@ -2,9 +2,7 @@
 // CEItemRoot.h: interface for the CEItemRoot class.
 #pragma once
 
-
 #include "CEItemFolder.h"
-
 
 class CEItemRoot : public CEItemFolder
 {
@@ -24,19 +22,19 @@ public:
 
   LPFILTERSCONTAINER GetFilters();
 
-
-
 protected:
 
   LPFOLDER GetOwner()
   {
     return mp_ceOwnerFolder;
   };
+
   virtual BOOL AddItem( const LPITEM lp_ceItem )
   {
     m_caItems.Add( lp_ceItem );
     return TRUE;
   };
+
   void RemoveAll()
   {
     m_caItems.SelfRemoveAll();
@@ -44,8 +42,6 @@ protected:
 
   CEOArray < LPITEM > m_caItems;
   LPFOLDER mp_ceOwnerFolder;
-
 };
 
 typedef CEItemRoot* LPITEMROOT;
-

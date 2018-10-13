@@ -68,7 +68,6 @@ BOOL CEEntry::Serialize( CArchive* lp_mfcArchive )
   return l_boolResult;
 }
 
-
 void CEEntry::SetActive( const BOOL l_boolActive )
 {
   m_boolActive = l_boolActive;
@@ -143,7 +142,6 @@ BOOL CEEntry::IsReadOnly()
 {
   return m_boolReadOnly;
 }
-
 
 BOOL CEEntry::IsValid( CEEntry* lp_ceEntry )
 {

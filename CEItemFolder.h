@@ -25,8 +25,6 @@ protected:
   CEItemFolder* GetRoot();
 
   virtual BOOL AddItem( const LPITEM lp_ceItem );
-
 };
 
 typedef CEItemFolder* LPITEMFOLDER;
-

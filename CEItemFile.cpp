@@ -108,8 +108,6 @@ BOOL CEItemFile::ActionCopy( CEItemRoot* lp_ceItemRoot, CEActionCopy* lp_ceActio
         l_boolResult = CopyFileEx( l_csFromFile, l_csToFile, NULL, NULL, NULL, COPY_FILE_ALLOW_DECRYPTED_DESTINATION | 0x00000800 ); // 0x00000800 = COPY_FILE_COPY_SYMLINK
       }
 
-      //SleepEx( 1000, TRUE );
-
       if ( l_boolResult )
       {
         // Stats
@@ -137,7 +135,6 @@ BOOL CEItemFile::ActionCopy( CEItemRoot* lp_ceItemRoot, CEActionCopy* lp_ceActio
   }
 
   // copy a file
-
   if ( l_boolCopyFile )
   {
     if ( l_boolResult )

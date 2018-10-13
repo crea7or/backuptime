@@ -90,7 +90,6 @@ BOOL CEItemRoot::RemoveItemsLocaly( const TYPE_ITEM l_enType, BOOL l_boolRemoveR
   while ( l_intCount > 0 )
   {
     l_intCount--;
-
     if ( m_caItems[ l_intCount ]->GetType() == l_enType )
     {
       if ( !m_caItems[ l_intCount ]->RemoveLocaly( l_boolRemoveReadOnly, lp_ceActionDelete ))
@@ -99,7 +98,6 @@ BOOL CEItemRoot::RemoveItemsLocaly( const TYPE_ITEM l_enType, BOOL l_boolRemoveR
       }
     }
   };
-
   return l_boolResult;
 }
 
@@ -112,8 +110,6 @@ LPFILTERSCONTAINER CEItemRoot::GetFilters()
   }
   return l_ceFiltersContainer;
 }
-
-
 
 void CEItemRoot::GetMostHighSize( DWORD64* lp_dword64size )
 {
@@ -137,21 +133,6 @@ BOOL CEItemRoot::CreateLocaly( LPCTSTR lp_strFolderName )
   return l_boolResult;
 }
 
-/*
-BOOL CEItemRoot::CopyLocaly( CEItemRoot* lp_ceItemRoot , const BOOL l_boolOnlyNew, LPBYTE lp_byteBuffer, DWORD l_dwordSize )
-{
-  BOOL l_boolResult = TRUE;
-  int l_intCount = m_caItems.GetSize();
-  for ( int l_intCnt = 0; l_intCnt < l_intCount; l_intCnt++ )
-  {
-    if ( ! m_caItems[ l_intCnt ]->CopyLocaly( lp_ceItemRoot, l_boolOnlyNew, lp_byteBuffer, l_dwordSize ))
-    {
-      l_boolResult = FALSE;
-    }
-  }
-  return l_boolResult;
-}
-*/
 BOOL CEItemRoot::ActionCopy( CEItemRoot* lp_ceItemRoot, CEActionCopy* lp_ceAction )
 {
   BOOL l_boolResult = TRUE;
@@ -179,22 +160,3 @@ BOOL CEItemRoot::ActionZip( const LP7ZIP lp_ce7ZipFile, CEAction7Zip* lp_ceActio
   }
   return l_boolResult;
 }
-
-
-
-/*
-BOOL CEItemRoot::Zip( const LP7ZIP lp_ce7ZipFile )
-{
-  BOOL l_boolResult = TRUE;
-  int l_intCount = m_caItems.GetSize();
-  for ( int l_intCnt = 0; l_intCnt < l_intCount; l_intCnt++ )
-  {
-    if ( ! m_caItems[ l_intCnt ]->Zip( lp_ce7ZipFile ))
-    {
-      l_boolResult = FALSE;
-    }
-  }
-  return l_boolResult;
-}
-
-*/
