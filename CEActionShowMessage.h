@@ -18,10 +18,6 @@ public:
   BOOL StartAction();
   BOOL Edit( DWORD );
 
-  virtual BOOL Serialize( CArchive* lp_mfcArchive );
-  virtual bool Save( picojson::object& entryObject );
-  virtual bool Load( picojson::object& entryObject );
-
 };
 
 typedef CEActionShowMessage* LPACTIONSHOWMESSAGE;

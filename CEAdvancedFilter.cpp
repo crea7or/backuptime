@@ -28,9 +28,7 @@ CEAdvancedFilter::CEAdvancedFilter()
 }
 
 CEAdvancedFilter::~CEAdvancedFilter()
-{
-
-}
+{}
 
 CEAdvancedFilter::CEAdvancedFilter( const CEAdvancedFilter &actionObject ) // copy
 {
@@ -78,8 +76,34 @@ BOOL CEAdvancedFilter::Serialize( CArchive* lp_mfcArchive )
 
   m_byteVersion = ADVANCED_FILTER_VERSION;
 
-
   return l_boolResult;
+}
+
+bool CEAdvancedFilter::Save( picojson::object& entryObject )
+{
+  entryObject[ "only_new_and_modified" ] = picojson::value( ( bool )m_boolOnlyNewAndModified );
+  entryObject[ "copy_full_source_every_value" ] = picojson::value( ( int64_t )m_dwordCopyFullSourceEveryValue );
+  entryObject[ "copy_full_source_every_type" ] = picojson::value( ( int64_t )m_dwordCopyFullSourceEveryType );
+  entryObject[ "backups_since_full_source" ] = picojson::value( ( int64_t )m_dwordBackupsSinceFullSource );
+
+  uint64_t fileTime = ( uint64_t )m_stTimeOfLastBackup.dwHighDateTime << 32 || m_stTimeOfLastBackup.dwLowDateTime;
+  entryObject[ "time_of_last_backup" ] = picojson::value(( int64_t )fileTime );
+
+  return true;
+}
+
+bool CEAdvancedFilter::Load( picojson::object& entryObject )
+{
+  m_boolOnlyNewAndModified = ( BOOL )picojson::getBool( entryObject, "only_new_and_modified", false );
+  m_dwordCopyFullSourceEveryValue = ( DWORD )picojson::getInt64( entryObject, "copy_full_source_every_value", 0 );
+  m_dwordCopyFullSourceEveryType = ( DWORD )picojson::getInt64( entryObject, "copy_full_source_every_type", 0 );
+  m_dwordBackupsSinceFullSource = ( DWORD )picojson::getInt64( entryObject, "backups_since_full_source", 0 );
+
+  uint64_t fileTime = ( uint64_t )picojson::getInt64( entryObject, "time_of_last_backup", 0 );
+  m_stTimeOfLastBackup.dwHighDateTime = ( DWORD )( fileTime >> 32 );
+  m_stTimeOfLastBackup.dwLowDateTime = ( DWORD )( fileTime & 0xFFFFFFFF );
+
+  return true;
 }
 
 void CEAdvancedFilter::CalculateFullBackup( FILETIME* lp_stCurrentFileTime )

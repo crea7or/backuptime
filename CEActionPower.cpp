@@ -18,10 +18,7 @@ CEActionPower::CEActionPower() : CEAction( TYPE_ACTION_POWER )
 }
 
 CEActionPower::~CEActionPower()
-{
-
-}
-
+{}
 
 CEActionPower& CEActionPower::operator=( const CEActionPower & actionObject )
 {
@@ -43,7 +40,7 @@ BOOL CEActionPower::Serialize( CArchive* lp_mfcArchive )
 {
   BOOL l_boolResult = TRUE;
   l_boolResult = CEEntry::Serialize( lp_mfcArchive );
-  if ( lp_mfcArchive->IsStoring())
+  if ( lp_mfcArchive->IsStoring() )
   {
     *lp_mfcArchive << m_boolHibernate;
     *lp_mfcArchive << m_boolForce;
@@ -56,6 +53,28 @@ BOOL CEActionPower::Serialize( CArchive* lp_mfcArchive )
     *lp_mfcArchive >> m_uintOperation;
   }
   return l_boolResult;
+}
+
+bool CEActionPower::Save( picojson::object& entryObject )
+{
+  CEAction::Save( entryObject );
+
+  entryObject[ "hibernate" ] = picojson::value( ( bool )m_boolHibernate );
+  entryObject[ "force" ] = picojson::value( ( bool )m_boolForce );
+  entryObject[ "operation" ] = picojson::value( ( int64_t )m_uintOperation );
+
+  return true;
+}
+
+bool CEActionPower::Load( picojson::object& entryObject )
+{
+  CEAction::Load( entryObject );
+
+  m_boolHibernate = ( BOOL )picojson::getBool( entryObject, "hibernate", false );
+  m_boolForce = ( BOOL )picojson::getBool( entryObject, "force", false );
+  m_uintOperation = ( UINT )picojson::getInt64( entryObject, "operation", 0 );
+
+  return true;
 }
 
 LPENTRY CEActionPower::GetNewCopy()
@@ -73,20 +92,20 @@ BOOL CEActionPower::StartAction()
 
   Core()->GetRunTimeSet()->m_boolSilentForShutdown = TRUE;
 
-  if ( IsHibernate())
+  if ( IsHibernate() )
   {
-    CEGetFromDll l_ceDll( _T( "POWRPROF.DLL" ));
+    CEGetFromDll l_ceDll( _T( "POWRPROF.DLL" ) );
     BOOL( PASCAL *lp_fnIsPwrHibernateAllowed )( VOID );
     ( FARPROC& )lp_fnIsPwrHibernateAllowed = l_ceDll.GetProcAddress( "IsPwrHibernateAllowed" );
-    if (( lp_fnIsPwrHibernateAllowed != NULL ) && ( lp_fnIsPwrHibernateAllowed() == TRUE ))
+    if ( ( lp_fnIsPwrHibernateAllowed != NULL ) && ( lp_fnIsPwrHibernateAllowed() == TRUE ) )
     {
       l_ceDll.CloseDll();
-      l_ceDll.OpenDll( _T( "KERNEL32.DLL" ));
+      l_ceDll.OpenDll( _T( "KERNEL32.DLL" ) );
       BOOL( PASCAL *lp_fnSetSystemPowerState )( BOOL, BOOL );
       ( FARPROC& )lp_fnSetSystemPowerState = l_ceDll.GetProcAddress( "SetSystemPowerState" );
       if ( lp_fnSetSystemPowerState != NULL )
       {
-        l_boolResult = lp_fnSetSystemPowerState( FALSE, IsForce());
+        l_boolResult = lp_fnSetSystemPowerState( FALSE, IsForce() );
       }
     }
   }

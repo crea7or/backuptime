@@ -27,13 +27,6 @@ CEActionShowMessage::CEActionShowMessage( const CEActionShowMessage &actionObjec
   *this = actionObject;
 }
 
-BOOL CEActionShowMessage::Serialize( CArchive* lp_mfcArchive )
-{
-  BOOL l_boolResult = TRUE;
-  l_boolResult = CEEntry::Serialize( lp_mfcArchive );
-  return l_boolResult;
-}
-
 LPENTRY CEActionShowMessage::GetNewCopy()
 {
   LPACTIONSHOWMESSAGE lp_ceEntry = new CEActionShowMessage;

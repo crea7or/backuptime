@@ -28,13 +28,6 @@ CEActionPlaySound::CEActionPlaySound( const CEActionPlaySound &actionObject ) //
   *this = actionObject;
 }
 
-BOOL CEActionPlaySound::Serialize( CArchive* lp_mfcArchive )
-{
-  BOOL l_boolResult = TRUE;
-  l_boolResult = CEEntry::Serialize( lp_mfcArchive );
-  return l_boolResult;
-}
-
 LPENTRY CEActionPlaySound::GetNewCopy()
 {
   LPACTIONPLAYSOUND lp_ceEntry = new CEActionPlaySound;

@@ -93,13 +93,10 @@ BOOL CEActionCopy::StartAction()
 {
   BOOL l_boolResult = TRUE;
 
-
-
   // time of the last backup
   FILETIME l_stCurrentFileTime;
   GetSystemTimeAsFileTime( &l_stCurrentFileTime );
   // time of the last backup
-
 
   // precalculate time of next backup
   CalculateFullBackup( &l_stCurrentFileTime );

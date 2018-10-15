@@ -54,6 +54,25 @@ BOOL CEActionExecute::Serialize( CArchive* lp_mfcArchive )
   return l_boolResult;
 }
 
+
+bool CEActionExecute::Save( picojson::object& entryObject )
+{
+  CEAction::Save( entryObject );
+
+  entryObject[ "arguments" ] = picojson::value( picojson::value( StringUtils::ToUtf8( std::wstring( m_csArguments.operator LPCWSTR() ) ) ) );
+
+  return true;
+}
+
+bool CEActionExecute::Load( picojson::object& entryObject )
+{
+  CEAction::Load( entryObject );
+
+  m_csArguments = StringUtils::FromUtf8( picojson::getString( entryObject, "arguments", "" ) ).c_str();
+
+  return true;
+}
+
 LPENTRY CEActionExecute::GetNewCopy()
 {
   LPACTIONEXECUTE lp_ceEntry = new CEActionExecute;

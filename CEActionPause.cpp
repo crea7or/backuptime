@@ -57,6 +57,24 @@ BOOL CEActionPause::Serialize( CArchive* lp_mfcArchive )
   return l_boolResult;
 }
 
+bool CEActionPause::Save( picojson::object& entryObject )
+{
+  CEAction::Save( entryObject );
+
+  entryObject[ "milliseconds" ] = picojson::value( ( int64_t )m_dwordMilliseconds );
+
+  return true;
+}
+
+bool CEActionPause::Load( picojson::object& entryObject )
+{
+  CEAction::Load( entryObject );
+
+  m_dwordMilliseconds = ( UINT )picojson::getInt64( entryObject, "milliseconds", 0 );
+
+  return true;
+}
+
 LPENTRY CEActionPause::GetNewCopy()
 {
   LPACTIONPAUSE lp_ceEntry = new CEActionPause;

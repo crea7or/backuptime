@@ -62,6 +62,26 @@ BOOL CEActionDelete::Serialize( CArchive* lp_mfcArchive )
   return l_boolResult;
 }
 
+bool CEActionDelete::Save( picojson::object& entryObject )
+{
+  CEAction::Save( entryObject );
+
+  entryObject[ "delete_folders" ] = picojson::value( ( bool )m_boolDeleteFolders );
+  entryObject[ "delete_read_only" ] = picojson::value( ( bool )m_boolDeleteReadOnly );
+
+  return true;
+}
+
+bool CEActionDelete::Load( picojson::object& entryObject )
+{
+  CEAction::Load( entryObject );
+
+  m_boolDeleteFolders = ( BOOL )picojson::getBool( entryObject, "delete_folders", false );
+  m_boolDeleteReadOnly = ( BOOL )picojson::getBool( entryObject, "delete_read_only", false );
+
+  return true;
+}
+
 LPENTRY CEActionDelete::GetNewCopy()
 {
   LPACTIONDELETE lp_ceEntry = new CEActionDelete;
