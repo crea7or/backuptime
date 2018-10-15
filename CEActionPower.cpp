@@ -23,20 +23,20 @@ CEActionPower::~CEActionPower()
 }
 
 
-CEActionPower& CEActionPower::operator=( const CEActionPower & l_ceAction )
+CEActionPower& CEActionPower::operator=( const CEActionPower & actionObject )
 {
-  CEEntry::operator =( l_ceAction );
+  CEEntry::operator =( actionObject );
 
-  m_boolHibernate = l_ceAction.m_boolHibernate;
-  m_boolForce = l_ceAction.m_boolForce;
-  m_uintOperation = l_ceAction.m_uintOperation;
+  m_boolHibernate = actionObject.m_boolHibernate;
+  m_boolForce = actionObject.m_boolForce;
+  m_uintOperation = actionObject.m_uintOperation;
 
   return *this;
 }
 
-CEActionPower::CEActionPower( const CEActionPower &l_ceAction ) // copy
+CEActionPower::CEActionPower( const CEActionPower &actionObject ) // copy
 {
-  *this = l_ceAction;
+  *this = actionObject;
 }
 
 BOOL CEActionPower::Serialize( CArchive* lp_mfcArchive )

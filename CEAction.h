@@ -15,6 +15,7 @@ public:
   virtual LPENTRY GetNewCopy() = 0;
   virtual BOOL StartAction() = 0;
   virtual BOOL GetListDispInfo( LVITEM* lp_mfcListItem );
+
   virtual int GetImage()
   {
     return ICON_ACTION;
@@ -24,10 +25,12 @@ public:
   {
     return m_dwordActionErrors;
   }
+
   void ResetActionErrors()
   {
     m_dwordActionErrors = 0;
   }
+
   void AddActionError()
   {
     if ( m_dwordActionErrors < 0xFFFFFFFF )

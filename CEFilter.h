@@ -16,15 +16,13 @@ public:
   LPENTRY GetNewCopy();
   BOOL Edit( DWORD = 0 );
 
-  virtual BOOL Serialize( CArchive* lp_mfcArchive );
-
   virtual BOOL GetListDispInfo( LVITEM* lp_mfcListItem );
   virtual int GetImage();
   BOOL Match( LPCTSTR lp_strFilename );
-
   BOOL CheckExtension( LPCTSTR lp_strExt );
 
-};
+  virtual BOOL Serialize( CArchive* lp_mfcArchive );
 
+};
 
 typedef CEFilter* LPFILTER;

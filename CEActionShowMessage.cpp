@@ -14,19 +14,17 @@ CEActionShowMessage::CEActionShowMessage() : CEAction( TYPE_ACTION_SHOWMESSAGE )
 {}
 
 CEActionShowMessage::~CEActionShowMessage()
-{
+{}
 
-}
-
-CEActionShowMessage& CEActionShowMessage::operator=( const CEActionShowMessage & l_ceAction )
+CEActionShowMessage& CEActionShowMessage::operator=( const CEActionShowMessage & actionObject )
 {
-  CEEntry::operator =( l_ceAction );
+  CEEntry::operator =( actionObject );
   return *this;
 }
 
-CEActionShowMessage::CEActionShowMessage( const CEActionShowMessage &l_ceAction ) // copy
+CEActionShowMessage::CEActionShowMessage( const CEActionShowMessage &actionObject ) // copy
 {
-  *this = l_ceAction;
+  *this = actionObject;
 }
 
 BOOL CEActionShowMessage::Serialize( CArchive* lp_mfcArchive )

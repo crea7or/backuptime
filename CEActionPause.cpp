@@ -20,15 +20,15 @@ CEActionPause::~CEActionPause()
 
 }
 
-CEActionPause::CEActionPause( const CEActionPause &l_ceAction ) // copy
+CEActionPause::CEActionPause( const CEActionPause &actionObject ) // copy
 {
-  *this = l_ceAction;
+  *this = actionObject;
 }
 
-CEActionPause& CEActionPause::operator=( const CEActionPause & l_ceAction )
+CEActionPause& CEActionPause::operator=( const CEActionPause & actionObject )
 {
-  CEEntry::operator =( l_ceAction );
-  m_dwordMilliseconds = l_ceAction.m_dwordMilliseconds;
+  CEEntry::operator =( actionObject );
+  m_dwordMilliseconds = actionObject.m_dwordMilliseconds;
   return *this;
 }
 

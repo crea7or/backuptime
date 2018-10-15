@@ -39,7 +39,7 @@ void CEItem::GetPath( LPSTRING lp_csString )
   *lp_csString += GetName();
 }
 
-void CEItem::GetPathByRoot( LPSTRING lp_csString, LPITEMROOT lp_ceItemRoot )
+void CEItem::GetPathByRoot( LPSTRING lp_csString, CEItemRoot* lp_ceItemRoot )
 {
   if ( GetParentFolder() != NULL )
   {

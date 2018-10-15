@@ -11,8 +11,6 @@ CEMessage::CEMessage( LPCTSTR lp_strMessage ) : CEEntry( TYPE_MESSAGE )
     m_csDescription = lp_strMessage;
     m_mfcMessageTime = CTime::GetCurrentTime();
     CEHelper::GetTDFormat( &m_mfcMessageTime, &m_csAlias );
-
-    //		m_csAlias = m_mfcMessageTime.Format("%c");// %H:%M:%S");
   }
   m_enIconType = MICON_INFO;
   m_boolReadOnly = TRUE;
@@ -31,7 +29,6 @@ CEMessage::CEMessage( const CEMessage &l_ceMessage )
 {
   *this = l_ceMessage;
 }
-
 
 void CEMessage::SetIcon( const TYPE_MESSAGE_ICON l_enIconType )
 {
@@ -58,10 +55,10 @@ BOOL CEMessage::GetListDispInfo( LVITEM* lp_mfcListItem )
     switch ( lp_mfcListItem->iSubItem )
     {
       case 0:		// Title
-        lp_mfcListItem->pszText = LPTSTR( LPCTSTR( m_csAlias ));
+        lp_mfcListItem->pszText = LPTSTR( LPCTSTR( m_csAlias ) );
         break;
       default:
-        lp_mfcListItem->pszText = LPTSTR( LPCTSTR( m_csDescription ));
+        lp_mfcListItem->pszText = LPTSTR( LPCTSTR( m_csDescription ) );
     }
   }
   if ( lp_mfcListItem->mask & LVIF_IMAGE )
@@ -93,10 +90,8 @@ BOOL CEMessage::Serialize( CArchive* lp_mfcArchive )
 {
   BOOL l_boolResult = TRUE;
   BYTE l_byteValue;
-  //	try
-   // {
   CEEntry::Serialize( lp_mfcArchive );
-  if ( lp_mfcArchive->IsStoring())
+  if ( lp_mfcArchive->IsStoring() )
   {
     l_byteValue = BYTE( m_enIconType );
     *lp_mfcArchive << l_byteValue;
@@ -108,21 +103,27 @@ BOOL CEMessage::Serialize( CArchive* lp_mfcArchive )
     m_enIconType = TYPE_MESSAGE_ICON( l_byteValue );
     *lp_mfcArchive >> m_mfcMessageTime;
   }
-
-  //	}
-  //	catch( CArchiveException* e )
-  //	{
-      //        int cause = e->m_cause;
-     //     e->Delete();
-    //	l_boolResult = FALSE;
-  //	}
-  //	catch( CFileException * e )
-  //	{
-      //        int cause = e->m_cause;
-  //        e->Delete();
-  //		l_boolResult = FALSE;
-  //	}
   return l_boolResult;
+}
+
+bool CEMessage::Save( picojson::object& entryObject )
+{
+  CEEntry::Save( entryObject );
+
+  entryObject[ "message_time" ] = picojson::value( ( int64_t )m_mfcMessageTime.GetTime() );
+  entryObject[ "message_icon" ] = picojson::value( ( int64_t )( m_enIconType ) );
+
+  return true;
+}
+
+bool CEMessage::Load( picojson::object& entryObject )
+{
+  CEEntry::Load( entryObject );
+
+  m_mfcMessageTime = ( __time64_t )picojson::getInt64( entryObject, "message_time", 0 );
+  m_enIconType = ( TYPE_MESSAGE_ICON )picojson::getInt64( entryObject, "message_icon", 0 );
+
+  return true;
 }
 
 BOOL CEMessage::Edit( DWORD )

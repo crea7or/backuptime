@@ -35,8 +35,6 @@ int CEEventSystem::GetImage()
   return ICON_EVENT_SYSTEM;
 }
 
-
-
 LPENTRY CEEventSystem::GetNewCopy()
 {
   LPEVENTSYSTEM lp_ceEntry = new CEEventSystem;

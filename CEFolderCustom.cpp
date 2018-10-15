@@ -21,13 +21,17 @@ CEFolderCustom::CEFolderCustom()
 CEFolderCustom::~CEFolderCustom()
 {}
 
-
 CEFolderCustom& CEFolderCustom::operator=( const CEFolderCustom& l_ceEntry )
 {
   CEFolderDynamic::operator = ( l_ceEntry );
   m_boolRegMode = l_ceEntry.m_boolRegMode;
   m_byteHkey = l_ceEntry.m_byteHkey;
   return *this;
+}
+
+CEFolderCustom::CEFolderCustom( const CEFolderCustom &l_ceEntry )
+{
+  *this = l_ceEntry;
 }
 
 LPENTRY CEFolderCustom::GetNewCopy()
@@ -41,7 +45,7 @@ BOOL CEFolderCustom::Serialize( CArchive* lp_mfcArchive )
 {
   BOOL l_boolResult = TRUE;
   l_boolResult = CEFolderDynamic::Serialize( lp_mfcArchive );
-  if ( lp_mfcArchive->IsStoring())
+  if ( lp_mfcArchive->IsStoring() )
   {
     *lp_mfcArchive << m_boolRegMode;
     *lp_mfcArchive << m_byteHkey;
@@ -53,6 +57,27 @@ BOOL CEFolderCustom::Serialize( CArchive* lp_mfcArchive )
   }
   return l_boolResult;
 }
+
+bool CEFolderCustom::Save( picojson::object& entryObject )
+{
+  CEFolderDynamic::Save( entryObject );
+
+  entryObject[ "hkey" ] = picojson::value( ( int64_t )m_byteHkey );
+  entryObject[ "registry_mode" ] = picojson::value( ( bool )m_boolRegMode );
+
+  return true;
+}
+
+bool CEFolderCustom::Load( picojson::object& entryObject )
+{
+  CEFolderDynamic::Load( entryObject );
+
+  m_byteHkey = ( BYTE )picojson::getInt64( entryObject, "hkey", 0 );
+  m_boolRegMode = ( BOOL )picojson::getBool( entryObject, "registry_mode", false );
+
+  return true;
+}
+
 
 BOOL CEFolderCustom::Edit( DWORD l_dwordValue )
 {

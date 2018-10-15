@@ -92,6 +92,26 @@ BOOL CEFolder::Serialize( CArchive* lp_mfcArchive )
   return l_boolResult;
 }
 
+bool CEFolder::Save( picojson::object& entryObject )
+{
+  CEEntry::Save( entryObject );
+
+  entryObject[ "content_only" ] = picojson::value( ( bool )m_boolContentOnly );
+  entryObject[ "sub_folders" ] = picojson::value( ( bool )m_boolSubFolders );
+
+  return true;
+}
+
+bool CEFolder::Load( picojson::object& entryObject )
+{
+  CEEntry::Load( entryObject );
+
+  m_boolContentOnly = ( BOOL )picojson::getBool( entryObject, "content_only", false );
+  m_boolSubFolders = ( BOOL )picojson::getBool( entryObject, "sub_folders", false );
+
+  return true;
+}
+
 void CEFolder::Calculate()
 {
   if ( Core()->GetSystemSet()->m_boolCheckFoldersSize )

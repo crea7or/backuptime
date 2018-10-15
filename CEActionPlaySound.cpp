@@ -17,15 +17,15 @@ CEActionPlaySound::CEActionPlaySound() : CEAction( TYPE_ACTION_PLAYSOUND )
 CEActionPlaySound::~CEActionPlaySound()
 {}
 
-CEActionPlaySound& CEActionPlaySound::operator=( const CEActionPlaySound & l_ceAction )
+CEActionPlaySound& CEActionPlaySound::operator=( const CEActionPlaySound & actionObject )
 {
-  CEEntry::operator =( l_ceAction );
+  CEEntry::operator =( actionObject );
   return *this;
 }
 
-CEActionPlaySound::CEActionPlaySound( const CEActionPlaySound &l_ceAction ) // copy
+CEActionPlaySound::CEActionPlaySound( const CEActionPlaySound &actionObject ) // copy
 {
-  *this = l_ceAction;
+  *this = actionObject;
 }
 
 BOOL CEActionPlaySound::Serialize( CArchive* lp_mfcArchive )

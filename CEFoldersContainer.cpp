@@ -6,7 +6,7 @@
 #include "CEFolderDynamicDlg.h"
 #include "CEFolderCustomDlg.h"
 
-CEFoldersContainer::CEFoldersContainer()
+CEFoldersContainer::CEFoldersContainer() : CEAbstractContainer( "folders" )
 {}
 
 CEFoldersContainer::~CEFoldersContainer()
@@ -26,13 +26,6 @@ LPENTRY CEFoldersContainer::GetNew( const TYPE_ENTRY l_enType )
     case TYPE_FOLDER_CUSTOM:
       lp_ceEntry = new CEFolderCustom;
       break;
-
-      //	case TYPE_FTP_FOLDER_DYNAMIC:
-      //		lp_ceEntry = new CEFtpFolderDynamic;
-      //		break;
-      //	case TYPE_FTP_FOLDER:
-      //		lp_ceEntry = new CEFtpFolder;
-      //		break;
   }
   return lp_ceEntry;
 }
@@ -43,12 +36,12 @@ CEFoldersContainer& CEFoldersContainer::operator=( const CEFoldersContainer& l_c
   return *this;
 }
 
-CEFoldersContainer::CEFoldersContainer( const CEFoldersContainer &l_ceContainer )
+CEFoldersContainer::CEFoldersContainer( const CEFoldersContainer& l_ceContainer )
 {
   *this = l_ceContainer;
 }
 
-void CEFoldersContainer::AddListCtrlColumns( CEListCtrl* lp_ceListCtrl, const BOOL /*l_boolTwoColumns*/ )
+void CEFoldersContainer::AddListCtrlColumns( LPELISTCTRL lp_ceListCtrl, const BOOL )
 {
   CEAbstractContainer::AddListCtrlColumns( lp_ceListCtrl );
 
@@ -63,17 +56,17 @@ void CEFoldersContainer::AddListCtrlColumns( CEListCtrl* lp_ceListCtrl, const BO
   l_stColumn.mask = LVCF_TEXT | LVCF_WIDTH;
   l_stColumn.cx = l_intListCtrlSize * 3;
   Core()->GetLanguage()->GetString( 0x85, 0x00, &l_csString );
-  l_stColumn.pszText = LPTSTR( LPCTSTR( l_csString ));
+  l_stColumn.pszText = LPTSTR( LPCTSTR( l_csString ) );
   lp_ceListCtrl->InsertColumn( 0, &l_stColumn );
 
   l_stColumn.cx = l_intListCtrlSize;
   Core()->GetLanguage()->GetString( 0x85, 0x01, &l_csString );
-  l_stColumn.pszText = LPTSTR( LPCTSTR( l_csString ));
+  l_stColumn.pszText = LPTSTR( LPCTSTR( l_csString ) );
   lp_ceListCtrl->InsertColumn( 1, &l_stColumn );
 
   l_stColumn.cx = l_mfcRect.Width() - ( l_intListCtrlSize * 4 );
   Core()->GetLanguage()->GetString( 0x85, 0x02, &l_csString );
-  l_stColumn.pszText = LPTSTR( LPCTSTR( l_csString ));
+  l_stColumn.pszText = LPTSTR( LPCTSTR( l_csString ) );
   lp_ceListCtrl->InsertColumn( 2, &l_stColumn );
 
   SetColumnsWidth( lp_ceListCtrl, l_intWidth );
@@ -84,42 +77,14 @@ void CEFoldersContainer::SetColumnsWidth( LPELISTCTRL lp_ceListCtrl, int l_intWi
   int l_intListCtrlSize, l_intNewWidth;
   l_intNewWidth = l_intWidth - 64;
   l_intListCtrlSize = l_intNewWidth / 4;
-  lp_ceListCtrl->SetColumnWidth( 0, ( l_intListCtrlSize * 3 ));
-  lp_ceListCtrl->SetColumnWidth( 1, ( l_intNewWidth - ( l_intListCtrlSize * 3 )));
+  lp_ceListCtrl->SetColumnWidth( 0, ( l_intListCtrlSize * 3 ) );
+  lp_ceListCtrl->SetColumnWidth( 1, ( l_intNewWidth - ( l_intListCtrlSize * 3 ) ) );
   lp_ceListCtrl->SetColumnWidth( 2, 64 );
-
 }
-
-
-/*
-int CEFoldersContainer::AddNew( const TYPE_ENTRY l_enType ,const DWORD l_dwordValue , const LPELISTCTRL lp_ceListCtrl )
-{
-  int l_intReturn = -1;
-  if ( l_enType == TYPE_FOLDER )
-  {
-    CString l_csFolder;
-    if ( CEFile::PickTheFolder( AfxGetMainWnd() , &l_csFolder ))
-    {
-      int l_intLength = l_csFolder.GetLength();
-      if (( l_intLength > 1 ) && ( l_intLength < MAX_PATH ))
-      {
-        if ( SearchBy( l_csFolder ) == -1 )
-        {
-          l_intReturn = AddAndList( new CEFolder( l_csFolder ) , lp_ceListCtrl );
-        }
-      }
-    }
-  }
-  else
-  {
-    l_intReturn = CEAbstractContainer::AddNew( l_enType ,l_dwordValue, lp_ceListCtrl );
-  }
-  return l_intReturn;
-}*/
 
 void CEFoldersContainer::ContextMenu( const LPELISTCTRL lp_ceListCtrl, CWnd* lp_mfcWnd )
 {
-  LPFOLDER lp_ceFolder = dynamic_cast< LPFOLDER >( GetEntryFromList( lp_ceListCtrl ));
+  LPFOLDER lp_ceFolder = dynamic_cast< LPFOLDER >( GetEntryFromList( lp_ceListCtrl ) );
   CMenu l_mfcMenu;
   l_mfcMenu.CreatePopupMenu();
   POINT l_stPoint;
@@ -133,7 +98,7 @@ void CEFoldersContainer::ContextMenu( const LPELISTCTRL lp_ceListCtrl, CWnd* lp_
     lp_ceListCtrl->GetItemRect( lp_ceFolder->GetListItem(), &l_stRect, LVIR_LABEL );
     l_stPoint.y += l_stRect.bottom + 1;
   }
-  if ( Core()->GetLanguage()->GetMenu( 0xF3, &l_mfcMenu ))
+  if ( Core()->GetLanguage()->GetMenu( 0xF3, &l_mfcMenu ) )
   {
     CString l_csText;
     if ( lp_ceFolder == NULL )
@@ -180,16 +145,4 @@ void CEFoldersContainer::ContextMenu( const LPELISTCTRL lp_ceListCtrl, CWnd* lp_
       }
     }
   }
-  /*
-  F3,01. Add Folder
-  F3,02. Add Custom Folder
-  F3,03. Add Dynamic Folder
-  F3,04. Add copy of Folder
-  F3,05. %
-  F3,06. Folder settigns
-  F3,07. Custom settings
-  F3,08. Dynamic settigns
-  F3,09. %
-  F3,0A. Delete Folder
-  */
 }

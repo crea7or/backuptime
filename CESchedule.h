@@ -27,11 +27,14 @@ public:
   LPEVENTSCONTAINER GetEvents();
 
   virtual BOOL Serialize( CArchive* lp_mfcArchive );
+  virtual bool Save( picojson::object& entryObject );
+  virtual bool Load( picojson::object& entryObject );
 
   BOOL IsDeleteAfterEvent()
   {
     return m_boolDeleteAfterEvent;
   };
+
   void SetDeleteAfterEvent( BOOL l_boolDeleteAfterEvent )
   {
     m_boolDeleteAfterEvent = l_boolDeleteAfterEvent;
@@ -45,9 +48,6 @@ protected:
 
   CEActionsContainer m_ceActions;
   CEEventsContainer m_ceEvents;
-
-
-
 };
 
 

@@ -12,9 +12,6 @@ public:
   CEEventsContainer();
   virtual ~CEEventsContainer();
 
-  /*	LPENTRY AddNewEntry();
-    BOOL EditEntry( LPENTRY lp_ceEntry );*/
-
   void Check( const LPTIME lp_mfcTime );
   virtual void SetColumnsWidth( LPELISTCTRL, int = 0 );
   void AddListCtrlColumns( CEListCtrl* lp_ceListCtrl, const BOOL l_boolTwoColumns = TRUE );

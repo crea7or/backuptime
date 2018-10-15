@@ -10,7 +10,7 @@ static char THIS_FILE[] = __FILE__;
 #define new DEBUG_NEW
 #endif
 
-CEEventsContainer::CEEventsContainer()
+CEEventsContainer::CEEventsContainer() : CEAbstractContainer( "events" )
 {}
 
 CEEventsContainer::~CEEventsContainer()
@@ -50,7 +50,7 @@ void CEEventsContainer::AddListCtrlColumns( CEListCtrl* lp_ceListCtrl, const BOO
   l_stColumn.mask = LVCF_TEXT | LVCF_WIDTH;
   l_stColumn.cx = l_intListCtrlSize;
   Core()->GetLanguage()->GetString( 0x84, 0x00, &l_csString );
-  l_stColumn.pszText = LPTSTR( LPCTSTR( l_csString ));
+  l_stColumn.pszText = LPTSTR( LPCTSTR( l_csString ) );
   lp_ceListCtrl->InsertColumn( 0, &l_stColumn );
   if ( !l_boolTwoColumns )
   {
@@ -61,13 +61,13 @@ void CEEventsContainer::AddListCtrlColumns( CEListCtrl* lp_ceListCtrl, const BOO
     l_stColumn.cx = l_mfcRect.Width() - l_intListCtrlSize;
   }
   Core()->GetLanguage()->GetString( 0x84, 0x01, &l_csString );
-  l_stColumn.pszText = LPTSTR( LPCTSTR( l_csString ));
+  l_stColumn.pszText = LPTSTR( LPCTSTR( l_csString ) );
   lp_ceListCtrl->InsertColumn( 1, &l_stColumn );
   if ( !l_boolTwoColumns )
   {
     l_stColumn.cx = l_mfcRect.Width() - ( l_intListCtrlSize * 2 );
     Core()->GetLanguage()->GetString( 0x84, 0x02, &l_csString );
-    l_stColumn.pszText = LPTSTR( LPCTSTR( l_csString ));
+    l_stColumn.pszText = LPTSTR( LPCTSTR( l_csString ) );
     lp_ceListCtrl->InsertColumn( 2, &l_stColumn );
   }
 }
@@ -78,51 +78,18 @@ void CEEventsContainer::SetColumnsWidth( LPELISTCTRL lp_ceListCtrl, int l_intWid
   l_intListCtrlSize = l_intWidth / 3;
   lp_ceListCtrl->SetColumnWidth( 0, l_intListCtrlSize );
   lp_ceListCtrl->SetColumnWidth( 1, l_intWidth - l_intListCtrlSize );
-
 }
 
-
-/*
-LPENTRY CEEventsContainer::AddNewEntry()
-{
-  LPEVENT lp_ceEvent;
-  lp_ceEvent = new CEEventTime;
-  if ( EditEntry( lp_ceEvent ))
-  {
-    AddEntry( lp_ceEvent );
-  }
-  else
-  {
-    delete lp_ceEvent;
-    lp_ceEvent = NULL;
-  }
-  return lp_ceEvent;
-}
-
-BOOL CEEventsContainer::EditEntry( LPENTRY lp_ceEntry )
-{
-  BOOL l_boolResult = FALSE;
-  if ( lp_ceEntry->GetType() == TYPE_EVENT_TIME )
-  {
-    CEEventTimeDlg l_mfcDiaog( dynamic_cast< LPEVENTTIME >( lp_ceEntry ));
-    if ( l_mfcDiaog.DoModal() == IDOK )
-    {
-      l_boolResult = TRUE;
-    }
-  }
-  return l_boolResult;
-}
-*/
 void CEEventsContainer::Check( const LPTIME lp_mfcTime )
 {
   LPEVENT lp_ceEvent;
-  lp_ceEvent = dynamic_cast< LPEVENT >( GetFirstEntry());
+  lp_ceEvent = dynamic_cast< LPEVENT >( GetFirstEntry() );
   while ( lp_ceEvent != NULL )
   {
     if ( lp_ceEvent->GetType() == TYPE_EVENT_TIME )
     {
       lp_ceEvent->Check( lp_mfcTime );
     }
-    lp_ceEvent = dynamic_cast< LPEVENT >( GetNextEntry());
+    lp_ceEvent = dynamic_cast< LPEVENT >( GetNextEntry() );
   }
 }

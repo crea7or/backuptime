@@ -11,16 +11,13 @@ public:
   CESchedulesContainer();
   virtual ~CESchedulesContainer();
 
-  //	LPENTRY AddNewEntry();
-  //	BOOL EditEntry( LPENTRY lp_ceEntry );
-
   void Check( const LPTIME lp_mfcTime );
 
-  void AddListCtrlColumns( CEListCtrl* lp_ceListCtrl, const BOOL l_boolTwoColumns = TRUE );
+  void AddListCtrlColumns( LPELISTCTRL lp_ceListCtrl, const BOOL l_boolTwoColumns = TRUE );
   virtual void SetColumnsWidth( LPELISTCTRL, int = 0 );
-  BOOL IsActive( const LPELISTCTRL );
   virtual LPENTRY GetNew( const TYPE_ENTRY );
 
+  BOOL IsActive( const LPELISTCTRL );
 };
 
 typedef CESchedulesContainer* LPSCHEDULESCONTAINER;

@@ -11,7 +11,7 @@ static char THIS_FILE[] = __FILE__;
 #define new DEBUG_NEW
 #endif
 
-CEActionsContainer::CEActionsContainer()
+CEActionsContainer::CEActionsContainer() : CEAbstractContainer( "actions" )
 {
   m_boolUserAccess = FALSE;
 }
@@ -19,50 +19,48 @@ CEActionsContainer::CEActionsContainer()
 CEActionsContainer::~CEActionsContainer()
 {}
 
-
-CEActionsContainer& CEActionsContainer::operator=( const CEActionsContainer& l_ceActionsContainer )
+CEActionsContainer& CEActionsContainer::operator=( const CEActionsContainer& actionObjectsContainer )
 {
-  CEAbstractContainer::operator =( l_ceActionsContainer );
+  CEAbstractContainer::operator =( actionObjectsContainer );
   return *this;
 }
 
-CEActionsContainer::CEActionsContainer( const CEActionsContainer &l_ceActionsContainer )
+CEActionsContainer::CEActionsContainer( const CEActionsContainer &actionObjectsContainer )
 {
-  *this = l_ceActionsContainer;
+  *this = actionObjectsContainer;
 }
 
 LPENTRY CEActionsContainer::GetNew( const TYPE_ENTRY l_enType )
 {
-  LPENTRY lp_ceEntry = NULL;
+  LPENTRY entryPtr = NULL;
   switch ( l_enType )
   {
     case TYPE_ACTION_COPY:
-      lp_ceEntry = new CEActionCopy;
+      entryPtr = new CEActionCopy;
       break;
     case TYPE_ACTION_EXECUTE:
-      lp_ceEntry = new CEActionExecute;
+      entryPtr = new CEActionExecute;
       break;
     case TYPE_ACTION_SHOWMESSAGE:
-      lp_ceEntry = new CEActionShowMessage;
+      entryPtr = new CEActionShowMessage;
       break;
     case TYPE_ACTION_PLAYSOUND:
-      lp_ceEntry = new CEActionPlaySound;
+      entryPtr = new CEActionPlaySound;
       break;
     case TYPE_ACTION_PAUSE:
-      lp_ceEntry = new CEActionPause;
+      entryPtr = new CEActionPause;
       break;
     case TYPE_ACTION_7ZIP:
-      lp_ceEntry = new CEAction7Zip;
+      entryPtr = new CEAction7Zip;
       break;
     case TYPE_ACTION_DELETE:
-      lp_ceEntry = new CEActionDelete;
+      entryPtr = new CEActionDelete;
       break;
     case TYPE_ACTION_POWER:
-      lp_ceEntry = new CEActionPower;
+      entryPtr = new CEActionPower;
       break;
   }
-
-  return lp_ceEntry;
+  return entryPtr;
 }
 
 void CEActionsContainer::AddListCtrlColumns( CEListCtrl* lp_ceListCtrl, const BOOL l_boolTwoColumns )
@@ -85,12 +83,12 @@ void CEActionsContainer::AddListCtrlColumns( CEListCtrl* lp_ceListCtrl, const BO
   l_stColumn.mask = LVCF_TEXT | LVCF_WIDTH;
   l_stColumn.cx = l_intListCtrlSize;
   Core()->GetLanguage()->GetString( 0x82, 0x00, &l_csString );
-  l_stColumn.pszText = LPTSTR( LPCTSTR( l_csString ));
+  l_stColumn.pszText = LPTSTR( LPCTSTR( l_csString ) );
   lp_ceListCtrl->InsertColumn( 0, &l_stColumn );
 
   l_stColumn.cx = l_mfcRect.Width() - l_intListCtrlSize;
   Core()->GetLanguage()->GetString( 0x82, 0x01, &l_csString );
-  l_stColumn.pszText = LPTSTR( LPCTSTR( l_csString ));
+  l_stColumn.pszText = LPTSTR( LPCTSTR( l_csString ) );
   lp_ceListCtrl->InsertColumn( 1, &l_stColumn );
 }
 
@@ -113,50 +111,38 @@ void CEActionsContainer::SetColumnsWidth( LPELISTCTRL lp_ceListCtrl, int l_intWi
 
 void CEActionsContainer::MoveUpAction( const LPELISTCTRL lp_ceListCtrl )
 {
-  LPENTRY lp_ceEntry = GetEntryFromList( lp_ceListCtrl );
-  if ( lp_ceEntry != NULL )
+  LPENTRY entryPtr = GetEntryFromList( lp_ceListCtrl );
+  if ( entryPtr != NULL )
   {
-    if ( m_caEntrys.MoveUp( lp_ceEntry ) > 0 )
+    if ( m_caEntrys.MoveUp( entryPtr ) > 0 )
     {
-      lp_ceListCtrl->CtrlMoveUpItem( lp_ceEntry );
+      lp_ceListCtrl->CtrlMoveUpItem( entryPtr );
     }
   }
 }
-/*
-BOOL CEActionsContainer::EditEntry( LPENTRY lp_ceEntry )
-{
-  BOOL l_boolResult = FALSE;
-  LPACTION lp_ceAction = dynamic_cast< LPACTION >( lp_ceEntry );
-  l_boolResult = lp_ceAction->SetUp();
-  return l_boolResult;
-}*/
 
 void CEActionsContainer::StartActions( LPCTSTR lp_strName )
 {
   LPACTION lp_ceAction;
   CString l_csString, l_csTemp, l_csTempT;
-  //	DWORD l_dwordTemp;
-
 
   Core()->GetLanguage()->GetString( 0x00, 0x10, &l_csTemp );
   l_csString.Format( l_csTemp, lp_strName );
   Core()->GetMessages()->AddMessage( l_csString, MICON_WARNING );
 
-
-  //	float l_floatTime;
   CEMMtimer l_ceTimer;
   l_ceTimer.StartTimer();
 
   m_dwordScheduleTime = l_ceTimer.GetTime();
 
-  lp_ceAction = dynamic_cast< LPACTION >( GetFirstEntry());
+  lp_ceAction = dynamic_cast< LPACTION >( GetFirstEntry() );
   TYPE_MESSAGE_ICON l_enType = MICON_WARNING;
   while ( lp_ceAction != NULL )
   {
 
     m_dwordActionTime = l_ceTimer.GetTime();
 
-    if ( lp_ceAction->StartAction())
+    if ( lp_ceAction->StartAction() )
     {
       Core()->GetLanguage()->GetString( 0x00, 0x14, &l_csTemp );
     }
@@ -165,7 +151,7 @@ void CEActionsContainer::StartActions( LPCTSTR lp_strName )
       l_enType = MICON_ERROR;
       Core()->GetLanguage()->GetString( 0x00, 0x15, &l_csTemp );
     }
-    l_csString.Format( l_csTemp, lp_strName, lp_ceAction->GetAlias());
+    l_csString.Format( l_csTemp, lp_strName, lp_ceAction->GetAlias() );
     Core()->GetMessages()->AddMessage( l_csString, l_enType );
 
     m_dwordActionTime = l_ceTimer.GetTime() - m_dwordActionTime;
@@ -174,8 +160,7 @@ void CEActionsContainer::StartActions( LPCTSTR lp_strName )
     l_csString.Format( l_csTemp, lp_ceAction->GetAlias(), l_csTempT );
     Core()->GetMessages()->AddMessage( l_csString, MICON_INFO );
 
-
-    lp_ceAction = dynamic_cast< LPACTION >( GetNextEntry());
+    lp_ceAction = dynamic_cast< LPACTION >( GetNextEntry() );
   };
 
   m_dwordScheduleTime = l_ceTimer.GetTime() - m_dwordScheduleTime;

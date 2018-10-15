@@ -17,11 +17,14 @@ public:
 
   virtual BOOL Edit( DWORD l_dwordValue = 0 );
 
-  virtual BOOL Serialize( CArchive* lp_mfcArchive );
   virtual LPENTRY GetNewCopy();
   virtual LPCTSTR GetAlias();
   LPCTSTR GetConfiguration();
   void SetConfiguration( LPCTSTR lp_strConfig );
+
+  virtual BOOL Serialize( CArchive* lp_mfcArchive );
+  virtual bool Save( picojson::object& entryObject );
+  virtual bool Load( picojson::object& entryObject );
 
 protected:
 

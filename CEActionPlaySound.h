@@ -10,15 +10,17 @@ public:
   CEActionPlaySound();
   virtual ~CEActionPlaySound();
 
-  CEActionPlaySound& operator=( const CEActionPlaySound& l_ceAction );
-  CEActionPlaySound( const CEActionPlaySound &l_ceAction );
+  CEActionPlaySound& operator=( const CEActionPlaySound& actionObject );
+  CEActionPlaySound( const CEActionPlaySound &actionObject );
 
-  virtual BOOL Serialize( CArchive* lp_mfcArchive );
   LPENTRY GetNewCopy();
 
   virtual BOOL StartAction();
   virtual BOOL Edit( DWORD );
 
+  virtual BOOL Serialize( CArchive* lp_mfcArchive );
+  virtual bool Save( picojson::object& entryObject );
+  virtual bool Load( picojson::object& entryObject );
 
 };
 

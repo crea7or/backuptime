@@ -47,16 +47,7 @@ CEEntry& CEEntry::operator=( const CEEntry& l_ceListEntry )
 BOOL CEEntry::Serialize( CArchive* lp_mfcArchive )
 {
   BOOL l_boolResult = TRUE;
-  if ( lp_mfcArchive->IsStoring())
-  {
-    *lp_mfcArchive << m_byteVersion;
-    *lp_mfcArchive << m_boolReadOnly;
-    *lp_mfcArchive << m_boolActive;
-    *lp_mfcArchive << m_csAlias;
-    *lp_mfcArchive << m_csInfo;
-    *lp_mfcArchive << m_csDescription;
-  }
-  else
+  if ( lp_mfcArchive->IsStoring() == FALSE )
   {
     *lp_mfcArchive >> m_byteVersion;
     *lp_mfcArchive >> m_boolReadOnly;
@@ -66,6 +57,26 @@ BOOL CEEntry::Serialize( CArchive* lp_mfcArchive )
     *lp_mfcArchive >> m_csDescription;
   }
   return l_boolResult;
+}
+
+bool CEEntry::Save( picojson::object& entryObject )
+{
+  entryObject[ "read_only" ] = picojson::value( bool( m_boolReadOnly ));
+  entryObject[ "active" ] = picojson::value( bool( m_boolActive ));
+  entryObject[ "alias" ] = picojson::value( picojson::value( StringUtils::ToUtf8( std::wstring( m_csAlias.operator LPCWSTR()))));
+  entryObject[ "info" ] = picojson::value( picojson::value( StringUtils::ToUtf8( std::wstring( m_csInfo.operator LPCWSTR()))));
+  entryObject[ "description" ] = picojson::value( picojson::value( StringUtils::ToUtf8( std::wstring( m_csDescription.operator LPCWSTR()))));
+  return true;
+}
+
+bool CEEntry::Load( picojson::object& entryObject )
+{
+  m_boolReadOnly = picojson::getBool( entryObject, "read_only", false );
+  m_boolActive = picojson::getBool( entryObject, "active", false );
+  m_csAlias = StringUtils::FromUtf8( picojson::getString( entryObject, "alias", "" )).c_str();
+  m_csInfo = StringUtils::FromUtf8( picojson::getString( entryObject, "info", "" )).c_str();
+  m_csDescription = StringUtils::FromUtf8( picojson::getString( entryObject, "description", "" )).c_str();
+  return true;
 }
 
 void CEEntry::SetActive( const BOOL l_boolActive )

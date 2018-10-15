@@ -17,37 +17,31 @@ static char THIS_FILE[] = __FILE__;
 //  1 - added differential copy
 #define ACTION_7ZIP_VERSION 1
 
-
-
 CEAction7Zip::CEAction7Zip() : CEAction( TYPE_ACTION_7ZIP )
 {
   m_byteVersion = ACTION_7ZIP_VERSION;
-
   mp_ceParentCopy = NULL;
 }
 
 CEAction7Zip::~CEAction7Zip()
 {}
 
-CEAction7Zip::CEAction7Zip( const CEAction7Zip &l_ceAction ) // copy
+CEAction7Zip::CEAction7Zip( const CEAction7Zip &actionObject ) // copy
 {
-  *this = l_ceAction;
+  *this = actionObject;
 }
 
-CEAction7Zip& CEAction7Zip::operator=( const CEAction7Zip & l_ceAction )
+CEAction7Zip& CEAction7Zip::operator=( const CEAction7Zip & actionObject )
 {
-  CEEntry::operator =( l_ceAction );
-  CEAdvancedFilter::operator =( l_ceAction );
+  CEEntry::operator =( actionObject );
+  CEAdvancedFilter::operator =( actionObject );
 
-  m_ceSourceFolders = l_ceAction.m_ceSourceFolders;
-  m_ceDestinationFolders = l_ceAction.m_ceDestinationFolders;
-
-  mp_ceParentCopy = LPACTION7ZIP( &l_ceAction );
+  m_ceSourceFolders = actionObject.m_ceSourceFolders;
+  m_ceDestinationFolders = actionObject.m_ceDestinationFolders;
+  mp_ceParentCopy = LPACTION7ZIP( &actionObject );
 
   return *this;
 }
-
-
 
 BOOL CEAction7Zip::Serialize( CArchive* lp_mfcArchive )
 {
@@ -70,6 +64,26 @@ BOOL CEAction7Zip::Serialize( CArchive* lp_mfcArchive )
   return l_boolResult;
 }
 
+bool CEAction7Zip::Save( picojson::object& entryObject )
+{
+  entryObject[ "read_only" ] = picojson::value( bool( m_boolReadOnly ) );
+  entryObject[ "active" ] = picojson::value( bool( m_boolActive ) );
+  entryObject[ "alias" ] = picojson::value( picojson::value( StringUtils::ToUtf8( std::wstring( m_csAlias.operator LPCWSTR() ) ) ) );
+  entryObject[ "info" ] = picojson::value( picojson::value( StringUtils::ToUtf8( std::wstring( m_csInfo.operator LPCWSTR() ) ) ) );
+  entryObject[ "description" ] = picojson::value( picojson::value( StringUtils::ToUtf8( std::wstring( m_csDescription.operator LPCWSTR() ) ) ) );
+  return true;
+}
+
+bool CEAction7Zip::Load( picojson::object& entryObject )
+{
+  m_boolReadOnly = picojson::getBool( entryObject, "read_only", false );
+  m_boolActive = picojson::getBool( entryObject, "active", false );
+  m_csAlias = StringUtils::FromUtf8( picojson::getString( entryObject, "alias", "" ) ).c_str();
+  m_csInfo = StringUtils::FromUtf8( picojson::getString( entryObject, "info", "" ) ).c_str();
+  m_csDescription = StringUtils::FromUtf8( picojson::getString( entryObject, "description", "" ) ).c_str();
+  return true;
+}
+
 LPENTRY CEAction7Zip::GetNewCopy()
 {
   LPACTION7ZIP lp_ceEntry = new CEAction7Zip;
@@ -86,12 +100,9 @@ BOOL CEAction7Zip::StartAction()
   GetSystemTimeAsFileTime( &l_stCurrentFileTime );
   // time of the last backup
 
-
-
   // precalculate time of next backup
   CalculateFullBackup( &l_stCurrentFileTime );
   // precalculate time of next backup
-
 
   CEItemsContainer l_ceItemsContainerSrc;
   CEItemsContainer l_ceItemsContainerDst;
@@ -107,7 +118,6 @@ BOOL CEAction7Zip::StartAction()
     l_csName = _T( "Untitled" );
   }
   l_csName += _T( ".7z" );
-
 
   LPITEMROOT lp_ceItemRoot;
   int l_intRootsCount = l_ceItemsContainerDst.GetSize();

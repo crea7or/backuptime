@@ -10,14 +10,7 @@ static char THIS_FILE[] = __FILE__;
 #endif
 
 CEEvent::CEEvent( TYPE_ENTRY l_enType ) : CEEntry( l_enType )
-{
-  //	#ifndef _DEBUG
-  //	if ( Core()->GetRunTimeSet()->mp_strHardwareID == NULL )
-  //	{
-  //		throw 1;
-  //	}
-  //	#endif
-}
+{}
 
 CEEvent::~CEEvent()
 {}
@@ -32,7 +25,6 @@ CEEvent::CEEvent( const CEEvent &l_ceEvent ) // copy
 {
   *this = l_ceEvent;
 }
-
 
 BOOL CEEvent::GetListDispInfo( LVITEM* lp_mfcListItem )
 {

@@ -10,7 +10,7 @@ static char THIS_FILE[] = __FILE__;
 #define new DEBUG_NEW
 #endif
 
-CESchedulesContainer::CESchedulesContainer()
+CESchedulesContainer::CESchedulesContainer() : CEAbstractContainer( "schedules" )
 {}
 
 CESchedulesContainer::~CESchedulesContainer()
@@ -66,24 +66,6 @@ void CESchedulesContainer::SetColumnsWidth( LPELISTCTRL lp_ceListCtrl, int l_int
   lp_ceListCtrl->SetColumnWidth( 2, l_intListCtrlSize );
   lp_ceListCtrl->SetColumnWidth( 3, l_intWidth - ( l_intListCtrlSize * 3 ));
 }
-
-/*LPENTRY CESchedulesContainer::AddNewEntry()
-{
-  LPSCHEDULE lp_ceSchedule = NULL;
-  lp_ceSchedule = new CESchedule;
-  if ( EditEntry( lp_ceSchedule ))
-  {
-    AddEntry( lp_ceSchedule );
-  }
-  else
-  {
-    delete lp_ceSchedule;
-    lp_ceSchedule = NULL;
-  }
-  return lp_ceSchedule;
-}*/
-
-
 
 void CESchedulesContainer::Check( const LPTIME lp_mfcTime )
 {

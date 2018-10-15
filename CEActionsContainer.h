@@ -20,8 +20,8 @@ public:
   CEActionsContainer();
   virtual ~CEActionsContainer();
 
-  CEActionsContainer& operator=( const CEActionsContainer& l_ceActionsContainer );
-  CEActionsContainer( const CEActionsContainer &l_ceActionsContainer );
+  CEActionsContainer& operator=( const CEActionsContainer& actionObjectsContainer );
+  CEActionsContainer( const CEActionsContainer &actionObjectsContainer );
 
   void MoveUpAction( const LPELISTCTRL lp_ceListCtrl );
 
@@ -32,7 +32,6 @@ public:
 
   DWORD m_dwordScheduleTime;
   DWORD m_dwordActionTime;
-
 };
 
 typedef CEActionsContainer* LPACTIONSCONTAINER;

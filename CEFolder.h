@@ -14,8 +14,6 @@ public:
   CEFolder& operator=( const CEFolder& l_ceListEntry );
   CEFolder( const CEFolder &l_ceListEntry );
 
-  virtual BOOL Serialize( CArchive* lp_mfcArchive );
-
   virtual BOOL Edit( DWORD l_dwordValue = 0 );
 
   LPENTRY GetNewCopy();
@@ -31,6 +29,10 @@ public:
   BOOL GetContent();
   void SetSubFolders( const BOOL l_boolSubFolders );
   BOOL GetSubFolders();
+
+  virtual BOOL Serialize( CArchive* lp_mfcArchive );
+  virtual bool Save( picojson::object& entryObject );
+  virtual bool Load( picojson::object& entryObject );
 
 protected:
 

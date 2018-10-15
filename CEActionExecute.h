@@ -10,10 +10,9 @@ public:
   CEActionExecute();
   virtual ~CEActionExecute();
 
-  CEActionExecute& operator=( const CEActionExecute& l_ceAction );
-  CEActionExecute( const CEActionExecute &l_ceAction );
+  CEActionExecute& operator=( const CEActionExecute& actionObject );
+  CEActionExecute( const CEActionExecute &actionObject );
 
-  virtual BOOL Serialize( CArchive* lp_mfcArchive );
   LPENTRY GetNewCopy();
 
   virtual BOOL StartAction();
@@ -21,6 +20,10 @@ public:
 
   LPCTSTR GetArguments();
   void SetArguments( LPCTSTR );
+
+  virtual BOOL Serialize( CArchive* lp_mfcArchive );
+  virtual bool Save( picojson::object& entryObject );
+  virtual bool Load( picojson::object& entryObject );
 
 protected:
 

@@ -11,12 +11,6 @@ CEFilter::CEFilter() : CEEntry( TYPE_FILTER )
 {
   m_boolReadOnly = FALSE;
   SetVersion( FILTER_VERSION );
-  //	#ifndef _DEBUG
-  //	if ( Core()->GetRunTimeSet()->mp_strHardwareID == NULL )
-  //	{
-  //		throw 1;
-  //	}
-  //	#endif
 }
 
 CEFilter::~CEFilter()
@@ -31,12 +25,6 @@ CEFilter& CEFilter::operator=( const CEFilter& l_ceEntry )
 
 BOOL CEFilter::CheckExtension( LPCTSTR lp_strExtension )
 {
-  //	BOOL l_boolRetun = FALSE;
-  //	if ( m_csAlias.CompareNoCase( lp_strExtension ) == 0 )
-  //	{
-  //		l_boolRetun = TRUE;
-  //	}
-  //	return l_boolRetun;
   return CompareAlias( lp_strExtension );
 }
 
@@ -75,14 +63,10 @@ BOOL CEFilter::Serialize( CArchive* lp_mfcArchive )
 BOOL CEFilter::GetListDispInfo( LVITEM* lp_mfcListItem )
 {
   BOOL l_boolResult = TRUE;
-  //	m_csDescription = _T( "*." ) + m_csAlias;
   if ( lp_mfcListItem->mask & LVIF_TEXT )
   {
     switch ( lp_mfcListItem->iSubItem )
     {
-      //            case 0:		// Title
-      //				lp_mfcListItem->pszText = LPTSTR( LPCTSTR( m_csDescription ));
-      //             break;
       case 0:
         lp_mfcListItem->pszText = LPTSTR( LPCTSTR( m_csAlias ));
         break;

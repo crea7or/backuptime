@@ -12,8 +12,8 @@ public:
   CEActionCopy();
   virtual ~CEActionCopy();
 
-  CEActionCopy& operator=( const CEActionCopy& l_ceAction );
-  CEActionCopy( const CEActionCopy &l_ceAction );
+  CEActionCopy& operator=( const CEActionCopy& actionObject );
+  CEActionCopy( const CEActionCopy &actionObject );
 
   LPENTRY GetNewCopy();
 
@@ -21,6 +21,8 @@ public:
   BOOL Edit( DWORD );
 
   virtual BOOL Serialize( CArchive* lp_mfcArchive );
+  virtual bool Save( picojson::object& entryObject );
+  virtual bool Load( picojson::object& entryObject );
 
   LPFOLDERSCONTAINER GetSourceFolders()
   {

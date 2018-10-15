@@ -4,16 +4,20 @@
 
 #include "CEEntry.h"
 #include "CEListCtrl.h"
-#include "picojson_utils.h"
 
 class CEAbstractContainer
 {
 public:
-  CEAbstractContainer();
+  CEAbstractContainer( const char* name );
   virtual ~CEAbstractContainer();
 
   CEAbstractContainer& operator=( const CEAbstractContainer& l_ceAbstractContainer );
   CEAbstractContainer( const CEAbstractContainer &l_ceAbstractContainer );
+
+  std::string GetObjectName() const
+  {
+    return objectName;
+  }
 
   LPENTRY GetFirstEntry()
   {
@@ -56,7 +60,13 @@ public:
   LPENTRY GetByAlias( LPCTSTR lp_strAlias );
   LPCTSTR GetEntrysNamesList();
   virtual LPENTRY GetNew( const TYPE_ENTRY ) = 0;
+
   virtual BOOL Serialize( CArchive* lp_mfcArchive );
+
+  // new serialization
+  virtual bool Load( picojson::array& jsonArray );
+  virtual bool Save( picojson::array& jsonArray );
+  // new serialization
 
   BOOL GetUserAccess()
   {
@@ -94,6 +104,9 @@ protected:
   BOOL m_boolTwoColumns;
   CEOArray < LPENTRY > m_caEntrys;
   CString m_csEntrysNamesList;
+
+  const std::string objectName;
+
   int m_intEntry;
 };
 

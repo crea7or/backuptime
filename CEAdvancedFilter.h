@@ -19,8 +19,6 @@ public:
   CEAdvancedFilter& operator=( const CEAdvancedFilter& l_ceAdvancedFilter );
   CEAdvancedFilter( const CEAdvancedFilter &l_ceAdvancedFilter );
 
-  virtual BOOL Serialize( CArchive* lp_mfcArchive );
-
   void SetOptionOnlyNewAndModified( const BOOL l_boolOnlyNewAndModified )
   {
     m_boolOnlyNewAndModified = l_boolOnlyNewAndModified;
@@ -47,12 +45,11 @@ public:
     return m_dwordCopyFullSourceEveryType;
   }
 
-
-
   DWORD GetBackupsSinceFullSource()
   {
     return m_dwordBackupsSinceFullSource;
   }
+
   FILETIME* GetTimeOfLastBackUpPtr()
   {
     return &m_stTimeOfLastBackup;
@@ -66,7 +63,6 @@ public:
     return m_boolNextFullBackup;
   }
 
-
   void SetTimeOfLastBackup( FILETIME* lp_stFileTime )
   {
     m_stTimeOfLastBackup = *lp_stFileTime;
@@ -77,6 +73,9 @@ public:
     m_dwordBackupsSinceFullSource = l_dwordCount;
   }
 
+  virtual BOOL Serialize( CArchive* lp_mfcArchive );
+  virtual bool Save( picojson::object& entryObject );
+  virtual bool Load( picojson::object& entryObject );
 
 protected:
 

@@ -27,9 +27,8 @@ CECore::~CECore()
 BOOL CECore::SaveSettings()
 {
   BOOL l_boolResult = FALSE;
-  //	REG_CRYPT_BEGIN
+
   m_ceSettingsInterface.SaveSettings();
-  //	REG_CRYPT_END
   m_ceSettingsSystem.SaveSettings();
   m_ceSettingsWindows.SaveSettings();
   SerializeContainer( _T( "Messages.BackUpTime" ), GetMessages(), TRUE );
@@ -102,8 +101,8 @@ BOOL CECore::Start()
   }
 
   // Items loading
-  SerializeContainer( _T( "Messages.BackUpTime" ), GetMessages(), FALSE );
-  SerializeContainer( _T( "Schedules.BackUpTime" ), GetSchedules(), FALSE );
+  SerializeContainer( L"messages.json", GetMessages(), FALSE );
+  SerializeContainer( L"schedules.json", GetSchedules(), FALSE );
 
   return l_boolResult;
 }
@@ -115,35 +114,54 @@ BOOL CECore::SerializeContainer( LPCTSTR lp_strFilename, LPABSTRACTCONTAINER lp_
   l_csFilePath = Core()->GetRunTimeSet()->m_csUserDataFolder;
   CEHelper::CompleteSlash( &l_csFilePath );
   l_csFilePath += lp_strFilename;
-  try
+
+  // check for migration
+  // check for migration
+
+
+
+  picojson::value json;
+  json.set<picojson::array>( picojson::array());
+
+  DWORD access = GENERIC_READ, share = 0, creation = OPEN_EXISTING, flags = FILE_ATTRIBUTE_NORMAL;
+  if ( l_boolStore )
   {
-    CFile l_mfcFileStore;
+    access = GENERIC_READ | GENERIC_WRITE;
+    creation = CREATE_ALWAYS;
+  }
+
+  HANDLE file = CreateFile( l_csFilePath.GetString(), access, share, NULL, creation, flags, NULL );
+  if ( file != INVALID_HANDLE_VALUE )
+  {
     if ( l_boolStore )
     {
-      if ( l_mfcFileStore.Open( l_csFilePath, CFile::modeWrite | CFile::modeCreate | CFile::shareExclusive ))
-      {
-        CArchive l_mfcArchive( &l_mfcFileStore, CArchive::store );
-        lp_ceContainer->Serialize( &l_mfcArchive );
-        l_mfcArchive.Close();
-        l_boolResult = TRUE;
-      }
+      // save data
+      lp_ceContainer->Save( json.get<picojson::array>());
     }
     else
     {
-      if ( l_mfcFileStore.Open( l_csFilePath, CFile::modeRead | CFile::modeCreate | CFile::modeNoTruncate | CFile::shareExclusive ))
-      {
-        if ( l_mfcFileStore.GetLength() > 2 )
-        {
-          CArchive l_mfcArchive( &l_mfcFileStore, CArchive::load );
-          lp_ceContainer->Serialize( &l_mfcArchive );
-          l_mfcArchive.Close();
-        }
-        l_boolResult = TRUE;
-      }
+      // load data
+      lp_ceContainer->Load( json.get<picojson::array>());
     }
-    l_mfcFileStore.Close();
+    CloseHandle( file );
   }
-  catch ( CFileException pp )
+
+  try
+  {
+    CFile l_mfcFileStore;
+    if ( l_mfcFileStore.Open( l_csFilePath, CFile::modeRead | CFile::modeCreate | CFile::modeNoTruncate | CFile::shareExclusive ))
+    {
+      if ( l_mfcFileStore.GetLength() > 2 )
+      {
+        CArchive l_mfcArchive( &l_mfcFileStore, CArchive::load );
+        lp_ceContainer->Serialize( &l_mfcArchive );
+        l_mfcArchive.Close();
+      }
+      l_boolResult = TRUE;
+      l_mfcFileStore.Close();
+    }
+  }
+  catch ( CFileException& e )
   {
     Core()->GetLanguage()->Warning( 0x1B, l_csFilePath );
   }

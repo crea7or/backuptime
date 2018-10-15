@@ -402,6 +402,9 @@
     <ClCompile Include="7zip\CE7Zip.cpp">
       <Filter>7zip</Filter>
     </ClCompile>
+    <ClCompile Include="string_utils.cpp">
+      <Filter>System Classes</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="BackUp.h">
@@ -733,6 +736,15 @@
     </ClInclude>
     <ClInclude Include="7zip\CE7Zip.h">
       <Filter>7zip</Filter>
+    </ClInclude>
+    <ClInclude Include="picojson_utils.h">
+      <Filter>System Classes</Filter>
+    </ClInclude>
+    <ClInclude Include="picojson.h">
+      <Filter>System Classes</Filter>
+    </ClInclude>
+    <ClInclude Include="string_utils.h">
+      <Filter>System Classes</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

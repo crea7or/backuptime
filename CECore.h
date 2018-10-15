@@ -26,14 +26,17 @@ public:
   {
     return &m_ceLanguagesContainer;
   };
+
   LPACTIONSCONTAINER GetActions()
   {
     return mp_ceActions;
   };
+
   LPSCHEDULESCONTAINER GetSchedules()
   {
     return mp_ceSchedules;
   };
+
   LPMESSAGESCONTAINER GetMessages()
   {
     return mp_ceMessages;
@@ -45,30 +48,37 @@ public:
   {
     return &m_ceImages;
   };
+
   HICON GetMainIcon()
   {
     return GetImages()->GetIconMain();
   };
+
   CESettingsRunTime* GetRunTimeSet()
   {
     return &m_ceSettingsRunTime;
   };
+
   CESettingsInterface* GetInterfaceSet()
   {
     return &m_ceSettingsInterface;
   };
+
   CESettingsSystem* GetSystemSet()
   {
     return &m_ceSettingsSystem;
   };
+
   CESettingsWindows* GetWindowsSet()
   {
     return &m_ceSettingsWindows;
   };
+
   int GetActiveWorksCount()
   {
     return m_ceWorksArray.GetSize();
   };
+
   LPWORKSCONTAINER GetWorks()
   {
     return &m_ceWorksArray;

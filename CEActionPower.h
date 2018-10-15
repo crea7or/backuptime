@@ -10,10 +10,9 @@ public:
   CEActionPower();
   virtual ~CEActionPower();
 
-  CEActionPower& operator=( const CEActionPower& l_ceAction );
-  CEActionPower( const CEActionPower &l_ceAction );
+  CEActionPower& operator=( const CEActionPower& actionObject );
+  CEActionPower( const CEActionPower &actionObject );
 
-  virtual BOOL Serialize( CArchive* lp_mfcArchive );
   LPENTRY GetNewCopy();
 
   virtual BOOL StartAction();
@@ -46,6 +45,9 @@ public:
   };
 
 
+  virtual BOOL Serialize( CArchive* lp_mfcArchive );
+  virtual bool Save( picojson::object& entryObject );
+  virtual bool Load( picojson::object& entryObject );
 
 protected:
 

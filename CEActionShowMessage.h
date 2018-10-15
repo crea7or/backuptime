@@ -10,14 +10,18 @@ public:
   CEActionShowMessage();
   virtual ~CEActionShowMessage();
 
-  CEActionShowMessage& operator=( const CEActionShowMessage& l_ceAction );
-  CEActionShowMessage( const CEActionShowMessage &l_ceAction );
+  CEActionShowMessage& operator=( const CEActionShowMessage& actionObject );
+  CEActionShowMessage( const CEActionShowMessage &actionObject );
 
-  virtual BOOL Serialize( CArchive* lp_mfcArchive );
   LPENTRY GetNewCopy();
 
   BOOL StartAction();
   BOOL Edit( DWORD );
+
+  virtual BOOL Serialize( CArchive* lp_mfcArchive );
+  virtual bool Save( picojson::object& entryObject );
+  virtual bool Load( picojson::object& entryObject );
+
 };
 
 typedef CEActionShowMessage* LPACTIONSHOWMESSAGE;

@@ -32,21 +32,21 @@ CEAdvancedFilter::~CEAdvancedFilter()
 
 }
 
-CEAdvancedFilter::CEAdvancedFilter( const CEAdvancedFilter &l_ceAction ) // copy
+CEAdvancedFilter::CEAdvancedFilter( const CEAdvancedFilter &actionObject ) // copy
 {
-  *this = l_ceAction;
+  *this = actionObject;
 }
 
-CEAdvancedFilter& CEAdvancedFilter::operator=( const CEAdvancedFilter & l_ceAction )
+CEAdvancedFilter& CEAdvancedFilter::operator=( const CEAdvancedFilter & actionObject )
 {
-  m_dwordCopyFullSourceEveryValue = l_ceAction.m_dwordCopyFullSourceEveryValue;
-  m_dwordCopyFullSourceEveryType = l_ceAction.m_dwordCopyFullSourceEveryType;
+  m_dwordCopyFullSourceEveryValue = actionObject.m_dwordCopyFullSourceEveryValue;
+  m_dwordCopyFullSourceEveryType = actionObject.m_dwordCopyFullSourceEveryType;
 
-  m_dwordBackupsSinceFullSource = l_ceAction.m_dwordBackupsSinceFullSource;
-  m_boolOnlyNewAndModified = l_ceAction.m_boolOnlyNewAndModified;
-  m_stTimeOfLastBackup = l_ceAction.m_stTimeOfLastBackup;
+  m_dwordBackupsSinceFullSource = actionObject.m_dwordBackupsSinceFullSource;
+  m_boolOnlyNewAndModified = actionObject.m_boolOnlyNewAndModified;
+  m_stTimeOfLastBackup = actionObject.m_stTimeOfLastBackup;
 
-  mp_ceAdvancedFilterParentCopy = LPADVANCEDFILTER( &l_ceAction );
+  mp_ceAdvancedFilterParentCopy = LPADVANCEDFILTER( &actionObject );
 
   return *this;
 }

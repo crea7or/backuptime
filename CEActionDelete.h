@@ -10,8 +10,8 @@ public:
   CEActionDelete();
   virtual ~CEActionDelete();
 
-  CEActionDelete& operator=( const CEActionDelete& l_ceAction );
-  CEActionDelete( const CEActionDelete &l_ceAction );
+  CEActionDelete& operator=( const CEActionDelete& actionObject );
+  CEActionDelete( const CEActionDelete& actionObject );
 
   LPENTRY GetNewCopy();
 
@@ -23,12 +23,11 @@ public:
     return &m_ceSourceFolders;
   };
 
-  virtual BOOL Serialize( CArchive* lp_mfcArchive );
-
   BOOL GetOptionDeleteFolders()
   {
     return m_boolDeleteFolders;
   };
+
   void SetOptionDeleteFolders( const BOOL l_boolDeleteFolders )
   {
     m_boolDeleteFolders = l_boolDeleteFolders;
@@ -38,6 +37,7 @@ public:
   {
     return m_boolDeleteReadOnly;
   }
+
   void SetOptionDeleteReadOnly( const BOOL l_boolDelereReadOnly )
   {
     m_boolDeleteReadOnly = l_boolDelereReadOnly;
@@ -47,14 +47,20 @@ public:
   {
     m_dword64CopiedFiles++;
   }
+
   void CountFileNotCopied()
   {
     m_dword64NotCopiedFiles++;
   }
+
   void AddCopiedSize( DWORD64 l_dword64Size )
   {
     m_dword64CopiedSize += l_dword64Size;
   }
+
+  virtual BOOL Serialize( CArchive* lp_mfcArchive );
+  virtual bool Save( picojson::object& entryObject );
+  virtual bool Load( picojson::object& entryObject );
 
 protected:
 

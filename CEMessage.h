@@ -31,9 +31,9 @@ public:
   void SetIcon( const TYPE_MESSAGE_ICON );
   TYPE_MESSAGE_ICON GetIcon();
 
-  //	void SetTime( CTime* lp_mfcTime = NULL );
-
   virtual BOOL Serialize( CArchive* lp_mfcArchive );
+  virtual bool Save( picojson::object& entryObject );
+  virtual bool Load( picojson::object& entryObject );
 
 protected:
 

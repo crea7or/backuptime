@@ -16,15 +16,15 @@ CEActionExecute::CEActionExecute() : CEAction( TYPE_ACTION_EXECUTE )
 CEActionExecute::~CEActionExecute()
 {}
 
-CEActionExecute::CEActionExecute( const CEActionExecute &l_ceAction ) // copy
+CEActionExecute::CEActionExecute( const CEActionExecute &actionObject ) // copy
 {
-  *this = l_ceAction;
+  *this = actionObject;
 }
 
-CEActionExecute& CEActionExecute::operator=( const CEActionExecute & l_ceAction )
+CEActionExecute& CEActionExecute::operator=( const CEActionExecute & actionObject )
 {
-  CEEntry::operator =( l_ceAction );
-  m_csArguments = l_ceAction.m_csArguments;
+  CEEntry::operator =( actionObject );
+  m_csArguments = actionObject.m_csArguments;
   return *this;
 }
 

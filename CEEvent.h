@@ -21,5 +21,4 @@ public:
   virtual BOOL Check( const CTime* lp_mfcCheckTime ) = 0;
 };
 
-
 typedef CEEvent* LPEVENT;

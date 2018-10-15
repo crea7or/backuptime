@@ -26,20 +26,20 @@ CEActionCopy::CEActionCopy() : CEAction( TYPE_ACTION_COPY )
 CEActionCopy::~CEActionCopy()
 {}
 
-CEActionCopy::CEActionCopy( const CEActionCopy &l_ceAction ) // copy
+CEActionCopy::CEActionCopy( const CEActionCopy &actionObject ) // copy
 {
-  *this = l_ceAction;
+  *this = actionObject;
 }
 
-CEActionCopy& CEActionCopy::operator=( const CEActionCopy & l_ceAction )
+CEActionCopy& CEActionCopy::operator=( const CEActionCopy & actionObject )
 {
-  CEEntry::operator =( l_ceAction );
-  CEAdvancedFilter::operator =( l_ceAction );
+  CEEntry::operator =( actionObject );
+  CEAdvancedFilter::operator =( actionObject );
 
-  m_ceSourceFolders = l_ceAction.m_ceSourceFolders;
-  m_ceDestinationFolders = l_ceAction.m_ceDestinationFolders;
+  m_ceSourceFolders = actionObject.m_ceSourceFolders;
+  m_ceDestinationFolders = actionObject.m_ceDestinationFolders;
 
-  mp_ceParentCopy = LPACTIONCOPY( &l_ceAction );
+  mp_ceParentCopy = LPACTIONCOPY( &actionObject );
 
   return *this;
 }

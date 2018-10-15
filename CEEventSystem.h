@@ -15,6 +15,7 @@ public:
   CEEventSystem( const CEEventSystem &l_ceTask );
 
   LPENTRY GetNewCopy();
+
   virtual BOOL Edit( DWORD = 0 )
   {
     return FALSE;

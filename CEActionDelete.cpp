@@ -21,25 +21,28 @@ CEActionDelete::CEActionDelete() : CEAction( TYPE_ACTION_DELETE )
 }
 
 CEActionDelete::~CEActionDelete()
-{
+{}
 
-}
-
-CEActionDelete& CEActionDelete::operator=( const CEActionDelete & l_ceAction )
+CEActionDelete& CEActionDelete::operator=( const CEActionDelete& actionObject )
 {
-  CEEntry::operator =( l_ceAction );
-  m_boolDeleteFolders = l_ceAction.m_boolDeleteFolders;
-  m_ceSourceFolders = l_ceAction.m_ceSourceFolders;
-  m_boolDeleteReadOnly = l_ceAction.m_boolDeleteReadOnly;
+  CEEntry::operator =( actionObject );
+  m_boolDeleteFolders = actionObject.m_boolDeleteFolders;
+  m_ceSourceFolders = actionObject.m_ceSourceFolders;
+  m_boolDeleteReadOnly = actionObject.m_boolDeleteReadOnly;
 
   return *this;
+}
+
+CEActionDelete::CEActionDelete( const CEActionDelete& actionObject )
+{
+  *this = actionObject;
 }
 
 BOOL CEActionDelete::Serialize( CArchive* lp_mfcArchive )
 {
   BOOL l_boolResult = TRUE;
   l_boolResult = CEEntry::Serialize( lp_mfcArchive );
-  if ( lp_mfcArchive->IsStoring())
+  if ( lp_mfcArchive->IsStoring() )
   {
     *lp_mfcArchive << m_boolDeleteFolders;
     *lp_mfcArchive << m_boolDeleteReadOnly;
@@ -70,7 +73,7 @@ BOOL CEActionDelete::StartAction()
 {
   BOOL l_boolResult = TRUE;
   CEItemsContainer l_ceItemsContainerSrc;
-  l_ceItemsContainerSrc.AddFoldersContainer( GetSourceFolders());
+  l_ceItemsContainerSrc.AddFoldersContainer( GetSourceFolders() );
   LPITEMROOT lp_ceItemRoot;
   int l_intCount = l_ceItemsContainerSrc.GetSize();
   for ( int l_intCnt = 0; l_intCnt < l_intCount; l_intCnt++ )
@@ -81,7 +84,7 @@ BOOL CEActionDelete::StartAction()
     m_dword64NotCopiedFiles = 0;
     m_dword64CopiedSize = 0;
 
-    if ( !lp_ceItemRoot->RemoveItemsLocaly( TYPE_ITEM_FILE, m_boolDeleteReadOnly, this ))
+    if ( !lp_ceItemRoot->RemoveItemsLocaly( TYPE_ITEM_FILE, m_boolDeleteReadOnly, this ) )
     {
       l_boolResult = FALSE;
     }
@@ -96,7 +99,7 @@ BOOL CEActionDelete::StartAction()
 
     if ( m_boolDeleteFolders )
     {
-      if ( !lp_ceItemRoot->RemoveItemsLocaly( TYPE_ITEM_FOLDER, m_boolDeleteReadOnly, this ))
+      if ( !lp_ceItemRoot->RemoveItemsLocaly( TYPE_ITEM_FOLDER, m_boolDeleteReadOnly, this ) )
       {
         l_boolResult = FALSE;
       }

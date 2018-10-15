@@ -260,6 +260,7 @@
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">Create</PrecompiledHeader>
       <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">stdafx.h</PrecompiledHeaderFile>
     </ClCompile>
+    <ClCompile Include="string_utils.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="7zip\7zip\Common\FileStreams.h" />
@@ -382,8 +383,11 @@
     <ClInclude Include="CEWorksContainer.h" />
     <ClInclude Include="CHyperLink.h" />
     <ClInclude Include="Definitions.h" />
+    <ClInclude Include="picojson.h" />
+    <ClInclude Include="picojson_utils.h" />
     <ClInclude Include="Resource.h" />
     <ClInclude Include="StdAfx.h" />
+    <ClInclude Include="string_utils.h" />
   </ItemGroup>
   <ItemGroup>
     <Image Include="res\Action.ico" />

@@ -10,8 +10,8 @@ public:
   CEAction7Zip();
   virtual ~CEAction7Zip();
 
-  CEAction7Zip& operator=( const CEAction7Zip& l_ceAction );
-  CEAction7Zip( const CEAction7Zip &l_ceAction );
+  CEAction7Zip& operator=( const CEAction7Zip& actionObject );
+  CEAction7Zip( const CEAction7Zip &actionObject );
 
   LPENTRY GetNewCopy();
 
@@ -29,6 +29,8 @@ public:
   }
 
   virtual BOOL Serialize( CArchive* lp_mfcArchive );
+  virtual bool Save( picojson::object& entryObject );
+  virtual bool Load( picojson::object& entryObject );
 
   void CountFileCopied()
   {

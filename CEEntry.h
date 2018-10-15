@@ -2,6 +2,7 @@
 // CEEntry.h: interface for the CEEntry class.
 #pragma once
 
+#include "picojson_utils.h"
 
 enum TYPE_ENTRY
 {
@@ -66,25 +67,33 @@ public:
   void SetActive( const BOOL l_boolActive );
   BOOL IsActive();
 
-  virtual BOOL Serialize( CArchive* lp_mfcArchive );
   static BOOL IsValid( CEEntry* lp_ceEntry );
+
+  virtual BOOL Serialize( CArchive* lp_mfcArchive );
+  virtual bool Save( picojson::object& entryObject );
+  virtual bool Load( picojson::object& entryObject );
 
   BYTE GetVersion()
   {
     return m_byteVersion;
   };
+
   void SetVersion( BYTE l_byteVersion )
   {
     m_byteVersion = l_byteVersion;
   };
+
   BOOL IsInEdit()
   {
     return m_boolInEdit;
   };
+
   void SetInEdit( BOOL l_boolInEdit )
   {
     m_boolInEdit = l_boolInEdit;
   };
+
+
 
 protected:
 

@@ -4,7 +4,7 @@
 #include "CEMessagesContainer.h"
 #include "CEMessageDlg.h"
 
-CEMessagesContainer::CEMessagesContainer()
+CEMessagesContainer::CEMessagesContainer() : CEAbstractContainer( "messages" )
 {
   m_boolUpdated = TRUE;
   m_intLastIndex = 0;
@@ -94,7 +94,6 @@ void CEMessagesContainer::SetColumnsWidth( LPELISTCTRL lp_ceListCtrl, int l_intW
 
   lp_ceListCtrl->SetColumnWidth( 0, l_intListCtrlSize );
   lp_ceListCtrl->SetColumnWidth( 1, l_intWidth - l_intListCtrlSize );
-
 }
 
 void CEMessagesContainer::AddMessage( LPCTSTR lp_strMessage, const TYPE_MESSAGE_ICON l_enType )

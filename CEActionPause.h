@@ -10,10 +10,9 @@ public:
   CEActionPause();
   virtual ~CEActionPause();
 
-  CEActionPause& operator=( const CEActionPause& l_ceAction );
-  CEActionPause( const CEActionPause &l_ceAction );
+  CEActionPause& operator=( const CEActionPause& actionObject );
+  CEActionPause( const CEActionPause &actionObject );
 
-  virtual BOOL Serialize( CArchive* lp_mfcArchive );
   LPENTRY GetNewCopy();
 
   virtual BOOL StartAction();
@@ -21,6 +20,10 @@ public:
 
   DWORD GetPause();
   void SetPause( DWORD );
+
+  virtual BOOL Serialize( CArchive* lp_mfcArchive );
+  virtual bool Save( picojson::object& entryObject );
+  virtual bool Load( picojson::object& entryObject );
 
 protected:
 
