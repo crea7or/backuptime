@@ -4,7 +4,7 @@
 #include "CEMessagesContainer.h"
 #include "CEMessageDlg.h"
 
-CEMessagesContainer::CEMessagesContainer() : CEAbstractContainer( "messages" )
+CEMessagesContainer::CEMessagesContainer()
 {
   m_boolUpdated = TRUE;
   m_intLastIndex = 0;

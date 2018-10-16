@@ -63,7 +63,7 @@ bool CEFolderCustom::Save( picojson::object& entryObject )
   CEFolderDynamic::Save( entryObject );
 
   entryObject[ "hkey" ] = picojson::value( ( int64_t )m_byteHkey );
-  entryObject[ "registry_mode" ] = picojson::value( ( bool )m_boolRegMode );
+  entryObject[ "registry_mode" ] = picojson::value( m_boolRegMode ? true : false );
 
   return true;
 }

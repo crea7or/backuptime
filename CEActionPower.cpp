@@ -59,8 +59,8 @@ bool CEActionPower::Save( picojson::object& entryObject )
 {
   CEAction::Save( entryObject );
 
-  entryObject[ "hibernate" ] = picojson::value( ( bool )m_boolHibernate );
-  entryObject[ "force" ] = picojson::value( ( bool )m_boolForce );
+  entryObject[ "hibernate" ] = picojson::value( m_boolHibernate ? true : false );
+  entryObject[ "force" ] = picojson::value( m_boolForce ? true : false );
   entryObject[ "operation" ] = picojson::value( ( int64_t )m_uintOperation );
 
   return true;

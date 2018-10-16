@@ -41,6 +41,7 @@
 #include <string>
 #include <vector>
 #include <utility>
+#include <inttypes.h>
 
 // for isnan/isinf
 #if __cplusplus >= 201103L
@@ -73,6 +74,9 @@ extern "C" {
 #define __STDC_FORMAT_MACROS
 #include <errno.h>
 #include <stdint.h>
+#if (!defined (PRId64))
+#define PRId64 %I64d
+#endif
 #endif
 
 // to disable the use of localeconv(3), set PICOJSON_USE_LOCALE to 0
@@ -481,7 +485,7 @@ inline std::string value::to_str() const {
 #ifdef PICOJSON_USE_INT64
   case int64_type: {
     char buf[sizeof("-9223372036854775808")];
-    SNPRINTF(buf, sizeof(buf), "%" PRId64, u_.int64_);
+    SNPRINTF(buf, sizeof(buf), "%I64d", u_.int64_);
     return buf;
   }
 #endif
@@ -554,7 +558,7 @@ template <typename Iter> struct serialize_str_char {
 
 template <typename Iter> void serialize_str(const std::string &s, Iter oi) {
   *oi++ = '"';
-  serialize_str_char<Iter> process_char = {oi};
+  serialize_str_char<Iter> process_char( oi );
   std::for_each(s.begin(), s.end(), process_char);
   *oi++ = '"';
 }

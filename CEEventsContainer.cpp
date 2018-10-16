@@ -10,7 +10,7 @@ static char THIS_FILE[] = __FILE__;
 #define new DEBUG_NEW
 #endif
 
-CEEventsContainer::CEEventsContainer() : CEAbstractContainer( "events" )
+CEEventsContainer::CEEventsContainer()
 {}
 
 CEEventsContainer::~CEEventsContainer()

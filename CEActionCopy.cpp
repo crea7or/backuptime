@@ -82,6 +82,43 @@ BOOL CEActionCopy::Serialize( CArchive* lp_mfcArchive )
   return l_boolResult;
 }
 
+
+bool CEActionCopy::Save( picojson::object& entryObject )
+{
+  CEAction::Save( entryObject );
+  CEAdvancedFilter::Save( entryObject );
+
+  picojson::array sourceFolders;
+  m_ceSourceFolders.Save( sourceFolders );
+  entryObject[ "source_folders" ].set< picojson::value::array >( sourceFolders );
+
+  picojson::array destinationFolders;
+  m_ceDestinationFolders.Save( destinationFolders );
+  entryObject[ "destination_folders" ].set< picojson::value::array >( destinationFolders );
+
+  return true;
+}
+
+bool CEActionCopy::Load( picojson::object& entryObject )
+{
+  CEAction::Load( entryObject );
+  CEAdvancedFilter::Load( entryObject );
+
+  auto sourceFoldersIter = entryObject.find( "source_folders" );
+  if ( sourceFoldersIter != entryObject.end() && sourceFoldersIter->second.is<picojson::array>() )
+  {
+    m_ceSourceFolders.Load( sourceFoldersIter->second.get<picojson::array>() );
+  }
+
+  auto destinationFoldersIter = entryObject.find( "destination_folders" );
+  if ( destinationFoldersIter != entryObject.end() && destinationFoldersIter->second.is<picojson::array>() )
+  {
+    m_ceDestinationFolders.Load( destinationFoldersIter->second.get<picojson::array>() );
+  }
+
+  return true;
+}
+
 LPENTRY CEActionCopy::GetNewCopy()
 {
   LPACTIONCOPY lp_ceEntry = new CEActionCopy;
@@ -160,7 +197,6 @@ BOOL CEActionCopy::StartAction()
 
   return l_boolResult;
 }
-
 
 BOOL CEActionCopy::Edit( DWORD )
 {

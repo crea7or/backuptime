@@ -8,16 +8,11 @@
 class CEAbstractContainer
 {
 public:
-  CEAbstractContainer( const char* name );
+  CEAbstractContainer();
   virtual ~CEAbstractContainer();
 
   CEAbstractContainer& operator=( const CEAbstractContainer& l_ceAbstractContainer );
   CEAbstractContainer( const CEAbstractContainer &l_ceAbstractContainer );
-
-  std::string GetObjectName() const
-  {
-    return objectName;
-  }
 
   LPENTRY GetFirstEntry()
   {
@@ -104,8 +99,6 @@ protected:
   BOOL m_boolTwoColumns;
   CEOArray < LPENTRY > m_caEntrys;
   CString m_csEntrysNamesList;
-
-  const std::string objectName;
 
   int m_intEntry;
 };

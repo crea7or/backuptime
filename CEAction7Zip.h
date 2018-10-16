@@ -28,10 +28,6 @@ public:
     return &m_ceDestinationFolders;
   }
 
-  virtual BOOL Serialize( CArchive* lp_mfcArchive );
-  virtual bool Save( picojson::object& entryObject );
-  virtual bool Load( picojson::object& entryObject );
-
   void CountFileCopied()
   {
     m_dword64CopiedFiles++;
@@ -45,6 +41,10 @@ public:
     m_dword64CopiedSize += l_dword64Size;
   }
 
+  virtual BOOL Serialize( CArchive* lp_mfcArchive );
+  virtual bool Save( picojson::object& entryObject );
+  virtual bool Load( picojson::object& entryObject );
+
 protected:
 
   CEFoldersContainer m_ceSourceFolders;
@@ -55,8 +55,6 @@ protected:
   DWORD64 m_dword64CopiedFiles;
   DWORD64 m_dword64NotCopiedFiles;
   DWORD64 m_dword64CopiedSize;
-
 };
-
 
 typedef CEAction7Zip* LPACTION7ZIP;

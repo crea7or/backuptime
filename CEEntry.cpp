@@ -61,11 +61,20 @@ BOOL CEEntry::Serialize( CArchive* lp_mfcArchive )
 
 bool CEEntry::Save( picojson::object& entryObject )
 {
-  entryObject[ "read_only" ] = picojson::value( bool( m_boolReadOnly ));
-  entryObject[ "active" ] = picojson::value( bool( m_boolActive ));
-  entryObject[ "alias" ] = picojson::value( picojson::value( StringUtils::ToUtf8( std::wstring( m_csAlias.operator LPCWSTR()))));
-  entryObject[ "info" ] = picojson::value( picojson::value( StringUtils::ToUtf8( std::wstring( m_csInfo.operator LPCWSTR()))));
-  entryObject[ "description" ] = picojson::value( picojson::value( StringUtils::ToUtf8( std::wstring( m_csDescription.operator LPCWSTR()))));
+  entryObject[ "read_only" ] = picojson::value( m_boolReadOnly ? true : false );
+  entryObject[ "active" ] = picojson::value( m_boolActive ? true : false );
+  if ( m_csAlias.GetLength() > 0 )
+  {
+    entryObject[ "alias" ] = picojson::value( picojson::value( StringUtils::ToUtf8( std::wstring( m_csAlias.operator LPCWSTR() ) ) ) );
+  }
+  if ( m_csInfo.GetLength() > 0 )
+  {
+    entryObject[ "info" ] = picojson::value( picojson::value( StringUtils::ToUtf8( std::wstring( m_csInfo.operator LPCWSTR() ) ) ) );
+  }
+  if ( m_csDescription.GetLength() > 0 )
+  {
+    entryObject[ "description" ] = picojson::value( picojson::value( StringUtils::ToUtf8( std::wstring( m_csDescription.operator LPCWSTR() ) ) ) );
+  }
   return true;
 }
 

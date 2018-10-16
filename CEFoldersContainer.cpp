@@ -6,7 +6,7 @@
 #include "CEFolderDynamicDlg.h"
 #include "CEFolderCustomDlg.h"
 
-CEFoldersContainer::CEFoldersContainer() : CEAbstractContainer( "folders" )
+CEFoldersContainer::CEFoldersContainer()
 {}
 
 CEFoldersContainer::~CEFoldersContainer()

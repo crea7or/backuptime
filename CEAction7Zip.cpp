@@ -66,21 +66,37 @@ BOOL CEAction7Zip::Serialize( CArchive* lp_mfcArchive )
 
 bool CEAction7Zip::Save( picojson::object& entryObject )
 {
-  entryObject[ "read_only" ] = picojson::value( bool( m_boolReadOnly ) );
-  entryObject[ "active" ] = picojson::value( bool( m_boolActive ) );
-  entryObject[ "alias" ] = picojson::value( picojson::value( StringUtils::ToUtf8( std::wstring( m_csAlias.operator LPCWSTR() ) ) ) );
-  entryObject[ "info" ] = picojson::value( picojson::value( StringUtils::ToUtf8( std::wstring( m_csInfo.operator LPCWSTR() ) ) ) );
-  entryObject[ "description" ] = picojson::value( picojson::value( StringUtils::ToUtf8( std::wstring( m_csDescription.operator LPCWSTR() ) ) ) );
+  CEAction::Save( entryObject );
+  CEAdvancedFilter::Save( entryObject );
+
+  picojson::array sourceFolders;
+  m_ceSourceFolders.Save( sourceFolders );
+  entryObject[ "source_folders" ].set< picojson::value::array >( sourceFolders );
+
+  picojson::array destinationFolders;
+  m_ceDestinationFolders.Save( destinationFolders );
+  entryObject[ "destination_folders" ].set< picojson::value::array >( destinationFolders );
+
   return true;
 }
 
 bool CEAction7Zip::Load( picojson::object& entryObject )
 {
-  m_boolReadOnly = picojson::getBool( entryObject, "read_only", false );
-  m_boolActive = picojson::getBool( entryObject, "active", false );
-  m_csAlias = StringUtils::FromUtf8( picojson::getString( entryObject, "alias", "" ) ).c_str();
-  m_csInfo = StringUtils::FromUtf8( picojson::getString( entryObject, "info", "" ) ).c_str();
-  m_csDescription = StringUtils::FromUtf8( picojson::getString( entryObject, "description", "" ) ).c_str();
+  CEAction::Load( entryObject );
+  CEAdvancedFilter::Load( entryObject );
+
+  auto sourceFoldersIter = entryObject.find( "source_folders" );
+  if ( sourceFoldersIter != entryObject.end() && sourceFoldersIter->second.is<picojson::array>() )
+  {
+    m_ceSourceFolders.Load( sourceFoldersIter->second.get<picojson::array>() );
+  }
+
+  auto destinationFoldersIter = entryObject.find( "destination_folders" );
+  if ( destinationFoldersIter != entryObject.end() && destinationFoldersIter->second.is<picojson::array>() )
+  {
+    m_ceDestinationFolders.Load( destinationFoldersIter->second.get<picojson::array>() );
+  }
+
   return true;
 }
 

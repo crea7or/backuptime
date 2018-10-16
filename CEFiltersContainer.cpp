@@ -6,7 +6,7 @@
 
 #define FILTERSCONTAINER_VERSION 2
 
-CEFiltersContainer::CEFiltersContainer() : CEAbstractContainer( "filters" )
+CEFiltersContainer::CEFiltersContainer()
 {
   m_intMode = 0;
   m_stFlags.SetFlags( 0 );

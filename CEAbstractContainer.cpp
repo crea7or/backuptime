@@ -9,7 +9,7 @@ static char THIS_FILE[] = __FILE__;
 #define new DEBUG_NEW
 #endif
 
-CEAbstractContainer::CEAbstractContainer( const char* name ) : objectName( name )
+CEAbstractContainer::CEAbstractContainer()
 {
   SetVersion( 0 );
   m_boolUserAccess = TRUE;
@@ -294,7 +294,7 @@ BOOL CEAbstractContainer::Serialize( CArchive* lp_mfcArchive )
         entryPtr = GetNew( TYPE_ENTRY( l_byteValue ) );
         if ( entryPtr != NULL )
         {
-          if ( entryPtr->Serialize( lp_mfcArchive ))
+          if ( entryPtr->Serialize( lp_mfcArchive ) )
           {
             AddEntry( entryPtr );
             entryPtr = NULL;
@@ -329,14 +329,14 @@ bool CEAbstractContainer::Load( picojson::array& jsonArray )
   for ( picojson::value::array::const_iterator objectIterator = jsonArray.begin(); objectIterator != jsonArray.end(); ++objectIterator )
   {
     // should be object
-    if ( objectIterator->is<picojson::object>())
+    if ( objectIterator->is<picojson::object>() )
     {
       picojson::object entryObject = objectIterator->get<picojson::object>();
       // should contain numeric field type
       entryType = picojson::getInt64( entryObject, "type", -1 );
       if ( entryType != -1 )
       {
-        entryPtr = entryPtr = GetNew( TYPE_ENTRY( entryType ));
+        entryPtr = entryPtr = GetNew( TYPE_ENTRY( entryType ) );
         if ( entryPtr != NULL )
         {
           // valid entry
@@ -368,12 +368,13 @@ bool CEAbstractContainer::Save( picojson::array& jsonArray )
     do
     {
       picojson::object entryObject;
+      entryObject[ "type" ] = picojson::value( ( int64_t )entryPtr->GetType() );
       result = entryPtr->Save( entryObject );
       if ( result )
       {
-        jsonArray.push_back( picojson::value( entryObject ));
+        jsonArray.push_back( picojson::value( entryObject ) );
       }
-    } while ( entryPtr = GetNextEntry(), ( entryPtr != NULL && result == true ));
+    } while ( entryPtr = GetNextEntry(), ( entryPtr != NULL && result == true ) );
   }
   return result;
 }

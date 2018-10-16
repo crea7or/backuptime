@@ -282,16 +282,16 @@ bool CEEventTime::Save( picojson::object& entryObject )
 
   entryObject[ "last_activation_time" ] = picojson::value( ( int64_t )m_mfcActivationTime.GetTime() );
 
-  entryObject[ "days_of_week" ] = picojson::value( ( bool )m_boolDaysOfWeekFilter );
-  entryObject[ "pereodicity" ] = picojson::value( ( bool )m_boolPereodicityFilter );
+  entryObject[ "days_of_week" ] = picojson::value( m_boolDaysOfWeekFilter ? true : false );
+  entryObject[ "pereodicity" ] = picojson::value( m_boolPereodicityFilter ? true : false );
 
-  entryObject[ "monday" ] = picojson::value( ( bool )m_boolMonday );
-  entryObject[ "tuesday" ] = picojson::value( ( bool )m_boolTuesday );
-  entryObject[ "wednesday" ] = picojson::value( ( bool )m_boolWednesday );
-  entryObject[ "thursday" ] = picojson::value( ( bool )m_boolThursday );
-  entryObject[ "friday" ] = picojson::value( ( bool )m_boolFriday );
-  entryObject[ "sunday" ] = picojson::value( ( bool )m_boolSunday );
-  entryObject[ "saturday" ] = picojson::value( ( bool )m_boolSaturday );
+  entryObject[ "monday" ] = picojson::value( m_boolMonday ? true : false );
+  entryObject[ "tuesday" ] = picojson::value( m_boolTuesday ? true : false );
+  entryObject[ "wednesday" ] = picojson::value( m_boolWednesday ? true : false );
+  entryObject[ "thursday" ] = picojson::value( m_boolThursday ? true : false );
+  entryObject[ "friday" ] = picojson::value( m_boolFriday ? true : false );
+  entryObject[ "sunday" ] = picojson::value( m_boolSunday ? true : false );
+  entryObject[ "saturday" ] = picojson::value( m_boolSaturday ? true : false );
 
   entryObject[ "pereodicity_selection" ] = picojson::value( ( int64_t )m_intPereodicitySelection );
   entryObject[ "days_count" ] = picojson::value( ( int64_t )m_intDaysCount );

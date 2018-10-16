@@ -22,7 +22,6 @@ CEFilter& CEFilter::operator=( const CEFilter& l_ceEntry )
   return *this;
 }
 
-
 BOOL CEFilter::CheckExtension( LPCTSTR lp_strExtension )
 {
   return CompareAlias( lp_strExtension );

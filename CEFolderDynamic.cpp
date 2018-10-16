@@ -17,9 +17,7 @@ CEFolderDynamic::CEFolderDynamic() : CEFolder( NULL )
 }
 
 CEFolderDynamic::~CEFolderDynamic()
-{
-
-}
+{}
 
 CEFolderDynamic& CEFolderDynamic::operator=( const CEFolderDynamic& l_ceEntry )
 {
@@ -34,7 +32,6 @@ LPENTRY CEFolderDynamic::GetNewCopy()
   *lp_ceEntry = *this;
   return lp_ceEntry;
 }
-
 
 int CEFolderDynamic::GetImage()
 {

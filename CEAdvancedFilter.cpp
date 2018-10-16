@@ -81,7 +81,7 @@ BOOL CEAdvancedFilter::Serialize( CArchive* lp_mfcArchive )
 
 bool CEAdvancedFilter::Save( picojson::object& entryObject )
 {
-  entryObject[ "only_new_and_modified" ] = picojson::value( ( bool )m_boolOnlyNewAndModified );
+  entryObject[ "only_new_and_modified" ] = picojson::value( m_boolOnlyNewAndModified ? true : false );
   entryObject[ "copy_full_source_every_value" ] = picojson::value( ( int64_t )m_dwordCopyFullSourceEveryValue );
   entryObject[ "copy_full_source_every_type" ] = picojson::value( ( int64_t )m_dwordCopyFullSourceEveryType );
   entryObject[ "backups_since_full_source" ] = picojson::value( ( int64_t )m_dwordBackupsSinceFullSource );
@@ -169,7 +169,7 @@ void CEAdvancedFilter::UpdateValues( FILETIME* lp_stCurrentFileTime )
     m_dwordBackupsSinceFullSource = 0;
   }
 
-  // few variables (time & cnt ) should be saved to the  the real copyaction!!!!!!!!!!!!!!!
+  // few variables (time & cnt ) should be saved to the real copyaction!!!!!!!!!!!!!!!
   if ( mp_ceAdvancedFilterParentCopy != NULL )
   {
     mp_ceAdvancedFilterParentCopy->SetTimeOfLastBackup( &m_stTimeOfLastBackup );

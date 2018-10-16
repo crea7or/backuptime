@@ -11,7 +11,7 @@ static char THIS_FILE[] = __FILE__;
 #define new DEBUG_NEW
 #endif
 
-CEActionsContainer::CEActionsContainer() : CEAbstractContainer( "actions" )
+CEActionsContainer::CEActionsContainer()
 {
   m_boolUserAccess = FALSE;
 }

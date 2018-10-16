@@ -31,8 +31,8 @@ BOOL CECore::SaveSettings()
   m_ceSettingsInterface.SaveSettings();
   m_ceSettingsSystem.SaveSettings();
   m_ceSettingsWindows.SaveSettings();
-  SerializeContainer( _T( "Messages.BackUpTime" ), GetMessages(), TRUE );
-  SerializeContainer( _T( "Schedules.BackUpTime" ), GetSchedules(), TRUE );
+  SerializeContainer( _T( "messages" ), GetMessages(), TRUE );
+  SerializeContainer( _T( "schedules" ), GetSchedules(), TRUE );
   return l_boolResult;
 }
 
@@ -44,7 +44,7 @@ BOOL CECore::Start()
   m_ceSettingsSystem.LoadSettings();
   m_ceSettingsWindows.LoadSettings();
 
-  if ( !m_ceSettingsRunTime.LoadSettings())
+  if ( !m_ceSettingsRunTime.LoadSettings() )
   {
     return FALSE;
   }
@@ -55,26 +55,26 @@ BOOL CECore::Start()
   m_ceLanguagesContainer.GetNames( &l_csaArray );
   if ( l_csaArray.GetSize() > 0 )
   {
-    if ( GetLanguage()->ActivateLanguage( m_ceSettingsInterface.m_csLanguage ))
+    if ( GetLanguage()->ActivateLanguage( m_ceSettingsInterface.m_csLanguage ) )
     {
       l_boolResult = TRUE;
     }
     else
     {
-      if ( GetLanguage()->ActivateLanguage( l_csaArray[ 0 ] ))
+      if ( GetLanguage()->ActivateLanguage( l_csaArray[ 0 ] ) )
       {
         l_boolResult = TRUE;
       }
       else
       {
-        AfxMessageBox( _T( "Can not activate language" ));
+        AfxMessageBox( _T( "Can not activate language" ) );
         return FALSE;
       }
     }
   }
   else
   {
-    AfxMessageBox( _T( "No Languages found" ));
+    AfxMessageBox( _T( "No Languages found" ) );
     return FALSE;
   }
 
@@ -101,8 +101,8 @@ BOOL CECore::Start()
   }
 
   // Items loading
-  SerializeContainer( L"messages.json", GetMessages(), FALSE );
-  SerializeContainer( L"schedules.json", GetSchedules(), FALSE );
+  SerializeContainer( L"messages", GetMessages(), FALSE );
+  SerializeContainer( L"schedules", GetSchedules(), FALSE );
 
   return l_boolResult;
 }
@@ -110,63 +110,89 @@ BOOL CECore::Start()
 BOOL CECore::SerializeContainer( LPCTSTR lp_strFilename, LPABSTRACTCONTAINER lp_ceContainer, BOOL l_boolStore )
 {
   BOOL l_boolResult = FALSE;
-  CString l_csFilePath;
+  CString l_csFilePath, l_csOldFilePath, l_csNewFilePath;
   l_csFilePath = Core()->GetRunTimeSet()->m_csUserDataFolder;
   CEHelper::CompleteSlash( &l_csFilePath );
   l_csFilePath += lp_strFilename;
 
-  // check for migration
-  // check for migration
+  l_csOldFilePath = l_csFilePath;
+  l_csOldFilePath += L".BackUpTime";
 
-
-
-  picojson::value json;
-  json.set<picojson::array>( picojson::array());
-
-  DWORD access = GENERIC_READ, share = 0, creation = OPEN_EXISTING, flags = FILE_ATTRIBUTE_NORMAL;
-  if ( l_boolStore )
+  // check for migration on load only
+  if ( PathFileExists( l_csOldFilePath.GetBuffer() ) && l_boolStore == FALSE )
   {
-    access = GENERIC_READ | GENERIC_WRITE;
-    creation = CREATE_ALWAYS;
+    try
+    {
+      CFile l_mfcFileStore;
+      if ( l_mfcFileStore.Open( l_csOldFilePath, CFile::modeRead | CFile::modeCreate | CFile::modeNoTruncate | CFile::shareExclusive ) )
+      {
+        if ( l_mfcFileStore.GetLength() > 2 )
+        {
+          CArchive l_mfcArchive( &l_mfcFileStore, CArchive::load );
+          lp_ceContainer->Serialize( &l_mfcArchive );
+          l_mfcArchive.Close();
+        }
+        l_boolResult = TRUE;
+        l_mfcFileStore.Close();
+      }
+    }
+    catch ( CFileException& e )
+    {
+      Core()->GetLanguage()->Warning( 0x1B, l_csOldFilePath );
+    }
+
+    // disable further migrations
+    CString l_csDisabledFilePath( l_csOldFilePath );
+    l_csDisabledFilePath += L".old";
+    MoveFile( l_csOldFilePath.GetBuffer(), l_csDisabledFilePath.GetBuffer() );
   }
-
-  HANDLE file = CreateFile( l_csFilePath.GetString(), access, share, NULL, creation, flags, NULL );
-  if ( file != INVALID_HANDLE_VALUE )
+  else
   {
+    l_csNewFilePath = l_csFilePath;
+    l_csNewFilePath += L".json";
+    l_csNewFilePath = l_csNewFilePath.MakeLower();
+
+    picojson::value json;
+    json.set<picojson::array>( picojson::array() );
+
     if ( l_boolStore )
     {
-      // save data
-      lp_ceContainer->Save( json.get<picojson::array>());
+      lp_ceContainer->Save( json.get<picojson::array>() );
+      HANDLE file = CreateFile( l_csNewFilePath.GetString(), GENERIC_READ | GENERIC_WRITE, 0, NULL, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL );
+      if ( file != INVALID_HANDLE_VALUE )
+      {
+        DWORD written = 0;
+        std::string jsonString( json.serialize() );
+        l_boolResult = ( WriteFile( file, jsonString.c_str(), jsonString.size(), &written, NULL ) && written == jsonString.size() );
+        CloseHandle( file );
+      }
     }
     else
     {
-      // load data
-      lp_ceContainer->Load( json.get<picojson::array>());
-    }
-    CloseHandle( file );
-  }
-
-  try
-  {
-    CFile l_mfcFileStore;
-    if ( l_mfcFileStore.Open( l_csFilePath, CFile::modeRead | CFile::modeCreate | CFile::modeNoTruncate | CFile::shareExclusive ))
-    {
-      if ( l_mfcFileStore.GetLength() > 2 )
+      HANDLE file = CreateFile( l_csNewFilePath.GetString(), GENERIC_READ, 0, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL );
+      if ( file != INVALID_HANDLE_VALUE )
       {
-        CArchive l_mfcArchive( &l_mfcFileStore, CArchive::load );
-        lp_ceContainer->Serialize( &l_mfcArchive );
-        l_mfcArchive.Close();
+        LARGE_INTEGER fileSize = { 0 };
+        if ( GetFileSizeEx( file, &fileSize ) )
+        {
+          std::string jsonString( ( size_t )fileSize.LowPart, 0 );
+          DWORD readed = 0;
+          if ( ReadFile( file, &jsonString[ 0 ], jsonString.size(), &readed, NULL ) && readed == jsonString.size() )
+          {
+            // process json
+            picojson::value json;
+            std::string err = picojson::parse( json, jsonString );
+            if ( err.empty() && json.is<picojson::array>() )
+            {
+              lp_ceContainer->Load( json.get<picojson::array>() );
+              l_boolResult = TRUE;
+            }
+          }
+        }
+        CloseHandle( file );
       }
-      l_boolResult = TRUE;
-      l_mfcFileStore.Close();
     }
   }
-  catch ( CFileException& e )
-  {
-    Core()->GetLanguage()->Warning( 0x1B, l_csFilePath );
-  }
-
-
   return l_boolResult;
 }
 

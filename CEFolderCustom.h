@@ -45,7 +45,6 @@ public:
     m_byteHkey = l_byteHkey;
   };
 
-
   virtual BOOL Serialize( CArchive* lp_mfcArchive );
   virtual bool Save( picojson::object& entryObject );
   virtual bool Load( picojson::object& entryObject );

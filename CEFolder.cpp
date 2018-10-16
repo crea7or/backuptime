@@ -78,7 +78,7 @@ BOOL CEFolder::Serialize( CArchive* lp_mfcArchive )
 {
   BOOL l_boolResult = TRUE;
   l_boolResult = CEEntry::Serialize( lp_mfcArchive );
-  if ( lp_mfcArchive->IsStoring())
+  if ( lp_mfcArchive->IsStoring() )
   {
     *lp_mfcArchive << m_boolContentOnly;
     *lp_mfcArchive << m_boolSubFolders;
@@ -96,8 +96,13 @@ bool CEFolder::Save( picojson::object& entryObject )
 {
   CEEntry::Save( entryObject );
 
-  entryObject[ "content_only" ] = picojson::value( ( bool )m_boolContentOnly );
-  entryObject[ "sub_folders" ] = picojson::value( ( bool )m_boolSubFolders );
+  entryObject[ "content_only" ] = picojson::value( m_boolContentOnly ? true : false );
+  entryObject[ "sub_folders" ] = picojson::value( m_boolSubFolders ? true : false );
+
+  picojson::array filters;
+  m_ceFilters.Save( filters );
+  entryObject[ "filters" ].set< picojson::value::array >( filters );
+
 
   return true;
 }
@@ -108,6 +113,12 @@ bool CEFolder::Load( picojson::object& entryObject )
 
   m_boolContentOnly = ( BOOL )picojson::getBool( entryObject, "content_only", false );
   m_boolSubFolders = ( BOOL )picojson::getBool( entryObject, "sub_folders", false );
+
+  auto filtersIter = entryObject.find( "filters" );
+  if ( filtersIter != entryObject.end() && filtersIter->second.is<picojson::array>() )
+  {
+    m_ceFilters.Load( filtersIter->second.get<picojson::array>() );
+  }
 
   return true;
 }
@@ -140,7 +151,7 @@ BOOL CEFolder::Edit( DWORD l_dwordValue )
   else if ( l_dwordValue == 1 )
   {
     CString l_csFolder;
-    if ( CEFile::PickTheFolder( AfxGetMainWnd(), &l_csFolder ))
+    if ( CEFile::PickTheFolder( AfxGetMainWnd(), &l_csFolder ) )
     {
       SetAlias( l_csFolder );
       l_boolResult = TRUE;
@@ -163,13 +174,13 @@ BOOL CEFolder::GetListDispInfo( LVITEM* lp_mfcListItem )
     switch ( lp_mfcListItem->iSubItem )
     {
       case 0:		// Title
-        lp_mfcListItem->pszText = LPTSTR( GetAlias());
+        lp_mfcListItem->pszText = LPTSTR( GetAlias() );
         break;
       case 1:		// Filters
-        lp_mfcListItem->pszText = LPTSTR( m_ceFilters.GetEntrysNamesList());
+        lp_mfcListItem->pszText = LPTSTR( m_ceFilters.GetEntrysNamesList() );
         break;
       case 2:		// Size
-        lp_mfcListItem->pszText = LPTSTR( LPCTSTR( m_csInfo ));
+        lp_mfcListItem->pszText = LPTSTR( LPCTSTR( m_csInfo ) );
         break;
     }
   }

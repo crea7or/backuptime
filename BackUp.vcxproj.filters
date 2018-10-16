@@ -405,6 +405,9 @@
     <ClCompile Include="string_utils.cpp">
       <Filter>System Classes</Filter>
     </ClCompile>
+    <ClCompile Include="picojson_utils.cpp">
+      <Filter>System Classes</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="BackUp.h">
