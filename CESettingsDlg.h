@@ -27,7 +27,6 @@ public:
   BOOL	m_boolAskForExit;
   BOOL	m_boolBeepOnError;
   BOOL	m_boolBeepOnSpeaker;
-
   BOOL	m_boolCheckForUpdates;
   //}}AFX_DATA
 

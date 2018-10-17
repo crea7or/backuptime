@@ -66,7 +66,7 @@ int CEDialog::DoModal()
   HWND hWndParent = PreModal();
   AfxUnhookWindowCreate();
   BOOL bEnableParent = FALSE;
-  if ( hWndParent != NULL && ::IsWindowEnabled( hWndParent ) )
+  if ( hWndParent != NULL && ::IsWindowEnabled( hWndParent ))
   {
     ::EnableWindow( hWndParent, FALSE );
     bEnableParent = TRUE;
@@ -75,7 +75,7 @@ int CEDialog::DoModal()
   {
     // create modeless dialog
     AfxHookWindowCreate( this );
-    if ( CreateDlgIndirect( lpDialogTemplate,	CWnd::FromHandle( hWndParent ), hInst ) )
+    if ( CreateDlgIndirect( lpDialogTemplate,	CWnd::FromHandle( hWndParent ), hInst ))
     {
       if ( m_nFlags & WF_CONTINUEMODAL )
       {
@@ -137,14 +137,14 @@ BOOL CEDialog::OnInitDialog()
 {
   CDialog::OnInitDialog();
 
-  ASSERT( ( IDM_ABOUTBOX & 0xFFF0 ) == IDM_ABOUTBOX );
+  ASSERT(( IDM_ABOUTBOX & 0xFFF0 ) == IDM_ABOUTBOX );
   ASSERT( IDM_ABOUTBOX < 0xF000 );
   CMenu* pSysMenu = GetSystemMenu( FALSE );
   if ( pSysMenu != NULL )
   {
     CString l_csAboutMenu;
     Core()->GetLanguage()->GetString( 0x00, 0x01, &l_csAboutMenu );
-    if ( !l_csAboutMenu.IsEmpty() )
+    if ( !l_csAboutMenu.IsEmpty())
     {
       pSysMenu->AppendMenu( MF_SEPARATOR );
       pSysMenu->AppendMenu( MF_STRING, IDM_ABOUTBOX, l_csAboutMenu );
@@ -160,7 +160,7 @@ BOOL CEDialog::OnInitDialog()
 
   if ( !m_boolMainWindow )
   {
-    CenterWindow( GetOwner() );
+    CenterWindow( GetOwner());
   }
   SendMessage( DM_REPOSITION );
   return TRUE;
@@ -168,7 +168,7 @@ BOOL CEDialog::OnInitDialog()
 
 void CEDialog::OnSysCommand( UINT nID, LPARAM lParam )
 {
-  if ( ( nID & 0xFFF0 ) == IDM_ABOUTBOX )
+  if (( nID & 0xFFF0 ) == IDM_ABOUTBOX )
   {
     ShowAboutBox();
   }
@@ -227,11 +227,11 @@ void CEDialog::WndResetPosition()
 
 void CEDialog::Tray( const DWORD l_dwordMsgType, const HICON hIconAtIndex, LPCTSTR lp_strToolTip )
 {
-  if ( ( l_dwordMsgType == NIM_DELETE ) && ( m_boolSystemTray == FALSE ) )
+  if (( l_dwordMsgType == NIM_DELETE ) && ( m_boolSystemTray == FALSE ))
   {
     return;
   }
-  if ( ( l_dwordMsgType == NIM_ADD ) && ( m_boolSystemTray == TRUE ) )
+  if (( l_dwordMsgType == NIM_ADD ) && ( m_boolSystemTray == TRUE ))
   {
     return;
   }
@@ -301,7 +301,7 @@ void CEDialog::WndShow()
 
 void CEDialog::TrayLeftClick()
 {
-  if ( !IsOnScreen() )
+  if ( !IsOnScreen())
   {
     WndShow();
   }

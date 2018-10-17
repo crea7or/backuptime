@@ -1,8 +1,6 @@
 // Document modified at : Sunday, October 16, 2016 2:16:40 AM , by user : Pavel , from computer : CREA7OR
-
 #pragma once
 
-////////////////////////////
 #pragma pack(push,1)
 typedef struct NET_BIT_FLAGS
 {
@@ -23,22 +21,22 @@ typedef struct NET_BIT_FLAGS
     DWORD m_dwordBitFlags;
   }m_unBitFlags;
 
-
   // Implementation
-
 
   // Flags
   DWORD GetFlags()
   {
     return m_unBitFlags.m_dwordBitFlags;
   }
+
   void SetFlags( DWORD l_dwordFlags )
   {
     m_unBitFlags.m_dwordBitFlags = l_dwordFlags;
   }
+
   BOOL GetFlag( DWORD l_dwordFlag )
   {
-    if ( ( m_unBitFlags.m_dwordBitFlags &  l_dwordFlag ) > 0 )
+    if (( m_unBitFlags.m_dwordBitFlags &  l_dwordFlag ) > 0 )
     {
       return TRUE;
     }
@@ -46,7 +44,8 @@ typedef struct NET_BIT_FLAGS
     {
       return FALSE;
     }
-  };
+  }
+
   void SetFlag( DWORD l_dwordFlag, BOOL l_boolSet )
   {
     if ( l_boolSet )
@@ -57,19 +56,21 @@ typedef struct NET_BIT_FLAGS
     {
       m_unBitFlags.m_dwordBitFlags &= ~l_dwordFlag;
     }
-  };
+  }
 
   BYTE GetByteFlags()
   {
     return m_unBitFlags.m_unBitByteFlags.m_byteFlagsOne;
   }
+
   void SetByteFlags( BYTE l_byteFlag )
   {
     m_unBitFlags.m_unBitByteFlags.m_byteFlagsOne = l_byteFlag;
   }
+
   BOOL GetByteFlag( BYTE l_byteFlag )
   {
-    if ( ( m_unBitFlags.m_unBitByteFlags.m_byteFlagsOne &  l_byteFlag ) > 0 )
+    if (( m_unBitFlags.m_unBitByteFlags.m_byteFlagsOne &  l_byteFlag ) > 0 )
     {
       return TRUE;
     }
@@ -77,7 +78,8 @@ typedef struct NET_BIT_FLAGS
     {
       return FALSE;
     }
-  };
+  }
+
   void SetByteFlag( BYTE l_byteFlag, BOOL l_boolSet )
   {
     if ( l_boolSet )
@@ -88,20 +90,23 @@ typedef struct NET_BIT_FLAGS
     {
       m_unBitFlags.m_unBitByteFlags.m_byteFlagsOne &= ~l_byteFlag;
     }
-  };
+  }
 
   BYTE GetByteFlagOne()
   {
     return m_unBitFlags.m_unBitByteFlags.m_byteFlagsOne;
   }
+
   BYTE GetByteFlagTwo()
   {
     return m_unBitFlags.m_unBitByteFlags.m_byteFlagsTwo;
   }
+
   BYTE GetByteFlagThree()
   {
     return m_unBitFlags.m_unBitByteFlags.m_byteFlagsThree;
   }
+
   BYTE GetByteFlagFour()
   {
     return m_unBitFlags.m_unBitByteFlags.m_byteFlagsFour;
@@ -111,18 +116,22 @@ typedef struct NET_BIT_FLAGS
   {
     m_unBitFlags.m_unBitByteFlags.m_byteFlagsOne = l_byteFlagsOne;
   }
+
   void SetByteFlagTwo( BYTE l_byteFlagsTwo )
   {
     m_unBitFlags.m_unBitByteFlags.m_byteFlagsTwo = l_byteFlagsTwo;
   }
+
   void SetByteFlagThree( BYTE l_byteFlagsThree )
   {
     m_unBitFlags.m_unBitByteFlags.m_byteFlagsThree = l_byteFlagsThree;
   }
+
   void SetByteFlagFour( BYTE l_byteFlagsFour )
   {
     m_unBitFlags.m_unBitByteFlags.m_byteFlagsFour = l_byteFlagsFour;
   }
+
 }NET_BIT_FLAGS, *LPNET_BIT_FLAGS;
 #pragma pack(pop)
 ////////////////////////////

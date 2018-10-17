@@ -48,11 +48,9 @@ DWORD CEHTTPReader::GetInternetFileIntoMemory( LPCTSTR lp_strUrl )
       // Close down connections.
       InternetCloseHandle( l_hURL );
     }
-
     // Close down connections.
     InternetCloseHandle( l_hInternetSession );
   }
-
   return l_dwordBytesRead;
 }
 

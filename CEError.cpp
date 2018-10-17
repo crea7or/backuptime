@@ -9,9 +9,7 @@ static char THIS_FILE[] = __FILE__;
 #endif
 
 CEError::CEError()
-{
-  //	ShowError( l_dwordError );
-}
+{}
 
 CEError::~CEError()
 {}
@@ -31,7 +29,6 @@ void CEError::ShowError( DWORD l_dwordError )
   {
     Core()->GetMessages()->AddMessage( l_csError, MICON_ERROR );
   }
-  //	AfxMessageBox( l_csError );
 }
 
 void CEError::GetErrorString( LPSTRING lp_csString )

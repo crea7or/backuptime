@@ -59,7 +59,10 @@ bool CEActionExecute::Save( picojson::object& entryObject )
 {
   CEAction::Save( entryObject );
 
-  entryObject[ "arguments" ] = picojson::value( picojson::value( StringUtils::ToUtf8( std::wstring( m_csArguments.operator LPCWSTR() ) ) ) );
+  if ( m_csArguments.GetLength() > 0 )
+  {
+    entryObject[ "arguments" ] = picojson::value( picojson::value( StringUtils::ToUtf8( std::wstring( m_csArguments.operator LPCWSTR()))));
+  }
 
   return true;
 }
@@ -68,7 +71,7 @@ bool CEActionExecute::Load( picojson::object& entryObject )
 {
   CEAction::Load( entryObject );
 
-  m_csArguments = StringUtils::FromUtf8( picojson::getString( entryObject, "arguments", "" ) ).c_str();
+  m_csArguments = StringUtils::FromUtf8( picojson::getString( entryObject, "arguments", "" )).c_str();
 
   return true;
 }

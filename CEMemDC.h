@@ -32,7 +32,7 @@ public:
     {
       pDC->GetClipBox( &m_rect );
       CreateCompatibleDC( pDC );
-      m_boolitmap.CreateCompatibleBitmap( pDC, m_rect.Width(), m_rect.Height() );
+      m_boolitmap.CreateCompatibleBitmap( pDC, m_rect.Width(), m_rect.Height());
       m_pOldBitmap = SelectObject( &m_boolitmap );
       SetWindowOrg( m_rect.left, m_rect.top );
     }

@@ -72,18 +72,18 @@ BOOL CAboutDlg::OnInitDialog()
   SetDlgItemText( IDC_04_STATIC_EMAIL, BACKUPTIME_SUPPORT );
 
   m_ctrlWebPage.SetURL( BACKUPTIME_CORP_PAGE );
-  m_ctrlWebPage.SetLinkCursor( LoadCursor( AfxGetInstanceHandle(), MAKEINTRESOURCE( IDC_CURSOR_HAND ) ) );
+  m_ctrlWebPage.SetLinkCursor( LoadCursor( AfxGetInstanceHandle(), MAKEINTRESOURCE( IDC_CURSOR_HAND )));
 
   m_ctrlPurchasePage.SetURL( BACKUPTIME_REG_PAGE );
-  m_ctrlPurchasePage.SetLinkCursor( LoadCursor( AfxGetInstanceHandle(), MAKEINTRESOURCE( IDC_CURSOR_HAND ) ) );
+  m_ctrlPurchasePage.SetLinkCursor( LoadCursor( AfxGetInstanceHandle(), MAKEINTRESOURCE( IDC_CURSOR_HAND )));
 
   m_ctrlInfoPage.SetURL( BACKUPTIME_INFO_PAGE );
-  m_ctrlInfoPage.SetLinkCursor( LoadCursor( AfxGetInstanceHandle(), MAKEINTRESOURCE( IDC_CURSOR_HAND ) ) );
+  m_ctrlInfoPage.SetLinkCursor( LoadCursor( AfxGetInstanceHandle(), MAKEINTRESOURCE( IDC_CURSOR_HAND )));
 
   CString l_csSubj;
   l_csSubj.Format( BACKUPTIME_SUPPORT, BACKUPTIME );
   m_ctrlSupportEmail.SetURL( l_csSubj );
-  m_ctrlSupportEmail.SetLinkCursor( LoadCursor( AfxGetInstanceHandle(), MAKEINTRESOURCE( IDC_CURSOR_HAND ) ) );
+  m_ctrlSupportEmail.SetLinkCursor( LoadCursor( AfxGetInstanceHandle(), MAKEINTRESOURCE( IDC_CURSOR_HAND )));
 
   CString l_csTemp, l_csText;
   Core()->GetLanguage()->GetString( 0x00, 0x12, &l_csTemp );

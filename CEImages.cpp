@@ -49,8 +49,8 @@ CEImages::CEImages()
   l_hiIcon = AfxGetApp()->LoadIcon( IDI_ICON_FTP_SERVER );
   m_mfcSmallImageList.Add( l_hiIcon ); // 4
 
-  m_hiTrayOn = HICON( LoadImage( AfxGetInstanceHandle(), MAKEINTRESOURCE( IDI_ICON_TRAY_ON ), IMAGE_ICON, 16, 16, LR_DEFAULTCOLOR ) );
-  m_hiTrayOff = HICON( LoadImage( AfxGetInstanceHandle(), MAKEINTRESOURCE( IDI_ICON_TRAY_OFF ), IMAGE_ICON, 16, 16, LR_DEFAULTCOLOR ) );
+  m_hiTrayOn = HICON( LoadImage( AfxGetInstanceHandle(), MAKEINTRESOURCE( IDI_ICON_TRAY_ON ), IMAGE_ICON, 16, 16, LR_DEFAULTCOLOR ));
+  m_hiTrayOff = HICON( LoadImage( AfxGetInstanceHandle(), MAKEINTRESOURCE( IDI_ICON_TRAY_OFF ), IMAGE_ICON, 16, 16, LR_DEFAULTCOLOR ));
 }
 
 CEImages::~CEImages()

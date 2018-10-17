@@ -55,12 +55,12 @@ BOOL CBackUpApp::InitInstance()
 
     CoInitialize( NULL );
 
-    if ( AfxInitRichEditEx() )
+    if ( AfxInitRichEditEx())
     {
       // Create core component
       NewCore();
 
-      if ( Core()->Start() )
+      if ( Core()->Start())
       {
         try
         {

@@ -59,7 +59,7 @@ BOOL CEResizeDialog::OnInitDialog()
 void CEResizeDialog::OnSize( UINT nType, int cx, int cy )
 {
   CEDialog::OnSize( nType, cx, cy );
-  if ( ( nType != SIZE_MINIMIZED ) && ( m_boolAllowResize == TRUE ) )
+  if (( nType != SIZE_MINIMIZED ) && ( m_boolAllowResize == TRUE ))
   {
     if ( cx != 0 && cy != 0 )
     {
@@ -100,7 +100,7 @@ void CEResizeDialog::GetNewOffset( int& l_intDx, int& l_intDy )
 void CEResizeDialog::SetWindowRectangle()
 {
   GetWindowRect( m_mfcMainWindowRect );
-  if ( IsOnScreen() )
+  if ( IsOnScreen())
   {
     if ( mp_stWindowSettings != NULL )
     {

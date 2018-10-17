@@ -22,8 +22,6 @@ CESettingsWindows::CESettingsWindows() : CESettings( _T( "Windows Settings" ))
   memset( &m_stMessageEditor, 0, sizeof( WINDOW_SETTINGS ));
   memset( &m_stFtpSelectDlg, 0, sizeof( WINDOW_SETTINGS ));
   memset( &m_stAction7ZipEditor, 0, sizeof( WINDOW_SETTINGS ));
-
-
 }
 
 CESettingsWindows::~CESettingsWindows()
@@ -44,7 +42,6 @@ BOOL CESettingsWindows::SaveSettings()
   AfxGetApp()->WriteProfileBinary( m_csSection, _T( "m_stFtpSelectDlg" ), LPBYTE( &m_stFtpSelectDlg ), sizeof( WINDOW_SETTINGS ));
   AfxGetApp()->WriteProfileBinary( m_csSection, _T( "m_stAction7ZipEditor" ), LPBYTE( &m_stAction7ZipEditor ), sizeof( WINDOW_SETTINGS ));
 
-
   return TRUE;
 }
 
@@ -61,7 +58,6 @@ BOOL CESettingsWindows::LoadSettings()
   CEHelper::GetProfileBinary( m_csSection, _T( "m_stMessageEditor" ), LPBYTE( &m_stMessageEditor ), sizeof( WINDOW_SETTINGS ));
   CEHelper::GetProfileBinary( m_csSection, _T( "m_stFtpSelectDlg" ), LPBYTE( &m_stFtpSelectDlg ), sizeof( WINDOW_SETTINGS ));
   CEHelper::GetProfileBinary( m_csSection, _T( "m_stAction7ZipEditor" ), LPBYTE( &m_stAction7ZipEditor ), sizeof( WINDOW_SETTINGS ));
-
 
   return TRUE;
 }

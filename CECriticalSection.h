@@ -9,7 +9,8 @@ public:
   {
     ::InitializeCriticalSection( &m_cCriticalSection );
     m_boolInside = FALSE;
-  };
+  }
+
   ~CECriticalSection()
   {
     if ( m_boolInside )
@@ -17,21 +18,24 @@ public:
       Exit();
     }
     ::DeleteCriticalSection( &m_cCriticalSection );
-  };
+  }
+
   BOOL IsInside()
   {
     return m_boolInside;
-  };
+  }
+
   void Enter()
   {
     ::EnterCriticalSection( &m_cCriticalSection );
     m_boolInside = TRUE;
-  };
+  }
+
   void Exit()
   {
     ::LeaveCriticalSection( &m_cCriticalSection );
     m_boolInside = FALSE;
-  };
+  }
 
 private:
 

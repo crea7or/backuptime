@@ -73,9 +73,6 @@
     <Filter Include="Settings Classess">
       <UniqueIdentifier>{d759e13f-7aa6-4285-add7-28acb49472e7}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Registry Classes">
-      <UniqueIdentifier>{171c7939-7743-4783-bcdf-e4bba78bf822}</UniqueIdentifier>
-    </Filter>
     <Filter Include="Services Classes">
       <UniqueIdentifier>{157daa96-5fdd-44bb-8315-bd12647f3fb2}</UniqueIdentifier>
     </Filter>
@@ -285,9 +282,6 @@
     <ClCompile Include="CEFileError.cpp">
       <Filter>System Classes</Filter>
     </ClCompile>
-    <ClCompile Include="CEFilesCopier.cpp">
-      <Filter>System Classes</Filter>
-    </ClCompile>
     <ClCompile Include="CEGetFromDll.cpp">
       <Filter>System Classes</Filter>
     </ClCompile>
@@ -338,15 +332,6 @@
     </ClCompile>
     <ClCompile Include="CESettingsWindows.cpp">
       <Filter>Settings Classess</Filter>
-    </ClCompile>
-    <ClCompile Include="CERegistryFolder.cpp">
-      <Filter>Registry Classes</Filter>
-    </ClCompile>
-    <ClCompile Include="CERegistryItem.cpp">
-      <Filter>Registry Classes</Filter>
-    </ClCompile>
-    <ClCompile Include="CERegistryValue.cpp">
-      <Filter>Registry Classes</Filter>
     </ClCompile>
     <ClCompile Include="CEHTTPReader.cpp">
       <Filter>Services Classes</Filter>
@@ -614,9 +599,6 @@
     <ClInclude Include="CEFileError.h">
       <Filter>System Classes</Filter>
     </ClInclude>
-    <ClInclude Include="CEFilesCopier.h">
-      <Filter>System Classes</Filter>
-    </ClInclude>
     <ClInclude Include="CEGetFromDll.h">
       <Filter>System Classes</Filter>
     </ClInclude>
@@ -676,15 +658,6 @@
     </ClInclude>
     <ClInclude Include="CESettingsWindows.h">
       <Filter>Settings Classess</Filter>
-    </ClInclude>
-    <ClInclude Include="CERegistryFolder.h">
-      <Filter>Registry Classes</Filter>
-    </ClInclude>
-    <ClInclude Include="CERegistryItem.h">
-      <Filter>Registry Classes</Filter>
-    </ClInclude>
-    <ClInclude Include="CERegistryValue.h">
-      <Filter>Registry Classes</Filter>
     </ClInclude>
     <ClInclude Include="CEHTTPReader.h">
       <Filter>Services Classes</Filter>

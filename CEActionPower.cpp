@@ -40,7 +40,7 @@ BOOL CEActionPower::Serialize( CArchive* lp_mfcArchive )
 {
   BOOL l_boolResult = TRUE;
   l_boolResult = CEEntry::Serialize( lp_mfcArchive );
-  if ( lp_mfcArchive->IsStoring() )
+  if ( lp_mfcArchive->IsStoring())
   {
     *lp_mfcArchive << m_boolHibernate;
     *lp_mfcArchive << m_boolForce;
@@ -61,7 +61,7 @@ bool CEActionPower::Save( picojson::object& entryObject )
 
   entryObject[ "hibernate" ] = picojson::value( m_boolHibernate ? true : false );
   entryObject[ "force" ] = picojson::value( m_boolForce ? true : false );
-  entryObject[ "operation" ] = picojson::value( ( int64_t )m_uintOperation );
+  entryObject[ "operation" ] = picojson::value(( int64_t )m_uintOperation );
 
   return true;
 }
@@ -92,20 +92,20 @@ BOOL CEActionPower::StartAction()
 
   Core()->GetRunTimeSet()->m_boolSilentForShutdown = TRUE;
 
-  if ( IsHibernate() )
+  if ( IsHibernate())
   {
-    CEGetFromDll l_ceDll( _T( "POWRPROF.DLL" ) );
+    CEGetFromDll l_ceDll( _T( "POWRPROF.DLL" ));
     BOOL( PASCAL *lp_fnIsPwrHibernateAllowed )( VOID );
     ( FARPROC& )lp_fnIsPwrHibernateAllowed = l_ceDll.GetProcAddress( "IsPwrHibernateAllowed" );
-    if ( ( lp_fnIsPwrHibernateAllowed != NULL ) && ( lp_fnIsPwrHibernateAllowed() == TRUE ) )
+    if (( lp_fnIsPwrHibernateAllowed != NULL ) && ( lp_fnIsPwrHibernateAllowed() == TRUE ))
     {
       l_ceDll.CloseDll();
-      l_ceDll.OpenDll( _T( "KERNEL32.DLL" ) );
+      l_ceDll.OpenDll( _T( "KERNEL32.DLL" ));
       BOOL( PASCAL *lp_fnSetSystemPowerState )( BOOL, BOOL );
       ( FARPROC& )lp_fnSetSystemPowerState = l_ceDll.GetProcAddress( "SetSystemPowerState" );
       if ( lp_fnSetSystemPowerState != NULL )
       {
-        l_boolResult = lp_fnSetSystemPowerState( FALSE, IsForce() );
+        l_boolResult = lp_fnSetSystemPowerState( FALSE, IsForce());
       }
     }
   }

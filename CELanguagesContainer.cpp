@@ -63,7 +63,6 @@ BOOL CELanguagesContainer::GetNames( CStringArray* lp_csaNames )
   return l_boolResult;
 }
 
-
 BOOL CELanguagesContainer::ActivateLanguage( LPCTSTR l_strLanguageName )
 {
   BOOL l_boolResult = FALSE;
@@ -145,7 +144,6 @@ BOOL CELanguagesContainer::GetCombobox( const BYTE l_byteHigh, CComboBox* lp_mfc
   }
   return l_boolResult;
 }
-
 
 BOOL  CELanguagesContainer::GetArray( const BYTE l_byteHigh, CStringArray* lp_csResultArray )
 {

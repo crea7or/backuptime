@@ -57,7 +57,7 @@ BOOL CEFolderDynamic::Serialize( CArchive* lp_mfcArchive )
 {
   BOOL l_boolResult = TRUE;
   l_boolResult = CEFolder::Serialize( lp_mfcArchive );
-  if ( lp_mfcArchive->IsStoring() )
+  if ( lp_mfcArchive->IsStoring())
   {
     *lp_mfcArchive << m_csConfiguration;
   }
@@ -72,7 +72,10 @@ bool CEFolderDynamic::Save( picojson::object& entryObject )
 {
   CEFolder::Save( entryObject );
 
-  entryObject[ "configuration" ] = picojson::value( StringUtils::ToUtf8( m_csConfiguration.GetString() ) );
+  if ( m_csConfiguration.GetLength() )
+  {
+    entryObject[ "configuration" ] = picojson::value( StringUtils::ToUtf8( m_csConfiguration.GetString()));
+  }
 
   return true;
 }
@@ -81,7 +84,7 @@ bool CEFolderDynamic::Load( picojson::object& entryObject )
 {
   CEFolder::Load( entryObject );
 
-  m_csConfiguration = StringUtils::FromUtf8( picojson::getString( entryObject, "configuration", "" ) ).c_str();
+  m_csConfiguration = StringUtils::FromUtf8( picojson::getString( entryObject, "configuration", "" )).c_str();
 
   return true;
 }

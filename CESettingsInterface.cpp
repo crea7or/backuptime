@@ -17,20 +17,14 @@ CESettingsInterface::~CESettingsInterface()
 
 BOOL CESettingsInterface::SaveSettings()
 {
-
   AfxGetApp()->WriteProfileString( m_csSection, _T( "m_csLanguage" ), m_csLanguage );
-
   AfxGetApp()->WriteProfileInt( m_csSection, _T( "m_boolListCtrlGrid" ), m_boolListCtrlGrid );
   AfxGetApp()->WriteProfileInt( m_csSection, _T( "m_boolAskForExit" ), m_boolAskForExit );
-
   AfxGetApp()->WriteProfileInt( m_csSection, _T( "m_boolRunMinimised" ), m_boolRunMinimised );
   AfxGetApp()->WriteProfileInt( m_csSection, _T( "m_boolStartUp" ), m_boolStartUp );
   AfxGetApp()->WriteProfileInt( m_csSection, _T( "m_boolSystemTray" ), m_boolSystemTray );
   AfxGetApp()->WriteProfileInt( m_csSection, _T( "m_boolSimpleScheduleCreation" ), m_boolSimpleScheduleCreation );
-
-
   AfxGetApp()->WriteProfileInt( m_csSection, _T( "m_boolCheckForUpdates" ), m_boolCheckForUpdates );
-
 
   if ( m_boolStartUp )
   {
@@ -54,14 +48,11 @@ BOOL CESettingsInterface::LoadSettings()
   #endif
 
   m_boolListCtrlGrid = AfxGetApp()->GetProfileInt( m_csSection, _T( "m_boolListCtrlGrid" ), TRUE );
-
   m_boolRunMinimised = AfxGetApp()->GetProfileInt( m_csSection, _T( "m_boolRunMinimised" ), FALSE );
   m_boolStartUp = AfxGetApp()->GetProfileInt( m_csSection, _T( "m_boolStartUp" ), TRUE );
   m_boolSystemTray = AfxGetApp()->GetProfileInt( m_csSection, _T( "m_boolSystemTray" ), TRUE );
   m_boolAskForExit = AfxGetApp()->GetProfileInt( m_csSection, _T( "m_boolAskForExit" ), FALSE );
-
   m_boolSimpleScheduleCreation = AfxGetApp()->GetProfileInt( m_csSection, _T( "m_boolSimpleScheduleCreation" ), TRUE );
-
   m_boolCheckForUpdates = AfxGetApp()->GetProfileInt( m_csSection, _T( "m_boolCheckForUpdates" ), TRUE );
 
   return TRUE;

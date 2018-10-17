@@ -9,10 +9,7 @@ public:
   virtual ~CEUpdaterService();
 
   void CheckForUpdates();
-
   static DWORD WINAPI DownloadUpdateThread( LPVOID lp_voidParam );
-
-  //	BOOL StartDownloadThread();
 
 protected:
 

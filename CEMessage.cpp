@@ -55,10 +55,10 @@ BOOL CEMessage::GetListDispInfo( LVITEM* lp_mfcListItem )
     switch ( lp_mfcListItem->iSubItem )
     {
       case 0:		// Title
-        lp_mfcListItem->pszText = LPTSTR( LPCTSTR( m_csAlias ) );
+        lp_mfcListItem->pszText = LPTSTR( LPCTSTR( m_csAlias ));
         break;
       default:
-        lp_mfcListItem->pszText = LPTSTR( LPCTSTR( m_csDescription ) );
+        lp_mfcListItem->pszText = LPTSTR( LPCTSTR( m_csDescription ));
     }
   }
   if ( lp_mfcListItem->mask & LVIF_IMAGE )
@@ -91,7 +91,7 @@ BOOL CEMessage::Serialize( CArchive* lp_mfcArchive )
   BOOL l_boolResult = TRUE;
   BYTE l_byteValue;
   CEEntry::Serialize( lp_mfcArchive );
-  if ( lp_mfcArchive->IsStoring() )
+  if ( lp_mfcArchive->IsStoring())
   {
     l_byteValue = BYTE( m_enIconType );
     *lp_mfcArchive << l_byteValue;
@@ -110,8 +110,8 @@ bool CEMessage::Save( picojson::object& entryObject )
 {
   CEEntry::Save( entryObject );
 
-  entryObject[ "message_time" ] = picojson::value( ( int64_t )m_mfcMessageTime.GetTime() );
-  entryObject[ "message_icon" ] = picojson::value( ( int64_t )( m_enIconType ) );
+  entryObject[ "message_time" ] = picojson::value(( int64_t )m_mfcMessageTime.GetTime());
+  entryObject[ "message_icon" ] = picojson::value(( int64_t )( m_enIconType ));
 
   return true;
 }

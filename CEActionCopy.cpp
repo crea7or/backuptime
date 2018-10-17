@@ -105,15 +105,15 @@ bool CEActionCopy::Load( picojson::object& entryObject )
   CEAdvancedFilter::Load( entryObject );
 
   auto sourceFoldersIter = entryObject.find( "source_folders" );
-  if ( sourceFoldersIter != entryObject.end() && sourceFoldersIter->second.is<picojson::array>() )
+  if ( sourceFoldersIter != entryObject.end() && sourceFoldersIter->second.is<picojson::array>())
   {
-    m_ceSourceFolders.Load( sourceFoldersIter->second.get<picojson::array>() );
+    m_ceSourceFolders.Load( sourceFoldersIter->second.get<picojson::array>());
   }
 
   auto destinationFoldersIter = entryObject.find( "destination_folders" );
-  if ( destinationFoldersIter != entryObject.end() && destinationFoldersIter->second.is<picojson::array>() )
+  if ( destinationFoldersIter != entryObject.end() && destinationFoldersIter->second.is<picojson::array>())
   {
-    m_ceDestinationFolders.Load( destinationFoldersIter->second.get<picojson::array>() );
+    m_ceDestinationFolders.Load( destinationFoldersIter->second.get<picojson::array>());
   }
 
   return true;

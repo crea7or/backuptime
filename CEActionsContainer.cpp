@@ -83,12 +83,12 @@ void CEActionsContainer::AddListCtrlColumns( CEListCtrl* lp_ceListCtrl, const BO
   l_stColumn.mask = LVCF_TEXT | LVCF_WIDTH;
   l_stColumn.cx = l_intListCtrlSize;
   Core()->GetLanguage()->GetString( 0x82, 0x00, &l_csString );
-  l_stColumn.pszText = LPTSTR( LPCTSTR( l_csString ) );
+  l_stColumn.pszText = LPTSTR( LPCTSTR( l_csString ));
   lp_ceListCtrl->InsertColumn( 0, &l_stColumn );
 
   l_stColumn.cx = l_mfcRect.Width() - l_intListCtrlSize;
   Core()->GetLanguage()->GetString( 0x82, 0x01, &l_csString );
-  l_stColumn.pszText = LPTSTR( LPCTSTR( l_csString ) );
+  l_stColumn.pszText = LPTSTR( LPCTSTR( l_csString ));
   lp_ceListCtrl->InsertColumn( 1, &l_stColumn );
 }
 
@@ -135,14 +135,14 @@ void CEActionsContainer::StartActions( LPCTSTR lp_strName )
 
   m_dwordScheduleTime = l_ceTimer.GetTime();
 
-  lp_ceAction = dynamic_cast< LPACTION >( GetFirstEntry() );
+  lp_ceAction = dynamic_cast< LPACTION >( GetFirstEntry());
   TYPE_MESSAGE_ICON l_enType = MICON_WARNING;
   while ( lp_ceAction != NULL )
   {
 
     m_dwordActionTime = l_ceTimer.GetTime();
 
-    if ( lp_ceAction->StartAction() )
+    if ( lp_ceAction->StartAction())
     {
       Core()->GetLanguage()->GetString( 0x00, 0x14, &l_csTemp );
     }
@@ -151,7 +151,7 @@ void CEActionsContainer::StartActions( LPCTSTR lp_strName )
       l_enType = MICON_ERROR;
       Core()->GetLanguage()->GetString( 0x00, 0x15, &l_csTemp );
     }
-    l_csString.Format( l_csTemp, lp_strName, lp_ceAction->GetAlias() );
+    l_csString.Format( l_csTemp, lp_strName, lp_ceAction->GetAlias());
     Core()->GetMessages()->AddMessage( l_csString, l_enType );
 
     m_dwordActionTime = l_ceTimer.GetTime() - m_dwordActionTime;
@@ -160,7 +160,7 @@ void CEActionsContainer::StartActions( LPCTSTR lp_strName )
     l_csString.Format( l_csTemp, lp_ceAction->GetAlias(), l_csTempT );
     Core()->GetMessages()->AddMessage( l_csString, MICON_INFO );
 
-    lp_ceAction = dynamic_cast< LPACTION >( GetNextEntry() );
+    lp_ceAction = dynamic_cast< LPACTION >( GetNextEntry());
   };
 
   m_dwordScheduleTime = l_ceTimer.GetTime() - m_dwordScheduleTime;

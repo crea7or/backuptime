@@ -237,7 +237,7 @@ BOOL CEEventTime::Serialize( CArchive* lp_mfcArchive )
 {
   BOOL l_boolResult = TRUE;
   CEEntry::Serialize( lp_mfcArchive );
-  if ( lp_mfcArchive->IsStoring() )
+  if ( lp_mfcArchive->IsStoring())
   {
     *lp_mfcArchive << m_mfcActivationTime;
     *lp_mfcArchive << m_mfcLastActivationTime;
@@ -280,7 +280,7 @@ bool CEEventTime::Save( picojson::object& entryObject )
 {
   CEEvent::Save( entryObject );
 
-  entryObject[ "last_activation_time" ] = picojson::value( ( int64_t )m_mfcActivationTime.GetTime() );
+  entryObject[ "last_activation_time" ] = picojson::value(( int64_t )m_mfcActivationTime.GetTime());
 
   entryObject[ "days_of_week" ] = picojson::value( m_boolDaysOfWeekFilter ? true : false );
   entryObject[ "pereodicity" ] = picojson::value( m_boolPereodicityFilter ? true : false );
@@ -293,10 +293,10 @@ bool CEEventTime::Save( picojson::object& entryObject )
   entryObject[ "sunday" ] = picojson::value( m_boolSunday ? true : false );
   entryObject[ "saturday" ] = picojson::value( m_boolSaturday ? true : false );
 
-  entryObject[ "pereodicity_selection" ] = picojson::value( ( int64_t )m_intPereodicitySelection );
-  entryObject[ "days_count" ] = picojson::value( ( int64_t )m_intDaysCount );
-  entryObject[ "hours_count" ] = picojson::value( ( int64_t )m_intHoursCount );
-  entryObject[ "minutes_count" ] = picojson::value( ( int64_t )m_intMinutesCount );
+  entryObject[ "pereodicity_selection" ] = picojson::value(( int64_t )m_intPereodicitySelection );
+  entryObject[ "days_count" ] = picojson::value(( int64_t )m_intDaysCount );
+  entryObject[ "hours_count" ] = picojson::value(( int64_t )m_intHoursCount );
+  entryObject[ "minutes_count" ] = picojson::value(( int64_t )m_intMinutesCount );
 
   return true;
 }
@@ -348,7 +348,7 @@ BOOL CEEventTime::Check( const CTime* lp_mfcCheckTime ) // Zero seconds in conta
   SetActive( FALSE );
   if ( *lp_mfcCheckTime != m_mfcLastActivationTime )
   {
-    if ( CheckForWeekDay( lp_mfcCheckTime ) )
+    if ( CheckForWeekDay( lp_mfcCheckTime ))
     {
       if ( m_boolPereodicityFilter )
       {
@@ -361,7 +361,7 @@ BOOL CEEventTime::Check( const CTime* lp_mfcCheckTime ) // Zero seconds in conta
           l_longTime = l_mfcTimesSpan.GetTotalSeconds();
           l_longPereodicity = l_mfcPereodicitySpan.GetTotalSeconds();
           l_longResult = l_longTime / l_longPereodicity;
-          if ( ( l_longResult * l_longPereodicity ) == l_longTime )
+          if (( l_longResult * l_longPereodicity ) == l_longTime )
           {
             SetActive( TRUE );
             m_mfcLastActivationTime = *lp_mfcCheckTime;
@@ -370,7 +370,7 @@ BOOL CEEventTime::Check( const CTime* lp_mfcCheckTime ) // Zero seconds in conta
         }
         else
         {
-          if ( CompareTimes( lp_mfcCheckTime, &m_mfcActivationTime ) )
+          if ( CompareTimes( lp_mfcCheckTime, &m_mfcActivationTime ))
           {
             SetActive( TRUE );
             m_mfcLastActivationTime = *lp_mfcCheckTime;
@@ -460,27 +460,27 @@ BOOL CEEventTime::CompareTimes( const CTime* lp_mfcTimeSrc, const CTime* lp_mfcT
   BOOL l_boolResult = FALSE;
   if ( m_intPereodicitySelection > 1 )
   {
-    if ( lp_mfcTimeSrc->GetYear() != lp_mfcTimeDst->GetYear() )
+    if ( lp_mfcTimeSrc->GetYear() != lp_mfcTimeDst->GetYear())
     {
       return l_boolResult;
     }
   }
   if ( m_intPereodicitySelection != 1 )
   {
-    if ( lp_mfcTimeSrc->GetMonth() != lp_mfcTimeDst->GetMonth() )
+    if ( lp_mfcTimeSrc->GetMonth() != lp_mfcTimeDst->GetMonth())
     {
       return l_boolResult;
     }
   }
-  if ( lp_mfcTimeSrc->GetDay() != lp_mfcTimeDst->GetDay() )
+  if ( lp_mfcTimeSrc->GetDay() != lp_mfcTimeDst->GetDay())
   {
     return l_boolResult;
   }
-  if ( lp_mfcTimeSrc->GetHour() != lp_mfcTimeDst->GetHour() )
+  if ( lp_mfcTimeSrc->GetHour() != lp_mfcTimeDst->GetHour())
   {
     return l_boolResult;
   }
-  if ( lp_mfcTimeSrc->GetMinute() != lp_mfcTimeDst->GetMinute() )
+  if ( lp_mfcTimeSrc->GetMinute() != lp_mfcTimeDst->GetMinute())
   {
     return l_boolResult;
   }

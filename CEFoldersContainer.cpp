@@ -56,17 +56,17 @@ void CEFoldersContainer::AddListCtrlColumns( LPELISTCTRL lp_ceListCtrl, const BO
   l_stColumn.mask = LVCF_TEXT | LVCF_WIDTH;
   l_stColumn.cx = l_intListCtrlSize * 3;
   Core()->GetLanguage()->GetString( 0x85, 0x00, &l_csString );
-  l_stColumn.pszText = LPTSTR( LPCTSTR( l_csString ) );
+  l_stColumn.pszText = LPTSTR( LPCTSTR( l_csString ));
   lp_ceListCtrl->InsertColumn( 0, &l_stColumn );
 
   l_stColumn.cx = l_intListCtrlSize;
   Core()->GetLanguage()->GetString( 0x85, 0x01, &l_csString );
-  l_stColumn.pszText = LPTSTR( LPCTSTR( l_csString ) );
+  l_stColumn.pszText = LPTSTR( LPCTSTR( l_csString ));
   lp_ceListCtrl->InsertColumn( 1, &l_stColumn );
 
   l_stColumn.cx = l_mfcRect.Width() - ( l_intListCtrlSize * 4 );
   Core()->GetLanguage()->GetString( 0x85, 0x02, &l_csString );
-  l_stColumn.pszText = LPTSTR( LPCTSTR( l_csString ) );
+  l_stColumn.pszText = LPTSTR( LPCTSTR( l_csString ));
   lp_ceListCtrl->InsertColumn( 2, &l_stColumn );
 
   SetColumnsWidth( lp_ceListCtrl, l_intWidth );
@@ -77,14 +77,14 @@ void CEFoldersContainer::SetColumnsWidth( LPELISTCTRL lp_ceListCtrl, int l_intWi
   int l_intListCtrlSize, l_intNewWidth;
   l_intNewWidth = l_intWidth - 64;
   l_intListCtrlSize = l_intNewWidth / 4;
-  lp_ceListCtrl->SetColumnWidth( 0, ( l_intListCtrlSize * 3 ) );
-  lp_ceListCtrl->SetColumnWidth( 1, ( l_intNewWidth - ( l_intListCtrlSize * 3 ) ) );
+  lp_ceListCtrl->SetColumnWidth( 0, ( l_intListCtrlSize * 3 ));
+  lp_ceListCtrl->SetColumnWidth( 1, ( l_intNewWidth - ( l_intListCtrlSize * 3 )));
   lp_ceListCtrl->SetColumnWidth( 2, 64 );
 }
 
 void CEFoldersContainer::ContextMenu( const LPELISTCTRL lp_ceListCtrl, CWnd* lp_mfcWnd )
 {
-  LPFOLDER lp_ceFolder = dynamic_cast< LPFOLDER >( GetEntryFromList( lp_ceListCtrl ) );
+  LPFOLDER lp_ceFolder = dynamic_cast< LPFOLDER >( GetEntryFromList( lp_ceListCtrl ));
   CMenu l_mfcMenu;
   l_mfcMenu.CreatePopupMenu();
   POINT l_stPoint;
@@ -98,7 +98,7 @@ void CEFoldersContainer::ContextMenu( const LPELISTCTRL lp_ceListCtrl, CWnd* lp_
     lp_ceListCtrl->GetItemRect( lp_ceFolder->GetListItem(), &l_stRect, LVIR_LABEL );
     l_stPoint.y += l_stRect.bottom + 1;
   }
-  if ( Core()->GetLanguage()->GetMenu( 0xF3, &l_mfcMenu ) )
+  if ( Core()->GetLanguage()->GetMenu( 0xF3, &l_mfcMenu ))
   {
     CString l_csText;
     if ( lp_ceFolder == NULL )

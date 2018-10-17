@@ -35,14 +35,8 @@ BOOL CESettingsRunTime::LoadSettings()
   CEHelper::CompleteSlash( &m_csAppPath );
   m_csExePath = m_csAppPath + _T( "BackUpTime.exe" );
 
-
-  //   HKEY_CURRENT_USER\Software\CEZEO software\BackUpTime\RunTime Settings
-  //	  m_csExePath
-
   DWORD dwVersion = GetVersion();
-
   // Get the Windows version.
-
   DWORD dwMajorVersion = ( DWORD )( LOBYTE( LOWORD( dwVersion )));
   DWORD dwMinorVersion = ( DWORD )( HIBYTE( LOWORD( dwVersion )));
 
@@ -52,7 +46,7 @@ BOOL CESettingsRunTime::LoadSettings()
   }
 
   // End NT check
-// Get local computer name
+  // Get local computer name
   DWORD l_dwordMachineSize = MAX_COMPUTERNAME_LENGTH + 1;
   GetComputerName( m_csComputerName.GetBufferSetLength( MAX_COMPUTERNAME_LENGTH + 1 ), &l_dwordMachineSize );
   m_csComputerName.ReleaseBuffer( -1 );
@@ -81,7 +75,6 @@ BOOL CESettingsRunTime::LoadSettings()
 
   AfxGetApp()->WriteProfileString( m_csSection, _T( "m_csUserDataFolder" ), m_csUserDataFolder );
   AfxGetApp()->WriteProfileString( m_csSection, _T( "m_csExePath" ), m_csExePath );
-
 
   CEHelper::CompleteSlash( &m_csUserDataFolder );
 
@@ -121,7 +114,7 @@ BOOL CESettingsRunTime::CreateFoldersDebug()
     l_csAppData += _T( "Users\\" );
     if ( CEFile::CreateFolder( l_csAppData ) == FALSE )
     {
-      AfxMessageBox( _T( "Cannot create the APPDATA folder" )); //.Core()->GetLanguage()->Warning( 0x19 , l_csAppData );
+      AfxMessageBox( _T( "Cannot create the APPDATA folder" ));
       return FALSE;
     }
     else
@@ -130,7 +123,7 @@ BOOL CESettingsRunTime::CreateFoldersDebug()
       l_csAppData += m_csUserName;
       if ( CEFile::CreateFolder( l_csAppData ) == FALSE )
       {
-        AfxMessageBox( _T( "Cannot create the APPDATA folder" )); //Core()->GetLanguage()->Warning( 0x19 , l_csAppData );
+        AfxMessageBox( _T( "Cannot create the APPDATA folder" ));
         return FALSE;
       }
       else
@@ -169,7 +162,7 @@ BOOL CESettingsRunTime::CreateFoldersRetail()
     l_csAppData += _T( "CEZEO software" );
     if ( CEFile::CreateFolder( l_csAppData ) == FALSE )
     {
-      AfxMessageBox( _T( "Cannot create the APPDATA folder" )); //.Core()->GetLanguage()->Warning( 0x19 , l_csAppData );
+      AfxMessageBox( _T( "Cannot create the APPDATA folder" ));
       return FALSE;
     }
     else
@@ -178,7 +171,7 @@ BOOL CESettingsRunTime::CreateFoldersRetail()
       l_csAppData += _T( "BackUpTime" );
       if ( CEFile::CreateFolder( l_csAppData ) == FALSE )
       {
-        AfxMessageBox( _T( "Cannot create the APPDATA folder" )); //.Core()->GetLanguage()->Warning( 0x19 , l_csAppData );
+        AfxMessageBox( _T( "Cannot create the APPDATA folder" ));
         return FALSE;
       }
       else

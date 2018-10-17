@@ -56,7 +56,7 @@ void CEFiltersContainer::AddListCtrlColumns( CEListCtrl* lp_ceListCtrl, const BO
   l_stColumn.mask = LVCF_TEXT | LVCF_WIDTH;
   l_stColumn.cx = l_intListCtrlSize;
   Core()->GetLanguage()->GetString( 0x86, 0x00, &l_csString );
-  l_stColumn.pszText = LPTSTR( LPCTSTR( l_csString ) );
+  l_stColumn.pszText = LPTSTR( LPCTSTR( l_csString ));
   lp_ceListCtrl->InsertColumn( 0, &l_stColumn );
 }
 
@@ -74,9 +74,9 @@ int CEFiltersContainer::AddNew( const TYPE_ENTRY l_enType, const DWORD l_dwordVa
     CEFilterDlg l_mfcDialog( lp_ceFilter );
     if ( l_mfcDialog.DoModal() == IDOK )
     {
-      if ( SearchBy( lp_ceFilter->GetAlias() ) != -1 )
+      if ( SearchBy( lp_ceFilter->GetAlias()) != -1 )
       {
-        Core()->GetLanguage()->Warning( 0x06, lp_ceFilter->GetAlias() );
+        Core()->GetLanguage()->Warning( 0x06, lp_ceFilter->GetAlias());
         delete lp_ceFilter;
         lp_ceFilter = NULL;
       }
@@ -113,15 +113,15 @@ BOOL CEFiltersContainer::CheckThePath( LPCTSTR lp_strPath )
 BOOL CEFiltersContainer::MatchBy( LPCTSTR lp_strAlias )
 {
   BOOL l_boolResult = FALSE;
-  LPFILTER lp_ceFilter = dynamic_cast< LPFILTER >( GetFirstEntry() );
+  LPFILTER lp_ceFilter = dynamic_cast< LPFILTER >( GetFirstEntry());
   while ( lp_ceFilter != NULL )
   {
-    if ( lp_ceFilter->Match( lp_strAlias ) )
+    if ( lp_ceFilter->Match( lp_strAlias ))
     {
       l_boolResult = TRUE;
       break;
     }
-    lp_ceFilter = dynamic_cast< LPFILTER >( GetNextEntry() );
+    lp_ceFilter = dynamic_cast< LPFILTER >( GetNextEntry());
   };
   return l_boolResult;
 }
@@ -142,15 +142,15 @@ BOOL CEFiltersContainer::MatchBy( WIN32_FIND_DATA* lp_stFindData )
 {
   BOOL l_boolResult = FALSE;
 
-  if ( ( GetFlags()->GetFlag( enFILTERS_HIDDEN ) == TRUE ) && ( ( lp_stFindData->dwFileAttributes & FILE_ATTRIBUTE_HIDDEN ) > 0 ) )
+  if (( GetFlags()->GetFlag( enFILTERS_HIDDEN ) == TRUE ) && (( lp_stFindData->dwFileAttributes & FILE_ATTRIBUTE_HIDDEN ) > 0 ))
   {
     l_boolResult = TRUE;
   }
-  else if ( ( GetFlags()->GetFlag( enFILTERS_SYSTEM ) == TRUE ) && ( ( lp_stFindData->dwFileAttributes & FILE_ATTRIBUTE_SYSTEM ) > 0 ) )
+  else if (( GetFlags()->GetFlag( enFILTERS_SYSTEM ) == TRUE ) && (( lp_stFindData->dwFileAttributes & FILE_ATTRIBUTE_SYSTEM ) > 0 ))
   {
     l_boolResult = TRUE;
   }
-  else if ( ( GetFlags()->GetFlag( enFILTERS_SYMLINK ) == TRUE ) && ( ( lp_stFindData->dwFileAttributes & FILE_ATTRIBUTE_REPARSE_POINT ) > 0 ) )
+  else if (( GetFlags()->GetFlag( enFILTERS_SYMLINK ) == TRUE ) && (( lp_stFindData->dwFileAttributes & FILE_ATTRIBUTE_REPARSE_POINT ) > 0 ))
   {
     l_boolResult = TRUE;
   }
@@ -179,7 +179,7 @@ BOOL CEFiltersContainer::Serialize( CArchive* lp_mfcArchive )
   BOOL l_boolResult = TRUE;
   CEAbstractContainer::Serialize( lp_mfcArchive );
   DWORD l_dwordFlags = GetFlags()->GetFlags();
-  if ( lp_mfcArchive->IsStoring() )
+  if ( lp_mfcArchive->IsStoring())
   {
     *lp_mfcArchive << m_intMode;
     *lp_mfcArchive << l_dwordFlags;

@@ -42,7 +42,7 @@ BOOL CEActionDelete::Serialize( CArchive* lp_mfcArchive )
 {
   BOOL l_boolResult = TRUE;
   l_boolResult = CEEntry::Serialize( lp_mfcArchive );
-  if ( lp_mfcArchive->IsStoring() )
+  if ( lp_mfcArchive->IsStoring())
   {
     *lp_mfcArchive << m_boolDeleteFolders;
     *lp_mfcArchive << m_boolDeleteReadOnly;
@@ -84,9 +84,9 @@ bool CEActionDelete::Load( picojson::object& entryObject )
   m_boolDeleteReadOnly = ( BOOL )picojson::getBool( entryObject, "delete_read_only", false );
 
   auto sourceFoldersIter = entryObject.find( "source_folders" );
-  if ( sourceFoldersIter != entryObject.end() && sourceFoldersIter->second.is<picojson::array>() )
+  if ( sourceFoldersIter != entryObject.end() && sourceFoldersIter->second.is<picojson::array>())
   {
-    m_ceSourceFolders.Load( sourceFoldersIter->second.get<picojson::array>() );
+    m_ceSourceFolders.Load( sourceFoldersIter->second.get<picojson::array>());
   }
 
   return true;
@@ -103,7 +103,7 @@ BOOL CEActionDelete::StartAction()
 {
   BOOL l_boolResult = TRUE;
   CEItemsContainer l_ceItemsContainerSrc;
-  l_ceItemsContainerSrc.AddFoldersContainer( GetSourceFolders() );
+  l_ceItemsContainerSrc.AddFoldersContainer( GetSourceFolders());
   LPITEMROOT lp_ceItemRoot;
   int l_intCount = l_ceItemsContainerSrc.GetSize();
   for ( int l_intCnt = 0; l_intCnt < l_intCount; l_intCnt++ )
@@ -114,7 +114,7 @@ BOOL CEActionDelete::StartAction()
     m_dword64NotCopiedFiles = 0;
     m_dword64CopiedSize = 0;
 
-    if ( !lp_ceItemRoot->RemoveItemsLocaly( TYPE_ITEM_FILE, m_boolDeleteReadOnly, this ) )
+    if ( !lp_ceItemRoot->RemoveItemsLocaly( TYPE_ITEM_FILE, m_boolDeleteReadOnly, this ))
     {
       l_boolResult = FALSE;
     }
@@ -129,7 +129,7 @@ BOOL CEActionDelete::StartAction()
 
     if ( m_boolDeleteFolders )
     {
-      if ( !lp_ceItemRoot->RemoveItemsLocaly( TYPE_ITEM_FOLDER, m_boolDeleteReadOnly, this ) )
+      if ( !lp_ceItemRoot->RemoveItemsLocaly( TYPE_ITEM_FOLDER, m_boolDeleteReadOnly, this ))
       {
         l_boolResult = FALSE;
       }

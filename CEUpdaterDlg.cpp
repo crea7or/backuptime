@@ -13,7 +13,6 @@
 static char THIS_FILE[] = __FILE__;
 #endif
 
-
 #define THIS_WND	0x3F
 
 DWORD gControls03F[] =
@@ -32,16 +31,14 @@ DWORD gToolTips03F[] =
     0
 };
 
-
 CEUpdaterDlg::CEUpdaterDlg( CWnd* pParent /*=NULL*/ ) : CDialog( CEUpdaterDlg::IDD, pParent )
 {
   //{{AFX_DATA_INIT(CEUpdaterDlg)
   //}}AFX_DATA_INIT
-
   m_csPath = Core()->GetSystemSet()->m_csUpdateSavePath;
-  if ( m_csPath.IsEmpty() )
+  if ( m_csPath.IsEmpty())
   {
-    if ( Core()->GetRunTimeSet()->m_csMyDocumentsPath.IsEmpty() )
+    if ( Core()->GetRunTimeSet()->m_csMyDocumentsPath.IsEmpty())
     {
       m_csPath = _T( "C:\\" );
     }
@@ -87,7 +84,6 @@ BOOL CEUpdaterDlg::OnInitDialog()
   CERichEditMemoryStorage l_ceRichEditBuffer( mp_byteMessage, m_dwordMessageSize, CERichEditMemoryStorage::enModeStreamIn );
   m_ctrlRichEditMessage.StreamIn( SF_RTF, l_ceRichEditBuffer );
 
-
   SetForegroundWindow();
 
   return TRUE;
@@ -108,7 +104,7 @@ void CEUpdaterDlg::OnButtonBrowse()
 {
   UpdateData();
   CString l_csFolder;
-  if ( CEFile::PickTheFolder( this, &l_csFolder ) )
+  if ( CEFile::PickTheFolder( this, &l_csFolder ))
   {
     m_csPath = l_csFolder;
     GetDlgItem( IDC_3F_PATH )->SetWindowText( l_csFolder );

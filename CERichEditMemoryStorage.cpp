@@ -28,26 +28,7 @@ CERichEditMemoryStorage::CERichEditMemoryStorage( LPBYTE lp_byteBuffer, DWORD l_
     pfnCallback = CERichEditMemoryStorage::OutCallback;
   }
 }
-/*
-CERichEditMemoryStorage::CERichEditMemoryStorage( CEMessage* lp_ceMessage, DWORD l_dwordMode )
-{
 
-  SetMessage( lp_ceMessage );
-  SetBuffer( lp_ceMessage->GetMessageText());
-  SetBufferSize( lp_ceMessage->GetMessageTextSize());
-  SetCopiedSize( 0 );
-  dwCookie = DWORD( this );
-
-  if ( l_dwordMode ==  enModeStreamIn )
-  {
-    pfnCallback = CERichEditMemoryStorage::InCallback;
-  }
-  else
-  {
-    pfnCallback = CERichEditMemoryStorage::OutCallback;
-  }
-}
-*/
 CERichEditMemoryStorage::~CERichEditMemoryStorage()
 {}
 
@@ -96,24 +77,11 @@ void CERichEditMemoryStorage::AddBuffer( LPBYTE lp_byteBufferToAdd, DWORD l_dwor
   }
 }
 
-/*
-( LPBYTE lp_byteText, DWORD l_dwordMessageTextSize )
-  LPBYTE lp_bytePtr;
-  if ( l_dwordMessageTextSize> 0 )
-  {
-    mp_byteMessageText = LPBYTE( realloc( mp_byteMessageText, l_dwordMessageTextSize + m_dwordMessageTextSize ));
-    lp_bytePtr =  mp_byteMessageText + m_dwordMessageTextSize;
-    memcpy( lp_bytePtr, lp_byteText, l_dwordMessageTextSize );
-  }
-  m_dwordMessageTextSize += l_dwordMessageTextSize;
-*/
-
 DWORD CERichEditMemoryStorage::OutCallback( DWORD l_dwordCookie, LPBYTE lp_byteBuffer, LONG l_longBytes, LONG * lp_longWritten )
 {
   CERichEditMemoryStorage* lp_ceMemoryStorage = reinterpret_cast< CERichEditMemoryStorage* >( l_dwordCookie );
   lp_ceMemoryStorage->AddBuffer( lp_byteBuffer, l_longBytes );
   *lp_longWritten = l_longBytes;
-
   return 0;
 }
 

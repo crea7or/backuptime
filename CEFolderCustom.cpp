@@ -45,7 +45,7 @@ BOOL CEFolderCustom::Serialize( CArchive* lp_mfcArchive )
 {
   BOOL l_boolResult = TRUE;
   l_boolResult = CEFolderDynamic::Serialize( lp_mfcArchive );
-  if ( lp_mfcArchive->IsStoring() )
+  if ( lp_mfcArchive->IsStoring())
   {
     *lp_mfcArchive << m_boolRegMode;
     *lp_mfcArchive << m_byteHkey;
@@ -62,7 +62,7 @@ bool CEFolderCustom::Save( picojson::object& entryObject )
 {
   CEFolderDynamic::Save( entryObject );
 
-  entryObject[ "hkey" ] = picojson::value( ( int64_t )m_byteHkey );
+  entryObject[ "hkey" ] = picojson::value(( int64_t )m_byteHkey );
   entryObject[ "registry_mode" ] = picojson::value( m_boolRegMode ? true : false );
 
   return true;

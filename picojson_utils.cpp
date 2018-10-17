@@ -9,7 +9,7 @@ namespace picojson
   {
     bool result = defaultValue;
     auto boolParamsIter = obj.find( name );
-    if ( boolParamsIter != obj.end() && boolParamsIter->second.is<bool>() )
+    if ( boolParamsIter != obj.end() && boolParamsIter->second.is<bool>())
     {
       result = boolParamsIter->second.get<bool>();
     }
@@ -20,7 +20,7 @@ namespace picojson
   {
     std::string result( defaultValue );
     auto iter = obj.find( name );
-    if ( iter != obj.end() && iter->second.is<std::string>() )
+    if ( iter != obj.end() && iter->second.is<std::string>())
     {
       result = iter->second.get<std::string>();
     }
@@ -31,7 +31,7 @@ namespace picojson
   {
     int64_t result = defaultValue;
     auto boolParamsIter = obj.find( name );
-    if ( boolParamsIter != obj.end() && boolParamsIter->second.is<int64_t>() )
+    if ( boolParamsIter != obj.end() && boolParamsIter->second.is<int64_t>())
     {
       result = boolParamsIter->second.get<int64_t>();
     }

@@ -7,14 +7,7 @@
 class CEFile
 {
 public:
-/*	enum CopyFlags
-	{
-		enNone =          0x0000,
-		enOverwriteIfOld =          0x0001,
-		enOverwriteIfNew =         0x0002,
-		enOverwrite =         0x0003,
-		enOverwriteReadOnly =         0x0004
-	};*/
+
 	enum OpenFlags
 	{
 	eModeRead =          0x0000,
@@ -29,6 +22,7 @@ public:
 	eModeCreate =        0x1000,
 	eModeNoTruncate =    0x2000
 	};
+
 	enum SeekPosition
 	{
 		eFileBegin = 0x0,
@@ -36,13 +30,13 @@ public:
 		eFileEnd = 0x2
 	};
 
-// Constructors
+  // Constructors
 	CEFile();
 	~CEFile();
 	CEFile( HANDLE l_hFile );
 	CEFile( LPCTSTR lp_szFileName, DWORD l_dwordOpenFlags, HANDLE l_hTemplate = NULL  );
 
-// Attributes
+  // Attributes
 	operator HFILE()
 	{
 		return UINT( m_hFile );
@@ -52,20 +46,20 @@ public:
 	{
 		return m_hFile;
 	}
-	//BOOL GetPosition( DWORD& l_dwordNewPosition );
+
 	DWORD64 GetPosition();
 	BOOL SetPosition( LONGLONG l_longlongNewPos, DWORD l_dwordMethod = FILE_CURRENT, LARGE_INTEGER*  lp_stPosResult = NULL );
-
-
 	BOOL Open(LPCTSTR lp_strFileName, DWORD l_dwordOpenFlags, HANDLE l_hTemplate = NULL  );
 	BOOL SeekToEnd( LPDWORD lp_dwordSeek = NULL )
 	{
 		return Seek( 0 , eFileEnd , lp_dwordSeek );
 	}
+
 	BOOL SeekToBegin()
 	{
 		return Seek( 0 , eFileBegin );
 	}
+
 	CEFile* Duplicate();
 	BOOL Seek(LONG l_longOffset, DWORD l_dwordFrom , LPDWORD lp_dwordNew = NULL );
 	BOOL SetLength( DWORD l_dwordNewLen );
@@ -90,18 +84,15 @@ public:
 	BOOL SetFileTime( LPFILETIME lpCreationTime, LPFILETIME lpLastAccessTime, LPFILETIME lpLastWriteTime );
 
 // Static Operatiors
-//	static BOOL CopyFile( LPCTSTR lp_strFromName, LPCTSTR lp_strToName, LPBYTE lp_byteBuffer, DWORD l_dwordBufferSize );
 	static BOOL CopyFileAttributes( LPCTSTR lp_strFileFrom, LPCTSTR lp_strFileTo );
 	static BOOL CopyFileAttributes( CEFile* lp_strFileFrom, CEFile* lp_strFileTo );
 	static BOOL CopyFolderAttributes( LPCTSTR lp_strFileFrom, LPCTSTR lp_strFileTo );
-
 	static BOOL ShellCopy( LPCTSTR lp_strFileFrom, LPCTSTR lp_strFileTo );
 	static BOOL ApiCopy( LPCTSTR lp_strFileFrom, LPCTSTR lp_strFileTo );
 	static BOOL IsSameFileTime( FILETIME* lp_strFileFirst, FILETIME* lp_strFileSecond, DWORD l_dwordResolution = 1 );
 	static BOOL IsAccessible( LPCTSTR lp_strFilename );
 	static BOOL SetFileAttributes( LPCTSTR lp_strName, DWORD l_dwordAttr );
 	static DWORD GetFileAttributes( LPCTSTR lp_strName );
-
 	static BOOL Rename( LPCTSTR lpszOldName,	LPCTSTR lpszNewName );
 	static BOOL GetCurrentFolder( CString* lp_csStrign );
 	static CString GetCurrentFolder();

@@ -61,7 +61,7 @@ bool CEActionPause::Save( picojson::object& entryObject )
 {
   CEAction::Save( entryObject );
 
-  entryObject[ "milliseconds" ] = picojson::value( ( int64_t )m_dwordMilliseconds );
+  entryObject[ "milliseconds" ] = picojson::value(( int64_t )m_dwordMilliseconds );
 
   return true;
 }

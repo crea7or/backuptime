@@ -20,9 +20,7 @@ public:
   BOOL m_boolStartUp;
   BOOL m_boolSystemTray;
   BOOL m_boolSimpleScheduleCreation;
-
   BOOL m_boolCheckForUpdates;
-
-  LOGFONT    m_stFontStyleText;
+  LOGFONT m_stFontStyleText;
 
 };

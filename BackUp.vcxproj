@@ -197,10 +197,6 @@
     <ClCompile Include="CEEventTimeDlg.cpp" />
     <ClCompile Include="CEFile.cpp" />
     <ClCompile Include="CEFileError.cpp" />
-    <ClCompile Include="CEFilesCopier.cpp">
-      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</ExcludedFromBuild>
-      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">true</ExcludedFromBuild>
-    </ClCompile>
     <ClCompile Include="CEFilter.cpp" />
     <ClCompile Include="CEFilterDlg.cpp" />
     <ClCompile Include="CEFiltersContainer.cpp" />
@@ -228,15 +224,6 @@
     <ClCompile Include="CEMessageDlg.cpp" />
     <ClCompile Include="CEMessagesContainer.cpp" />
     <ClCompile Include="CEMMtimer.cpp" />
-    <ClCompile Include="CERegistryFolder.cpp">
-      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</ExcludedFromBuild>
-    </ClCompile>
-    <ClCompile Include="CERegistryItem.cpp">
-      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</ExcludedFromBuild>
-    </ClCompile>
-    <ClCompile Include="CERegistryValue.cpp">
-      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</ExcludedFromBuild>
-    </ClCompile>
     <ClCompile Include="CEResizeDialog.cpp" />
     <ClCompile Include="CERichEditCtrl.cpp" />
     <ClCompile Include="CERichEditMemoryStorage.cpp" />
@@ -322,10 +309,6 @@
     <ClInclude Include="CEEventTimeDlg.h" />
     <ClInclude Include="CEFile.h" />
     <ClInclude Include="CEFileError.h" />
-    <ClInclude Include="CEFilesCopier.h">
-      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</ExcludedFromBuild>
-      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">true</ExcludedFromBuild>
-    </ClInclude>
     <ClInclude Include="CEFilter.h" />
     <ClInclude Include="CEFilterDlg.h" />
     <ClInclude Include="CEFiltersContainer.h" />
@@ -357,15 +340,6 @@
     <ClInclude Include="CEOArray.h" />
     <ClInclude Include="CEPtrArray.h" />
     <ClInclude Include="CEPtrAutoArray.h" />
-    <ClInclude Include="CERegistryFolder.h">
-      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</ExcludedFromBuild>
-    </ClInclude>
-    <ClInclude Include="CERegistryItem.h">
-      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</ExcludedFromBuild>
-    </ClInclude>
-    <ClInclude Include="CERegistryValue.h">
-      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</ExcludedFromBuild>
-    </ClInclude>
     <ClInclude Include="CEResizeDialog.h" />
     <ClInclude Include="CERichEditCtrl.h" />
     <ClInclude Include="CERichEditMemoryStorage.h" />

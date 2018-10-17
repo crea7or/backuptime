@@ -67,7 +67,6 @@ BOOL CERichEditCtrl::Create( DWORD 	in_dwStyle, const RECT& in_rcRect, CWnd* in_
 
 BOOL CERichEditCtrl::CreateEx( DWORD dwExStyle, DWORD dwStyle, const RECT& rect, CWnd* pParentWnd, UINT nID )
 {
-
   if ( !::AfxInitRichEditEx())
   {
     return FALSE;
@@ -77,15 +76,11 @@ BOOL CERichEditCtrl::CreateEx( DWORD dwExStyle, DWORD dwStyle, const RECT& rect,
   return l_pWnd->CreateEx( dwExStyle, _T( "RichEdit20W" ), NULL, dwStyle, rect, pParentWnd, nID );
 }
 
-
-
-
 BOOL CERichEditCtrl::AutoURLDetect( BOOL in_fEnable )
 {
   ASSERT( ::IsWindow( m_hWnd ));
   return ( BOOL )::SendMessage( m_hWnd, EM_AUTOURLDETECT, in_fEnable, 0 );
 }
-
 
 void CERichEditCtrl::PasteFromClipboard()
 {
@@ -114,48 +109,18 @@ void CERichEditCtrl::PasteFromClipboard()
 
 void CERichEditCtrl::CopyToClipboard()
 {
-  //	CString l_csSelText = GetSelText();
-  //	DWORD l_dwordSize = l_csSelText.GetLength();
-  BOOL l_boolResult;
-
-  l_boolResult = OpenClipboard();
-
+  BOOL l_boolResult = OpenClipboard();
   if ( l_boolResult )
   {
     // Remove the current Clipboard contents
     l_boolResult = EmptyClipboard();
-
-    if ( l_boolResult == TRUE ) //&& l_dwordSize > 0 )
+    if ( l_boolResult == TRUE )
     {
-
       // Allocate a global memory object for the text.
       LPTSTR  lp_strCopy;
       HGLOBAL m_hglbCopy;
-      /*
-      m_hglbCopy = GlobalAlloc( GMEM_MOVEABLE, ( l_dwordSize + 1 ) * sizeof( TCHAR ));
-      if ( m_hglbCopy == NULL )
-      {
-      l_boolResult = FALSE;
-      }
-      if ( l_boolResult )
-      {
-      // Lock the handle and copy the text to the buffer.
-      lp_strCopy = LPTSTR( GlobalLock( m_hglbCopy ));
-      memcpy( lp_strCopy, LPCTSTR( l_csSelText ), l_dwordSize * sizeof( TCHAR ));
-      lp_strCopy[ l_dwordSize ] = ( TCHAR ) 0;    // null character
-      GlobalUnlock( m_hglbCopy );
-      // Place the handle on the clipboard.
-      // For the appropriate data formats...
-      if ( ::SetClipboardData( CF_TEXT, m_hglbCopy ) == NULL )
-      {
-      GlobalFree( m_hglbCopy );
-      }
-      }
-      */
-
       CERichEditMemoryStorage l_ceRichStorageTxt( NULL, 0, CERichEditMemoryStorage::enModeStreamOut );
       StreamOut( SF_TEXT | SFF_SELECTION, l_ceRichStorageTxt );
-
       if ( l_ceRichStorageTxt.GetBufferSize() > 0 )
       {
         m_hglbCopy = GlobalAlloc( GMEM_MOVEABLE, l_ceRichStorageTxt.GetBufferSize() + 1 );
@@ -184,14 +149,10 @@ void CERichEditCtrl::CopyToClipboard()
         }
       }
 
-
       CERichEditMemoryStorage l_ceRichStorage( NULL, 0, CERichEditMemoryStorage::enModeStreamOut );
       StreamOut( SF_RTF | SFF_SELECTION, l_ceRichStorage );
-      //m_ceCurrentMessage.SetMessageText( l_ceRichStorage.GetBuffer(), l_ceRichStorage.GetBufferSize());
-
       if ( l_ceRichStorage.GetBufferSize() > 0 )
       {
-
         m_hglbCopy = GlobalAlloc( GMEM_MOVEABLE, l_ceRichStorage.GetBufferSize());
         if ( m_hglbCopy == NULL )
         {
@@ -206,9 +167,7 @@ void CERichEditCtrl::CopyToClipboard()
           // Lock the handle and copy the text to the buffer.
           lp_strCopy = LPTSTR( GlobalLock( m_hglbCopy ));
           memcpy( lp_strCopy, l_ceRichStorage.GetBuffer(), l_ceRichStorage.GetBufferSize());
-          //lp_strCopy[ l_dwordSize ] = ( TCHAR ) 0;    // null character
           GlobalUnlock( m_hglbCopy );
-
           // Place the handle on the clipboard.
           // For the appropriate data formats...
           if ( ::SetClipboardData( ::RegisterClipboardFormat( CF_RTF ), m_hglbCopy ) == NULL )
@@ -222,162 +181,7 @@ void CERichEditCtrl::CopyToClipboard()
   }
 }
 
-/*
-BOOL CERichEditCtrl::InsertBitmapFromFile( CString l_csFileName )
-{
-  BOOL l_boolResult = FALSE;
-    IRichEditOle* l_iPtr=GetIRichEditOle();
-    if ( l_iPtr != NULL )
-  {
-    CEnBitmap l_ceBitmap;
-    if ( l_ceBitmap.LoadImage( l_csFileName ))
-    {
-      //			HBITMAP l_hBmp = l_ceBitmap.GetBitmap();
-      CEImageDataObject::InsertBitmap( l_iPtr , l_ceBitmap );
-      l_boolResult = TRUE;
-    }
-  }
-    return l_boolResult;
-}
-
-
-BOOL CERichEditCtrl::InsertBitmap( HBITMAP l_hBmp )
-{
-    IRichEditOle* l_iPtr=GetIRichEditOle();
-    if ( !l_iPtr )
-  {
-    return FALSE;
-  }
-  else
-  {
-    CEImageDataObject::InsertBitmap( l_iPtr , l_hBmp  );
-  }
-    return TRUE;
-}
-
-
-void CERichEditCtrl::InsertHBITMAP( HBITMAP l_hBitmap )
-{
-  const DWORD l_dwordIconBitmapSize = 3456;
-  BYTE l_byteArrayStart[]={"{\\rtf1{\\pict\\wmetafile8\\picw634\\pich634\\picwgoal359\\pichgoal359 \r\n010009000003980300000000820300000000050000000b0200000000050000000c027a027a0282030000430f2000cc00000018001800000000007a027a02000000002800000018000000180000000100180000000000c0060000c40e0000c40e00000000000000000000\r\n"};
-  BYTE l_byteArrayEnd[]={"030000000000\r\n}}"};
-  // arr + 3456 + 1
-  DWORD l_dwordSize = sizeof( l_byteArrayStart ) + l_dwordIconBitmapSize + sizeof( l_byteArrayEnd )  - 2; // - 2 because here two 0 terminators in the l_byteArrayStart nad l_byteArrayEnd
-  LPBYTE lp_byteSmile = LPBYTE( malloc( l_dwordSize ));
-
-  memcpy( lp_byteSmile, l_byteArrayStart, sizeof( l_byteArrayStart ));
-  memcpy( lp_byteSmile + sizeof( l_byteArrayStart ) + l_dwordIconBitmapSize -1 , l_byteArrayEnd, ( sizeof( l_byteArrayEnd ) - 1 )); // -1 null terminators
-
-  LPBYTE lp_byteBmp = lp_byteSmile + sizeof( l_byteArrayStart ) - 1;	// null terminator
-
-  BITMAP csBitmapSize;
-  // Get bitmap size
-  if ( ::GetObject( l_hBitmap, sizeof(csBitmapSize), &csBitmapSize))
-  {
-    DWORD dwWidth = (DWORD)csBitmapSize.bmWidth;
-    DWORD dwHeight = (DWORD)csBitmapSize.bmHeight;
-
-    HDC hDC = ::GetDC(NULL);
-    HDC hSrcDC = ::CreateCompatibleDC(hDC);
-    HDC hDestDC = ::CreateCompatibleDC(hDC);
-
-    HBITMAP hOldBitmap = (HBITMAP)::SelectObject( hSrcDC, l_hBitmap);
-
-    LPBITMAPINFO lpbiSrc;
-    // Fill in the BITMAPINFOHEADER
-    lpbiSrc = (LPBITMAPINFO) new BYTE[sizeof(BITMAPINFOHEADER)];
-    lpbiSrc->bmiHeader.biSize = sizeof(BITMAPINFOHEADER);
-    lpbiSrc->bmiHeader.biWidth = dwWidth;
-    lpbiSrc->bmiHeader.biHeight = dwHeight;
-    lpbiSrc->bmiHeader.biPlanes = 1;
-    lpbiSrc->bmiHeader.biBitCount = 32;
-    lpbiSrc->bmiHeader.biCompression = BI_RGB;
-    lpbiSrc->bmiHeader.biSizeImage = dwWidth * dwHeight;
-    lpbiSrc->bmiHeader.biXPelsPerMeter = 0;
-    lpbiSrc->bmiHeader.biYPelsPerMeter = 0;
-    lpbiSrc->bmiHeader.biClrUsed = 0;
-    lpbiSrc->bmiHeader.biClrImportant = 0;
-
-    COLORREF* pSrcBits = NULL;
-    HBITMAP hSrcDib = CreateDIBSection( hSrcDC, lpbiSrc, DIB_RGB_COLORS, (void **)&pSrcBits, NULL, NULL);
-
-    HBITMAP hOldDestBmp = (HBITMAP)::SelectObject(hDestDC, hSrcDib);
-    ::BitBlt(hDestDC, 0, 0, dwWidth, dwHeight, hSrcDC, 0, 0, SRCCOPY);
-    ::SelectObject(hDestDC, hOldDestBmp);
-    ::DeleteObject(hOldDestBmp);
-    ::DeleteDC(hDestDC);
-
-    ::SelectObject(hSrcDC, hOldBitmap);
-    ::DeleteObject(hOldBitmap);
-    ::DeleteDC(hSrcDC);
-    ::ReleaseDC(NULL, hDC);
-
-    if ( dwWidth == 24 &&  dwHeight == 24 )
-    {
-      ConvertColorrefToRtf( pSrcBits, dwWidth * dwHeight , lp_byteBmp, l_dwordIconBitmapSize );
-      CERichEditMemoryStorage l_ceRichStorage( lp_byteSmile, l_dwordSize, CERichEditMemoryStorage::enModeStreamIn );
-      StreamIn( SF_RTF | SFF_SELECTION , l_ceRichStorage );
-    }
-
-    delete [] lpbiSrc;
-  }
-
-  free( lp_byteSmile );
-}
-*/
-
 static TCHAR hex_text[ 17 ] = { _T( "0123456789ABCDEF" ) };
-/*
-void CERichEditCtrl::ConvertColorrefToRtf( COLORREF* lp_crSrc, DWORD l_dwordCountOfColorRefs, LPBYTE lp_byteOut, DWORD l_dwordBufferSize )
-{
-  if ((( l_dwordCountOfColorRefs * 4 ) / 3 ) <= l_dwordBufferSize )
-  {
-    LPBYTE lp_byteArray = LPBYTE( lp_crSrc );
-    LPBYTE lp_byteDst = lp_byteOut;
-    DWORD l_dwordBytesCounter = 0, l_dwordTargetCounter = 0;
-    while( l_dwordCountOfColorRefs > 0 )
-    {
-      lp_byteDst[ l_dwordTargetCounter        ] = hex_text[ BYTE ( lp_byteArray[ l_dwordBytesCounter ] >> 4 )];
-      lp_byteDst[ l_dwordTargetCounter + 1 ] = hex_text[  lp_byteArray[ l_dwordBytesCounter ] & 0x0F ];
-      lp_byteDst[ l_dwordTargetCounter + 2 ] = hex_text[ BYTE ( lp_byteArray[ l_dwordBytesCounter + 1 ] >> 4 )];
-      lp_byteDst[ l_dwordTargetCounter + 3 ] = hex_text[  lp_byteArray[ l_dwordBytesCounter + 1 ] & 0x0F ];
-      lp_byteDst[ l_dwordTargetCounter + 4 ] = hex_text[ BYTE ( lp_byteArray[ l_dwordBytesCounter + 2 ] >> 4 )];
-      lp_byteDst[ l_dwordTargetCounter + 5 ] = hex_text[  lp_byteArray[ l_dwordBytesCounter + 2 ] & 0x0F ];
-      l_dwordBytesCounter+= 4;
-      l_dwordTargetCounter+= 6;
-      l_dwordCountOfColorRefs--;
-    }
-  }
-}
-*/
-
-/*
-BOOL CERichEditCtrl::InsertBitmapFromClipboard()
-{
-    IRichEditOle* l_iPtr=GetIRichEditOle();
-    if ( !l_iPtr )
-  {
-    return FALSE;
-  }
-  else
-  {
-    COleDataObject l_mfcOleDataObject;
-    if ( l_mfcOleDataObject.AttachClipboard())
-    {
-      STGMEDIUM stgm;
-      FORMATETC fm;
-      if ( l_mfcOleDataObject.GetData( CF_BITMAP , &stgm, &fm ))
-      {
-        CEImageDataObject::InsertBitmapFromClipboard( l_iPtr , &stgm, &fm );
-      }
-      l_mfcOleDataObject.Detach();
-    }
-
-  }
-    return TRUE;
-}
- */
-
 
 int CERichEditCtrl::IsBold()
 {
@@ -692,17 +496,8 @@ void CERichEditCtrl::SetFontName( const CString strFontName )
   cf.dwMask = CFM_FACE;
   GetSelectionCharFormat( cf );
   CString strName = strFontName.Left( 31 );
-
   memset( cf.szFaceName, 0, sizeof( cf.szFaceName ));
   memcpy( cf.szFaceName, LPCTSTR( strName ), strFontName.GetLength() * sizeof( TCHAR ));
-
-  //	int i = 0;
-  //	for ( i = 0; i <= strName.GetLength()-1; i++ )
-  //	{
-  //		cf.szFaceName[i] = strName[i];
-  //	}
-
-  //	cf.szFaceName[i]=_T('\0');
   cf.dwMask = CFM_FACE;
   SetSelectionCharFormat( cf );
 }
@@ -948,35 +743,10 @@ void CERichEditCtrl::InitRichEdit()
   SetSelectionCharFormat( l_stCharFormat );
 
   // Limit the text editor size
-
   SetEventMask( GetEventMask() | ENM_LINK );
   SendMessage( EM_AUTOURLDETECT, TRUE, 0 );
-
-
-  //	SendMessage( EM_SETOLECALLBACK, 0, ( LPARAM ) &m_iOleCallback );
 }
-/*
-void CERichEditCtrl::InitRichEditFormat()
-{
-  SetBackgroundColor( FALSE , Core()->GetInterfaceSet()->m_crTextBackgroundColor );
-  CHARFORMAT l_stCharFormat;
-  l_stCharFormat.cbSize = sizeof( l_stCharFormat );
-  l_stCharFormat.bCharSet =  Core()->GetInterfaceSet()->m_stFontStyleText.lfCharSet;
-  l_stCharFormat.bPitchAndFamily	 = Core()->GetInterfaceSet()->m_stFontStyleText.lfPitchAndFamily;
-  l_stCharFormat.crTextColor = Core()->GetInterfaceSet()->m_crTextForegroundColor;
-  memcpy( l_stCharFormat.szFaceName ,Core()->GetInterfaceSet()->m_stFontStyleText.lfFaceName , LF_FACESIZE );
-  l_stCharFormat.dwMask = CFM_CHARSET | CFM_COLOR | CFM_FACE | CFM_SIZE;
 
-  CDC* lp_hCDC = GetDC();
-  long l_Height = (( - Core()->GetInterfaceSet()->m_stFontStyleText.lfHeight ) * 72 ) / GetDeviceCaps( lp_hCDC->m_hDC , LOGPIXELSY );
-  ReleaseDC( lp_hCDC );
-
-  l_stCharFormat.yHeight	= l_Height * 20;
-  l_stCharFormat.dwEffects  = 0;
-//	SetDefaultCharFormat( l_stCharFormat );
-  SetSelectionCharFormat( l_stCharFormat );
-}
-*/
 void CERichEditCtrl::FormatSelectionWithDefaultFont()
 {
   CHARFORMAT l_stCharFormat;
@@ -1008,25 +778,8 @@ void CERichEditCtrl::ProcessRichLinkClick( NMHDR* pNMHDR, LRESULT* pResult )
     }
     break;
 
-    //	case WM_SETCURSOR:
-    //		{
-    //			HCURSOR l_hCursor;
-    //			l_hCursor = LoadCursor( m_stERunTime.m_hLibrary , MAKEINTRESOURCE( IDC_HAND ));
-    //
-    //			if( l_hCursor != NULL )
-    //			{
-    //				::SetCursor( l_hCursor ) ;
-    //				*pResult = 1 ;
-    //				DestroyCursor( l_hCursor );
-    //			}
-    //		}
-    //		break;
-
     case WM_LBUTTONDOWN:
     {
-
-      //	GetParent()->PostMessage( MSG_INBOX_COMMAND , MSG_INBOX_COMMAND_SAVE_MESSAGE );
-
       if ( lpELink->chrg.cpMax != lpELink->chrg.cpMin )
       {
         CString l_csLink;
@@ -1046,20 +799,18 @@ void CERichEditCtrl::ProcessRichLinkClick( NMHDR* pNMHDR, LRESULT* pResult )
       *pResult = 1;
     }
     break;
-
   };
 }
-
 
 void CERichEditCtrl::PrintRTF( HDC hPrinterDC, LPCTSTR lp_strDocName )
 {
   FORMATRANGE fr;
-  int         nHorizRes = GetDeviceCaps( hPrinterDC, HORZRES ),
-    nVertRes = GetDeviceCaps( hPrinterDC, VERTRES ),
-    nLogPixelsX = GetDeviceCaps( hPrinterDC, LOGPIXELSX ),
-    nLogPixelsY = GetDeviceCaps( hPrinterDC, LOGPIXELSY );
-  LONG        lTextLength;   // Length of document.
-  LONG        lTextPrinted;  // Amount of document printed.
+  int nHorizRes = GetDeviceCaps( hPrinterDC, HORZRES ),
+  nVertRes = GetDeviceCaps( hPrinterDC, VERTRES ),
+  nLogPixelsX = GetDeviceCaps( hPrinterDC, LOGPIXELSX ),
+  nLogPixelsY = GetDeviceCaps( hPrinterDC, LOGPIXELSY );
+  LONG lTextLength;   // Length of document.
+  LONG lTextPrinted;  // Amount of document printed.
 
   // Ensure the printer DC is in MM_TEXT mode.
   SetMapMode( hPrinterDC, MM_TEXT );
@@ -1115,19 +866,9 @@ void CERichEditCtrl::PrintRTF( HDC hPrinterDC, LPCTSTR lp_strDocName )
     // Print as much text as can fit on a page. The return value is
     // the index of the first character on the next page. Using TRUE
     // for the wParam parameter causes the text to be printed.
-
-//#ifdef USE_BANDING
-
     lTextPrinted = FormatRange( &fr, FALSE );
     DisplayBand( &fr.rc );
 
-    //#else
-    //
-    //		lTextPrinted = FormatRange( &fr, TRUE );
-    //
-    //#endif
-
-        // Print last page.
     EndPage( hPrinterDC );
 
     // If there is more text to print, adjust the range of characters
@@ -1189,4 +930,3 @@ BOOL CERichEditCtrl::RtfToTxt( LPBYTE& lp_byteBuffer, DWORD& l_dwordBufferSize )
 
   return l_boolResult;
 }
-

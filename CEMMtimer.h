@@ -19,10 +19,12 @@ public:
   {
     m_dwordStartTime = GetTime();
   }
+
   void StopTimer()
   {
     m_dwordEndTime = GetTime();
   }
+
   void ShowTimer()
   {
     CEHelper::PN( m_dwordEndTime - m_dwordStartTime );
@@ -33,10 +35,8 @@ public:
     return ( m_dwordEndTime - m_dwordStartTime );
   }
 
-
   DWORD m_dwordStartTime;
   DWORD m_dwordEndTime;
-
   TIMECAPS l_stResolution;
 };
 

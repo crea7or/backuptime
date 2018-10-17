@@ -15,7 +15,6 @@ public:
 
   BOOL m_boolCheckFoldersSize;
   BOOL m_intEntriesInTheLog;
-  //	BOOL m_boolSystemCopy;
   BOOL m_boolBeepOnError;
   BOOL m_boolBeepOnSpeaker;
   BOOL m_boolIncludeCopiedFilesInLog;
@@ -24,8 +23,6 @@ public:
   DWORD m_dwordCheckedTime;
   DWORD m_dwordAppBuild;
   DWORD m_dwordCheckedBuild;
-
-  //	DWORD m_dwordMemoryToCopy;
 
   CString m_csUpdateSavePath;
 

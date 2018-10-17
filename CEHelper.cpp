@@ -50,47 +50,6 @@ LPSTR CEHelper::UNICODEtoASCII( CString* lp_csUnicode, UINT l_uCodePage )
 
 #endif
 
-
-// CreateLink - uses the Shell's IShellLink and IPersistFile interfaces
-//   to create and store a shortcut to the specified object.
-// Returns the result of calling the member functions of the interfaces.
-// lpszPathObj - address of a buffer containing the path of the object.
-// lpszPathLink - address of a buffer containing the path where the
-//   Shell link is to be stored.
-// lpszDesc - address of a buffer containing the description of the
-//   Shell link.
-/*
-HRESULT CEHelper::CreateShortcutLink( LPCWSTR lpszPathObj, LPCWSTR lpszPathLink, LPCWSTR lpszDesc )
-{
-    HRESULT hres;
-    IShellLink* psl;
-
-    // Get a pointer to the IShellLink interface.
-    hres = CoCreateInstance( CLSID_ShellLink, NULL, CLSCTX_INPROC_SERVER, IID_IShellLink, ( LPVOID * ) &psl );
-    if ( SUCCEEDED( hres ))
-  {
-        IPersistFile* ppf;
-
-        // Set the path to the shortcut target and add the
-        // description.
-        psl->SetPath( lpszPathObj );
-        psl->SetDescription( lpszDesc );
-
-    // Query IShellLink for the IPersistFile interface for saving the
-    // shortcut in persistent storage.
-        hres = psl->QueryInterface( &IID_IPersistFile, ( LPVOID* )&ppf );
-
-        if ( SUCCEEDED( hres ))
-    {
-            // Save the link by calling IPersistFile::Save.
-            hres = ppf->Save( lpszPathLink, TRUE );
-            ppf->Release();
-        }
-        psl->Release();
-    }
-    return hres;
-} */
-
 void CEHelper::GetTDFormat( CTime* lp_mfcTime, CString* lp_csResult, BOOL l_boolNoSec )
 {
   SYSTEMTIME l_stSysTime;
@@ -104,7 +63,6 @@ void CEHelper::GetTimeAndDateFormat( SYSTEMTIME* lp_stSystemTime, LPCTSTR lp_str
   lp_csResult->Empty();
   GetTimeDateFormat( lp_stSystemTime, lp_strFormatTime, lp_strFormatDate, lp_csResult, l_ctypeTimeDate, l_boolNoSec );
 }
-
 
 void CEHelper::GetTimeDateFormat( SYSTEMTIME* lp_stSystemTime, LPCTSTR lp_strFormatTime, LPCTSTR lp_strFormatDate, CString* lp_csResult, LCTYPE l_ctypeTimeDate, BOOL l_boolNoSec )
 {
@@ -146,8 +104,6 @@ void CEHelper::GetTimeDateFormat( SYSTEMTIME* lp_stSystemTime, LPCTSTR lp_strFor
     free( lp_tcharDateTimeFormat );
     lp_tcharDateTimeFormat = NULL;
   }
-
-
   // Time gettings
   if ( lp_strFormatTime == NULL )
   {
@@ -182,8 +138,6 @@ void CEHelper::GetTimeDateFormat( SYSTEMTIME* lp_stSystemTime, LPCTSTR lp_strFor
   }
 }
 
-
-
 DWORD CEHelper::RecommendMemoryBufferSize()
 {
   MEMORYSTATUS l_stMemStat;
@@ -214,52 +168,6 @@ void CEHelper::FreeBuffer( LPBYTE lp_byteBuffer )
   VirtualFree( lp_byteBuffer, 0, MEM_RELEASE );
 }
 
-//GetProcAddresses
-//Argument1: hLibrary - Handle for the Library Loaded
-//Argument2: lpszLibrary - Library to Load
-//Argument3: nCount - Number of functions to load
-//[Arguments Format]
-//Argument4: Function Address - Function address we want to store
-//Argument5: Function Name -  Name of the function we want
-//[Repeat Format]
-//
-//Returns: FALSE if failure
-//Returns: TRUE if successful
-/*BOOL GetProcAddresses( HINSTANCE *hLibrary, LPCSTR lpszLibrary, INT nCount, ... )
-{
-    va_list va;
-    va_start( va, nCount );
-
-    if (( *hLibrary = LoadLibrary( lpszLibrary ))
-        != NULL )
-    {
-        FARPROC * lpfProcFunction = NULL;
-        LPSTR lpszFuncName = NULL;
-        INT nIdxCount = 0;
-        while ( nIdxCount < nCount )
-        {
-            lpfProcFunction = va_arg( va, FARPROC* );
-            lpszFuncName = va_arg( va, LPSTR );
-            if (( *lpfProcFunction =
-                GetProcAddress( *hLibrary,
-                    lpszFuncName )) == NULL )
-            {
-                lpfProcFunction = NULL;
-                return FALSE;
-            }
-            nIdxCount++;
-        }
-    }
-    else
-    {
-        va_end( va );
-        return FALSE;
-    }
-    va_end( va );
-    return TRUE;
-}
-*/
-
 int CEHelper::CountTheSymbols( LPCTSTR lp_strString, TCHAR l_charSymbol )
 {
   int l_intResult = 0;
@@ -276,7 +184,6 @@ int CEHelper::CountTheSymbols( LPCTSTR lp_strString, TCHAR l_charSymbol )
   }
   return l_intResult;
 }
-
 
 void CEHelper::PlayBeep()
 {
@@ -315,39 +222,6 @@ void CEHelper::DeleteStringFromRegistry( HKEY l_hRootKey, LPCTSTR lp_strSubKey, 
   RegCloseKey( l_hOpenKey );
 }
 
-
-/*
-BOOL CEHelper::GetFileName( CString *lp_csFile , CString* lp_csName , CString *lp_csPath )
-{
-  BOOL l_boolResult = FALSE;
-  CString l_csExt;
-  DWORD l_dwordLength = lp_csFile->GetLength();
-  LPTSTR lp_strName = new TCHAR[ _MAX_FNAME ];
-  LPTSTR lp_strExt = new TCHAR[ _MAX_EXT ];
-  _tsplitpath( *lp_csFile , NULL, NULL , lp_strName , lp_strExt );
-  *lp_csName = LPCTSTR ( lp_strName );
-  l_csExt = LPCTSTR ( lp_strExt );
-  delete lp_strName;
-  delete lp_strExt;
-  if ( lp_csName->GetLength() > 0 )
-  {
-    l_boolResult = TRUE;
-    if ( lp_csPath != NULL )
-    {
-      DWORD l_dwordSize = lp_csName->GetLength();
-      if ( l_csExt.GetLength() > 0 )
-      {
-        l_dwordSize += l_csExt.GetLength();
-        l_dwordSize ++;
-      }
-      *lp_csPath = lp_csFile->Mid( 0  , ( l_dwordLength - l_dwordSize ));
-    }
-  }
-  return l_boolResult;
-}
-*/
-
-
 void CEHelper::ArrayToCombo( CComboBox* lp_ctrlComboBox, CStringArray* lp_csaPaths, CPtrArray* lp_ptrArray, LPCTSTR lp_strSelect )
 {
   int l_intAdded = 0;
@@ -369,16 +243,6 @@ void CEHelper::ArrayToCombo( CComboBox* lp_ctrlComboBox, CStringArray* lp_csaPat
     lp_ctrlComboBox->SetCurSel( 0 );
   }
 }
-
-/*void CEHelper::ArrayPtrToCombo( CComboBox* lp_ctrlComboBox , CPrtArray* lp_ptrArray )
-{
-  int l_intAdded = 0;
-  CString l_csIn, l_csOut;
-  for ( int l_intCnt = 0;  l_intCnt < lp_ctrlComboBox->GetCount();  l_intCnt++ )
-  {
-    lp_ctrlComboBox->SetItemDataPtr( l_intCnt , lp_ptrArray->GetAt( l_intCnt ));
-  }
-}*/
 
 void CEHelper::CompleteSlash( CString* lp_csString )
 {
@@ -452,12 +316,9 @@ void CEHelper::MakeBytesSizeString( CString* lp_csString, DWORD64 l_dword64 )
 void CEHelper::MakeTimeSizeString( CString* lp_csString, DWORD l_dwordTime )
 {
   lp_csString->Empty();
-
   DWORD l_dwordSec = l_dwordTime / 1000;
-
   DWORD l_dwordVal;
   CString l_csValue, l_csTmp;
-
   if ( l_dwordSec > 3600 )
   {
     l_dwordVal = l_dwordSec / 3600;
@@ -474,15 +335,8 @@ void CEHelper::MakeTimeSizeString( CString* lp_csString, DWORD l_dwordTime )
     *lp_csString += l_csValue;
   }
 
-  //	if (( l_dwordTime > 60 ) || ( l_csValue.IsEmpty() == FALSE ))
-  //	{
-  //		l_dwordVal = l_dwordSec / 60;
-  //		l_dwordSec = l_dwordSec - ( l_dwordVal * 60 );
   l_csValue.Format( _T( "%d" ), l_dwordSec );
   *lp_csString += l_csValue;
-
-  //		if ( l_dwordSec == 0 )
-  //		{
   float l_fl = float( l_dwordTime - (( l_dwordTime / 1000 ) * 1000 ));
   l_csValue.Format( _T( ".%f" ), l_fl );
 
@@ -492,13 +346,7 @@ void CEHelper::MakeTimeSizeString( CString* lp_csString, DWORD l_dwordTime )
     l_csValue = l_csTmp;
     *lp_csString += l_csValue;
   }
-  //		}
-  //	}
-
-  //			l_csValue.Format( "  %d sec", l_dwordSeconds );
-  //			*lp_csString += l_csValue;
 }
-
 
 DWORD64 CEHelper::MakeDword64( DWORD l_dwordLow, DWORD l_dwordHigh )
 {
@@ -601,92 +449,10 @@ void CEHelper::PrintArray( CStringArray* lp_csString )
   AfxMessageBox( l_csString );
 }
 
-
-/*
-BOOL CEHelper::SearchStringInArray( CStringArray* lp_cStringsArray , CString l_csString , CString* lp_csOutput )
-{
-  BOOL l_boolResult = FALSE;
-  CString l_csTemp;
-  DWORD l_dwordSizeSrc = l_csString.GetLength();
-  for ( DWORD l_dwordCnt = 0 ; l_dwordCnt < DWORD( lp_cStringsArray->GetSize()) ; l_dwordCnt++ )
-  {
-    l_csTemp = lp_cStringsArray->GetAt( l_dwordCnt );
-    if ( DWORD( l_csTemp.GetLength()) >= l_dwordSizeSrc )
-    {
-      *lp_csOutput = LPCSTR( l_csTemp );
-      l_csTemp = l_csTemp.Mid( 0 , l_dwordSizeSrc );
-      if ( l_csTemp.CompareNoCase( l_csString ) == 0 )
-      {
-        *lp_csOutput = lp_csOutput->Mid( l_dwordSizeSrc , ( lp_csOutput->GetLength() - l_dwordSizeSrc ));
-        if ( lp_csOutput->GetLength() > 0 )
-        {
-          l_boolResult = TRUE;
-          break;
-        }
-      }
-    }
-  }
-  return l_boolResult;
-}
-
-BOOL CEHelper::GetStringHex( CString* lp_csString  , DWORD  l_dwordNum , BYTE l_byteSigns ) // 8 by default
-{
-  BOOL l_boolResult = FALSE;
-  BYTE l_byteTemp;
-  lp_csString->Empty();
-  for ( BYTE l_byteMakeSigns = 0; l_byteMakeSigns < l_byteSigns; l_byteMakeSigns++ )
-  {
-
-    l_byteTemp = BYTE( l_dwordNum & 0x0F );
-    l_byteTemp += 48;
-    if ( l_byteTemp > 57 )
-    {
-      l_byteTemp+= 7;
-    }
-    lp_csString->Insert( 0 , TCHAR( l_byteTemp ));
-    l_dwordNum = l_dwordNum >> 0x04;
-  }
-  return l_boolResult;
-}
-
-
-BOOL CEHelper::CreateFoldersFromArray( CStringArray* lp_csaFolders )
-{
-  BOOL l_boolResult = TRUE;
-  CString l_csFolder;
-  for ( int l_intCnt = 0 ; l_intCnt < lp_csaFolders->GetSize(); l_intCnt++ )
-  {
-    if ( CreateDirectory( lp_csaFolders->GetAt( l_intCnt ) , NULL ) == 0 )
-    {
-      if ( GetLastError() != ERROR_ALREADY_EXISTS )
-      {
-        l_boolResult = FALSE;
-      }
-    }
-  }
-  return l_boolResult;
-}
-*/
-
-/*BOOL CEHelper::IsValidObject( LPVOID lp_voidObject )
-{
-  BOOL l_boolResult = FALSE;
-  try
-  {
-    const type_info& l_typeInfo = typeid( lp_voidObject );
-    l_boolResult = TRUE;
-  }
-  catch( ... )
-  {
-  }
-  return l_boolResult;
-}*/
-
 BOOL CEHelper::CompareStringsByMask( CString* lp_csString, LPCTSTR lp_strMask, BOOL l_boolNoCase )
 {
   BOOL l_boolResult = FALSE;
   TCHAR l_tcharCharSrc, l_tcharMask;
-
   DWORD l_dwordLengthSrc = lp_csString->GetLength();
   DWORD l_dwordLengthMask = DWORD( _tcslen( lp_strMask ));
   if ( l_dwordLengthSrc >= l_dwordLengthMask )
@@ -765,7 +531,6 @@ void CEHelper::DeleteBackwardSpaces( CString* lp_csString )
   };
 }
 
-
 BOOL CEHelper::GetProfileBinary( LPCTSTR lp_strSection, LPCTSTR lp_strValue, LPBYTE lp_byteData, UINT l_uintBytes )
 {
   BOOL l_boolResult = FALSE;
@@ -786,48 +551,3 @@ BOOL CEHelper::GetProfileBinary( LPCTSTR lp_strSection, LPCTSTR lp_strValue, LPB
   }
   return l_boolResult;
 }
-
-
-/*
-BOOL CEHelper::CompareNonEqualStrigns( CString* lp_csSource , CString* lp_csTemplate )
-{
-  BOOL l_boolResult = FALSE;
-  CString l_csName;
-  int l_intTemplate = lp_csTemplate->GetLength();
-  int l_intSource = lp_csSource->GetLength();
-  if ( l_intSource >= l_intTemplate && l_intTemplate > 0 )
-  {
-    l_csName = lp_csSource->Mid( 0 , l_intTemplate );
-    if ( l_csName.CompareNoCase( *lp_csTemplate ) == 0 )
-    {
-      l_boolResult = TRUE;
-    }
-  }
-  return l_boolResult;
-}
-
-BOOL CEHelper::GetCurrentTimeString( CString* lp_csTime )
-{
-  SYSTEMTIME l_stSysTime;
-  GetSystemTime( &l_stSysTime );
-  CString l_csDate, l_csTime;
-  GetDateString( &l_stSysTime , &l_csDate );
-  GetTimeString( &l_stSysTime , &l_csTime );
-  lp_csTime->Format( "%s %s",  l_csDate , l_csTime );
-  return TRUE;
-}
-
-BOOL CEHelper::GetDateString( SYSTEMTIME* lp_stSys , CString* lp_csDate )
-{ //"dd MMMM yyyy"
-  GetDateFormat( LOCALE_SYSTEM_DEFAULT , LOCALE_NOUSEROVERRIDE  | DATE_LONGDATE , lp_stSys , 0, lp_csDate->GetBufferSetLength( 256 ) , 256 );
-  lp_csDate->ReleaseBuffer();
-  return TRUE;
-}
-
-BOOL CEHelper::GetTimeString( SYSTEMTIME* lp_stSys , CString* lp_csTime )
-{ // "HH':'mm':'ss tt"
-  GetTimeFormat( LOCALE_SYSTEM_DEFAULT , LOCALE_NOUSEROVERRIDE  , lp_stSys , 0 , lp_csTime->GetBufferSetLength( 256 ) , 256 );
-  lp_csTime->ReleaseBuffer();
-  return TRUE;
-}
-*/

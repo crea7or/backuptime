@@ -32,7 +32,7 @@ CEAbstractContainer& CEAbstractContainer::operator=( const CEAbstractContainer& 
   entryPtr = containerPtr->GetFirstEntry();
   while ( entryPtr != NULL )
   {
-    AddEntry( entryPtr->GetNewCopy() );
+    AddEntry( entryPtr->GetNewCopy());
     entryPtr = containerPtr->GetNextEntry();
   };
 
@@ -82,9 +82,9 @@ BOOL CEAbstractContainer::EditEntry( const LPELISTCTRL lp_ceListCtrl, DWORD l_dw
   if ( entryPtr != NULL )
   {
     entryPtr->SetInEdit( TRUE );
-    if ( entryPtr->Edit( l_dwordValue ) )
+    if ( entryPtr->Edit( l_dwordValue ))
     {
-      lp_ceListCtrl->RedrawItems( 0, lp_ceListCtrl->GetItemCount() );
+      lp_ceListCtrl->RedrawItems( 0, lp_ceListCtrl->GetItemCount());
     }
     entryPtr->SetInEdit( FALSE );
   }
@@ -97,7 +97,7 @@ int CEAbstractContainer::AddNew( const TYPE_ENTRY l_enType, DWORD l_dwordValue, 
   LPENTRY entryPtr = GetNew( l_enType );
   if ( entryPtr != NULL )
   {
-    if ( entryPtr->Edit( l_dwordValue ) )
+    if ( entryPtr->Edit( l_dwordValue ))
     {
       l_intReturn = AddAndList( entryPtr, lp_ceListCtrl );
     }
@@ -132,7 +132,7 @@ BOOL CEAbstractContainer::AddNewCopy( const LPENTRY entryPtr, const LPELISTCTRL 
     l_csText += _T( " " );
     l_csText += lp_ceNewEntry->GetAlias();
     lp_ceNewEntry->SetAlias( l_csText );
-    if ( lp_ceNewEntry->Edit() )
+    if ( lp_ceNewEntry->Edit())
     {
       AddAndList( lp_ceNewEntry, lp_ceListCtrl );
       result = TRUE;
@@ -153,7 +153,7 @@ BOOL CEAbstractContainer::DeleteEntry( const LPENTRY entryPtr )
   if ( l_intCnt != -1 )
   {
     Core()->GetLanguage()->GetString( 0x00, 0x02, &l_csText );
-    l_csLogText.Format( l_csText, entryPtr->GetItemName(), entryPtr->GetAlias() );
+    l_csLogText.Format( l_csText, entryPtr->GetItemName(), entryPtr->GetAlias());
 
     m_caEntrys.SelfRemoveAt( l_intCnt );
 
@@ -171,8 +171,8 @@ BOOL CEAbstractContainer::DeleteEntryPlus( const LPELISTCTRL lp_ceListCtrl )
   if ( entryPtr != NULL )
   {
     Core()->GetLanguage()->GetString( 0x01, 0x01, &l_csText );
-    l_csLogText.Format( l_csText, entryPtr->GetItemName(), entryPtr->GetAlias() );
-    if ( Core()->GetLanguage()->Question( l_csLogText ) )
+    l_csLogText.Format( l_csText, entryPtr->GetItemName(), entryPtr->GetAlias());
+    if ( Core()->GetLanguage()->Question( l_csLogText ))
     {
       lp_ceListCtrl->CtrlDeleteItem( entryPtr );
       DeleteEntry( entryPtr );
@@ -206,7 +206,7 @@ int CEAbstractContainer::SearchBy( LPCTSTR lp_strAlias )
   int l_intSize = m_caEntrys.GetSize();
   for ( int l_intCnt = 0; l_intCnt < l_intSize; l_intCnt++ )
   {
-    if ( m_caEntrys[ l_intCnt ]->CompareAlias( lp_strAlias ) )
+    if ( m_caEntrys[ l_intCnt ]->CompareAlias( lp_strAlias ))
     {
       return l_intCnt;
     }
@@ -221,7 +221,7 @@ LPENTRY CEAbstractContainer::GetByAlias( LPCTSTR lp_strAlias )
   for ( int l_intCnt = 0; l_intCnt < l_intSize; l_intCnt++ )
   {
     entryPtr = m_caEntrys[ l_intCnt ];
-    if ( entryPtr->CompareAlias( lp_strAlias ) )
+    if ( entryPtr->CompareAlias( lp_strAlias ))
     {
       return entryPtr;
     }
@@ -246,7 +246,7 @@ LPENTRY CEAbstractContainer::GetEntryFromList( const LPELISTCTRL lp_ceListCtrl )
   int l_intListItem;
   if ( lp_ceListCtrl->GetSelectedItem( l_intListItem ) == 1 )
   {
-    entryPtr = reinterpret_cast< LPENTRY >( lp_ceListCtrl->GetItemData( l_intListItem ) );
+    entryPtr = reinterpret_cast< LPENTRY >( lp_ceListCtrl->GetItemData( l_intListItem ));
   }
   return entryPtr;
 }
@@ -258,7 +258,7 @@ LPCTSTR CEAbstractContainer::GetEntrysNamesList()
   entryPtr = GetFirstEntry();
   while ( entryPtr != NULL )
   {
-    if ( !m_csEntrysNamesList.IsEmpty() )
+    if ( !m_csEntrysNamesList.IsEmpty())
     {
       m_csEntrysNamesList += _T( ", " );
     }
@@ -291,10 +291,10 @@ BOOL CEAbstractContainer::Serialize( CArchive* lp_mfcArchive )
       for ( int l_intIndex = 0; l_intIndex < l_intCount; l_intIndex++ )
       {
         *lp_mfcArchive >> l_byteValue;
-        entryPtr = GetNew( TYPE_ENTRY( l_byteValue ) );
+        entryPtr = GetNew( TYPE_ENTRY( l_byteValue ));
         if ( entryPtr != NULL )
         {
-          if ( entryPtr->Serialize( lp_mfcArchive ) )
+          if ( entryPtr->Serialize( lp_mfcArchive ))
           {
             AddEntry( entryPtr );
             entryPtr = NULL;
@@ -329,14 +329,14 @@ bool CEAbstractContainer::Load( picojson::array& jsonArray )
   for ( picojson::value::array::const_iterator objectIterator = jsonArray.begin(); objectIterator != jsonArray.end(); ++objectIterator )
   {
     // should be object
-    if ( objectIterator->is<picojson::object>() )
+    if ( objectIterator->is<picojson::object>())
     {
       picojson::object entryObject = objectIterator->get<picojson::object>();
       // should contain numeric field type
       entryType = picojson::getInt64( entryObject, "type", -1 );
       if ( entryType != -1 )
       {
-        entryPtr = entryPtr = GetNew( TYPE_ENTRY( entryType ) );
+        entryPtr = entryPtr = GetNew( TYPE_ENTRY( entryType ));
         if ( entryPtr != NULL )
         {
           // valid entry
@@ -368,13 +368,13 @@ bool CEAbstractContainer::Save( picojson::array& jsonArray )
     do
     {
       picojson::object entryObject;
-      entryObject[ "type" ] = picojson::value( ( int64_t )entryPtr->GetType() );
+      entryObject[ "type" ] = picojson::value(( int64_t )entryPtr->GetType());
       result = entryPtr->Save( entryObject );
       if ( result )
       {
-        jsonArray.push_back( picojson::value( entryObject ) );
+        jsonArray.push_back( picojson::value( entryObject ));
       }
-    } while ( entryPtr = GetNextEntry(), ( entryPtr != NULL && result == true ) );
+    } while ( entryPtr = GetNextEntry(), ( entryPtr != NULL && result == true ));
   }
   return result;
 }

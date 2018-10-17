@@ -11,7 +11,7 @@ public:
   virtual ~CERichEditCtrl();
 
   // Formatting
-// Character and Font Attributes
+  // Character and Font Attributes
   int IsBold();
   int IsItalic();
   int IsUnderlined();
@@ -25,10 +25,6 @@ public:
   void SetStrikeout();
   void SetProtected();
   void SetLink();
-
-  //	BOOL InsertBitmap( HBITMAP l_hBmp );
-  //	BOOL InsertBitmapFromFile( CString l_csFileName );
-  //	BOOL InsertBitmapFromClipboard();
 
   int  GetFontSize();
   void SetFontSize( int nPointSize );
@@ -57,22 +53,16 @@ public:
 
   // Visual Appearance
   void SetWordWrap( const bool bOn = true, const int iLineWidth = 0 );
-
   // Formatting
-
 public:
 
   virtual BOOL AutoURLDetect( BOOL in_fEnable );
   void InitRichEdit();
-  //	void InitRichEditFormat();
-
   void FormatSelectionWithDefaultFont();
   void PrintRTF( HDC hPrinterDC, LPCTSTR lp_strDocName );
-
   BOOL RtfToTxt( LPBYTE& lp_byteBuffer, DWORD& l_dwordBufferSize );
 
 private:
-
 
   //{{AFX_VIRTUAL( CERichEditCtrl )
 public:
@@ -84,7 +74,6 @@ public:
 
 protected:
 
-  //	void ConvertColorrefToRtf( COLORREF* lp_crSrc, DWORD l_dwordCountOfColorRefs, LPBYTE lp_byteOut, DWORD l_dwordBufferSize );
   void ProcessRichLinkClick( NMHDR* pNMHDR, LRESULT* pResult );
 
   //{{AFX_MSG( CERichEditCtrl )
@@ -92,7 +81,6 @@ protected:
 
   DECLARE_MESSAGE_MAP()
 };
-
 
 class _AFX_RICHEDITEX_STATE
 {
@@ -108,6 +96,5 @@ public:
 };
 
 BOOL PASCAL AfxInitRichEditEx();
-
 
 //{{AFX_INSERT_LOCATION}}

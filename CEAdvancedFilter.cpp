@@ -82,9 +82,9 @@ BOOL CEAdvancedFilter::Serialize( CArchive* lp_mfcArchive )
 bool CEAdvancedFilter::Save( picojson::object& entryObject )
 {
   entryObject[ "only_new_and_modified" ] = picojson::value( m_boolOnlyNewAndModified ? true : false );
-  entryObject[ "copy_full_source_every_value" ] = picojson::value( ( int64_t )m_dwordCopyFullSourceEveryValue );
-  entryObject[ "copy_full_source_every_type" ] = picojson::value( ( int64_t )m_dwordCopyFullSourceEveryType );
-  entryObject[ "backups_since_full_source" ] = picojson::value( ( int64_t )m_dwordBackupsSinceFullSource );
+  entryObject[ "copy_full_source_every_value" ] = picojson::value(( int64_t )m_dwordCopyFullSourceEveryValue );
+  entryObject[ "copy_full_source_every_type" ] = picojson::value(( int64_t )m_dwordCopyFullSourceEveryType );
+  entryObject[ "backups_since_full_source" ] = picojson::value(( int64_t )m_dwordBackupsSinceFullSource );
 
   uint64_t fileTime = ( uint64_t )m_stTimeOfLastBackup.dwHighDateTime << 32 || m_stTimeOfLastBackup.dwLowDateTime;
   entryObject[ "time_of_last_backup" ] = picojson::value(( int64_t )fileTime );
