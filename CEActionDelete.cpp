@@ -69,9 +69,7 @@ bool CEActionDelete::Save( picojson::object& entryObject )
   entryObject[ "delete_folders" ] = picojson::value( m_boolDeleteFolders ? true : false );
   entryObject[ "delete_read_only" ] = picojson::value( m_boolDeleteReadOnly ? true : false );
 
-  picojson::array sourceFolders;
-  m_ceSourceFolders.Save( sourceFolders );
-  entryObject[ "source_folders" ].set< picojson::value::array >( sourceFolders );
+  m_ceSourceFolders.Save( entryObject, "source_folders" );
 
   return true;
 }
@@ -83,11 +81,7 @@ bool CEActionDelete::Load( picojson::object& entryObject )
   m_boolDeleteFolders = ( BOOL )picojson::getBool( entryObject, "delete_folders", false );
   m_boolDeleteReadOnly = ( BOOL )picojson::getBool( entryObject, "delete_read_only", false );
 
-  auto sourceFoldersIter = entryObject.find( "source_folders" );
-  if ( sourceFoldersIter != entryObject.end() && sourceFoldersIter->second.is<picojson::array>())
-  {
-    m_ceSourceFolders.Load( sourceFoldersIter->second.get<picojson::array>());
-  }
+  m_ceSourceFolders.Load( entryObject, "source_folders" );
 
   return true;
 }

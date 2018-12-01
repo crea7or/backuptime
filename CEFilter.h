@@ -22,6 +22,7 @@ public:
   BOOL CheckExtension( LPCTSTR lp_strExt );
 
   virtual BOOL Serialize( CArchive* lp_mfcArchive );
+  virtual bool Save( picojson::object& entryObject );
 
 };
 

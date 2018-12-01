@@ -29,6 +29,17 @@ enum TYPE_ENTRY
   TYPE_ACTION_POWER = 0x2F // next 32
 };
 
+enum ENTRY_FIELDS : DWORD
+{
+  FIELD_NONE = 0,
+  FIELD_ALIAS = 1 << 0,
+  FIELD_INFO = 1 << 1,
+  FIELD_DESCRIPTION = 1 << 2,
+  FIELD_READONLY = 1 << 3,
+  FIELD_ACTIVE = 1 << 4,
+  FIELD_ALL = 0xFFFFFFFF,
+};
+
 class CEEntry
 {
 public:
@@ -71,6 +82,7 @@ public:
 
   virtual BOOL Serialize( CArchive* lp_mfcArchive );
   virtual bool Save( picojson::object& entryObject );
+  virtual bool Save( picojson::object& entryObject, const ENTRY_FIELDS fileds );
   virtual bool Load( picojson::object& entryObject );
 
   BYTE GetVersion()

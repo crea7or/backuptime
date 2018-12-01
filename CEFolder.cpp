@@ -94,15 +94,12 @@ BOOL CEFolder::Serialize( CArchive* lp_mfcArchive )
 
 bool CEFolder::Save( picojson::object& entryObject )
 {
-  CEEntry::Save( entryObject );
+  CEEntry::Save( entryObject, FIELD_ALIAS );
 
   entryObject[ "content_only" ] = picojson::value( m_boolContentOnly ? true : false );
   entryObject[ "sub_folders" ] = picojson::value( m_boolSubFolders ? true : false );
 
-  picojson::array filters;
-  m_ceFilters.Save( filters );
-  entryObject[ "filters" ].set< picojson::value::array >( filters );
-
+  m_ceFilters.Save( entryObject, "filters" );
 
   return true;
 }
@@ -114,11 +111,7 @@ bool CEFolder::Load( picojson::object& entryObject )
   m_boolContentOnly = ( BOOL )picojson::getBool( entryObject, "content_only", false );
   m_boolSubFolders = ( BOOL )picojson::getBool( entryObject, "sub_folders", false );
 
-  auto filtersIter = entryObject.find( "filters" );
-  if ( filtersIter != entryObject.end() && filtersIter->second.is<picojson::array>())
-  {
-    m_ceFilters.Load( filtersIter->second.get<picojson::array>());
-  }
+  m_ceFilters.Load( entryObject, "filters" );
 
   return true;
 }

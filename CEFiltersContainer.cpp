@@ -199,3 +199,24 @@ BOOL CEFiltersContainer::Serialize( CArchive* lp_mfcArchive )
   SetVersion( FILTERSCONTAINER_VERSION );
   return l_boolResult;
 }
+
+bool CEFiltersContainer::Save( picojson::object& entryObject, const LPSTR name )
+{
+  CEAbstractContainer::Save( entryObject, name );
+
+  DWORD l_dwordFlags = GetFlags()->GetFlags();
+  entryObject[ "filters_exclude_mode" ] = picojson::value( ( bool )(m_intMode == 0 ));
+  entryObject[ "filters_flags" ] = picojson::value( ( int64_t )l_dwordFlags );
+
+  return true;
+}
+
+bool CEFiltersContainer::Load( picojson::object& entryObject, const LPSTR name )
+{
+  CEAbstractContainer::Load( entryObject, name );
+
+  m_intMode = picojson::getBool( entryObject, "filters_exclude_mode", true ) ? 0 : 1;
+  GetFlags()->SetFlags(( DWORD )picojson::getInt64( entryObject, "filters_flags", 0 ));
+
+  return true;
+}

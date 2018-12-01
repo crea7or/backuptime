@@ -319,38 +319,45 @@ BOOL CEAbstractContainer::Serialize( CArchive* lp_mfcArchive )
   return result;
 }
 
-bool CEAbstractContainer::Load( picojson::array& jsonArray )
+bool CEAbstractContainer::Load( picojson::object& entryObject, const LPSTR name )
 {
   // true for empty array
   bool result = true;
-  LPENTRY entryPtr;
-  int64_t entryType;
-  // iterate over all oobjects in array
-  for ( picojson::value::array::const_iterator objectIterator = jsonArray.begin(); objectIterator != jsonArray.end(); ++objectIterator )
+
+  auto filtersIter = entryObject.find( name );
+  if ( filtersIter != entryObject.end() && filtersIter->second.is<picojson::array>() )
   {
-    // should be object
-    if ( objectIterator->is<picojson::object>())
+    picojson::array& jsonArray = filtersIter->second.get<picojson::array>();
+
+    LPENTRY entryPtr;
+    int64_t entryType;
+    // iterate over all oobjects in array
+    for ( picojson::value::array::const_iterator objectIterator = jsonArray.begin(); objectIterator != jsonArray.end(); ++objectIterator )
     {
-      picojson::object entryObject = objectIterator->get<picojson::object>();
-      // should contain numeric field type
-      entryType = picojson::getInt64( entryObject, "type", -1 );
-      if ( entryType != -1 )
+      // should be object
+      if ( objectIterator->is<picojson::object>() )
       {
-        entryPtr = entryPtr = GetNew( TYPE_ENTRY( entryType ));
-        if ( entryPtr != NULL )
+        picojson::object entryObject = objectIterator->get<picojson::object>();
+        // should contain numeric field type
+        entryType = picojson::getInt64( entryObject, "type", -1 );
+        if ( entryType != -1 )
         {
-          // valid entry
-          result = entryPtr->Load( entryObject );
-          if ( result )
+          entryPtr = entryPtr = GetNew( TYPE_ENTRY( entryType ) );
+          if ( entryPtr != NULL )
           {
-            // success load
-            AddEntry( entryPtr );
-          }
-          else
-          {
-            // delete bad object
-            delete entryPtr;
-            break;
+            // valid entry
+            result = entryPtr->Load( entryObject );
+            if ( result )
+            {
+              // success load
+              AddEntry( entryPtr );
+            }
+            else
+            {
+              // delete bad object
+              delete entryPtr;
+              break;
+            }
           }
         }
       }
@@ -359,9 +366,11 @@ bool CEAbstractContainer::Load( picojson::array& jsonArray )
   return result;
 }
 
-bool CEAbstractContainer::Save( picojson::array& jsonArray )
+bool CEAbstractContainer::Save( picojson::object& entryObject, const LPSTR name )
 {
   bool result = FALSE;
+
+  picojson::array jsonArray;
   LPENTRY entryPtr = GetFirstEntry();
   if ( entryPtr != NULL )
   {
@@ -376,6 +385,9 @@ bool CEAbstractContainer::Save( picojson::array& jsonArray )
       }
     } while ( entryPtr = GetNextEntry(), ( entryPtr != NULL && result == true ));
   }
+
+  entryObject[ name ].set< picojson::value::array >( jsonArray );
+
   return result;
 }
 

@@ -108,7 +108,7 @@ BOOL CEMessage::Serialize( CArchive* lp_mfcArchive )
 
 bool CEMessage::Save( picojson::object& entryObject )
 {
-  CEEntry::Save( entryObject );
+  CEEntry::Save( entryObject, ( ENTRY_FIELDS )( FIELD_ALIAS | FIELD_DESCRIPTION ));
 
   entryObject[ "message_time" ] = picojson::value(( int64_t )m_mfcMessageTime.GetTime());
   entryObject[ "message_icon" ] = picojson::value(( int64_t )( m_enIconType ));

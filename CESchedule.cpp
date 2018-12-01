@@ -52,18 +52,13 @@ BOOL CESchedule::Serialize( CArchive* lp_mfcArchive )
 
 bool CESchedule::Save( picojson::object& entryObject )
 {
-  CEEntry::Save( entryObject );
+  CEEntry::Save( entryObject, ( ENTRY_FIELDS )( FIELD_ALIAS | FIELD_ACTIVE ) );
 
   entryObject[ "last_activation_time" ] = picojson::value(( int64_t )m_mfcLastActivationTime.GetTime());
   entryObject[ "delete_after_event" ] = picojson::value( m_boolDeleteAfterEvent ? true : false );
 
-  picojson::array actions;
-  m_ceActions.Save( actions );
-  entryObject[ "actions" ].set< picojson::value::array >( actions );
-
-  picojson::array events;
-  m_ceEvents.Save( events );
-  entryObject[ "events" ].set< picojson::value::array >( events );
+  m_ceActions.Save( entryObject, "actions" );
+  m_ceEvents.Save( entryObject, "events" );
 
   return true;
 }
@@ -75,17 +70,8 @@ bool CESchedule::Load( picojson::object& entryObject )
   m_mfcLastActivationTime = ( __time64_t )picojson::getInt64( entryObject, "last_activation_time", 0 );
   m_boolDeleteAfterEvent = ( BOOL )picojson::getBool( entryObject, "delete_after_event", false );
 
-  auto actionsIter = entryObject.find( "actions" );
-  if ( actionsIter != entryObject.end() && actionsIter->second.is<picojson::array>())
-  {
-    m_ceActions.Load( actionsIter->second.get<picojson::array>());
-  }
-
-  auto eventsIter = entryObject.find( "events" );
-  if ( eventsIter != entryObject.end() && eventsIter->second.is<picojson::array>())
-  {
-    m_ceEvents.Load( eventsIter->second.get<picojson::array>());
-  }
+  m_ceActions.Load( entryObject, "actions" );
+  m_ceEvents.Load( entryObject, "events" );
 
   return true;
 }

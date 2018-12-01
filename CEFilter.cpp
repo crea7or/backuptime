@@ -59,6 +59,11 @@ BOOL CEFilter::Serialize( CArchive* lp_mfcArchive )
   return l_boolResult;
 }
 
+bool CEFilter::Save( picojson::object& entryObject )
+{
+  return CEEntry::Save( entryObject, FIELD_ALIAS );
+}
+
 BOOL CEFilter::GetListDispInfo( LVITEM* lp_mfcListItem )
 {
   BOOL l_boolResult = TRUE;

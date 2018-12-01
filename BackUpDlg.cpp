@@ -35,7 +35,6 @@ DWORD gToolTips003[] =
 
 #include "CEUpdaterDlg.h"
 
-
 CBackUpDlg::CBackUpDlg( CWnd* pParent /*=NULL*/ ) : CEResizeDialog( CBackUpDlg::IDD, pParent )
 {
   m_boolMainWindow = TRUE;
@@ -44,10 +43,8 @@ CBackUpDlg::CBackUpDlg( CWnd* pParent /*=NULL*/ ) : CEResizeDialog( CBackUpDlg::
   //}}AFX_DATA_INIT
   m_boolAllowTimer = TRUE;
   mp_dwordToolTips = gToolTips003;
-
   m_dwordSelectedListCtrl = 0;
   m_boolAccessMessages = FALSE;
-
   m_ceUpdaterService.CheckForUpdates();
 }
 
@@ -162,7 +159,6 @@ BOOL CBackUpDlg::OnInitDialog()
   }
 
   Core()->GetLanguage()->OnInitWindow( this, gControls003 );
-
 
   m_boolAccessMessages = TRUE;
 
@@ -324,13 +320,11 @@ void CBackUpDlg::OnPaint()
     GetClientRect( &rect );
     int x = ( rect.Width() - cxIcon + 1 ) / 2;
     int y = ( rect.Height() - cyIcon + 1 ) / 2;
-
     // Draw the icon
     dc.DrawIcon( x, y, Core()->GetMainIcon());
   }
   else
   {
-
     CDialog::OnPaint();
   }
 }

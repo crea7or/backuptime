@@ -59,8 +59,8 @@ public:
   virtual BOOL Serialize( CArchive* lp_mfcArchive );
 
   // new serialization
-  virtual bool Load( picojson::array& jsonArray );
-  virtual bool Save( picojson::array& jsonArray );
+  virtual bool Save( picojson::object& entryObject, const LPSTR name );
+  virtual bool Load( picojson::object& entryObject, const LPSTR name );
   // new serialization
 
   BOOL GetUserAccess()

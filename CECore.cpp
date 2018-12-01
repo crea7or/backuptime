@@ -153,11 +153,11 @@ BOOL CECore::SerializeContainer( LPCTSTR lp_strFilename, LPABSTRACTCONTAINER lp_
     l_csNewFilePath = l_csNewFilePath.MakeLower();
 
     picojson::value json;
-    json.set<picojson::array>( picojson::array());
+    json.set<picojson::object>( picojson::object());
 
     if ( l_boolStore )
     {
-      lp_ceContainer->Save( json.get<picojson::array>());
+      lp_ceContainer->Save( json.get<picojson::object>(), "schedules" );
       HANDLE file = CreateFile( l_csNewFilePath.GetString(), GENERIC_READ | GENERIC_WRITE, 0, NULL, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL );
       if ( file != INVALID_HANDLE_VALUE )
       {
@@ -182,9 +182,9 @@ BOOL CECore::SerializeContainer( LPCTSTR lp_strFilename, LPABSTRACTCONTAINER lp_
             // process json
             picojson::value json;
             std::string err = picojson::parse( json, jsonString );
-            if ( err.empty() && json.is<picojson::array>())
+            if ( err.empty() && json.is<picojson::object>())
             {
-              lp_ceContainer->Load( json.get<picojson::array>());
+              lp_ceContainer->Load( json.get<picojson::object>(), "schedules" );
               l_boolResult = TRUE;
             }
           }

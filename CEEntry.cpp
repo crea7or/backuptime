@@ -61,17 +61,28 @@ BOOL CEEntry::Serialize( CArchive* lp_mfcArchive )
 
 bool CEEntry::Save( picojson::object& entryObject )
 {
-  entryObject[ "read_only" ] = picojson::value( m_boolReadOnly ? true : false );
-  entryObject[ "active" ] = picojson::value( m_boolActive ? true : false );
-  if ( m_csAlias.GetLength() > 0 )
+  return Save( entryObject, FIELD_ALL );
+}
+
+bool CEEntry::Save( picojson::object& entryObject, const ENTRY_FIELDS fileds )
+{
+  if (( fileds & FIELD_READONLY ) > 0 )
+  {
+    entryObject[ "read_only" ] = picojson::value( m_boolReadOnly ? true : false );
+  }
+  if (( fileds & FIELD_ACTIVE ) > 0 )
+  {
+    entryObject[ "active" ] = picojson::value( m_boolActive ? true : false );
+  }
+  if ( m_csAlias.GetLength() > 0 && ( fileds & FIELD_ALIAS ) > 0 )
   {
     entryObject[ "alias" ] = picojson::value( picojson::value( StringUtils::ToUtf8( std::wstring( m_csAlias.operator LPCWSTR()))));
   }
-  if ( m_csInfo.GetLength() > 0 )
+  if ( m_csInfo.GetLength() > 0 && ( fileds & FIELD_INFO ) > 0 )
   {
     entryObject[ "info" ] = picojson::value( picojson::value( StringUtils::ToUtf8( std::wstring( m_csInfo.operator LPCWSTR()))));
   }
-  if ( m_csDescription.GetLength() > 0 )
+  if ( m_csDescription.GetLength() > 0 && ( fileds & FIELD_DESCRIPTION ) > 0 )
   {
     entryObject[ "description" ] = picojson::value( picojson::value( StringUtils::ToUtf8( std::wstring( m_csDescription.operator LPCWSTR()))));
   }
