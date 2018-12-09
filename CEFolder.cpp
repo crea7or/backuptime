@@ -94,7 +94,7 @@ BOOL CEFolder::Serialize( CArchive* lp_mfcArchive )
 
 bool CEFolder::Save( picojson::object& entryObject )
 {
-  CEEntry::Save( entryObject, FIELD_ALIAS );
+  CEEntry::Save( entryObject, (ENTRY_FIELDS)(FIELD_ALIAS | FIELD_DESCRIPTION ));
 
   entryObject[ "content_only" ] = picojson::value( m_boolContentOnly ? true : false );
   entryObject[ "sub_folders" ] = picojson::value( m_boolSubFolders ? true : false );
