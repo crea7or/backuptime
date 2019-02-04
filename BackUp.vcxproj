@@ -191,9 +191,9 @@
     <ClCompile Include="entry.cpp" />
     <ClCompile Include="CEError.cpp" />
     <ClCompile Include="event.cpp" />
-    <ClCompile Include="CEEventsContainer.cpp" />
-    <ClCompile Include="CEEventSystem.cpp" />
-    <ClCompile Include="CEEventTime.cpp" />
+    <ClCompile Include="events_container.cpp" />
+    <ClCompile Include="event_system.cpp" />
+    <ClCompile Include="event_time.cpp" />
     <ClCompile Include="CEEventTimeDlg.cpp" />
     <ClCompile Include="CEFile.cpp" />
     <ClCompile Include="CEFileError.cpp" />
@@ -210,7 +210,7 @@
     <ClCompile Include="CEGetFromDll.cpp" />
     <ClCompile Include="CEHelper.cpp" />
     <ClCompile Include="CEHTTPReader.cpp" />
-    <ClCompile Include="CEImages.cpp" />
+    <ClCompile Include="images.cpp" />
     <ClCompile Include="CEItem.cpp" />
     <ClCompile Include="CEItemFile.cpp" />
     <ClCompile Include="CEItemFolder.cpp" />
@@ -241,6 +241,7 @@
     <ClCompile Include="CEWork.cpp" />
     <ClCompile Include="CEWorksContainer.cpp" />
     <ClCompile Include="CHyperLink.cpp" />
+    <ClCompile Include="event_device.cpp" />
     <ClCompile Include="picojson_utils.cpp" />
     <ClCompile Include="StdAfx.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">Create</PrecompiledHeader>
@@ -303,9 +304,9 @@
     <ClInclude Include="entry.h" />
     <ClInclude Include="CEError.h" />
     <ClInclude Include="event.h" />
-    <ClInclude Include="CEEventsContainer.h" />
-    <ClInclude Include="CEEventSystem.h" />
-    <ClInclude Include="CEEventTime.h" />
+    <ClInclude Include="events_container.h" />
+    <ClInclude Include="event_system.h" />
+    <ClInclude Include="event_time.h" />
     <ClInclude Include="CEEventTimeDlg.h" />
     <ClInclude Include="CEFile.h" />
     <ClInclude Include="CEFileError.h" />
@@ -322,7 +323,7 @@
     <ClInclude Include="CEGetFromDll.h" />
     <ClInclude Include="CEHelper.h" />
     <ClInclude Include="CEHTTPReader.h" />
-    <ClInclude Include="CEImages.h" />
+    <ClInclude Include="images.h" />
     <ClInclude Include="CEItem.h" />
     <ClInclude Include="CEItemFile.h" />
     <ClInclude Include="CEItemFolder.h" />
@@ -358,6 +359,7 @@
     <ClInclude Include="CEWorksContainer.h" />
     <ClInclude Include="CHyperLink.h" />
     <ClInclude Include="Definitions.h" />
+    <ClInclude Include="event_device.h" />
     <ClInclude Include="picojson.h" />
     <ClInclude Include="picojson_utils.h" />
     <ClInclude Include="Resource.h" />
@@ -371,6 +373,7 @@
     <Image Include="res\error.ico" />
     <Image Include="res\error_big.ico" />
     <Image Include="res\events.ico" />
+    <Image Include="res\event_device.ico" />
     <Image Include="res\event_system.ico" />
     <Image Include="res\event_time.ico" />
     <Image Include="res\filter.ico" />

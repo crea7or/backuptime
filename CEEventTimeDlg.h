@@ -3,7 +3,7 @@
 
 #include "resource.h"
 #include "CECheckStatic.h"
-#include "CEEventTime.h"
+#include "event_time.h"
 #include "CEDialog.h"
 
 class CEEventTimeDlg : public CEDialog

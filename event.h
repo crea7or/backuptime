@@ -10,15 +10,19 @@ public:
   Event( TYPE_ENTRY l_enType = TYPE_NULL );
   virtual ~Event();
 
-  Event& operator=( const Event& l_ceTask );
-  Event( const Event &l_ceTask );
-
   LPENTRY GetNewCopy() = 0;
   BOOL GetListDispInfo( LVITEM* lp_mfcListItem );
   virtual int GetImage() = 0;
 
-  virtual BOOL Check( const UINT l_uintMessage ) = 0;
-  virtual BOOL Check( const CTime* lp_mfcCheckTime ) = 0;
+  virtual BOOL Check( const WPARAM wParam, const LPARAM lParam )
+  {
+    return FALSE;
+  }
+
+  virtual BOOL Check( const CTime* lp_mfcCheckTime )
+  {
+    return FALSE;
+  }
 };
 
 typedef Event* LPEVENT;

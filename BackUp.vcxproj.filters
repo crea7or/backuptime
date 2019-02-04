@@ -165,15 +165,6 @@
     <ClCompile Include="CEEventTimeDlg.cpp">
       <Filter>Core Classes\Events\Events Dialogs</Filter>
     </ClCompile>
-    <ClCompile Include="CEEventsContainer.cpp">
-      <Filter>Core Classes\Events</Filter>
-    </ClCompile>
-    <ClCompile Include="CEEventSystem.cpp">
-      <Filter>Core Classes\Events</Filter>
-    </ClCompile>
-    <ClCompile Include="CEEventTime.cpp">
-      <Filter>Core Classes\Events</Filter>
-    </ClCompile>
     <ClCompile Include="CEMessageDlg.cpp">
       <Filter>Core Classes\Messages\Messages Dialogs</Filter>
     </ClCompile>
@@ -281,9 +272,6 @@
     </ClCompile>
     <ClCompile Include="CEMMtimer.cpp">
       <Filter>System Classes</Filter>
-    </ClCompile>
-    <ClCompile Include="CEImages.cpp">
-      <Filter>Interface Casses</Filter>
     </ClCompile>
     <ClCompile Include="CELanguage.cpp">
       <Filter>Interface Casses</Filter>
@@ -393,6 +381,21 @@
     <ClCompile Include="event.cpp">
       <Filter>Core Classes\Events</Filter>
     </ClCompile>
+    <ClCompile Include="event_device.cpp">
+      <Filter>Core Classes\Events</Filter>
+    </ClCompile>
+    <ClCompile Include="events_container.cpp">
+      <Filter>Core Classes\Events</Filter>
+    </ClCompile>
+    <ClCompile Include="event_time.cpp">
+      <Filter>Core Classes\Events</Filter>
+    </ClCompile>
+    <ClCompile Include="event_system.cpp">
+      <Filter>Core Classes\Events</Filter>
+    </ClCompile>
+    <ClCompile Include="images.cpp">
+      <Filter>Interface Casses</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="BackUp.h">
@@ -478,15 +481,6 @@
     </ClInclude>
     <ClInclude Include="CEEventTimeDlg.h">
       <Filter>Core Classes\Events\Events Dialogs</Filter>
-    </ClInclude>
-    <ClInclude Include="CEEventsContainer.h">
-      <Filter>Core Classes\Events</Filter>
-    </ClInclude>
-    <ClInclude Include="CEEventSystem.h">
-      <Filter>Core Classes\Events</Filter>
-    </ClInclude>
-    <ClInclude Include="CEEventTime.h">
-      <Filter>Core Classes\Events</Filter>
     </ClInclude>
     <ClInclude Include="CEMessageDlg.h">
       <Filter>Core Classes\Messages\Messages Dialogs</Filter>
@@ -608,9 +602,6 @@
     <ClInclude Include="CEPtrAutoArray.h">
       <Filter>System Classes</Filter>
     </ClInclude>
-    <ClInclude Include="CEImages.h">
-      <Filter>Interface Casses</Filter>
-    </ClInclude>
     <ClInclude Include="CELanguage.h">
       <Filter>Interface Casses</Filter>
     </ClInclude>
@@ -721,6 +712,21 @@
     </ClInclude>
     <ClInclude Include="event.h">
       <Filter>Core Classes\Events</Filter>
+    </ClInclude>
+    <ClInclude Include="event_device.h">
+      <Filter>Core Classes\Events</Filter>
+    </ClInclude>
+    <ClInclude Include="events_container.h">
+      <Filter>Core Classes\Events</Filter>
+    </ClInclude>
+    <ClInclude Include="event_time.h">
+      <Filter>Core Classes\Events</Filter>
+    </ClInclude>
+    <ClInclude Include="event_system.h">
+      <Filter>Core Classes\Events</Filter>
+    </ClInclude>
+    <ClInclude Include="images.h">
+      <Filter>Interface Casses</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
@@ -833,6 +839,9 @@
       <Filter>Resource Files</Filter>
     </Image>
     <Image Include="res\warning_big.ico">
+      <Filter>Resource Files</Filter>
+    </Image>
+    <Image Include="res\event_device.ico">
       <Filter>Resource Files</Filter>
     </Image>
   </ItemGroup>

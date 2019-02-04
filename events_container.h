@@ -3,14 +3,14 @@
 #pragma once
 
 #include "CEAbstractContainer.h"
-#include "CEEventSystem.h"
-#include "CEEventTime.h"
+#include "event_system.h"
+#include "event_time.h"
 
-class CEEventsContainer : public CEAbstractContainer
+class EventsContainer : public CEAbstractContainer
 {
 public:
-  CEEventsContainer();
-  virtual ~CEEventsContainer();
+  EventsContainer();
+  virtual ~EventsContainer();
 
   void Check( const LPTIME lp_mfcTime );
   virtual void SetColumnsWidth( LPELISTCTRL, int = 0 );
@@ -20,4 +20,4 @@ public:
 
 };
 
-typedef CEEventsContainer* LPEVENTSCONTAINER;
+typedef EventsContainer* LPEVENTSCONTAINER;

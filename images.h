@@ -21,14 +21,13 @@
 #define ICON_FILTER 15
 #define ICON_SCHEDULE_GRAY 16
 
-#define ICON_FTP_FOLDER 17
-#define ICON_FTP_SERVER 18
+#define ICON_EVENT_DEVICE 17
 
-class CEImages
+class Images
 {
 public:
-  CEImages();
-  ~CEImages();
+  Images();
+  ~Images();
 
   CImageList* GetSmallImagesList();
   HICON GetIconMain() const;
@@ -45,4 +44,4 @@ protected:
   HCURSOR	m_hcHand;
 };
 
-typedef CEImages* LPIMAGES;
+typedef Images* LPIMAGES;

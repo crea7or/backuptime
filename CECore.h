@@ -10,7 +10,7 @@
 #include "CESettingsInterface.h"
 #include "CESettingsSystem.h"
 #include "CESettingsWindows.h"
-#include "CEImages.h"
+#include "images.h"
 #include "CEWorksContainer.h"
 
 class CECore
@@ -91,7 +91,7 @@ protected:
   CESettingsInterface m_ceSettingsInterface;
   CESettingsSystem m_ceSettingsSystem;
 
-  CEImages m_ceImages;
+  Images m_ceImages;
   CELanguagesContainer m_ceLanguagesContainer;
 
   LPSCHEDULESCONTAINER mp_ceSchedules;

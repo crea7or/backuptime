@@ -2,24 +2,23 @@
 // CEEventTime.h: interface for the CEEventTime class.
 #pragma once
 
-#include "CEImages.h"
+#include "images.h"
 #include "event.h"
 
-class CEEventTime : public Event
+class EventTime : public Event
 {
 public:
-  CEEventTime();
-  virtual ~CEEventTime();
+  EventTime();
+  virtual ~EventTime();
 
-  CEEventTime& operator=( const CEEventTime& l_ceTask );
-  CEEventTime( const CEEventTime &l_ceTask );
+  EventTime& operator=( const EventTime& l_ceTask );
+  EventTime( const EventTime &l_ceTask );
 
   LPENTRY GetNewCopy();
 
   virtual BOOL GetListDispInfo( LVITEM* lp_mfcListItem );
   virtual int GetImage();
 
-  virtual BOOL Check( const UINT l_uintMessage );
   virtual BOOL Check( const CTime* lp_mfcCheckTime );
   virtual BOOL Edit( DWORD = 0 );
 
@@ -92,4 +91,4 @@ protected:
 
 };
 
-typedef CEEventTime* LPEVENTTIME;
+typedef EventTime* LPEVENTTIME;

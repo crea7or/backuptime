@@ -1,5 +1,5 @@
 //{{NO_DEPENDENCIES}}
-// Microsoft Developer Studio generated include file.
+// Microsoft Visual C++ generated include file.
 // Used by BackUp.rc
 //
 #define IDR_MANIFEST                    1
@@ -37,8 +37,6 @@
 #define IDI_ICON_FILTER                 127
 #define IDI_ICON_FOLDER                 128
 #define IDI_ICON_FOLDER_DYNAMIC         129
-#define IDI_ICON_FTP_FOLDER             130
-#define IDI_ICON_FTP_SERVER             131
 #define IDI_ICON_HELP_SMALL             132
 #define IDI_ICON_INFO                   133
 #define IDI_ICON_INFO_BIG               134
@@ -68,6 +66,8 @@
 #define IDD_19_ACTION_POWER             159
 #define IDD_3F_UPDATER                  162
 #define IDD_1A_ACTION_CREATE_LIST       165
+#define IDI_ICON1                       167
+#define IDI_ICON_EVENT_DEVICE           167
 #define IDC_03_BUTTON_ABOUT             200
 #define IDC_03_BUTTON_DELETE            201
 #define IDC_03_BUTTON_EDIT              202
@@ -378,11 +378,11 @@
 #define IDC_16_EDIT_FULL_VALUE          498
 
 // Next default values for new objects
-//
+// 
 #ifdef APSTUDIO_INVOKED
 #ifndef APSTUDIO_READONLY_SYMBOLS
 #define _APS_3D_CONTROLS                     1
-#define _APS_NEXT_RESOURCE_VALUE        166
+#define _APS_NEXT_RESOURCE_VALUE        168
 #define _APS_NEXT_COMMAND_VALUE         0
 #define _APS_NEXT_CONTROL_VALUE         499
 #define _APS_NEXT_SYMED_VALUE           502

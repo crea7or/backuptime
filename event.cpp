@@ -15,17 +15,6 @@ Event::Event( TYPE_ENTRY l_enType ) : Entry( l_enType )
 Event::~Event()
 {}
 
-Event& Event::operator=( const Event & l_ceEvent )
-{
-  Entry::operator =( l_ceEvent );
-  return *this;
-}
-
-Event::Event( const Event &l_ceEvent ) // copy
-{
-  *this = l_ceEvent;
-}
-
 BOOL Event::GetListDispInfo( LVITEM* lp_mfcListItem )
 {
   BOOL l_boolResult = FALSE;

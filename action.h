@@ -2,7 +2,7 @@
 // CEAction.h: interface for the CEAction class.
 #pragma once
 
-#include "CEImages.h"
+#include "images.h"
 #include "entry.h"
 #include "CEFoldersContainer.h"
 

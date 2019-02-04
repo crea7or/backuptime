@@ -2,17 +2,17 @@
 // CEEventSystem.h: interface for the CEEventSystem class.
 #pragma once
 
-#include "CEImages.h"
+#include "images.h"
 #include "event.h"
 
-class CEEventSystem : public Event
+class EventSystem : public Event
 {
 public:
-  CEEventSystem();
-  virtual ~CEEventSystem();
+  EventSystem();
+  virtual ~EventSystem();
 
-  CEEventSystem& operator=( const CEEventSystem& l_ceTask );
-  CEEventSystem( const CEEventSystem &l_ceTask );
+  EventSystem& operator=( const EventSystem& l_ceTask );
+  EventSystem( const EventSystem &l_ceTask );
 
   LPENTRY GetNewCopy();
 
@@ -24,9 +24,6 @@ public:
   virtual BOOL GetListDispInfo( LVITEM* lp_mfcListItem );
   virtual int GetImage();
 
-  virtual BOOL Check( const UINT l_uintMessage );
-  virtual BOOL Check( const CTime* lp_mfcCheckTime );
-
   void SetEvent( const UINT );
   UINT GetEvent();
 
@@ -36,4 +33,4 @@ protected:
 
 };
 
-typedef CEEventSystem* LPEVENTSYSTEM;
+typedef EventSystem* LPEVENTSYSTEM;

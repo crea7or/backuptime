@@ -1,7 +1,7 @@
 // Document modified at : Sunday, January 12, 2003 01:55:23 AM , by user : Pavel Sokolov , from computer : CREA7OR
 // CEEventsContainer.cpp: implementation of the CEEventsContainer class.
 #include "stdafx.h"
-#include "CEEventsContainer.h"
+#include "events_container.h"
 #include "CEEventTimeDlg.h"
 
 #ifdef _DEBUG
@@ -10,28 +10,28 @@ static char THIS_FILE[] = __FILE__;
 #define new DEBUG_NEW
 #endif
 
-CEEventsContainer::CEEventsContainer()
+EventsContainer::EventsContainer()
 {}
 
-CEEventsContainer::~CEEventsContainer()
+EventsContainer::~EventsContainer()
 {}
 
-LPENTRY CEEventsContainer::GetNew( const TYPE_ENTRY l_enType )
+LPENTRY EventsContainer::GetNew( const TYPE_ENTRY l_enType )
 {
   LPENTRY lp_ceEntry = NULL;
   switch ( l_enType )
   {
     case TYPE_EVENT_SYSTEM:
-      lp_ceEntry = new CEEventSystem;
+      lp_ceEntry = new EventSystem;
       break;
     case TYPE_EVENT_TIME:
-      lp_ceEntry = new CEEventTime;
+      lp_ceEntry = new EventTime;
       break;
   }
   return lp_ceEntry;
 }
 
-void CEEventsContainer::AddListCtrlColumns( CEListCtrl* lp_ceListCtrl, const BOOL l_boolTwoColumns )
+void EventsContainer::AddListCtrlColumns( CEListCtrl* lp_ceListCtrl, const BOOL l_boolTwoColumns )
 {
   CEAbstractContainer::AddListCtrlColumns( lp_ceListCtrl );
   int l_intListCtrlSize;
@@ -72,7 +72,7 @@ void CEEventsContainer::AddListCtrlColumns( CEListCtrl* lp_ceListCtrl, const BOO
   }
 }
 
-void CEEventsContainer::SetColumnsWidth( LPELISTCTRL lp_ceListCtrl, int l_intWidth )
+void EventsContainer::SetColumnsWidth( LPELISTCTRL lp_ceListCtrl, int l_intWidth )
 {
   int l_intListCtrlSize;
   l_intListCtrlSize = l_intWidth / 3;
@@ -80,7 +80,7 @@ void CEEventsContainer::SetColumnsWidth( LPELISTCTRL lp_ceListCtrl, int l_intWid
   lp_ceListCtrl->SetColumnWidth( 1, l_intWidth - l_intListCtrlSize );
 }
 
-void CEEventsContainer::Check( const LPTIME lp_mfcTime )
+void EventsContainer::Check( const LPTIME lp_mfcTime )
 {
   LPEVENT lp_ceEvent;
   lp_ceEvent = dynamic_cast< LPEVENT >( GetFirstEntry());

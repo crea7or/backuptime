@@ -771,13 +771,11 @@ IDI_ICON_TRAY_OFF       ICON                    "res\\tray_off.ico"
 
 IDI_ICON_HELP_SMALL     ICON                    "res\\help_small.ico"
 
-IDI_ICON_FTP_FOLDER     ICON                    "res\\ftp_folder.ico"
-
-IDI_ICON_FTP_SERVER     ICON                    "res\\ftp_server.ico"
-
 IDI_ICON_FOLDER_DYNAMIC ICON                    "res\\folder_dynamic.ico"
 
 IDI_ICON_FOLDER_CUSTOM  ICON                    "res\\folder_custom.ico"
+
+IDI_ICON_EVENT_DEVICE   ICON                    "res\\event_device.ico"
 
 
 /////////////////////////////////////////////////////////////////////////////

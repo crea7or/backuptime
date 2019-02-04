@@ -2,10 +2,10 @@
 // CESchedule.h: interface for the CESchedule class.
 #pragma once
 
-#include "CEImages.h"
+#include "images.h"
 #include "entry.h"
 #include "CEActionsContainer.h"
-#include "CEEventsContainer.h"
+#include "events_container.h"
 
 class CESchedule : public Entry
 {
@@ -47,7 +47,7 @@ protected:
   DWORD m_dwordTicks;
 
   CEActionsContainer m_ceActions;
-  CEEventsContainer m_ceEvents;
+  EventsContainer m_ceEvents;
 };
 
 
