@@ -123,5 +123,5 @@ LPCTSTR CEFolderDynamic::GetAlias()
   l_csConfiguration = l_mfcTime.Format( m_csConfiguration );
   CEFile::ReplaceBadSymbols( &l_csConfiguration );
   m_csAlias += l_csConfiguration;
-  return CEEntry::GetAlias();
+  return Entry::GetAlias();
 }

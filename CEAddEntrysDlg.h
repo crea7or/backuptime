@@ -1,7 +1,7 @@
 // Document modified at : Sunday, May 16, 2010 4:08:46 AM , by user : Pavel Sokolov , from computer : CREA7OR
 #pragma once
 
-#include "CEEntry.h"
+#include "entry.h"
 #include "CEAbstractContainer.h"
 #include "CEResizeDialog.h"
 

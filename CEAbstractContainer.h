@@ -2,7 +2,7 @@
 // CEAbstractContainer.h: interface for the CEAbstractContainer class.
 #pragma once
 
-#include "CEEntry.h"
+#include "entry.h"
 #include "CEListCtrl.h"
 
 class CEAbstractContainer

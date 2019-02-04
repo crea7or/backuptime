@@ -4,7 +4,7 @@
 #include "CEMessage.h"
 #include "CEMessageDlg.h"
 
-CEMessage::CEMessage( LPCTSTR lp_strMessage ) : CEEntry( TYPE_MESSAGE )
+CEMessage::CEMessage( LPCTSTR lp_strMessage ) : Entry( TYPE_MESSAGE )
 {
   if ( lp_strMessage != NULL )
   {
@@ -21,7 +21,7 @@ CEMessage::~CEMessage()
 
 CEMessage& CEMessage::operator=( const CEMessage& l_ceMessage )
 {
-  CEEntry::operator = ( l_ceMessage );
+  Entry::operator = ( l_ceMessage );
   return *this;
 }
 
@@ -90,7 +90,7 @@ BOOL CEMessage::Serialize( CArchive* lp_mfcArchive )
 {
   BOOL l_boolResult = TRUE;
   BYTE l_byteValue;
-  CEEntry::Serialize( lp_mfcArchive );
+  Entry::Serialize( lp_mfcArchive );
   if ( lp_mfcArchive->IsStoring())
   {
     l_byteValue = BYTE( m_enIconType );
@@ -108,7 +108,7 @@ BOOL CEMessage::Serialize( CArchive* lp_mfcArchive )
 
 bool CEMessage::Save( picojson::object& entryObject )
 {
-  CEEntry::Save( entryObject, ( ENTRY_FIELDS )( FIELD_ALIAS | FIELD_DESCRIPTION ));
+  Entry::Save( entryObject, ( ENTRY_FIELDS )( FIELD_ALIAS | FIELD_DESCRIPTION ));
 
   entryObject[ "message_time" ] = picojson::value(( int64_t )m_mfcMessageTime.GetTime());
   entryObject[ "message_icon" ] = picojson::value(( int64_t )( m_enIconType ));
@@ -118,7 +118,7 @@ bool CEMessage::Save( picojson::object& entryObject )
 
 bool CEMessage::Load( picojson::object& entryObject )
 {
-  CEEntry::Load( entryObject );
+  Entry::Load( entryObject );
 
   m_mfcMessageTime = ( __time64_t )picojson::getInt64( entryObject, "message_time", 0 );
   m_enIconType = ( TYPE_MESSAGE_ICON )picojson::getInt64( entryObject, "message_icon", 0 );

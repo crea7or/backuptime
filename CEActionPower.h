@@ -2,9 +2,9 @@
 // CEActionPower.h: interface for the CEActionPower class.
 #pragma once
 
-#include "CEAction.h"
+#include "action.h"
 
-class CEActionPower : public CEAction
+class CEActionPower : public Action
 {
 public:
   CEActionPower();

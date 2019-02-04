@@ -17,7 +17,7 @@ static char THIS_FILE[] = __FILE__;
 //  1 - added differential copy
 #define ACTION_7ZIP_VERSION 1
 
-CEAction7Zip::CEAction7Zip() : CEAction( TYPE_ACTION_7ZIP )
+CEAction7Zip::CEAction7Zip() : Action( TYPE_ACTION_7ZIP )
 {
   m_byteVersion = ACTION_7ZIP_VERSION;
   mp_ceParentCopy = NULL;
@@ -33,8 +33,8 @@ CEAction7Zip::CEAction7Zip( const CEAction7Zip &actionObject ) // copy
 
 CEAction7Zip& CEAction7Zip::operator=( const CEAction7Zip & actionObject )
 {
-  CEEntry::operator =( actionObject );
-  CEAdvancedFilter::operator =( actionObject );
+  Entry::operator =( actionObject );
+  AdvancedFilter::operator =( actionObject );
 
   m_ceSourceFolders = actionObject.m_ceSourceFolders;
   m_ceDestinationFolders = actionObject.m_ceDestinationFolders;
@@ -46,11 +46,11 @@ CEAction7Zip& CEAction7Zip::operator=( const CEAction7Zip & actionObject )
 BOOL CEAction7Zip::Serialize( CArchive* lp_mfcArchive )
 {
   BOOL l_boolResult = TRUE;
-  l_boolResult = CEEntry::Serialize( lp_mfcArchive );
+  l_boolResult = Entry::Serialize( lp_mfcArchive );
 
   if ( l_boolResult && m_byteVersion > 0 )
   {
-    l_boolResult = CEAdvancedFilter::Serialize( lp_mfcArchive );
+    l_boolResult = AdvancedFilter::Serialize( lp_mfcArchive );
   }
 
   if ( l_boolResult )
@@ -66,8 +66,8 @@ BOOL CEAction7Zip::Serialize( CArchive* lp_mfcArchive )
 
 bool CEAction7Zip::Save( picojson::object& entryObject )
 {
-  CEAction::Save( entryObject );
-  CEAdvancedFilter::Save( entryObject );
+  Action::Save( entryObject );
+  AdvancedFilter::Save( entryObject );
 
   m_ceSourceFolders.Save( entryObject,  "source_folders" );
   m_ceDestinationFolders.Save( entryObject, "destination_folders" );
@@ -77,8 +77,8 @@ bool CEAction7Zip::Save( picojson::object& entryObject )
 
 bool CEAction7Zip::Load( picojson::object& entryObject )
 {
-  CEAction::Load( entryObject );
-  CEAdvancedFilter::Load( entryObject );
+  Action::Load( entryObject );
+  AdvancedFilter::Load( entryObject );
 
   m_ceSourceFolders.Load( entryObject, "source_folders" );
   m_ceDestinationFolders.Load( entryObject,"destination_folders" );

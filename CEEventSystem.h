@@ -3,9 +3,9 @@
 #pragma once
 
 #include "CEImages.h"
-#include "CEEvent.h"
+#include "event.h"
 
-class CEEventSystem : public CEEvent
+class CEEventSystem : public Event
 {
 public:
   CEEventSystem();

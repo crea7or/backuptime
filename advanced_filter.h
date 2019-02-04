@@ -10,14 +10,14 @@ enum TYPE_FULL_BACKUPS_AFTER
   enTYPE_BACKUPS_DAYS = 3,
 };
 
-class CEAdvancedFilter
+class AdvancedFilter
 {
 public:
-  CEAdvancedFilter();
-  virtual ~CEAdvancedFilter();
+  AdvancedFilter();
+  virtual ~AdvancedFilter();
 
-  CEAdvancedFilter& operator=( const CEAdvancedFilter& l_ceAdvancedFilter );
-  CEAdvancedFilter( const CEAdvancedFilter &l_ceAdvancedFilter );
+  AdvancedFilter& operator=( const AdvancedFilter& l_ceAdvancedFilter );
+  AdvancedFilter( const AdvancedFilter &l_ceAdvancedFilter );
 
   void SetOptionOnlyNewAndModified( const BOOL l_boolOnlyNewAndModified )
   {
@@ -89,7 +89,7 @@ protected:
   BOOL m_boolNextFullBackup;
 
 
-  CEAdvancedFilter* mp_ceAdvancedFilterParentCopy;
+  AdvancedFilter* mp_ceAdvancedFilterParentCopy;
 };
 
-typedef CEAdvancedFilter* LPADVANCEDFILTER;
+typedef AdvancedFilter* LPADVANCEDFILTER;

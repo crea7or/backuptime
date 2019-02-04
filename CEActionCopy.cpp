@@ -16,7 +16,7 @@ static char THIS_FILE[] = __FILE__;
 //  2 - added differential copy
 #define ACTION_COPY_VERSION 2
 
-CEActionCopy::CEActionCopy() : CEAction( TYPE_ACTION_COPY )
+CEActionCopy::CEActionCopy() : Action( TYPE_ACTION_COPY )
 {
   m_byteVersion = ACTION_COPY_VERSION;
   mp_ceParentCopy = NULL;
@@ -33,8 +33,8 @@ CEActionCopy::CEActionCopy( const CEActionCopy &actionObject ) // copy
 
 CEActionCopy& CEActionCopy::operator=( const CEActionCopy & actionObject )
 {
-  CEEntry::operator =( actionObject );
-  CEAdvancedFilter::operator =( actionObject );
+  Entry::operator =( actionObject );
+  AdvancedFilter::operator =( actionObject );
 
   m_ceSourceFolders = actionObject.m_ceSourceFolders;
   m_ceDestinationFolders = actionObject.m_ceDestinationFolders;
@@ -48,13 +48,13 @@ BOOL CEActionCopy::Serialize( CArchive* lp_mfcArchive )
 {
   BOOL l_boolResult = TRUE;
 
-  l_boolResult = CEEntry::Serialize( lp_mfcArchive );
+  l_boolResult = Entry::Serialize( lp_mfcArchive );
 
   if ( l_boolResult )
   {
     if ( lp_mfcArchive->IsStoring())
     {
-      l_boolResult = CEAdvancedFilter::Serialize( lp_mfcArchive );
+      l_boolResult = AdvancedFilter::Serialize( lp_mfcArchive );
       *lp_mfcArchive << m_boolUnusedOption;
     }
     else
@@ -69,7 +69,7 @@ BOOL CEActionCopy::Serialize( CArchive* lp_mfcArchive )
       }
       else
       {
-        l_boolResult = CEAdvancedFilter::Serialize( lp_mfcArchive );
+        l_boolResult = AdvancedFilter::Serialize( lp_mfcArchive );
         *lp_mfcArchive >> m_boolUnusedOption;
       }
     }
@@ -85,8 +85,8 @@ BOOL CEActionCopy::Serialize( CArchive* lp_mfcArchive )
 
 bool CEActionCopy::Save( picojson::object& entryObject )
 {
-  CEAction::Save( entryObject );
-  CEAdvancedFilter::Save( entryObject );
+  Action::Save( entryObject );
+  AdvancedFilter::Save( entryObject );
 
   m_ceSourceFolders.Save( entryObject, "source_folders" );
   m_ceDestinationFolders.Save( entryObject, "destination_folders" );
@@ -96,8 +96,8 @@ bool CEActionCopy::Save( picojson::object& entryObject )
 
 bool CEActionCopy::Load( picojson::object& entryObject )
 {
-  CEAction::Load( entryObject );
-  CEAdvancedFilter::Load( entryObject );
+  Action::Load( entryObject );
+  AdvancedFilter::Load( entryObject );
 
   m_ceSourceFolders.Load( entryObject, "source_folders" );
   m_ceDestinationFolders.Load( entryObject, "destination_folders" );

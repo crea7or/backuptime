@@ -2,11 +2,11 @@
 // CEActionCopy.h: interface for the CEActionCopy class.
 #pragma once
 
-#include "CEAction.h"
-#include "CEAdvancedFilter.h"
+#include "action.h"
+#include "advanced_filter.h"
 
 
-class CEActionCopy : public CEAction, public CEAdvancedFilter
+class CEActionCopy : public Action, public AdvancedFilter
 {
 public:
   CEActionCopy();

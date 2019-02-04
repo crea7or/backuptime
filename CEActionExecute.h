@@ -2,9 +2,9 @@
 // CEActionExecute.h: interface for the CEActionExecute class.
 #pragma once
 
-#include "CEAction.h"
+#include "action.h"
 
-class CEActionExecute : public CEAction
+class CEActionExecute : public Action
 {
 public:
   CEActionExecute();

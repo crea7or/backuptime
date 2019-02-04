@@ -2,9 +2,9 @@
 // CEActionPause.h: interface for the CEActionPause class.
 #pragma once
 
-#include "CEAction.h"
+#include "action.h"
 
-class CEActionPause : public CEAction
+class CEActionPause : public Action
 {
 public:
   CEActionPause();

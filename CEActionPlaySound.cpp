@@ -11,7 +11,7 @@ static char THIS_FILE[] = __FILE__;
 #define new DEBUG_NEW
 #endif
 
-CEActionPlaySound::CEActionPlaySound() : CEAction( TYPE_ACTION_PLAYSOUND )
+CEActionPlaySound::CEActionPlaySound() : Action( TYPE_ACTION_PLAYSOUND )
 {}
 
 CEActionPlaySound::~CEActionPlaySound()
@@ -19,7 +19,7 @@ CEActionPlaySound::~CEActionPlaySound()
 
 CEActionPlaySound& CEActionPlaySound::operator=( const CEActionPlaySound & actionObject )
 {
-  CEEntry::operator =( actionObject );
+  Entry::operator =( actionObject );
   return *this;
 }
 

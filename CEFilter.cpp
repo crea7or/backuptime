@@ -7,7 +7,7 @@
 
 #define FILTER_VERSION 1
 
-CEFilter::CEFilter() : CEEntry( TYPE_FILTER )
+CEFilter::CEFilter() : Entry( TYPE_FILTER )
 {
   m_boolReadOnly = FALSE;
   SetVersion( FILTER_VERSION );
@@ -18,7 +18,7 @@ CEFilter::~CEFilter()
 
 CEFilter& CEFilter::operator=( const CEFilter& l_ceEntry )
 {
-  CEEntry::operator = ( l_ceEntry );
+  Entry::operator = ( l_ceEntry );
   return *this;
 }
 
@@ -47,7 +47,7 @@ LPENTRY CEFilter::GetNewCopy()
 BOOL CEFilter::Serialize( CArchive* lp_mfcArchive )
 {
   BOOL l_boolResult = TRUE;
-  CEEntry::Serialize( lp_mfcArchive );
+  Entry::Serialize( lp_mfcArchive );
   if ( lp_mfcArchive->IsLoading())
   {
     if ( GetVersion() == 0 )
@@ -61,7 +61,7 @@ BOOL CEFilter::Serialize( CArchive* lp_mfcArchive )
 
 bool CEFilter::Save( picojson::object& entryObject )
 {
-  return CEEntry::Save( entryObject, FIELD_ALIAS );
+  return Entry::Save( entryObject, FIELD_ALIAS );
 }
 
 BOOL CEFilter::GetListDispInfo( LVITEM* lp_mfcListItem )

@@ -11,7 +11,7 @@ static char THIS_FILE[] = __FILE__;
 #define new DEBUG_NEW
 #endif
 
-CEEventTime::CEEventTime() : CEEvent( TYPE_EVENT_TIME )
+CEEventTime::CEEventTime() : Event( TYPE_EVENT_TIME )
 {
   m_mfcActivationTime = CTime::GetCurrentTime();
 
@@ -37,7 +37,7 @@ CEEventTime::~CEEventTime()
 
 CEEventTime& CEEventTime::operator=( const CEEventTime & l_ceEvent )
 {
-  CEEvent::operator =( l_ceEvent );
+  Event::operator =( l_ceEvent );
 
   m_mfcActivationTime = l_ceEvent.m_mfcActivationTime;
   m_mfcLastActivationTime = l_ceEvent.m_mfcLastActivationTime;
@@ -236,7 +236,7 @@ CTime* CEEventTime::GetLastActivationTime()
 BOOL CEEventTime::Serialize( CArchive* lp_mfcArchive )
 {
   BOOL l_boolResult = TRUE;
-  CEEntry::Serialize( lp_mfcArchive );
+  Entry::Serialize( lp_mfcArchive );
   if ( lp_mfcArchive->IsStoring())
   {
     *lp_mfcArchive << m_mfcActivationTime;
@@ -278,7 +278,7 @@ BOOL CEEventTime::Serialize( CArchive* lp_mfcArchive )
 
 bool CEEventTime::Save( picojson::object& entryObject )
 {
-  CEEvent::Save( entryObject );
+  Event::Save( entryObject );
 
   entryObject[ "last_activation_time" ] = picojson::value(( int64_t )m_mfcActivationTime.GetTime());
 
@@ -303,7 +303,7 @@ bool CEEventTime::Save( picojson::object& entryObject )
 
 bool CEEventTime::Load( picojson::object& entryObject )
 {
-  CEEvent::Load( entryObject );
+  Event::Load( entryObject );
 
   m_mfcActivationTime = ( __time64_t )picojson::getInt64( entryObject, "last_activation_time", 0 );
 
@@ -329,7 +329,7 @@ bool CEEventTime::Load( picojson::object& entryObject )
 BOOL CEEventTime::GetListDispInfo( LVITEM* lp_mfcListItem )
 {
   BOOL l_boolResult = FALSE;
-  l_boolResult = CEEvent::GetListDispInfo( lp_mfcListItem );
+  l_boolResult = Event::GetListDispInfo( lp_mfcListItem );
   if ( lp_mfcListItem->mask & LVIF_IMAGE )
   {
     lp_mfcListItem->iImage = GetImage();

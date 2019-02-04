@@ -10,7 +10,7 @@ static char THIS_FILE[] = __FILE__;
 #define new DEBUG_NEW
 #endif
 
-CEActionShowMessage::CEActionShowMessage() : CEAction( TYPE_ACTION_SHOWMESSAGE )
+CEActionShowMessage::CEActionShowMessage() : Action( TYPE_ACTION_SHOWMESSAGE )
 {}
 
 CEActionShowMessage::~CEActionShowMessage()
@@ -18,7 +18,7 @@ CEActionShowMessage::~CEActionShowMessage()
 
 CEActionShowMessage& CEActionShowMessage::operator=( const CEActionShowMessage & actionObject )
 {
-  CEEntry::operator =( actionObject );
+  Entry::operator =( actionObject );
   return *this;
 }
 

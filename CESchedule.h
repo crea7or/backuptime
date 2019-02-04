@@ -3,11 +3,11 @@
 #pragma once
 
 #include "CEImages.h"
-#include "CEEntry.h"
+#include "entry.h"
 #include "CEActionsContainer.h"
 #include "CEEventsContainer.h"
 
-class CESchedule : public CEEntry
+class CESchedule : public Entry
 {
 public:
   CESchedule();

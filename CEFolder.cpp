@@ -6,7 +6,7 @@
 #include "CEFilterDlg.h"
 #include "CEItemsContainer.h"
 
-CEFolder::CEFolder( LPCTSTR lp_strName ) : CEEntry( TYPE_FOLDER )
+CEFolder::CEFolder( LPCTSTR lp_strName ) : Entry( TYPE_FOLDER )
 {
   SetContent( FALSE );
   SetSubFolders( TRUE );
@@ -22,7 +22,7 @@ CEFolder::~CEFolder()
 
 CEFolder& CEFolder::operator=( const CEFolder& l_ceEntry )
 {
-  CEEntry::operator = ( l_ceEntry );
+  Entry::operator = ( l_ceEntry );
   m_ceFilters = l_ceEntry.m_ceFilters;
   m_dword64Size = l_ceEntry.m_dword64Size;
   m_dword64Folders = l_ceEntry.m_dword64Folders;
@@ -77,7 +77,7 @@ LPENTRY CEFolder::GetNewCopy()
 BOOL CEFolder::Serialize( CArchive* lp_mfcArchive )
 {
   BOOL l_boolResult = TRUE;
-  l_boolResult = CEEntry::Serialize( lp_mfcArchive );
+  l_boolResult = Entry::Serialize( lp_mfcArchive );
   if ( lp_mfcArchive->IsStoring())
   {
     *lp_mfcArchive << m_boolContentOnly;
@@ -94,7 +94,7 @@ BOOL CEFolder::Serialize( CArchive* lp_mfcArchive )
 
 bool CEFolder::Save( picojson::object& entryObject )
 {
-  CEEntry::Save( entryObject, (ENTRY_FIELDS)(FIELD_ALIAS | FIELD_DESCRIPTION ));
+  Entry::Save( entryObject, (ENTRY_FIELDS)(FIELD_ALIAS | FIELD_DESCRIPTION ));
 
   entryObject[ "content_only" ] = picojson::value( m_boolContentOnly ? true : false );
   entryObject[ "sub_folders" ] = picojson::value( m_boolSubFolders ? true : false );
@@ -106,7 +106,7 @@ bool CEFolder::Save( picojson::object& entryObject )
 
 bool CEFolder::Load( picojson::object& entryObject )
 {
-  CEEntry::Load( entryObject );
+  Entry::Load( entryObject );
 
   m_boolContentOnly = ( BOOL )picojson::getBool( entryObject, "content_only", false );
   m_boolSubFolders = ( BOOL )picojson::getBool( entryObject, "sub_folders", false );

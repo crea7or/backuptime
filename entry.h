@@ -40,22 +40,22 @@ enum ENTRY_FIELDS : DWORD
   FIELD_ALL = 0xFFFFFFFF,
 };
 
-class CEEntry
+class Entry
 {
 public:
-  CEEntry( TYPE_ENTRY l_enType = TYPE_NULL );
-  virtual ~CEEntry();
+  Entry( TYPE_ENTRY l_enType = TYPE_NULL );
+  virtual ~Entry();
 
   // Copy constructor
-  CEEntry& operator=( const CEEntry& l_ceListEntry );
-  CEEntry( const CEEntry &l_ceListEntry );
+  Entry& operator=( const Entry& l_ceListEntry );
+  Entry( const Entry &l_ceListEntry );
 
   // Getting display information for CListCtrl
   virtual BOOL GetListDispInfo( LVITEM* lp_mfcListItem ) = 0;
   virtual int GetImage() = 0;
 
   // Getting new object
-  virtual CEEntry* GetNewCopy() = 0;
+  virtual Entry* GetNewCopy() = 0;
 
   virtual BOOL Edit( DWORD = 0 ) = 0;
 
@@ -78,7 +78,7 @@ public:
   void SetActive( const BOOL l_boolActive );
   BOOL IsActive();
 
-  static BOOL IsValid( CEEntry* lp_ceEntry );
+  static BOOL IsValid( Entry* lp_ceEntry );
 
   virtual BOOL Serialize( CArchive* lp_mfcArchive );
   virtual bool Save( picojson::object& entryObject );
@@ -125,4 +125,4 @@ protected:
 
 };
 
-typedef CEEntry* LPENTRY;
+typedef Entry* LPENTRY;

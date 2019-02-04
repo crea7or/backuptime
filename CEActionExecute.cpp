@@ -10,7 +10,7 @@ static char THIS_FILE[] = __FILE__;
 #define new DEBUG_NEW
 #endif
 
-CEActionExecute::CEActionExecute() : CEAction( TYPE_ACTION_EXECUTE )
+CEActionExecute::CEActionExecute() : Action( TYPE_ACTION_EXECUTE )
 {}
 
 CEActionExecute::~CEActionExecute()
@@ -23,7 +23,7 @@ CEActionExecute::CEActionExecute( const CEActionExecute &actionObject ) // copy
 
 CEActionExecute& CEActionExecute::operator=( const CEActionExecute & actionObject )
 {
-  CEEntry::operator =( actionObject );
+  Entry::operator =( actionObject );
   m_csArguments = actionObject.m_csArguments;
   return *this;
 }
@@ -42,7 +42,7 @@ void CEActionExecute::SetArguments( LPCTSTR lp_strArguments )
 BOOL CEActionExecute::Serialize( CArchive* lp_mfcArchive )
 {
   BOOL l_boolResult = TRUE;
-  l_boolResult = CEEntry::Serialize( lp_mfcArchive );
+  l_boolResult = Entry::Serialize( lp_mfcArchive );
   if ( lp_mfcArchive->IsStoring())
   {
     *lp_mfcArchive << m_csArguments;
@@ -57,7 +57,7 @@ BOOL CEActionExecute::Serialize( CArchive* lp_mfcArchive )
 
 bool CEActionExecute::Save( picojson::object& entryObject )
 {
-  CEAction::Save( entryObject );
+  Action::Save( entryObject );
 
   if ( m_csArguments.GetLength() > 0 )
   {
@@ -69,7 +69,7 @@ bool CEActionExecute::Save( picojson::object& entryObject )
 
 bool CEActionExecute::Load( picojson::object& entryObject )
 {
-  CEAction::Load( entryObject );
+  Action::Load( entryObject );
 
   m_csArguments = StringUtils::FromUtf8( picojson::getString( entryObject, "arguments", "" )).c_str();
 

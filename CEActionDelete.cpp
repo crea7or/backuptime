@@ -13,7 +13,7 @@ static char THIS_FILE[] = __FILE__;
 
 #define ACTION_DELETE_VERSION 2
 
-CEActionDelete::CEActionDelete() : CEAction( TYPE_ACTION_DELETE )
+CEActionDelete::CEActionDelete() : Action( TYPE_ACTION_DELETE )
 {
   SetVersion( ACTION_DELETE_VERSION );
   m_boolDeleteFolders = TRUE;
@@ -25,7 +25,7 @@ CEActionDelete::~CEActionDelete()
 
 CEActionDelete& CEActionDelete::operator=( const CEActionDelete& actionObject )
 {
-  CEEntry::operator =( actionObject );
+  Entry::operator =( actionObject );
   m_boolDeleteFolders = actionObject.m_boolDeleteFolders;
   m_ceSourceFolders = actionObject.m_ceSourceFolders;
   m_boolDeleteReadOnly = actionObject.m_boolDeleteReadOnly;
@@ -41,7 +41,7 @@ CEActionDelete::CEActionDelete( const CEActionDelete& actionObject )
 BOOL CEActionDelete::Serialize( CArchive* lp_mfcArchive )
 {
   BOOL l_boolResult = TRUE;
-  l_boolResult = CEEntry::Serialize( lp_mfcArchive );
+  l_boolResult = Entry::Serialize( lp_mfcArchive );
   if ( lp_mfcArchive->IsStoring())
   {
     *lp_mfcArchive << m_boolDeleteFolders;
@@ -64,7 +64,7 @@ BOOL CEActionDelete::Serialize( CArchive* lp_mfcArchive )
 
 bool CEActionDelete::Save( picojson::object& entryObject )
 {
-  CEAction::Save( entryObject );
+  Action::Save( entryObject );
 
   entryObject[ "delete_folders" ] = picojson::value( m_boolDeleteFolders ? true : false );
   entryObject[ "delete_read_only" ] = picojson::value( m_boolDeleteReadOnly ? true : false );
@@ -76,7 +76,7 @@ bool CEActionDelete::Save( picojson::object& entryObject )
 
 bool CEActionDelete::Load( picojson::object& entryObject )
 {
-  CEAction::Load( entryObject );
+  Action::Load( entryObject );
 
   m_boolDeleteFolders = ( BOOL )picojson::getBool( entryObject, "delete_folders", false );
   m_boolDeleteReadOnly = ( BOOL )picojson::getBool( entryObject, "delete_read_only", false );

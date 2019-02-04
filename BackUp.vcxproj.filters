@@ -126,9 +126,6 @@
     <ClCompile Include="CEActionShowMessageDlg.cpp">
       <Filter>Core Classes\Actions\Actions Dialogs</Filter>
     </ClCompile>
-    <ClCompile Include="CEAction.cpp">
-      <Filter>Core Classes\Actions</Filter>
-    </ClCompile>
     <ClCompile Include="CEAction7Zip.cpp">
       <Filter>Core Classes\Actions</Filter>
     </ClCompile>
@@ -156,9 +153,6 @@
     <ClCompile Include="CEActionShowMessage.cpp">
       <Filter>Core Classes\Actions</Filter>
     </ClCompile>
-    <ClCompile Include="CEAdvancedFilter.cpp">
-      <Filter>Core Classes\Actions</Filter>
-    </ClCompile>
     <ClCompile Include="CEScheduleDlg.cpp">
       <Filter>Core Classes\Schedules\Schedules Dialogs</Filter>
     </ClCompile>
@@ -170,9 +164,6 @@
     </ClCompile>
     <ClCompile Include="CEEventTimeDlg.cpp">
       <Filter>Core Classes\Events\Events Dialogs</Filter>
-    </ClCompile>
-    <ClCompile Include="CEEvent.cpp">
-      <Filter>Core Classes\Events</Filter>
     </ClCompile>
     <ClCompile Include="CEEventsContainer.cpp">
       <Filter>Core Classes\Events</Filter>
@@ -250,9 +241,6 @@
       <Filter>Core Classes</Filter>
     </ClCompile>
     <ClCompile Include="CECore.cpp">
-      <Filter>Core Classes</Filter>
-    </ClCompile>
-    <ClCompile Include="CEEntry.cpp">
       <Filter>Core Classes</Filter>
     </ClCompile>
     <ClCompile Include="CButtonST.cpp">
@@ -393,6 +381,18 @@
     <ClCompile Include="picojson_utils.cpp">
       <Filter>System Classes</Filter>
     </ClCompile>
+    <ClCompile Include="action.cpp">
+      <Filter>Core Classes\Actions</Filter>
+    </ClCompile>
+    <ClCompile Include="entry.cpp">
+      <Filter>Core Classes</Filter>
+    </ClCompile>
+    <ClCompile Include="advanced_filter.cpp">
+      <Filter>Core Classes\Actions</Filter>
+    </ClCompile>
+    <ClCompile Include="event.cpp">
+      <Filter>Core Classes\Events</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="BackUp.h">
@@ -440,9 +440,6 @@
     <ClInclude Include="CEActionShowMessageDlg.h">
       <Filter>Core Classes\Actions\Actions Dialogs</Filter>
     </ClInclude>
-    <ClInclude Include="CEAction.h">
-      <Filter>Core Classes\Actions</Filter>
-    </ClInclude>
     <ClInclude Include="CEAction7Zip.h">
       <Filter>Core Classes\Actions</Filter>
     </ClInclude>
@@ -470,9 +467,6 @@
     <ClInclude Include="CEActionShowMessage.h">
       <Filter>Core Classes\Actions</Filter>
     </ClInclude>
-    <ClInclude Include="CEAdvancedFilter.h">
-      <Filter>Core Classes\Actions</Filter>
-    </ClInclude>
     <ClInclude Include="CEScheduleDlg.h">
       <Filter>Core Classes\Schedules\Schedules Dialogs</Filter>
     </ClInclude>
@@ -484,9 +478,6 @@
     </ClInclude>
     <ClInclude Include="CEEventTimeDlg.h">
       <Filter>Core Classes\Events\Events Dialogs</Filter>
-    </ClInclude>
-    <ClInclude Include="CEEvent.h">
-      <Filter>Core Classes\Events</Filter>
     </ClInclude>
     <ClInclude Include="CEEventsContainer.h">
       <Filter>Core Classes\Events</Filter>
@@ -564,9 +555,6 @@
       <Filter>Core Classes</Filter>
     </ClInclude>
     <ClInclude Include="CECore.h">
-      <Filter>Core Classes</Filter>
-    </ClInclude>
-    <ClInclude Include="CEEntry.h">
       <Filter>Core Classes</Filter>
     </ClInclude>
     <ClInclude Include="CButtonST.h">
@@ -721,6 +709,18 @@
     </ClInclude>
     <ClInclude Include="string_utils.h">
       <Filter>System Classes</Filter>
+    </ClInclude>
+    <ClInclude Include="action.h">
+      <Filter>Core Classes\Actions</Filter>
+    </ClInclude>
+    <ClInclude Include="entry.h">
+      <Filter>Core Classes</Filter>
+    </ClInclude>
+    <ClInclude Include="advanced_filter.h">
+      <Filter>Core Classes\Actions</Filter>
+    </ClInclude>
+    <ClInclude Include="event.h">
+      <Filter>Core Classes\Events</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

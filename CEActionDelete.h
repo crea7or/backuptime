@@ -2,9 +2,9 @@
 // CEActionDelete.h: interface for the CEActionDelete class.
 #pragma once
 
-#include "CEAction.h"
+#include "action.h"
 
-class CEActionDelete : public CEAction
+class CEActionDelete : public Action
 {
 public:
   CEActionDelete();

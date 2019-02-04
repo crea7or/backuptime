@@ -2,9 +2,9 @@
 // CEActionPlaySound.h: interface for the CEActionPlaySound class.
 #pragma once
 
-#include "CEAction.h"
+#include "action.h"
 
-class CEActionPlaySound : public CEAction
+class CEActionPlaySound : public Action
 {
 public:
   CEActionPlaySound();

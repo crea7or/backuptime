@@ -2,10 +2,10 @@
 // CEFolder.h: interface for the CEFolder class.
 #pragma once
 
-#include "CEEntry.h"
+#include "entry.h"
 #include "CEFiltersContainer.h"
 
-class CEFolder : public CEEntry
+class CEFolder : public Entry
 {
 public:
   CEFolder( LPCTSTR lp_strName = NULL );

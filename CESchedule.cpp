@@ -12,7 +12,7 @@ static char THIS_FILE[] = __FILE__;
 
 #define SCHEDULE_VERSION 1
 
-CESchedule::CESchedule() : CEEntry( TYPE_SCHEDULE )
+CESchedule::CESchedule() : Entry( TYPE_SCHEDULE )
 {
   SetActive( TRUE );
   SetDeleteAfterEvent( FALSE );
@@ -32,7 +32,7 @@ LPENTRY CESchedule::GetNewCopy()
 BOOL CESchedule::Serialize( CArchive* lp_mfcArchive )
 {
   BOOL l_boolResult = TRUE;
-  CEEntry::Serialize( lp_mfcArchive );
+  Entry::Serialize( lp_mfcArchive );
 
   if ( lp_mfcArchive->IsStoring() == FALSE )
   {
@@ -52,7 +52,7 @@ BOOL CESchedule::Serialize( CArchive* lp_mfcArchive )
 
 bool CESchedule::Save( picojson::object& entryObject )
 {
-  CEEntry::Save( entryObject, ( ENTRY_FIELDS )( FIELD_ALIAS | FIELD_ACTIVE ) );
+  Entry::Save( entryObject, ( ENTRY_FIELDS )( FIELD_ALIAS | FIELD_ACTIVE ) );
 
   entryObject[ "last_activation_time" ] = picojson::value(( int64_t )m_mfcLastActivationTime.GetTime());
   entryObject[ "delete_after_event" ] = picojson::value( m_boolDeleteAfterEvent ? true : false );
@@ -65,7 +65,7 @@ bool CESchedule::Save( picojson::object& entryObject )
 
 bool CESchedule::Load( picojson::object& entryObject )
 {
-  CEEntry::Load( entryObject );
+  Entry::Load( entryObject );
 
   m_mfcLastActivationTime = ( __time64_t )picojson::getInt64( entryObject, "last_activation_time", 0 );
   m_boolDeleteAfterEvent = ( BOOL )picojson::getBool( entryObject, "delete_after_event", false );

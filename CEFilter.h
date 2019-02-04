@@ -2,9 +2,9 @@
 // CEFilter.h: interface for the CEFilter class.
 #pragma once
 
-#include "CEEntry.h"
+#include "entry.h"
 
-class CEFilter : public CEEntry
+class CEFilter : public Entry
 {
 public:
   CEFilter();

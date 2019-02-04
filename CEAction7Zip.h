@@ -2,9 +2,9 @@
 // CEAction7Zip.h: interface for the CEAction7Zip class.
 #pragma once
 
-#include "CEAction.h"
+#include "action.h"
 
-class CEAction7Zip : public CEAction, public CEAdvancedFilter
+class CEAction7Zip : public Action, public AdvancedFilter
 {
 public:
   CEAction7Zip();

@@ -1,7 +1,7 @@
 // Document modified at : Sunday, March 21, 2010 3:28:59 PM , by user : Pavel Sokolov , from computer : CREA7OR
 // CEAction.cpp: implementation of the CEAction class.
 #include "stdafx.h"
-#include "CEAction.h"
+#include "action.h"
 
 #ifdef _DEBUG
 #undef THIS_FILE
@@ -9,7 +9,7 @@ static char THIS_FILE[] = __FILE__;
 #define new DEBUG_NEW
 #endif
 
-CEAction::CEAction( TYPE_ENTRY l_enType ) : CEEntry( l_enType )
+Action::Action( TYPE_ENTRY l_enType ) : Entry( l_enType )
 {
   m_boolReadOnly = TRUE;
   m_dwordActionErrors = 0;
@@ -18,10 +18,10 @@ CEAction::CEAction( TYPE_ENTRY l_enType ) : CEEntry( l_enType )
   Core()->GetLanguage()->GetString( 0x80, BYTE( l_enType + 2 ), &m_csDescription );
 }
 
-CEAction::~CEAction()
+Action::~Action()
 {}
 
-BOOL CEAction::GetListDispInfo( LVITEM* lp_mfcListItem )
+BOOL Action::GetListDispInfo( LVITEM* lp_mfcListItem )
 {
   BOOL l_boolResult = TRUE;
   if ( lp_mfcListItem->mask & LVIF_TEXT )

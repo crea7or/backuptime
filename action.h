@@ -3,14 +3,14 @@
 #pragma once
 
 #include "CEImages.h"
-#include "CEEntry.h"
+#include "entry.h"
 #include "CEFoldersContainer.h"
 
-class CEAction : public CEEntry
+class Action : public Entry
 {
 public:
-  CEAction( TYPE_ENTRY l_enType = TYPE_NULL );
-  virtual ~CEAction();
+  Action( TYPE_ENTRY l_enType = TYPE_NULL );
+  virtual ~Action();
 
   virtual LPENTRY GetNewCopy() = 0;
   virtual BOOL StartAction() = 0;
@@ -45,4 +45,4 @@ private:
 
 };
 
-typedef CEAction* LPACTION;
+typedef Action* LPACTION;

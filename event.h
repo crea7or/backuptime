@@ -2,16 +2,16 @@
 // CEEvent.h: interface for the CEEvent class.
 #pragma once
 
-#include "CEEntry.h"
+#include "entry.h"
 
-class CEEvent : public  CEEntry
+class Event : public  Entry
 {
 public:
-  CEEvent( TYPE_ENTRY l_enType = TYPE_NULL );
-  virtual ~CEEvent();
+  Event( TYPE_ENTRY l_enType = TYPE_NULL );
+  virtual ~Event();
 
-  CEEvent& operator=( const CEEvent& l_ceTask );
-  CEEvent( const CEEvent &l_ceTask );
+  Event& operator=( const Event& l_ceTask );
+  Event( const Event &l_ceTask );
 
   LPENTRY GetNewCopy() = 0;
   BOOL GetListDispInfo( LVITEM* lp_mfcListItem );
@@ -21,4 +21,4 @@ public:
   virtual BOOL Check( const CTime* lp_mfcCheckTime ) = 0;
 };
 
-typedef CEEvent* LPEVENT;
+typedef Event* LPEVENT;

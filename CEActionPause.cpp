@@ -10,7 +10,7 @@ static char THIS_FILE[] = __FILE__;
 #define new DEBUG_NEW
 #endif
 
-CEActionPause::CEActionPause() : CEAction( TYPE_ACTION_PAUSE )
+CEActionPause::CEActionPause() : Action( TYPE_ACTION_PAUSE )
 {
   m_dwordMilliseconds = 1;
 }
@@ -27,7 +27,7 @@ CEActionPause::CEActionPause( const CEActionPause &actionObject ) // copy
 
 CEActionPause& CEActionPause::operator=( const CEActionPause & actionObject )
 {
-  CEEntry::operator =( actionObject );
+  Entry::operator =( actionObject );
   m_dwordMilliseconds = actionObject.m_dwordMilliseconds;
   return *this;
 }
@@ -45,7 +45,7 @@ void CEActionPause::SetPause( DWORD l_dwordMilliseconds )
 BOOL CEActionPause::Serialize( CArchive* lp_mfcArchive )
 {
   BOOL l_boolResult = TRUE;
-  l_boolResult = CEEntry::Serialize( lp_mfcArchive );
+  l_boolResult = Entry::Serialize( lp_mfcArchive );
   if ( lp_mfcArchive->IsStoring())
   {
     *lp_mfcArchive << m_dwordMilliseconds;
@@ -59,7 +59,7 @@ BOOL CEActionPause::Serialize( CArchive* lp_mfcArchive )
 
 bool CEActionPause::Save( picojson::object& entryObject )
 {
-  CEAction::Save( entryObject );
+  Action::Save( entryObject );
 
   entryObject[ "milliseconds" ] = picojson::value(( int64_t )m_dwordMilliseconds );
 
@@ -68,7 +68,7 @@ bool CEActionPause::Save( picojson::object& entryObject )
 
 bool CEActionPause::Load( picojson::object& entryObject )
 {
-  CEAction::Load( entryObject );
+  Action::Load( entryObject );
 
   m_dwordMilliseconds = ( UINT )picojson::getInt64( entryObject, "milliseconds", 0 );
 

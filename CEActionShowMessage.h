@@ -2,9 +2,9 @@
 // CEActionShowMessage.h: interface for the CEActionShowMessage class.
 #pragma once
 
-#include "CEAction.h"
+#include "action.h"
 
-class CEActionShowMessage : public CEAction
+class CEActionShowMessage : public Action
 {
 public:
   CEActionShowMessage();

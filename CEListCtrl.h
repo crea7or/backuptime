@@ -1,7 +1,7 @@
 // Document modified at : Tuesday, March 24, 2009 11:56:18 PM , by user : Pavel Sokolov , from computer : CREA7OR
 #pragma once
 
-#include "CEEntry.h"
+#include "entry.h"
 
 class CEAbstractContainer;
 

@@ -107,7 +107,7 @@ BOOL CEFolderCustom::Edit( DWORD l_dwordValue )
 LPCTSTR CEFolderCustom::GetAlias()
 {
   MakePreview( &m_csAlias, m_boolRegMode, m_csDescription, m_csConfiguration, m_byteHkey );
-  return CEEntry::GetAlias();
+  return Entry::GetAlias();
 }
 
 void CEFolderCustom::MakePreview( LPSTRING lp_csString, BOOL l_boolRegMode, LPCTSTR lp_strDescription, LPCTSTR lp_strConfiguration, BYTE l_byteHkey )

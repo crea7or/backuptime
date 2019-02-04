@@ -10,7 +10,7 @@ static char THIS_FILE[] = __FILE__;
 #define new DEBUG_NEW
 #endif
 
-CEActionPower::CEActionPower() : CEAction( TYPE_ACTION_POWER )
+CEActionPower::CEActionPower() : Action( TYPE_ACTION_POWER )
 {
   SetOperation( 0 );
   SetHibernate( FALSE );
@@ -22,7 +22,7 @@ CEActionPower::~CEActionPower()
 
 CEActionPower& CEActionPower::operator=( const CEActionPower & actionObject )
 {
-  CEEntry::operator =( actionObject );
+  Entry::operator =( actionObject );
 
   m_boolHibernate = actionObject.m_boolHibernate;
   m_boolForce = actionObject.m_boolForce;
@@ -39,7 +39,7 @@ CEActionPower::CEActionPower( const CEActionPower &actionObject ) // copy
 BOOL CEActionPower::Serialize( CArchive* lp_mfcArchive )
 {
   BOOL l_boolResult = TRUE;
-  l_boolResult = CEEntry::Serialize( lp_mfcArchive );
+  l_boolResult = Entry::Serialize( lp_mfcArchive );
   if ( lp_mfcArchive->IsStoring())
   {
     *lp_mfcArchive << m_boolHibernate;
@@ -57,7 +57,7 @@ BOOL CEActionPower::Serialize( CArchive* lp_mfcArchive )
 
 bool CEActionPower::Save( picojson::object& entryObject )
 {
-  CEAction::Save( entryObject );
+  Action::Save( entryObject );
 
   entryObject[ "hibernate" ] = picojson::value( m_boolHibernate ? true : false );
   entryObject[ "force" ] = picojson::value( m_boolForce ? true : false );
@@ -68,7 +68,7 @@ bool CEActionPower::Save( picojson::object& entryObject )
 
 bool CEActionPower::Load( picojson::object& entryObject )
 {
-  CEAction::Load( entryObject );
+  Action::Load( entryObject );
 
   m_boolHibernate = ( BOOL )picojson::getBool( entryObject, "hibernate", false );
   m_boolForce = ( BOOL )picojson::getBool( entryObject, "force", false );

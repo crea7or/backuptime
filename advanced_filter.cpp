@@ -1,7 +1,7 @@
 // Document modified at : Wednesday, May 05, 2010 11:44:39 PM , by user : Pavel Sokolov , from computer : CREA7OR
 // CEAdvancedFilter.cpp: implementation of the CEAdvancedFilter class.
 #include "stdafx.h"
-#include "CEAdvancedFilter.h"
+#include "advanced_filter.h"
 
 #ifdef _DEBUG
 #undef THIS_FILE
@@ -11,7 +11,7 @@ static char THIS_FILE[] = __FILE__;
 
 #define ADVANCED_FILTER_VERSION 0
 
-CEAdvancedFilter::CEAdvancedFilter()
+AdvancedFilter::AdvancedFilter()
 {
   m_boolOnlyNewAndModified = FALSE;
 
@@ -27,15 +27,15 @@ CEAdvancedFilter::CEAdvancedFilter()
   m_boolNextFullBackup = FALSE;
 }
 
-CEAdvancedFilter::~CEAdvancedFilter()
+AdvancedFilter::~AdvancedFilter()
 {}
 
-CEAdvancedFilter::CEAdvancedFilter( const CEAdvancedFilter &actionObject ) // copy
+AdvancedFilter::AdvancedFilter( const AdvancedFilter &actionObject ) // copy
 {
   *this = actionObject;
 }
 
-CEAdvancedFilter& CEAdvancedFilter::operator=( const CEAdvancedFilter & actionObject )
+AdvancedFilter& AdvancedFilter::operator=( const AdvancedFilter & actionObject )
 {
   m_dwordCopyFullSourceEveryValue = actionObject.m_dwordCopyFullSourceEveryValue;
   m_dwordCopyFullSourceEveryType = actionObject.m_dwordCopyFullSourceEveryType;
@@ -49,7 +49,7 @@ CEAdvancedFilter& CEAdvancedFilter::operator=( const CEAdvancedFilter & actionOb
   return *this;
 }
 
-BOOL CEAdvancedFilter::Serialize( CArchive* lp_mfcArchive )
+BOOL AdvancedFilter::Serialize( CArchive* lp_mfcArchive )
 {
   BOOL l_boolResult = TRUE;
 
@@ -79,7 +79,7 @@ BOOL CEAdvancedFilter::Serialize( CArchive* lp_mfcArchive )
   return l_boolResult;
 }
 
-bool CEAdvancedFilter::Save( picojson::object& entryObject )
+bool AdvancedFilter::Save( picojson::object& entryObject )
 {
   entryObject[ "only_new_and_modified" ] = picojson::value( m_boolOnlyNewAndModified ? true : false );
   entryObject[ "copy_full_source_every_value" ] = picojson::value(( int64_t )m_dwordCopyFullSourceEveryValue );
@@ -92,7 +92,7 @@ bool CEAdvancedFilter::Save( picojson::object& entryObject )
   return true;
 }
 
-bool CEAdvancedFilter::Load( picojson::object& entryObject )
+bool AdvancedFilter::Load( picojson::object& entryObject )
 {
   m_boolOnlyNewAndModified = ( BOOL )picojson::getBool( entryObject, "only_new_and_modified", false );
   m_dwordCopyFullSourceEveryValue = ( DWORD )picojson::getInt64( entryObject, "copy_full_source_every_value", 0 );
@@ -106,7 +106,7 @@ bool CEAdvancedFilter::Load( picojson::object& entryObject )
   return true;
 }
 
-void CEAdvancedFilter::CalculateFullBackup( FILETIME* lp_stCurrentFileTime )
+void AdvancedFilter::CalculateFullBackup( FILETIME* lp_stCurrentFileTime )
 {
   DWORD l_dwordFullBackUpSeconds = 0;
   // precalculate time of next backup
@@ -148,7 +148,7 @@ void CEAdvancedFilter::CalculateFullBackup( FILETIME* lp_stCurrentFileTime )
   // precalculate time of next backup
 }
 
-void CEAdvancedFilter::UpdateValues( FILETIME* lp_stCurrentFileTime )
+void AdvancedFilter::UpdateValues( FILETIME* lp_stCurrentFileTime )
 {
   m_stTimeOfLastBackup = *lp_stCurrentFileTime;
   if ( m_dwordCopyFullSourceEveryValue != 0 && m_dwordCopyFullSourceEveryType == enTYPE_BACKUPS_COUNT )

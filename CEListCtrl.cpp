@@ -100,7 +100,7 @@ BOOL CEListCtrl::CtrlAddItem( const LPENTRY lp_ceItem )
   int l_intItem = InsertItem( &l_stListItem );
   if ( l_intItem != -1 )
   {
-    if ( CEEntry::IsValid( lp_ceItem ))
+    if ( Entry::IsValid( lp_ceItem ))
     {
       lp_ceItem->SetListItem( l_intItem );
       CheckColumnsWidth();
@@ -177,7 +177,7 @@ BOOL CEListCtrl::DeleteAllItems()
     for ( int l_intIndex = 0; l_intIndex < l_intItemsCount; l_intIndex++ )
     {
       lp_ceEntry = reinterpret_cast< LPENTRY >( GetItemData( l_intIndex ));
-      if ( CEEntry::IsValid( lp_ceEntry ))
+      if ( Entry::IsValid( lp_ceEntry ))
       {
         lp_ceEntry->SetListItem( -1 );
       }
@@ -211,7 +211,7 @@ void CEListCtrl::OnGetdispinfo( NMHDR* pNMHDR, LRESULT* pResult )
 
   LVITEM* pItem = &pLVDispInfo->item;
   LPENTRY lp_ceEntry = reinterpret_cast< LPENTRY >( pItem->lParam );
-  if ( CEEntry::IsValid( lp_ceEntry ))
+  if ( Entry::IsValid( lp_ceEntry ))
   {
     lp_ceEntry->GetListDispInfo( pItem );
   }

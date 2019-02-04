@@ -2,7 +2,7 @@
 // CEMessage.h: interface for the CEMessage class.
 #pragma once
 
-#include "CEEntry.h"
+#include "entry.h"
 
 enum TYPE_MESSAGE_ICON
 {
@@ -12,7 +12,7 @@ enum TYPE_MESSAGE_ICON
   MICON_ERROR = 3
 };
 
-class CEMessage : public CEEntry
+class CEMessage : public Entry
 {
 public:
   CEMessage( LPCTSTR lp_strMessage = NULL );

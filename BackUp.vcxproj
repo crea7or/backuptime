@@ -159,7 +159,7 @@
     <ClCompile Include="BackUpDlg.cpp" />
     <ClCompile Include="CButtonST.cpp" />
     <ClCompile Include="CEAbstractContainer.cpp" />
-    <ClCompile Include="CEAction.cpp" />
+    <ClCompile Include="action.cpp" />
     <ClCompile Include="CEAction7Zip.cpp" />
     <ClCompile Include="CEAction7ZipDlg.cpp" />
     <ClCompile Include="CEActionCopy.cpp" />
@@ -179,7 +179,7 @@
     <ClCompile Include="CEActionShowMessage.cpp" />
     <ClCompile Include="CEActionShowMessageDlg.cpp" />
     <ClCompile Include="CEAddEntrysDlg.cpp" />
-    <ClCompile Include="CEAdvancedFilter.cpp" />
+    <ClCompile Include="advanced_filter.cpp" />
     <ClCompile Include="CEAdvButton.cpp" />
     <ClCompile Include="CEBmpButton.cpp">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</ExcludedFromBuild>
@@ -188,9 +188,9 @@
     <ClCompile Include="CECheckStatic.cpp" />
     <ClCompile Include="CECore.cpp" />
     <ClCompile Include="CEDialog.cpp" />
-    <ClCompile Include="CEEntry.cpp" />
+    <ClCompile Include="entry.cpp" />
     <ClCompile Include="CEError.cpp" />
-    <ClCompile Include="CEEvent.cpp" />
+    <ClCompile Include="event.cpp" />
     <ClCompile Include="CEEventsContainer.cpp" />
     <ClCompile Include="CEEventSystem.cpp" />
     <ClCompile Include="CEEventTime.cpp" />
@@ -270,7 +270,7 @@
     <ClInclude Include="BackUpDlg.h" />
     <ClInclude Include="CButtonST.h" />
     <ClInclude Include="CEAbstractContainer.h" />
-    <ClInclude Include="CEAction.h" />
+    <ClInclude Include="action.h" />
     <ClInclude Include="CEAction7Zip.h" />
     <ClInclude Include="CEAction7ZipDlg.h" />
     <ClInclude Include="CEActionCopy.h" />
@@ -290,7 +290,7 @@
     <ClInclude Include="CEActionShowMessage.h" />
     <ClInclude Include="CEActionShowMessageDlg.h" />
     <ClInclude Include="CEAddEntrysDlg.h" />
-    <ClInclude Include="CEAdvancedFilter.h" />
+    <ClInclude Include="advanced_filter.h" />
     <ClInclude Include="CEAdvButton.h" />
     <ClInclude Include="CEBmpButton.h">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</ExcludedFromBuild>
@@ -300,9 +300,9 @@
     <ClInclude Include="CECore.h" />
     <ClInclude Include="CECriticalSection.h" />
     <ClInclude Include="CEDialog.h" />
-    <ClInclude Include="CEEntry.h" />
+    <ClInclude Include="entry.h" />
     <ClInclude Include="CEError.h" />
-    <ClInclude Include="CEEvent.h" />
+    <ClInclude Include="event.h" />
     <ClInclude Include="CEEventsContainer.h" />
     <ClInclude Include="CEEventSystem.h" />
     <ClInclude Include="CEEventTime.h" />

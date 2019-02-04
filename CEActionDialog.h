@@ -2,7 +2,7 @@
 #pragma once
 
 #include "resource.h"
-#include "CEAction.h"
+#include "action.h"
 #include "CEResizeDialog.h"
 
 enum ACTION_DLG_FLAG
