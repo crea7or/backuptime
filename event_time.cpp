@@ -340,9 +340,13 @@ BOOL EventTime::Check( const EVENT_DATA* dataPtr ) // Zero seconds in container!
 {
   BOOL result = FALSE;
   SetActive( FALSE );
-  if ( lastActivationTime.data != dataPtr->DATA.time.data )
+
+  // recreate compact time object
+  COMPACT_TIME ct( dataPtr->DATA.compactTime );
+
+  if ( lastActivationTime != ct )
   {
-    if ( CheckForWeekDay( dataPtr->DATA.time.GetDayOfWeek()) )
+    if ( CheckForWeekDay( ct.GetDayOfWeek()) )
     {
       if ( m_boolPereodicityFilter )
       {

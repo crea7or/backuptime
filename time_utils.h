@@ -103,6 +103,12 @@ struct COMPACT_TIME
     FromSystemTime( st );
   }
 
+  // construct directly from internal data
+  COMPACT_TIME( const uint32_t value )
+  {
+    data = value;
+  }
+
   COMPACT_TIME( const SYSTEMTIME& st )
   {
     FromSystemTime( st );
@@ -116,3 +122,44 @@ struct COMPACT_TIME
 
   uint32_t data;
 };
+
+bool operator==( const COMPACT_TIME& one, const COMPACT_TIME& two )
+{
+  return one.data == two.data;
+}
+
+bool operator!=( const COMPACT_TIME& one, const COMPACT_TIME& two )
+{
+  return one.data != two.data;
+}
+
+void UnixTimeToFileTime( __time64_t t, LPFILETIME pft )
+{
+  uint64_t ll;
+  ll = Int32x32To64( t, 10000000 ) + 116444736000000000;
+  pft->dwLowDateTime = ( DWORD )ll;
+  pft->dwHighDateTime = ll >> 32;
+}
+
+void UnixTimeToSystemTime( __time64_t t, LPSYSTEMTIME pst )
+{
+  FILETIME ft;
+  UnixTimeToFileTime( t, &ft );
+  FileTimeToSystemTime( &ft, pst );
+}
+/*
+void FileTimeToUnixTime( LPFILETIME pft, __time64_t t )
+{
+  uint64_t ll;
+  ll = Int32x32To64( t, 10000000 ) + 116444736000000000;
+  pft->dwLowDateTime = ( DWORD )ll;
+  pft->dwHighDateTime = ll >> 32;
+}
+
+void SystemTimeToUnixTime( LPSYSTEMTIME pst, __time64_t t )
+{
+  FILETIME ft;
+  UnixTimeToFileTime( t, &ft );
+  FileTimeToSystemTime( &ft, pst );
+}
+*/

@@ -728,6 +728,9 @@
     <ClInclude Include="abstract_container.h">
       <Filter>Core Classes</Filter>
     </ClInclude>
+    <ClInclude Include="time_utils.h">
+      <Filter>System Classes</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <Image Include="res\Action.ico">

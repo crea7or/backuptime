@@ -365,6 +365,7 @@
     <ClInclude Include="Resource.h" />
     <ClInclude Include="StdAfx.h" />
     <ClInclude Include="string_utils.h" />
+    <ClInclude Include="time_utils.h" />
   </ItemGroup>
   <ItemGroup>
     <Image Include="res\Action.ico" />
