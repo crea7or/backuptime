@@ -21,7 +21,7 @@ public:
   LPCTSTR GetArguments();
   void SetArguments( LPCTSTR );
 
-  virtual BOOL Serialize( CArchive* lp_mfcArchive );
+  virtual BOOL Serialize( CArchive* mfcArchivePtr );
   virtual bool Save( picojson::object& entryObject );
   virtual bool Load( picojson::object& entryObject );
 

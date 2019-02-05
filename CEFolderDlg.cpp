@@ -207,8 +207,8 @@ void CEFolderDlg::OnItemchangedListFilters( NMHDR* /*pNMHDR*/, LRESULT* pResult 
 void CEFolderDlg::ChangeFiltersSelection()
 {
   BOOL l_boolEnable = FALSE;
-  LPENTRY lp_ceEntry = mp_ceFolder->GetFilters()->GetEntryFromList( &m_ctrlFiltersList );
-  if ( lp_ceEntry != NULL )
+  LPENTRY entryPtr = mp_ceFolder->GetFilters()->GetEntryFromList( &m_ctrlFiltersList );
+  if ( entryPtr != NULL )
   {
     l_boolEnable = TRUE;
   }

@@ -38,28 +38,28 @@ CEActionDelete::CEActionDelete( const CEActionDelete& actionObject )
   *this = actionObject;
 }
 
-BOOL CEActionDelete::Serialize( CArchive* lp_mfcArchive )
+BOOL CEActionDelete::Serialize( CArchive* mfcArchivePtr )
 {
-  BOOL l_boolResult = TRUE;
-  l_boolResult = Entry::Serialize( lp_mfcArchive );
-  if ( lp_mfcArchive->IsStoring())
+  BOOL result = TRUE;
+  result = Entry::Serialize( mfcArchivePtr );
+  if ( mfcArchivePtr->IsStoring())
   {
-    *lp_mfcArchive << m_boolDeleteFolders;
-    *lp_mfcArchive << m_boolDeleteReadOnly;
+    *mfcArchivePtr << m_boolDeleteFolders;
+    *mfcArchivePtr << m_boolDeleteReadOnly;
   }
   else
   {
-    *lp_mfcArchive >> m_boolDeleteFolders;
+    *mfcArchivePtr >> m_boolDeleteFolders;
     if ( GetVersion() >= ACTION_DELETE_VERSION )
     {
-      *lp_mfcArchive >> m_boolDeleteReadOnly;
+      *mfcArchivePtr >> m_boolDeleteReadOnly;
     }
   }
 
   SetVersion( ACTION_DELETE_VERSION );
 
-  m_ceSourceFolders.Serialize( lp_mfcArchive );
-  return l_boolResult;
+  m_ceSourceFolders.Serialize( mfcArchivePtr );
+  return result;
 }
 
 bool CEActionDelete::Save( picojson::object& entryObject )
@@ -88,14 +88,14 @@ bool CEActionDelete::Load( picojson::object& entryObject )
 
 LPENTRY CEActionDelete::GetNewCopy()
 {
-  LPACTIONDELETE lp_ceEntry = new CEActionDelete;
-  *lp_ceEntry = *this;
-  return lp_ceEntry;
+  LPACTIONDELETE entryPtr = new CEActionDelete;
+  *entryPtr = *this;
+  return entryPtr;
 }
 
 BOOL CEActionDelete::StartAction()
 {
-  BOOL l_boolResult = TRUE;
+  BOOL result = TRUE;
   CEItemsContainer l_ceItemsContainerSrc;
   l_ceItemsContainerSrc.AddFoldersContainer( GetSourceFolders());
   LPITEMROOT lp_ceItemRoot;
@@ -110,7 +110,7 @@ BOOL CEActionDelete::StartAction()
 
     if ( !lp_ceItemRoot->RemoveItemsLocaly( TYPE_ITEM_FILE, m_boolDeleteReadOnly, this ))
     {
-      l_boolResult = FALSE;
+      result = FALSE;
     }
 
     CString l_csTemp, l_csMessage, l_csName, l_csSize;
@@ -125,20 +125,20 @@ BOOL CEActionDelete::StartAction()
     {
       if ( !lp_ceItemRoot->RemoveItemsLocaly( TYPE_ITEM_FOLDER, m_boolDeleteReadOnly, this ))
       {
-        l_boolResult = FALSE;
+        result = FALSE;
       }
     }
   }
-  return l_boolResult;
+  return result;
 }
 
 BOOL CEActionDelete::Edit( DWORD )
 {
-  BOOL l_boolResult = FALSE;
+  BOOL result = FALSE;
   CEActionDeleteDlg l_mfcDialog( this );
   if ( l_mfcDialog.DoModal() == IDOK )
   {
-    l_boolResult = TRUE;
+    result = TRUE;
   }
-  return l_boolResult;
+  return result;
 }

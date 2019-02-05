@@ -234,8 +234,8 @@ void CEActionCopyDlg::OnChangeDestination( NMHDR* /*pNMHDR*/, LRESULT* pResult )
 void CEActionCopyDlg::ChangeDestinationSelection()
 {
   BOOL l_boolEnableDelete = FALSE;
-  LPENTRY lp_ceEntry = mp_ceAction->GetDestinationFolders()->GetEntryFromList( &m_ctrlListDestination );
-  if ( lp_ceEntry != NULL )
+  LPENTRY entryPtr = mp_ceAction->GetDestinationFolders()->GetEntryFromList( &m_ctrlListDestination );
+  if ( entryPtr != NULL )
   {
     l_boolEnableDelete = TRUE;
   }
@@ -246,8 +246,8 @@ void CEActionCopyDlg::ChangeDestinationSelection()
 void CEActionCopyDlg::ChangeSourceSelection()
 {
   BOOL l_boolEnableEditDelete = FALSE;
-  LPENTRY lp_ceEntry = mp_ceAction->GetSourceFolders()->GetEntryFromList( &m_ctrlListSource );
-  if ( lp_ceEntry != NULL )
+  LPENTRY entryPtr = mp_ceAction->GetSourceFolders()->GetEntryFromList( &m_ctrlListSource );
+  if ( entryPtr != NULL )
   {
     l_boolEnableEditDelete = TRUE;
   }

@@ -3,7 +3,7 @@
 #pragma once
 
 #include "CEActionsContainer.h"
-#include "CESchedulesContainer.h"
+#include "schedules_container.h"
 #include "CEMessagesContainer.h"
 #include "CELanguagesContainer.h"
 #include "CESettingsRunTime.h"

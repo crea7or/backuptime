@@ -44,18 +44,18 @@ END_MESSAGE_MAP()
 
 BOOL CEActionDialog::CheckAndSaveAlias()
 {
-  BOOL l_boolResult = FALSE;
+  BOOL result = FALSE;
   UpdateData();
   if ( !m_csAlias.IsEmpty())
   {
     mp_ceSmplAction->SetAlias( m_csAlias );
     mp_ceSmplAction->SetDescription( m_csDescription );
     mp_ceSmplAction->SetInfo( m_csInfo );
-    l_boolResult = TRUE;
+    result = TRUE;
   }
   else
   {
     Core()->GetLanguage()->Warning( 0x03 );
   }
-  return l_boolResult;
+  return result;
 }

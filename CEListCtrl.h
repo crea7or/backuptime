@@ -3,7 +3,7 @@
 
 #include "entry.h"
 
-class CEAbstractContainer;
+class AbstractContainer;
 
 class CEListCtrl : public CListCtrl
 {
@@ -27,7 +27,7 @@ public:
   void DeleteAllColumns();
   void CheckColumnsWidth();
   int FindByData( const DWORD l_dwordData );
-  void CtrlSetContainer( CEAbstractContainer* lp_ceContainer )
+  void CtrlSetContainer( AbstractContainer* lp_ceContainer )
   {
     mp_ceContainer = lp_ceContainer;
   };
@@ -36,7 +36,7 @@ public:
 
 protected:
 
-  CEAbstractContainer* mp_ceContainer;
+  AbstractContainer* mp_ceContainer;
 
   // Overrides
     // ClassWizard generated virtual function overrides

@@ -5,14 +5,14 @@
 #include "entry.h"
 #include "CEListCtrl.h"
 
-class CEAbstractContainer
+class AbstractContainer
 {
 public:
-  CEAbstractContainer();
-  virtual ~CEAbstractContainer();
+  AbstractContainer();
+  virtual ~AbstractContainer();
 
-  CEAbstractContainer& operator=( const CEAbstractContainer& l_ceAbstractContainer );
-  CEAbstractContainer( const CEAbstractContainer &l_ceAbstractContainer );
+  AbstractContainer& operator=( const AbstractContainer& l_ceAbstractContainer );
+  AbstractContainer( const AbstractContainer &l_ceAbstractContainer );
 
   LPENTRY GetFirstEntry()
   {
@@ -34,29 +34,29 @@ public:
     m_caEntrys.GetBackIterator();
   };
 
-  virtual int AddEntry( const LPENTRY lp_ceEntry )
+  virtual int AddEntry( const LPENTRY entryPtr )
   {
-    return m_caEntrys.Add( lp_ceEntry );
+    return m_caEntrys.Add( entryPtr );
   };
 
-  BOOL DeleteEntry( const LPENTRY lp_ceEntry );
-  BOOL DeleteEntryPlus( const LPELISTCTRL lp_ceListCtrl );
+  BOOL DeleteEntry( const LPENTRY entryPtr );
+  BOOL DeleteEntryPlus( const LPELISTCTRL llstCtrlPtr );
 
-  virtual BOOL EditEntry( const LPELISTCTRL lp_ceListCtrl, const DWORD l_dwordValue = 0 );
-  virtual int AddNew( const TYPE_ENTRY, const DWORD l_dwordValue = 0, const LPELISTCTRL lp_ceListCtrl = NULL );
-  virtual BOOL AddNewCopy( const LPENTRY lp_ceEntry, const LPELISTCTRL lp_ceListCtrl = NULL );
-  virtual int AddAndList( const LPENTRY lp_ceEntry, const LPELISTCTRL lp_ceListCtrl = NULL );
-  virtual void AddListCtrlColumns( LPELISTCTRL lp_ceListCtrl, const BOOL l_boolTwoColumns = TRUE );
-  virtual void AddItemsToListCtrl( const LPELISTCTRL lp_ceListCtrl, const BOOL l_boolOnlyNew = FALSE );
+  virtual BOOL EditEntry( const LPELISTCTRL llstCtrlPtr, const DWORD l_dwordValue = 0 );
+  virtual int AddNew( const TYPE_ENTRY, const DWORD l_dwordValue = 0, const LPELISTCTRL llstCtrlPtr = NULL );
+  virtual BOOL AddNewCopy( const LPENTRY entryPtr, const LPELISTCTRL llstCtrlPtr = NULL );
+  virtual int AddAndList( const LPENTRY entryPtr, const LPELISTCTRL llstCtrlPtr = NULL );
+  virtual void AddListCtrlColumns( LPELISTCTRL llstCtrlPtr, const BOOL l_boolTwoColumns = TRUE );
+  virtual void AddItemsToListCtrl( const LPELISTCTRL llstCtrlPtr, const BOOL l_boolOnlyNew = FALSE );
   virtual void SetColumnsWidth( LPELISTCTRL, int = 0 ) = 0;
 
-  int SearchBy( const LPENTRY lp_ceEntry );
+  int SearchBy( const LPENTRY entryPtr );
   int SearchBy( LPCTSTR lp_strAlias );
   LPENTRY GetByAlias( LPCTSTR lp_strAlias );
   LPCTSTR GetEntrysNamesList();
   virtual LPENTRY GetNew( const TYPE_ENTRY ) = 0;
 
-  virtual BOOL Serialize( CArchive* lp_mfcArchive );
+  virtual BOOL Serialize( CArchive* mfcArchivePtr );
 
   // new serialization
   virtual bool Save( picojson::object& entryObject, const LPSTR name );
@@ -90,7 +90,7 @@ public:
 
   static BOOL IsSelectedReadOnly( const LPELISTCTRL );
   static LPENTRY GetEntryFromList( const LPELISTCTRL );
-  static BOOL IsValid( CEAbstractContainer* );
+  static BOOL IsValid( AbstractContainer* );
 
 protected:
 
@@ -103,4 +103,4 @@ protected:
   int m_intEntry;
 };
 
-typedef CEAbstractContainer* LPABSTRACTCONTAINER;
+typedef AbstractContainer* LPABSTRACTCONTAINER;

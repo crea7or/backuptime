@@ -3,6 +3,8 @@
 #include "stdafx.h"
 #include "BackUpDlg.h"
 #include "CESettingsDlg.h"
+#include "entry.h"
+#include "event.h"
 
 #ifdef _DEBUG
 #define new DEBUG_NEW
@@ -251,7 +253,7 @@ void CBackUpDlg::TrayRightClick()
 
 void CBackUpDlg::ChangeListSelection()
 {
-  if ( CEAbstractContainer::IsSelectedReadOnly( GetCurrentListCtrl()))
+  if ( AbstractContainer::IsSelectedReadOnly( GetCurrentListCtrl()))
   {
     EnableControl( FALSE, IDC_03_BUTTON_EDIT );
     EnableControl( FALSE, IDC_03_BUTTON_DELETE );
@@ -421,7 +423,7 @@ void CBackUpDlg::OnChangedListItem( NMHDR* /*pNMHDR*/, LRESULT* pResult )
 
 void CBackUpDlg::OnButtonRunnow()
 {
-  LPSCHEDULE lp_ceSchedule = dynamic_cast< LPSCHEDULE >( CEAbstractContainer::GetEntryFromList( GetCurrentListCtrl()));
+  LPSCHEDULE lp_ceSchedule = dynamic_cast< LPSCHEDULE >( AbstractContainer::GetEntryFromList( GetCurrentListCtrl()));
   if ( lp_ceSchedule != NULL )
   {
     CString l_csText, l_csMessage;
@@ -479,6 +481,17 @@ BOOL CBackUpDlg::PreTranslateMessage( MSG* pMsg )
     WndShow();
     return TRUE;
   }
+  if ( pMsg->message == WM_DEVICECHANGE )
+  {
+    EVENT_DATA data;
+    data.type = TYPE_EVENT_DEVICE;
+    data.DATA.MSG.message = pMsg->message;
+    data.DATA.MSG.wParam = pMsg->wParam;
+    data.DATA.MSG.lParam = pMsg->lParam;
+
+    Core()->GetSchedules()->Check( &data );
+    return TRUE;
+  }
   return CEResizeDialog::PreTranslateMessage( pMsg );
 }
 
@@ -534,14 +547,14 @@ BOOL CBackUpDlg::OnQueryEndSession()
 
 void CBackUpDlg::OnRclickList( NMHDR* /*pNMHDR*/, LRESULT* pResult )
 {
-  LPENTRY lp_ceEntry = CEAbstractContainer::GetEntryFromList( GetCurrentListCtrl());
+  LPENTRY entryPtr = AbstractContainer::GetEntryFromList( GetCurrentListCtrl());
   CMenu l_mfcMenu;
   l_mfcMenu.CreatePopupMenu();
   POINT l_stPoint;
   RECT l_stRect;
   GetCursorPos( &l_stPoint );
   int l_intSelected;
-  if ( lp_ceEntry != NULL )
+  if ( entryPtr != NULL )
   {
     l_stPoint.y = 0;
     GetCurrentListCtrl()->GetWindowRect( &l_stRect );
@@ -559,7 +572,7 @@ void CBackUpDlg::OnRclickList( NMHDR* /*pNMHDR*/, LRESULT* pResult )
       if ( Core()->GetLanguage()->GetMenu( 0xF1, &l_mfcMenu ))
       {
         CString l_csText;
-        if ( lp_ceEntry == NULL )
+        if ( entryPtr == NULL )
         {
           l_mfcMenu.EnableMenuItem( 2, MF_GRAYED );
           l_mfcMenu.EnableMenuItem( 3, MF_GRAYED );
@@ -576,7 +589,7 @@ void CBackUpDlg::OnRclickList( NMHDR* /*pNMHDR*/, LRESULT* pResult )
               OnButtonNew();
               break;
             case 2:
-              Core()->GetSchedules()->AddNewCopy( lp_ceEntry, GetCurrentListCtrl());
+              Core()->GetSchedules()->AddNewCopy( entryPtr, GetCurrentListCtrl());
               Core()->SaveSettings();
               break;
             case 3:

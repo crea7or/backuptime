@@ -2,10 +2,10 @@
 // CEFiltersContainer.h: interface for the CEFiltersContainer class.
 #pragma once
 
-#include "CEAbstractContainer.h"
+#include "abstract_container.h"
 #include "CEFilter.h"
 
-class CEFiltersContainer : public CEAbstractContainer
+class CEFiltersContainer : public AbstractContainer
 {
 public:
   CEFiltersContainer();
@@ -14,12 +14,12 @@ public:
   CEFiltersContainer& operator=( const CEFiltersContainer& l_ceContainer );
   CEFiltersContainer( const CEFiltersContainer &l_ceContainer );
 
-  int AddNew( const TYPE_ENTRY l_enType, const DWORD l_dwordValue = 0, const LPELISTCTRL lp_ceListCtrl = NULL );
+  int AddNew( const TYPE_ENTRY l_enType, const DWORD l_dwordValue = 0, const LPELISTCTRL llstCtrlPtr = NULL );
   virtual void SetColumnsWidth( LPELISTCTRL, int = 0 );
-  void AddListCtrlColumns( CEListCtrl* lp_ceListCtrl, const BOOL l_boolTwoColumns = TRUE );
+  void AddListCtrlColumns( CEListCtrl* llstCtrlPtr, const BOOL l_boolTwoColumns = TRUE );
 
   virtual LPENTRY GetNew( const TYPE_ENTRY );
-  virtual BOOL Serialize( CArchive* lp_mfcArchive );
+  virtual BOOL Serialize( CArchive* mfcArchivePtr );
   virtual bool Save( picojson::object& entryObject, const LPSTR name );
   virtual bool Load( picojson::object& entryObject, const LPSTR name );
 

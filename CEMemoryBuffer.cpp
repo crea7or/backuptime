@@ -27,13 +27,13 @@ void CEMemoryBuffer::ResetValues()
 
 BOOL CEMemoryBuffer::FreeBuffer()
 {
-  BOOL l_boolResult = TRUE;
+  BOOL result = TRUE;
   if ( mp_byteBuffer != NULL )
   {
     free( mp_byteBuffer );
   }
   ResetValues();
-  return l_boolResult;
+  return result;
 }
 
 LPBYTE CEMemoryBuffer::AllocateBuffer( const SIZE_T l_dwordBufferSize )
@@ -51,7 +51,7 @@ LPBYTE CEMemoryBuffer::AllocateBuffer( const SIZE_T l_dwordBufferSize )
 
 BOOL CEMemoryBuffer::TestMemory()
 {
-  BOOL l_boolResult = FALSE;
+  BOOL result = FALSE;
   do
   {
     FillMemoryWith( 0xFF );
@@ -74,10 +74,10 @@ BOOL CEMemoryBuffer::TestMemory()
     {
       break;
     }
-    l_boolResult = TRUE;
+    result = TRUE;
   } while ( FALSE );
 
-  return l_boolResult;
+  return result;
 }
 
 void CEMemoryBuffer::FillMemoryWith( BYTE l_byteToFill )
@@ -90,16 +90,16 @@ void CEMemoryBuffer::FillMemoryWith( BYTE l_byteToFill )
 
 BOOL CEMemoryBuffer::CheckMemoryWith( BYTE l_byteToFill )
 {
-  BOOL l_boolResult = TRUE;
+  BOOL result = TRUE;
   for ( DWORD l_dwordInd = 0; l_dwordInd < m_dwordBufferSize; l_dwordInd++ )
   {
     if ( mp_byteBuffer[ l_dwordInd ] != l_byteToFill )
     {
-      l_boolResult = FALSE;
+      result = FALSE;
       break;
     }
   }
-  return l_boolResult;
+  return result;
 }
 
 DWORD64 CEMemoryBuffer::CalculateMemorySize( const DWORD64 l_dword64SizeOfFiles, const BYTE l_bytePercentage )

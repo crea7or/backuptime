@@ -451,7 +451,7 @@ void CEHelper::PrintArray( CStringArray* lp_csString )
 
 BOOL CEHelper::CompareStringsByMask( CString* lp_csString, LPCTSTR lp_strMask, BOOL l_boolNoCase )
 {
-  BOOL l_boolResult = FALSE;
+  BOOL result = FALSE;
   TCHAR l_tcharCharSrc, l_tcharMask;
   DWORD l_dwordLengthSrc = lp_csString->GetLength();
   DWORD l_dwordLengthMask = DWORD( _tcslen( lp_strMask ));
@@ -461,15 +461,15 @@ BOOL CEHelper::CompareStringsByMask( CString* lp_csString, LPCTSTR lp_strMask, B
   }
   else
   {
-    return l_boolResult;
+    return result;
   }
   for ( DWORD l_dwordIter = 0; l_dwordIter < l_dwordLengthSrc; l_dwordIter++ )
   {
-    l_boolResult = FALSE;
+    result = FALSE;
     l_tcharCharSrc = lp_csString->GetAt( l_dwordIter );
     if ( lp_strMask[ l_dwordIter ] == 42 )
     {
-      l_boolResult = TRUE;
+      result = TRUE;
       continue;
     }
     if ( lp_strMask[ l_dwordIter ] == 35 )
@@ -480,7 +480,7 @@ BOOL CEHelper::CompareStringsByMask( CString* lp_csString, LPCTSTR lp_strMask, B
       }
       else
       {
-        l_boolResult = TRUE;
+        result = TRUE;
         continue;
       }
     }
@@ -494,9 +494,9 @@ BOOL CEHelper::CompareStringsByMask( CString* lp_csString, LPCTSTR lp_strMask, B
       break;
     }
 
-    l_boolResult = TRUE;
+    result = TRUE;
   }
-  return l_boolResult;
+  return result;
 }
 
 void CEHelper::DeleteForceSpaces( CString* lp_csString )
@@ -533,7 +533,7 @@ void CEHelper::DeleteBackwardSpaces( CString* lp_csString )
 
 BOOL CEHelper::GetProfileBinary( LPCTSTR lp_strSection, LPCTSTR lp_strValue, LPBYTE lp_byteData, UINT l_uintBytes )
 {
-  BOOL l_boolResult = FALSE;
+  BOOL result = FALSE;
   UINT	l_uintAllocatedSize;
   LPBYTE	lp_byteAllocatedBuffer;
   if ( AfxGetApp()->GetProfileBinary( lp_strSection, lp_strValue, &lp_byteAllocatedBuffer, &l_uintAllocatedSize ) == TRUE )
@@ -546,8 +546,8 @@ BOOL CEHelper::GetProfileBinary( LPCTSTR lp_strSection, LPCTSTR lp_strValue, LPB
       }
       memcpy( LPVOID( lp_byteData ), lp_byteAllocatedBuffer, l_uintAllocatedSize );
       delete[] lp_byteAllocatedBuffer;
-      l_boolResult = TRUE;
+      result = TRUE;
     }
   }
-  return l_boolResult;
+  return result;
 }

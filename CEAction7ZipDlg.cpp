@@ -239,8 +239,8 @@ void CEAction7ZipDlg::OnChangeDestination( NMHDR* /*pNMHDR*/, LRESULT* pResult )
 void CEAction7ZipDlg::ChangeDestinationSelection()
 {
   BOOL l_boolEnableDelete = FALSE;
-  LPENTRY lp_ceEntry = mp_ceAction->GetDestinationFolders()->GetEntryFromList( &m_ctrlListDestination );
-  if ( lp_ceEntry != NULL )
+  LPENTRY entryPtr = mp_ceAction->GetDestinationFolders()->GetEntryFromList( &m_ctrlListDestination );
+  if ( entryPtr != NULL )
   {
     l_boolEnableDelete = TRUE;
   }
@@ -251,8 +251,8 @@ void CEAction7ZipDlg::ChangeDestinationSelection()
 void CEAction7ZipDlg::ChangeSourceSelection()
 {
   BOOL l_boolEnableEditDelete = FALSE;
-  LPENTRY lp_ceEntry = mp_ceAction->GetDestinationFolders()->GetEntryFromList( &m_ctrlListSource );
-  if ( lp_ceEntry != NULL )
+  LPENTRY entryPtr = mp_ceAction->GetDestinationFolders()->GetEntryFromList( &m_ctrlListSource );
+  if ( entryPtr != NULL )
   {
     l_boolEnableEditDelete = TRUE;
   }

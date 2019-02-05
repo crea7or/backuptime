@@ -79,9 +79,9 @@ public:
   void SetActive( const BOOL l_boolActive );
   BOOL IsActive();
 
-  static BOOL IsValid( Entry* lp_ceEntry );
+  static BOOL IsValid( Entry* entryPtr );
 
-  virtual BOOL Serialize( CArchive* lp_mfcArchive );
+  virtual BOOL Serialize( CArchive* mfcArchivePtr );
   virtual bool Save( picojson::object& entryObject );
   virtual bool Save( picojson::object& entryObject, const ENTRY_FIELDS fileds );
   virtual bool Load( picojson::object& entryObject );

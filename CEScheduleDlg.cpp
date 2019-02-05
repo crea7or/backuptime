@@ -236,8 +236,8 @@ void CEScheduleDlg::OnItemChangedTasks( NMHDR* /*pNMHDR*/, LRESULT* pResult )
 void CEScheduleDlg::ChangeActionsSelection()
 {
   BOOL l_boolEnable = FALSE;
-  LPENTRY lp_ceEntry = mp_ceSchedule->GetActions()->GetEntryFromList( &m_ctrlListActions );
-  if ( lp_ceEntry != NULL )
+  LPENTRY entryPtr = mp_ceSchedule->GetActions()->GetEntryFromList( &m_ctrlListActions );
+  if ( entryPtr != NULL )
   {
     l_boolEnable = TRUE;
   }
@@ -249,8 +249,8 @@ void CEScheduleDlg::ChangeActionsSelection()
 void CEScheduleDlg::ChangeTasksSelection()
 {
   BOOL l_boolEnable = FALSE;
-  LPENTRY lp_ceEntry = mp_ceSchedule->GetEvents()->GetEntryFromList( &m_ctrlListEvents );
-  if ( lp_ceEntry != NULL )
+  LPENTRY entryPtr = mp_ceSchedule->GetEvents()->GetEntryFromList( &m_ctrlListEvents );
+  if ( entryPtr != NULL )
   {
     l_boolEnable = TRUE;
   }
@@ -260,25 +260,25 @@ void CEScheduleDlg::ChangeTasksSelection()
 
 void CEScheduleDlg::OnRclickListActions( NMHDR* /*pNMHDR*/, LRESULT* pResult )
 {
-  LPENTRY lp_ceEntry = CEAbstractContainer::GetEntryFromList( &m_ctrlListActions );
+  LPENTRY entryPtr = AbstractContainer::GetEntryFromList( &m_ctrlListActions );
   CMenu l_mfcMenu;
   l_mfcMenu.CreatePopupMenu();
   POINT l_stPoint;
   RECT l_stRect;
   GetCursorPos( &l_stPoint );
-  if ( lp_ceEntry != NULL )
+  if ( entryPtr != NULL )
   {
     l_stPoint.y = 0;
     m_ctrlListActions.GetWindowRect( &l_stRect );
     l_stPoint.y = l_stRect.top;
-    m_ctrlListActions.GetItemRect( lp_ceEntry->GetListItem(), &l_stRect, LVIR_LABEL );
+    m_ctrlListActions.GetItemRect( entryPtr->GetListItem(), &l_stRect, LVIR_LABEL );
     l_stPoint.y += l_stRect.bottom + 1;
   }
 
   if ( Core()->GetLanguage()->GetMenu( 0xF2, &l_mfcMenu ))
   {
     CString l_csText;
-    if ( lp_ceEntry == NULL )
+    if ( entryPtr == NULL )
     {
       l_mfcMenu.EnableMenuItem( 2, MF_GRAYED );
       l_mfcMenu.EnableMenuItem( 3, MF_GRAYED );
@@ -295,7 +295,7 @@ void CEScheduleDlg::OnRclickListActions( NMHDR* /*pNMHDR*/, LRESULT* pResult )
           ActionAdd();
           break;
         case 2:
-          mp_ceSchedule->GetActions()->AddNewCopy( lp_ceEntry, &m_ctrlListActions );
+          mp_ceSchedule->GetActions()->AddNewCopy( entryPtr, &m_ctrlListActions );
           break;
         case 3:
           ActionSetup();

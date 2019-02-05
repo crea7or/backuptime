@@ -44,10 +44,10 @@ DWORD gToolTips006[] =
   0
 };
 
-CEEventTimeDlg::CEEventTimeDlg( LPEVENTTIME lp_ceEvent, CWnd* pParent ) : CEDialog( CEEventTimeDlg::IDD, pParent )
+CEEventTimeDlg::CEEventTimeDlg( LPEVENTTIME eventPtr, CWnd* pParent ) : CEDialog( CEEventTimeDlg::IDD, pParent )
 {
   mp_dwordToolTips = gToolTips006;
-  mp_ceEvent = lp_ceEvent;
+  mp_ceEvent = eventPtr;
   //{{AFX_DATA_INIT( CEEventTimeDlg )
   m_mfcTimeCtrl = 0;
   m_mfcDateCtrl = 0;

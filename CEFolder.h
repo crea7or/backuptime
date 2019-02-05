@@ -30,7 +30,7 @@ public:
   void SetSubFolders( const BOOL l_boolSubFolders );
   BOOL GetSubFolders();
 
-  virtual BOOL Serialize( CArchive* lp_mfcArchive );
+  virtual BOOL Serialize( CArchive* mfcArchivePtr );
   virtual bool Save( picojson::object& entryObject );
   virtual bool Load( picojson::object& entryObject );
 

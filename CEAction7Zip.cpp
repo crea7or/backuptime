@@ -43,25 +43,25 @@ CEAction7Zip& CEAction7Zip::operator=( const CEAction7Zip & actionObject )
   return *this;
 }
 
-BOOL CEAction7Zip::Serialize( CArchive* lp_mfcArchive )
+BOOL CEAction7Zip::Serialize( CArchive* mfcArchivePtr )
 {
-  BOOL l_boolResult = TRUE;
-  l_boolResult = Entry::Serialize( lp_mfcArchive );
+  BOOL result = TRUE;
+  result = Entry::Serialize( mfcArchivePtr );
 
-  if ( l_boolResult && m_byteVersion > 0 )
+  if ( result && m_byteVersion > 0 )
   {
-    l_boolResult = AdvancedFilter::Serialize( lp_mfcArchive );
+    result = AdvancedFilter::Serialize( mfcArchivePtr );
   }
 
-  if ( l_boolResult )
+  if ( result )
   {
-    m_ceSourceFolders.Serialize( lp_mfcArchive );
-    m_ceDestinationFolders.Serialize( lp_mfcArchive );
+    m_ceSourceFolders.Serialize( mfcArchivePtr );
+    m_ceDestinationFolders.Serialize( mfcArchivePtr );
   }
 
   m_byteVersion = ACTION_7ZIP_VERSION;
 
-  return l_boolResult;
+  return result;
 }
 
 bool CEAction7Zip::Save( picojson::object& entryObject )
@@ -88,14 +88,14 @@ bool CEAction7Zip::Load( picojson::object& entryObject )
 
 LPENTRY CEAction7Zip::GetNewCopy()
 {
-  LPACTION7ZIP lp_ceEntry = new CEAction7Zip;
-  *lp_ceEntry = *this;
-  return lp_ceEntry;
+  LPACTION7ZIP entryPtr = new CEAction7Zip;
+  *entryPtr = *this;
+  return entryPtr;
 }
 
 BOOL CEAction7Zip::StartAction()
 {
-  BOOL l_boolResult = TRUE;
+  BOOL result = TRUE;
 
   // time of the last backup
   FILETIME l_stCurrentFileTime;
@@ -149,7 +149,7 @@ BOOL CEAction7Zip::StartAction()
         {
           if ( !l_ceItemsContainerSrc.GetAt( l_intCnt )->ActionZip( &l_ce7ZipFile, this ))
           {
-            l_boolResult = FALSE;
+            result = FALSE;
           }
         }
 
@@ -158,7 +158,7 @@ BOOL CEAction7Zip::StartAction()
           Core()->GetLanguage()->GetString( 0x00, 0x17, &l_csTemp );
           l_csError.Format( l_csTemp, l_csZipName );
           Core()->GetMessages()->AddMessage( l_csError, MICON_ERROR );
-          l_boolResult = FALSE;
+          result = FALSE;
           break;
         }
         else
@@ -183,7 +183,7 @@ BOOL CEAction7Zip::StartAction()
       }
       else
       {
-        l_boolResult = FALSE;
+        result = FALSE;
         CString l_csTemp, l_csMessage, l_csName;
         Core()->GetLanguage()->GetString( 0, 0x30, &l_csTemp );
         lp_ceItemRoot->GetPath( &l_csName );
@@ -193,20 +193,20 @@ BOOL CEAction7Zip::StartAction()
     }
   }
 
-  if ( l_boolResult )
+  if ( result )
   {
     UpdateValues( &l_stCurrentFileTime );
   }
-  return l_boolResult;
+  return result;
 }
 
 BOOL CEAction7Zip::Edit( DWORD )
 {
-  BOOL l_boolResult = FALSE;
+  BOOL result = FALSE;
   CEAction7ZipDlg l_mfcDialog( this );
   if ( l_mfcDialog.DoModal() == IDOK )
   {
-    l_boolResult = TRUE;
+    result = TRUE;
   }
-  return l_boolResult;
+  return result;
 }

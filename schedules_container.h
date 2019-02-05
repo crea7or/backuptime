@@ -2,22 +2,23 @@
 // CESchedulesContainer.h: interface for the CESchedulesContainer class.
 #pragma once
 
-#include "CEAbstractContainer.h"
-#include "CESchedule.h"
+#include "abstract_container.h"
+#include "schedule.h"
 
-class CESchedulesContainer : public CEAbstractContainer
+class SchedulesContainer : public AbstractContainer
 {
 public:
-  CESchedulesContainer();
-  virtual ~CESchedulesContainer();
+  SchedulesContainer();
+  virtual ~SchedulesContainer();
 
+  void Check( const EVENT_DATA* dataPtr );
   void Check( const LPTIME lp_mfcTime );
 
-  void AddListCtrlColumns( LPELISTCTRL lp_ceListCtrl, const BOOL l_boolTwoColumns = TRUE );
+  void AddListCtrlColumns( LPELISTCTRL llstCtrlPtr, const BOOL l_boolTwoColumns = TRUE );
   virtual void SetColumnsWidth( LPELISTCTRL, int = 0 );
   virtual LPENTRY GetNew( const TYPE_ENTRY );
 
   BOOL IsActive( const LPELISTCTRL );
 };
 
-typedef CESchedulesContainer* LPSCHEDULESCONTAINER;
+typedef SchedulesContainer* LPSCHEDULESCONTAINER;

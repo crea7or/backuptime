@@ -39,16 +39,16 @@ int CEFilter::GetImage()
 
 LPENTRY CEFilter::GetNewCopy()
 {
-  LPFILTER lp_ceEntry = new CEFilter;
-  *lp_ceEntry = *this;
-  return lp_ceEntry;
+  LPFILTER entryPtr = new CEFilter;
+  *entryPtr = *this;
+  return entryPtr;
 }
 
-BOOL CEFilter::Serialize( CArchive* lp_mfcArchive )
+BOOL CEFilter::Serialize( CArchive* mfcArchivePtr )
 {
-  BOOL l_boolResult = TRUE;
-  Entry::Serialize( lp_mfcArchive );
-  if ( lp_mfcArchive->IsLoading())
+  BOOL result = TRUE;
+  Entry::Serialize( mfcArchivePtr );
+  if ( mfcArchivePtr->IsLoading())
   {
     if ( GetVersion() == 0 )
     {
@@ -56,7 +56,7 @@ BOOL CEFilter::Serialize( CArchive* lp_mfcArchive )
     }
   }
   SetVersion( FILTER_VERSION );
-  return l_boolResult;
+  return result;
 }
 
 bool CEFilter::Save( picojson::object& entryObject )
@@ -66,7 +66,7 @@ bool CEFilter::Save( picojson::object& entryObject )
 
 BOOL CEFilter::GetListDispInfo( LVITEM* lp_mfcListItem )
 {
-  BOOL l_boolResult = TRUE;
+  BOOL result = TRUE;
   if ( lp_mfcListItem->mask & LVIF_TEXT )
   {
     switch ( lp_mfcListItem->iSubItem )
@@ -80,18 +80,18 @@ BOOL CEFilter::GetListDispInfo( LVITEM* lp_mfcListItem )
   {
     lp_mfcListItem->iImage = GetImage();
   }
-  return l_boolResult;
+  return result;
 }
 
 BOOL CEFilter::Edit( DWORD )
 {
-  BOOL l_boolResult = FALSE;
+  BOOL result = FALSE;
   CEFilterDlg l_mfcDialog( this );
   if ( l_mfcDialog.DoModal() == IDOK )
   {
-    l_boolResult = TRUE;
+    result = TRUE;
   }
-  return l_boolResult;
+  return result;
 }
 
 BOOL CEFilter::Match( LPCTSTR lp_strFilename )

@@ -30,26 +30,26 @@ CEActionPlaySound::CEActionPlaySound( const CEActionPlaySound &actionObject ) //
 
 LPENTRY CEActionPlaySound::GetNewCopy()
 {
-  LPACTIONPLAYSOUND lp_ceEntry = new CEActionPlaySound;
-  *lp_ceEntry = *this;
-  return lp_ceEntry;
+  LPACTIONPLAYSOUND entryPtr = new CEActionPlaySound;
+  *entryPtr = *this;
+  return entryPtr;
 }
 
 BOOL CEActionPlaySound::StartAction()
 {
-  BOOL l_boolResult = FALSE;
+  BOOL result = FALSE;
   PlaySound( m_csInfo, NULL, SND_ASYNC | SND_FILENAME );
-  l_boolResult = TRUE;
-  return l_boolResult;
+  result = TRUE;
+  return result;
 }
 
 BOOL CEActionPlaySound::Edit( DWORD )
 {
-  BOOL l_boolResult = FALSE;
+  BOOL result = FALSE;
   CEActionPlaySoundDlg l_mfcDialog( this );
   if ( l_mfcDialog.DoModal() == IDOK )
   {
-    l_boolResult = TRUE;
+    result = TRUE;
   }
-  return l_boolResult;
+  return result;
 }

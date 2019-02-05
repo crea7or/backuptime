@@ -2,17 +2,17 @@
 // CEMessagesContainer.h: interface for the CEMessagesContainer class.
 #pragma once
 
-#include "CEAbstractContainer.h"
+#include "abstract_container.h"
 #include "CEMessage.h"
 
-class CEMessagesContainer : public CEAbstractContainer
+class CEMessagesContainer : public AbstractContainer
 {
 public:
   CEMessagesContainer();
   virtual ~CEMessagesContainer();
 
   void AddMessage( LPCTSTR lp_strMessage, const TYPE_MESSAGE_ICON l_enType = MICON_INFO );
-  void AddListCtrlColumns( CEListCtrl* lp_ceListCtrl, const BOOL l_boolTwoColumns = TRUE );
+  void AddListCtrlColumns( CEListCtrl* llstCtrlPtr, const BOOL l_boolTwoColumns = TRUE );
   virtual void SetColumnsWidth( LPELISTCTRL, int = 0 );
   virtual LPENTRY GetNew( const TYPE_ENTRY );
 

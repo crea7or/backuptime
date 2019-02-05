@@ -51,17 +51,17 @@ DWORD64 CEItemsContainer::GetTypesCount( const TYPE_ITEM l_enType )
 
 void CEItemsContainer::AddFoldersContainer( LPFOLDERSCONTAINER lp_ceContainer, BOOL l_boolEnum )
 {
-  LPENTRY lp_ceEntry;
+  LPENTRY entryPtr;
   LPFOLDER lp_ceFolder;
-  lp_ceEntry = lp_ceContainer->GetFirstEntry();
-  while ( lp_ceEntry != NULL )
+  entryPtr = lp_ceContainer->GetFirstEntry();
+  while ( entryPtr != NULL )
   {
-    lp_ceFolder = dynamic_cast< LPFOLDER >( lp_ceEntry );
+    lp_ceFolder = dynamic_cast< LPFOLDER >( entryPtr );
     if ( lp_ceFolder != NULL )
     {
       AddFolder( lp_ceFolder, l_boolEnum );
     }
-    lp_ceEntry = lp_ceContainer->GetNextEntry();
+    entryPtr = lp_ceContainer->GetNextEntry();
   }
 }
 

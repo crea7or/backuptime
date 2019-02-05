@@ -109,12 +109,12 @@ void CERichEditCtrl::PasteFromClipboard()
 
 void CERichEditCtrl::CopyToClipboard()
 {
-  BOOL l_boolResult = OpenClipboard();
-  if ( l_boolResult )
+  BOOL result = OpenClipboard();
+  if ( result )
   {
     // Remove the current Clipboard contents
-    l_boolResult = EmptyClipboard();
-    if ( l_boolResult == TRUE )
+    result = EmptyClipboard();
+    if ( result == TRUE )
     {
       // Allocate a global memory object for the text.
       LPTSTR  lp_strCopy;
@@ -126,13 +126,13 @@ void CERichEditCtrl::CopyToClipboard()
         m_hglbCopy = GlobalAlloc( GMEM_MOVEABLE, l_ceRichStorageTxt.GetBufferSize() + 1 );
         if ( m_hglbCopy == NULL )
         {
-          l_boolResult = FALSE;
+          result = FALSE;
         }
         else
         {
-          l_boolResult = TRUE;
+          result = TRUE;
         }
-        if ( l_boolResult )
+        if ( result )
         {
           // Lock the handle and copy the text to the buffer.
           lp_strCopy = LPTSTR( GlobalLock( m_hglbCopy ));
@@ -156,13 +156,13 @@ void CERichEditCtrl::CopyToClipboard()
         m_hglbCopy = GlobalAlloc( GMEM_MOVEABLE, l_ceRichStorage.GetBufferSize());
         if ( m_hglbCopy == NULL )
         {
-          l_boolResult = FALSE;
+          result = FALSE;
         }
         else
         {
-          l_boolResult = TRUE;
+          result = TRUE;
         }
-        if ( l_boolResult )
+        if ( result )
         {
           // Lock the handle and copy the text to the buffer.
           lp_strCopy = LPTSTR( GlobalLock( m_hglbCopy ));
@@ -888,7 +888,7 @@ void CERichEditCtrl::PrintRTF( HDC hPrinterDC, LPCTSTR lp_strDocName )
 
 BOOL CERichEditCtrl::RtfToTxt( LPBYTE& lp_byteBuffer, DWORD& l_dwordBufferSize )
 {
-  BOOL l_boolResult = FALSE;
+  BOOL result = FALSE;
 
   LPBYTE lp_byteBufferLocal = NULL;
   DWORD l_dwordDwordBufferUsed = 0, l_dwordBufferSizeLocal = 0;
@@ -925,8 +925,8 @@ BOOL CERichEditCtrl::RtfToTxt( LPBYTE& lp_byteBuffer, DWORD& l_dwordBufferSize )
     {
       *lp_byteBufferLocal = 0;
     }
-    l_boolResult = TRUE;
+    result = TRUE;
   }
 
-  return l_boolResult;
+  return result;
 }

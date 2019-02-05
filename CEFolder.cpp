@@ -69,27 +69,27 @@ LPFILTERSCONTAINER CEFolder::GetFilters()
 
 LPENTRY CEFolder::GetNewCopy()
 {
-  LPFOLDER lp_ceEntry = new CEFolder;
-  *lp_ceEntry = *this;
-  return lp_ceEntry;
+  LPFOLDER entryPtr = new CEFolder;
+  *entryPtr = *this;
+  return entryPtr;
 }
 
-BOOL CEFolder::Serialize( CArchive* lp_mfcArchive )
+BOOL CEFolder::Serialize( CArchive* mfcArchivePtr )
 {
-  BOOL l_boolResult = TRUE;
-  l_boolResult = Entry::Serialize( lp_mfcArchive );
-  if ( lp_mfcArchive->IsStoring())
+  BOOL result = TRUE;
+  result = Entry::Serialize( mfcArchivePtr );
+  if ( mfcArchivePtr->IsStoring())
   {
-    *lp_mfcArchive << m_boolContentOnly;
-    *lp_mfcArchive << m_boolSubFolders;
+    *mfcArchivePtr << m_boolContentOnly;
+    *mfcArchivePtr << m_boolSubFolders;
   }
   else
   {
-    *lp_mfcArchive >> m_boolContentOnly;
-    *lp_mfcArchive >> m_boolSubFolders;
+    *mfcArchivePtr >> m_boolContentOnly;
+    *mfcArchivePtr >> m_boolSubFolders;
   }
-  m_ceFilters.Serialize( lp_mfcArchive );
-  return l_boolResult;
+  m_ceFilters.Serialize( mfcArchivePtr );
+  return result;
 }
 
 bool CEFolder::Save( picojson::object& entryObject )
@@ -132,13 +132,13 @@ void CEFolder::Calculate()
 
 BOOL CEFolder::Edit( DWORD l_dwordValue )
 {
-  BOOL l_boolResult = FALSE;
+  BOOL result = FALSE;
   if ( l_dwordValue == 0 )
   {
     CEFolderDlg l_ceDlg( this );
     if ( l_ceDlg.DoModal() == IDOK )
     {
-      l_boolResult = TRUE;
+      result = TRUE;
     }
   }
   else if ( l_dwordValue == 1 )
@@ -147,21 +147,21 @@ BOOL CEFolder::Edit( DWORD l_dwordValue )
     if ( CEFile::PickTheFolder( AfxGetMainWnd(), &l_csFolder ))
     {
       SetAlias( l_csFolder );
-      l_boolResult = TRUE;
+      result = TRUE;
     }
   }
   Calculate();
   /*	CEFolderDlg l_mfcDlg( this );
     if ( l_mfcDlg.DoModal() == IDOK )
     {
-      l_boolResult = TRUE;
+      result = TRUE;
     }*/
-  return l_boolResult;
+  return result;
 }
 
 BOOL CEFolder::GetListDispInfo( LVITEM* lp_mfcListItem )
 {
-  BOOL l_boolResult = TRUE;
+  BOOL result = TRUE;
   if ( lp_mfcListItem->mask & LVIF_TEXT )
   {
     switch ( lp_mfcListItem->iSubItem )
@@ -181,5 +181,5 @@ BOOL CEFolder::GetListDispInfo( LVITEM* lp_mfcListItem )
   {
     lp_mfcListItem->iImage = GetImage();
   }
-  return l_boolResult;
+  return result;
 }

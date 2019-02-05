@@ -27,7 +27,7 @@ BOOL CESettingsRunTime::SaveSettings()
 
 BOOL CESettingsRunTime::LoadSettings()
 {
-  BOOL l_boolResult = FALSE;
+  BOOL result = FALSE;
 
   DWORD l_dwordSize = GetCurrentDirectory( 0, 0 );
   GetCurrentDirectory( l_dwordSize, m_csAppPath.GetBufferSetLength( l_dwordSize ));
@@ -63,13 +63,13 @@ BOOL CESettingsRunTime::LoadSettings()
 
   if ( CreateFoldersRetail())
   {
-    l_boolResult = TRUE;
+    result = TRUE;
   }
   else
   {
     if ( CreateFoldersDebug())
     {
-      l_boolResult = TRUE;
+      result = TRUE;
     }
   }
 
@@ -101,12 +101,12 @@ BOOL CESettingsRunTime::LoadSettings()
     }
   }
 
-  return l_boolResult;
+  return result;
 }
 
 BOOL CESettingsRunTime::CreateFoldersDebug()
 {
-  BOOL l_boolResult = FALSE;
+  BOOL result = FALSE;
   CString l_csAppData;
   if ( !l_csAppData.IsEmpty())
   {
@@ -129,16 +129,16 @@ BOOL CESettingsRunTime::CreateFoldersDebug()
       else
       {
         m_csUserDataFolder = l_csAppData;
-        l_boolResult = TRUE;
+        result = TRUE;
       }
     }
   }
-  return l_boolResult;
+  return result;
 }
 
 BOOL CESettingsRunTime::CreateFoldersRetail()
 {
-  BOOL l_boolResult = FALSE;
+  BOOL result = FALSE;
 
   CString l_csAppData, l_csFolder;
 
@@ -177,9 +177,9 @@ BOOL CESettingsRunTime::CreateFoldersRetail()
       else
       {
         m_csUserDataFolder = l_csAppData;
-        l_boolResult = TRUE;
+        result = TRUE;
       }
     }
   }
-  return l_boolResult;
+  return result;
 }

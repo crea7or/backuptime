@@ -14,7 +14,7 @@ CECore::CECore()
 {
   mp_ceMessages = new CEMessagesContainer;
   mp_ceActions = new CEActionsContainer;
-  mp_ceSchedules = new CESchedulesContainer;
+  mp_ceSchedules = new SchedulesContainer;
 }
 
 CECore::~CECore()
@@ -26,19 +26,19 @@ CECore::~CECore()
 
 BOOL CECore::SaveSettings()
 {
-  BOOL l_boolResult = FALSE;
+  BOOL result = FALSE;
 
   m_ceSettingsInterface.SaveSettings();
   m_ceSettingsSystem.SaveSettings();
   m_ceSettingsWindows.SaveSettings();
   SerializeContainer( _T( "messages" ), GetMessages(), TRUE );
   SerializeContainer( _T( "schedules" ), GetSchedules(), TRUE );
-  return l_boolResult;
+  return result;
 }
 
 BOOL CECore::Start()
 {
-  BOOL l_boolResult = FALSE;
+  BOOL result = FALSE;
   // Settings loading
   m_ceSettingsInterface.LoadSettings();
   m_ceSettingsSystem.LoadSettings();
@@ -57,13 +57,13 @@ BOOL CECore::Start()
   {
     if ( GetLanguage()->ActivateLanguage( m_ceSettingsInterface.m_csLanguage ))
     {
-      l_boolResult = TRUE;
+      result = TRUE;
     }
     else
     {
       if ( GetLanguage()->ActivateLanguage( l_csaArray[ 0 ] ))
       {
-        l_boolResult = TRUE;
+        result = TRUE;
       }
       else
       {
@@ -104,12 +104,12 @@ BOOL CECore::Start()
   SerializeContainer( L"messages", GetMessages(), FALSE );
   SerializeContainer( L"schedules", GetSchedules(), FALSE );
 
-  return l_boolResult;
+  return result;
 }
 
 BOOL CECore::SerializeContainer( LPCTSTR lp_strFilename, LPABSTRACTCONTAINER lp_ceContainer, BOOL l_boolStore )
 {
-  BOOL l_boolResult = FALSE;
+  BOOL result = FALSE;
   CString l_csFilePath, l_csOldFilePath, l_csNewFilePath;
   l_csFilePath = Core()->GetRunTimeSet()->m_csUserDataFolder;
   CEHelper::CompleteSlash( &l_csFilePath );
@@ -132,7 +132,7 @@ BOOL CECore::SerializeContainer( LPCTSTR lp_strFilename, LPABSTRACTCONTAINER lp_
           lp_ceContainer->Serialize( &l_mfcArchive );
           l_mfcArchive.Close();
         }
-        l_boolResult = TRUE;
+        result = TRUE;
         l_mfcFileStore.Close();
       }
     }
@@ -163,7 +163,7 @@ BOOL CECore::SerializeContainer( LPCTSTR lp_strFilename, LPABSTRACTCONTAINER lp_
       {
         DWORD written = 0;
         std::string jsonString( json.serialize());
-        l_boolResult = ( WriteFile( file, jsonString.c_str(), jsonString.size(), &written, NULL ) && written == jsonString.size());
+        result = ( WriteFile( file, jsonString.c_str(), jsonString.size(), &written, NULL ) && written == jsonString.size());
         CloseHandle( file );
       }
     }
@@ -185,7 +185,7 @@ BOOL CECore::SerializeContainer( LPCTSTR lp_strFilename, LPABSTRACTCONTAINER lp_
             if ( err.empty() && json.is<picojson::object>())
             {
               lp_ceContainer->Load( json.get<picojson::object>(), "schedules" );
-              l_boolResult = TRUE;
+              result = TRUE;
             }
           }
         }
@@ -193,6 +193,6 @@ BOOL CECore::SerializeContainer( LPCTSTR lp_strFilename, LPABSTRACTCONTAINER lp_
       }
     }
   }
-  return l_boolResult;
+  return result;
 }
 

@@ -1,7 +1,7 @@
 // Document modified at : Thursday, May 13, 2010 9:14:32 PM , by user : Pavel Sokolov , from computer : CREA7OR
 // CESchedule.cpp: implementation of the CESchedule class.
 #include "stdafx.h"
-#include "CESchedule.h"
+#include "schedule.h"
 #include "CEScheduleDlg.h"
 
 #ifdef _DEBUG
@@ -12,45 +12,45 @@ static char THIS_FILE[] = __FILE__;
 
 #define SCHEDULE_VERSION 1
 
-CESchedule::CESchedule() : Entry( TYPE_SCHEDULE )
+Schedule::Schedule() : Entry( TYPE_SCHEDULE )
 {
   SetActive( TRUE );
   SetDeleteAfterEvent( FALSE );
   SetVersion( SCHEDULE_VERSION );
 }
 
-CESchedule::~CESchedule()
+Schedule::~Schedule()
 {}
 
-LPENTRY CESchedule::GetNewCopy()
+LPENTRY Schedule::GetNewCopy()
 {
-  CESchedule* lp_ceEntry = new CESchedule;
-  *lp_ceEntry = *this;
-  return lp_ceEntry;
+  Schedule* entryPtr = new Schedule;
+  *entryPtr = *this;
+  return entryPtr;
 }
 
-BOOL CESchedule::Serialize( CArchive* lp_mfcArchive )
+BOOL Schedule::Serialize( CArchive* mfcArchivePtr )
 {
-  BOOL l_boolResult = TRUE;
-  Entry::Serialize( lp_mfcArchive );
+  BOOL result = TRUE;
+  Entry::Serialize( mfcArchivePtr );
 
-  if ( lp_mfcArchive->IsStoring() == FALSE )
+  if ( mfcArchivePtr->IsStoring() == FALSE )
   {
-    *lp_mfcArchive >> m_mfcLastActivationTime;
+    *mfcArchivePtr >> m_mfcLastActivationTime;
     if ( GetVersion() > 0 )
     {
-      *lp_mfcArchive >> m_boolDeleteAfterEvent;
+      *mfcArchivePtr >> m_boolDeleteAfterEvent;
     }
     SetVersion( SCHEDULE_VERSION );
   }
 
-  m_ceActions.Serialize( lp_mfcArchive );
-  m_ceEvents.Serialize( lp_mfcArchive );
+  m_ceActions.Serialize( mfcArchivePtr );
+  m_ceEvents.Serialize( mfcArchivePtr );
 
-  return l_boolResult;
+  return result;
 }
 
-bool CESchedule::Save( picojson::object& entryObject )
+bool Schedule::Save( picojson::object& entryObject )
 {
   Entry::Save( entryObject, ( ENTRY_FIELDS )( FIELD_ALIAS | FIELD_ACTIVE ) );
 
@@ -63,7 +63,7 @@ bool CESchedule::Save( picojson::object& entryObject )
   return true;
 }
 
-bool CESchedule::Load( picojson::object& entryObject )
+bool Schedule::Load( picojson::object& entryObject )
 {
   Entry::Load( entryObject );
 
@@ -76,17 +76,17 @@ bool CESchedule::Load( picojson::object& entryObject )
   return true;
 }
 
-LPACTIONSCONTAINER CESchedule::GetActions()
+LPACTIONSCONTAINER Schedule::GetActions()
 {
   return &m_ceActions;
 }
 
-LPEVENTSCONTAINER CESchedule::GetEvents()
+LPEVENTSCONTAINER Schedule::GetEvents()
 {
   return &m_ceEvents;
 }
 
-int CESchedule::GetImage()
+int Schedule::GetImage()
 {
   if ( IsActive())
   {
@@ -98,9 +98,9 @@ int CESchedule::GetImage()
   }
 }
 
-BOOL CESchedule::GetListDispInfo( LVITEM* lp_mfcListItem )
+BOOL Schedule::GetListDispInfo( LVITEM* lp_mfcListItem )
 {
-  BOOL l_boolResult = FALSE;
+  BOOL result = FALSE;
   if ( lp_mfcListItem->mask & LVIF_TEXT )
   {
     switch ( lp_mfcListItem->iSubItem )
@@ -122,36 +122,47 @@ BOOL CESchedule::GetListDispInfo( LVITEM* lp_mfcListItem )
   {
     lp_mfcListItem->iImage = GetImage();
   }
-  return l_boolResult;
+  return result;
 }
 
-BOOL CESchedule::Check( const LPTIME lp_mfcTime )
+BOOL Schedule::Check( const LPTIME lp_mfcTime )
 {
-  BOOL l_boolResult = FALSE;
+  BOOL result = FALSE;
   CString l_csText, l_csMessage;
   m_ceEvents.Check( lp_mfcTime );
-  LPEVENT lp_ceEvent;
-  lp_ceEvent = dynamic_cast< LPEVENT >( m_ceEvents.GetFirstEntry());
-  while ( lp_ceEvent != NULL )
+  LPEVENT eventPtr;
+  eventPtr = dynamic_cast< LPEVENT >( m_ceEvents.GetFirstEntry());
+  while ( eventPtr != NULL )
   {
-    if ( lp_ceEvent != NULL )
+    if ( eventPtr != NULL )
     {
-      if ( lp_ceEvent->IsActive())
+      if ( eventPtr->IsActive())
       {
         Core()->GetLanguage()->GetString( 0x00, 0x0F, &l_csText );
         l_csMessage.Format( l_csText, GetAlias());
         Core()->GetMessages()->AddMessage( l_csMessage, MICON_WARNING );
         StartActions();
-        l_boolResult = TRUE;
+        result = TRUE;
         break;
       }
     }
-    lp_ceEvent = dynamic_cast< LPEVENT >( m_ceEvents.GetNextEntry());
+    eventPtr = dynamic_cast< LPEVENT >( m_ceEvents.GetNextEntry());
   };
-  return l_boolResult;
+  return result;
 }
 
-void  CESchedule::StartActions()
+BOOL Schedule::Check( const EVENT_DATA* dataPtr )
+{
+  BOOL result = m_ceEvents.Check( dataPtr );
+  if ( result )
+  {
+    // start action if any event match
+    StartActions();
+  }
+  return result;
+}
+
+void  Schedule::StartActions()
 {
   if ( IsActive())
   {
@@ -161,13 +172,13 @@ void  CESchedule::StartActions()
   }
 }
 
-BOOL CESchedule::Edit( DWORD )
+BOOL Schedule::Edit( DWORD )
 {
-  BOOL l_boolResult = FALSE;
+  BOOL result = FALSE;
   CEScheduleDlg l_mfcDiaog( this );
   if ( l_mfcDiaog.DoModal() == IDOK )
   {
-    l_boolResult = TRUE;
+    result = TRUE;
   }
-  return l_boolResult;
+  return result;
 }

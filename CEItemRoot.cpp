@@ -85,7 +85,7 @@ DWORD64 CEItemRoot::GetTypesCount( const TYPE_ITEM l_enType )
 
 BOOL CEItemRoot::RemoveItemsLocaly( const TYPE_ITEM l_enType, BOOL l_boolRemoveReadOnly, CEActionDelete* lp_ceActionDelete )
 {
-  BOOL l_boolResult = TRUE;
+  BOOL result = TRUE;
   int l_intCount = m_caItems.GetSize();
   while ( l_intCount > 0 )
   {
@@ -94,11 +94,11 @@ BOOL CEItemRoot::RemoveItemsLocaly( const TYPE_ITEM l_enType, BOOL l_boolRemoveR
     {
       if ( !m_caItems[ l_intCount ]->RemoveLocaly( l_boolRemoveReadOnly, lp_ceActionDelete ))
       {
-        l_boolResult = FALSE;
+        result = FALSE;
       }
     }
   };
-  return l_boolResult;
+  return result;
 }
 
 LPFILTERSCONTAINER CEItemRoot::GetFilters()
@@ -125,38 +125,38 @@ void CEItemRoot::GetMostHighSize( DWORD64* lp_dword64size )
 
 BOOL CEItemRoot::CreateLocaly( LPCTSTR lp_strFolderName )
 {
-  BOOL l_boolResult = TRUE;
+  BOOL result = TRUE;
   if ( !CEFile::IsDriveName( lp_strFolderName ))
   {
-    l_boolResult = CEItemFolder::CreateLocaly( lp_strFolderName );
+    result = CEItemFolder::CreateLocaly( lp_strFolderName );
   }
-  return l_boolResult;
+  return result;
 }
 
 BOOL CEItemRoot::ActionCopy( CEItemRoot* lp_ceItemRoot, CEActionCopy* lp_ceAction )
 {
-  BOOL l_boolResult = TRUE;
+  BOOL result = TRUE;
   int l_intCount = m_caItems.GetSize();
   for ( int l_intCnt = 0; l_intCnt < l_intCount; l_intCnt++ )
   {
     if ( !m_caItems[ l_intCnt ]->ActionCopy( lp_ceItemRoot, lp_ceAction ))
     {
-      l_boolResult = FALSE;
+      result = FALSE;
     }
   }
-  return l_boolResult;
+  return result;
 }
 
 BOOL CEItemRoot::ActionZip( const LP7ZIP lp_ce7ZipFile, CEAction7Zip* lp_ceAction )
 {
-  BOOL l_boolResult = TRUE;
+  BOOL result = TRUE;
   int l_intCount = m_caItems.GetSize();
   for ( int l_intCnt = 0; l_intCnt < l_intCount; l_intCnt++ )
   {
     if ( !m_caItems[ l_intCnt ]->ActionZip( lp_ce7ZipFile, lp_ceAction ))
     {
-      l_boolResult = FALSE;
+      result = FALSE;
     }
   }
-  return l_boolResult;
+  return result;
 }

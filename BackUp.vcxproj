@@ -158,7 +158,7 @@
     <ClCompile Include="BackUp.cpp" />
     <ClCompile Include="BackUpDlg.cpp" />
     <ClCompile Include="CButtonST.cpp" />
-    <ClCompile Include="CEAbstractContainer.cpp" />
+    <ClCompile Include="abstract_container.cpp" />
     <ClCompile Include="action.cpp" />
     <ClCompile Include="CEAction7Zip.cpp" />
     <ClCompile Include="CEAction7ZipDlg.cpp" />
@@ -227,9 +227,9 @@
     <ClCompile Include="CEResizeDialog.cpp" />
     <ClCompile Include="CERichEditCtrl.cpp" />
     <ClCompile Include="CERichEditMemoryStorage.cpp" />
-    <ClCompile Include="CESchedule.cpp" />
+    <ClCompile Include="schedule.cpp" />
     <ClCompile Include="CEScheduleDlg.cpp" />
-    <ClCompile Include="CESchedulesContainer.cpp" />
+    <ClCompile Include="schedules_container.cpp" />
     <ClCompile Include="CESettings.cpp" />
     <ClCompile Include="CESettingsDlg.cpp" />
     <ClCompile Include="CESettingsInterface.cpp" />
@@ -270,7 +270,7 @@
     <ClInclude Include="BackUp.h" />
     <ClInclude Include="BackUpDlg.h" />
     <ClInclude Include="CButtonST.h" />
-    <ClInclude Include="CEAbstractContainer.h" />
+    <ClInclude Include="abstract_container.h" />
     <ClInclude Include="action.h" />
     <ClInclude Include="CEAction7Zip.h" />
     <ClInclude Include="CEAction7ZipDlg.h" />
@@ -344,9 +344,9 @@
     <ClInclude Include="CEResizeDialog.h" />
     <ClInclude Include="CERichEditCtrl.h" />
     <ClInclude Include="CERichEditMemoryStorage.h" />
-    <ClInclude Include="CESchedule.h" />
+    <ClInclude Include="schedule.h" />
     <ClInclude Include="CEScheduleDlg.h" />
-    <ClInclude Include="CESchedulesContainer.h" />
+    <ClInclude Include="schedules_container.h" />
     <ClInclude Include="CESettings.h" />
     <ClInclude Include="CESettingsDlg.h" />
     <ClInclude Include="CESettingsInterface.h" />

@@ -42,14 +42,14 @@ TYPE_MESSAGE_ICON CEMessage::GetIcon()
 
 LPENTRY CEMessage::GetNewCopy()
 {
-  LPMESSAGE lp_ceEntry = new CEMessage;
-  *lp_ceEntry = *this;
-  return lp_ceEntry;
+  LPMESSAGE entryPtr = new CEMessage;
+  *entryPtr = *this;
+  return entryPtr;
 }
 
 BOOL CEMessage::GetListDispInfo( LVITEM* lp_mfcListItem )
 {
-  BOOL l_boolResult = TRUE;
+  BOOL result = TRUE;
   if ( lp_mfcListItem->mask & LVIF_TEXT )
   {
     switch ( lp_mfcListItem->iSubItem )
@@ -65,7 +65,7 @@ BOOL CEMessage::GetListDispInfo( LVITEM* lp_mfcListItem )
   {
     lp_mfcListItem->iImage = GetImage();
   }
-  return l_boolResult;
+  return result;
 }
 
 int CEMessage::GetImage()
@@ -86,24 +86,24 @@ int CEMessage::GetImage()
   return l_intResult;
 }
 
-BOOL CEMessage::Serialize( CArchive* lp_mfcArchive )
+BOOL CEMessage::Serialize( CArchive* mfcArchivePtr )
 {
-  BOOL l_boolResult = TRUE;
+  BOOL result = TRUE;
   BYTE l_byteValue;
-  Entry::Serialize( lp_mfcArchive );
-  if ( lp_mfcArchive->IsStoring())
+  Entry::Serialize( mfcArchivePtr );
+  if ( mfcArchivePtr->IsStoring())
   {
     l_byteValue = BYTE( m_enIconType );
-    *lp_mfcArchive << l_byteValue;
-    *lp_mfcArchive << m_mfcMessageTime;
+    *mfcArchivePtr << l_byteValue;
+    *mfcArchivePtr << m_mfcMessageTime;
   }
   else
   {
-    *lp_mfcArchive >> l_byteValue;
+    *mfcArchivePtr >> l_byteValue;
     m_enIconType = TYPE_MESSAGE_ICON( l_byteValue );
-    *lp_mfcArchive >> m_mfcMessageTime;
+    *mfcArchivePtr >> m_mfcMessageTime;
   }
-  return l_boolResult;
+  return result;
 }
 
 bool CEMessage::Save( picojson::object& entryObject )
@@ -128,11 +128,11 @@ bool CEMessage::Load( picojson::object& entryObject )
 
 BOOL CEMessage::Edit( DWORD )
 {
-  BOOL l_boolResult = FALSE;
+  BOOL result = FALSE;
   CEMessageDlg l_mfcDialog( this );
   if ( l_mfcDialog.DoModal() == IDOK )
   {
-    l_boolResult = TRUE;
+    result = TRUE;
   }
-  return l_boolResult;
+  return result;
 }

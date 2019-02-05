@@ -19,7 +19,7 @@ CEFiltersContainer::~CEFiltersContainer()
 
 CEFiltersContainer& CEFiltersContainer::operator=( const CEFiltersContainer& l_ceContainer )
 {
-  CEAbstractContainer::operator =( l_ceContainer );
+  AbstractContainer::operator =( l_ceContainer );
   m_intMode = l_ceContainer.m_intMode;
   m_stFlags = l_ceContainer.m_stFlags;
   return *this;
@@ -32,23 +32,23 @@ CEFiltersContainer::CEFiltersContainer( const CEFiltersContainer &l_ceContainer 
 
 LPENTRY CEFiltersContainer::GetNew( const TYPE_ENTRY l_enType )
 {
-  LPENTRY lp_ceEntry = NULL;
+  LPENTRY entryPtr = NULL;
   switch ( l_enType )
   {
     case TYPE_FILTER:
-      lp_ceEntry = new CEFilter;
+      entryPtr = new CEFilter;
       break;
   }
-  return lp_ceEntry;
+  return entryPtr;
 }
 
-void CEFiltersContainer::AddListCtrlColumns( CEListCtrl* lp_ceListCtrl, const BOOL /*l_boolTwoColumns*/ )
+void CEFiltersContainer::AddListCtrlColumns( CEListCtrl* llstCtrlPtr, const BOOL /*l_boolTwoColumns*/ )
 {
-  CEAbstractContainer::AddListCtrlColumns( lp_ceListCtrl );
+  AbstractContainer::AddListCtrlColumns( llstCtrlPtr );
 
   int l_intListCtrlSize;
   CRect l_mfcRect;
-  lp_ceListCtrl->GetClientRect( l_mfcRect );
+  llstCtrlPtr->GetClientRect( l_mfcRect );
   l_intListCtrlSize = l_mfcRect.Width();
 
   CString l_csString;
@@ -57,15 +57,15 @@ void CEFiltersContainer::AddListCtrlColumns( CEListCtrl* lp_ceListCtrl, const BO
   l_stColumn.cx = l_intListCtrlSize;
   Core()->GetLanguage()->GetString( 0x86, 0x00, &l_csString );
   l_stColumn.pszText = LPTSTR( LPCTSTR( l_csString ));
-  lp_ceListCtrl->InsertColumn( 0, &l_stColumn );
+  llstCtrlPtr->InsertColumn( 0, &l_stColumn );
 }
 
-void CEFiltersContainer::SetColumnsWidth( LPELISTCTRL lp_ceListCtrl, int l_intWidth )
+void CEFiltersContainer::SetColumnsWidth( LPELISTCTRL llstCtrlPtr, int l_intWidth )
 {
-  lp_ceListCtrl->SetColumnWidth( 0, l_intWidth );
+  llstCtrlPtr->SetColumnWidth( 0, l_intWidth );
 }
 
-int CEFiltersContainer::AddNew( const TYPE_ENTRY l_enType, const DWORD l_dwordValue, const LPELISTCTRL lp_ceListCtrl )
+int CEFiltersContainer::AddNew( const TYPE_ENTRY l_enType, const DWORD l_dwordValue, const LPELISTCTRL llstCtrlPtr )
 {
   int l_intReturn = -1;
   if ( l_enType == TYPE_FILTER )
@@ -82,7 +82,7 @@ int CEFiltersContainer::AddNew( const TYPE_ENTRY l_enType, const DWORD l_dwordVa
       }
       else
       {
-        l_intReturn = AddAndList( lp_ceFilter, lp_ceListCtrl );
+        l_intReturn = AddAndList( lp_ceFilter, llstCtrlPtr );
       }
     }
     else
@@ -93,7 +93,7 @@ int CEFiltersContainer::AddNew( const TYPE_ENTRY l_enType, const DWORD l_dwordVa
   }
   else
   {
-    l_intReturn = CEAbstractContainer::AddNew( l_enType, l_dwordValue, lp_ceListCtrl );
+    l_intReturn = AbstractContainer::AddNew( l_enType, l_dwordValue, llstCtrlPtr );
   }
   return l_intReturn;
 }
@@ -112,18 +112,18 @@ BOOL CEFiltersContainer::CheckThePath( LPCTSTR lp_strPath )
 
 BOOL CEFiltersContainer::MatchBy( LPCTSTR lp_strAlias )
 {
-  BOOL l_boolResult = FALSE;
+  BOOL result = FALSE;
   LPFILTER lp_ceFilter = dynamic_cast< LPFILTER >( GetFirstEntry());
   while ( lp_ceFilter != NULL )
   {
     if ( lp_ceFilter->Match( lp_strAlias ))
     {
-      l_boolResult = TRUE;
+      result = TRUE;
       break;
     }
     lp_ceFilter = dynamic_cast< LPFILTER >( GetNextEntry());
   };
-  return l_boolResult;
+  return result;
 }
 
 BOOL CEFiltersContainer::CheckThePath( WIN32_FIND_DATA* lp_stFindData )
@@ -140,69 +140,69 @@ BOOL CEFiltersContainer::CheckThePath( WIN32_FIND_DATA* lp_stFindData )
 
 BOOL CEFiltersContainer::MatchBy( WIN32_FIND_DATA* lp_stFindData )
 {
-  BOOL l_boolResult = FALSE;
+  BOOL result = FALSE;
 
   if (( GetFlags()->GetFlag( enFILTERS_HIDDEN ) == TRUE ) && (( lp_stFindData->dwFileAttributes & FILE_ATTRIBUTE_HIDDEN ) > 0 ))
   {
-    l_boolResult = TRUE;
+    result = TRUE;
   }
   else if (( GetFlags()->GetFlag( enFILTERS_SYSTEM ) == TRUE ) && (( lp_stFindData->dwFileAttributes & FILE_ATTRIBUTE_SYSTEM ) > 0 ))
   {
-    l_boolResult = TRUE;
+    result = TRUE;
   }
   else if (( GetFlags()->GetFlag( enFILTERS_SYMLINK ) == TRUE ) && (( lp_stFindData->dwFileAttributes & FILE_ATTRIBUTE_REPARSE_POINT ) > 0 ))
   {
-    l_boolResult = TRUE;
+    result = TRUE;
   }
   else
   {
-    l_boolResult = MatchBy( lp_stFindData->cFileName );
+    result = MatchBy( lp_stFindData->cFileName );
   }
 
-  return l_boolResult;
+  return result;
 }
 
 BOOL CEFiltersContainer::GetModeBool()
 {
   // 1 - Include
   // 0 - Exclude
-  BOOL l_boolResult = FALSE;
+  BOOL result = FALSE;
   if ( m_intMode == 1 )
   {
-    l_boolResult = TRUE;
+    result = TRUE;
   }
-  return l_boolResult;
+  return result;
 }
 
-BOOL CEFiltersContainer::Serialize( CArchive* lp_mfcArchive )
+BOOL CEFiltersContainer::Serialize( CArchive* mfcArchivePtr )
 {
-  BOOL l_boolResult = TRUE;
-  CEAbstractContainer::Serialize( lp_mfcArchive );
+  BOOL result = TRUE;
+  AbstractContainer::Serialize( mfcArchivePtr );
   DWORD l_dwordFlags = GetFlags()->GetFlags();
-  if ( lp_mfcArchive->IsStoring())
+  if ( mfcArchivePtr->IsStoring())
   {
-    *lp_mfcArchive << m_intMode;
-    *lp_mfcArchive << l_dwordFlags;
+    *mfcArchivePtr << m_intMode;
+    *mfcArchivePtr << l_dwordFlags;
   }
   else
   {
     if ( GetVersion() > 0 )
     {
-      *lp_mfcArchive >> m_intMode;
+      *mfcArchivePtr >> m_intMode;
     }
     if ( GetVersion() >= FILTERSCONTAINER_VERSION )
     {
-      *lp_mfcArchive >> l_dwordFlags;
+      *mfcArchivePtr >> l_dwordFlags;
       GetFlags()->SetFlags( l_dwordFlags );
     }
   }
   SetVersion( FILTERSCONTAINER_VERSION );
-  return l_boolResult;
+  return result;
 }
 
 bool CEFiltersContainer::Save( picojson::object& entryObject, const LPSTR name )
 {
-  CEAbstractContainer::Save( entryObject, name );
+  AbstractContainer::Save( entryObject, name );
 
   DWORD l_dwordFlags = GetFlags()->GetFlags();
   entryObject[ "filters_exclude_mode" ] = picojson::value( ( bool )(m_intMode == 0 ));
@@ -213,7 +213,7 @@ bool CEFiltersContainer::Save( picojson::object& entryObject, const LPSTR name )
 
 bool CEFiltersContainer::Load( picojson::object& entryObject, const LPSTR name )
 {
-  CEAbstractContainer::Load( entryObject, name );
+  AbstractContainer::Load( entryObject, name );
 
   m_intMode = picojson::getBool( entryObject, "filters_exclude_mode", true ) ? 0 : 1;
   GetFlags()->SetFlags(( DWORD )picojson::getInt64( entryObject, "filters_flags", 0 ));

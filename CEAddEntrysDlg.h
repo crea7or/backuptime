@@ -2,7 +2,7 @@
 #pragma once
 
 #include "entry.h"
-#include "CEAbstractContainer.h"
+#include "abstract_container.h"
 #include "CEResizeDialog.h"
 
 class CEAddEntrysDlg : public CEResizeDialog

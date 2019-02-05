@@ -49,34 +49,34 @@ AdvancedFilter& AdvancedFilter::operator=( const AdvancedFilter & actionObject )
   return *this;
 }
 
-BOOL AdvancedFilter::Serialize( CArchive* lp_mfcArchive )
+BOOL AdvancedFilter::Serialize( CArchive* mfcArchivePtr )
 {
-  BOOL l_boolResult = TRUE;
+  BOOL result = TRUE;
 
   BYTE m_byteVersion = ADVANCED_FILTER_VERSION;
 
-  if ( lp_mfcArchive->IsStoring())
+  if ( mfcArchivePtr->IsStoring())
   {
-    *lp_mfcArchive << m_byteVersion;
-    *lp_mfcArchive << m_boolOnlyNewAndModified;
-    *lp_mfcArchive << m_dwordCopyFullSourceEveryValue;
-    *lp_mfcArchive << m_dwordCopyFullSourceEveryType;
-    *lp_mfcArchive << m_dwordBackupsSinceFullSource;
-    lp_mfcArchive->Write( &m_stTimeOfLastBackup, sizeof( m_stTimeOfLastBackup ));
+    *mfcArchivePtr << m_byteVersion;
+    *mfcArchivePtr << m_boolOnlyNewAndModified;
+    *mfcArchivePtr << m_dwordCopyFullSourceEveryValue;
+    *mfcArchivePtr << m_dwordCopyFullSourceEveryType;
+    *mfcArchivePtr << m_dwordBackupsSinceFullSource;
+    mfcArchivePtr->Write( &m_stTimeOfLastBackup, sizeof( m_stTimeOfLastBackup ));
   }
   else
   {
-    *lp_mfcArchive >> m_byteVersion;
-    *lp_mfcArchive >> m_boolOnlyNewAndModified;
-    *lp_mfcArchive >> m_dwordCopyFullSourceEveryValue;
-    *lp_mfcArchive >> m_dwordCopyFullSourceEveryType;
-    *lp_mfcArchive >> m_dwordBackupsSinceFullSource;
-    lp_mfcArchive->Read( &m_stTimeOfLastBackup, sizeof( m_stTimeOfLastBackup ));
+    *mfcArchivePtr >> m_byteVersion;
+    *mfcArchivePtr >> m_boolOnlyNewAndModified;
+    *mfcArchivePtr >> m_dwordCopyFullSourceEveryValue;
+    *mfcArchivePtr >> m_dwordCopyFullSourceEveryType;
+    *mfcArchivePtr >> m_dwordBackupsSinceFullSource;
+    mfcArchivePtr->Read( &m_stTimeOfLastBackup, sizeof( m_stTimeOfLastBackup ));
   }
 
   m_byteVersion = ADVANCED_FILTER_VERSION;
 
-  return l_boolResult;
+  return result;
 }
 
 bool AdvancedFilter::Save( picojson::object& entryObject )

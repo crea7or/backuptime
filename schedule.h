@@ -7,11 +7,11 @@
 #include "CEActionsContainer.h"
 #include "events_container.h"
 
-class CESchedule : public Entry
+class Schedule : public Entry
 {
 public:
-  CESchedule();
-  virtual ~CESchedule();
+  Schedule();
+  virtual ~Schedule();
 
   LPENTRY GetNewCopy();
 
@@ -21,12 +21,14 @@ public:
   BOOL Edit( DWORD l_dwordValue = 0 );
 
   BOOL Check( const LPTIME lp_mfcTime );
+  BOOL Check( const EVENT_DATA* dataPtr );
+
   void StartActions();
 
   LPACTIONSCONTAINER GetActions();
   LPEVENTSCONTAINER GetEvents();
 
-  virtual BOOL Serialize( CArchive* lp_mfcArchive );
+  virtual BOOL Serialize( CArchive* mfcArchivePtr );
   virtual bool Save( picojson::object& entryObject );
   virtual bool Load( picojson::object& entryObject );
 
@@ -51,4 +53,4 @@ protected:
 };
 
 
-typedef CESchedule* LPSCHEDULE;
+typedef Schedule* LPSCHEDULE;

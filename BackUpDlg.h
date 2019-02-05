@@ -43,7 +43,7 @@ protected:
 
 public:
   virtual void TrayRightClick();
-  void SchedulesContextmenu( CMenu* lp_mfcMenu, LPPOINT lp_stPoint, LPENTRY lp_ceEntry );
+  void SchedulesContextmenu( CMenu* lp_mfcMenu, LPPOINT lp_stPoint, LPENTRY entryPtr );
 
   // Implementation
 protected:

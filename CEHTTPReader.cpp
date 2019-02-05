@@ -26,7 +26,7 @@ DWORD CEHTTPReader::GetInternetFileIntoMemory( LPCTSTR lp_strUrl )
   HINTERNET l_hInternetSession;
   HINTERNET l_hURL;
   DWORD l_dwordBytesRead = 0;
-  BOOL l_boolResult;
+  BOOL result;
 
   if ( m_ceBuffer.GetBufferSize() > 0 )
   {
@@ -39,8 +39,8 @@ DWORD CEHTTPReader::GetInternetFileIntoMemory( LPCTSTR lp_strUrl )
       if ( l_hURL != NULL )
       {
         // Read page into memory buffer.
-        l_boolResult = InternetReadFile( l_hURL, ( LPVOID )m_ceBuffer.GetBuffer(), m_ceBuffer.GetBufferSize(), &l_dwordBytesRead );
-        if ( l_boolResult == FALSE )
+        result = InternetReadFile( l_hURL, ( LPVOID )m_ceBuffer.GetBuffer(), m_ceBuffer.GetBufferSize(), &l_dwordBytesRead );
+        if ( result == FALSE )
         {
           l_dwordBytesRead = 0;
         }
@@ -59,7 +59,7 @@ DWORD CEHTTPReader::SaveInternetFileToDisk( LPCTSTR lp_strUrl, LPCTSTR lp_strPat
   HINTERNET l_hInternetSession;
   HINTERNET l_hURL;
   DWORD l_dwordBytesRead = 0, l_dwordTotalRead = 0, l_dwordSaved;
-  BOOL l_boolResult;
+  BOOL result;
 
   m_ceBuffer.AllocateBuffer( 8192 );
 
@@ -78,15 +78,15 @@ DWORD CEHTTPReader::SaveInternetFileToDisk( LPCTSTR lp_strUrl, LPCTSTR lp_strPat
         // Read page into memory buffer.
         do
         {
-          l_boolResult = InternetReadFile( l_hURL, ( LPVOID )m_ceBuffer.GetBuffer(), m_ceBuffer.GetBufferSize(), &l_dwordBytesRead );
+          result = InternetReadFile( l_hURL, ( LPVOID )m_ceBuffer.GetBuffer(), m_ceBuffer.GetBufferSize(), &l_dwordBytesRead );
           l_dwordTotalRead += l_dwordBytesRead;
-          if ( l_boolResult == TRUE && l_dwordBytesRead != 0 )
+          if ( result == TRUE && l_dwordBytesRead != 0 )
           {
             l_ceFile.Write( m_ceBuffer.GetBuffer(), l_dwordBytesRead, &l_dwordSaved );
           }
-        } while ( l_boolResult == TRUE && l_dwordBytesRead != 0 );
+        } while ( result == TRUE && l_dwordBytesRead != 0 );
 
-        if ( l_boolResult == FALSE )
+        if ( result == FALSE )
         {
           l_dwordTotalRead = 0;
         }

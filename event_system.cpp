@@ -37,20 +37,20 @@ int EventSystem::GetImage()
 
 LPENTRY EventSystem::GetNewCopy()
 {
-  LPEVENTSYSTEM lp_ceEntry = new EventSystem;
-  *lp_ceEntry = *this;
-  return lp_ceEntry;
+  LPEVENTSYSTEM entryPtr = new EventSystem;
+  *entryPtr = *this;
+  return entryPtr;
 }
 
 BOOL EventSystem::GetListDispInfo( LVITEM* lp_mfcListItem )
 {
-  BOOL l_boolResult = FALSE;
-  l_boolResult = Event::GetListDispInfo( lp_mfcListItem );
+  BOOL result = FALSE;
+  result = Event::GetListDispInfo( lp_mfcListItem );
   if ( lp_mfcListItem->mask & LVIF_IMAGE )
   {
     lp_mfcListItem->iImage = GetImage();
   }
-  return l_boolResult;
+  return result;
 }
 
 void EventSystem::SetEvent( const UINT l_uintEvent )

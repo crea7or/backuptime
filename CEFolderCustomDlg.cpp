@@ -118,7 +118,7 @@ void CEFolderCustomDlg::OnButtonHelp()
 void CEFolderCustomDlg::OnButtonImport()
 {
   CEFolderCustom l_ceFolder;
-  BOOL l_boolResult = FALSE;
+  BOOL result = FALSE;
   CFileDialog l_mfcDialog( TRUE, _T( "btf" ), _T( "Untited.btf" ), OFN_OVERWRITEPROMPT | OFN_PATHMUSTEXIST | OFN_FILEMUSTEXIST | OFN_ENABLESIZING | OFN_NOCHANGEDIR | OFN_EXPLORER, _T( "BackUpTime folders (*.btf)|*.btf|" ), this );
   if ( l_mfcDialog.DoModal() == IDOK )
   {
@@ -133,7 +133,7 @@ void CEFolderCustomDlg::OnButtonImport()
           CArchive l_mfcArchive( &l_mfcFileStore, CArchive::load );
           l_ceFolder.Serialize( &l_mfcArchive );
           l_mfcArchive.Close();
-          l_boolResult = TRUE;
+          result = TRUE;
         }
       }
       l_mfcFileStore.Close();
@@ -144,7 +144,7 @@ void CEFolderCustomDlg::OnButtonImport()
     }
   }
 
-  if ( l_boolResult )
+  if ( result )
   {
     *mp_ceFolder = l_ceFolder;
     m_csDescription = mp_ceFolder->GetDescription();

@@ -36,26 +36,26 @@ CEFolderCustom::CEFolderCustom( const CEFolderCustom &l_ceEntry )
 
 LPENTRY CEFolderCustom::GetNewCopy()
 {
-  LPFOLDERCUSTOM lp_ceEntry = new CEFolderCustom;
-  *lp_ceEntry = *this;
-  return lp_ceEntry;
+  LPFOLDERCUSTOM entryPtr = new CEFolderCustom;
+  *entryPtr = *this;
+  return entryPtr;
 }
 
-BOOL CEFolderCustom::Serialize( CArchive* lp_mfcArchive )
+BOOL CEFolderCustom::Serialize( CArchive* mfcArchivePtr )
 {
-  BOOL l_boolResult = TRUE;
-  l_boolResult = CEFolderDynamic::Serialize( lp_mfcArchive );
-  if ( lp_mfcArchive->IsStoring())
+  BOOL result = TRUE;
+  result = CEFolderDynamic::Serialize( mfcArchivePtr );
+  if ( mfcArchivePtr->IsStoring())
   {
-    *lp_mfcArchive << m_boolRegMode;
-    *lp_mfcArchive << m_byteHkey;
+    *mfcArchivePtr << m_boolRegMode;
+    *mfcArchivePtr << m_byteHkey;
   }
   else
   {
-    *lp_mfcArchive >> m_boolRegMode;
-    *lp_mfcArchive >> m_byteHkey;
+    *mfcArchivePtr >> m_boolRegMode;
+    *mfcArchivePtr >> m_byteHkey;
   }
-  return l_boolResult;
+  return result;
 }
 
 bool CEFolderCustom::Save( picojson::object& entryObject )
@@ -81,7 +81,7 @@ bool CEFolderCustom::Load( picojson::object& entryObject )
 
 BOOL CEFolderCustom::Edit( DWORD l_dwordValue )
 {
-  BOOL l_boolResult = FALSE;
+  BOOL result = FALSE;
   CEDialog* lp_ceDialog = NULL;
   if ( l_dwordValue == 0 )
   {
@@ -95,12 +95,12 @@ BOOL CEFolderCustom::Edit( DWORD l_dwordValue )
   {
     if ( lp_ceDialog->DoModal() == IDOK )
     {
-      l_boolResult = TRUE;
+      result = TRUE;
     }
     delete lp_ceDialog;
     Calculate();
   }
-  return l_boolResult;
+  return result;
 }
 
 

@@ -1,5 +1,6 @@
 #include "stdafx.h"
 #include "event_device.h"
+#include <dbt.h>
 
 #ifdef _DEBUG
 #undef THIS_FILE
@@ -26,21 +27,32 @@ int EventDevice::GetImage()
   return ICON_EVENT_DEVICE;
 }
 
-BOOL EventDevice::Serialize( CArchive* lp_mfcArchive )
+BOOL EventDevice::Serialize( CArchive* mfcArchivePtr )
 {
-  BOOL l_boolResult = TRUE;
-  Entry::Serialize( lp_mfcArchive );
-  if ( lp_mfcArchive->IsStoring() )
+  BOOL result = TRUE;
+  Entry::Serialize( mfcArchivePtr );
+  if ( mfcArchivePtr->IsStoring() )
   {
   }
   else
   {
   }
-  return l_boolResult;
+  return result;
 }
 
 BOOL EventDevice::Check( const WPARAM wParam, const LPARAM lParam )
 {
+  // valid only for these events
+  DEV_BROADCAST_HDR* deviceHdrPtr = ( DEV_BROADCAST_HDR* )lParam;
+  if ( wParam == DBT_DEVICEARRIVAL || wParam == DBT_DEVICEREMOVECOMPLETE )
+  {
+    // exact device detection
+    if ( deviceHdrPtr->dbch_devicetype == DBT_DEVTYP_VOLUME )
+    {
+      DEV_BROADCAST_VOLUME* volumePtr = ( DEV_BROADCAST_VOLUME* )lParam;
+      volumePtr->dbcv_unitmask
+    }
+  }
   return FALSE;
 }
 

@@ -25,12 +25,12 @@ Entry::~Entry()
 
 BOOL Entry::CompareAlias( LPCTSTR lp_strAlias )
 {
-  BOOL l_boolResult = FALSE;
+  BOOL result = FALSE;
   if ( m_csAlias.CompareNoCase( lp_strAlias ) == 0 )
   {
-    l_boolResult = TRUE;
+    result = TRUE;
   }
-  return l_boolResult;
+  return result;
 }
 
 Entry& Entry::operator=( const Entry& l_ceListEntry )
@@ -44,19 +44,19 @@ Entry& Entry::operator=( const Entry& l_ceListEntry )
   return *this;
 }
 
-BOOL Entry::Serialize( CArchive* lp_mfcArchive )
+BOOL Entry::Serialize( CArchive* mfcArchivePtr )
 {
-  BOOL l_boolResult = TRUE;
-  if ( lp_mfcArchive->IsStoring() == FALSE )
+  BOOL result = TRUE;
+  if ( mfcArchivePtr->IsStoring() == FALSE )
   {
-    *lp_mfcArchive >> m_byteVersion;
-    *lp_mfcArchive >> m_boolReadOnly;
-    *lp_mfcArchive >> m_boolActive;
-    *lp_mfcArchive >> m_csAlias;
-    *lp_mfcArchive >> m_csInfo;
-    *lp_mfcArchive >> m_csDescription;
+    *mfcArchivePtr >> m_byteVersion;
+    *mfcArchivePtr >> m_boolReadOnly;
+    *mfcArchivePtr >> m_boolActive;
+    *mfcArchivePtr >> m_csAlias;
+    *mfcArchivePtr >> m_csInfo;
+    *mfcArchivePtr >> m_csDescription;
   }
-  return l_boolResult;
+  return result;
 }
 
 bool Entry::Save( picojson::object& entryObject )
@@ -174,12 +174,12 @@ BOOL Entry::IsReadOnly()
   return m_boolReadOnly;
 }
 
-BOOL Entry::IsValid( Entry* lp_ceEntry )
+BOOL Entry::IsValid( Entry* entryPtr )
 {
-  BOOL l_boolResult = FALSE;
-  if ( dynamic_cast< LPENTRY >( lp_ceEntry ) != NULL )
+  BOOL result = FALSE;
+  if ( dynamic_cast< LPENTRY >( entryPtr ) != NULL )
   {
-    l_boolResult = TRUE;
+    result = TRUE;
   }
-  return l_boolResult;
+  return result;
 }

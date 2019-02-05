@@ -2,7 +2,7 @@
 // CEActionsContainer.h: interface for the CEActionsContainer class.
 #pragma once
 
-#include "CEAbstractContainer.h"
+#include "abstract_container.h"
 #include "CEActionCopy.h"
 #include "CEActionExecute.h"
 #include "CEActionShowMessage.h"
@@ -12,9 +12,9 @@
 #include "CEActionPause.h"
 #include "CEActionPower.h"
 
-class CESchedule;
+class Schedule;
 
-class CEActionsContainer : public CEAbstractContainer
+class CEActionsContainer : public AbstractContainer
 {
 public:
   CEActionsContainer();
@@ -23,9 +23,9 @@ public:
   CEActionsContainer& operator=( const CEActionsContainer& actionObjectsContainer );
   CEActionsContainer( const CEActionsContainer &actionObjectsContainer );
 
-  void MoveUpAction( const LPELISTCTRL lp_ceListCtrl );
+  void MoveUpAction( const LPELISTCTRL llstCtrlPtr );
 
-  void AddListCtrlColumns( CEListCtrl* lp_ceListCtrl, const BOOL l_boolTwoColumns = TRUE );
+  void AddListCtrlColumns( CEListCtrl* llstCtrlPtr, const BOOL l_boolTwoColumns = TRUE );
   virtual void SetColumnsWidth( LPELISTCTRL, int = 0 );
   void StartActions( LPCTSTR lp_strName );
   virtual LPENTRY GetNew( const TYPE_ENTRY );

@@ -31,7 +31,7 @@ public:
   void SetIcon( const TYPE_MESSAGE_ICON );
   TYPE_MESSAGE_ICON GetIcon();
 
-  virtual BOOL Serialize( CArchive* lp_mfcArchive );
+  virtual BOOL Serialize( CArchive* mfcArchivePtr );
   virtual bool Save( picojson::object& entryObject );
   virtual bool Load( picojson::object& entryObject );
 

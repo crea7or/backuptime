@@ -140,8 +140,8 @@ void CEActionDeleteDlg::OnButtonHelp()
 void CEActionDeleteDlg::ChangeSourceSelection()
 {
   BOOL l_boolEnableEditDelete = FALSE;
-  LPENTRY lp_ceEntry = mp_ceAction->GetSourceFolders()->GetEntryFromList( &m_ctrlListSource );
-  if ( lp_ceEntry != NULL )
+  LPENTRY entryPtr = mp_ceAction->GetSourceFolders()->GetEntryFromList( &m_ctrlListSource );
+  if ( entryPtr != NULL )
   {
     l_boolEnableEditDelete = TRUE;
   }

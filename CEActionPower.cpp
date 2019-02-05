@@ -36,23 +36,23 @@ CEActionPower::CEActionPower( const CEActionPower &actionObject ) // copy
   *this = actionObject;
 }
 
-BOOL CEActionPower::Serialize( CArchive* lp_mfcArchive )
+BOOL CEActionPower::Serialize( CArchive* mfcArchivePtr )
 {
-  BOOL l_boolResult = TRUE;
-  l_boolResult = Entry::Serialize( lp_mfcArchive );
-  if ( lp_mfcArchive->IsStoring())
+  BOOL result = TRUE;
+  result = Entry::Serialize( mfcArchivePtr );
+  if ( mfcArchivePtr->IsStoring())
   {
-    *lp_mfcArchive << m_boolHibernate;
-    *lp_mfcArchive << m_boolForce;
-    *lp_mfcArchive << m_uintOperation;
+    *mfcArchivePtr << m_boolHibernate;
+    *mfcArchivePtr << m_boolForce;
+    *mfcArchivePtr << m_uintOperation;
   }
   else
   {
-    *lp_mfcArchive >> m_boolHibernate;
-    *lp_mfcArchive >> m_boolForce;
-    *lp_mfcArchive >> m_uintOperation;
+    *mfcArchivePtr >> m_boolHibernate;
+    *mfcArchivePtr >> m_boolForce;
+    *mfcArchivePtr >> m_uintOperation;
   }
-  return l_boolResult;
+  return result;
 }
 
 bool CEActionPower::Save( picojson::object& entryObject )
@@ -79,14 +79,14 @@ bool CEActionPower::Load( picojson::object& entryObject )
 
 LPENTRY CEActionPower::GetNewCopy()
 {
-  LPACTIONPOWER lp_ceEntry = new CEActionPower;
-  *lp_ceEntry = *this;
-  return lp_ceEntry;
+  LPACTIONPOWER entryPtr = new CEActionPower;
+  *entryPtr = *this;
+  return entryPtr;
 }
 
 BOOL CEActionPower::StartAction()
 {
-  BOOL l_boolResult = FALSE;
+  BOOL result = FALSE;
 
   Core()->SaveSettings();
 
@@ -105,7 +105,7 @@ BOOL CEActionPower::StartAction()
       ( FARPROC& )lp_fnSetSystemPowerState = l_ceDll.GetProcAddress( "SetSystemPowerState" );
       if ( lp_fnSetSystemPowerState != NULL )
       {
-        l_boolResult = lp_fnSetSystemPowerState( FALSE, IsForce());
+        result = lp_fnSetSystemPowerState( FALSE, IsForce());
       }
     }
   }
@@ -120,22 +120,22 @@ BOOL CEActionPower::StartAction()
     {
       l_uintFlag = EWX_LOGOFF;
     }
-    l_boolResult = ExitWindowsEx( l_uintFlag, IsForce() ? EWX_FORCE : 0 );
+    result = ExitWindowsEx( l_uintFlag, IsForce() ? EWX_FORCE : 0 );
   }
-  if ( !l_boolResult )
+  if ( !result )
   {
     Core()->GetRunTimeSet()->m_boolSilentForShutdown = FALSE;
   }
-  return l_boolResult;
+  return result;
 }
 
 BOOL CEActionPower::Edit( DWORD )
 {
-  BOOL l_boolResult = FALSE;
+  BOOL result = FALSE;
   CEActionPowerDlg l_mfcDialog( this );
   if ( l_mfcDialog.DoModal() == IDOK )
   {
-    l_boolResult = TRUE;
+    result = TRUE;
   }
-  return l_boolResult;
+  return result;
 }

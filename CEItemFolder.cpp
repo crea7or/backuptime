@@ -21,13 +21,13 @@ CEItemFolder::~CEItemFolder()
 
 BOOL CEItemFolder::AddItem( const LPITEM lp_ceItem )
 {
-  BOOL l_boolResult = FALSE;
+  BOOL result = FALSE;
   if ( GetParentFolder() != NULL )
   {
     GetParentFolder()->AddItem( lp_ceItem );
-    l_boolResult = TRUE;
+    result = TRUE;
   }
-  return l_boolResult;
+  return result;
 }
 
 CEItemFolder* CEItemFolder::GetRoot()
@@ -44,7 +44,7 @@ CEItemFolder* CEItemFolder::GetRoot()
 
 BOOL CEItemFolder::RemoveLocaly( BOOL l_boolRemoveReadOnly, CEActionDelete* /*lp_ceActionDelete*/ )
 {
-  BOOL l_boolResult = FALSE;
+  BOOL result = FALSE;
   CString l_csRequest;
   GetPath( &l_csRequest );
 
@@ -59,8 +59,8 @@ BOOL CEItemFolder::RemoveLocaly( BOOL l_boolRemoveReadOnly, CEActionDelete* /*lp
     }
   }
 
-  l_boolResult = CEFile::RemoveFolder( l_csRequest );
-  return l_boolResult;
+  result = CEFile::RemoveFolder( l_csRequest );
+  return result;
 }
 
 void CEItemFolder::EnumLocalFolder( BOOL l_boolEnumerateSubFolders )
@@ -129,27 +129,27 @@ void CEItemFolder::EnumLocalFolder( BOOL l_boolEnumerateSubFolders )
 
 BOOL CEItemFolder::ActionCopy( CEItemRoot* lp_ceItemRoot, CEActionCopy* /*lp_ceAction*/ )
 {
-  BOOL l_boolResult = FALSE;
+  BOOL result = FALSE;
   CString l_csFolderFrom, l_csFolderTo;
   GetPath( &l_csFolderFrom );
 
   GetPathByRoot( &l_csFolderTo, lp_ceItemRoot );
-  l_boolResult = CreateLocaly( l_csFolderTo );
-  if ( l_boolResult )
+  result = CreateLocaly( l_csFolderTo );
+  if ( result )
   {
-    l_boolResult = CEFile::CopyFolderAttributes( l_csFolderFrom, l_csFolderTo );
+    result = CEFile::CopyFolderAttributes( l_csFolderFrom, l_csFolderTo );
   }
 
-  return l_boolResult;
+  return result;
 }
 
 BOOL CEItemFolder::CreateLocaly( LPCTSTR lp_strFolderName )
 {
-  BOOL l_boolResult = FALSE;
+  BOOL result = FALSE;
   CString l_csError, l_csTemp;
   if ( CEFile::CreateFolder( lp_strFolderName ))
   {
-    l_boolResult = TRUE;
+    result = TRUE;
   }
   else
   {
@@ -157,5 +157,5 @@ BOOL CEItemFolder::CreateLocaly( LPCTSTR lp_strFolderName )
     l_csError.Format( l_csTemp, lp_strFolderName );
     Core()->GetMessages()->AddMessage( l_csError, MICON_ERROR );
   }
-  return 	l_boolResult;
+  return 	result;
 }

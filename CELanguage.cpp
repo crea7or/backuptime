@@ -87,11 +87,11 @@ BOOL CELanguage::LoadLanguage()
 
 BOOL CELanguage::UnloadLanguage()
 {
-  BOOL l_boolResult = FALSE;
+  BOOL result = FALSE;
   m_caLines.SelfRemoveAll();
   m_caLines.FreeExtra();
   m_boolLoaded = FALSE;
-  return l_boolResult;
+  return result;
 }
 
 int CELanguage::MakeArrayOfLines( CStringArray* lp_csaLineArray, LPCTSTR lp_strText, DWORD l_dwordSizeInBytes )
@@ -188,7 +188,7 @@ BYTE CELanguage::GetArray( const BYTE l_byteHigh, CMenu* lp_cMenu, CStringArray*
 
 BOOL CELanguage::HexTextToInt( LPCTSTR lp_strHexText, DWORD& l_dwordOutput, DWORD l_dwordDigits )
 {
-  BOOL l_boolResult = FALSE;
+  BOOL result = FALSE;
 
   DWORD l_dwordTextLength = _tcslen( lp_strHexText );
   if ( l_dwordTextLength > 0 )
@@ -227,14 +227,14 @@ BOOL CELanguage::HexTextToInt( LPCTSTR lp_strHexText, DWORD& l_dwordOutput, DWOR
       l_dwordMultiplier <<= l_dwordDigits;
       l_dwordIndex = 0;
 
-      l_boolResult = TRUE;
+      result = TRUE;
 
       do
       {
         l_tcharChar = lp_strHexText[ l_dwordIndex ];
         if (( l_tcharChar < 48 ) || ( l_tcharChar > 102 ) || (( l_tcharChar > 57 ) && ( l_tcharChar < 65 )) || (( l_tcharChar > 70 ) && ( l_tcharChar < 97 )))
         {
-          l_boolResult = FALSE;
+          result = FALSE;
           break;
         }
 
@@ -251,7 +251,7 @@ BOOL CELanguage::HexTextToInt( LPCTSTR lp_strHexText, DWORD& l_dwordOutput, DWOR
     }
   }
 
-  return l_boolResult;
+  return result;
 }
 
 BOOL CELanguage::ParseLine( LPCTSTR lp_strDataLine, BYTE& l_byteHigh, BYTE& l_byteLow )

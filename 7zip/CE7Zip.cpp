@@ -311,7 +311,7 @@ STDMETHODIMP CArchiveUpdateCallback::CryptoGetTextPassword2( Int32 *passwordIsDe
 
 BOOL CE7Zip::AddFileToArchive( LPCTSTR lp_wstrFileName, LPCTSTR lp_wstrFullPath )
 {
-  BOOL l_boolResult = FALSE;
+  BOOL result = FALSE;
 
   CDirItem di;
   UString name = lp_wstrFullPath;
@@ -333,29 +333,29 @@ BOOL CE7Zip::AddFileToArchive( LPCTSTR lp_wstrFileName, LPCTSTR lp_wstrFullPath 
     di.Name = ustringOnlyname;
     di.FullPath = name;
     dirItems.Add( di );
-    l_boolResult = TRUE;
+    result = TRUE;
   }
-  return l_boolResult;
+  return result;
 }
 
 
 
 BOOL CE7Zip::CloseArhive( LPCTSTR lp_wstrArchiveName )
 {
-  BOOL l_boolResult = FALSE;
+  BOOL result = FALSE;
 
   NWindows::NDLL::CLibrary lib;
   if ( !lib.Load( TEXT( kDllName )))
   {
     //PrintError("Can not load 7-zip library");
-    return l_boolResult;
+    return result;
   }
 
   CreateObjectFunc createObjectFunc = ( CreateObjectFunc )lib.GetProc( "CreateObject" );
   if ( createObjectFunc != 0 )
   {
     //PrintError("Can not get CreateObject");
-    l_boolResult = TRUE;
+    result = TRUE;
   }
 
   COutFileStream *outFileStreamSpec = new COutFileStream;
@@ -401,7 +401,7 @@ BOOL CE7Zip::CloseArhive( LPCTSTR lp_wstrArchiveName )
     return FALSE;
   }
 
-  return l_boolResult;
+  return result;
 }
 
 

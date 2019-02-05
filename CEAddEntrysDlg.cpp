@@ -95,15 +95,15 @@ void CEAddEntrysDlg::OnOK()
 
 BOOL CEAddEntrysDlg::CopyItem( int l_intItem )
 {
-  BOOL l_boolResult = FALSE;
+  BOOL result = FALSE;
   CString l_csTemp, l_csMsg;
-  LPENTRY lp_ceEntry;
-  lp_ceEntry = reinterpret_cast< LPENTRY >( m_mfcListCtrl.GetItemData( l_intItem ));
-  mp_ceAddedAction = lp_ceEntry->GetNewCopy();
+  LPENTRY entryPtr;
+  entryPtr = reinterpret_cast< LPENTRY >( m_mfcListCtrl.GetItemData( l_intItem ));
+  mp_ceAddedAction = entryPtr->GetNewCopy();
   mp_ceDestination->AddEntry( mp_ceAddedAction );
   m_intAdded++;
-  l_boolResult = TRUE;
-  return l_boolResult;
+  result = TRUE;
+  return result;
 }
 
 void CEAddEntrysDlg::ReCalculateLayout()

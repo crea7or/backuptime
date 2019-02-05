@@ -15,14 +15,14 @@ CEMessagesContainer::~CEMessagesContainer()
 
 LPENTRY CEMessagesContainer::GetNew( const TYPE_ENTRY l_enType )
 {
-  LPENTRY lp_ceEntry = NULL;
+  LPENTRY entryPtr = NULL;
   switch ( l_enType )
   {
     case TYPE_MESSAGE:
-      lp_ceEntry = new CEMessage;
+      entryPtr = new CEMessage;
       break;
   }
-  return lp_ceEntry;
+  return entryPtr;
 }
 
 void CEMessagesContainer::CleanUp( const LPELISTCTRL lp_mfcList )
@@ -66,13 +66,13 @@ void CEMessagesContainer::AutoAdd( const LPELISTCTRL lp_mfcList )
   m_ceCriticalSection.Exit();
 }
 
-void CEMessagesContainer::AddListCtrlColumns( CEListCtrl* lp_ceListCtrl, const BOOL /*l_boolTwoColumns */ )
+void CEMessagesContainer::AddListCtrlColumns( CEListCtrl* llstCtrlPtr, const BOOL /*l_boolTwoColumns */ )
 {
-  CEAbstractContainer::AddListCtrlColumns( lp_ceListCtrl );
+  AbstractContainer::AddListCtrlColumns( llstCtrlPtr );
 
   int l_intListCtrlSize;
   CRect l_mfcRect;
-  lp_ceListCtrl->GetClientRect( l_mfcRect );
+  llstCtrlPtr->GetClientRect( l_mfcRect );
   l_intListCtrlSize = l_mfcRect.Width() / 4;
 
   CString l_csString;
@@ -81,19 +81,19 @@ void CEMessagesContainer::AddListCtrlColumns( CEListCtrl* lp_ceListCtrl, const B
   l_stColumn.cx = l_intListCtrlSize;
   Core()->GetLanguage()->GetString( 0x83, 0x00, &l_csString );
   l_stColumn.pszText = LPTSTR( LPCTSTR( l_csString ));
-  lp_ceListCtrl->InsertColumn( 0, &l_stColumn );
+  llstCtrlPtr->InsertColumn( 0, &l_stColumn );
   l_stColumn.cx = l_mfcRect.Width() - l_intListCtrlSize;
   Core()->GetLanguage()->GetString( 0x83, 0x01, &l_csString );
   l_stColumn.pszText = LPTSTR( LPCTSTR( l_csString ));
-  lp_ceListCtrl->InsertColumn( 1, &l_stColumn );
+  llstCtrlPtr->InsertColumn( 1, &l_stColumn );
 }
 
-void CEMessagesContainer::SetColumnsWidth( LPELISTCTRL lp_ceListCtrl, int l_intWidth )
+void CEMessagesContainer::SetColumnsWidth( LPELISTCTRL llstCtrlPtr, int l_intWidth )
 {
   int l_intListCtrlSize = l_intWidth / 4;
 
-  lp_ceListCtrl->SetColumnWidth( 0, l_intListCtrlSize );
-  lp_ceListCtrl->SetColumnWidth( 1, l_intWidth - l_intListCtrlSize );
+  llstCtrlPtr->SetColumnWidth( 0, l_intListCtrlSize );
+  llstCtrlPtr->SetColumnWidth( 1, l_intWidth - l_intListCtrlSize );
 }
 
 void CEMessagesContainer::AddMessage( LPCTSTR lp_strMessage, const TYPE_MESSAGE_ICON l_enType )

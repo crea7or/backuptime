@@ -2,6 +2,7 @@
 
 #include "event.h"
 
+// handle WM_DEVICECHANGE message
 class EventDevice : public Event
 {
 public:
@@ -20,7 +21,7 @@ public:
   //virtual BOOL GetListDispInfo( LVITEM* lp_mfcListItem );
   virtual int GetImage();
 
-  virtual BOOL Serialize( CArchive* lp_mfcArchive );
+  virtual BOOL Serialize( CArchive* mfcArchivePtr );
   virtual bool Save( picojson::object& entryObject );
   virtual bool Load( picojson::object& entryObject );
 

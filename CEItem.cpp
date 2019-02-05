@@ -66,7 +66,7 @@ void CEItem::GetRelativePath( LPSTRING lp_csString )
 
 BOOL CEItem::IsAccessible()
 {
-  BOOL l_boolResult = FALSE;
+  BOOL result = FALSE;
 
   CString l_csItemName;
   GetPath( &l_csItemName );
@@ -75,8 +75,8 @@ BOOL CEItem::IsAccessible()
 
   if ( m_dwordAttributes != INVALID_FILE_ATTRIBUTES )
   {
-    l_boolResult = TRUE;
+    result = TRUE;
   }
 
-  return l_boolResult;
+  return result;
 }

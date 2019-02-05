@@ -28,9 +28,9 @@ CEFolderDynamic& CEFolderDynamic::operator=( const CEFolderDynamic& l_ceEntry )
 
 LPENTRY CEFolderDynamic::GetNewCopy()
 {
-  LPFOLDERDYNAMIC lp_ceEntry = new CEFolderDynamic;
-  *lp_ceEntry = *this;
-  return lp_ceEntry;
+  LPFOLDERDYNAMIC entryPtr = new CEFolderDynamic;
+  *entryPtr = *this;
+  return entryPtr;
 }
 
 int CEFolderDynamic::GetImage()
@@ -53,19 +53,19 @@ void CEFolderDynamic::SetConfiguration( LPCTSTR lp_strConfig )
   m_csConfiguration = lp_strConfig;
 }
 
-BOOL CEFolderDynamic::Serialize( CArchive* lp_mfcArchive )
+BOOL CEFolderDynamic::Serialize( CArchive* mfcArchivePtr )
 {
-  BOOL l_boolResult = TRUE;
-  l_boolResult = CEFolder::Serialize( lp_mfcArchive );
-  if ( lp_mfcArchive->IsStoring())
+  BOOL result = TRUE;
+  result = CEFolder::Serialize( mfcArchivePtr );
+  if ( mfcArchivePtr->IsStoring())
   {
-    *lp_mfcArchive << m_csConfiguration;
+    *mfcArchivePtr << m_csConfiguration;
   }
   else
   {
-    *lp_mfcArchive >> m_csConfiguration;
+    *mfcArchivePtr >> m_csConfiguration;
   }
-  return l_boolResult;
+  return result;
 }
 
 bool CEFolderDynamic::Save( picojson::object& entryObject )
@@ -91,7 +91,7 @@ bool CEFolderDynamic::Load( picojson::object& entryObject )
 
 BOOL CEFolderDynamic::Edit( DWORD l_dwordValue )
 {
-  BOOL l_boolResult = FALSE;
+  BOOL result = FALSE;
   CEDialog* lp_ceDialog = NULL;
   if ( l_dwordValue == 0 )
   {
@@ -105,12 +105,12 @@ BOOL CEFolderDynamic::Edit( DWORD l_dwordValue )
   {
     if ( lp_ceDialog->DoModal() == IDOK )
     {
-      l_boolResult = TRUE;
+      result = TRUE;
     }
     delete lp_ceDialog;
     Calculate();
   }
-  return l_boolResult;
+  return result;
 }
 
 LPCTSTR CEFolderDynamic::GetAlias()

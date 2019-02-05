@@ -4,7 +4,7 @@
 #include "stdafx.h"
 #include "resource.h"
 #include "CEListCtrl.h"
-#include "CEAbstractContainer.h"
+#include "abstract_container.h"
 
 #ifdef _DEBUG
 #define new DEBUG_NEW
@@ -33,17 +33,17 @@ END_MESSAGE_MAP()
 
 BOOL CEListCtrl::CtrlMoveUpItem( const LPENTRY lp_ceItem )
 {
-  BOOL l_boolResult = FALSE;
+  BOOL result = FALSE;
 
 
 
 
-  LPENTRY lp_ceEntryUp;
+  LPENTRY entryPtrUp;
   int l_intItemId = lp_ceItem->GetListItem();
   if ( l_intItemId > 0 )
   {
-    lp_ceEntryUp = reinterpret_cast< LPENTRY >( GetItemData( l_intItemId - 1 ));
-    lp_ceEntryUp->SetListItem( l_intItemId );
+    entryPtrUp = reinterpret_cast< LPENTRY >( GetItemData( l_intItemId - 1 ));
+    entryPtrUp->SetListItem( l_intItemId );
     lp_ceItem->SetListItem( l_intItemId - 1 );
 
     LVITEM l_stListItem;
@@ -56,17 +56,17 @@ BOOL CEListCtrl::CtrlMoveUpItem( const LPENTRY lp_ceItem )
     l_stListItem.state = LVIS_SELECTED | LVIS_FOCUSED;
     l_stListItem.stateMask = LVIS_SELECTED | LVIS_FOCUSED;
     SetItem( &l_stListItem );
-    l_stListItem.lParam = LPARAM( lp_ceEntryUp );
-    l_stListItem.iItem = lp_ceEntryUp->GetListItem();
+    l_stListItem.lParam = LPARAM( entryPtrUp );
+    l_stListItem.iItem = entryPtrUp->GetListItem();
     l_stListItem.state = 0;
     SetItem( &l_stListItem );
     SetSelectionMark( lp_ceItem->GetListItem());
-    l_boolResult = TRUE;
+    result = TRUE;
   }
 
 
 
-  return l_boolResult;
+  return result;
 }
 
 void CEListCtrl::MakeLastVisible()
@@ -85,7 +85,7 @@ void CEListCtrl::MakeLastVisible()
 
 BOOL CEListCtrl::CtrlAddItem( const LPENTRY lp_ceItem )
 {
-  BOOL l_boolResult = FALSE;
+  BOOL result = FALSE;
 
 
   LVITEM l_stListItem;
@@ -104,7 +104,7 @@ BOOL CEListCtrl::CtrlAddItem( const LPENTRY lp_ceItem )
     {
       lp_ceItem->SetListItem( l_intItem );
       CheckColumnsWidth();
-      l_boolResult = TRUE;
+      result = TRUE;
     }
     else
     {
@@ -113,23 +113,23 @@ BOOL CEListCtrl::CtrlAddItem( const LPENTRY lp_ceItem )
     }
   }
 
-  return l_boolResult;
+  return result;
 }
 
 BOOL CEListCtrl::CtrlDeleteItem( const LPENTRY lp_ceItem )
 {
   int l_intItem;
-  BOOL l_boolResult = FALSE;
+  BOOL result = FALSE;
 
   l_intItem = FindByData( reinterpret_cast< DWORD >( lp_ceItem ));
   if ( l_intItem != -1 )
   {
     DeleteItem( l_intItem );
-    l_boolResult = TRUE;
+    result = TRUE;
   }
 
 
-  return l_boolResult;
+  return result;
 }
 
 int CEListCtrl::FindByData( const DWORD lParam )
@@ -148,7 +148,7 @@ int CEListCtrl::FindByData( const DWORD lParam )
   /*
   // problem here
     int l_intItemsCount = GetItemCount();
-  //	LPENTRY lp_ceEntry;
+  //	LPENTRY entryPtr;
     for ( l_intCounter = 0; l_intCounter < l_intItemsCount; l_intCounter++ )
     {
       if ( GetItemData( l_intCounter ) == l_dwordData )
@@ -165,21 +165,21 @@ int CEListCtrl::FindByData( const DWORD lParam )
 
 BOOL CEListCtrl::DeleteAllItems()
 {
-  BOOL l_boolResult = FALSE;
+  BOOL result = FALSE;
 
 
 
-  l_boolResult = CListCtrl::DeleteAllItems();
-  if ( l_boolResult )
+  result = CListCtrl::DeleteAllItems();
+  if ( result )
   {
     int l_intItemsCount = GetItemCount();
-    LPENTRY lp_ceEntry;
+    LPENTRY entryPtr;
     for ( int l_intIndex = 0; l_intIndex < l_intItemsCount; l_intIndex++ )
     {
-      lp_ceEntry = reinterpret_cast< LPENTRY >( GetItemData( l_intIndex ));
-      if ( Entry::IsValid( lp_ceEntry ))
+      entryPtr = reinterpret_cast< LPENTRY >( GetItemData( l_intIndex ));
+      if ( Entry::IsValid( entryPtr ))
       {
-        lp_ceEntry->SetListItem( -1 );
+        entryPtr->SetListItem( -1 );
       }
     }
   }
@@ -188,21 +188,21 @@ BOOL CEListCtrl::DeleteAllItems()
 
 
 
-  return l_boolResult;
+  return result;
 }
 
 BOOL CEListCtrl::DeleteItem( int nItem )
 {
-  BOOL l_boolResult = FALSE;
+  BOOL result = FALSE;
 
 
 
-  l_boolResult = CListCtrl::DeleteItem( nItem );
+  result = CListCtrl::DeleteItem( nItem );
   CheckColumnsWidth();
 
 
 
-  return l_boolResult;
+  return result;
 }
 
 void CEListCtrl::OnGetdispinfo( NMHDR* pNMHDR, LRESULT* pResult )
@@ -210,10 +210,10 @@ void CEListCtrl::OnGetdispinfo( NMHDR* pNMHDR, LRESULT* pResult )
   LV_DISPINFO* pLVDispInfo = ( LV_DISPINFO* )pNMHDR;
 
   LVITEM* pItem = &pLVDispInfo->item;
-  LPENTRY lp_ceEntry = reinterpret_cast< LPENTRY >( pItem->lParam );
-  if ( Entry::IsValid( lp_ceEntry ))
+  LPENTRY entryPtr = reinterpret_cast< LPENTRY >( pItem->lParam );
+  if ( Entry::IsValid( entryPtr ))
   {
-    lp_ceEntry->GetListDispInfo( pItem );
+    entryPtr->GetListDispInfo( pItem );
   }
   else
   {
@@ -327,7 +327,7 @@ void CEListCtrl::CheckColumnsWidth()
   if ( l_intSizesDifference != 0 )
   {
     //		SetLastColumnSize( l_intSizesDifference );
-    if ( CEAbstractContainer::IsValid( mp_ceContainer ))
+    if ( AbstractContainer::IsValid( mp_ceContainer ))
     {
       mp_ceContainer->SetColumnsWidth( this, l_mfcNewClientRect.Width());
     }

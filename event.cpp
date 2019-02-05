@@ -17,7 +17,7 @@ Event::~Event()
 
 BOOL Event::GetListDispInfo( LVITEM* lp_mfcListItem )
 {
-  BOOL l_boolResult = FALSE;
+  BOOL result = FALSE;
   if ( lp_mfcListItem->mask & LVIF_TEXT )
   {
     switch ( lp_mfcListItem->iSubItem )
@@ -32,5 +32,5 @@ BOOL Event::GetListDispInfo( LVITEM* lp_mfcListItem )
         lp_mfcListItem->pszText = LPTSTR( LPCTSTR( m_csDescription ));
     }
   }
-  return l_boolResult;
+  return result;
 }

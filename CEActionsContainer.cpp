@@ -3,7 +3,7 @@
 #include "stdafx.h"
 #include "CEActionsContainer.h"
 
-#include "CESchedule.h"
+#include "schedule.h"
 
 #ifdef _DEBUG
 #undef THIS_FILE
@@ -21,7 +21,7 @@ CEActionsContainer::~CEActionsContainer()
 
 CEActionsContainer& CEActionsContainer::operator=( const CEActionsContainer& actionObjectsContainer )
 {
-  CEAbstractContainer::operator =( actionObjectsContainer );
+  AbstractContainer::operator =( actionObjectsContainer );
   return *this;
 }
 
@@ -63,12 +63,12 @@ LPENTRY CEActionsContainer::GetNew( const TYPE_ENTRY l_enType )
   return entryPtr;
 }
 
-void CEActionsContainer::AddListCtrlColumns( CEListCtrl* lp_ceListCtrl, const BOOL l_boolTwoColumns )
+void CEActionsContainer::AddListCtrlColumns( CEListCtrl* llstCtrlPtr, const BOOL l_boolTwoColumns )
 {
-  CEAbstractContainer::AddListCtrlColumns( lp_ceListCtrl, l_boolTwoColumns );
+  AbstractContainer::AddListCtrlColumns( llstCtrlPtr, l_boolTwoColumns );
   int l_intListCtrlSize;
   CRect l_mfcRect;
-  lp_ceListCtrl->GetClientRect( l_mfcRect );
+  llstCtrlPtr->GetClientRect( l_mfcRect );
   if ( l_boolTwoColumns )
   {
     l_intListCtrlSize = l_mfcRect.Width() / 3;
@@ -84,15 +84,15 @@ void CEActionsContainer::AddListCtrlColumns( CEListCtrl* lp_ceListCtrl, const BO
   l_stColumn.cx = l_intListCtrlSize;
   Core()->GetLanguage()->GetString( 0x82, 0x00, &l_csString );
   l_stColumn.pszText = LPTSTR( LPCTSTR( l_csString ));
-  lp_ceListCtrl->InsertColumn( 0, &l_stColumn );
+  llstCtrlPtr->InsertColumn( 0, &l_stColumn );
 
   l_stColumn.cx = l_mfcRect.Width() - l_intListCtrlSize;
   Core()->GetLanguage()->GetString( 0x82, 0x01, &l_csString );
   l_stColumn.pszText = LPTSTR( LPCTSTR( l_csString ));
-  lp_ceListCtrl->InsertColumn( 1, &l_stColumn );
+  llstCtrlPtr->InsertColumn( 1, &l_stColumn );
 }
 
-void CEActionsContainer::SetColumnsWidth( LPELISTCTRL lp_ceListCtrl, int l_intWidth )
+void CEActionsContainer::SetColumnsWidth( LPELISTCTRL llstCtrlPtr, int l_intWidth )
 {
   int l_intListCtrlSize;
   if ( m_boolTwoColumns )
@@ -104,19 +104,19 @@ void CEActionsContainer::SetColumnsWidth( LPELISTCTRL lp_ceListCtrl, int l_intWi
     l_intListCtrlSize = l_intWidth / 4;
   }
 
-  lp_ceListCtrl->SetColumnWidth( 0, l_intListCtrlSize );
-  lp_ceListCtrl->SetColumnWidth( 1, l_intWidth - l_intListCtrlSize );
+  llstCtrlPtr->SetColumnWidth( 0, l_intListCtrlSize );
+  llstCtrlPtr->SetColumnWidth( 1, l_intWidth - l_intListCtrlSize );
 
 }
 
-void CEActionsContainer::MoveUpAction( const LPELISTCTRL lp_ceListCtrl )
+void CEActionsContainer::MoveUpAction( const LPELISTCTRL llstCtrlPtr )
 {
-  LPENTRY entryPtr = GetEntryFromList( lp_ceListCtrl );
+  LPENTRY entryPtr = GetEntryFromList( llstCtrlPtr );
   if ( entryPtr != NULL )
   {
     if ( m_caEntrys.MoveUp( entryPtr ) > 0 )
     {
-      lp_ceListCtrl->CtrlMoveUpItem( entryPtr );
+      llstCtrlPtr->CtrlMoveUpItem( entryPtr );
     }
   }
 }

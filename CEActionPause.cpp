@@ -42,19 +42,19 @@ void CEActionPause::SetPause( DWORD l_dwordMilliseconds )
   m_dwordMilliseconds = l_dwordMilliseconds;
 }
 
-BOOL CEActionPause::Serialize( CArchive* lp_mfcArchive )
+BOOL CEActionPause::Serialize( CArchive* mfcArchivePtr )
 {
-  BOOL l_boolResult = TRUE;
-  l_boolResult = Entry::Serialize( lp_mfcArchive );
-  if ( lp_mfcArchive->IsStoring())
+  BOOL result = TRUE;
+  result = Entry::Serialize( mfcArchivePtr );
+  if ( mfcArchivePtr->IsStoring())
   {
-    *lp_mfcArchive << m_dwordMilliseconds;
+    *mfcArchivePtr << m_dwordMilliseconds;
   }
   else
   {
-    *lp_mfcArchive >> m_dwordMilliseconds;
+    *mfcArchivePtr >> m_dwordMilliseconds;
   }
-  return l_boolResult;
+  return result;
 }
 
 bool CEActionPause::Save( picojson::object& entryObject )
@@ -77,25 +77,25 @@ bool CEActionPause::Load( picojson::object& entryObject )
 
 LPENTRY CEActionPause::GetNewCopy()
 {
-  LPACTIONPAUSE lp_ceEntry = new CEActionPause;
-  *lp_ceEntry = *this;
-  return lp_ceEntry;
+  LPACTIONPAUSE entryPtr = new CEActionPause;
+  *entryPtr = *this;
+  return entryPtr;
 }
 
 BOOL CEActionPause::StartAction()
 {
-  BOOL l_boolResult = TRUE;
+  BOOL result = TRUE;
   Sleep( m_dwordMilliseconds );
-  return l_boolResult;
+  return result;
 }
 
 BOOL CEActionPause::Edit( DWORD )
 {
-  BOOL l_boolResult = FALSE;
+  BOOL result = FALSE;
   CEActionPauseDlg l_mfcDialog( this );
   if ( l_mfcDialog.DoModal() == IDOK )
   {
-    l_boolResult = TRUE;
+    result = TRUE;
   }
-  return l_boolResult;
+  return result;
 }

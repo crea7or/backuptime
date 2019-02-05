@@ -39,19 +39,19 @@ void CEActionExecute::SetArguments( LPCTSTR lp_strArguments )
 }
 
 
-BOOL CEActionExecute::Serialize( CArchive* lp_mfcArchive )
+BOOL CEActionExecute::Serialize( CArchive* mfcArchivePtr )
 {
-  BOOL l_boolResult = TRUE;
-  l_boolResult = Entry::Serialize( lp_mfcArchive );
-  if ( lp_mfcArchive->IsStoring())
+  BOOL result = TRUE;
+  result = Entry::Serialize( mfcArchivePtr );
+  if ( mfcArchivePtr->IsStoring())
   {
-    *lp_mfcArchive << m_csArguments;
+    *mfcArchivePtr << m_csArguments;
   }
   else
   {
-    *lp_mfcArchive >> m_csArguments;
+    *mfcArchivePtr >> m_csArguments;
   }
-  return l_boolResult;
+  return result;
 }
 
 
@@ -78,27 +78,27 @@ bool CEActionExecute::Load( picojson::object& entryObject )
 
 LPENTRY CEActionExecute::GetNewCopy()
 {
-  LPACTIONEXECUTE lp_ceEntry = new CEActionExecute;
-  *lp_ceEntry = *this;
-  return lp_ceEntry;
+  LPACTIONEXECUTE entryPtr = new CEActionExecute;
+  *entryPtr = *this;
+  return entryPtr;
 }
 
 BOOL CEActionExecute::StartAction()
 {
-  BOOL l_boolResult = FALSE;
+  BOOL result = FALSE;
   ShellExecute( NULL, _T( "open" ), m_csInfo, m_csArguments, NULL, SW_SHOWNORMAL );
-  l_boolResult = TRUE;
-  return l_boolResult;
+  result = TRUE;
+  return result;
 }
 
 
 BOOL CEActionExecute::Edit( DWORD )
 {
-  BOOL l_boolResult = FALSE;
+  BOOL result = FALSE;
   CEActionExecuteDlg l_mfcDialog( this );
   if ( l_mfcDialog.DoModal() == IDOK )
   {
-    l_boolResult = TRUE;
+    result = TRUE;
   }
-  return l_boolResult;
+  return result;
 }

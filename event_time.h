@@ -5,6 +5,7 @@
 #include "images.h"
 #include "event.h"
 
+// handle time events
 class EventTime : public Event
 {
 public:
@@ -19,6 +20,7 @@ public:
   virtual BOOL GetListDispInfo( LVITEM* lp_mfcListItem );
   virtual int GetImage();
 
+  virtual BOOL Check( const EVENT_DATA* dataPtr );
   virtual BOOL Check( const CTime* lp_mfcCheckTime );
   virtual BOOL Edit( DWORD = 0 );
 
@@ -27,6 +29,7 @@ public:
   void SetLastActivationTime( const CTime* lp_cmTime );
   CTime* GetLastActivationTime();
   BOOL CompareTimes( const CTime*, const CTime* );
+  BOOL CompareTimes( const COMPACT_TIME& timeSrc, const COMPACT_TIME& timeDstPtr ) const;
 
   BOOL GetPereodicityFilter();
   BOOL GetDaysOfWeekFilter();
@@ -59,16 +62,19 @@ public:
   void SetHoursCountFilter( const int );
   void SetMinutesCountFilter( const int );
 
-  virtual BOOL Serialize( CArchive* lp_mfcArchive );
+  virtual BOOL Serialize( CArchive* mfcArchivePtr );
   virtual bool Save( picojson::object& entryObject );
   virtual bool Load( picojson::object& entryObject );
 
 protected:
 
+  BOOL EventTime::CheckForWeekDay( const uint32_t dayOfWeek );
   BOOL CheckForWeekDay( const CTime* lp_mfcCheckTime );
   BOOL GetPereodicitySpan( CTimeSpan* lp_mfcTimeSpan );
 
 protected:
+
+  COMPACT_TIME lastActivationTime;
 
   CTime m_mfcActivationTime;
   CTime m_mfcLastActivationTime;

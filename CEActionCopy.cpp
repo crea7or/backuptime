@@ -44,42 +44,42 @@ CEActionCopy& CEActionCopy::operator=( const CEActionCopy & actionObject )
   return *this;
 }
 
-BOOL CEActionCopy::Serialize( CArchive* lp_mfcArchive )
+BOOL CEActionCopy::Serialize( CArchive* mfcArchivePtr )
 {
-  BOOL l_boolResult = TRUE;
+  BOOL result = TRUE;
 
-  l_boolResult = Entry::Serialize( lp_mfcArchive );
+  result = Entry::Serialize( mfcArchivePtr );
 
-  if ( l_boolResult )
+  if ( result )
   {
-    if ( lp_mfcArchive->IsStoring())
+    if ( mfcArchivePtr->IsStoring())
     {
-      l_boolResult = AdvancedFilter::Serialize( lp_mfcArchive );
-      *lp_mfcArchive << m_boolUnusedOption;
+      result = AdvancedFilter::Serialize( mfcArchivePtr );
+      *mfcArchivePtr << m_boolUnusedOption;
     }
     else
     {
       if ( m_byteVersion < 2 )
       {
-        *lp_mfcArchive >> m_dwordCopyFullSourceEveryValue; // m_intCheckType
-        *lp_mfcArchive >> m_boolOnlyNewAndModified; // formely m_boolIfSizeChanged
-        *lp_mfcArchive >> m_boolOnlyNewAndModified;
+        *mfcArchivePtr >> m_dwordCopyFullSourceEveryValue; // m_intCheckType
+        *mfcArchivePtr >> m_boolOnlyNewAndModified; // formely m_boolIfSizeChanged
+        *mfcArchivePtr >> m_boolOnlyNewAndModified;
         m_boolOnlyNewAndModified = FALSE;
         m_dwordCopyFullSourceEveryValue = 0;
       }
       else
       {
-        l_boolResult = AdvancedFilter::Serialize( lp_mfcArchive );
-        *lp_mfcArchive >> m_boolUnusedOption;
+        result = AdvancedFilter::Serialize( mfcArchivePtr );
+        *mfcArchivePtr >> m_boolUnusedOption;
       }
     }
   }
   m_byteVersion = ACTION_COPY_VERSION;
 
-  m_ceSourceFolders.Serialize( lp_mfcArchive );
-  m_ceDestinationFolders.Serialize( lp_mfcArchive );
+  m_ceSourceFolders.Serialize( mfcArchivePtr );
+  m_ceDestinationFolders.Serialize( mfcArchivePtr );
 
-  return l_boolResult;
+  return result;
 }
 
 
@@ -107,14 +107,14 @@ bool CEActionCopy::Load( picojson::object& entryObject )
 
 LPENTRY CEActionCopy::GetNewCopy()
 {
-  LPACTIONCOPY lp_ceEntry = new CEActionCopy;
-  *lp_ceEntry = *this;
-  return lp_ceEntry;
+  LPACTIONCOPY entryPtr = new CEActionCopy;
+  *entryPtr = *this;
+  return entryPtr;
 }
 
 BOOL CEActionCopy::StartAction()
 {
-  BOOL l_boolResult = TRUE;
+  BOOL result = TRUE;
 
   // time of the last backup
   FILETIME l_stCurrentFileTime;
@@ -152,7 +152,7 @@ BOOL CEActionCopy::StartAction()
           if ( lp_ceItemFromRoot->ActionCopy( lp_ceItemRoot, this ) == FALSE )
           {
             // to prevent error reset with next success
-            l_boolResult = FALSE;
+            result = FALSE;
           }
         }
 
@@ -166,7 +166,7 @@ BOOL CEActionCopy::StartAction()
       }
       else
       {
-        l_boolResult = FALSE;
+        result = FALSE;
         CString l_csTemp, l_csMessage, l_csName;
         Core()->GetLanguage()->GetString( 0, 0x30, &l_csTemp );
         lp_ceItemRoot->GetPath( &l_csName );
@@ -176,21 +176,21 @@ BOOL CEActionCopy::StartAction()
     }
   }
 
-  if ( l_boolResult )
+  if ( result )
   {
     UpdateValues( &l_stCurrentFileTime );
   }
 
-  return l_boolResult;
+  return result;
 }
 
 BOOL CEActionCopy::Edit( DWORD )
 {
-  BOOL l_boolResult = FALSE;
+  BOOL result = FALSE;
   CEActionCopyDlg l_mfcDialog( this );
   if ( l_mfcDialog.DoModal() == IDOK )
   {
-    l_boolResult = TRUE;
+    result = TRUE;
   }
-  return l_boolResult;
+  return result;
 }

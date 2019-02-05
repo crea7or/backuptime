@@ -21,7 +21,7 @@ CELanguagesContainer::~CELanguagesContainer()
 
 BOOL CELanguagesContainer::GetLanguagesList()
 {
-  BOOL l_boolResult = FALSE;
+  BOOL result = FALSE;
   CString l_csPath;
   CStringArray l_csaLNGfilesArray;
   LPLANGUAGE lp_ceLanguage;
@@ -39,33 +39,33 @@ BOOL CELanguagesContainer::GetLanguagesList()
     {
       m_caLanguages.Add( lp_ceLanguage );
       lp_ceLanguage->UnloadLanguage();
-      l_boolResult = TRUE;
+      result = TRUE;
     }
     else
     {
       delete lp_ceLanguage;
     }
   }
-  return l_boolResult;
+  return result;
 }
 
 BOOL CELanguagesContainer::GetNames( CStringArray* lp_csaNames )
 {
-  BOOL l_boolResult = FALSE;
+  BOOL result = FALSE;
   lp_csaNames->RemoveAll();
   LPLANGUAGE lp_ceLanguage;
   for ( int l_intIter = 0; l_intIter < m_caLanguages.GetSize(); l_intIter++ )
   {
     lp_ceLanguage = m_caLanguages.GetAt( l_intIter );
     lp_csaNames->Add( lp_ceLanguage->GetName());
-    l_boolResult = TRUE;
+    result = TRUE;
   }
-  return l_boolResult;
+  return result;
 }
 
 BOOL CELanguagesContainer::ActivateLanguage( LPCTSTR l_strLanguageName )
 {
-  BOOL l_boolResult = FALSE;
+  BOOL result = FALSE;
   LPLANGUAGE lp_ceLanguage;
   for ( int l_intIter = 0; l_intIter < m_caLanguages.GetSize(); l_intIter++ )
   {
@@ -73,11 +73,11 @@ BOOL CELanguagesContainer::ActivateLanguage( LPCTSTR l_strLanguageName )
     if ( lp_ceLanguage->GetName().CompareNoCase( l_strLanguageName ) == 0 )
     {
       mp_ceLanguage = lp_ceLanguage;
-      l_boolResult = mp_ceLanguage->LoadLanguage();
+      result = mp_ceLanguage->LoadLanguage();
       break;
     }
   }
-  return l_boolResult;
+  return result;
 }
 
 void CELanguagesContainer::PrintActiveLanguage()
@@ -130,11 +130,11 @@ BOOL CELanguagesContainer::GetString( const BYTE l_byteHigh, const BYTE l_byteLo
 
 BOOL CELanguagesContainer::GetCombobox( const BYTE l_byteHigh, CComboBox* lp_mfcCombobox )
 {
-  BOOL l_boolResult = FALSE;
+  BOOL result = FALSE;
   CStringArray l_csArr;
 
-  l_boolResult = mp_ceLanguage->GetArray( l_byteHigh, NULL, &l_csArr );
-  if ( l_boolResult && l_csArr.GetSize() > 0 )
+  result = mp_ceLanguage->GetArray( l_byteHigh, NULL, &l_csArr );
+  if ( result && l_csArr.GetSize() > 0 )
   {
     int l_intSize = l_csArr.GetSize();
     for ( int l_intInd = 0; l_intInd < l_intSize; l_intInd++ )
@@ -142,7 +142,7 @@ BOOL CELanguagesContainer::GetCombobox( const BYTE l_byteHigh, CComboBox* lp_mfc
       lp_mfcCombobox->AddString( l_csArr.GetAt( l_intInd ));
     }
   }
-  return l_boolResult;
+  return result;
 }
 
 BOOL  CELanguagesContainer::GetArray( const BYTE l_byteHigh, CStringArray* lp_csResultArray )
@@ -157,7 +157,7 @@ BOOL CELanguagesContainer::GetMenu( const BYTE l_byteHigh, CMenu* lp_cMenu )
 
 BOOL CELanguagesContainer::GetToolTip( const LPDWORD lp_dwordData, const DWORD l_dwordID, TOOLINFO*  lp_tiToolInfo )
 {
-  BOOL l_boolResult = FALSE;
+  BOOL result = FALSE;
   CString l_csString;
   BYTE l_byteConuter = 0;
   DWORD l_dwordData, l_dwordControl;
@@ -172,13 +172,13 @@ BOOL CELanguagesContainer::GetToolTip( const LPDWORD lp_dwordData, const DWORD l
         lp_tiToolInfo->lpszText = LPTSTR( malloc(( l_csString.GetLength() * sizeof( TCHAR )) + sizeof( TCHAR )));
         memset( lp_tiToolInfo->lpszText, 0, ( l_csString.GetLength() * sizeof( TCHAR )) + sizeof( TCHAR ));
         memcpy( lp_tiToolInfo->lpszText, LPCTSTR( l_csString ), l_csString.GetLength() * sizeof( TCHAR ));
-        l_boolResult = TRUE;
+        result = TRUE;
       }
       break;
     }
     l_byteConuter += 2;
   };
-  return l_boolResult;
+  return result;
 }
 
 int CELanguagesContainer::ShowMenu( const BYTE l_byteHigh, const CWnd* lp_cWnd, const LPPOINT lp_stPoint )

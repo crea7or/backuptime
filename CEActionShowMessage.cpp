@@ -29,28 +29,28 @@ CEActionShowMessage::CEActionShowMessage( const CEActionShowMessage &actionObjec
 
 LPENTRY CEActionShowMessage::GetNewCopy()
 {
-  LPACTIONSHOWMESSAGE lp_ceEntry = new CEActionShowMessage;
-  *lp_ceEntry = *this;
-  return lp_ceEntry;
+  LPACTIONSHOWMESSAGE entryPtr = new CEActionShowMessage;
+  *entryPtr = *this;
+  return entryPtr;
 }
 
 BOOL CEActionShowMessage::StartAction()
 {
-  BOOL l_boolResult = FALSE;
+  BOOL result = FALSE;
   CWnd* lp_mfcWnd = AfxGetMainWnd();
   PostMessage( lp_mfcWnd->m_hWnd, MSG_SHOWWINDOW, 0, 0 );
   AfxMessageBox( m_csInfo );
-  l_boolResult = TRUE;
-  return l_boolResult;
+  result = TRUE;
+  return result;
 }
 
 BOOL CEActionShowMessage::Edit( DWORD )
 {
-  BOOL l_boolResult = FALSE;
+  BOOL result = FALSE;
   CEActionShowMessageDlg l_mfcDialog( this );
   if ( l_mfcDialog.DoModal() == IDOK )
   {
-    l_boolResult = TRUE;
+    result = TRUE;
   }
-  return l_boolResult;
+  return result;
 }

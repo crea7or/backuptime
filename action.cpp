@@ -23,7 +23,7 @@ Action::~Action()
 
 BOOL Action::GetListDispInfo( LVITEM* lp_mfcListItem )
 {
-  BOOL l_boolResult = TRUE;
+  BOOL result = TRUE;
   if ( lp_mfcListItem->mask & LVIF_TEXT )
   {
     switch ( lp_mfcListItem->iSubItem )
@@ -39,5 +39,5 @@ BOOL Action::GetListDispInfo( LVITEM* lp_mfcListItem )
   {
     lp_mfcListItem->iImage = GetImage();
   }
-  return l_boolResult;
+  return result;
 }
