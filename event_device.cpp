@@ -50,7 +50,7 @@ BOOL EventDevice::Check( const WPARAM wParam, const LPARAM lParam )
     if ( deviceHdrPtr->dbch_devicetype == DBT_DEVTYP_VOLUME )
     {
       DEV_BROADCAST_VOLUME* volumePtr = ( DEV_BROADCAST_VOLUME* )lParam;
-      volumePtr->dbcv_unitmask
+      //volumePtr->dbcv_unitmask
     }
   }
   return FALSE;

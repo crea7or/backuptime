@@ -396,6 +396,9 @@
     <ClCompile Include="abstract_container.cpp">
       <Filter>Core Classes</Filter>
     </ClCompile>
+    <ClCompile Include="compact_time.cpp">
+      <Filter>System Classes</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="BackUp.h">
@@ -729,6 +732,9 @@
       <Filter>Core Classes</Filter>
     </ClInclude>
     <ClInclude Include="time_utils.h">
+      <Filter>System Classes</Filter>
+    </ClInclude>
+    <ClInclude Include="compact_time.h">
       <Filter>System Classes</Filter>
     </ClInclude>
   </ItemGroup>

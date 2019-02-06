@@ -4,6 +4,31 @@
 
 #include "images.h"
 #include "event.h"
+#include "compact_time.h"
+
+enum WEEK_DAY : uint8_t
+{
+  // week day bit mask
+  // should match the declaration in SYSTEMTIME
+  NO_WEEK_FILTER = 0,
+  SUNDAY = 1 << 0,
+  MONDAY = 1 << 1,
+  TUESDAY = 1 << 2,
+  WEDNESDAY = 1 << 3,
+  THURSDAY = 1 << 4,
+  FRIDAY = 1 << 5,
+  SATURDAY = 1 << 6,
+};
+
+enum PERIODICITY : uint8_t
+{
+  MINUTES = 5,
+  HOURS = 4,
+  DAYS = 3,
+  MONTHS = 2,
+  YEARS = 1,
+  NO_PERIODICITY = 0,
+};
 
 // handle time events
 class EventTime : public Event
@@ -21,79 +46,39 @@ public:
   virtual int GetImage();
 
   virtual BOOL Check( const EVENT_DATA* dataPtr );
-  virtual BOOL Check( const CTime* lp_mfcCheckTime );
   virtual BOOL Edit( DWORD = 0 );
 
-  void SetActivationTime( const CTime* lp_cmTime );
-  CTime* GetActivationTime();
-  void SetLastActivationTime( const CTime* lp_cmTime );
-  CTime* GetLastActivationTime();
-  BOOL CompareTimes( const CTime*, const CTime* );
-  BOOL CompareTimes( const COMPACT_TIME& timeSrc, const COMPACT_TIME& timeDstPtr ) const;
+  void SetActivationTime( const CompactTime& eventTime );
+  CompactTime GetActivationTime() const;
+  void SetLastActivationTime( const CompactTime& eventTime );
+  CompactTime GetLastActivationTime() const;
 
-  BOOL GetPereodicityFilter();
-  BOOL GetDaysOfWeekFilter();
-  void SetPereodicityFilter( const BOOL );
-  void SetDaysOfWeekFilter( const BOOL );
+  BOOL CompareTimes( const CompactTime& time, const CompactTime& timeDst ) const;
 
-  BOOL GetFridayFilter();
-  BOOL GetMondayFilter();
-  BOOL GetSundayFilter();
-  BOOL GetSaturdayFilter();
-  BOOL GetThursdayFilter();
-  BOOL GetTuesdayFilter();
-  BOOL GetWednesdayFilter();
+  BOOL GetWeekDayFilter( const WEEK_DAY day ) const;
+  void SetWeekDayFilter( const WEEK_DAY day, BOOL value );
 
-  void SetFridayFilter( const BOOL );
-  void SetMondayFilter( const BOOL );
-  void SetSundayFilter( const BOOL );
-  void SetSaturdayFilter( const BOOL );
-  void SetThursdayFilter( const BOOL );
-  void SetTuesdayFilter( const BOOL );
-  void SetWednesdayFilter( const BOOL );
+  PERIODICITY GetSelectedPeriodicity() const;
+  uint32_t GetPeriodicityValue() const;
+  void SetSelectedPeriodicity( PERIODICITY period );
+  void SetPeriodicityValue( uint32_t value );
 
-  int GetPereodicitySelectionFilter();
-  int GetDaysCountFilter();
-  int GetHoursCountFilter();
-  int GetMinutesCountFilter();
-
-  void SetPereodicitySelectionFilter( const int );
-  void SetDaysCountFilter( const int );
-  void SetHoursCountFilter( const int );
-  void SetMinutesCountFilter( const int );
-
-  virtual BOOL Serialize( CArchive* mfcArchivePtr );
   virtual bool Save( picojson::object& entryObject );
   virtual bool Load( picojson::object& entryObject );
 
 protected:
 
-  BOOL EventTime::CheckForWeekDay( const uint32_t dayOfWeek );
-  BOOL CheckForWeekDay( const CTime* lp_mfcCheckTime );
-  BOOL GetPereodicitySpan( CTimeSpan* lp_mfcTimeSpan );
+  BOOL CheckForWeekDay( const uint32_t dayOfWeek ) const;
 
-protected:
+  // get period in the number of minutes
+  uint32_t GetPeriodicityMinutes();
 
-  COMPACT_TIME lastActivationTime;
+  CompactTime lastActivationTime;
+  CompactTime eventActivationTime;
 
-  CTime m_mfcActivationTime;
-  CTime m_mfcLastActivationTime;
-
-  BOOL	m_boolDaysOfWeekFilter;
-  BOOL	m_boolPereodicityFilter;
-
-  BOOL	m_boolFriday;
-  BOOL	m_boolMonday;
-  BOOL	m_boolSunday;
-  BOOL	m_boolSaturday;
-  BOOL	m_boolThursday;
-  BOOL	m_boolTuesday;
-  BOOL	m_boolWednesday;
-
-  int		m_intPereodicitySelection;
-  int		m_intDaysCount;
-  int		m_intHoursCount;
-  int		m_intMinutesCount;
+  PERIODICITY periodicitySelected;
+  uint32_t periodicityValue;
+  uint8_t weekDayFilter;
 
 };
 

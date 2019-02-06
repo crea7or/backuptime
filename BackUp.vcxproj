@@ -46,11 +46,13 @@
     <OutDir>.\Debug\</OutDir>
     <IntDir>.\Debug\</IntDir>
     <LinkIncremental>true</LinkIncremental>
+    <IncludePath>$(SolutionDir);$(IncludePath)</IncludePath>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
     <OutDir>.\Release\</OutDir>
     <IntDir>.\Release\</IntDir>
     <LinkIncremental>false</LinkIncremental>
+    <IncludePath>$(SolutionDir);$(IncludePath)</IncludePath>
   </PropertyGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
     <ClCompile>
@@ -188,6 +190,7 @@
     <ClCompile Include="CECheckStatic.cpp" />
     <ClCompile Include="CECore.cpp" />
     <ClCompile Include="CEDialog.cpp" />
+    <ClCompile Include="compact_time.cpp" />
     <ClCompile Include="entry.cpp" />
     <ClCompile Include="CEError.cpp" />
     <ClCompile Include="event.cpp" />
@@ -301,6 +304,7 @@
     <ClInclude Include="CECore.h" />
     <ClInclude Include="CECriticalSection.h" />
     <ClInclude Include="CEDialog.h" />
+    <ClInclude Include="compact_time.h" />
     <ClInclude Include="entry.h" />
     <ClInclude Include="CEError.h" />
     <ClInclude Include="event.h" />

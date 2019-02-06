@@ -32,12 +32,12 @@ public:
   BOOL GetListDispInfo( LVITEM* lp_mfcListItem );
   virtual int GetImage() = 0;
 
-  virtual BOOL Check( const CTime* lp_mfcCheckTime )
+  virtual BOOL Check( const CTime* )
   {
     return FALSE;
   }
 
-  virtual BOOL Check( const EVENT_DATA* dataPtr )
+  virtual BOOL Check( const EVENT_DATA* )
   {
     return FALSE;
   }

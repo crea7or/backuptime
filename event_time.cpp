@@ -12,57 +12,31 @@ static char THIS_FILE[] = __FILE__;
 
 EventTime::EventTime() : Event( TYPE_EVENT_TIME )
 {
-  m_mfcActivationTime = CTime::GetCurrentTime();
-
-  m_boolDaysOfWeekFilter = FALSE;
-  m_boolPereodicityFilter = FALSE;
-
-  m_boolFriday = FALSE;
-  m_boolMonday = FALSE;
-  m_boolSunday = FALSE;
-  m_boolSaturday = FALSE;
-  m_boolThursday = FALSE;
-  m_boolTuesday = FALSE;
-  m_boolWednesday = FALSE;
-
-  m_intPereodicitySelection = 0;
-  m_intDaysCount = 10;
-  m_intHoursCount = 12;
-  m_intMinutesCount = 30;
+  // eventActivationTime is the current time as lastActivationTime
+  periodicitySelected = PERIODICITY::NO_PERIODICITY;
+  weekDayFilter = WEEK_DAY::NO_WEEK_FILTER;
+  periodicityValue = 10;
 }
 
 EventTime::~EventTime()
 {}
 
-EventTime& EventTime::operator=( const EventTime & l_ceEvent )
+EventTime& EventTime::operator=( const EventTime & eventTime )
 {
-  Event::operator =( l_ceEvent );
+  Event::operator =( eventTime );
 
-  m_mfcActivationTime = l_ceEvent.m_mfcActivationTime;
-  m_mfcLastActivationTime = l_ceEvent.m_mfcLastActivationTime;
-
-  m_boolDaysOfWeekFilter = l_ceEvent.m_boolDaysOfWeekFilter;
-  m_boolPereodicityFilter = l_ceEvent.m_boolPereodicityFilter;
-
-  m_boolFriday = l_ceEvent.m_boolFriday;
-  m_boolMonday = l_ceEvent.m_boolMonday;
-  m_boolSunday = l_ceEvent.m_boolSunday;
-  m_boolSaturday = l_ceEvent.m_boolSaturday;
-  m_boolThursday = l_ceEvent.m_boolThursday;
-  m_boolTuesday = l_ceEvent.m_boolTuesday;
-  m_boolWednesday = l_ceEvent.m_boolWednesday;
-
-  m_intPereodicitySelection = l_ceEvent.m_intPereodicitySelection;
-  m_intDaysCount = l_ceEvent.m_intDaysCount;
-  m_intHoursCount = l_ceEvent.m_intHoursCount;
-  m_intMinutesCount = l_ceEvent.m_intMinutesCount;
+  lastActivationTime = eventTime.lastActivationTime;
+  eventActivationTime = eventTime.eventActivationTime;
+  weekDayFilter = eventTime.weekDayFilter;
+  periodicitySelected = eventTime.periodicitySelected;
+  periodicityValue = eventTime.periodicityValue;
 
   return *this;
 }
 
-EventTime::EventTime( const EventTime &l_ceEvent ) // copy
+EventTime::EventTime( const EventTime &eventTime )
 {
-  *this = l_ceEvent;
+  *this = eventTime;
 }
 
 LPENTRY EventTime::GetNewCopy()
@@ -77,202 +51,62 @@ int EventTime::GetImage()
   return ICON_EVENT_TIME;
 }
 
-BOOL EventTime::GetFridayFilter()
+BOOL EventTime::GetWeekDayFilter( const WEEK_DAY day ) const
 {
-  return m_boolFriday;
+  return ( weekDayFilter & day ) > 0 ;
 }
 
-BOOL EventTime::GetMondayFilter()
+void EventTime::SetWeekDayFilter( const WEEK_DAY day, BOOL value )
 {
-  return m_boolMonday;
-}
-
-BOOL EventTime::GetSundayFilter()
-{
-  return m_boolSunday;
-}
-
-BOOL EventTime::GetSaturdayFilter()
-{
-  return m_boolSaturday;
-}
-
-BOOL EventTime::GetThursdayFilter()
-{
-  return m_boolThursday;
-}
-
-BOOL EventTime::GetTuesdayFilter()
-{
-  return m_boolTuesday;
-}
-
-BOOL EventTime::GetWednesdayFilter()
-{
-  return m_boolWednesday;
-}
-
-void EventTime::SetFridayFilter( const BOOL l_boolFriday )
-{
-  m_boolFriday = l_boolFriday;
-}
-
-void EventTime::SetMondayFilter( const BOOL l_boolMonday )
-{
-  m_boolMonday = l_boolMonday;
-}
-
-void EventTime::SetSundayFilter( const BOOL l_boolSunday )
-{
-  m_boolSunday = l_boolSunday;
-}
-
-void EventTime::SetSaturdayFilter( const BOOL l_boolSaturday )
-{
-  m_boolSaturday = l_boolSaturday;
-}
-
-void EventTime::SetThursdayFilter( const BOOL l_boolThursday )
-{
-  m_boolThursday = l_boolThursday;
-}
-
-void EventTime::SetTuesdayFilter( const BOOL l_boolTuesday )
-{
-  m_boolTuesday = l_boolTuesday;
-}
-
-void EventTime::SetWednesdayFilter( const BOOL l_boolWednesday )
-{
-  m_boolWednesday = l_boolWednesday;
-}
-
-//	int		m_intPereodicitySelection;
-//	int		m_intDaysCount;
-//	int		m_intHoursCount;
-//	int		m_intMinutesCount;
-int EventTime::GetPereodicitySelectionFilter()
-{
-  return m_intPereodicitySelection;
-}
-
-int EventTime::GetDaysCountFilter()
-{
-  return m_intDaysCount;
-}
-
-int EventTime::GetHoursCountFilter()
-{
-  return m_intHoursCount;
-}
-
-int EventTime::GetMinutesCountFilter()
-{
-  return m_intMinutesCount;
-}
-
-void EventTime::SetPereodicitySelectionFilter( const int l_intPereodicitySelection )
-{
-  m_intPereodicitySelection = l_intPereodicitySelection;
-}
-
-void EventTime::SetDaysCountFilter( const int l_intDaysCount )
-{
-  m_intDaysCount = l_intDaysCount;
-}
-
-void EventTime::SetHoursCountFilter( const int l_intHoursCount )
-{
-  m_intHoursCount = l_intHoursCount;
-}
-
-void EventTime::SetMinutesCountFilter( const int l_intMinutesCount )
-{
-  m_intMinutesCount = l_intMinutesCount;
-}
-
-BOOL EventTime::GetPereodicityFilter()
-{
-  return m_boolPereodicityFilter;
-}
-
-BOOL EventTime::GetDaysOfWeekFilter()
-{
-  return m_boolDaysOfWeekFilter;
-}
-
-void EventTime::SetPereodicityFilter( const BOOL l_boolPereodicityFilter )
-{
-  m_boolPereodicityFilter = l_boolPereodicityFilter;
-}
-
-void EventTime::SetDaysOfWeekFilter( const BOOL l_boolDaysOfWeekFilter )
-{
-  m_boolDaysOfWeekFilter = l_boolDaysOfWeekFilter;
-}
-
-void EventTime::SetActivationTime( const CTime* lp_mfcTime )
-{
-  m_mfcActivationTime = *lp_mfcTime;
-  CEHelper::GetTDFormat( &m_mfcActivationTime, &m_csInfo, TRUE );
-}
-
-CTime* EventTime::GetActivationTime()
-{
-  return &m_mfcActivationTime;
-}
-
-void EventTime::SetLastActivationTime( const CTime* lp_mfcTime )
-{
-  m_mfcLastActivationTime = *lp_mfcTime;
-}
-
-CTime* EventTime::GetLastActivationTime()
-{
-  return &m_mfcLastActivationTime;
-}
-
-BOOL EventTime::Serialize( CArchive* mfcArchivePtr )
-{
-  BOOL result = TRUE;
-  Entry::Serialize( mfcArchivePtr );
-  if ( mfcArchivePtr->IsStoring())
+  if ( value )
   {
-    *mfcArchivePtr << m_mfcActivationTime;
-    *mfcArchivePtr << m_mfcLastActivationTime;
-    *mfcArchivePtr << m_boolDaysOfWeekFilter;
-    *mfcArchivePtr << m_boolPereodicityFilter;
-    *mfcArchivePtr << m_boolFriday;
-    *mfcArchivePtr << m_boolMonday;
-    *mfcArchivePtr << m_boolSunday;
-    *mfcArchivePtr << m_boolSaturday;
-    *mfcArchivePtr << m_boolThursday;
-    *mfcArchivePtr << m_boolTuesday;
-    *mfcArchivePtr << m_boolWednesday;
-    *mfcArchivePtr << m_intPereodicitySelection;
-    *mfcArchivePtr << m_intDaysCount;
-    *mfcArchivePtr << m_intHoursCount;
-    *mfcArchivePtr << m_intMinutesCount;
+    weekDayFilter |= day;
   }
   else
   {
-    *mfcArchivePtr >> m_mfcActivationTime;
-    *mfcArchivePtr >> m_mfcLastActivationTime;
-    *mfcArchivePtr >> m_boolDaysOfWeekFilter;
-    *mfcArchivePtr >> m_boolPereodicityFilter;
-    *mfcArchivePtr >> m_boolFriday;
-    *mfcArchivePtr >> m_boolMonday;
-    *mfcArchivePtr >> m_boolSunday;
-    *mfcArchivePtr >> m_boolSaturday;
-    *mfcArchivePtr >> m_boolThursday;
-    *mfcArchivePtr >> m_boolTuesday;
-    *mfcArchivePtr >> m_boolWednesday;
-    *mfcArchivePtr >> m_intPereodicitySelection;
-    *mfcArchivePtr >> m_intDaysCount;
-    *mfcArchivePtr >> m_intHoursCount;
-    *mfcArchivePtr >> m_intMinutesCount;
+    weekDayFilter &= ~day;
   }
-  return result;
+}
+
+PERIODICITY EventTime::GetSelectedPeriodicity() const
+{
+  return periodicitySelected;
+}
+
+uint32_t EventTime::GetPeriodicityValue() const
+{
+  return periodicityValue;
+}
+
+void EventTime::SetSelectedPeriodicity( PERIODICITY period )
+{
+  periodicitySelected = period;
+}
+
+void EventTime::SetPeriodicityValue( uint32_t value )
+{
+  periodicityValue = value;
+}
+
+void EventTime::SetActivationTime( const CompactTime& time )
+{
+  eventActivationTime = time;
+  //CEHelper::GetTDFormat( &m_mfcActivationTime, &m_csInfo, TRUE );
+}
+
+CompactTime EventTime::GetActivationTime() const
+{
+  return eventActivationTime;
+}
+
+void EventTime::SetLastActivationTime( const CompactTime& time )
+{
+  lastActivationTime = time;
+}
+
+CompactTime EventTime::GetLastActivationTime() const
+{
+  return lastActivationTime;
 }
 
 bool EventTime::Save( picojson::object& entryObject )
@@ -336,52 +170,56 @@ BOOL EventTime::GetListDispInfo( LVITEM* lp_mfcListItem )
   return result;
 }
 
-BOOL EventTime::Check( const EVENT_DATA* dataPtr ) // Zero seconds in container!!!
+BOOL EventTime::Check( const EVENT_DATA* dataPtr )
 {
   BOOL result = FALSE;
   SetActive( FALSE );
 
   // recreate compact time object
-  COMPACT_TIME ct( dataPtr->DATA.compactTime );
+  CompactTime ct( dataPtr->DATA.compactTime );
 
+  //avoid double check
   if ( lastActivationTime != ct )
   {
+    // check for week day filter - pass if match
     if ( CheckForWeekDay( ct.GetDayOfWeek()) )
     {
-      if ( m_boolPereodicityFilter )
+      if ( periodicitySelected != PERIODICITY::NO_PERIODICITY )
       {
-        if ( m_intPereodicitySelection > 1 )
+        // if periodicity countable
+        if ( periodicitySelected == PERIODICITY::DAYS ||
+             periodicitySelected == PERIODICITY::HOURS ||
+             periodicitySelected == PERIODICITY::MINUTES )
         {
-          LONGLONG l_longTime, l_longPereodicity, l_longResult;
-          CTimeSpan l_mfcTimesSpan, l_mfcPereodicitySpan;
-          l_mfcTimesSpan = timeToCheck - m_mfcActivationTime;
-          GetPereodicitySpan( &l_mfcPereodicitySpan );
-          l_longTime = l_mfcTimesSpan.GetTotalSeconds();
-          l_longPereodicity = l_mfcPereodicitySpan.GetTotalSeconds();
-          l_longResult = l_longTime / l_longPereodicity;
-          if ( ( l_longResult * l_longPereodicity ) == l_longTime )
+          uint32_t period = ct.GetInMinutes() - eventActivationTime.GetInMinutes();
+          uint32_t periodicity = GetPeriodicityMinutes();
+          uint32_t match = period / periodicity;
+          // if divides without reminder - activate
+          if (( match * periodicity ) == period )
           {
-            SetActive( TRUE );
-            m_mfcLastActivationTime = *lp_mfcCheckTime;
+            //SetActive( TRUE );
+            lastActivationTime = ct;
             result = TRUE;
           }
         }
         else
         {
-          if ( CompareTimes( lp_mfcCheckTime, &m_mfcActivationTime ) )
+          // compare that the year or month is not the same and others are the same
+          if ( CompareTimes( ct, eventActivationTime ) )
           {
-            SetActive( TRUE );
-            m_mfcLastActivationTime = *lp_mfcCheckTime;
+            //SetActive( TRUE );
+            lastActivationTime = ct;
             result = TRUE;
           }
         }
       }
       else
       {
-        if ( *lp_mfcCheckTime == m_mfcActivationTime )
+        // no periodicity, just compare times and activate if they are match
+        if ( ct == eventActivationTime )
         {
-          SetActive( TRUE );
-          m_mfcLastActivationTime = *lp_mfcCheckTime;
+          //SetActive( TRUE );
+          lastActivationTime = ct;
           result = TRUE;
         }
       }
@@ -390,220 +228,73 @@ BOOL EventTime::Check( const EVENT_DATA* dataPtr ) // Zero seconds in container!
   return result;
 }
 
-
-BOOL EventTime::Check( const CTime* lp_mfcCheckTime ) // Zero seconds in container!!!
+// get period in the number of minutes
+uint32_t EventTime::GetPeriodicityMinutes()
 {
-  BOOL result = FALSE;
-  SetActive( FALSE );
-  if ( *lp_mfcCheckTime != m_mfcLastActivationTime )
+  uint32_t result = 0;
+  if ( periodicitySelected == PERIODICITY::DAYS )
   {
-    if ( CheckForWeekDay( lp_mfcCheckTime ))
-    {
-      if ( m_boolPereodicityFilter )
-      {
-        if ( m_intPereodicitySelection > 1 )
-        {
-          LONGLONG l_longTime, l_longPereodicity, l_longResult;
-          CTimeSpan l_mfcTimesSpan, l_mfcPereodicitySpan;
-          l_mfcTimesSpan = *lp_mfcCheckTime - m_mfcActivationTime;
-          GetPereodicitySpan( &l_mfcPereodicitySpan );
-          l_longTime = l_mfcTimesSpan.GetTotalSeconds();
-          l_longPereodicity = l_mfcPereodicitySpan.GetTotalSeconds();
-          l_longResult = l_longTime / l_longPereodicity;
-          if (( l_longResult * l_longPereodicity ) == l_longTime )
-          {
-            SetActive( TRUE );
-            m_mfcLastActivationTime = *lp_mfcCheckTime;
-            result = TRUE;
-          }
-        }
-        else
-        {
-          if ( CompareTimes( lp_mfcCheckTime, &m_mfcActivationTime ))
-          {
-            SetActive( TRUE );
-            m_mfcLastActivationTime = *lp_mfcCheckTime;
-            result = TRUE;
-          }
-        }
-      }
-      else
-      {
-        if ( *lp_mfcCheckTime == m_mfcActivationTime )
-        {
-          SetActive( TRUE );
-          m_mfcLastActivationTime = *lp_mfcCheckTime;
-          result = TRUE;
-        }
-      }
-    }
+    result = 60 * 24 * periodicityValue;
+  }
+  else if ( periodicitySelected == PERIODICITY::HOURS )
+  {
+    result = 60 * periodicityValue;
+  }
+  else if ( periodicitySelected == PERIODICITY::MINUTES )
+  {
+    result = periodicityValue;
   }
   return result;
 }
 
-BOOL EventTime::GetPereodicitySpan( CTimeSpan* lp_mfcTimeSpan )
+BOOL EventTime::CheckForWeekDay( const uint32_t dayToCheck ) const
 {
-  BOOL result = FALSE;
-  if ( m_intPereodicitySelection == 2 )
+  if ( weekDayFilter != WEEK_DAY::NO_WEEK_FILTER )
   {
-    CTimeSpan l_mfcSpan( m_intDaysCount, 0, 0, 0 );
-    *lp_mfcTimeSpan = l_mfcSpan;
-    result = TRUE;
-  }
-  else if ( m_intPereodicitySelection == 3 )
-  {
-    CTimeSpan l_mfcSpan( 0, m_intHoursCount, 0, 0 );
-    *lp_mfcTimeSpan = l_mfcSpan;
-    result = TRUE;
-  }
-  else if ( m_intPereodicitySelection == 4 )
-  {
-    CTimeSpan l_mfcSpan( 0, 0, m_intMinutesCount, 0 );
-    *lp_mfcTimeSpan = l_mfcSpan;
-    result = TRUE;
-  }
-  return result;
-}
-
-BOOL EventTime::CheckForWeekDay( const uint32_t dayOfWeek )
-{
-  BOOL result = FALSE;
-  if ( m_boolDaysOfWeekFilter )
-  {
-    switch ( dayOfWeek )
-    {
-      case 1: // sunday
-        result = m_boolSunday;
-        break;
-      case 2: // monday
-        result = m_boolMonday;
-        break;
-      case 3: // tuesday
-        result = m_boolTuesday;
-        break;
-      case 4: // wednesday
-        result = m_boolWednesday;
-        break;
-      case 5: // thursday
-        result = m_boolThursday;
-        break;
-      case 6: // friday
-        result = m_boolFriday;
-        break;
-      case 7: // saturday
-        result = m_boolSaturday;
-        break;
-    };
+    return ( weekDayFilter & ( 1 << dayToCheck )) > 0;
   }
   else
   {
-    result = TRUE;
+    return TRUE;
   }
-  return result;
 }
 
-BOOL EventTime::CompareTimes( const COMPACT_TIME& timeSrc, const COMPACT_TIME& timeDst ) const
+// compate two compact times including check for periodicity in years and months
+BOOL EventTime::CompareTimes( const CompactTime& timeSrc, const CompactTime& timeDst ) const
 {
-  BOOL result = FALSE;
-  if ( m_intPereodicitySelection > 1 )
+  // compare in order of higher frequency
+  if ( timeSrc.GetMinute() != timeDst.GetMinute())
   {
-    if ( timeSrc.GetYear() != timeDst.GetYear() )
-    {
-      return result;
-    }
+    return FALSE;
   }
-  if ( m_intPereodicitySelection != 1 )
+
+  if ( timeSrc.GetHour() != timeDst.GetHour())
+  {
+    return FALSE;
+  }
+
+  if ( timeSrc.GetDay() != timeDst.GetDay() )
+  {
+    return FALSE;
+  }
+
+  // if not months - chekc month
+  if ( periodicitySelected != PERIODICITY::MONTHS )
   {
     if ( timeSrc.GetMonth() != timeDst.GetMonth() )
     {
-      return result;
+      return FALSE;
+    }
+    // if not months and not years
+    if ( periodicitySelected != PERIODICITY::YEARS )
+    {
+      if ( timeSrc.GetYear() != timeDst.GetYear() )
+      {
+        return FALSE;
+      }
     }
   }
-  if ( timeSrc.GetDay() != timeDst.GetDay() )
-  {
-    return result;
-  }
-  if ( timeSrc.GetHour() != timeDst.GetHour() )
-  {
-    return result;
-  }
-  if ( timeSrc.GetMinute() != timeDst.GetMinute() )
-  {
-    return result;
-  }
-  result = TRUE;
-  return result;
-}
-
-BOOL EventTime::CheckForWeekDay( const CTime* lp_mfcCheckTime )
-{
-  BOOL result = FALSE;
-  if ( m_boolDaysOfWeekFilter )
-  {
-    int l_intDayOfWeek = lp_mfcCheckTime->GetDayOfWeek();
-    switch ( l_intDayOfWeek )
-    {
-      case 1: // sunday
-        result = m_boolSunday;
-        break;
-      case 2: // monday
-        result = m_boolMonday;
-        break;
-      case 3: // tuesday
-        result = m_boolTuesday;
-        break;
-      case 4: // wednesday
-        result = m_boolWednesday;
-        break;
-      case 5: // thursday
-        result = m_boolThursday;
-        break;
-      case 6: // friday
-        result = m_boolFriday;
-        break;
-      case 7: // saturday
-        result = m_boolSaturday;
-        break;
-    };
-  }
-  else
-  {
-    result = TRUE;
-  }
-  return result;
-}
-
-BOOL EventTime::CompareTimes( const CTime* lp_mfcTimeSrc, const CTime* lp_mfcTimeDst )
-{
-  BOOL result = FALSE;
-  if ( m_intPereodicitySelection > 1 )
-  {
-    if ( lp_mfcTimeSrc->GetYear() != lp_mfcTimeDst->GetYear())
-    {
-      return result;
-    }
-  }
-  if ( m_intPereodicitySelection != 1 )
-  {
-    if ( lp_mfcTimeSrc->GetMonth() != lp_mfcTimeDst->GetMonth())
-    {
-      return result;
-    }
-  }
-  if ( lp_mfcTimeSrc->GetDay() != lp_mfcTimeDst->GetDay())
-  {
-    return result;
-  }
-  if ( lp_mfcTimeSrc->GetHour() != lp_mfcTimeDst->GetHour())
-  {
-    return result;
-  }
-  if ( lp_mfcTimeSrc->GetMinute() != lp_mfcTimeDst->GetMinute())
-  {
-    return result;
-  }
-  result = TRUE;
-  return result;
+  return TRUE;
 }
 
 BOOL EventTime::Edit( DWORD )

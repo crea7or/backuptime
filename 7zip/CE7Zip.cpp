@@ -382,9 +382,9 @@ BOOL CE7Zip::CloseArhive( LPCTSTR lp_wstrArchiveName )
 
 
 
-  HRESULT result = outArchive->UpdateItems( outFileStream, dirItems.Size(), updateCallback );
+  HRESULT updateResult = outArchive->UpdateItems( outFileStream, dirItems.Size(), updateCallback );
   updateCallbackSpec->Finilize();
-  if ( result != S_OK )
+  if ( updateResult != S_OK )
   {
     //		PrintError("Update Error");
     return FALSE;
