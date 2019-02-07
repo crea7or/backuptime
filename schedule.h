@@ -20,7 +20,6 @@ public:
 
   BOOL Edit( DWORD l_dwordValue = 0 );
 
-  BOOL Check( const LPTIME lp_mfcTime );
   BOOL Check( const EVENT_DATA* dataPtr );
 
   void StartActions();

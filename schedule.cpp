@@ -52,7 +52,7 @@ BOOL Schedule::Serialize( CArchive* mfcArchivePtr )
 
 bool Schedule::Save( picojson::object& entryObject )
 {
-  Entry::Save( entryObject, ( ENTRY_FIELDS )( FIELD_ALIAS | FIELD_ACTIVE ) );
+  Entry::Save( entryObject, ( ENTRY_FIELDS )( FIELD_ALIAS | FIELD_ACTIVE | FIELD_INFO ) );
 
   entryObject[ "last_activation_time" ] = picojson::value(( int64_t )m_mfcLastActivationTime.GetTime());
   entryObject[ "delete_after_event" ] = picojson::value( m_boolDeleteAfterEvent ? true : false );
@@ -122,32 +122,6 @@ BOOL Schedule::GetListDispInfo( LVITEM* lp_mfcListItem )
   {
     lp_mfcListItem->iImage = GetImage();
   }
-  return result;
-}
-
-BOOL Schedule::Check( const LPTIME lp_mfcTime )
-{
-  BOOL result = FALSE;
-  CString l_csText, l_csMessage;
-  m_ceEvents.Check( lp_mfcTime );
-  LPEVENT eventPtr;
-  eventPtr = dynamic_cast< LPEVENT >( m_ceEvents.GetFirstEntry());
-  while ( eventPtr != NULL )
-  {
-    if ( eventPtr != NULL )
-    {
-      if ( eventPtr->IsActive())
-      {
-        Core()->GetLanguage()->GetString( 0x00, 0x0F, &l_csText );
-        l_csMessage.Format( l_csText, GetAlias());
-        Core()->GetMessages()->AddMessage( l_csMessage, MICON_WARNING );
-        StartActions();
-        result = TRUE;
-        break;
-      }
-    }
-    eventPtr = dynamic_cast< LPEVENT >( m_ceEvents.GetNextEntry());
-  };
   return result;
 }
 

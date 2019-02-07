@@ -12,7 +12,6 @@ public:
   EventsContainer();
   virtual ~EventsContainer();
 
-  void Check( const LPTIME lp_mfcTime );
   BOOL Check( const EVENT_DATA* dataPtr );
 
   virtual void SetColumnsWidth( LPELISTCTRL, int = 0 );

@@ -90,29 +90,6 @@ void SchedulesContainer::Check( const EVENT_DATA* dataPtr )
   }
 }
 
-void SchedulesContainer::Check( const LPTIME lp_mfcTime )
-{
-  LPSCHEDULE schedulePtr;
-  schedulePtr = dynamic_cast< LPSCHEDULE >( GetFirstEntry());
-  while ( schedulePtr != NULL )
-  {
-    if ( schedulePtr->IsActive())
-    {
-      if ( schedulePtr->Check( lp_mfcTime ))
-      {
-        if ( schedulePtr->IsDeleteAfterEvent())
-        {
-          if ( AfxGetMainWnd()->SendMessage( MSG_MESSAGE_DELETE_ENRTY, 0, LPARAM( schedulePtr )) == 1 )
-          {
-            GetBackIterator();
-          }
-        }
-      }
-    }
-    schedulePtr = dynamic_cast< LPSCHEDULE >( GetNextEntry());
-  }
-}
-
 BOOL SchedulesContainer::IsActive( const LPELISTCTRL listCtrlPtr )
 {
   BOOL result = FALSE;

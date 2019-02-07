@@ -402,15 +402,6 @@ void CBackUpDlg::OnTimer( UINT nIDEvent )
   {
     m_boolAllowTimer = FALSE;
 
-    /*
-    SYSTEMTIME l_stSystemTime;
-    CTime l_mfcTimeNow;
-    l_mfcTimeNow = CTime::GetCurrentTime();
-    l_mfcTimeNow.GetAsSystemTime( l_stSystemTime );
-    l_stSystemTime.wSecond = 0;
-    l_stSystemTime.wMilliseconds = 0;
-    CTime l_mfcTimeCheck( l_stSystemTime );
-    */
     EVENT_DATA data;
     data.type = TYPE_EVENT_TIME;
     data.DATA.compactTime = CompactTime().data;

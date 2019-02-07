@@ -82,20 +82,6 @@ void EventsContainer::SetColumnsWidth( LPELISTCTRL listCtrlPtr, int l_intWidth )
   listCtrlPtr->SetColumnWidth( 1, l_intWidth - listCtrlSize );
 }
 
-void EventsContainer::Check( const LPTIME lp_mfcTime )
-{
-  LPEVENT eventPtr;
-  eventPtr = dynamic_cast< LPEVENT >( GetFirstEntry());
-  while ( eventPtr != NULL )
-  {
-    if ( eventPtr->GetType() == TYPE_EVENT_TIME )
-    {
-      eventPtr->Check( lp_mfcTime );
-    }
-    eventPtr = dynamic_cast< LPEVENT >( GetNextEntry());
-  }
-}
-
 BOOL EventsContainer::Check( const EVENT_DATA* dataPtr )
 {
   BOOL result = FALSE;
