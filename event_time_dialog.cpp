@@ -190,7 +190,7 @@ void EventTimeDialog::OnOK()
     else if ( IsDlgButtonChecked( IDC_06_RADIO_HOUR ) == BST_CHECKED )
     {
       mp_ceEvent->SetPeriodicityValue( m_intHoursCount );
-      mp_ceEvent->SetSelectedPeriodicity( PERIODICITY::DAYS );
+      mp_ceEvent->SetSelectedPeriodicity( PERIODICITY::HOURS );
     }
     else if ( IsDlgButtonChecked( IDC_06_RADIO_MINUTE ) == BST_CHECKED )
     {
