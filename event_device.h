@@ -2,6 +2,13 @@
 
 #include "event.h"
 
+enum class DEVICE_STATE : uint8_t
+{
+  NO_STATE = 0,
+  CONNECTED = 1 << 0,
+  DISCONNECTED = 1 << 1,
+};
+
 // handle WM_DEVICECHANGE message
 class EventDevice : public Event
 {
@@ -11,25 +18,29 @@ public:
 
   LPENTRY GetNewCopy();
 
-  virtual BOOL Edit( DWORD = 0 )
-  {
-    return FALSE;
-  };
-
-  virtual BOOL Check( const WPARAM wParam, const LPARAM lParam );
-
-  //virtual BOOL GetListDispInfo( LVITEM* lp_mfcListItem );
+  virtual BOOL GetListDispInfo( LVITEM* lp_mfcListItem );
   virtual int GetImage();
 
-  virtual BOOL Serialize( CArchive* mfcArchivePtr );
+  virtual BOOL Check( const EVENT_DATA* dataPtr );
+  virtual BOOL Edit( DWORD = 0 );
+
+  DEVICE_STATE GetStates() const;
+  void SetStates( const DEVICE_STATE stat );
+  BOOL GetStateFilter( const DEVICE_STATE stat ) const;
+  void SetStateFilter( const DEVICE_STATE stat, BOOL value );
+
   virtual bool Save( picojson::object& entryObject );
   virtual bool Load( picojson::object& entryObject );
+
+  CString GetDeviceName() const;
+  void SetDeviceName( const CString& name );
 
 protected:
 
   CString deviceNameMask;
-  bool deviceEventLoad;
+  DEVICE_STATE deviceState;
 
 };
 
 typedef EventDevice* LPEVENTDEVICE;
+

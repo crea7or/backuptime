@@ -59,7 +59,6 @@ protected:
   virtual BOOL OnInitDialog();
   virtual void OnCancel();
   virtual void OnOK();
-  afx_msg void TimePickerChange( NMHDR* pNMHDR, LRESULT* pResult );
   afx_msg void OnButtonHelp();
   //}}AFX_MSG
   DECLARE_MESSAGE_MAP()

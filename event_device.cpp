@@ -1,5 +1,6 @@
 #include "stdafx.h"
 #include "event_device.h"
+#include "event_device_dialog.h"
 #include <dbt.h>
 
 #ifdef _DEBUG
@@ -8,9 +9,25 @@ static char THIS_FILE[] = __FILE__;
 #define new DEBUG_NEW
 #endif
 
-EventDevice::EventDevice() : Event( TYPE_EVENT_DEVICE )
-{}
+inline DEVICE_STATE operator |( DEVICE_STATE a, DEVICE_STATE b )
+{
+  return static_cast< DEVICE_STATE >( static_cast< uint8_t >( a ) | static_cast< uint8_t >( b ) );
+}
 
+inline DEVICE_STATE operator &( DEVICE_STATE a, DEVICE_STATE b )
+{
+  return static_cast< DEVICE_STATE >( static_cast< uint8_t >( a ) & static_cast< uint8_t >( b ) );
+}
+
+inline DEVICE_STATE operator ~( DEVICE_STATE a )
+{
+  return static_cast< DEVICE_STATE >( ~static_cast< uint8_t >( a ) );
+}
+
+EventDevice::EventDevice() : Event( TYPE_EVENT_DEVICE )
+{
+  deviceState = DEVICE_STATE::NO_STATE;
+}
 
 EventDevice::~EventDevice()
 {}
@@ -27,33 +44,82 @@ int EventDevice::GetImage()
   return ICON_EVENT_DEVICE;
 }
 
-BOOL EventDevice::Serialize( CArchive* mfcArchivePtr )
+DEVICE_STATE EventDevice::GetStates() const
 {
-  BOOL result = TRUE;
-  Entry::Serialize( mfcArchivePtr );
-  if ( mfcArchivePtr->IsStoring() )
+  return deviceState;
+}
+
+void EventDevice::SetStates( const DEVICE_STATE stat )
+{
+  deviceState = stat;
+}
+
+BOOL EventDevice::GetStateFilter( const DEVICE_STATE stat ) const
+{
+  return ( deviceState & stat ) != DEVICE_STATE::NO_STATE;
+}
+
+void EventDevice::SetStateFilter( const DEVICE_STATE stat, BOOL value )
+{
+  if ( value )
   {
+    deviceState = deviceState | stat;
   }
   else
   {
+    deviceState = deviceState & ( ~stat );
   }
-  return result;
 }
 
-BOOL EventDevice::Check( const WPARAM wParam, const LPARAM lParam )
+CString EventDevice::GetDeviceName() const
 {
+  return deviceNameMask;
+}
+
+void EventDevice::SetDeviceName( const CString& name )
+{
+  deviceNameMask = name;
+}
+
+BOOL EventDevice::Check( const EVENT_DATA* dataPtr )
+{
+  BOOL result = FALSE;
+
   // valid only for these events
-  DEV_BROADCAST_HDR* deviceHdrPtr = ( DEV_BROADCAST_HDR* )lParam;
-  if ( wParam == DBT_DEVICEARRIVAL || wParam == DBT_DEVICEREMOVECOMPLETE )
+  DEV_BROADCAST_HDR* deviceHdrPtr = ( DEV_BROADCAST_HDR* )dataPtr->DATA.MSG.lParam;
+  if ( dataPtr->DATA.MSG.wParam == DBT_DEVICEARRIVAL || dataPtr->DATA.MSG.wParam == DBT_DEVICEREMOVECOMPLETE )
   {
     // exact device detection
     if ( deviceHdrPtr->dbch_devicetype == DBT_DEVTYP_VOLUME )
     {
-      DEV_BROADCAST_VOLUME* volumePtr = ( DEV_BROADCAST_VOLUME* )lParam;
+      DEV_BROADCAST_VOLUME* volumePtr = ( DEV_BROADCAST_VOLUME* )dataPtr->DATA.MSG.lParam;
       //volumePtr->dbcv_unitmask
     }
   }
-  return FALSE;
+
+  return result;
+}
+
+BOOL EventDevice::GetListDispInfo( LVITEM* lp_mfcListItem )
+{
+  BOOL result = FALSE;
+  result = Event::GetListDispInfo( lp_mfcListItem );
+  if ( lp_mfcListItem->mask & LVIF_IMAGE )
+  {
+    lp_mfcListItem->iImage = GetImage();
+  }
+  return result;
+}
+
+BOOL EventDevice::Edit( DWORD )
+{
+  BOOL result = FALSE;
+  EventDeviceDialog l_mfcDiaog( this );
+  if ( l_mfcDiaog.DoModal() == IDOK )
+  {
+    result = TRUE;
+  }
+  return result;
 }
 
 bool EventDevice::Save( picojson::object& entryObject )

@@ -402,6 +402,9 @@
     <ClCompile Include="event_time_dialog.cpp">
       <Filter>Core Classes\Events\Events Dialogs</Filter>
     </ClCompile>
+    <ClCompile Include="event_device_dialog.cpp">
+      <Filter>Core Classes\Events\Events Dialogs</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="BackUp.h">
@@ -738,6 +741,9 @@
       <Filter>System Classes</Filter>
     </ClInclude>
     <ClInclude Include="event_time_dialog.h">
+      <Filter>Core Classes\Events\Events Dialogs</Filter>
+    </ClInclude>
+    <ClInclude Include="event_device_dialog.h">
       <Filter>Core Classes\Events\Events Dialogs</Filter>
     </ClInclude>
   </ItemGroup>

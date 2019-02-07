@@ -5,6 +5,7 @@
 #define IDR_MANIFEST                    1
 #define IDC_0F_BUTTON_IMPORT            3
 #define IDC_0F_BUTTON_EXPORT            4
+#define IDCANCEL2                       4
 #define IDM_ABOUTBOX                    0x10
 #define IDB_LOGO                        100
 #define IDD_03_BACKUPTIME               101
@@ -66,8 +67,8 @@
 #define IDD_19_ACTION_POWER             159
 #define IDD_3F_UPDATER                  162
 #define IDD_1A_ACTION_CREATE_LIST       165
-#define IDI_ICON1                       167
 #define IDI_ICON_EVENT_DEVICE           167
+#define IDD_20_EVENT_DEVICE             168
 #define IDC_03_BUTTON_ABOUT             200
 #define IDC_03_BUTTON_DELETE            201
 #define IDC_03_BUTTON_EDIT              202
@@ -360,6 +361,7 @@
 #define IDC_1A_STATIC_SEPARATOR2        479
 #define IDC_EDIT1                       480
 #define IDC_10_EDIT_FULL_VALUE          480
+#define IDC_20_EDIT_NAME                480
 #define IDC_10_STATIC_04                481
 #define IDC_10_EDIT_KEEP_ONLY_VALUE     482
 #define IDC_10_COMBO_FULL_TYPE          484
@@ -376,15 +378,21 @@
 #define IDC_16_CHECK_KEEP_ONLY_LAST     494
 #define IDC_16_STATIC_04                497
 #define IDC_16_EDIT_FULL_VALUE          498
+#define IDC_20_BUTTON_HELP              499
+#define IDC_20_STATIC_00                500
+#define IDC_20_CHECK_NAME               501
+#define IDC_20_CHECK_CONNECTED          502
+#define IDC_20_CHECK_DISCONNECTED       503
+#define IDC_20_STATIC_01                504
 
 // Next default values for new objects
 // 
 #ifdef APSTUDIO_INVOKED
 #ifndef APSTUDIO_READONLY_SYMBOLS
 #define _APS_3D_CONTROLS                     1
-#define _APS_NEXT_RESOURCE_VALUE        168
+#define _APS_NEXT_RESOURCE_VALUE        170
 #define _APS_NEXT_COMMAND_VALUE         0
-#define _APS_NEXT_CONTROL_VALUE         499
+#define _APS_NEXT_CONTROL_VALUE         505
 #define _APS_NEXT_SYMED_VALUE           502
 #endif
 #endif

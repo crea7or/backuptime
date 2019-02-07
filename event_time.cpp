@@ -223,7 +223,6 @@ BOOL EventTime::GetListDispInfo( LVITEM* lp_mfcListItem )
 BOOL EventTime::Check( const EVENT_DATA* dataPtr )
 {
   BOOL result = FALSE;
-  SetActive( FALSE );
 
   // recreate compact time object
   CompactTime ct( dataPtr->DATA.compactTime );
@@ -275,6 +274,7 @@ BOOL EventTime::Check( const EVENT_DATA* dataPtr )
       }
     }
   }
+
   return result;
 }
 

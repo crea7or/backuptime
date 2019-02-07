@@ -195,6 +195,7 @@
     <ClCompile Include="CEError.cpp" />
     <ClCompile Include="event.cpp" />
     <ClCompile Include="events_container.cpp" />
+    <ClCompile Include="event_device_dialog.cpp" />
     <ClCompile Include="event_system.cpp" />
     <ClCompile Include="event_time.cpp" />
     <ClCompile Include="event_time_dialog.cpp" />
@@ -310,6 +311,7 @@
     <ClInclude Include="CEError.h" />
     <ClInclude Include="event.h" />
     <ClInclude Include="events_container.h" />
+    <ClInclude Include="event_device_dialog.h" />
     <ClInclude Include="event_system.h" />
     <ClInclude Include="event_time.h" />
     <ClInclude Include="event_time_dialog.h" />
