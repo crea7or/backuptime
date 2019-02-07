@@ -6,7 +6,10 @@
 #include "event.h"
 #include "compact_time.h"
 
-enum WEEK_DAY : uint8_t
+#pragma region enums and masks
+
+// values can not be changed
+enum class WEEK_DAYS: uint8_t
 {
   // week day bit mask
   // should match the declaration in SYSTEMTIME
@@ -20,7 +23,8 @@ enum WEEK_DAY : uint8_t
   SATURDAY = 1 << 6,
 };
 
-enum PERIODICITY : uint8_t
+// values can not be changed
+enum class PERIODICITY : uint8_t
 {
   MINUTES = 5,
   HOURS = 4,
@@ -29,6 +33,8 @@ enum PERIODICITY : uint8_t
   YEARS = 1,
   NO_PERIODICITY = 0,
 };
+
+#pragma endregion
 
 // handle time events
 class EventTime : public Event
@@ -48,17 +54,21 @@ public:
   virtual BOOL Check( const EVENT_DATA* dataPtr );
   virtual BOOL Edit( DWORD = 0 );
 
+  void SetActivationTime( const uint64_t eventTimeSeconds );
   void SetActivationTime( const CompactTime& eventTime );
   CompactTime GetActivationTime() const;
+
   void SetLastActivationTime( const CompactTime& eventTime );
   CompactTime GetLastActivationTime() const;
 
   BOOL CompareTimes( const CompactTime& time, const CompactTime& timeDst ) const;
 
-  BOOL GetWeekDayFilter( const WEEK_DAY day ) const;
-  void SetWeekDayFilter( const WEEK_DAY day, BOOL value );
+  WEEK_DAYS GetWeekDays() const;
+  void SetWeekDays( const WEEK_DAYS days );
+  BOOL GetWeekDaysFilter( const WEEK_DAYS days ) const;
+  void SetWeekDaysFilter( const WEEK_DAYS days, BOOL value );
 
-  PERIODICITY GetSelectedPeriodicity() const;
+  PERIODICITY GetPeriodicity() const;
   uint32_t GetPeriodicityValue() const;
   void SetSelectedPeriodicity( PERIODICITY period );
   void SetPeriodicityValue( uint32_t value );
@@ -71,14 +81,14 @@ protected:
   BOOL CheckForWeekDay( const uint32_t dayOfWeek ) const;
 
   // get period in the number of minutes
-  uint32_t GetPeriodicityMinutes();
+  uint64_t GetPeriodicityMinutes() const;
 
   CompactTime lastActivationTime;
   CompactTime eventActivationTime;
 
   PERIODICITY periodicitySelected;
   uint32_t periodicityValue;
-  uint8_t weekDayFilter;
+  WEEK_DAYS weekDaysFilter;
 
 };
 

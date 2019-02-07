@@ -1,8 +1,8 @@
 // Document modified at : Sunday, January 24, 2010 4:03:06 AM , by user : Pavel Sokolov , from computer : CREA7OR
-// CEEventTimeDlg.cpp : implementation file
+// EventTimeDialog.cpp : implementation file
 #include "stdafx.h"
 #include "resource.h"
-#include "CEEventTimeDlg.h"
+#include "event_time_dialog.h"
 
 #ifdef _DEBUG
 #define new DEBUG_NEW
@@ -44,40 +44,38 @@ DWORD gToolTips006[] =
   0
 };
 
-CEEventTimeDlg::CEEventTimeDlg( LPEVENTTIME eventPtr, CWnd* pParent ) : CEDialog( CEEventTimeDlg::IDD, pParent )
+EventTimeDialog::EventTimeDialog( LPEVENTTIME eventPtr, CWnd* pParent ) : CEDialog( EventTimeDialog::IDD, pParent )
 {
   mp_dwordToolTips = gToolTips006;
   mp_ceEvent = eventPtr;
-  //{{AFX_DATA_INIT( CEEventTimeDlg )
+  //{{AFX_DATA_INIT( EventTimeDialog )
   m_mfcTimeCtrl = 0;
   m_mfcDateCtrl = 0;
   //}}AFX_DATA_INIT
   m_csAlias = mp_ceEvent->GetAlias();
   m_csDescription = mp_ceEvent->GetDescription();
   m_csOldAlias = m_csAlias;
-  m_mfcTimeCtrl = *mp_ceEvent->GetActivationTime();
-  m_mfcDateCtrl = *mp_ceEvent->GetActivationTime();
 
-  m_boolFriday = mp_ceEvent->GetFridayFilter();
-  m_boolMonday = mp_ceEvent->GetMondayFilter();
-  m_boolSunday = mp_ceEvent->GetSundayFilter();
-  m_boolSaturday = mp_ceEvent->GetSaturdayFilter();
-  m_boolThursday = mp_ceEvent->GetThursdayFilter();
-  m_boolTuesday = mp_ceEvent->GetTuesdayFilter();
-  m_boolWednesday = mp_ceEvent->GetWednesdayFilter();
+  m_mfcTimeCtrl = mp_ceEvent->GetActivationTime().GetInMinutes() * 60;
+  m_mfcDateCtrl = mp_ceEvent->GetActivationTime().GetInMinutes() * 60;
 
-  m_intDaysCount = mp_ceEvent->GetDaysCountFilter();
-  m_intHoursCount = mp_ceEvent->GetHoursCountFilter();
-  m_intMinutesCount = mp_ceEvent->GetMinutesCountFilter();
+  m_boolFriday = mp_ceEvent->GetWeekDaysFilter( WEEK_DAYS::FRIDAY );
+  m_boolMonday = mp_ceEvent->GetWeekDaysFilter( WEEK_DAYS::MONDAY );
+  m_boolSunday = mp_ceEvent->GetWeekDaysFilter( WEEK_DAYS::SUNDAY );
+  m_boolSaturday = mp_ceEvent->GetWeekDaysFilter( WEEK_DAYS::SATURDAY );
+  m_boolThursday = mp_ceEvent->GetWeekDaysFilter( WEEK_DAYS::THURSDAY );
+  m_boolTuesday = mp_ceEvent->GetWeekDaysFilter( WEEK_DAYS::TUESDAY );
+  m_boolWednesday = mp_ceEvent->GetWeekDaysFilter( WEEK_DAYS::WEDNESDAY );
 
-  m_intPereodicitySelection = mp_ceEvent->GetPereodicitySelectionFilter();
-
+  m_intDaysCount = mp_ceEvent->GetPeriodicityValue();
+  m_intHoursCount = mp_ceEvent->GetPeriodicityValue();
+  m_intMinutesCount = mp_ceEvent->GetPeriodicityValue();
 }
 
-void CEEventTimeDlg::DoDataExchange( CDataExchange* pDX )
+void EventTimeDialog::DoDataExchange( CDataExchange* pDX )
 {
   CEDialog::DoDataExchange( pDX );
-  //{{AFX_DATA_MAP( CEEventTimeDlg )
+  //{{AFX_DATA_MAP( EventTimeDialog )
   DDX_Control( pDX, IDC_06_BUTTON_HELP, m_ctrlButtonHelp06 );
   DDX_Control( pDX, IDC_06_TIMEPICKER, m_mfcDateTimeCtrl );
   DDX_Control( pDX, IDC_06_CHECK_PERIODICITY, m_ctrlPeriodicity );
@@ -103,15 +101,15 @@ void CEEventTimeDlg::DoDataExchange( CDataExchange* pDX )
 }
 
 
-BEGIN_MESSAGE_MAP( CEEventTimeDlg, CEDialog )
-  //{{AFX_MSG_MAP( CEEventTimeDlg )
+BEGIN_MESSAGE_MAP( EventTimeDialog, CEDialog )
+  //{{AFX_MSG_MAP( EventTimeDialog )
   ON_NOTIFY( DTN_DATETIMECHANGE, IDC_06_TIMEPICKER, TimePickerChange )
   ON_BN_CLICKED( IDC_06_BUTTON_HELP, OnButtonHelp )
   //}}AFX_MSG_MAP
 END_MESSAGE_MAP()
 
 
-BOOL CEEventTimeDlg::OnInitDialog()
+BOOL EventTimeDialog::OnInitDialog()
 {
   CEDialog::OnInitDialog();
 
@@ -119,64 +117,130 @@ BOOL CEEventTimeDlg::OnInitDialog()
 
   m_ctrlPeriodicity.Init();
   m_ctrlDaysOfWeek.Init();
-  m_ctrlPeriodicity.SetCheck( mp_ceEvent->GetPereodicityFilter());
-  m_ctrlDaysOfWeek.SetCheck( mp_ceEvent->GetDaysOfWeekFilter());
+  m_ctrlPeriodicity.SetCheck( mp_ceEvent->GetPeriodicity() != PERIODICITY::NO_PERIODICITY );
+  m_ctrlDaysOfWeek.SetCheck( mp_ceEvent->GetWeekDays() != WEEK_DAYS::NO_WEEK_FILTER );
 
-  int l_intCheckButton;
-  switch ( m_intPereodicitySelection )
+  int l_intCheckButton = 0;
+  switch ( mp_ceEvent->GetPeriodicity() )
   {
-    case 1:
+    case PERIODICITY::MONTHS:
       l_intCheckButton = IDC_06_RADIO_MONTH;
       break;
-    case 2:
+    case PERIODICITY::DAYS:
       l_intCheckButton = IDC_06_RADIO_DAY;
       break;
-    case 3:
+    case PERIODICITY::HOURS:
       l_intCheckButton = IDC_06_RADIO_HOUR;
       break;
-    case 4:
+    case PERIODICITY::MINUTES:
       l_intCheckButton = IDC_06_RADIO_MINUTE;
       break;
-    default:
+    case PERIODICITY::YEARS:
       l_intCheckButton = IDC_06_RADIO_YEAR;
+      break;
   };
-  CheckRadioButton( IDC_06_RADIO_DAY, IDC_06_RADIO_YEAR, l_intCheckButton );
+  if ( l_intCheckButton != 0 )
+  {
+    CheckRadioButton( IDC_06_RADIO_DAY, IDC_06_RADIO_YEAR, l_intCheckButton );
+  }
+
   ZeroSeconds();
 
   m_ctrlButtonHelp06.SetIcon( IDI_ICON_HELP_SMALL );
 
-
   return TRUE;
 }
 
-void CEEventTimeDlg::OnCancel()
+void EventTimeDialog::OnCancel()
 {
   CEDialog::OnCancel();
 }
 
-void CEEventTimeDlg::OnOK()
+void EventTimeDialog::OnOK()
 {
   UpdateData();
-  //	int l_intIndex, l_intCompare;
+
   CTime l_mfcTime( m_mfcDateCtrl.GetYear(), m_mfcDateCtrl.GetMonth(), m_mfcDateCtrl.GetDay(), m_mfcTimeCtrl.GetHour(), m_mfcTimeCtrl.GetMinute(), 0 );
 
   if ( m_csAlias.IsEmpty())
   {
-    //m_csAlias = l_mfcTime.Format(_T("%c"));
-
     CEHelper::GetTDFormat( &l_mfcTime, &m_csAlias, TRUE );
-
-
   }
-  //	l_intIndex = Core()->GetTasks()->SearchBy( m_csAlias );
-  //	l_intCompare = m_csAlias.CompareNoCase( m_csOldAlias );
-  //	if ( l_intIndex != -1 && l_intCompare != 0 )
-  //	{
-  //		throw 0x04;
-  //	}
+
   mp_ceEvent->SetAlias( m_csAlias );
   mp_ceEvent->SetDescription( m_csDescription );
 
+  if ( m_ctrlPeriodicity.GetCheck() )
+  {
+    if ( IsDlgButtonChecked( IDC_06_RADIO_YEAR ) == BST_CHECKED )
+    {
+      mp_ceEvent->SetPeriodicityValue( 1 );
+      mp_ceEvent->SetSelectedPeriodicity( PERIODICITY::YEARS );
+    }
+    else if ( IsDlgButtonChecked( IDC_06_RADIO_MONTH ) == BST_CHECKED )
+    {
+      mp_ceEvent->SetPeriodicityValue( 1 );
+      mp_ceEvent->SetSelectedPeriodicity( PERIODICITY::MONTHS );
+    }
+    else if ( IsDlgButtonChecked( IDC_06_RADIO_DAY ) == BST_CHECKED )
+    {
+      mp_ceEvent->SetPeriodicityValue( m_intDaysCount );
+      mp_ceEvent->SetSelectedPeriodicity( PERIODICITY::DAYS );
+    }
+    else if ( IsDlgButtonChecked( IDC_06_RADIO_HOUR ) == BST_CHECKED )
+    {
+      mp_ceEvent->SetPeriodicityValue( m_intHoursCount );
+      mp_ceEvent->SetSelectedPeriodicity( PERIODICITY::DAYS );
+    }
+    else if ( IsDlgButtonChecked( IDC_06_RADIO_MINUTE ) == BST_CHECKED )
+    {
+      mp_ceEvent->SetPeriodicityValue( m_intMinutesCount );
+      mp_ceEvent->SetSelectedPeriodicity( PERIODICITY::MINUTES );
+    }
+  }
+
+  mp_ceEvent->SetWeekDays( WEEK_DAYS::NO_WEEK_FILTER );
+  if ( m_ctrlDaysOfWeek.GetCheck() )
+  {
+    if ( m_boolSunday )
+    {
+      mp_ceEvent->SetWeekDaysFilter( WEEK_DAYS::SUNDAY, TRUE );
+    }
+
+    if ( m_boolSaturday )
+    {
+      mp_ceEvent->SetWeekDaysFilter( WEEK_DAYS::SATURDAY, TRUE );
+    }
+
+    if ( m_boolMonday )
+    {
+      mp_ceEvent->SetWeekDaysFilter( WEEK_DAYS::MONDAY, TRUE );
+    }
+
+    if ( m_boolTuesday )
+    {
+      mp_ceEvent->SetWeekDaysFilter( WEEK_DAYS::TUESDAY, TRUE );
+    }
+
+    if ( m_boolWednesday )
+    {
+      mp_ceEvent->SetWeekDaysFilter( WEEK_DAYS::WEDNESDAY, TRUE );
+    }
+
+    if ( m_boolThursday )
+    {
+      mp_ceEvent->SetWeekDaysFilter( WEEK_DAYS::THURSDAY, TRUE );
+    }
+
+    if ( m_boolFriday )
+    {
+      mp_ceEvent->SetWeekDaysFilter( WEEK_DAYS::FRIDAY, TRUE );
+    }
+  }
+
+  mp_ceEvent->SetActivationTime( ( uint64_t )l_mfcTime.GetTime() );
+
+  /*
   mp_ceEvent->SetPereodicityFilter( m_ctrlPeriodicity.GetCheck());
   mp_ceEvent->SetDaysOfWeekFilter( m_ctrlDaysOfWeek.GetCheck());
 
@@ -191,29 +255,11 @@ void CEEventTimeDlg::OnOK()
   mp_ceEvent->SetHoursCountFilter( m_intHoursCount );
   mp_ceEvent->SetMinutesCountFilter( m_intMinutesCount );
 
-  if ( IsDlgButtonChecked( IDC_06_RADIO_YEAR ) == BST_CHECKED )
-  {
-    m_intPereodicitySelection = 0;
-  }
-  if ( IsDlgButtonChecked( IDC_06_RADIO_MONTH ) == BST_CHECKED )
-  {
-    m_intPereodicitySelection = 1;
-  }
-  if ( IsDlgButtonChecked( IDC_06_RADIO_DAY ) == BST_CHECKED )
-  {
-    m_intPereodicitySelection = 2;
-  }
-  if ( IsDlgButtonChecked( IDC_06_RADIO_HOUR ) == BST_CHECKED )
-  {
-    m_intPereodicitySelection = 3;
-  }
-  if ( IsDlgButtonChecked( IDC_06_RADIO_MINUTE ) == BST_CHECKED )
-  {
-    m_intPereodicitySelection = 4;
-  }
 
   mp_ceEvent->SetPereodicitySelectionFilter( m_intPereodicitySelection );
   mp_ceEvent->SetActivationTime( &l_mfcTime );
+  */
+
 
   CEDialog::OnOK();
   //	}
@@ -223,13 +269,13 @@ void CEEventTimeDlg::OnOK()
   //	}
 }
 
-void CEEventTimeDlg::TimePickerChange( NMHDR* /*pNMHDR*/, LRESULT* pResult )
+void EventTimeDialog::TimePickerChange( NMHDR* /*pNMHDR*/, LRESULT* pResult )
 {
   ZeroSeconds();
   *pResult = 0;
 }
 
-void CEEventTimeDlg::ZeroSeconds()
+void EventTimeDialog::ZeroSeconds()
 {
   SYSTEMTIME l_stSysTime;
   m_mfcDateTimeCtrl.GetTime( &l_stSysTime );
@@ -240,7 +286,7 @@ void CEEventTimeDlg::ZeroSeconds()
   }
 }
 
-void CEEventTimeDlg::OnButtonHelp()
+void EventTimeDialog::OnButtonHelp()
 {
   ShellExecute( GetDesktopWindow()->m_hWnd, _T( "open" ), _T( "HH.EXE" ), _T( "ms-its:backuptime.chm::/html/event-time-editor.html" ), NULL, SW_SHOWDEFAULT );
 }

@@ -2,7 +2,7 @@
 // CEEventsContainer.cpp: implementation of the CEEventsContainer class.
 #include "stdafx.h"
 #include "events_container.h"
-#include "CEEventTimeDlg.h"
+#include "event_time_dialog.h"
 
 #ifdef _DEBUG
 #undef THIS_FILE
@@ -107,6 +107,7 @@ BOOL EventsContainer::Check( const EVENT_DATA* dataPtr )
       result = eventPtr->Check( dataPtr );
       if ( result )
       {
+        // event triggered
         break;
       }
     }

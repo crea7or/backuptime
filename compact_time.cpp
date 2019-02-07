@@ -97,7 +97,7 @@ void CompactTime::SetMonth( const uint32_t month )
 
 uint32_t CompactTime::GetYear() const
 {
-  return 1970 + ( data >> 22 ) & 0x3FF; // 1023 - 10 bits
+  return 1970 + ( data >> 22 ); // 1023 - 10 bits
 }
 
 void CompactTime::SetYear( const uint32_t year )
@@ -114,6 +114,7 @@ void CompactTime::SetYear( const uint32_t year )
 
 void CompactTime::FromSystemTime( const SYSTEMTIME& st )
 {
+  data = 0;
   SetYear( st.wYear );
   SetMonth( st.wMonth );
   SetDayOfWeek( st.wDayOfWeek );
@@ -122,7 +123,7 @@ void CompactTime::FromSystemTime( const SYSTEMTIME& st )
   SetMinute( st.wMinute );
 }
 
-SYSTEMTIME CompactTime::ToSystemTime()
+SYSTEMTIME CompactTime::ToSystemTime() const
 {
   SYSTEMTIME st = { 0 };
   st.wYear = ( WORD )GetYear();
@@ -131,15 +132,40 @@ SYSTEMTIME CompactTime::ToSystemTime()
   st.wDay = ( WORD )GetDay();
   st.wHour = ( WORD )GetHour();
   st.wMinute = ( WORD )GetMinute();
+  // no seconds in compact time
+  st.wSecond = 0;
   return st;
 }
 
 #pragma endregion
 
 // get minutes since January 1, 1601 (UTC)
-uint32_t CompactTime::GetInMinutes()
+uint64_t CompactTime::GetInMinutes() const
 {
   SYSTEMTIME st( ToSystemTime() );
   uint64_t time = TimeUtils::SystemTimeToUnixTime( st );
-  return ( uint32_t )( time / 60 );
+  return ( time / 60 );
+}
+
+// set from minutes since January 1, 1601 (UTC)
+void CompactTime::SetFromMinutes( const uint64_t minutes )
+{
+  // January 1, 1970 is unix time start time
+  // January 1, 1601 is filetime start time
+  // 116444736000000000 is the difference in nanoseconds from January 1, 1601 to January 1, 1970
+  // seconds * nanaseconds + difference
+  uint64_t time = (( uint64_t) minutes * 60 * 10000000) + 116444736000000000;
+  FILETIME ft;
+  ft.dwLowDateTime = ( DWORD )time;
+  ft.dwHighDateTime = ( DWORD )( time >> 32 );
+  SYSTEMTIME st;
+  if ( FileTimeToSystemTime( &ft, &st ) )
+  {
+    FromSystemTime( st );
+  }
+}
+
+bool CompactTime::IsEmpty() const
+{
+  return data == 0;
 }

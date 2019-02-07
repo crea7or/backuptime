@@ -43,7 +43,6 @@ protected:
 
 public:
   virtual void TrayRightClick();
-  void SchedulesContextmenu( CMenu* lp_mfcMenu, LPPOINT lp_stPoint, LPENTRY entryPtr );
 
   // Implementation
 protected:
@@ -70,6 +69,7 @@ protected:
   //{{AFX_MSG(CBackUpDlg)
   virtual BOOL OnInitDialog();
   //	afx_msg BOOL OnEraseBkgnd(CDC* pDC);
+  afx_msg LRESULT OnDeviceChange( WPARAM wParam, LPARAM lParam );
   afx_msg void OnPaint();
   afx_msg void OnButtonNew();
   afx_msg void OnButtonAbout();

@@ -2,7 +2,7 @@
 // CEEventTime.cpp: implementation of the CEEventTime class.
 #include "stdafx.h"
 #include "event_time.h"
-#include "CEEventTimeDlg.h"
+#include "event_time_dialog.h"
 
 #ifdef _DEBUG
 #undef THIS_FILE
@@ -10,11 +10,27 @@ static char THIS_FILE[] = __FILE__;
 #define new DEBUG_NEW
 #endif
 
+inline WEEK_DAYS operator |( WEEK_DAYS a, WEEK_DAYS b )
+{
+  return static_cast< WEEK_DAYS >( static_cast< uint8_t >( a ) | static_cast< uint8_t >( b ) );
+}
+
+inline WEEK_DAYS operator &( WEEK_DAYS a, WEEK_DAYS b )
+{
+  return static_cast< WEEK_DAYS >( static_cast< uint8_t >( a ) & static_cast< uint8_t >( b ) );
+}
+
+inline WEEK_DAYS operator ~( WEEK_DAYS a )
+{
+  return static_cast< WEEK_DAYS >( ~static_cast< uint8_t >( a ) );
+}
+
 EventTime::EventTime() : Event( TYPE_EVENT_TIME )
 {
-  // eventActivationTime is the current time as lastActivationTime
+  // eventActivationTime is the current time
+  lastActivationTime.data = 0;
   periodicitySelected = PERIODICITY::NO_PERIODICITY;
-  weekDayFilter = WEEK_DAY::NO_WEEK_FILTER;
+  weekDaysFilter = WEEK_DAYS::NO_WEEK_FILTER;
   periodicityValue = 10;
 }
 
@@ -25,9 +41,9 @@ EventTime& EventTime::operator=( const EventTime & eventTime )
 {
   Event::operator =( eventTime );
 
-  lastActivationTime = eventTime.lastActivationTime;
-  eventActivationTime = eventTime.eventActivationTime;
-  weekDayFilter = eventTime.weekDayFilter;
+  lastActivationTime.data = eventTime.lastActivationTime.data;
+  eventActivationTime.data = eventTime.eventActivationTime.data;
+  weekDaysFilter = eventTime.weekDaysFilter;
   periodicitySelected = eventTime.periodicitySelected;
   periodicityValue = eventTime.periodicityValue;
 
@@ -51,24 +67,34 @@ int EventTime::GetImage()
   return ICON_EVENT_TIME;
 }
 
-BOOL EventTime::GetWeekDayFilter( const WEEK_DAY day ) const
+WEEK_DAYS EventTime::GetWeekDays() const
 {
-  return ( weekDayFilter & day ) > 0 ;
+  return weekDaysFilter;
 }
 
-void EventTime::SetWeekDayFilter( const WEEK_DAY day, BOOL value )
+void EventTime::SetWeekDays( const WEEK_DAYS days )
+{
+  weekDaysFilter = days;
+}
+
+BOOL EventTime::GetWeekDaysFilter( const WEEK_DAYS days ) const
+{
+  return ( weekDaysFilter & days ) != WEEK_DAYS::NO_WEEK_FILTER;
+}
+
+void EventTime::SetWeekDaysFilter( const WEEK_DAYS days, BOOL value )
 {
   if ( value )
   {
-    weekDayFilter |= day;
+    weekDaysFilter = weekDaysFilter | days;
   }
   else
   {
-    weekDayFilter &= ~day;
+    weekDaysFilter = weekDaysFilter & ( ~days );
   }
 }
 
-PERIODICITY EventTime::GetSelectedPeriodicity() const
+PERIODICITY EventTime::GetPeriodicity() const
 {
   return periodicitySelected;
 }
@@ -88,10 +114,16 @@ void EventTime::SetPeriodicityValue( uint32_t value )
   periodicityValue = value;
 }
 
+void EventTime::SetActivationTime( const uint64_t eventTimeSeconds )
+{
+  eventActivationTime.SetFromMinutes( eventTimeSeconds / 60 );
+}
+
 void EventTime::SetActivationTime( const CompactTime& time )
 {
   eventActivationTime = time;
-  //CEHelper::GetTDFormat( &m_mfcActivationTime, &m_csInfo, TRUE );
+  SYSTEMTIME st( time.ToSystemTime());
+  CEHelper::GetTimeDateFormat( &st, NULL, NULL, &m_csInfo, LOCALE_SSHORTDATE, TRUE );
 }
 
 CompactTime EventTime::GetActivationTime() const
@@ -113,23 +145,11 @@ bool EventTime::Save( picojson::object& entryObject )
 {
   Event::Save( entryObject );
 
-  entryObject[ "last_activation_time" ] = picojson::value(( int64_t )m_mfcActivationTime.GetTime());
-
-  entryObject[ "days_of_week" ] = picojson::value( m_boolDaysOfWeekFilter ? true : false );
-  entryObject[ "pereodicity" ] = picojson::value( m_boolPereodicityFilter ? true : false );
-
-  entryObject[ "monday" ] = picojson::value( m_boolMonday ? true : false );
-  entryObject[ "tuesday" ] = picojson::value( m_boolTuesday ? true : false );
-  entryObject[ "wednesday" ] = picojson::value( m_boolWednesday ? true : false );
-  entryObject[ "thursday" ] = picojson::value( m_boolThursday ? true : false );
-  entryObject[ "friday" ] = picojson::value( m_boolFriday ? true : false );
-  entryObject[ "sunday" ] = picojson::value( m_boolSunday ? true : false );
-  entryObject[ "saturday" ] = picojson::value( m_boolSaturday ? true : false );
-
-  entryObject[ "pereodicity_selection" ] = picojson::value(( int64_t )m_intPereodicitySelection );
-  entryObject[ "days_count" ] = picojson::value(( int64_t )m_intDaysCount );
-  entryObject[ "hours_count" ] = picojson::value(( int64_t )m_intHoursCount );
-  entryObject[ "minutes_count" ] = picojson::value(( int64_t )m_intMinutesCount );
+  entryObject[ "event_activation_time" ] = picojson::value( ( int64_t )eventActivationTime.GetInMinutes());
+  entryObject[ "last_activation_time" ] = picojson::value( ( int64_t )lastActivationTime.GetInMinutes() );
+  entryObject[ "week_days_filter" ] = picojson::value( ( int64_t )weekDaysFilter );
+  entryObject[ "periodicity_selected" ] = picojson::value(( int64_t )periodicitySelected );
+  entryObject[ "periodicity_value" ] = picojson::value(( int64_t )periodicityValue );
 
   return true;
 }
@@ -138,24 +158,54 @@ bool EventTime::Load( picojson::object& entryObject )
 {
   Event::Load( entryObject );
 
-  m_mfcActivationTime = ( __time64_t )picojson::getInt64( entryObject, "last_activation_time", 0 );
+  int64_t oldTime = ( __time64_t )picojson::getInt64( entryObject, "last_activation_time", 0 );
+  if ( oldTime != 0 )
+  {
+    eventActivationTime.SetFromMinutes( oldTime / 60 );
 
-  m_boolDaysOfWeekFilter = ( BOOL )picojson::getBool( entryObject, "days_of_week", false );
-  m_boolPereodicityFilter = ( BOOL )picojson::getBool( entryObject, "pereodicity", false );
+    // convert
+    if ( ( BOOL )picojson::getBool( entryObject, "pereodicity", false ) )
+    {
+      // 0 - year, 1 - month , 2 - day, 3 - hour, 4 - minutes
+      int m_intPereodicitySelection = ( int )picojson::getInt64( entryObject, "pereodicity_selection", 0 );
 
-  m_boolMonday = ( BOOL )picojson::getBool( entryObject, "monday", false );
-  m_boolTuesday = ( BOOL )picojson::getBool( entryObject, "tuesday", false );
-  m_boolWednesday = ( BOOL )picojson::getBool( entryObject, "wednesday", false );
-  m_boolThursday = ( BOOL )picojson::getBool( entryObject, "thursday", false );
-  m_boolFriday = ( BOOL )picojson::getBool( entryObject, "friday", false );
-  m_boolSunday = ( BOOL )picojson::getBool( entryObject, "sunday", false );
-  m_boolSaturday = ( BOOL )picojson::getBool( entryObject, "saturday", false );
+      int m_intDaysCount = ( int )picojson::getInt64( entryObject, "days_count", 0 );
+      int m_intHoursCount = ( int )picojson::getInt64( entryObject, "hours_count", 0 );
+      int m_intMinutesCount = ( int )picojson::getInt64( entryObject, "minutes_count", 0 );
 
-  m_intPereodicitySelection = ( int )picojson::getInt64( entryObject, "pereodicity_selection", 0 );
-  m_intDaysCount = ( int )picojson::getInt64( entryObject, "days_count", 0 );
-  m_intHoursCount = ( int )picojson::getInt64( entryObject, "hours_count", 0 );
-  m_intMinutesCount = ( int )picojson::getInt64( entryObject, "minutes_count", 0 );
-
+      switch ( m_intPereodicitySelection )
+      {
+        case 0:
+          periodicitySelected = PERIODICITY::YEARS;
+          periodicityValue = 1;
+          break;
+        case 1:
+          periodicitySelected = PERIODICITY::MONTHS;
+          periodicityValue = 1;
+          break;
+        case 2:
+          periodicitySelected = PERIODICITY::DAYS;
+          periodicityValue = m_intDaysCount;
+          break;
+        case 3:
+          periodicitySelected = PERIODICITY::HOURS;
+          periodicityValue = m_intHoursCount;
+          break;
+        case 4:
+          periodicitySelected = PERIODICITY::MINUTES;
+          periodicityValue = m_intMinutesCount;
+          break;
+      }
+    }
+  }
+  else
+  {
+    eventActivationTime.SetFromMinutes(( uint32_t )picojson::getInt64( entryObject, "event_activation_time", 0 ));
+    lastActivationTime.SetFromMinutes( ( uint32_t )picojson::getInt64( entryObject, "last_activation_time", 0 ) );
+    weekDaysFilter = ( WEEK_DAYS )picojson::getInt64( entryObject, "week_days_filter", 0 );
+    periodicitySelected = ( PERIODICITY )picojson::getInt64( entryObject, "periodicity_selected", 0 );
+    periodicityValue = ( uint32_t )picojson::getInt64( entryObject, "periodicity_value", 0 );
+  }
   return true;
 }
 
@@ -191,9 +241,9 @@ BOOL EventTime::Check( const EVENT_DATA* dataPtr )
              periodicitySelected == PERIODICITY::HOURS ||
              periodicitySelected == PERIODICITY::MINUTES )
         {
-          uint32_t period = ct.GetInMinutes() - eventActivationTime.GetInMinutes();
-          uint32_t periodicity = GetPeriodicityMinutes();
-          uint32_t match = period / periodicity;
+          uint64_t period = ct.GetInMinutes() - eventActivationTime.GetInMinutes();
+          uint64_t periodicity = GetPeriodicityMinutes();
+          uint64_t match = period / periodicity;
           // if divides without reminder - activate
           if (( match * periodicity ) == period )
           {
@@ -229,9 +279,9 @@ BOOL EventTime::Check( const EVENT_DATA* dataPtr )
 }
 
 // get period in the number of minutes
-uint32_t EventTime::GetPeriodicityMinutes()
+uint64_t EventTime::GetPeriodicityMinutes() const
 {
-  uint32_t result = 0;
+  uint64_t result = 0;
   if ( periodicitySelected == PERIODICITY::DAYS )
   {
     result = 60 * 24 * periodicityValue;
@@ -249,9 +299,9 @@ uint32_t EventTime::GetPeriodicityMinutes()
 
 BOOL EventTime::CheckForWeekDay( const uint32_t dayToCheck ) const
 {
-  if ( weekDayFilter != WEEK_DAY::NO_WEEK_FILTER )
+  if ( weekDaysFilter != WEEK_DAYS::NO_WEEK_FILTER )
   {
-    return ( weekDayFilter & ( 1 << dayToCheck )) > 0;
+    return ( weekDaysFilter & static_cast< WEEK_DAYS>( 1 << dayToCheck )) != WEEK_DAYS::NO_WEEK_FILTER;
   }
   else
   {
@@ -300,7 +350,7 @@ BOOL EventTime::CompareTimes( const CompactTime& timeSrc, const CompactTime& tim
 BOOL EventTime::Edit( DWORD )
 {
   BOOL result = FALSE;
-  CEEventTimeDlg l_mfcDiaog( this );
+  EventTimeDialog l_mfcDiaog( this );
   if ( l_mfcDiaog.DoModal() == IDOK )
   {
     result = TRUE;

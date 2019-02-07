@@ -6,14 +6,14 @@
 #include "event_time.h"
 #include "CEDialog.h"
 
-class CEEventTimeDlg : public CEDialog
+class EventTimeDialog : public CEDialog
 {
   // Construction
 public:
-  CEEventTimeDlg( LPEVENTTIME, CWnd* pParent = NULL );   // standard constructor
+  EventTimeDialog( LPEVENTTIME, CWnd* pParent = NULL );   // standard constructor
 
 // Dialog Data
-  //{{AFX_DATA(CEEventTimeDlg)
+  //{{AFX_DATA(EventTimeDialog)
   enum
   {
     IDD = IDD_06_EVENT_TIME
@@ -41,7 +41,7 @@ public:
 
 // Overrides
   // ClassWizard generated virtual function overrides
-  //{{AFX_VIRTUAL(CEEventTimeDlg)
+  //{{AFX_VIRTUAL(EventTimeDialog)
 protected:
   virtual void DoDataExchange( CDataExchange* pDX );    // DDX/DDV support
   //}}AFX_VIRTUAL
@@ -55,7 +55,7 @@ protected:
   void ZeroSeconds();
 
   // Generated message map functions
-  //{{AFX_MSG(CEEventTimeDlg)
+  //{{AFX_MSG(EventTimeDialog)
   virtual BOOL OnInitDialog();
   virtual void OnCancel();
   virtual void OnOK();

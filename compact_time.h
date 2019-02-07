@@ -7,23 +7,10 @@ public:
 
   #pragma region construction
 
-  CompactTime()
-  {
-    SYSTEMTIME st;
-    GetSystemTime( &st );
-    FromSystemTime( st );
-  }
-
-  // construct directly from internal data
-  CompactTime( const uint32_t value )
-  {
-    data = value;
-  }
-
-  CompactTime( const SYSTEMTIME& st )
-  {
-    FromSystemTime( st );
-  }
+  CompactTime();
+  // construct directly from internal data format (serialization)
+  CompactTime( const uint32_t value );
+  CompactTime( const SYSTEMTIME& st );
 
   #pragma endregion
 
@@ -47,7 +34,7 @@ public:
   #pragma region conversion
 
   void FromSystemTime( const SYSTEMTIME& st );
-  SYSTEMTIME ToSystemTime();
+  SYSTEMTIME ToSystemTime() const;
 
   #pragma endregion
 
@@ -60,7 +47,9 @@ public:
   #pragma endregion
 
   // get minutes since January 1, 1601 (UTC)
-  uint32_t GetInMinutes();
+  uint64_t GetInMinutes() const;
+  void SetFromMinutes( const uint64_t minutes );
+  bool IsEmpty() const;
 
   uint32_t data;
 };

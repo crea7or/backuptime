@@ -156,9 +156,6 @@
     <ClCompile Include="CEScheduleDlg.cpp">
       <Filter>Core Classes\Schedules\Schedules Dialogs</Filter>
     </ClCompile>
-    <ClCompile Include="CEEventTimeDlg.cpp">
-      <Filter>Core Classes\Events\Events Dialogs</Filter>
-    </ClCompile>
     <ClCompile Include="CEMessageDlg.cpp">
       <Filter>Core Classes\Messages\Messages Dialogs</Filter>
     </ClCompile>
@@ -399,6 +396,12 @@
     <ClCompile Include="compact_time.cpp">
       <Filter>System Classes</Filter>
     </ClCompile>
+    <ClCompile Include="time_utils.cpp">
+      <Filter>System Classes</Filter>
+    </ClCompile>
+    <ClCompile Include="event_time_dialog.cpp">
+      <Filter>Core Classes\Events\Events Dialogs</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="BackUp.h">
@@ -475,9 +478,6 @@
     </ClInclude>
     <ClInclude Include="CEScheduleDlg.h">
       <Filter>Core Classes\Schedules\Schedules Dialogs</Filter>
-    </ClInclude>
-    <ClInclude Include="CEEventTimeDlg.h">
-      <Filter>Core Classes\Events\Events Dialogs</Filter>
     </ClInclude>
     <ClInclude Include="CEMessageDlg.h">
       <Filter>Core Classes\Messages\Messages Dialogs</Filter>
@@ -736,6 +736,9 @@
     </ClInclude>
     <ClInclude Include="compact_time.h">
       <Filter>System Classes</Filter>
+    </ClInclude>
+    <ClInclude Include="event_time_dialog.h">
+      <Filter>Core Classes\Events\Events Dialogs</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
