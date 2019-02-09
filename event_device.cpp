@@ -73,40 +73,85 @@ void EventDevice::SetStateFilter( const DEVICE_STATE stat, BOOL value )
 
 CString EventDevice::GetDeviceName() const
 {
-  return deviceNameMask;
+  return CString( deviceNameMask.c_str());
 }
 
 void EventDevice::SetDeviceName( const CString& name )
 {
-  deviceNameMask = name;
+  deviceNameMask = name.GetString();
 }
 
-BOOL EventDevice::Check( const EVENT_DATA* dataPtr )
+BOOL EventDevice::Check( const EVENT_DATA* dataPtr, EVENT_RESULT& triggerResult )
 {
   BOOL result = FALSE;
 
   // valid only for these events
-  DEV_BROADCAST_HDR* deviceHdrPtr = ( DEV_BROADCAST_HDR* )dataPtr->DATA.MSG.lParam;
-  if ( dataPtr->DATA.MSG.wParam == DBT_DEVICEARRIVAL || dataPtr->DATA.MSG.wParam == DBT_DEVICEREMOVECOMPLETE )
+  DEV_BROADCAST_HDR* deviceHdrPtr = ( DEV_BROADCAST_HDR* )dataPtr->lParam;
+  if (( dataPtr->wParam == DBT_DEVICEARRIVAL && GetStateFilter( DEVICE_STATE::CONNECTED )) ||
+       ( dataPtr->wParam == DBT_DEVICEREMOVECOMPLETE && GetStateFilter( DEVICE_STATE::DISCONNECTED )))
   {
     // exact device detection
     if ( deviceHdrPtr->dbch_devicetype == DBT_DEVTYP_VOLUME )
     {
-      DEV_BROADCAST_VOLUME* volumePtr = ( DEV_BROADCAST_VOLUME* )dataPtr->DATA.MSG.lParam;
-      //volumePtr->dbcv_unitmask
+      DEV_BROADCAST_VOLUME* volumePtr = ( DEV_BROADCAST_VOLUME* )dataPtr->lParam;
+      if ( volumePtr->dbcv_unitmask != 0 )
+      {
+        wchar_t volumeNameBuffer[_MAX_PATH];
+        DWORD volumeSerialNumber;
+        DWORD maximumComponentLength;
+        DWORD fileSystemFlags;
+        std::wstring driveRoot;
+
+        DWORD drives = volumePtr->dbcv_unitmask;
+        char driveLetter = 'A';
+        while ( drives > 0 )
+        {
+          if ( drives & 0x01 )
+          {
+            driveRoot = driveLetter;
+            driveRoot += L":\\";
+            if ( deviceNameMask.length() > 0 )
+            {
+              // check drive in driveLetter
+              // get volume name because we should match the mask
+              if ( GetVolumeInformation( driveRoot.c_str(), volumeNameBuffer, _MAX_PATH, &volumeSerialNumber, &maximumComponentLength, &fileSystemFlags, NULL, 0 ) )
+              {
+                // check the matching
+                if ( PathMatchSpec( volumeNameBuffer, deviceNameMask.c_str()))
+                {
+                  triggerResult.arrayOfStrings.push_back( driveRoot );
+                }
+              }
+            }
+            else
+            {
+              triggerResult.arrayOfStrings.push_back( driveRoot );
+            }
+          }
+          ++driveLetter;
+          drives >>= 1;
+        }
+      }
     }
+  }
+
+  if ( triggerResult.arrayOfStrings.size() > 0 )
+  {
+    triggerResult.time = CompactTime();
+    triggerResult.type = TYPE_EVENT_DEVICE;
+    result = TRUE;
   }
 
   return result;
 }
 
-BOOL EventDevice::GetListDispInfo( LVITEM* lp_mfcListItem )
+BOOL EventDevice::GetListDispInfo( LVITEM* listItemPtr )
 {
   BOOL result = FALSE;
-  result = Event::GetListDispInfo( lp_mfcListItem );
-  if ( lp_mfcListItem->mask & LVIF_IMAGE )
+  result = Event::GetListDispInfo( listItemPtr );
+  if ( listItemPtr->mask & LVIF_IMAGE )
   {
-    lp_mfcListItem->iImage = GetImage();
+    listItemPtr->iImage = GetImage();
   }
   return result;
 }
@@ -126,6 +171,9 @@ bool EventDevice::Save( picojson::object& entryObject )
 {
   Event::Save( entryObject );
 
+  entryObject[ "device_name_mask" ] = picojson::value( StringUtils::ToUtf8( deviceNameMask ));
+  entryObject[ "device_state" ] = picojson::value( ( int64_t )deviceState );
+
   return true;
 }
 
@@ -133,5 +181,9 @@ bool EventDevice::Load( picojson::object& entryObject )
 {
   Event::Load( entryObject );
 
+  deviceNameMask = picojson::getWstring( entryObject, "device_name_mask", L"" ).c_str();
+  deviceState = ( DEVICE_STATE )picojson::getInt64( entryObject, "device_state", 0 );
+
   return true;
 }
+

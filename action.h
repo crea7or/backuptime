@@ -14,7 +14,7 @@ public:
 
   virtual LPENTRY GetNewCopy() = 0;
   virtual BOOL StartAction() = 0;
-  virtual BOOL GetListDispInfo( LVITEM* lp_mfcListItem );
+  virtual BOOL GetListDispInfo( LVITEM* listItemPtr );
 
   virtual int GetImage()
   {

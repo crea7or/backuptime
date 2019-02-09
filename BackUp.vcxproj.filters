@@ -153,9 +153,6 @@
     <ClCompile Include="CEActionShowMessage.cpp">
       <Filter>Core Classes\Actions</Filter>
     </ClCompile>
-    <ClCompile Include="CEScheduleDlg.cpp">
-      <Filter>Core Classes\Schedules\Schedules Dialogs</Filter>
-    </ClCompile>
     <ClCompile Include="CEMessageDlg.cpp">
       <Filter>Core Classes\Messages\Messages Dialogs</Filter>
     </ClCompile>
@@ -215,12 +212,6 @@
     </ClCompile>
     <ClCompile Include="CEItemsContainer.cpp">
       <Filter>Core Classes\Items</Filter>
-    </ClCompile>
-    <ClCompile Include="CEAddEntrysDlg.cpp">
-      <Filter>Core Classes</Filter>
-    </ClCompile>
-    <ClCompile Include="CECore.cpp">
-      <Filter>Core Classes</Filter>
     </ClCompile>
     <ClCompile Include="CButtonST.cpp">
       <Filter>Controls Classes</Filter>
@@ -405,6 +396,15 @@
     <ClCompile Include="event_device_dialog.cpp">
       <Filter>Core Classes\Events\Events Dialogs</Filter>
     </ClCompile>
+    <ClCompile Include="add_entries_dialog.cpp">
+      <Filter>Core Classes</Filter>
+    </ClCompile>
+    <ClCompile Include="schedule_dialog.cpp">
+      <Filter>Core Classes\Schedules\Schedules Dialogs</Filter>
+    </ClCompile>
+    <ClCompile Include="core_object.cpp">
+      <Filter>Core Classes</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="BackUp.h">
@@ -479,9 +479,6 @@
     <ClInclude Include="CEActionShowMessage.h">
       <Filter>Core Classes\Actions</Filter>
     </ClInclude>
-    <ClInclude Include="CEScheduleDlg.h">
-      <Filter>Core Classes\Schedules\Schedules Dialogs</Filter>
-    </ClInclude>
     <ClInclude Include="CEMessageDlg.h">
       <Filter>Core Classes\Messages\Messages Dialogs</Filter>
     </ClInclude>
@@ -541,12 +538,6 @@
     </ClInclude>
     <ClInclude Include="CEItemsContainer.h">
       <Filter>Core Classes\Items</Filter>
-    </ClInclude>
-    <ClInclude Include="CEAddEntrysDlg.h">
-      <Filter>Core Classes</Filter>
-    </ClInclude>
-    <ClInclude Include="CECore.h">
-      <Filter>Core Classes</Filter>
     </ClInclude>
     <ClInclude Include="CButtonST.h">
       <Filter>Controls Classes</Filter>
@@ -745,6 +736,15 @@
     </ClInclude>
     <ClInclude Include="event_device_dialog.h">
       <Filter>Core Classes\Events\Events Dialogs</Filter>
+    </ClInclude>
+    <ClInclude Include="add_entries_dialog.h">
+      <Filter>Core Classes</Filter>
+    </ClInclude>
+    <ClInclude Include="schedule_dialog.h">
+      <Filter>Core Classes\Schedules\Schedules Dialogs</Filter>
+    </ClInclude>
+    <ClInclude Include="core_object.h">
+      <Filter>Core Classes</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

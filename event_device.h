@@ -18,10 +18,10 @@ public:
 
   LPENTRY GetNewCopy();
 
-  virtual BOOL GetListDispInfo( LVITEM* lp_mfcListItem );
+  virtual BOOL GetListDispInfo( LVITEM* listItemPtr );
   virtual int GetImage();
 
-  virtual BOOL Check( const EVENT_DATA* dataPtr );
+  virtual BOOL Check( const EVENT_DATA* dataPtr, EVENT_RESULT& triggerResult );
   virtual BOOL Edit( DWORD = 0 );
 
   DEVICE_STATE GetStates() const;
@@ -37,7 +37,7 @@ public:
 
 protected:
 
-  CString deviceNameMask;
+  std::wstring deviceNameMask;
   DEVICE_STATE deviceState;
 
 };

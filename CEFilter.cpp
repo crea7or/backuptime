@@ -64,21 +64,21 @@ bool CEFilter::Save( picojson::object& entryObject )
   return Entry::Save( entryObject, FIELD_ALIAS );
 }
 
-BOOL CEFilter::GetListDispInfo( LVITEM* lp_mfcListItem )
+BOOL CEFilter::GetListDispInfo( LVITEM* listItemPtr )
 {
   BOOL result = TRUE;
-  if ( lp_mfcListItem->mask & LVIF_TEXT )
+  if ( listItemPtr->mask & LVIF_TEXT )
   {
-    switch ( lp_mfcListItem->iSubItem )
+    switch ( listItemPtr->iSubItem )
     {
       case 0:
-        lp_mfcListItem->pszText = LPTSTR( LPCTSTR( m_csAlias ));
+        listItemPtr->pszText = LPTSTR( LPCTSTR( m_csAlias ));
         break;
     }
   }
-  if ( lp_mfcListItem->mask & LVIF_IMAGE )
+  if ( listItemPtr->mask & LVIF_IMAGE )
   {
-    lp_mfcListItem->iImage = GetImage();
+    listItemPtr->iImage = GetImage();
   }
   return result;
 }

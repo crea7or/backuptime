@@ -2,7 +2,11 @@
 // CECore.cpp: implementation of the CECore class.
 #include "stdafx.h"
 #include "resource.h"
-#include "CECore.h"
+#include "core_object.h"
+
+#include "event_time.h"
+#include "event_device.h"
+#include "event_system.h"
 
 #ifdef _DEBUG
 #undef THIS_FILE
@@ -10,21 +14,23 @@ static char THIS_FILE[] = __FILE__;
 #define new DEBUG_NEW
 #endif
 
-CECore::CECore()
+CoreObject::CoreObject()
 {
   mp_ceMessages = new CEMessagesContainer;
   mp_ceActions = new CEActionsContainer;
+  mp_ceEvents = new EventsContainer;
   mp_ceSchedules = new SchedulesContainer;
 }
 
-CECore::~CECore()
+CoreObject::~CoreObject()
 {
   delete mp_ceSchedules;
   delete mp_ceActions;
   delete mp_ceMessages;
+  delete mp_ceEvents;
 }
 
-BOOL CECore::SaveSettings()
+BOOL CoreObject::SaveSettings()
 {
   BOOL result = FALSE;
 
@@ -36,7 +42,7 @@ BOOL CECore::SaveSettings()
   return result;
 }
 
-BOOL CECore::Start()
+BOOL CoreObject::Start()
 {
   BOOL result = FALSE;
   // Settings loading
@@ -78,7 +84,7 @@ BOOL CECore::Start()
     return FALSE;
   }
 
-  // Create Actions
+  // create actions source container
   LPACTION lp_ceAction;
   lp_ceAction = new CEActionCopy;
   GetActions()->AddEntry( lp_ceAction );
@@ -100,6 +106,16 @@ BOOL CECore::Start()
     GetActions()->AddEntry( lp_ceAction );
   }
 
+  // create events source container
+  LPEVENT lp_ceEvent;
+  lp_ceEvent = new EventTime();
+  GetEvents()->AddEntry( lp_ceEvent );
+  lp_ceEvent = new EventDevice();
+  GetEvents()->AddEntry( lp_ceEvent );
+  // ystem event is not yet ready
+  //lp_ceEvent = new EventSystem();
+  //GetEvents()->AddEntry( lp_ceEvent );
+
   // Items loading
   SerializeContainer( L"messages", GetMessages(), FALSE );
   SerializeContainer( L"schedules", GetSchedules(), FALSE );
@@ -107,7 +123,7 @@ BOOL CECore::Start()
   return result;
 }
 
-BOOL CECore::SerializeContainer( LPCTSTR lp_strFilename, LPABSTRACTCONTAINER lp_ceContainer, BOOL l_boolStore )
+BOOL CoreObject::SerializeContainer( LPCTSTR lp_strFilename, LPABSTRACTCONTAINER lp_ceContainer, BOOL l_boolStore )
 {
   BOOL result = FALSE;
   CString l_csFilePath, l_csOldFilePath, l_csNewFilePath;

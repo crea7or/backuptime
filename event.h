@@ -4,43 +4,67 @@
 
 #include "entry.h"
 #include "time_utils.h"
+#include "compact_time.h"
+#include <vector>
+#include <string>
 
 struct EVENT_DATA
 {
-  TYPE_ENTRY type;
-  union
+  EVENT_DATA()
   {
-    uint32_t compactTime;
-    struct
-    {
-      UINT message;
-      WPARAM wParam;
-      LPARAM lParam;
-    } MSG;
-  } DATA;
+    type = TYPE_NULL;
+  }
+
+  TYPE_ENTRY type;
+  CompactTime time;
+  UINT message;
+  WPARAM wParam;
+  LPARAM lParam;
 };
 
+struct EVENT_RESULT
+{
+  EVENT_RESULT()
+  {
+    Reset();
+  }
 
+  void Reset()
+  {
+    type = TYPE_NULL;
+    time = CompactTime();
+    string.clear();
+    arrayOfStrings.clear();
+  }
 
-class Event : public  Entry
+  TYPE_ENTRY type;
+  CompactTime time;
+  std::wstring string;
+  std::vector< std::wstring > arrayOfStrings;
+};
+
+class Event : public Entry
 {
 public:
   Event( TYPE_ENTRY l_enType = TYPE_NULL );
   virtual ~Event();
 
   LPENTRY GetNewCopy() = 0;
-  BOOL GetListDispInfo( LVITEM* lp_mfcListItem );
+  BOOL GetListDispInfo( LVITEM* listItemPtr );
   virtual int GetImage() = 0;
 
-  virtual BOOL Check( const CTime* )
-  {
-    return FALSE;
-  }
+  // results is filled by event that triggered
+  virtual BOOL Check( const EVENT_DATA*, EVENT_RESULT& result ) = 0;
 
-  virtual BOOL Check( const EVENT_DATA* )
-  {
-    return FALSE;
-  }
+  void SetLastActivationTime( const CompactTime& eventTime );
+  CompactTime GetLastActivationTime() const;
+
+  virtual bool Save( picojson::object& entryObject );
+  virtual bool Load( picojson::object& entryObject );
+
+protected:
+
+  CompactTime lastActivationTime;
 
 };
 

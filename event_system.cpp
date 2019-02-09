@@ -19,17 +19,6 @@ EventSystem::EventSystem() : Event( TYPE_EVENT_SYSTEM )
 EventSystem::~EventSystem()
 {}
 
-EventSystem& EventSystem::operator=( const EventSystem & l_ceEvent )
-{
-  Event::operator =( l_ceEvent );
-  return *this;
-}
-
-EventSystem::EventSystem( const EventSystem &l_ceEvent ) // copy
-{
-  *this = l_ceEvent;
-}
-
 int EventSystem::GetImage()
 {
   return ICON_EVENT_SYSTEM;
@@ -42,13 +31,19 @@ LPENTRY EventSystem::GetNewCopy()
   return entryPtr;
 }
 
-BOOL EventSystem::GetListDispInfo( LVITEM* lp_mfcListItem )
+BOOL EventSystem::Check( const EVENT_DATA* dataPtr, EVENT_RESULT& triggerResult )
 {
   BOOL result = FALSE;
-  result = Event::GetListDispInfo( lp_mfcListItem );
-  if ( lp_mfcListItem->mask & LVIF_IMAGE )
+  return result;
+}
+
+BOOL EventSystem::GetListDispInfo( LVITEM* listItemPtr )
+{
+  BOOL result = FALSE;
+  result = Event::GetListDispInfo( listItemPtr );
+  if ( listItemPtr->mask & LVIF_IMAGE )
   {
-    lp_mfcListItem->iImage = GetImage();
+    listItemPtr->iImage = GetImage();
   }
   return result;
 }

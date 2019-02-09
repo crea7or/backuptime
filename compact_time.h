@@ -41,8 +41,8 @@ public:
   #pragma region operators
 
   CompactTime& operator=( const CompactTime& ct );
-  bool operator==( const CompactTime& two );
-  bool operator!=( const CompactTime& two );
+  bool operator==( const CompactTime& two ) const;
+  bool operator!=( const CompactTime& two ) const;
 
   #pragma endregion
 

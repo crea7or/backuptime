@@ -37,24 +37,6 @@ EventTime::EventTime() : Event( TYPE_EVENT_TIME )
 EventTime::~EventTime()
 {}
 
-EventTime& EventTime::operator=( const EventTime & eventTime )
-{
-  Event::operator =( eventTime );
-
-  lastActivationTime.data = eventTime.lastActivationTime.data;
-  eventActivationTime.data = eventTime.eventActivationTime.data;
-  weekDaysFilter = eventTime.weekDaysFilter;
-  periodicitySelected = eventTime.periodicitySelected;
-  periodicityValue = eventTime.periodicityValue;
-
-  return *this;
-}
-
-EventTime::EventTime( const EventTime &eventTime )
-{
-  *this = eventTime;
-}
-
 LPENTRY EventTime::GetNewCopy()
 {
   LPEVENTTIME entryPtr = new EventTime;
@@ -131,22 +113,12 @@ CompactTime EventTime::GetActivationTime() const
   return eventActivationTime;
 }
 
-void EventTime::SetLastActivationTime( const CompactTime& time )
-{
-  lastActivationTime = time;
-}
-
-CompactTime EventTime::GetLastActivationTime() const
-{
-  return lastActivationTime;
-}
 
 bool EventTime::Save( picojson::object& entryObject )
 {
   Event::Save( entryObject );
 
   entryObject[ "event_activation_time" ] = picojson::value( ( int64_t )eventActivationTime.GetInMinutes());
-  entryObject[ "last_activation_time" ] = picojson::value( ( int64_t )lastActivationTime.GetInMinutes() );
   entryObject[ "week_days_filter" ] = picojson::value( ( int64_t )weekDaysFilter );
   entryObject[ "periodicity_selected" ] = picojson::value(( int64_t )periodicitySelected );
   entryObject[ "periodicity_value" ] = picojson::value(( int64_t )periodicityValue );
@@ -158,80 +130,34 @@ bool EventTime::Load( picojson::object& entryObject )
 {
   Event::Load( entryObject );
 
-  int64_t oldTime = ( __time64_t )picojson::getInt64( entryObject, "last_activation_time", 0 );
-  if ( oldTime != 0 )
-  {
-    eventActivationTime.SetFromMinutes( oldTime / 60 );
+  eventActivationTime.SetFromMinutes(( uint32_t )picojson::getInt64( entryObject, "event_activation_time", 0 ));
+  weekDaysFilter = ( WEEK_DAYS )picojson::getInt64( entryObject, "week_days_filter", 0 );
+  periodicitySelected = ( PERIODICITY )picojson::getInt64( entryObject, "periodicity_selected", 0 );
+  periodicityValue = ( uint32_t )picojson::getInt64( entryObject, "periodicity_value", 0 );
 
-    // convert
-    if ( ( BOOL )picojson::getBool( entryObject, "pereodicity", false ) )
-    {
-      // 0 - year, 1 - month , 2 - day, 3 - hour, 4 - minutes
-      int m_intPereodicitySelection = ( int )picojson::getInt64( entryObject, "pereodicity_selection", 0 );
-
-      int m_intDaysCount = ( int )picojson::getInt64( entryObject, "days_count", 0 );
-      int m_intHoursCount = ( int )picojson::getInt64( entryObject, "hours_count", 0 );
-      int m_intMinutesCount = ( int )picojson::getInt64( entryObject, "minutes_count", 0 );
-
-      switch ( m_intPereodicitySelection )
-      {
-        case 0:
-          periodicitySelected = PERIODICITY::YEARS;
-          periodicityValue = 1;
-          break;
-        case 1:
-          periodicitySelected = PERIODICITY::MONTHS;
-          periodicityValue = 1;
-          break;
-        case 2:
-          periodicitySelected = PERIODICITY::DAYS;
-          periodicityValue = m_intDaysCount;
-          break;
-        case 3:
-          periodicitySelected = PERIODICITY::HOURS;
-          periodicityValue = m_intHoursCount;
-          break;
-        case 4:
-          periodicitySelected = PERIODICITY::MINUTES;
-          periodicityValue = m_intMinutesCount;
-          break;
-      }
-    }
-  }
-  else
-  {
-    eventActivationTime.SetFromMinutes(( uint32_t )picojson::getInt64( entryObject, "event_activation_time", 0 ));
-    lastActivationTime.SetFromMinutes( ( uint32_t )picojson::getInt64( entryObject, "last_activation_time", 0 ) );
-    weekDaysFilter = ( WEEK_DAYS )picojson::getInt64( entryObject, "week_days_filter", 0 );
-    periodicitySelected = ( PERIODICITY )picojson::getInt64( entryObject, "periodicity_selected", 0 );
-    periodicityValue = ( uint32_t )picojson::getInt64( entryObject, "periodicity_value", 0 );
-  }
   return true;
 }
 
-BOOL EventTime::GetListDispInfo( LVITEM* lp_mfcListItem )
+BOOL EventTime::GetListDispInfo( LVITEM* listItemPtr )
 {
   BOOL result = FALSE;
-  result = Event::GetListDispInfo( lp_mfcListItem );
-  if ( lp_mfcListItem->mask & LVIF_IMAGE )
+  result = Event::GetListDispInfo( listItemPtr );
+  if ( listItemPtr->mask & LVIF_IMAGE )
   {
-    lp_mfcListItem->iImage = GetImage();
+    listItemPtr->iImage = GetImage();
   }
   return result;
 }
 
-BOOL EventTime::Check( const EVENT_DATA* dataPtr )
+BOOL EventTime::Check( const EVENT_DATA* dataPtr, EVENT_RESULT& triggerResult )
 {
   BOOL result = FALSE;
 
-  // recreate compact time object
-  CompactTime ct( dataPtr->DATA.compactTime );
-
-  //avoid double check
-  if ( lastActivationTime != ct )
+  // avoid double check
+  if ( lastActivationTime != dataPtr->time )
   {
     // check for week day filter - pass if match
-    if ( CheckForWeekDay( ct.GetDayOfWeek()) )
+    if ( CheckForWeekDay( dataPtr->time.GetDayOfWeek()) )
     {
       if ( periodicitySelected != PERIODICITY::NO_PERIODICITY )
       {
@@ -240,24 +166,22 @@ BOOL EventTime::Check( const EVENT_DATA* dataPtr )
              periodicitySelected == PERIODICITY::HOURS ||
              periodicitySelected == PERIODICITY::MINUTES )
         {
-          uint64_t period = ct.GetInMinutes() - eventActivationTime.GetInMinutes();
+          uint64_t period = dataPtr->time.GetInMinutes() - eventActivationTime.GetInMinutes();
           uint64_t periodicity = GetPeriodicityMinutes();
           uint64_t match = period / periodicity;
           // if divides without reminder - activate
           if (( match * periodicity ) == period )
           {
-            //SetActive( TRUE );
-            lastActivationTime = ct;
+            lastActivationTime = dataPtr->time;
             result = TRUE;
           }
         }
         else
         {
           // compare that the year or month is not the same and others are the same
-          if ( CompareTimes( ct, eventActivationTime ) )
+          if ( CompareTimes( dataPtr->time, eventActivationTime ) )
           {
-            //SetActive( TRUE );
-            lastActivationTime = ct;
+            lastActivationTime = dataPtr->time;
             result = TRUE;
           }
         }
@@ -265,14 +189,19 @@ BOOL EventTime::Check( const EVENT_DATA* dataPtr )
       else
       {
         // no periodicity, just compare times and activate if they are match
-        if ( ct == eventActivationTime )
+        if ( dataPtr->time == eventActivationTime )
         {
-          //SetActive( TRUE );
-          lastActivationTime = ct;
+          lastActivationTime = dataPtr->time;
           result = TRUE;
         }
       }
     }
+  }
+
+  if ( result )
+  {
+    triggerResult.time = lastActivationTime;
+    triggerResult.type = TYPE_EVENT_TIME;
   }
 
   return result;

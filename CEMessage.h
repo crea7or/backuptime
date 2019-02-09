@@ -25,7 +25,7 @@ public:
 
   BOOL Edit( DWORD );
 
-  virtual BOOL GetListDispInfo( LVITEM* lp_mfcListItem );
+  virtual BOOL GetListDispInfo( LVITEM* listItemPtr );
   virtual int GetImage();
 
   void SetIcon( const TYPE_MESSAGE_ICON );

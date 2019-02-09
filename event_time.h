@@ -43,23 +43,17 @@ public:
   EventTime();
   virtual ~EventTime();
 
-  EventTime& operator=( const EventTime& l_ceTask );
-  EventTime( const EventTime &l_ceTask );
-
   LPENTRY GetNewCopy();
 
-  virtual BOOL GetListDispInfo( LVITEM* lp_mfcListItem );
+  virtual BOOL GetListDispInfo( LVITEM* listItemPtr );
   virtual int GetImage();
 
-  virtual BOOL Check( const EVENT_DATA* dataPtr );
+  virtual BOOL Check( const EVENT_DATA* dataPtr, EVENT_RESULT& triggerResult );
   virtual BOOL Edit( DWORD = 0 );
 
   void SetActivationTime( const uint64_t eventTimeSeconds );
   void SetActivationTime( const CompactTime& eventTime );
   CompactTime GetActivationTime() const;
-
-  void SetLastActivationTime( const CompactTime& eventTime );
-  CompactTime GetLastActivationTime() const;
 
   BOOL CompareTimes( const CompactTime& time, const CompactTime& timeDst ) const;
 
@@ -83,7 +77,6 @@ protected:
   // get period in the number of minutes
   uint64_t GetPeriodicityMinutes() const;
 
-  CompactTime lastActivationTime;
   CompactTime eventActivationTime;
 
   PERIODICITY periodicitySelected;

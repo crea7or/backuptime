@@ -2,7 +2,7 @@
 // CESchedulesContainer.cpp: implementation of the CESchedulesContainer class.
 #include "stdafx.h"
 #include "schedules_container.h"
-#include "CEScheduleDlg.h"
+#include "schedule_dialog.h"
 
 #ifdef _DEBUG
 #undef THIS_FILE

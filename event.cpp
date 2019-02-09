@@ -10,27 +10,57 @@ static char THIS_FILE[] = __FILE__;
 #endif
 
 Event::Event( TYPE_ENTRY l_enType ) : Entry( l_enType )
-{}
+{
+  Core()->GetLanguage()->GetString( 0x80, BYTE( l_enType + 0 ), &m_csAlias );
+  Core()->GetLanguage()->GetString( 0x80, BYTE( l_enType + 1 ), &m_csDescription );
+}
 
 Event::~Event()
 {}
 
-BOOL Event::GetListDispInfo( LVITEM* lp_mfcListItem )
+BOOL Event::GetListDispInfo( LVITEM* listItemPtr )
 {
   BOOL result = FALSE;
-  if ( lp_mfcListItem->mask & LVIF_TEXT )
+  if ( listItemPtr->mask & LVIF_TEXT )
   {
-    switch ( lp_mfcListItem->iSubItem )
+    switch ( listItemPtr->iSubItem )
     {
       case 0:		// Title
-        lp_mfcListItem->pszText = LPTSTR( LPCTSTR( m_csAlias ));
+        listItemPtr->pszText = LPTSTR( LPCTSTR( m_csAlias ));
         break;
-      case 1:		// Type
-        lp_mfcListItem->pszText = LPTSTR( LPCTSTR( m_csInfo ));
+      case 1:		// Descr
+        listItemPtr->pszText = LPTSTR( LPCTSTR( m_csDescription ));
         break;
-      case 2:		// Descr
-        lp_mfcListItem->pszText = LPTSTR( LPCTSTR( m_csDescription ));
     }
   }
   return result;
+}
+
+void Event::SetLastActivationTime( const CompactTime& time )
+{
+  lastActivationTime = time;
+}
+
+CompactTime Event::GetLastActivationTime() const
+{
+  return lastActivationTime;
+}
+
+
+bool Event::Save( picojson::object& entryObject )
+{
+  Entry::Save( entryObject );
+
+  entryObject[ "last_activation_time" ] = picojson::value( ( int64_t )lastActivationTime.GetInMinutes());
+
+  return true;
+}
+
+bool Event::Load( picojson::object& entryObject )
+{
+  Entry::Load( entryObject );
+
+  lastActivationTime.SetFromMinutes( ( uint64_t )picojson::getInt64( entryObject, "last_activation_time", 0 ));
+
+  return true;
 }

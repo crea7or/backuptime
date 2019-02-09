@@ -159,27 +159,27 @@ BOOL CEFolder::Edit( DWORD l_dwordValue )
   return result;
 }
 
-BOOL CEFolder::GetListDispInfo( LVITEM* lp_mfcListItem )
+BOOL CEFolder::GetListDispInfo( LVITEM* listItemPtr )
 {
   BOOL result = TRUE;
-  if ( lp_mfcListItem->mask & LVIF_TEXT )
+  if ( listItemPtr->mask & LVIF_TEXT )
   {
-    switch ( lp_mfcListItem->iSubItem )
+    switch ( listItemPtr->iSubItem )
     {
       case 0:		// Title
-        lp_mfcListItem->pszText = LPTSTR( GetAlias());
+        listItemPtr->pszText = LPTSTR( GetAlias());
         break;
       case 1:		// Filters
-        lp_mfcListItem->pszText = LPTSTR( m_ceFilters.GetEntrysNamesList());
+        listItemPtr->pszText = LPTSTR( m_ceFilters.GetEntrysNamesList());
         break;
       case 2:		// Size
-        lp_mfcListItem->pszText = LPTSTR( LPCTSTR( m_csInfo ));
+        listItemPtr->pszText = LPTSTR( LPCTSTR( m_csInfo ));
         break;
     }
   }
-  if ( lp_mfcListItem->mask & LVIF_IMAGE )
+  if ( listItemPtr->mask & LVIF_IMAGE )
   {
-    lp_mfcListItem->iImage = GetImage();
+    listItemPtr->iImage = GetImage();
   }
   return result;
 }

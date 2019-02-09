@@ -19,11 +19,9 @@ public:
     IDD = IDD_20_EVENT_DEVICE
   };
   CButtonST	helpButton;
-  CECheckStatic	deviceNameFilterCheck;
-  CECheckStatic	deviceConnectedCheck;
-  CECheckStatic	deviceDisconnectedCheck;
   CEdit nameFilterControl;
   CString	eventAlias;
+  CString	eventDescription;
   CString deviceNameMask;
   //}}AFX_DATA
 
@@ -37,6 +35,10 @@ protected:
 
 // Implementation
 protected:
+
+  BOOL checkNameMask;
+  BOOL checkDeviceConnected;
+  BOOL checkDeviceDisconnected;
 
   LPEVENTDEVICE eventPtr;
   CString oldAlias;

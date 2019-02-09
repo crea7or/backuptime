@@ -28,7 +28,7 @@ LPENTRY EventsContainer::GetNew( const TYPE_ENTRY l_enType )
       entryPtr = new EventTime;
       break;
     case TYPE_EVENT_DEVICE:
-      entryPtr = new EventTime;
+      entryPtr = new EventDevice;
       break;
   }
   return entryPtr;
@@ -82,7 +82,7 @@ void EventsContainer::SetColumnsWidth( LPELISTCTRL listCtrlPtr, int l_intWidth )
   listCtrlPtr->SetColumnWidth( 1, l_intWidth - listCtrlSize );
 }
 
-BOOL EventsContainer::Check( const EVENT_DATA* dataPtr )
+BOOL EventsContainer::Check( const EVENT_DATA* dataPtr, EVENT_RESULT& triggerResult )
 {
   BOOL result = FALSE;
   LPEVENT eventPtr = dynamic_cast< LPEVENT >( GetFirstEntry() );
@@ -90,7 +90,8 @@ BOOL EventsContainer::Check( const EVENT_DATA* dataPtr )
   {
     if ( eventPtr->GetType() == dataPtr->type )
     {
-      result = eventPtr->Check( dataPtr );
+      triggerResult.Reset();
+      result = eventPtr->Check( dataPtr, triggerResult );
       if ( result )
       {
         // event triggered

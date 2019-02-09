@@ -9,7 +9,7 @@ LPCORE mp_ceCore;
 
 void NewCore()
 {
-  mp_ceCore = new CECore;
+  mp_ceCore = new CoreObject;
 }
 
 void DeleteCore()

@@ -2,7 +2,7 @@
 // CESchedule.cpp: implementation of the CESchedule class.
 #include "stdafx.h"
 #include "schedule.h"
-#include "CEScheduleDlg.h"
+#include "schedule_dialog.h"
 
 #ifdef _DEBUG
 #undef THIS_FILE
@@ -98,36 +98,37 @@ int Schedule::GetImage()
   }
 }
 
-BOOL Schedule::GetListDispInfo( LVITEM* lp_mfcListItem )
+BOOL Schedule::GetListDispInfo( LVITEM* listItemPtr )
 {
   BOOL result = FALSE;
-  if ( lp_mfcListItem->mask & LVIF_TEXT )
+  if ( listItemPtr->mask & LVIF_TEXT )
   {
-    switch ( lp_mfcListItem->iSubItem )
+    switch ( listItemPtr->iSubItem )
     {
       case 0:		// Title
-        lp_mfcListItem->pszText = LPTSTR( LPCTSTR( m_csAlias ));
+        listItemPtr->pszText = LPTSTR( LPCTSTR( m_csAlias ));
         break;
       case 1:		// Actions
-        lp_mfcListItem->pszText = LPTSTR( m_ceActions.GetEntrysNamesList());
+        listItemPtr->pszText = LPTSTR( m_ceActions.GetEntrysNamesList());
         break;
       case 2:		// Events
-        lp_mfcListItem->pszText = LPTSTR( m_ceEvents.GetEntrysNamesList());
+        listItemPtr->pszText = LPTSTR( m_ceEvents.GetEntrysNamesList());
         break;
       case 3:
-        lp_mfcListItem->pszText = LPTSTR( LPCTSTR( m_csInfo ));
+        listItemPtr->pszText = LPTSTR( LPCTSTR( m_csInfo ));
     }
   }
-  if ( lp_mfcListItem->mask & LVIF_IMAGE )
+  if ( listItemPtr->mask & LVIF_IMAGE )
   {
-    lp_mfcListItem->iImage = GetImage();
+    listItemPtr->iImage = GetImage();
   }
   return result;
 }
 
 BOOL Schedule::Check( const EVENT_DATA* dataPtr )
 {
-  BOOL result = m_ceEvents.Check( dataPtr );
+  triggerResult.Reset();
+  BOOL result = m_ceEvents.Check( dataPtr, triggerResult );
   if ( result )
   {
     // start action if any event match
@@ -149,7 +150,7 @@ void  Schedule::StartActions()
 BOOL Schedule::Edit( DWORD )
 {
   BOOL result = FALSE;
-  CEScheduleDlg l_mfcDiaog( this );
+  ScheduleDialog l_mfcDiaog( this );
   if ( l_mfcDiaog.DoModal() == IDOK )
   {
     result = TRUE;

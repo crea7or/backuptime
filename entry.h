@@ -7,8 +7,8 @@
 enum TYPE_ENTRY
 {
   TYPE_NULL = 0,
-  TYPE_EVENT_TIME = 1,
-  TYPE_EVENT_SYSTEM = 2,
+  TYPE_EVENT_TIME = 1, // each event hold two numbers
+  // 0x02
   TYPE_SCHEDULE = 3,
   TYPE_MESSAGE = 4,
   TYPE_FOLDER = 5,
@@ -17,17 +17,19 @@ enum TYPE_ENTRY
   TYPE_ACTION_COPY = 0x11,
   TYPE_ACTION_EXECUTE = 0x14,
   TYPE_ACTION_SHOWMESSAGE = 0x1D,
-  TYPE_ACTION_SENDMESSAGE = 0x1A,
+  TYPE_EVENT_DEVICE = 0x1A, // each event hold two numbers
+  // 0x1B
   TYPE_ACTION_PLAYSOUND = 0x17,
-  //TYPE_ACTION_FTP_UPLOAD = 0x20,
+  TYPE_EVENT_SYSTEM = 0x20, // each event hold two numbers
+  // 0x21
   TYPE_ACTION_7ZIP = 0x23,
   TYPE_ACTION_PAUSE = 0x26,
-  //TYPE_FTP_FOLDER = 0x29,
-  //TYPE_FTP_FOLDER_DYNAMIC = 0x2A,
+  // 0x29,
+  // 0x2A,
   TYPE_ACTION_DELETE = 0x2B,
   TYPE_FOLDER_CUSTOM = 0x2E,
   TYPE_ACTION_POWER = 0x2F, // next 32
-  TYPE_EVENT_DEVICE,
+
 };
 
 enum ENTRY_FIELDS : DWORD
@@ -52,7 +54,7 @@ public:
   Entry( const Entry &l_ceListEntry );
 
   // Getting display information for CListCtrl
-  virtual BOOL GetListDispInfo( LVITEM* lp_mfcListItem ) = 0;
+  virtual BOOL GetListDispInfo( LVITEM* listItemPtr ) = 0;
   virtual int GetImage() = 0;
 
   // Getting new object

@@ -5,17 +5,17 @@
 #include "abstract_container.h"
 #include "CEResizeDialog.h"
 
-class CEAddEntrysDlg : public CEResizeDialog
+class AddEntriesDialog : public CEResizeDialog
 {
   // Construction
 public:
-  CEAddEntrysDlg( LPABSTRACTCONTAINER lp_ceSource, LPABSTRACTCONTAINER lp_ceDestination, CWnd* pParent = NULL );   // standard constructor
+  AddEntriesDialog( LPABSTRACTCONTAINER lp_ceSource, LPABSTRACTCONTAINER lp_ceDestination, CWnd* pParent = NULL );   // standard constructor
 
 // Dialog Data
   //{{AFX_DATA(CEAddEntrysDlg)
   enum
   {
-    IDD = IDD_08_ADD_ENTRYS
+    IDD = IDD_08_ADD_ENTRIES
   };
   CButtonST m_ctrlButtonHelp08;
   CEListCtrl	m_mfcListCtrl;

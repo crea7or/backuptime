@@ -31,12 +31,12 @@ CompactTime& CompactTime::operator=( const CompactTime& ct )
   return *this;
 }
 
-bool CompactTime::operator==( const CompactTime& two )
+bool CompactTime::operator==( const CompactTime& two ) const
 {
   return data == two.data;
 }
 
-bool CompactTime::operator!=( const CompactTime& two )
+bool CompactTime::operator!=( const CompactTime& two ) const
 {
   return data != two.data;
 }

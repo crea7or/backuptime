@@ -404,7 +404,7 @@ void CBackUpDlg::OnTimer( UINT nIDEvent )
 
     EVENT_DATA data;
     data.type = TYPE_EVENT_TIME;
-    data.DATA.compactTime = CompactTime().data;
+    // data.time contains current time
     Core()->GetSchedules()->Check( &data );
 
     //Core()->GetSchedules()->Check( &l_mfcTimeCheck );
@@ -533,9 +533,9 @@ LRESULT CBackUpDlg::OnDeviceChange( WPARAM wParam, LPARAM lParam )
 {
   EVENT_DATA data;
   data.type = TYPE_EVENT_DEVICE;
-  data.DATA.MSG.message = WM_DEVICECHANGE;
-  data.DATA.MSG.wParam = wParam;
-  data.DATA.MSG.lParam = lParam;
+  data.message = WM_DEVICECHANGE;
+  data.wParam = wParam;
+  data.lParam = lParam;
 
   Core()->GetSchedules()->Check( &data );
   return 0;

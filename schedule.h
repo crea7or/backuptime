@@ -15,7 +15,7 @@ public:
 
   LPENTRY GetNewCopy();
 
-  BOOL GetListDispInfo( LVITEM* lp_mfcListItem );
+  BOOL GetListDispInfo( LVITEM* listItemPtr );
   virtual int GetImage();
 
   BOOL Edit( DWORD l_dwordValue = 0 );
@@ -43,6 +43,7 @@ public:
 
 protected:
 
+  EVENT_RESULT triggerResult;
   CTime m_mfcLastActivationTime;
   BOOL m_boolDeleteAfterEvent;
   DWORD m_dwordTicks;

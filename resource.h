@@ -5,7 +5,6 @@
 #define IDR_MANIFEST                    1
 #define IDC_0F_BUTTON_IMPORT            3
 #define IDC_0F_BUTTON_EXPORT            4
-#define IDCANCEL2                       4
 #define IDM_ABOUTBOX                    0x10
 #define IDB_LOGO                        100
 #define IDD_03_BACKUPTIME               101
@@ -13,6 +12,7 @@
 #define IDD_06_EVENT_TIME               103
 #define IDD_07_SCHEDULE                 104
 #define IDD_08_ADD_ENTRYS               105
+#define IDD_08_ADD_ENTRIES              105
 #define IDD_09_FOLDER                   106
 #define IDD_0A_FILTER                   107
 #define IDD_0B_MESSAGE                  108
@@ -383,7 +383,8 @@
 #define IDC_20_CHECK_NAME               501
 #define IDC_20_CHECK_CONNECTED          502
 #define IDC_20_CHECK_DISCONNECTED       503
-#define IDC_20_STATIC_01                504
+#define IDC_20_STATIC_03                505
+#define IDC_20_STATIC_04                506
 
 // Next default values for new objects
 // 
@@ -392,7 +393,7 @@
 #define _APS_3D_CONTROLS                     1
 #define _APS_NEXT_RESOURCE_VALUE        170
 #define _APS_NEXT_COMMAND_VALUE         0
-#define _APS_NEXT_CONTROL_VALUE         505
+#define _APS_NEXT_CONTROL_VALUE         507
 #define _APS_NEXT_SYMED_VALUE           502
 #endif
 #endif

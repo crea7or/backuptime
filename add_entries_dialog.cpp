@@ -1,7 +1,7 @@
 // Document modified at : Sunday, May 16, 2010 4:08:46 AM , by user : Pavel Sokolov , from computer : CREA7OR
 // CEAddEntrysDlg.cpp : implementation file
 #include "stdafx.h"
-#include "CEAddEntrysDlg.h"
+#include "add_entries_dialog.h"
 
 #ifdef _DEBUG
 #define new DEBUG_NEW
@@ -27,7 +27,7 @@ DWORD gToolTips008[] =
   0
 };
 
-CEAddEntrysDlg::CEAddEntrysDlg( LPABSTRACTCONTAINER lp_ceSource, LPABSTRACTCONTAINER lp_ceDestination, CWnd* pParent /*=NULL*/ ) : CEResizeDialog( CEAddEntrysDlg::IDD, pParent )
+AddEntriesDialog::AddEntriesDialog( LPABSTRACTCONTAINER lp_ceSource, LPABSTRACTCONTAINER lp_ceDestination, CWnd* pParent /*=NULL*/ ) : CEResizeDialog( AddEntriesDialog::IDD, pParent )
 {
   SetWindowSettingsStructure( &Core()->GetWindowsSet()->m_stAddEntrys );
   //{{AFX_DATA_INIT(CEAddEntrysDlg)
@@ -41,7 +41,7 @@ CEAddEntrysDlg::CEAddEntrysDlg( LPABSTRACTCONTAINER lp_ceSource, LPABSTRACTCONTA
   mp_dwordToolTips = gToolTips008;
 }
 
-void CEAddEntrysDlg::DoDataExchange( CDataExchange* pDX )
+void AddEntriesDialog::DoDataExchange( CDataExchange* pDX )
 {
   CEResizeDialog::DoDataExchange( pDX );
   //{{AFX_DATA_MAP(CEAddEntrysDlg)
@@ -50,7 +50,7 @@ void CEAddEntrysDlg::DoDataExchange( CDataExchange* pDX )
   //}}AFX_DATA_MAP
 }
 
-BEGIN_MESSAGE_MAP( CEAddEntrysDlg, CEResizeDialog )
+BEGIN_MESSAGE_MAP( AddEntriesDialog, CEResizeDialog )
   //{{AFX_MSG_MAP(CEAddEntrysDlg)
   ON_BN_CLICKED( IDC_08_BUTTON_NEW_ENTRY, NewEntry )
   ON_NOTIFY( NM_DBLCLK, IDC_08_LIST_SOURCE_ENTRYS, OnDblClickList )
@@ -58,7 +58,7 @@ BEGIN_MESSAGE_MAP( CEAddEntrysDlg, CEResizeDialog )
   //}}AFX_MSG_MAP
 END_MESSAGE_MAP()
 
-BOOL CEAddEntrysDlg::OnInitDialog()
+BOOL AddEntriesDialog::OnInitDialog()
 {
   CEResizeDialog::OnInitDialog();
 
@@ -74,7 +74,7 @@ BOOL CEAddEntrysDlg::OnInitDialog()
   return TRUE;
 }
 
-void CEAddEntrysDlg::OnOK()
+void AddEntriesDialog::OnOK()
 {
   int l_intItem;
   POSITION l_stPos = m_mfcListCtrl.GetFirstSelectedItemPosition();
@@ -93,7 +93,7 @@ void CEAddEntrysDlg::OnOK()
   }
 }
 
-BOOL CEAddEntrysDlg::CopyItem( int l_intItem )
+BOOL AddEntriesDialog::CopyItem( int l_intItem )
 {
   BOOL result = FALSE;
   CString l_csTemp, l_csMsg;
@@ -106,7 +106,7 @@ BOOL CEAddEntrysDlg::CopyItem( int l_intItem )
   return result;
 }
 
-void CEAddEntrysDlg::ReCalculateLayout()
+void AddEntriesDialog::ReCalculateLayout()
 {
   int l_intDx, l_intDy;
   GetNewOffset( l_intDx, l_intDy );
@@ -121,20 +121,20 @@ void CEAddEntrysDlg::ReCalculateLayout()
   InvalidateAllControls();
 }
 
-void CEAddEntrysDlg::NewEntry()
+void AddEntriesDialog::NewEntry()
 {
   //	mp_ceSource->AddNewEntry();
   //	mp_ceSource->AddItemsToListCtrl( &m_mfcListCtrl , TRUE );
 }
 
-void CEAddEntrysDlg::OnDblClickList( NMHDR* /*pNMHDR*/, LRESULT* pResult )
+void AddEntriesDialog::OnDblClickList( NMHDR* /*pNMHDR*/, LRESULT* pResult )
 {
   OnOK();
   *pResult = 0;
 }
 
 
-void CEAddEntrysDlg::OnButtonHelp()
+void AddEntriesDialog::OnButtonHelp()
 {
   ShellExecute( GetDesktopWindow()->m_hWnd, _T( "open" ), _T( "HH.EXE" ), _T( "ms-its:backuptime.chm::/html/add-entrys.html" ), NULL, SW_SHOWDEFAULT );
 }

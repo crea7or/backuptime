@@ -52,7 +52,6 @@ protected:
   LPEVENTTIME mp_ceEvent;
   CString m_csOldAlias;
   int m_intPereodicitySelection;
-  void ZeroSeconds();
 
   // Generated message map functions
   //{{AFX_MSG(EventTimeDialog)

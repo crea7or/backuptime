@@ -13,11 +13,11 @@
 #include "images.h"
 #include "CEWorksContainer.h"
 
-class CECore
+class CoreObject
 {
 public:
-  CECore();
-  ~CECore();
+  CoreObject();
+  ~CoreObject();
 
   BOOL Start();
   BOOL SaveSettings();
@@ -30,6 +30,11 @@ public:
   LPACTIONSCONTAINER GetActions()
   {
     return mp_ceActions;
+  };
+
+  LPEVENTSCONTAINER GetEvents()
+  {
+    return mp_ceEvents;
   };
 
   LPSCHEDULESCONTAINER GetSchedules()
@@ -96,9 +101,10 @@ protected:
 
   LPSCHEDULESCONTAINER mp_ceSchedules;
   LPACTIONSCONTAINER mp_ceActions;
+  LPEVENTSCONTAINER mp_ceEvents;
   LPMESSAGESCONTAINER mp_ceMessages;
 
   CEWorksContainer m_ceWorksArray;
 };
 
-typedef CECore* LPCORE;
+typedef CoreObject* LPCORE;

@@ -1,8 +1,8 @@
 // Document modified at : Sunday, May 16, 2010 4:18:10 AM , by user : Pavel Sokolov , from computer : CREA7OR
 // CEScheduleDlg.cpp : implementation file
 #include "stdafx.h"
-#include "CEScheduleDlg.h"
-#include "CEAddEntrysDlg.h"
+#include "schedule_dialog.h"
+#include "add_entries_dialog.h"
 
 #ifdef _DEBUG
 #define new DEBUG_NEW
@@ -48,7 +48,7 @@ DWORD gToolTips007[] =
 };
 
 
-CEScheduleDlg::CEScheduleDlg( LPSCHEDULE lp_ceSchedule, CWnd* pParent /*=NULL*/ ) : CEResizeDialog( CEScheduleDlg::IDD, pParent )
+ScheduleDialog::ScheduleDialog( LPSCHEDULE lp_ceSchedule, CWnd* pParent /*=NULL*/ ) : CEResizeDialog( ScheduleDialog::IDD, pParent )
 {
   SetWindowSettingsStructure( &Core()->GetWindowsSet()->m_stSchedulerEditor );
 
@@ -68,7 +68,7 @@ CEScheduleDlg::CEScheduleDlg( LPSCHEDULE lp_ceSchedule, CWnd* pParent /*=NULL*/ 
   m_boolDeleteAfterEvent = mp_ceSchedule->IsDeleteAfterEvent();
 }
 
-void CEScheduleDlg::DoDataExchange( CDataExchange* pDX )
+void ScheduleDialog::DoDataExchange( CDataExchange* pDX )
 {
   CEResizeDialog::DoDataExchange( pDX );
   //{{AFX_DATA_MAP( CEScheduleDlg )
@@ -84,17 +84,17 @@ void CEScheduleDlg::DoDataExchange( CDataExchange* pDX )
   //}}AFX_DATA_MAP
 }
 
-BEGIN_MESSAGE_MAP( CEScheduleDlg, CEResizeDialog )
+BEGIN_MESSAGE_MAP( ScheduleDialog, CEResizeDialog )
   //{{AFX_MSG_MAP( CEScheduleDlg )
   ON_BN_CLICKED( IDC_07_BUTTON_ACTION_ADD, ActionAdd )
-  ON_BN_CLICKED( IDC_07_BUTTON_TASK_ADD, TaskAdd )
+  ON_BN_CLICKED( IDC_07_BUTTON_TASK_ADD, EventAdd )
   ON_BN_CLICKED( IDC_07_BUTTON_ACTION_DELETE, ActionDelete )
   ON_BN_CLICKED( IDC_07_BUTTON_ACTION_SETUP, ActionSetup )
   ON_BN_CLICKED( IDC_07_BUTTON_ACTION_MOVE, ActionMove )
-  ON_BN_CLICKED( IDC_07_BUTTON_TASK_DELETE, TaskDelete )
+  ON_BN_CLICKED( IDC_07_BUTTON_TASK_DELETE, EventDelete )
   ON_NOTIFY( NM_DBLCLK, IDC_07_LIST_ACTIONS, DblClickListActions )
   ON_NOTIFY( NM_DBLCLK, IDC_07_LIST_TASKS, DblClickListEvents )
-  ON_BN_CLICKED( IDC_07_BUTTON_TASK_SETUP, TaskSetup )
+  ON_BN_CLICKED( IDC_07_BUTTON_TASK_SETUP, EventSetup )
   ON_BN_CLICKED( IDC_07_BUTTON_HELP, OnButtonHelp )
   ON_BN_CLICKED( IDC_07_CHECK_ACTIVE, OnCheckActive )
   ON_NOTIFY( LVN_ITEMCHANGED, IDC_07_LIST_ACTIONS, OnItemChangedActions )
@@ -104,7 +104,7 @@ BEGIN_MESSAGE_MAP( CEScheduleDlg, CEResizeDialog )
 END_MESSAGE_MAP()
 
 
-BOOL CEScheduleDlg::OnInitDialog()
+BOOL ScheduleDialog::OnInitDialog()
 {
   CEResizeDialog::OnInitDialog();
 
@@ -123,7 +123,7 @@ BOOL CEScheduleDlg::OnInitDialog()
   return TRUE;
 }
 
-void CEScheduleDlg::OnOK()
+void ScheduleDialog::OnOK()
 {
   UpdateData();
   int l_intIndex, l_intCompare;
@@ -150,14 +150,14 @@ void CEScheduleDlg::OnOK()
   }
 }
 
-void CEScheduleDlg::OnCancel()
+void ScheduleDialog::OnCancel()
 {
   CEResizeDialog::OnCancel();
 }
 
-void CEScheduleDlg::ActionAdd()
+void ScheduleDialog::ActionAdd()
 {
-  CEAddEntrysDlg l_mfcDialog( Core()->GetActions(), mp_ceSchedule->GetActions());
+  AddEntriesDialog l_mfcDialog( Core()->GetActions(), mp_ceSchedule->GetActions());
   if ( l_mfcDialog.DoModal() == IDOK )
   {
     mp_ceSchedule->GetActions()->AddItemsToListCtrl( &m_ctrlListActions, TRUE );
@@ -168,72 +168,83 @@ void CEScheduleDlg::ActionAdd()
   }
 }
 
-void CEScheduleDlg::TaskAdd()
+void ScheduleDialog::EventAdd()
 {
-  mp_ceSchedule->GetEvents()->AddNew( TYPE_EVENT_TIME, 0, &m_ctrlListEvents );
+//  mp_ceSchedule->GetEvents()->AddNew( TYPE_EVENT_TIME, 0, &m_ctrlListEvents );
+  AddEntriesDialog l_mfcDialog( Core()->GetEvents(), mp_ceSchedule->GetEvents());
+  if ( l_mfcDialog.DoModal() == IDOK )
+  {
+    mp_ceSchedule->GetEvents()->AddItemsToListCtrl( &m_ctrlListEvents, TRUE );
+    /*
+    if ( l_mfcDialog.GetAddedAction() != NULL )
+    {
+      l_mfcDialog.GetAddedAction()->Edit();
+    }
+    */
+  }
 }
 
-void CEScheduleDlg::ActionDelete()
+void ScheduleDialog::ActionDelete()
 {
   mp_ceSchedule->GetActions()->DeleteEntryPlus( &m_ctrlListActions );
 }
 
-void CEScheduleDlg::ActionSetup()
+void ScheduleDialog::ActionSetup()
 {
   mp_ceSchedule->GetActions()->EditEntry( &m_ctrlListActions );
 }
 
-void CEScheduleDlg::ActionMove()
+void ScheduleDialog::ActionMove()
 {
   mp_ceSchedule->GetActions()->MoveUpAction( &m_ctrlListActions );
 }
 
-void CEScheduleDlg::TaskDelete()
+void ScheduleDialog::EventDelete()
 {
   mp_ceSchedule->GetEvents()->DeleteEntryPlus( &m_ctrlListEvents );
 }
 
-void CEScheduleDlg::DblClickListActions( NMHDR* /*pNMHDR*/, LRESULT* pResult )
+void ScheduleDialog::DblClickListActions( NMHDR* /*pNMHDR*/, LRESULT* pResult )
 {
   ActionSetup();
   *pResult = 0;
 }
 
-void CEScheduleDlg::DblClickListEvents( NMHDR* /*pNMHDR*/, LRESULT* pResult )
+void ScheduleDialog::DblClickListEvents( NMHDR* /*pNMHDR*/, LRESULT* pResult )
 {
-  TaskSetup();
+  EventSetup();
   *pResult = 0;
 }
 
-void CEScheduleDlg::TaskSetup()
+void ScheduleDialog::EventSetup()
 {
   mp_ceSchedule->GetEvents()->EditEntry( &m_ctrlListEvents );
 }
 
-void CEScheduleDlg::OnButtonHelp()
+void ScheduleDialog::OnButtonHelp()
 {
   ShellExecute( GetDesktopWindow()->m_hWnd, _T( "open" ), _T( "HH.EXE" ), _T( "ms-its:backuptime.chm::/html/schedule-editor.html" ), NULL, SW_SHOWDEFAULT );
 }
 
-void CEScheduleDlg::OnCheckActive()
+void ScheduleDialog::OnCheckActive()
 {
   UpdateData();
   mp_ceSchedule->SetActive( m_boolActive );
 }
 
-void CEScheduleDlg::OnItemChangedActions( NMHDR* /*pNMHDR*/, LRESULT* pResult )
+void ScheduleDialog::OnItemChangedActions( NMHDR* /*pNMHDR*/, LRESULT* pResult )
 {
   ChangeActionsSelection();
   *pResult = 0;
 }
 
-void CEScheduleDlg::OnItemChangedTasks( NMHDR* /*pNMHDR*/, LRESULT* pResult )
+void ScheduleDialog::OnItemChangedTasks( NMHDR* /*pNMHDR*/, LRESULT* pResult )
 {
   ChangeTasksSelection();
   *pResult = 0;
 }
 
-void CEScheduleDlg::ChangeActionsSelection()
+void ScheduleDialog::ChangeActionsSelection()
 {
   BOOL l_boolEnable = FALSE;
   LPENTRY entryPtr = mp_ceSchedule->GetActions()->GetEntryFromList( &m_ctrlListActions );
@@ -246,7 +257,7 @@ void CEScheduleDlg::ChangeActionsSelection()
   EnableControl( l_boolEnable, IDC_07_BUTTON_ACTION_MOVE );
 }
 
-void CEScheduleDlg::ChangeTasksSelection()
+void ScheduleDialog::ChangeTasksSelection()
 {
   BOOL l_boolEnable = FALSE;
   LPENTRY entryPtr = mp_ceSchedule->GetEvents()->GetEntryFromList( &m_ctrlListEvents );
@@ -258,7 +269,7 @@ void CEScheduleDlg::ChangeTasksSelection()
   EnableControl( l_boolEnable, IDC_07_BUTTON_TASK_SETUP );
 }
 
-void CEScheduleDlg::OnRclickListActions( NMHDR* /*pNMHDR*/, LRESULT* pResult )
+void ScheduleDialog::OnRclickListActions( NMHDR* /*pNMHDR*/, LRESULT* pResult )
 {
   LPENTRY entryPtr = AbstractContainer::GetEntryFromList( &m_ctrlListActions );
   CMenu l_mfcMenu;
@@ -326,7 +337,7 @@ void CEScheduleDlg::OnRclickListActions( NMHDR* /*pNMHDR*/, LRESULT* pResult )
 }
 
 
-void  CEScheduleDlg::ReCalculateLayout()
+void  ScheduleDialog::ReCalculateLayout()
 {
   int l_intDx, l_intDy;
   GetNewOffset( l_intDx, l_intDy );

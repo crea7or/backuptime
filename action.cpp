@@ -21,23 +21,23 @@ Action::Action( TYPE_ENTRY l_enType ) : Entry( l_enType )
 Action::~Action()
 {}
 
-BOOL Action::GetListDispInfo( LVITEM* lp_mfcListItem )
+BOOL Action::GetListDispInfo( LVITEM* listItemPtr )
 {
   BOOL result = TRUE;
-  if ( lp_mfcListItem->mask & LVIF_TEXT )
+  if ( listItemPtr->mask & LVIF_TEXT )
   {
-    switch ( lp_mfcListItem->iSubItem )
+    switch ( listItemPtr->iSubItem )
     {
       case 0:		// Title
-        lp_mfcListItem->pszText = LPTSTR( LPCTSTR( m_csAlias ));
+        listItemPtr->pszText = LPTSTR( LPCTSTR( m_csAlias ));
         break;
       default:
-        lp_mfcListItem->pszText = LPTSTR( LPCTSTR( m_csDescription ));
+        listItemPtr->pszText = LPTSTR( LPCTSTR( m_csDescription ));
     }
   }
-  if ( lp_mfcListItem->mask & LVIF_IMAGE )
+  if ( listItemPtr->mask & LVIF_IMAGE )
   {
-    lp_mfcListItem->iImage = GetImage();
+    listItemPtr->iImage = GetImage();
   }
   return result;
 }

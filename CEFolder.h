@@ -18,7 +18,7 @@ public:
 
   LPENTRY GetNewCopy();
 
-  virtual BOOL GetListDispInfo( LVITEM* lp_mfcListItem );
+  virtual BOOL GetListDispInfo( LVITEM* listItemPtr );
   virtual int GetImage();
 
   LPFILTERSCONTAINER GetFilters();

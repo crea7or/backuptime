@@ -76,15 +76,15 @@ bool Entry::Save( picojson::object& entryObject, const ENTRY_FIELDS fileds )
   }
   if ( m_csAlias.GetLength() > 0 && ( fileds & FIELD_ALIAS ) > 0 )
   {
-    entryObject[ "alias" ] = picojson::value( picojson::value( StringUtils::ToUtf8( std::wstring( m_csAlias.operator LPCWSTR()))));
+    entryObject[ "alias" ] = picojson::value( StringUtils::ToUtf8( std::wstring( m_csAlias.GetString())));
   }
   if ( m_csInfo.GetLength() > 0 && ( fileds & FIELD_INFO ) > 0 )
   {
-    entryObject[ "info" ] = picojson::value( picojson::value( StringUtils::ToUtf8( std::wstring( m_csInfo.operator LPCWSTR()))));
+    entryObject[ "info" ] = picojson::value( StringUtils::ToUtf8( std::wstring( m_csInfo.GetString())));
   }
   if ( m_csDescription.GetLength() > 0 && ( fileds & FIELD_DESCRIPTION ) > 0 )
   {
-    entryObject[ "description" ] = picojson::value( picojson::value( StringUtils::ToUtf8( std::wstring( m_csDescription.operator LPCWSTR()))));
+    entryObject[ "description" ] = picojson::value( StringUtils::ToUtf8( std::wstring( m_csDescription.GetString())));
   }
   return true;
 }
@@ -93,9 +93,9 @@ bool Entry::Load( picojson::object& entryObject )
 {
   m_boolReadOnly = picojson::getBool( entryObject, "read_only", false );
   m_boolActive = picojson::getBool( entryObject, "active", false );
-  m_csAlias = StringUtils::FromUtf8( picojson::getString( entryObject, "alias", "" )).c_str();
-  m_csInfo = StringUtils::FromUtf8( picojson::getString( entryObject, "info", "" )).c_str();
-  m_csDescription = StringUtils::FromUtf8( picojson::getString( entryObject, "description", "" )).c_str();
+  m_csAlias = picojson::getWstring( entryObject, "alias", L"" ).c_str();
+  m_csInfo = picojson::getWstring( entryObject, "info", L"" ).c_str();
+  m_csDescription = picojson::getWstring( entryObject, "description", L"" ).c_str();
   return true;
 }
 

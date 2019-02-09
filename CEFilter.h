@@ -16,7 +16,7 @@ public:
   LPENTRY GetNewCopy();
   BOOL Edit( DWORD = 0 );
 
-  virtual BOOL GetListDispInfo( LVITEM* lp_mfcListItem );
+  virtual BOOL GetListDispInfo( LVITEM* listItemPtr );
   virtual int GetImage();
   BOOL Match( LPCTSTR lp_strFilename );
   BOOL CheckExtension( LPCTSTR lp_strExt );

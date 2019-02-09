@@ -11,17 +11,14 @@ public:
   EventSystem();
   virtual ~EventSystem();
 
-  EventSystem& operator=( const EventSystem& l_ceTask );
-  EventSystem( const EventSystem &l_ceTask );
-
   LPENTRY GetNewCopy();
-
+  virtual BOOL Check( const EVENT_DATA* dataPtr, EVENT_RESULT& triggerResult );
   virtual BOOL Edit( DWORD = 0 )
   {
     return FALSE;
   };
 
-  virtual BOOL GetListDispInfo( LVITEM* lp_mfcListItem );
+  virtual BOOL GetListDispInfo( LVITEM* listItemPtr );
   virtual int GetImage();
 
   void SetEvent( const UINT );

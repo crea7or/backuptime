@@ -7,11 +7,11 @@
 #include "CEListCtrl.h"
 #include "CEResizeDialog.h"
 
-class CEScheduleDlg : public CEResizeDialog
+class ScheduleDialog : public CEResizeDialog
 {
   // Construction
 public:
-  CEScheduleDlg( LPSCHEDULE lp_ceSchedule, CWnd* pParent = NULL );   // standard constructor
+  ScheduleDialog( LPSCHEDULE lp_ceSchedule, CWnd* pParent = NULL );   // standard constructor
 
 // Dialog Data
   //{{AFX_DATA(CEScheduleDlg)
@@ -46,21 +46,20 @@ protected:
   void ChangeActionsSelection();
   void ReCalculateLayout();
 
-
   // Generated message map functions
   //{{AFX_MSG(CEScheduleDlg)
   virtual BOOL OnInitDialog();
   virtual void OnOK();
   virtual void OnCancel();
   afx_msg void ActionAdd();
-  afx_msg void TaskAdd();
+  afx_msg void EventAdd();
   afx_msg void ActionDelete();
   afx_msg void ActionSetup();
   afx_msg void ActionMove();
-  afx_msg void TaskDelete();
+  afx_msg void EventDelete();
   afx_msg void DblClickListActions( NMHDR* pNMHDR, LRESULT* pResult );
   afx_msg void DblClickListEvents( NMHDR* pNMHDR, LRESULT* pResult );
-  afx_msg void TaskSetup();
+  afx_msg void EventSetup();
   afx_msg void OnButtonHelp();
   afx_msg void OnCheckActive();
   afx_msg void OnItemChangedActions( NMHDR* pNMHDR, LRESULT* pResult );

@@ -2,6 +2,7 @@
 
 #include "stdafx.h"
 #include "picojson_utils.h"
+#include "string_utils.h"
 
 namespace picojson
 {
@@ -23,6 +24,17 @@ namespace picojson
     if ( iter != obj.end() && iter->second.is<std::string>())
     {
       result = iter->second.get<std::string>();
+    }
+    return result;
+  }
+
+  std::wstring getWstring( const picojson::object& obj, const std::string& name, const std::wstring defaultValue )
+  {
+    std::wstring result( defaultValue );
+    auto iter = obj.find( name );
+    if ( iter != obj.end() && iter->second.is<std::string>() )
+    {
+      result = StringUtils::FromUtf8( iter->second.get<std::string>());
     }
     return result;
   }

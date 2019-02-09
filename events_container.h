@@ -5,6 +5,7 @@
 #include "abstract_container.h"
 #include "event_system.h"
 #include "event_time.h"
+#include "event_device.h"
 
 class EventsContainer : public AbstractContainer
 {
@@ -12,7 +13,7 @@ public:
   EventsContainer();
   virtual ~EventsContainer();
 
-  BOOL Check( const EVENT_DATA* dataPtr );
+  BOOL Check( const EVENT_DATA* dataPtr, EVENT_RESULT& triggerResult );
 
   virtual void SetColumnsWidth( LPELISTCTRL, int = 0 );
   void AddListCtrlColumns( CEListCtrl* llstCtrlPtr, const BOOL l_boolTwoColumns = TRUE );
