@@ -5,32 +5,26 @@
 #include "CEItemsContainer.h"
 #include "7zip/CE7Zip.h"
 
-
 #ifdef _DEBUG
 #undef THIS_FILE
 static char THIS_FILE[] = __FILE__;
 #define new DEBUG_NEW
 #endif
 
-//  0 - initial
-//  1 - added differential copy
-#define ACTION_7ZIP_VERSION 1
-
 Action7zip::Action7zip() : Action( TYPE_ACTION_7ZIP )
 {
-  m_byteVersion = ACTION_7ZIP_VERSION;
   mp_ceParentCopy = NULL;
 }
 
 Action7zip::~Action7zip()
 {}
 
-Action7zip::Action7zip( const Action7zip &actionObject ) // copy
+Action7zip::Action7zip( const Action7zip& actionObject ) // copy
 {
   *this = actionObject;
 }
 
-Action7zip& Action7zip::operator=( const Action7zip & actionObject )
+Action7zip& Action7zip::operator=( const Action7zip& actionObject )
 {
   Entry::operator =( actionObject );
   AdvancedFilter::operator =( actionObject );
@@ -40,27 +34,6 @@ Action7zip& Action7zip::operator=( const Action7zip & actionObject )
   mp_ceParentCopy = LPACTION7ZIP( &actionObject );
 
   return *this;
-}
-
-BOOL Action7zip::Serialize( CArchive* mfcArchivePtr )
-{
-  BOOL result = TRUE;
-  result = Entry::Serialize( mfcArchivePtr );
-
-  if ( result && m_byteVersion > 0 )
-  {
-    result = AdvancedFilter::Serialize( mfcArchivePtr );
-  }
-
-  if ( result )
-  {
-    m_ceSourceFolders.Serialize( mfcArchivePtr );
-    m_ceDestinationFolders.Serialize( mfcArchivePtr );
-  }
-
-  m_byteVersion = ACTION_7ZIP_VERSION;
-
-  return result;
 }
 
 bool Action7zip::Save( picojson::object& entryObject )

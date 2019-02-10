@@ -43,21 +43,6 @@ LPENTRY Filter::GetNewCopy()
   return entryPtr;
 }
 
-BOOL Filter::Serialize( CArchive* mfcArchivePtr )
-{
-  BOOL result = TRUE;
-  Entry::Serialize( mfcArchivePtr );
-  if ( mfcArchivePtr->IsLoading())
-  {
-    if ( GetVersion() == 0 )
-    {
-      m_csAlias = _T( "*." ) + m_csAlias;
-    }
-  }
-  SetVersion( FILTER_VERSION );
-  return result;
-}
-
 bool Filter::Save( picojson::object& entryObject )
 {
   return Entry::Save( entryObject, FIELD_ALIAS );

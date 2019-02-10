@@ -26,7 +26,6 @@ public:
   LPACTIONSCONTAINER GetActions();
   LPEVENTSCONTAINER GetEvents();
 
-  virtual BOOL Serialize( CArchive* mfcArchivePtr );
   virtual bool Save( picojson::object& entryObject );
   virtual bool Load( picojson::object& entryObject );
 
@@ -43,7 +42,7 @@ public:
 protected:
 
   EVENT_RESULT triggerResult;
-  CTime m_mfcLastActivationTime;
+  CompactTime lastActivationTime;
   BOOL m_boolDeleteAfterEvent;
   DWORD m_dwordTicks;
 

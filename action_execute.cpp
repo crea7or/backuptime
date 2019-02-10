@@ -37,23 +37,6 @@ void ActionExecute::SetArguments( LPCTSTR lp_strArguments )
   m_csArguments = lp_strArguments;
 }
 
-
-BOOL ActionExecute::Serialize( CArchive* mfcArchivePtr )
-{
-  BOOL result = TRUE;
-  result = Entry::Serialize( mfcArchivePtr );
-  if ( mfcArchivePtr->IsStoring())
-  {
-    *mfcArchivePtr << m_csArguments;
-  }
-  else
-  {
-    *mfcArchivePtr >> m_csArguments;
-  }
-  return result;
-}
-
-
 bool ActionExecute::Save( picojson::object& entryObject )
 {
   Action::Save( entryObject );
@@ -89,7 +72,6 @@ BOOL ActionExecute::StartAction()
   result = TRUE;
   return result;
 }
-
 
 BOOL ActionExecute::Edit( DWORD )
 {

@@ -18,9 +18,6 @@ public:
   void AddListCtrlColumns( CEListCtrl* llstCtrlPtr, const BOOL l_boolTwoColumns = TRUE );
 
   virtual LPENTRY GetNew( const TYPE_ENTRY );
-  virtual BOOL Serialize( CArchive* mfcArchivePtr );
-  virtual bool Save( picojson::object& entryObject, const LPSTR name );
-  virtual bool Load( picojson::object& entryObject, const LPSTR name );
 
   BOOL CheckThePath( LPCTSTR lp_strPath );
   BOOL CheckThePath( WIN32_FIND_DATA* lp_stFindData );
@@ -42,6 +39,9 @@ public:
   {
     return &m_stFlags;
   }
+
+  virtual bool Save( picojson::object& entryObject, const LPSTR name );
+  virtual bool Load( picojson::object& entryObject, const LPSTR name );
 
 protected:
 

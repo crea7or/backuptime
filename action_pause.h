@@ -20,7 +20,6 @@ public:
   DWORD GetPause();
   void SetPause( DWORD );
 
-  virtual BOOL Serialize( CArchive* mfcArchivePtr );
   virtual bool Save( picojson::object& entryObject );
   virtual bool Load( picojson::object& entryObject );
 

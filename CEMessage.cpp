@@ -19,17 +19,6 @@ CEMessage::CEMessage( LPCTSTR lp_strMessage ) : Entry( TYPE_MESSAGE )
 CEMessage::~CEMessage()
 {}
 
-CEMessage& CEMessage::operator=( const CEMessage& l_ceMessage )
-{
-  Entry::operator = ( l_ceMessage );
-  return *this;
-}
-
-CEMessage::CEMessage( const CEMessage &l_ceMessage )
-{
-  *this = l_ceMessage;
-}
-
 void CEMessage::SetIcon( const TYPE_MESSAGE_ICON l_enIconType )
 {
   m_enIconType = l_enIconType;
@@ -84,26 +73,6 @@ int CEMessage::GetImage()
       break;
   };
   return l_intResult;
-}
-
-BOOL CEMessage::Serialize( CArchive* mfcArchivePtr )
-{
-  BOOL result = TRUE;
-  BYTE l_byteValue;
-  Entry::Serialize( mfcArchivePtr );
-  if ( mfcArchivePtr->IsStoring())
-  {
-    l_byteValue = BYTE( m_enIconType );
-    *mfcArchivePtr << l_byteValue;
-    *mfcArchivePtr << m_mfcMessageTime;
-  }
-  else
-  {
-    *mfcArchivePtr >> l_byteValue;
-    m_enIconType = TYPE_MESSAGE_ICON( l_byteValue );
-    *mfcArchivePtr >> m_mfcMessageTime;
-  }
-  return result;
 }
 
 bool CEMessage::Save( picojson::object& entryObject )

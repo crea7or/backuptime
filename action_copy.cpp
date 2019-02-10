@@ -10,14 +10,8 @@ static char THIS_FILE[] = __FILE__;
 #define new DEBUG_NEW
 #endif
 
-//  0 - initial
-//  1 - added size is changed
-//  2 - added differential copy
-#define ACTION_COPY_VERSION 2
-
 ActionCopy::ActionCopy() : Action( TYPE_ACTION_COPY )
 {
-  m_byteVersion = ACTION_COPY_VERSION;
   mp_ceParentCopy = NULL;
   m_boolUnusedOption = FALSE;
 }
@@ -42,45 +36,6 @@ ActionCopy& ActionCopy::operator=( const ActionCopy & actionObject )
 
   return *this;
 }
-
-BOOL ActionCopy::Serialize( CArchive* mfcArchivePtr )
-{
-  BOOL result = TRUE;
-
-  result = Entry::Serialize( mfcArchivePtr );
-
-  if ( result )
-  {
-    if ( mfcArchivePtr->IsStoring())
-    {
-      result = AdvancedFilter::Serialize( mfcArchivePtr );
-      *mfcArchivePtr << m_boolUnusedOption;
-    }
-    else
-    {
-      if ( m_byteVersion < 2 )
-      {
-        *mfcArchivePtr >> m_dwordCopyFullSourceEveryValue; // m_intCheckType
-        *mfcArchivePtr >> m_boolOnlyNewAndModified; // formely m_boolIfSizeChanged
-        *mfcArchivePtr >> m_boolOnlyNewAndModified;
-        m_boolOnlyNewAndModified = FALSE;
-        m_dwordCopyFullSourceEveryValue = 0;
-      }
-      else
-      {
-        result = AdvancedFilter::Serialize( mfcArchivePtr );
-        *mfcArchivePtr >> m_boolUnusedOption;
-      }
-    }
-  }
-  m_byteVersion = ACTION_COPY_VERSION;
-
-  m_ceSourceFolders.Serialize( mfcArchivePtr );
-  m_ceDestinationFolders.Serialize( mfcArchivePtr );
-
-  return result;
-}
-
 
 bool ActionCopy::Save( picojson::object& entryObject )
 {

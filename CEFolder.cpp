@@ -20,23 +20,6 @@ CEFolder::CEFolder( LPCTSTR lp_strName ) : Entry( TYPE_FOLDER )
 CEFolder::~CEFolder()
 {}
 
-CEFolder& CEFolder::operator=( const CEFolder& l_ceEntry )
-{
-  Entry::operator = ( l_ceEntry );
-  m_ceFilters = l_ceEntry.m_ceFilters;
-  m_dword64Size = l_ceEntry.m_dword64Size;
-  m_dword64Folders = l_ceEntry.m_dword64Folders;
-  m_dword64Files = l_ceEntry.m_dword64Files;
-  m_boolContentOnly = l_ceEntry.m_boolContentOnly;
-  m_boolSubFolders = l_ceEntry.m_boolSubFolders;
-  return *this;
-}
-
-CEFolder::CEFolder( const CEFolder &l_ceEntry )
-{
-  *this = l_ceEntry;
-}
-
 void CEFolder::SetSubFolders( const BOOL l_boolSubFolders )
 {
   m_boolSubFolders = l_boolSubFolders;
@@ -72,24 +55,6 @@ LPENTRY CEFolder::GetNewCopy()
   LPFOLDER entryPtr = new CEFolder;
   *entryPtr = *this;
   return entryPtr;
-}
-
-BOOL CEFolder::Serialize( CArchive* mfcArchivePtr )
-{
-  BOOL result = TRUE;
-  result = Entry::Serialize( mfcArchivePtr );
-  if ( mfcArchivePtr->IsStoring())
-  {
-    *mfcArchivePtr << m_boolContentOnly;
-    *mfcArchivePtr << m_boolSubFolders;
-  }
-  else
-  {
-    *mfcArchivePtr >> m_boolContentOnly;
-    *mfcArchivePtr >> m_boolSubFolders;
-  }
-  m_ceFilters.Serialize( mfcArchivePtr );
-  return result;
 }
 
 bool CEFolder::Save( picojson::object& entryObject )

@@ -10,9 +10,6 @@ public:
   CEFolderDynamic();
   virtual ~CEFolderDynamic();
 
-  CEFolderDynamic& operator=( const CEFolderDynamic& l_ceListEntry );
-  CEFolderDynamic( const CEFolderDynamic &l_ceListEntry );
-
   virtual int GetImage();
 
   virtual BOOL Edit( DWORD l_dwordValue = 0 );
@@ -22,7 +19,6 @@ public:
   LPCTSTR GetConfiguration();
   void SetConfiguration( LPCTSTR lp_strConfig );
 
-  virtual BOOL Serialize( CArchive* mfcArchivePtr );
   virtual bool Save( picojson::object& entryObject );
   virtual bool Load( picojson::object& entryObject );
 

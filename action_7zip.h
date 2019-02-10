@@ -10,7 +10,7 @@ public:
   virtual ~Action7zip();
 
   Action7zip& operator=( const Action7zip& actionObject );
-  Action7zip( const Action7zip &actionObject );
+  Action7zip( const Action7zip& actionObject );
 
   LPENTRY GetNewCopy();
 
@@ -40,7 +40,6 @@ public:
     m_dword64CopiedSize += l_dword64Size;
   }
 
-  virtual BOOL Serialize( CArchive* mfcArchivePtr );
   virtual bool Save( picojson::object& entryObject );
   virtual bool Load( picojson::object& entryObject );
 

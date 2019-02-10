@@ -28,32 +28,11 @@ LPENTRY Schedule::GetNewCopy()
   return entryPtr;
 }
 
-BOOL Schedule::Serialize( CArchive* mfcArchivePtr )
-{
-  BOOL result = TRUE;
-  Entry::Serialize( mfcArchivePtr );
-
-  if ( mfcArchivePtr->IsStoring() == FALSE )
-  {
-    *mfcArchivePtr >> m_mfcLastActivationTime;
-    if ( GetVersion() > 0 )
-    {
-      *mfcArchivePtr >> m_boolDeleteAfterEvent;
-    }
-    SetVersion( SCHEDULE_VERSION );
-  }
-
-  m_ceActions.Serialize( mfcArchivePtr );
-  m_ceEvents.Serialize( mfcArchivePtr );
-
-  return result;
-}
-
 bool Schedule::Save( picojson::object& entryObject )
 {
   Entry::Save( entryObject, ( ENTRY_FIELDS )( FIELD_ALIAS | FIELD_ACTIVE | FIELD_INFO ) );
 
-  entryObject[ "last_activation_time" ] = picojson::value(( int64_t )m_mfcLastActivationTime.GetTime());
+  entryObject[ "last_activation_time" ] = picojson::value(( int64_t )lastActivationTime.GetInMinutes());
   entryObject[ "delete_after_event" ] = picojson::value( m_boolDeleteAfterEvent ? true : false );
 
   m_ceActions.Save( entryObject, "actions" );
@@ -66,7 +45,7 @@ bool Schedule::Load( picojson::object& entryObject )
 {
   Entry::Load( entryObject );
 
-  m_mfcLastActivationTime = ( __time64_t )picojson::getInt64( entryObject, "last_activation_time", 0 );
+  lastActivationTime.SetFromMinutes( picojson::getInt64( entryObject, "last_activation_time", 0 ));
   m_boolDeleteAfterEvent = ( BOOL )picojson::getBool( entryObject, "delete_after_event", false );
 
   m_ceActions.Load( entryObject, "actions" );
@@ -140,8 +119,9 @@ void  Schedule::StartActions()
 {
   if ( IsActive())
   {
-    m_mfcLastActivationTime = CTime::GetCurrentTime();
-    CEHelper::GetTDFormat( &m_mfcLastActivationTime, &m_csInfo, TRUE );
+    lastActivationTime = triggerResult.time;
+    SYSTEMTIME st( lastActivationTime.ToSystemTime());
+    CEHelper::GetTimeDateFormat( &st, NULL, NULL, &m_csInfo, LOCALE_SSHORTDATE, FALSE );
     Core()->GetJobs()->StartNew( this );
   }
 }

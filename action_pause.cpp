@@ -41,21 +41,6 @@ void ActionPause::SetPause( DWORD l_dwordMilliseconds )
   m_dwordMilliseconds = l_dwordMilliseconds;
 }
 
-BOOL ActionPause::Serialize( CArchive* mfcArchivePtr )
-{
-  BOOL result = TRUE;
-  result = Entry::Serialize( mfcArchivePtr );
-  if ( mfcArchivePtr->IsStoring())
-  {
-    *mfcArchivePtr << m_dwordMilliseconds;
-  }
-  else
-  {
-    *mfcArchivePtr >> m_dwordMilliseconds;
-  }
-  return result;
-}
-
 bool ActionPause::Save( picojson::object& entryObject )
 {
   Action::Save( entryObject );

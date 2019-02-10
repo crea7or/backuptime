@@ -268,57 +268,6 @@ LPCTSTR AbstractContainer::GetEntrysNamesList()
   return m_csEntrysNamesList;
 }
 
-BOOL AbstractContainer::Serialize( CArchive* mfcArchivePtr )
-{
-  BOOL result = TRUE;
-  BYTE l_byteValue;
-  LPENTRY entryPtr = NULL;
-  int l_intCount = 0;
-
-  try
-  {
-    if ( mfcArchivePtr->IsStoring() == FALSE )
-    {
-      if ( Core()->GetSystemSet()->m_dwordBuild > 3043 )
-      {
-        *mfcArchivePtr >> m_dwordVersion;
-      }
-      else
-      {
-        m_dwordVersion = 0;
-      }
-      *mfcArchivePtr >> l_intCount;
-      for ( int l_intIndex = 0; l_intIndex < l_intCount; l_intIndex++ )
-      {
-        *mfcArchivePtr >> l_byteValue;
-        entryPtr = GetNew( TYPE_ENTRY( l_byteValue ));
-        if ( entryPtr != NULL )
-        {
-          if ( entryPtr->Serialize( mfcArchivePtr ))
-          {
-            AddEntry( entryPtr );
-            entryPtr = NULL;
-          }
-          else
-          {
-            delete entryPtr;
-          }
-        }
-      }
-    }
-  }
-  catch ( CException* e )
-  {
-    e->Delete();
-    if ( entryPtr != NULL )
-    {
-      delete entryPtr;
-    }
-  }
-
-  return result;
-}
-
 bool AbstractContainer::Load( picojson::object& entryObject, const LPSTR name )
 {
   // true for empty array

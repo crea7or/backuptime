@@ -11,9 +11,6 @@ public:
   CEFoldersContainer();
   virtual ~CEFoldersContainer();
 
-  CEFoldersContainer& operator=( const CEFoldersContainer& l_ceContainer );
-  CEFoldersContainer( const CEFoldersContainer& l_ceContainer );
-
   void AddListCtrlColumns( LPELISTCTRL llstCtrlPtr, const BOOL l_boolTwoColumns = TRUE );
 
   void SetColumnsWidth( LPELISTCTRL llstCtrlPtr, int = 0 );

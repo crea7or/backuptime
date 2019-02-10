@@ -56,12 +56,8 @@ public:
   LPCTSTR GetEntrysNamesList();
   virtual LPENTRY GetNew( const TYPE_ENTRY ) = 0;
 
-  virtual BOOL Serialize( CArchive* mfcArchivePtr );
-
-  // new serialization
   virtual bool Save( picojson::object& entryObject, const LPSTR name );
   virtual bool Load( picojson::object& entryObject, const LPSTR name );
-  // new serialization
 
   BOOL GetUserAccess()
   {

@@ -35,25 +35,6 @@ ActionPower::ActionPower( const ActionPower &actionObject ) // copy
   *this = actionObject;
 }
 
-BOOL ActionPower::Serialize( CArchive* mfcArchivePtr )
-{
-  BOOL result = TRUE;
-  result = Entry::Serialize( mfcArchivePtr );
-  if ( mfcArchivePtr->IsStoring())
-  {
-    *mfcArchivePtr << m_boolHibernate;
-    *mfcArchivePtr << m_boolForce;
-    *mfcArchivePtr << m_uintOperation;
-  }
-  else
-  {
-    *mfcArchivePtr >> m_boolHibernate;
-    *mfcArchivePtr >> m_boolForce;
-    *mfcArchivePtr >> m_uintOperation;
-  }
-  return result;
-}
-
 bool ActionPower::Save( picojson::object& entryObject )
 {
   Action::Save( entryObject );

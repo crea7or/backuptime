@@ -21,41 +21,11 @@ CEFolderCustom::CEFolderCustom()
 CEFolderCustom::~CEFolderCustom()
 {}
 
-CEFolderCustom& CEFolderCustom::operator=( const CEFolderCustom& l_ceEntry )
-{
-  CEFolderDynamic::operator = ( l_ceEntry );
-  m_boolRegMode = l_ceEntry.m_boolRegMode;
-  m_byteHkey = l_ceEntry.m_byteHkey;
-  return *this;
-}
-
-CEFolderCustom::CEFolderCustom( const CEFolderCustom &l_ceEntry )
-{
-  *this = l_ceEntry;
-}
-
 LPENTRY CEFolderCustom::GetNewCopy()
 {
   LPFOLDERCUSTOM entryPtr = new CEFolderCustom;
   *entryPtr = *this;
   return entryPtr;
-}
-
-BOOL CEFolderCustom::Serialize( CArchive* mfcArchivePtr )
-{
-  BOOL result = TRUE;
-  result = CEFolderDynamic::Serialize( mfcArchivePtr );
-  if ( mfcArchivePtr->IsStoring())
-  {
-    *mfcArchivePtr << m_boolRegMode;
-    *mfcArchivePtr << m_byteHkey;
-  }
-  else
-  {
-    *mfcArchivePtr >> m_boolRegMode;
-    *mfcArchivePtr >> m_byteHkey;
-  }
-  return result;
 }
 
 bool CEFolderCustom::Save( picojson::object& entryObject )

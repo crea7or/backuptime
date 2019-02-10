@@ -3,14 +3,10 @@
 #include "filters_container.h"
 #include "filter_dialog.h"
 
-#define FILTERSCONTAINER_VERSION 2
-
 FiltersContainer::FiltersContainer()
 {
   m_intMode = 0;
   m_stFlags.SetFlags( 0 );
-
-  SetVersion( FILTERSCONTAINER_VERSION );
 }
 
 FiltersContainer::~FiltersContainer()
@@ -170,32 +166,6 @@ BOOL FiltersContainer::GetModeBool()
   {
     result = TRUE;
   }
-  return result;
-}
-
-BOOL FiltersContainer::Serialize( CArchive* mfcArchivePtr )
-{
-  BOOL result = TRUE;
-  AbstractContainer::Serialize( mfcArchivePtr );
-  DWORD l_dwordFlags = GetFlags()->GetFlags();
-  if ( mfcArchivePtr->IsStoring())
-  {
-    *mfcArchivePtr << m_intMode;
-    *mfcArchivePtr << l_dwordFlags;
-  }
-  else
-  {
-    if ( GetVersion() > 0 )
-    {
-      *mfcArchivePtr >> m_intMode;
-    }
-    if ( GetVersion() >= FILTERSCONTAINER_VERSION )
-    {
-      *mfcArchivePtr >> l_dwordFlags;
-      GetFlags()->SetFlags( l_dwordFlags );
-    }
-  }
-  SetVersion( FILTERSCONTAINER_VERSION );
   return result;
 }
 

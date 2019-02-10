@@ -30,17 +30,6 @@ LPENTRY CEFoldersContainer::GetNew( const TYPE_ENTRY entryType )
   return entryPtr;
 }
 
-CEFoldersContainer& CEFoldersContainer::operator=( const CEFoldersContainer& l_ceContainer )
-{
-  AbstractContainer::operator =( l_ceContainer );
-  return *this;
-}
-
-CEFoldersContainer::CEFoldersContainer( const CEFoldersContainer& l_ceContainer )
-{
-  *this = l_ceContainer;
-}
-
 void CEFoldersContainer::AddListCtrlColumns( LPELISTCTRL llstCtrlPtr, const BOOL )
 {
   AbstractContainer::AddListCtrlColumns( llstCtrlPtr );

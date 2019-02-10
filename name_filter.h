@@ -22,7 +22,7 @@ public:
   BOOL Match( LPCTSTR lp_strFilename );
   BOOL CheckExtension( LPCTSTR lp_strExt );
 
-  virtual BOOL Serialize( CArchive* mfcArchivePtr );
+  // load not required
   virtual bool Save( picojson::object& entryObject );
 
 };

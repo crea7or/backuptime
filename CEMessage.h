@@ -18,9 +18,6 @@ public:
   CEMessage( LPCTSTR lp_strMessage = NULL );
   virtual ~CEMessage();
 
-  CEMessage& operator=( const CEMessage& l_ceMessage );
-  CEMessage( const CEMessage &l_ceMessage );
-
   LPENTRY GetNewCopy();
 
   BOOL Edit( DWORD );
@@ -31,7 +28,6 @@ public:
   void SetIcon( const TYPE_MESSAGE_ICON );
   TYPE_MESSAGE_ICON GetIcon();
 
-  virtual BOOL Serialize( CArchive* mfcArchivePtr );
   virtual bool Save( picojson::object& entryObject );
   virtual bool Load( picojson::object& entryObject );
 

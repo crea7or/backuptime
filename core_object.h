@@ -81,12 +81,12 @@ public:
 
   int GetActiveWorksCount()
   {
-    return m_ceWorksArray.GetSize();
+    return jobsContainer.GetSize();
   };
 
   LPJOBSCONTAINER GetJobs()
   {
-    return &m_ceWorksArray;
+    return &jobsContainer;
   };
 
 protected:
@@ -104,7 +104,7 @@ protected:
   LPEVENTSCONTAINER mp_ceEvents;
   LPMESSAGESCONTAINER mp_ceMessages;
 
-  JobsContainer m_ceWorksArray;
+  JobsContainer jobsContainer;
 };
 
 typedef CoreObject* LPCORE;

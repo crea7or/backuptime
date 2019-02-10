@@ -57,7 +57,6 @@ public:
     m_dword64CopiedSize += l_dword64Size;
   }
 
-  virtual BOOL Serialize( CArchive* mfcArchivePtr );
   virtual bool Save( picojson::object& entryObject );
   virtual bool Load( picojson::object& entryObject );
 

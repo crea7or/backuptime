@@ -19,13 +19,6 @@ CEFolderDynamic::CEFolderDynamic() : CEFolder( NULL )
 CEFolderDynamic::~CEFolderDynamic()
 {}
 
-CEFolderDynamic& CEFolderDynamic::operator=( const CEFolderDynamic& l_ceEntry )
-{
-  CEFolder::operator = ( l_ceEntry );
-  m_csConfiguration = l_ceEntry.m_csConfiguration;
-  return *this;
-}
-
 LPENTRY CEFolderDynamic::GetNewCopy()
 {
   LPFOLDERDYNAMIC entryPtr = new CEFolderDynamic;
@@ -38,11 +31,6 @@ int CEFolderDynamic::GetImage()
   return ICON_FOLDER_DYNAMIC;
 }
 
-CEFolderDynamic::CEFolderDynamic( const CEFolderDynamic &l_ceEntry )
-{
-  *this = l_ceEntry;
-}
-
 LPCTSTR CEFolderDynamic::GetConfiguration()
 {
   return m_csConfiguration;
@@ -51,21 +39,6 @@ LPCTSTR CEFolderDynamic::GetConfiguration()
 void CEFolderDynamic::SetConfiguration( LPCTSTR lp_strConfig )
 {
   m_csConfiguration = lp_strConfig;
-}
-
-BOOL CEFolderDynamic::Serialize( CArchive* mfcArchivePtr )
-{
-  BOOL result = TRUE;
-  result = CEFolder::Serialize( mfcArchivePtr );
-  if ( mfcArchivePtr->IsStoring())
-  {
-    *mfcArchivePtr << m_csConfiguration;
-  }
-  else
-  {
-    *mfcArchivePtr >> m_csConfiguration;
-  }
-  return result;
 }
 
 bool CEFolderDynamic::Save( picojson::object& entryObject )

@@ -157,7 +157,7 @@ BOOL CEItemFile::ActionCopy( CEItemRoot* lp_ceItemRoot, LPACTIONCOPY lp_ceAction
   return result;
 }
 
-BOOL CEItemFile::ActionZip( const LP7ZIP lp_ce7ZipFile, Action7zip* lp_ceAction )
+BOOL CEItemFile::ActionZip( const LP7ZIP lp_ce7ZipFile, LPACTION7ZIP lp_ceAction )
 {
   BOOL result = TRUE, l_boolZipFile = TRUE;
   CString l_csFullFileName, l_csShortFileName, l_csError, l_csTemp;
@@ -214,7 +214,7 @@ BOOL CEItemFile::ActionZip( const LP7ZIP lp_ce7ZipFile, Action7zip* lp_ceAction 
   return result;
 }
 
-BOOL CEItemFile::RemoveLocaly( BOOL l_boolRemoveReadOnly, ActionDelete* lp_ceActionDelete )
+BOOL CEItemFile::RemoveLocaly( BOOL l_boolRemoveReadOnly, LPACTIONDELETE lp_ceActionDelete )
 {
   BOOL result;
   CString l_csFullFileName;

@@ -10,9 +10,6 @@ public:
   CEFolderCustom();
   virtual ~CEFolderCustom();
 
-  CEFolderCustom& operator=( const CEFolderCustom& l_ceEntry );
-  CEFolderCustom( const CEFolderCustom &l_ceEntry );
-
   virtual LPENTRY GetNewCopy();
   virtual LPCTSTR GetAlias();
 
@@ -45,7 +42,6 @@ public:
     m_byteHkey = l_byteHkey;
   };
 
-  virtual BOOL Serialize( CArchive* mfcArchivePtr );
   virtual bool Save( picojson::object& entryObject );
   virtual bool Load( picojson::object& entryObject );
 
@@ -53,6 +49,7 @@ protected:
 
   BOOL m_boolRegMode;
   BYTE m_byteHkey;
+
 };
 
 typedef CEFolderCustom* LPFOLDERCUSTOM;

@@ -72,7 +72,6 @@ public:
     m_dwordBackupsSinceFullSource = l_dwordCount;
   }
 
-  virtual BOOL Serialize( CArchive* mfcArchivePtr );
   virtual bool Save( picojson::object& entryObject );
   virtual bool Load( picojson::object& entryObject );
 

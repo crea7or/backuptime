@@ -48,36 +48,6 @@ AdvancedFilter& AdvancedFilter::operator=( const AdvancedFilter & actionObject )
   return *this;
 }
 
-BOOL AdvancedFilter::Serialize( CArchive* mfcArchivePtr )
-{
-  BOOL result = TRUE;
-
-  BYTE m_byteVersion = ADVANCED_FILTER_VERSION;
-
-  if ( mfcArchivePtr->IsStoring())
-  {
-    *mfcArchivePtr << m_byteVersion;
-    *mfcArchivePtr << m_boolOnlyNewAndModified;
-    *mfcArchivePtr << m_dwordCopyFullSourceEveryValue;
-    *mfcArchivePtr << m_dwordCopyFullSourceEveryType;
-    *mfcArchivePtr << m_dwordBackupsSinceFullSource;
-    mfcArchivePtr->Write( &m_stTimeOfLastBackup, sizeof( m_stTimeOfLastBackup ));
-  }
-  else
-  {
-    *mfcArchivePtr >> m_byteVersion;
-    *mfcArchivePtr >> m_boolOnlyNewAndModified;
-    *mfcArchivePtr >> m_dwordCopyFullSourceEveryValue;
-    *mfcArchivePtr >> m_dwordCopyFullSourceEveryType;
-    *mfcArchivePtr >> m_dwordBackupsSinceFullSource;
-    mfcArchivePtr->Read( &m_stTimeOfLastBackup, sizeof( m_stTimeOfLastBackup ));
-  }
-
-  m_byteVersion = ADVANCED_FILTER_VERSION;
-
-  return result;
-}
-
 bool AdvancedFilter::Save( picojson::object& entryObject )
 {
   entryObject[ "only_new_and_modified" ] = picojson::value( m_boolOnlyNewAndModified ? true : false );

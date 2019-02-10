@@ -10,11 +10,8 @@ static char THIS_FILE[] = __FILE__;
 #define new DEBUG_NEW
 #endif
 
-#define ACTION_DELETE_VERSION 2
-
 ActionDelete::ActionDelete() : Action( TYPE_ACTION_DELETE )
 {
-  SetVersion( ACTION_DELETE_VERSION );
   m_boolDeleteFolders = TRUE;
   m_boolDeleteReadOnly = TRUE;
 }
@@ -35,30 +32,6 @@ ActionDelete& ActionDelete::operator=( const ActionDelete& actionObject )
 ActionDelete::ActionDelete( const ActionDelete& actionObject )
 {
   *this = actionObject;
-}
-
-BOOL ActionDelete::Serialize( CArchive* mfcArchivePtr )
-{
-  BOOL result = TRUE;
-  result = Entry::Serialize( mfcArchivePtr );
-  if ( mfcArchivePtr->IsStoring())
-  {
-    *mfcArchivePtr << m_boolDeleteFolders;
-    *mfcArchivePtr << m_boolDeleteReadOnly;
-  }
-  else
-  {
-    *mfcArchivePtr >> m_boolDeleteFolders;
-    if ( GetVersion() >= ACTION_DELETE_VERSION )
-    {
-      *mfcArchivePtr >> m_boolDeleteReadOnly;
-    }
-  }
-
-  SetVersion( ACTION_DELETE_VERSION );
-
-  m_ceSourceFolders.Serialize( mfcArchivePtr );
-  return result;
 }
 
 bool ActionDelete::Save( picojson::object& entryObject )
