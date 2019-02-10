@@ -2,7 +2,7 @@
 #include "stdafx.h"
 #include "action_copy.h"
 #include "action_copy_dialog.h"
-#include "CEItemsContainer.h"
+#include "items_container.h"
 
 #ifdef _DEBUG
 #undef THIS_FILE
@@ -79,8 +79,8 @@ BOOL ActionCopy::StartAction()
   CalculateFullBackup( &l_stCurrentFileTime );
   // precalculate time of next backup
 
-  CEItemsContainer l_ceItemsContainerSrc;
-  CEItemsContainer l_ceItemsContainerDst;
+  ItemsContainer l_ceItemsContainerSrc;
+  ItemsContainer l_ceItemsContainerDst;
   l_ceItemsContainerSrc.AddFoldersContainer( GetSourceFolders());
   l_ceItemsContainerDst.AddFoldersContainer( GetDestinationFolders(), FALSE );
 

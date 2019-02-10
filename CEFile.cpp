@@ -2,8 +2,9 @@
 // Document modified at : Wednesday, July 09, 2014 7:08:43 PM , by user : Pavel Sokolov , from computer : XPDEVELOPMENT
 #include "stdafx.h"
 #include "CEFile.h"
-#include "CEItem.h"
-#include "Aclapi.h"
+#include "item.h"
+#include "aclapi.h"
+#include <shlobj.h>
 
 CEFile::CEFile()
 {

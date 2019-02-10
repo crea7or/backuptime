@@ -2,9 +2,11 @@
 #pragma once
 
 #include "resource.h"
+#include <afxcmn.h>
 #include "CECheckStatic.h"
 #include "event_time.h"
 #include "CEDialog.h"
+#include <afxdtctl.h>		// MFC support for Internet Explorer 4 Common Controls
 
 class EventTimeDialog : public CEDialog
 {

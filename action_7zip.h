@@ -45,8 +45,8 @@ public:
 
 protected:
 
-  CEFoldersContainer m_ceSourceFolders;
-  CEFoldersContainer m_ceDestinationFolders;
+  FoldersContainer m_ceSourceFolders;
+  FoldersContainer m_ceDestinationFolders;
 
   Action7zip* mp_ceParentCopy;
 

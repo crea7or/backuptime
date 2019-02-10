@@ -4,8 +4,8 @@
 
 #include "actions_container.h"
 #include "schedules_container.h"
-#include "CEMessagesContainer.h"
-#include "CELanguagesContainer.h"
+#include "messages_container.h"
+#include "languages_container.h"
 #include "CESettingsRunTime.h"
 #include "CESettingsInterface.h"
 #include "CESettingsSystem.h"
@@ -97,7 +97,7 @@ protected:
   CESettingsSystem m_ceSettingsSystem;
 
   Images m_ceImages;
-  CELanguagesContainer m_ceLanguagesContainer;
+  LanguagesContainer m_ceLanguagesContainer;
 
   LPSCHEDULESCONTAINER mp_ceSchedules;
   LPACTIONSCONTAINER mp_ceActions;

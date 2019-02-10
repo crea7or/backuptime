@@ -3,6 +3,7 @@
 #include "stdafx.h"
 #include "CEDialog.h"
 #include "AboutDlg.h"
+#include <afxpriv.h>
 
 #ifdef _DEBUG
 #define new DEBUG_NEW

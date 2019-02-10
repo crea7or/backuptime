@@ -99,58 +99,10 @@
     <ClCompile Include="StdAfx.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="CEMessageDlg.cpp">
-      <Filter>Core Classes\Messages\Messages Dialogs</Filter>
-    </ClCompile>
-    <ClCompile Include="CEMessage.cpp">
-      <Filter>Core Classes\Messages</Filter>
-    </ClCompile>
-    <ClCompile Include="CEMessagesContainer.cpp">
-      <Filter>Core Classes\Messages</Filter>
-    </ClCompile>
-    <ClCompile Include="CEFolderCustomDlg.cpp">
-      <Filter>Core Classes\Folders\Folders Dialogs</Filter>
-    </ClCompile>
-    <ClCompile Include="CEFolderDlg.cpp">
-      <Filter>Core Classes\Folders\Folders Dialogs</Filter>
-    </ClCompile>
-    <ClCompile Include="CEFolderDynamicDlg.cpp">
-      <Filter>Core Classes\Folders\Folders Dialogs</Filter>
-    </ClCompile>
-    <ClCompile Include="CEFolder.cpp">
-      <Filter>Core Classes\Folders</Filter>
-    </ClCompile>
-    <ClCompile Include="CEFolderCustom.cpp">
-      <Filter>Core Classes\Folders</Filter>
-    </ClCompile>
-    <ClCompile Include="CEFolderDynamic.cpp">
-      <Filter>Core Classes\Folders</Filter>
-    </ClCompile>
-    <ClCompile Include="CEFoldersContainer.cpp">
-      <Filter>Core Classes\Folders</Filter>
-    </ClCompile>
-    <ClCompile Include="CEItem.cpp">
-      <Filter>Core Classes\Items</Filter>
-    </ClCompile>
-    <ClCompile Include="CEItemFile.cpp">
-      <Filter>Core Classes\Items</Filter>
-    </ClCompile>
-    <ClCompile Include="CEItemFolder.cpp">
-      <Filter>Core Classes\Items</Filter>
-    </ClCompile>
-    <ClCompile Include="CEItemRoot.cpp">
-      <Filter>Core Classes\Items</Filter>
-    </ClCompile>
-    <ClCompile Include="CEItemsContainer.cpp">
-      <Filter>Core Classes\Items</Filter>
-    </ClCompile>
     <ClCompile Include="CButtonST.cpp">
       <Filter>Controls Classes</Filter>
     </ClCompile>
     <ClCompile Include="CEAdvButton.cpp">
-      <Filter>Controls Classes</Filter>
-    </ClCompile>
-    <ClCompile Include="CEBmpButton.cpp">
       <Filter>Controls Classes</Filter>
     </ClCompile>
     <ClCompile Include="CECheckStatic.cpp">
@@ -182,12 +134,6 @@
     </ClCompile>
     <ClCompile Include="CEMMtimer.cpp">
       <Filter>System Classes</Filter>
-    </ClCompile>
-    <ClCompile Include="CELanguage.cpp">
-      <Filter>Interface Casses</Filter>
-    </ClCompile>
-    <ClCompile Include="CELanguagesContainer.cpp">
-      <Filter>Interface Casses</Filter>
     </ClCompile>
     <ClCompile Include="AboutDlg.cpp">
       <Filter>Dialogs Files</Filter>
@@ -405,6 +351,57 @@
     <ClCompile Include="name_filter.cpp">
       <Filter>Core Classes\Filters</Filter>
     </ClCompile>
+    <ClCompile Include="folders_container.cpp">
+      <Filter>Core Classes\Folders</Filter>
+    </ClCompile>
+    <ClCompile Include="folder_dynamic.cpp">
+      <Filter>Core Classes\Folders</Filter>
+    </ClCompile>
+    <ClCompile Include="folder_custom.cpp">
+      <Filter>Core Classes\Folders</Filter>
+    </ClCompile>
+    <ClCompile Include="folder_dynamic_dialog.cpp">
+      <Filter>Core Classes\Folders\Folders Dialogs</Filter>
+    </ClCompile>
+    <ClCompile Include="folder_dialog.cpp">
+      <Filter>Core Classes\Folders\Folders Dialogs</Filter>
+    </ClCompile>
+    <ClCompile Include="folder_custom_dialog.cpp">
+      <Filter>Core Classes\Folders\Folders Dialogs</Filter>
+    </ClCompile>
+    <ClCompile Include="files_folder.cpp">
+      <Filter>Core Classes\Folders</Filter>
+    </ClCompile>
+    <ClCompile Include="language.cpp">
+      <Filter>Interface Casses</Filter>
+    </ClCompile>
+    <ClCompile Include="languages_container.cpp">
+      <Filter>Interface Casses</Filter>
+    </ClCompile>
+    <ClCompile Include="messages_container.cpp">
+      <Filter>Core Classes\Messages</Filter>
+    </ClCompile>
+    <ClCompile Include="message.cpp">
+      <Filter>Core Classes\Messages</Filter>
+    </ClCompile>
+    <ClCompile Include="message_dialog.cpp">
+      <Filter>Core Classes\Messages\Messages Dialogs</Filter>
+    </ClCompile>
+    <ClCompile Include="items_container.cpp">
+      <Filter>Core Classes\Items</Filter>
+    </ClCompile>
+    <ClCompile Include="item_root.cpp">
+      <Filter>Core Classes\Items</Filter>
+    </ClCompile>
+    <ClCompile Include="item_file.cpp">
+      <Filter>Core Classes\Items</Filter>
+    </ClCompile>
+    <ClCompile Include="item_folder.cpp">
+      <Filter>Core Classes\Items</Filter>
+    </ClCompile>
+    <ClCompile Include="item.cpp">
+      <Filter>Core Classes\Items</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="BackUp.h">
@@ -425,58 +422,10 @@
     <ClInclude Include="StdAfx.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="CEMessageDlg.h">
-      <Filter>Core Classes\Messages\Messages Dialogs</Filter>
-    </ClInclude>
-    <ClInclude Include="CEMessage.h">
-      <Filter>Core Classes\Messages</Filter>
-    </ClInclude>
-    <ClInclude Include="CEMessagesContainer.h">
-      <Filter>Core Classes\Messages</Filter>
-    </ClInclude>
-    <ClInclude Include="CEFolderCustomDlg.h">
-      <Filter>Core Classes\Folders\Folders Dialogs</Filter>
-    </ClInclude>
-    <ClInclude Include="CEFolderDlg.h">
-      <Filter>Core Classes\Folders\Folders Dialogs</Filter>
-    </ClInclude>
-    <ClInclude Include="CEFolderDynamicDlg.h">
-      <Filter>Core Classes\Folders\Folders Dialogs</Filter>
-    </ClInclude>
-    <ClInclude Include="CEFolder.h">
-      <Filter>Core Classes\Folders</Filter>
-    </ClInclude>
-    <ClInclude Include="CEFolderCustom.h">
-      <Filter>Core Classes\Folders</Filter>
-    </ClInclude>
-    <ClInclude Include="CEFolderDynamic.h">
-      <Filter>Core Classes\Folders</Filter>
-    </ClInclude>
-    <ClInclude Include="CEFoldersContainer.h">
-      <Filter>Core Classes\Folders</Filter>
-    </ClInclude>
-    <ClInclude Include="CEItem.h">
-      <Filter>Core Classes\Items</Filter>
-    </ClInclude>
-    <ClInclude Include="CEItemFile.h">
-      <Filter>Core Classes\Items</Filter>
-    </ClInclude>
-    <ClInclude Include="CEItemFolder.h">
-      <Filter>Core Classes\Items</Filter>
-    </ClInclude>
-    <ClInclude Include="CEItemRoot.h">
-      <Filter>Core Classes\Items</Filter>
-    </ClInclude>
-    <ClInclude Include="CEItemsContainer.h">
-      <Filter>Core Classes\Items</Filter>
-    </ClInclude>
     <ClInclude Include="CButtonST.h">
       <Filter>Controls Classes</Filter>
     </ClInclude>
     <ClInclude Include="CEAdvButton.h">
-      <Filter>Controls Classes</Filter>
-    </ClInclude>
-    <ClInclude Include="CEBmpButton.h">
       <Filter>Controls Classes</Filter>
     </ClInclude>
     <ClInclude Include="CECheckStatic.h">
@@ -520,12 +469,6 @@
     </ClInclude>
     <ClInclude Include="CEPtrAutoArray.h">
       <Filter>System Classes</Filter>
-    </ClInclude>
-    <ClInclude Include="CELanguage.h">
-      <Filter>Interface Casses</Filter>
-    </ClInclude>
-    <ClInclude Include="CELanguagesContainer.h">
-      <Filter>Interface Casses</Filter>
     </ClInclude>
     <ClInclude Include="AboutDlg.h">
       <Filter>Dialogs Files</Filter>
@@ -745,6 +688,57 @@
     </ClInclude>
     <ClInclude Include="name_filter.h">
       <Filter>Core Classes\Filters</Filter>
+    </ClInclude>
+    <ClInclude Include="folders_container.h">
+      <Filter>Core Classes\Folders</Filter>
+    </ClInclude>
+    <ClInclude Include="folder_dynamic.h">
+      <Filter>Core Classes\Folders</Filter>
+    </ClInclude>
+    <ClInclude Include="folder_custom.h">
+      <Filter>Core Classes\Folders</Filter>
+    </ClInclude>
+    <ClInclude Include="folder_dynamic_dialog.h">
+      <Filter>Core Classes\Folders\Folders Dialogs</Filter>
+    </ClInclude>
+    <ClInclude Include="folder_dialog.h">
+      <Filter>Core Classes\Folders\Folders Dialogs</Filter>
+    </ClInclude>
+    <ClInclude Include="folder_custom_dialog.h">
+      <Filter>Core Classes\Folders\Folders Dialogs</Filter>
+    </ClInclude>
+    <ClInclude Include="files_folder.h">
+      <Filter>Core Classes\Folders</Filter>
+    </ClInclude>
+    <ClInclude Include="language.h">
+      <Filter>Interface Casses</Filter>
+    </ClInclude>
+    <ClInclude Include="languages_container.h">
+      <Filter>Interface Casses</Filter>
+    </ClInclude>
+    <ClInclude Include="messages_container.h">
+      <Filter>Core Classes\Messages</Filter>
+    </ClInclude>
+    <ClInclude Include="message.h">
+      <Filter>Core Classes\Messages</Filter>
+    </ClInclude>
+    <ClInclude Include="message_dialog.h">
+      <Filter>Core Classes\Messages\Messages Dialogs</Filter>
+    </ClInclude>
+    <ClInclude Include="items_container.h">
+      <Filter>Core Classes\Items</Filter>
+    </ClInclude>
+    <ClInclude Include="item_root.h">
+      <Filter>Core Classes\Items</Filter>
+    </ClInclude>
+    <ClInclude Include="item_file.h">
+      <Filter>Core Classes\Items</Filter>
+    </ClInclude>
+    <ClInclude Include="item_folder.h">
+      <Filter>Core Classes\Items</Filter>
+    </ClInclude>
+    <ClInclude Include="item.h">
+      <Filter>Core Classes\Items</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

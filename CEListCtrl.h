@@ -2,6 +2,7 @@
 #pragma once
 
 #include "entry.h"
+#include <afxcmn.h>
 
 class AbstractContainer;
 

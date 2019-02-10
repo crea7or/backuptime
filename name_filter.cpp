@@ -2,7 +2,7 @@
 #include "stdafx.h"
 #include "name_filter.h"
 #include "filter_dialog.h"
-#include "shlwapi.h"
+#include <shlwapi.h>
 
 #define FILTER_VERSION 1
 

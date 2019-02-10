@@ -66,7 +66,7 @@ protected:
   DWORD64 m_dword64NotCopiedFiles;
   DWORD64 m_dword64CopiedSize;
 
-  CEFoldersContainer m_ceSourceFolders;
+  FoldersContainer m_ceSourceFolders;
   BOOL m_boolDeleteFolders;
   BOOL m_boolDeleteReadOnly;
 

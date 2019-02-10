@@ -2,7 +2,7 @@
 #include "stdafx.h"
 #include "action_delete.h"
 #include "action_delete_dialog.h"
-#include "CEItemsContainer.h"
+#include "items_container.h"
 
 #ifdef _DEBUG
 #undef THIS_FILE
@@ -68,7 +68,7 @@ LPENTRY ActionDelete::GetNewCopy()
 BOOL ActionDelete::StartAction()
 {
   BOOL result = TRUE;
-  CEItemsContainer l_ceItemsContainerSrc;
+  ItemsContainer l_ceItemsContainerSrc;
   l_ceItemsContainerSrc.AddFoldersContainer( GetSourceFolders());
   LPITEMROOT lp_ceItemRoot;
   int l_intCount = l_ceItemsContainerSrc.GetSize();

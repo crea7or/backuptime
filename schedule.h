@@ -12,22 +12,16 @@ public:
   Schedule();
   virtual ~Schedule();
 
-  LPENTRY GetNewCopy();
-
   BOOL GetListDispInfo( LVITEM* listItemPtr );
   virtual int GetImage();
-
+  LPENTRY GetNewCopy();
   BOOL Edit( DWORD l_dwordValue = 0 );
-
   BOOL Check( const EVENT_DATA* dataPtr );
 
   void StartActions();
 
   LPACTIONSCONTAINER GetActions();
   LPEVENTSCONTAINER GetEvents();
-
-  virtual bool Save( picojson::object& entryObject );
-  virtual bool Load( picojson::object& entryObject );
 
   BOOL IsDeleteAfterEvent()
   {
@@ -38,6 +32,9 @@ public:
   {
     m_boolDeleteAfterEvent = l_boolDeleteAfterEvent;
   };
+
+  virtual bool Save( picojson::object& entryObject );
+  virtual bool Load( picojson::object& entryObject );
 
 protected:
 

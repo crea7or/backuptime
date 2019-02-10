@@ -16,7 +16,7 @@ static char THIS_FILE[] = __FILE__;
 
 CoreObject::CoreObject()
 {
-  mp_ceMessages = new CEMessagesContainer;
+  mp_ceMessages = new MessagesContainer;
   mp_ceActions = new ActionsContainer;
   mp_ceEvents = new EventsContainer;
   mp_ceSchedules = new SchedulesContainer;

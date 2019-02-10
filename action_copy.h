@@ -56,8 +56,8 @@ protected:
   DWORD64 m_dword64NotCopiedFiles;
   DWORD64 m_dword64CopiedSize;
 
-  CEFoldersContainer m_ceSourceFolders;
-  CEFoldersContainer m_ceDestinationFolders;
+  FoldersContainer m_ceSourceFolders;
+  FoldersContainer m_ceDestinationFolders;
 };
 
 typedef ActionCopy* LPACTIONCOPY;

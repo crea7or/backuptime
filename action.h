@@ -3,7 +3,7 @@
 
 #include "images.h"
 #include "entry.h"
-#include "CEFoldersContainer.h"
+#include "folders_container.h"
 
 class Action : public Entry
 {

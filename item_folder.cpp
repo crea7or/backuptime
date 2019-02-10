@@ -1,0 +1,160 @@
+// Document modified at : Monday, May 03, 2010 11:01:00 PM , by user : Pavel Sokolov , from computer : CREA7OR
+#include "stdafx.h"
+#include "item_file.h"
+#include "item_folder.h"
+#include "item_root.h"
+
+#ifdef _DEBUG
+#undef THIS_FILE
+static char THIS_FILE[] = __FILE__;
+#define new DEBUG_NEW
+#endif
+
+ItemFolder::ItemFolder( ItemFolder* lp_ceParentItemFolder ) : Item( lp_ceParentItemFolder )
+{
+  m_enType = TYPE_ITEM_FOLDER;
+}
+
+ItemFolder::~ItemFolder()
+{}
+
+BOOL ItemFolder::AddItem( const LPITEM lp_ceItem )
+{
+  BOOL result = FALSE;
+  if ( GetParentFolder() != NULL )
+  {
+    GetParentFolder()->AddItem( lp_ceItem );
+    result = TRUE;
+  }
+  return result;
+}
+
+ItemFolder* ItemFolder::GetRoot()
+{
+  if ( GetParentFolder() == NULL )
+  {
+    return this;
+  }
+  else
+  {
+    return GetParentFolder()->GetRoot();
+  }
+}
+
+BOOL ItemFolder::RemoveLocaly( BOOL l_boolRemoveReadOnly, LPACTIONDELETE /*lp_ceActionDelete*/ )
+{
+  BOOL result = FALSE;
+  CString l_csRequest;
+  GetPath( &l_csRequest );
+
+  DWORD l_dwordAttr;
+  if ( l_boolRemoveReadOnly )
+  {
+    l_dwordAttr = CEFile::GetFileAttributes( l_csRequest );
+    if (( l_dwordAttr & FILE_ATTRIBUTE_READONLY ) > 0 )
+    {
+      l_dwordAttr ^= FILE_ATTRIBUTE_READONLY;
+      CEFile::SetFileAttributes( l_csRequest, l_dwordAttr );
+    }
+  }
+
+  result = CEFile::RemoveFolder( l_csRequest );
+  return result;
+}
+
+void ItemFolder::EnumLocalFolder( BOOL l_boolEnumerateSubFolders )
+{
+  HANDLE l_hHandle;
+  CString l_csRequest;
+  GetPath( &l_csRequest );
+  CEHelper::CompleteSlash( &l_csRequest );
+  l_csRequest += _T( "*.*" );
+  WIN32_FIND_DATA l_stFindFileData;
+  LPITEMFOLDER lp_ceItemFolder;
+  LPITEMFILE lp_ceItemFile;
+  BOOL l_boolFilterPass;
+
+  LPITEMROOT lp_ceItemRoot = dynamic_cast< LPITEMROOT >( GetRoot());
+  LPFILTERSCONTAINER lp_ceFilters = lp_ceItemRoot->GetFilters();
+
+  l_hHandle = FindFirstFile( l_csRequest, &l_stFindFileData );
+  while ( l_hHandle != INVALID_HANDLE_VALUE )  // First file find for enumeration
+  {
+    if ( !CEFile::IsDots( l_stFindFileData.cFileName ))
+    {
+      if ( l_stFindFileData.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY )
+      {
+        if ( l_boolEnumerateSubFolders )
+        {
+          l_boolFilterPass = TRUE;
+          if ( lp_ceFilters != NULL )
+          {
+            if ( lp_ceFilters->GetFlags()->GetFlag( enFILTERS_FOLDERS ))
+            {
+              l_boolFilterPass = lp_ceFilters->CheckThePath( &l_stFindFileData );
+            }
+          }
+          if ( l_boolFilterPass )
+          {
+            lp_ceItemFolder = new ItemFolder( this );
+            lp_ceItemFolder->SetFindData( &l_stFindFileData );
+            AddItem( lp_ceItemFolder );
+            lp_ceItemFolder->EnumLocalFolder();
+          }
+        }
+      }
+      else
+      {
+        l_boolFilterPass = TRUE;
+        if ( lp_ceFilters != NULL )
+        {
+          l_boolFilterPass = lp_ceFilters->CheckThePath( &l_stFindFileData );
+        }
+        if ( l_boolFilterPass )
+        {
+          lp_ceItemFile = new ItemFile( this );
+          lp_ceItemFile->SetFindData( &l_stFindFileData );
+          AddItem( lp_ceItemFile );
+        }
+      }
+    }
+    if ( !FindNextFile( l_hHandle, &l_stFindFileData ))
+    {
+      break;
+    }
+  }
+  FindClose( l_hHandle );
+}
+
+BOOL ItemFolder::ActionCopy( ItemRoot* lp_ceItemRoot, LPACTIONCOPY /*lp_ceAction*/ )
+{
+  BOOL result = FALSE;
+  CString l_csFolderFrom, l_csFolderTo;
+  GetPath( &l_csFolderFrom );
+
+  GetPathByRoot( &l_csFolderTo, lp_ceItemRoot );
+  result = CreateLocaly( l_csFolderTo );
+  if ( result )
+  {
+    result = CEFile::CopyFolderAttributes( l_csFolderFrom, l_csFolderTo );
+  }
+
+  return result;
+}
+
+BOOL ItemFolder::CreateLocaly( LPCTSTR lp_strFolderName )
+{
+  BOOL result = FALSE;
+  CString l_csError, l_csTemp;
+  if ( CEFile::CreateFolder( lp_strFolderName ))
+  {
+    result = TRUE;
+  }
+  else
+  {
+    Core()->GetLanguage()->GetString( 0x00, 0x19, &l_csTemp );
+    l_csError.Format( l_csTemp, lp_strFolderName );
+    Core()->GetMessages()->AddMessage( l_csError, MICON_ERROR );
+  }
+  return 	result;
+}

@@ -20,18 +20,14 @@
 
 #define _CRT_SECURE_NO_WARNINGS
 
-#define VERSION_ENG
-//#define VERSION_RUS
-
 #define VC_EXTRALEAN		// Exclude rarely-used stuff from Windows headers
 
 #define NOMINMAX
 
 #include <afxwin.h>         // MFC core and standard components
 #include <afxext.h>         // MFC extensions
-#include <afxdtctl.h>		// MFC support for Internet Explorer 4 Common Controls
 #include <afxcmn.h>			// MFC support for Windows Common Controls
-#include <afxpriv.h>
+#include <afxdtctl.h>		// MFC support for Internet Explorer 4 Common Controls
 #include <afxinet.h>
 #include <HtmlHelp.h>
 

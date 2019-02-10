@@ -2,7 +2,7 @@
 #include "stdafx.h"
 #include "action_7zip.h"
 #include "action_7zip_dialog.h"
-#include "CEItemsContainer.h"
+#include "items_container.h"
 #include "7zip/CE7Zip.h"
 
 #ifdef _DEBUG
@@ -78,8 +78,8 @@ BOOL Action7zip::StartAction()
   CalculateFullBackup( &l_stCurrentFileTime );
   // precalculate time of next backup
 
-  CEItemsContainer l_ceItemsContainerSrc;
-  CEItemsContainer l_ceItemsContainerDst;
+  ItemsContainer l_ceItemsContainerSrc;
+  ItemsContainer l_ceItemsContainerDst;
   l_ceItemsContainerSrc.AddFoldersContainer( GetSourceFolders());
   l_ceItemsContainerDst.AddFoldersContainer( GetDestinationFolders(), FALSE );
   CString l_csName;

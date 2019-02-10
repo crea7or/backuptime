@@ -1,0 +1,46 @@
+// Document modified at : Sunday, May 09, 2010 1:57:43 AM , by user : Pavel Sokolov , from computer : CREA7OR
+#pragma once
+
+#include "item_folder.h"
+
+class ItemRoot : public ItemFolder
+{
+public:
+  ItemRoot( LPFOLDER lp_ceFolder = NULL );
+  virtual ~ItemRoot();
+
+  virtual void GetMostHighSize( DWORD64* lp_dword64size );
+  virtual DWORD64 GetSize();
+  BOOL RemoveItemsLocaly( const TYPE_ITEM entryType, BOOL l_boolRemoveReadOnly, ActionDelete* lp_ceActionDelete );
+  DWORD64 GetTypesCount( const TYPE_ITEM entryType );
+
+  void SetUp( LPFOLDER lp_ceFolder, BOOL l_boolEnumerate = TRUE );
+  virtual BOOL CreateLocaly( LPCTSTR lp_strFolderName );
+  virtual BOOL ActionZip( const LP7ZIP lp_ce7ZipFile, LPACTION7ZIP lp_ceAction );
+  virtual BOOL ActionCopy( ItemRoot* lp_ceItemRoot, LPACTIONCOPY lp_ceAction );
+
+  LPFILTERSCONTAINER GetFilters();
+
+protected:
+
+  LPFOLDER GetOwner()
+  {
+    return mp_ceOwnerFolder;
+  };
+
+  virtual BOOL AddItem( const LPITEM lp_ceItem )
+  {
+    m_caItems.Add( lp_ceItem );
+    return TRUE;
+  };
+
+  void RemoveAll()
+  {
+    m_caItems.SelfRemoveAll();
+  };
+
+  CEOArray < LPITEM > m_caItems;
+  LPFOLDER mp_ceOwnerFolder;
+};
+
+typedef ItemRoot* LPITEMROOT;
