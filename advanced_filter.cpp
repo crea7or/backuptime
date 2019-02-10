@@ -1,5 +1,4 @@
 // Document modified at : Wednesday, May 05, 2010 11:44:39 PM , by user : Pavel Sokolov , from computer : CREA7OR
-// CEAdvancedFilter.cpp: implementation of the CEAdvancedFilter class.
 #include "stdafx.h"
 #include "advanced_filter.h"
 

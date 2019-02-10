@@ -42,7 +42,7 @@ CEItemFolder* CEItemFolder::GetRoot()
   }
 }
 
-BOOL CEItemFolder::RemoveLocaly( BOOL l_boolRemoveReadOnly, CEActionDelete* /*lp_ceActionDelete*/ )
+BOOL CEItemFolder::RemoveLocaly( BOOL l_boolRemoveReadOnly, LPACTIONDELETE /*lp_ceActionDelete*/ )
 {
   BOOL result = FALSE;
   CString l_csRequest;
@@ -127,7 +127,7 @@ void CEItemFolder::EnumLocalFolder( BOOL l_boolEnumerateSubFolders )
   FindClose( l_hHandle );
 }
 
-BOOL CEItemFolder::ActionCopy( CEItemRoot* lp_ceItemRoot, CEActionCopy* /*lp_ceAction*/ )
+BOOL CEItemFolder::ActionCopy( CEItemRoot* lp_ceItemRoot, LPACTIONCOPY /*lp_ceAction*/ )
 {
   BOOL result = FALSE;
   CString l_csFolderFrom, l_csFolderTo;

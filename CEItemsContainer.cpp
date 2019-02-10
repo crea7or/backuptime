@@ -38,13 +38,13 @@ DWORD64 CEItemsContainer::GetMostHighSize()
   return l_dword64Size;
 }
 
-DWORD64 CEItemsContainer::GetTypesCount( const TYPE_ITEM l_enType )
+DWORD64 CEItemsContainer::GetTypesCount( const TYPE_ITEM entryType )
 {
   DWORD64 l_dword64Count = 0;
   int l_intCount = m_caRootFolders.GetSize();
   for ( int l_intCnt = 0; l_intCnt < l_intCount; l_intCnt++ )
   {
-    l_dword64Count += m_caRootFolders[ l_intCnt ]->GetTypesCount( l_enType );
+    l_dword64Count += m_caRootFolders[ l_intCnt ]->GetTypesCount( entryType );
   }
   return l_dword64Count;
 }

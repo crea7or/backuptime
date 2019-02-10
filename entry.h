@@ -1,5 +1,4 @@
 // Document modified at : Thursday, May 13, 2010 9:14:11 PM , by user : Pavel Sokolov , from computer : CREA7OR
-// CEEntry.h: interface for the CEEntry class.
 #pragma once
 
 #include "picojson_utils.h"
@@ -46,7 +45,7 @@ enum ENTRY_FIELDS : DWORD
 class Entry
 {
 public:
-  Entry( TYPE_ENTRY l_enType = TYPE_NULL );
+  Entry( TYPE_ENTRY entryType = TYPE_NULL );
   virtual ~Entry();
 
   // Copy constructor

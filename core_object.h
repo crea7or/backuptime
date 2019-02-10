@@ -2,7 +2,7 @@
 // CECore.h: interface for the CECore class.
 #pragma once
 
-#include "CEActionsContainer.h"
+#include "actions_container.h"
 #include "schedules_container.h"
 #include "CEMessagesContainer.h"
 #include "CELanguagesContainer.h"
@@ -10,8 +10,8 @@
 #include "CESettingsInterface.h"
 #include "CESettingsSystem.h"
 #include "CESettingsWindows.h"
+#include "jobs_container.h"
 #include "images.h"
-#include "CEWorksContainer.h"
 
 class CoreObject
 {
@@ -84,7 +84,7 @@ public:
     return m_ceWorksArray.GetSize();
   };
 
-  LPWORKSCONTAINER GetWorks()
+  LPJOBSCONTAINER GetJobs()
   {
     return &m_ceWorksArray;
   };
@@ -104,7 +104,7 @@ protected:
   LPEVENTSCONTAINER mp_ceEvents;
   LPMESSAGESCONTAINER mp_ceMessages;
 
-  CEWorksContainer m_ceWorksArray;
+  JobsContainer m_ceWorksArray;
 };
 
 typedef CoreObject* LPCORE;

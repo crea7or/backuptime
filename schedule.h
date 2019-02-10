@@ -1,10 +1,9 @@
 // Document modified at : Saturday, April 22, 2017 7:10:12 PM , by user : Pavel , from computer : CREA7OR
-// CESchedule.h: interface for the CESchedule class.
 #pragma once
 
 #include "images.h"
 #include "entry.h"
-#include "CEActionsContainer.h"
+#include "actions_container.h"
 #include "events_container.h"
 
 class Schedule : public Entry
@@ -48,7 +47,7 @@ protected:
   BOOL m_boolDeleteAfterEvent;
   DWORD m_dwordTicks;
 
-  CEActionsContainer m_ceActions;
+  ActionsContainer m_ceActions;
   EventsContainer m_ceEvents;
 };
 

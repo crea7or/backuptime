@@ -1,5 +1,4 @@
 // Document modified at : Thursday, May 13, 2010 9:14:32 PM , by user : Pavel Sokolov , from computer : CREA7OR
-// CESchedule.cpp: implementation of the CESchedule class.
 #include "stdafx.h"
 #include "schedule.h"
 #include "schedule_dialog.h"
@@ -143,7 +142,7 @@ void  Schedule::StartActions()
   {
     m_mfcLastActivationTime = CTime::GetCurrentTime();
     CEHelper::GetTDFormat( &m_mfcLastActivationTime, &m_csInfo, TRUE );
-    Core()->GetWorks()->StartNew( this );
+    Core()->GetJobs()->StartNew( this );
   }
 }
 

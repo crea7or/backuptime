@@ -1,5 +1,4 @@
 // Document modified at : Wednesday, May 05, 2010 11:44:17 PM , by user : Pavel Sokolov , from computer : CREA7OR
-// CEAdvancedFilter.h: interface for the CEAdvancedFilter class.
 #pragma once
 
 enum TYPE_FULL_BACKUPS_AFTER

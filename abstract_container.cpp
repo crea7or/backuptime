@@ -91,10 +91,10 @@ BOOL AbstractContainer::EditEntry( const LPELISTCTRL llstCtrlPtr, DWORD l_dwordV
   return result;
 }
 
-int AbstractContainer::AddNew( const TYPE_ENTRY l_enType, DWORD l_dwordValue, const LPELISTCTRL llstCtrlPtr )
+int AbstractContainer::AddNew( const TYPE_ENTRY entryType, DWORD l_dwordValue, const LPELISTCTRL llstCtrlPtr )
 {
   int l_intReturn = -1;
-  LPENTRY entryPtr = GetNew( l_enType );
+  LPENTRY entryPtr = GetNew( entryType );
   if ( entryPtr != NULL )
   {
     if ( entryPtr->Edit( l_dwordValue ))

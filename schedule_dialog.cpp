@@ -1,5 +1,4 @@
 // Document modified at : Sunday, May 16, 2010 4:18:10 AM , by user : Pavel Sokolov , from computer : CREA7OR
-// CEScheduleDlg.cpp : implementation file
 #include "stdafx.h"
 #include "schedule_dialog.h"
 #include "add_entries_dialog.h"

@@ -12,10 +12,10 @@ CEFoldersContainer::CEFoldersContainer()
 CEFoldersContainer::~CEFoldersContainer()
 {}
 
-LPENTRY CEFoldersContainer::GetNew( const TYPE_ENTRY l_enType )
+LPENTRY CEFoldersContainer::GetNew( const TYPE_ENTRY entryType )
 {
   LPENTRY entryPtr = NULL;
-  switch ( l_enType )
+  switch ( entryType )
   {
     case TYPE_FOLDER:
       entryPtr = new CEFolder;

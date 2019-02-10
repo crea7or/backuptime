@@ -1,5 +1,4 @@
 // Document modified at : Sunday, December 01, 2002 05:16:07 AM , by user : Pavel Sokolov , from computer : CREA7OR
-// CESchedulesContainer.h: interface for the CESchedulesContainer class.
 #pragma once
 
 #include "abstract_container.h"

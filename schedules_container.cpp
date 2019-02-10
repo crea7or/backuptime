@@ -1,5 +1,4 @@
 // Document modified at : Thursday, May 29, 2003 05:02:41 PM , by user : Pavel Sokolov , from computer : CREA7OR
-// CESchedulesContainer.cpp: implementation of the CESchedulesContainer class.
 #include "stdafx.h"
 #include "schedules_container.h"
 #include "schedule_dialog.h"
@@ -16,10 +15,10 @@ SchedulesContainer::SchedulesContainer()
 SchedulesContainer::~SchedulesContainer()
 {}
 
-LPENTRY SchedulesContainer::GetNew( const TYPE_ENTRY l_enType )
+LPENTRY SchedulesContainer::GetNew( const TYPE_ENTRY entryType )
 {
   LPENTRY entryPtr = NULL;
-  switch ( l_enType )
+  switch ( entryType )
   {
     case TYPE_SCHEDULE:
       entryPtr = new Schedule;

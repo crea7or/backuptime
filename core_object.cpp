@@ -17,7 +17,7 @@ static char THIS_FILE[] = __FILE__;
 CoreObject::CoreObject()
 {
   mp_ceMessages = new CEMessagesContainer;
-  mp_ceActions = new CEActionsContainer;
+  mp_ceActions = new ActionsContainer;
   mp_ceEvents = new EventsContainer;
   mp_ceSchedules = new SchedulesContainer;
 }
@@ -86,23 +86,23 @@ BOOL CoreObject::Start()
 
   // create actions source container
   LPACTION lp_ceAction;
-  lp_ceAction = new CEActionCopy;
+  lp_ceAction = new ActionCopy;
   GetActions()->AddEntry( lp_ceAction );
-  lp_ceAction = new CEAction7Zip;
+  lp_ceAction = new Action7zip;
   GetActions()->AddEntry( lp_ceAction );
-  lp_ceAction = new CEActionExecute;
+  lp_ceAction = new ActionExecute;
   GetActions()->AddEntry( lp_ceAction );
-  lp_ceAction = new CEActionShowMessage;
+  lp_ceAction = new ActionShowMessage;
   GetActions()->AddEntry( lp_ceAction );
-  lp_ceAction = new CEActionPlaySound;
+  lp_ceAction = new ActionPlaySound;
   GetActions()->AddEntry( lp_ceAction );
-  lp_ceAction = new CEActionPause;
+  lp_ceAction = new ActionPause;
   GetActions()->AddEntry( lp_ceAction );
-  lp_ceAction = new CEActionDelete;
+  lp_ceAction = new ActionDelete;
   GetActions()->AddEntry( lp_ceAction );
   if ( Core()->GetRunTimeSet()->m_boolPrivelegiesForShutdown )
   {
-    lp_ceAction = new CEActionPower;
+    lp_ceAction = new ActionPower;
     GetActions()->AddEntry( lp_ceAction );
   }
 

@@ -12,13 +12,13 @@ public:
 
   virtual void GetMostHighSize( DWORD64* lp_dword64size );
   virtual DWORD64 GetSize();
-  BOOL RemoveItemsLocaly( const TYPE_ITEM l_enType, BOOL l_boolRemoveReadOnly, CEActionDelete* lp_ceActionDelete );
-  DWORD64 GetTypesCount( const TYPE_ITEM l_enType );
+  BOOL RemoveItemsLocaly( const TYPE_ITEM entryType, BOOL l_boolRemoveReadOnly, ActionDelete* lp_ceActionDelete );
+  DWORD64 GetTypesCount( const TYPE_ITEM entryType );
 
   void SetUp( LPFOLDER lp_ceFolder, BOOL l_boolEnumerate = TRUE );
   virtual BOOL CreateLocaly( LPCTSTR lp_strFolderName );
-  virtual BOOL ActionZip( const LP7ZIP lp_ce7ZipFile, CEAction7Zip* lp_ceAction );
-  virtual BOOL ActionCopy( CEItemRoot* lp_ceItemRoot, CEActionCopy* lp_ceAction );
+  virtual BOOL ActionZip( const LP7ZIP lp_ce7ZipFile, LPACTION7ZIP lp_ceAction );
+  virtual BOOL ActionCopy( CEItemRoot* lp_ceItemRoot, LPACTIONCOPY lp_ceAction );
 
   LPFILTERSCONTAINER GetFilters();
 

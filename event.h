@@ -1,5 +1,4 @@
 // Document modified at : Thursday, May 13, 2010 9:18:41 PM , by user : Pavel Sokolov , from computer : CREA7OR
-// Event.h: interface for the Event class.
 #pragma once
 
 #include "entry.h"
@@ -46,7 +45,7 @@ struct EVENT_RESULT
 class Event : public Entry
 {
 public:
-  Event( TYPE_ENTRY l_enType = TYPE_NULL );
+  Event( TYPE_ENTRY entryType = TYPE_NULL );
   virtual ~Event();
 
   LPENTRY GetNewCopy() = 0;

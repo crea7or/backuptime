@@ -3,7 +3,7 @@
 #pragma once
 
 #include "entry.h"
-#include "CEFiltersContainer.h"
+#include "filters_container.h"
 
 class CEFolder : public Entry
 {
@@ -36,7 +36,7 @@ public:
 
 protected:
 
-  CEFiltersContainer m_ceFilters;
+  FiltersContainer m_ceFilters;
   DWORD64 m_dword64Size;
   DWORD64 m_dword64Folders;
   DWORD64 m_dword64Files;

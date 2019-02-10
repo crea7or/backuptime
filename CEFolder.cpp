@@ -3,7 +3,7 @@
 #include "stdafx.h"
 #include "CEFolder.h"
 #include "CEFolderDlg.h"
-#include "CEFilterDlg.h"
+#include "filter_dialog.h"
 #include "CEItemsContainer.h"
 
 CEFolder::CEFolder( LPCTSTR lp_strName ) : Entry( TYPE_FOLDER )

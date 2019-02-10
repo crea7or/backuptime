@@ -1,5 +1,4 @@
 // Document modified at : Thursday, May 13, 2010 9:18:41 PM , by user : Pavel Sokolov , from computer : CREA7OR
-// CEEventSystem.h: interface for the CEEventSystem class.
 #pragma once
 
 #include "images.h"
@@ -12,7 +11,7 @@ public:
   virtual ~EventSystem();
 
   LPENTRY GetNewCopy();
-  virtual BOOL Check( const EVENT_DATA* dataPtr, EVENT_RESULT& triggerResult );
+  virtual BOOL Check( const EVENT_DATA*, EVENT_RESULT& );
   virtual BOOL Edit( DWORD = 0 )
   {
     return FALSE;

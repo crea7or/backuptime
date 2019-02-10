@@ -1,5 +1,4 @@
 // Document modified at : Thursday, May 13, 2010 9:18:29 PM , by user : Pavel Sokolov , from computer : CREA7OR
-// CEEvent.cpp: implementation of the CEEvent class.
 #include "stdafx.h"
 #include "event.h"
 
@@ -9,10 +8,10 @@ static char THIS_FILE[] = __FILE__;
 #define new DEBUG_NEW
 #endif
 
-Event::Event( TYPE_ENTRY l_enType ) : Entry( l_enType )
+Event::Event( TYPE_ENTRY entryType ) : Entry( entryType )
 {
-  Core()->GetLanguage()->GetString( 0x80, BYTE( l_enType + 0 ), &m_csAlias );
-  Core()->GetLanguage()->GetString( 0x80, BYTE( l_enType + 1 ), &m_csDescription );
+  Core()->GetLanguage()->GetString( 0x80, BYTE( entryType + 0 ), &m_csAlias );
+  Core()->GetLanguage()->GetString( 0x80, BYTE( entryType + 1 ), &m_csDescription );
 }
 
 Event::~Event()

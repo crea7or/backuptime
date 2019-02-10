@@ -52,9 +52,6 @@
     <Filter Include="Core Classes\Filters\Filters Dialogs">
       <UniqueIdentifier>{edee64eb-a24e-4cc4-b142-1e3394528c6c}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Core Classes\Work classes">
-      <UniqueIdentifier>{89260230-bee1-4437-b1ee-d1a2850a7d53}</UniqueIdentifier>
-    </Filter>
     <Filter Include="Core Classes\Items">
       <UniqueIdentifier>{d63b05fb-4b87-4ae6-b726-270a08fd683e}</UniqueIdentifier>
     </Filter>
@@ -88,6 +85,9 @@
     <Filter Include="7zip\7zip Common">
       <UniqueIdentifier>{9bbd9208-fb18-4b85-99ae-34345bfdf9bb}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Core Classes\Jobs classes">
+      <UniqueIdentifier>{89260230-bee1-4437-b1ee-d1a2850a7d53}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="BackUp.cpp">
@@ -98,60 +98,6 @@
     </ClCompile>
     <ClCompile Include="StdAfx.cpp">
       <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="CEAction7ZipDlg.cpp">
-      <Filter>Core Classes\Actions\Actions Dialogs</Filter>
-    </ClCompile>
-    <ClCompile Include="CEActionCopyDlg.cpp">
-      <Filter>Core Classes\Actions\Actions Dialogs</Filter>
-    </ClCompile>
-    <ClCompile Include="CEActionDeleteDlg.cpp">
-      <Filter>Core Classes\Actions\Actions Dialogs</Filter>
-    </ClCompile>
-    <ClCompile Include="CEActionDialog.cpp">
-      <Filter>Core Classes\Actions\Actions Dialogs</Filter>
-    </ClCompile>
-    <ClCompile Include="CEActionExecuteDlg.cpp">
-      <Filter>Core Classes\Actions\Actions Dialogs</Filter>
-    </ClCompile>
-    <ClCompile Include="CEActionPauseDlg.cpp">
-      <Filter>Core Classes\Actions\Actions Dialogs</Filter>
-    </ClCompile>
-    <ClCompile Include="CEActionPlaySoundDlg.cpp">
-      <Filter>Core Classes\Actions\Actions Dialogs</Filter>
-    </ClCompile>
-    <ClCompile Include="CEActionPowerDlg.cpp">
-      <Filter>Core Classes\Actions\Actions Dialogs</Filter>
-    </ClCompile>
-    <ClCompile Include="CEActionShowMessageDlg.cpp">
-      <Filter>Core Classes\Actions\Actions Dialogs</Filter>
-    </ClCompile>
-    <ClCompile Include="CEAction7Zip.cpp">
-      <Filter>Core Classes\Actions</Filter>
-    </ClCompile>
-    <ClCompile Include="CEActionCopy.cpp">
-      <Filter>Core Classes\Actions</Filter>
-    </ClCompile>
-    <ClCompile Include="CEActionDelete.cpp">
-      <Filter>Core Classes\Actions</Filter>
-    </ClCompile>
-    <ClCompile Include="CEActionExecute.cpp">
-      <Filter>Core Classes\Actions</Filter>
-    </ClCompile>
-    <ClCompile Include="CEActionPause.cpp">
-      <Filter>Core Classes\Actions</Filter>
-    </ClCompile>
-    <ClCompile Include="CEActionPlaySound.cpp">
-      <Filter>Core Classes\Actions</Filter>
-    </ClCompile>
-    <ClCompile Include="CEActionPower.cpp">
-      <Filter>Core Classes\Actions</Filter>
-    </ClCompile>
-    <ClCompile Include="CEActionsContainer.cpp">
-      <Filter>Core Classes\Actions</Filter>
-    </ClCompile>
-    <ClCompile Include="CEActionShowMessage.cpp">
-      <Filter>Core Classes\Actions</Filter>
     </ClCompile>
     <ClCompile Include="CEMessageDlg.cpp">
       <Filter>Core Classes\Messages\Messages Dialogs</Filter>
@@ -182,21 +128,6 @@
     </ClCompile>
     <ClCompile Include="CEFoldersContainer.cpp">
       <Filter>Core Classes\Folders</Filter>
-    </ClCompile>
-    <ClCompile Include="CEFilterDlg.cpp">
-      <Filter>Core Classes\Filters\Filters Dialogs</Filter>
-    </ClCompile>
-    <ClCompile Include="CEFilter.cpp">
-      <Filter>Core Classes\Filters</Filter>
-    </ClCompile>
-    <ClCompile Include="CEFiltersContainer.cpp">
-      <Filter>Core Classes\Filters</Filter>
-    </ClCompile>
-    <ClCompile Include="CEWork.cpp">
-      <Filter>Core Classes\Work classes</Filter>
-    </ClCompile>
-    <ClCompile Include="CEWorksContainer.cpp">
-      <Filter>Core Classes\Work classes</Filter>
     </ClCompile>
     <ClCompile Include="CEItem.cpp">
       <Filter>Core Classes\Items</Filter>
@@ -405,6 +336,75 @@
     <ClCompile Include="core_object.cpp">
       <Filter>Core Classes</Filter>
     </ClCompile>
+    <ClCompile Include="action_show_message_dialog.cpp">
+      <Filter>Core Classes\Actions\Actions Dialogs</Filter>
+    </ClCompile>
+    <ClCompile Include="action_power_dialog.cpp">
+      <Filter>Core Classes\Actions\Actions Dialogs</Filter>
+    </ClCompile>
+    <ClCompile Include="action_play_sound_dialog.cpp">
+      <Filter>Core Classes\Actions\Actions Dialogs</Filter>
+    </ClCompile>
+    <ClCompile Include="action_pause_dialog.cpp">
+      <Filter>Core Classes\Actions\Actions Dialogs</Filter>
+    </ClCompile>
+    <ClCompile Include="action_execute_dialog.cpp">
+      <Filter>Core Classes\Actions\Actions Dialogs</Filter>
+    </ClCompile>
+    <ClCompile Include="action_dialog.cpp">
+      <Filter>Core Classes\Actions\Actions Dialogs</Filter>
+    </ClCompile>
+    <ClCompile Include="action_delete_dialog.cpp">
+      <Filter>Core Classes\Actions\Actions Dialogs</Filter>
+    </ClCompile>
+    <ClCompile Include="action_copy_dialog.cpp">
+      <Filter>Core Classes\Actions\Actions Dialogs</Filter>
+    </ClCompile>
+    <ClCompile Include="action_7zip_dialog.cpp">
+      <Filter>Core Classes\Actions\Actions Dialogs</Filter>
+    </ClCompile>
+    <ClCompile Include="action_7zip.cpp">
+      <Filter>Core Classes\Actions</Filter>
+    </ClCompile>
+    <ClCompile Include="action_copy.cpp">
+      <Filter>Core Classes\Actions</Filter>
+    </ClCompile>
+    <ClCompile Include="action_delete.cpp">
+      <Filter>Core Classes\Actions</Filter>
+    </ClCompile>
+    <ClCompile Include="action_execute.cpp">
+      <Filter>Core Classes\Actions</Filter>
+    </ClCompile>
+    <ClCompile Include="action_pause.cpp">
+      <Filter>Core Classes\Actions</Filter>
+    </ClCompile>
+    <ClCompile Include="action_play_sound.cpp">
+      <Filter>Core Classes\Actions</Filter>
+    </ClCompile>
+    <ClCompile Include="action_power.cpp">
+      <Filter>Core Classes\Actions</Filter>
+    </ClCompile>
+    <ClCompile Include="actions_container.cpp">
+      <Filter>Core Classes\Actions</Filter>
+    </ClCompile>
+    <ClCompile Include="action_show_message.cpp">
+      <Filter>Core Classes\Actions</Filter>
+    </ClCompile>
+    <ClCompile Include="filters_container.cpp">
+      <Filter>Core Classes\Filters</Filter>
+    </ClCompile>
+    <ClCompile Include="filter_dialog.cpp">
+      <Filter>Core Classes\Filters\Filters Dialogs</Filter>
+    </ClCompile>
+    <ClCompile Include="job.cpp">
+      <Filter>Core Classes\Jobs classes</Filter>
+    </ClCompile>
+    <ClCompile Include="jobs_container.cpp">
+      <Filter>Core Classes\Jobs classes</Filter>
+    </ClCompile>
+    <ClCompile Include="name_filter.cpp">
+      <Filter>Core Classes\Filters</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="BackUp.h">
@@ -424,60 +424,6 @@
     </ClInclude>
     <ClInclude Include="StdAfx.h">
       <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="CEAction7ZipDlg.h">
-      <Filter>Core Classes\Actions\Actions Dialogs</Filter>
-    </ClInclude>
-    <ClInclude Include="CEActionCopyDlg.h">
-      <Filter>Core Classes\Actions\Actions Dialogs</Filter>
-    </ClInclude>
-    <ClInclude Include="CEActionDeleteDlg.h">
-      <Filter>Core Classes\Actions\Actions Dialogs</Filter>
-    </ClInclude>
-    <ClInclude Include="CEActionDialog.h">
-      <Filter>Core Classes\Actions\Actions Dialogs</Filter>
-    </ClInclude>
-    <ClInclude Include="CEActionExecuteDlg.h">
-      <Filter>Core Classes\Actions\Actions Dialogs</Filter>
-    </ClInclude>
-    <ClInclude Include="CEActionPauseDlg.h">
-      <Filter>Core Classes\Actions\Actions Dialogs</Filter>
-    </ClInclude>
-    <ClInclude Include="CEActionPlaySoundDlg.h">
-      <Filter>Core Classes\Actions\Actions Dialogs</Filter>
-    </ClInclude>
-    <ClInclude Include="CEActionPowerDlg.h">
-      <Filter>Core Classes\Actions\Actions Dialogs</Filter>
-    </ClInclude>
-    <ClInclude Include="CEActionShowMessageDlg.h">
-      <Filter>Core Classes\Actions\Actions Dialogs</Filter>
-    </ClInclude>
-    <ClInclude Include="CEAction7Zip.h">
-      <Filter>Core Classes\Actions</Filter>
-    </ClInclude>
-    <ClInclude Include="CEActionCopy.h">
-      <Filter>Core Classes\Actions</Filter>
-    </ClInclude>
-    <ClInclude Include="CEActionDelete.h">
-      <Filter>Core Classes\Actions</Filter>
-    </ClInclude>
-    <ClInclude Include="CEActionExecute.h">
-      <Filter>Core Classes\Actions</Filter>
-    </ClInclude>
-    <ClInclude Include="CEActionPause.h">
-      <Filter>Core Classes\Actions</Filter>
-    </ClInclude>
-    <ClInclude Include="CEActionPlaySound.h">
-      <Filter>Core Classes\Actions</Filter>
-    </ClInclude>
-    <ClInclude Include="CEActionPower.h">
-      <Filter>Core Classes\Actions</Filter>
-    </ClInclude>
-    <ClInclude Include="CEActionsContainer.h">
-      <Filter>Core Classes\Actions</Filter>
-    </ClInclude>
-    <ClInclude Include="CEActionShowMessage.h">
-      <Filter>Core Classes\Actions</Filter>
     </ClInclude>
     <ClInclude Include="CEMessageDlg.h">
       <Filter>Core Classes\Messages\Messages Dialogs</Filter>
@@ -508,21 +454,6 @@
     </ClInclude>
     <ClInclude Include="CEFoldersContainer.h">
       <Filter>Core Classes\Folders</Filter>
-    </ClInclude>
-    <ClInclude Include="CEFilterDlg.h">
-      <Filter>Core Classes\Filters\Filters Dialogs</Filter>
-    </ClInclude>
-    <ClInclude Include="CEFilter.h">
-      <Filter>Core Classes\Filters</Filter>
-    </ClInclude>
-    <ClInclude Include="CEFiltersContainer.h">
-      <Filter>Core Classes\Filters</Filter>
-    </ClInclude>
-    <ClInclude Include="CEWork.h">
-      <Filter>Core Classes\Work classes</Filter>
-    </ClInclude>
-    <ClInclude Include="CEWorksContainer.h">
-      <Filter>Core Classes\Work classes</Filter>
     </ClInclude>
     <ClInclude Include="CEItem.h">
       <Filter>Core Classes\Items</Filter>
@@ -745,6 +676,75 @@
     </ClInclude>
     <ClInclude Include="core_object.h">
       <Filter>Core Classes</Filter>
+    </ClInclude>
+    <ClInclude Include="action_show_message_dialog.h">
+      <Filter>Core Classes\Actions\Actions Dialogs</Filter>
+    </ClInclude>
+    <ClInclude Include="action_power_dialog.h">
+      <Filter>Core Classes\Actions\Actions Dialogs</Filter>
+    </ClInclude>
+    <ClInclude Include="action_play_sound_dialog.h">
+      <Filter>Core Classes\Actions\Actions Dialogs</Filter>
+    </ClInclude>
+    <ClInclude Include="action_pause_dialog.h">
+      <Filter>Core Classes\Actions\Actions Dialogs</Filter>
+    </ClInclude>
+    <ClInclude Include="action_execute_dialog.h">
+      <Filter>Core Classes\Actions\Actions Dialogs</Filter>
+    </ClInclude>
+    <ClInclude Include="action_dialog.h">
+      <Filter>Core Classes\Actions\Actions Dialogs</Filter>
+    </ClInclude>
+    <ClInclude Include="action_delete_dialog.h">
+      <Filter>Core Classes\Actions\Actions Dialogs</Filter>
+    </ClInclude>
+    <ClInclude Include="action_copy_dialog.h">
+      <Filter>Core Classes\Actions\Actions Dialogs</Filter>
+    </ClInclude>
+    <ClInclude Include="action_7zip_dialog.h">
+      <Filter>Core Classes\Actions\Actions Dialogs</Filter>
+    </ClInclude>
+    <ClInclude Include="action_7zip.h">
+      <Filter>Core Classes\Actions</Filter>
+    </ClInclude>
+    <ClInclude Include="action_copy.h">
+      <Filter>Core Classes\Actions</Filter>
+    </ClInclude>
+    <ClInclude Include="action_delete.h">
+      <Filter>Core Classes\Actions</Filter>
+    </ClInclude>
+    <ClInclude Include="action_execute.h">
+      <Filter>Core Classes\Actions</Filter>
+    </ClInclude>
+    <ClInclude Include="action_pause.h">
+      <Filter>Core Classes\Actions</Filter>
+    </ClInclude>
+    <ClInclude Include="action_play_sound.h">
+      <Filter>Core Classes\Actions</Filter>
+    </ClInclude>
+    <ClInclude Include="action_power.h">
+      <Filter>Core Classes\Actions</Filter>
+    </ClInclude>
+    <ClInclude Include="actions_container.h">
+      <Filter>Core Classes\Actions</Filter>
+    </ClInclude>
+    <ClInclude Include="action_show_message.h">
+      <Filter>Core Classes\Actions</Filter>
+    </ClInclude>
+    <ClInclude Include="filters_container.h">
+      <Filter>Core Classes\Filters</Filter>
+    </ClInclude>
+    <ClInclude Include="filter_dialog.h">
+      <Filter>Core Classes\Filters\Filters Dialogs</Filter>
+    </ClInclude>
+    <ClInclude Include="job.h">
+      <Filter>Core Classes\Jobs classes</Filter>
+    </ClInclude>
+    <ClInclude Include="jobs_container.h">
+      <Filter>Core Classes\Jobs classes</Filter>
+    </ClInclude>
+    <ClInclude Include="name_filter.h">
+      <Filter>Core Classes\Filters</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

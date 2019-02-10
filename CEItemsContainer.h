@@ -11,7 +11,7 @@ public:
   virtual ~CEItemsContainer();
 
   DWORD64 GetFilesSize();
-  DWORD64 GetTypesCount( const TYPE_ITEM l_enType );
+  DWORD64 GetTypesCount( const TYPE_ITEM entryType );
   DWORD64 GetMostHighSize();
   void AddFolder( LPFOLDER, BOOL l_boolEnum = TRUE );
   void AddFoldersContainer( LPFOLDERSCONTAINER lp_ceContainer, BOOL l_boolEnum = TRUE );

@@ -1,5 +1,4 @@
 // Document modified at : Sunday, January 12, 2003 01:55:23 AM , by user : Pavel Sokolov , from computer : CREA7OR
-// CEEventsContainer.cpp: implementation of the CEEventsContainer class.
 #include "stdafx.h"
 #include "events_container.h"
 #include "event_time_dialog.h"
@@ -16,10 +15,10 @@ EventsContainer::EventsContainer()
 EventsContainer::~EventsContainer()
 {}
 
-LPENTRY EventsContainer::GetNew( const TYPE_ENTRY l_enType )
+LPENTRY EventsContainer::GetNew( const TYPE_ENTRY entryType )
 {
   LPENTRY entryPtr = NULL;
-  switch ( l_enType )
+  switch ( entryType )
   {
     case TYPE_EVENT_SYSTEM:
       entryPtr = new EventSystem;

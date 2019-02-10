@@ -69,13 +69,13 @@ DWORD64 CEItemRoot::GetSize()
   return l_dword64Size;
 }
 
-DWORD64 CEItemRoot::GetTypesCount( const TYPE_ITEM l_enType )
+DWORD64 CEItemRoot::GetTypesCount( const TYPE_ITEM entryType )
 {
   DWORD64 l_dword64Count = 0;
   int l_intCount = m_caItems.GetSize();
   for ( int l_intCnt = 0; l_intCnt < l_intCount; l_intCnt++ )
   {
-    if ( m_caItems[ l_intCnt ]->GetType() == l_enType )
+    if ( m_caItems[ l_intCnt ]->GetType() == entryType )
     {
       l_dword64Count++;
     }
@@ -83,14 +83,14 @@ DWORD64 CEItemRoot::GetTypesCount( const TYPE_ITEM l_enType )
   return l_dword64Count;
 }
 
-BOOL CEItemRoot::RemoveItemsLocaly( const TYPE_ITEM l_enType, BOOL l_boolRemoveReadOnly, CEActionDelete* lp_ceActionDelete )
+BOOL CEItemRoot::RemoveItemsLocaly( const TYPE_ITEM entryType, BOOL l_boolRemoveReadOnly, ActionDelete* lp_ceActionDelete )
 {
   BOOL result = TRUE;
   int l_intCount = m_caItems.GetSize();
   while ( l_intCount > 0 )
   {
     l_intCount--;
-    if ( m_caItems[ l_intCount ]->GetType() == l_enType )
+    if ( m_caItems[ l_intCount ]->GetType() == entryType )
     {
       if ( !m_caItems[ l_intCount ]->RemoveLocaly( l_boolRemoveReadOnly, lp_ceActionDelete ))
       {
@@ -133,7 +133,7 @@ BOOL CEItemRoot::CreateLocaly( LPCTSTR lp_strFolderName )
   return result;
 }
 
-BOOL CEItemRoot::ActionCopy( CEItemRoot* lp_ceItemRoot, CEActionCopy* lp_ceAction )
+BOOL CEItemRoot::ActionCopy( CEItemRoot* lp_ceItemRoot, LPACTIONCOPY lp_ceAction )
 {
   BOOL result = TRUE;
   int l_intCount = m_caItems.GetSize();
@@ -147,7 +147,7 @@ BOOL CEItemRoot::ActionCopy( CEItemRoot* lp_ceItemRoot, CEActionCopy* lp_ceActio
   return result;
 }
 
-BOOL CEItemRoot::ActionZip( const LP7ZIP lp_ce7ZipFile, CEAction7Zip* lp_ceAction )
+BOOL CEItemRoot::ActionZip( const LP7ZIP lp_ce7ZipFile, LPACTION7ZIP lp_ceAction )
 {
   BOOL result = TRUE;
   int l_intCount = m_caItems.GetSize();

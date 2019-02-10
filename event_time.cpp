@@ -1,5 +1,4 @@
 // Document modified at : Thursday, May 13, 2010 9:13:51 PM , by user : Pavel Sokolov , from computer : CREA7OR
-// CEEventTime.cpp: implementation of the CEEventTime class.
 #include "stdafx.h"
 #include "event_time.h"
 #include "event_time_dialog.h"

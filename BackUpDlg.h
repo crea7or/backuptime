@@ -5,7 +5,6 @@
 #include "CEResizeDialog.h"
 #include "CEUpdaterService.h"
 
-
 class CBackUpDlg : public CEResizeDialog
 {
   // Construction

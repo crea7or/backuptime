@@ -1,5 +1,4 @@
 // Document modified at : Monday, May 10, 2010 9:21:33 PM , by user : Pavel Sokolov , from computer : CREA7OR
-// CELanguage.h: interface for the CELanguage class.
 #pragma once
 
 class CELanguage

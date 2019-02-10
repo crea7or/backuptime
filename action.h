@@ -1,5 +1,4 @@
 // Document modified at : Sunday, March 21, 2010 3:34:53 PM , by user : Pavel Sokolov , from computer : CREA7OR
-// CEAction.h: interface for the CEAction class.
 #pragma once
 
 #include "images.h"
@@ -9,7 +8,7 @@
 class Action : public Entry
 {
 public:
-  Action( TYPE_ENTRY l_enType = TYPE_NULL );
+  Action( TYPE_ENTRY entryType = TYPE_NULL );
   virtual ~Action();
 
   virtual LPENTRY GetNewCopy() = 0;

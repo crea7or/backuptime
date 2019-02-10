@@ -408,7 +408,7 @@ void CBackUpDlg::OnTimer( UINT nIDEvent )
     Core()->GetSchedules()->Check( &data );
 
     //Core()->GetSchedules()->Check( &l_mfcTimeCheck );
-    Core()->GetWorks()->FreeMemory();
+    Core()->GetJobs()->FreeMemory();
 
     CString l_csTemp, l_csMessage;
     Core()->GetLanguage()->GetString( 0x00, 0x0E, &l_csTemp ); // Status bar info

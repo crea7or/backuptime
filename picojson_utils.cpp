@@ -17,7 +17,7 @@ namespace picojson
     return result;
   }
 
-  std::string getString( const picojson::object& obj, const std::string& name, const std::string defaultValue )
+  std::string getString( const picojson::object& obj, const std::string& name, const std::string& defaultValue )
   {
     std::string result( defaultValue );
     auto iter = obj.find( name );
@@ -28,7 +28,7 @@ namespace picojson
     return result;
   }
 
-  std::wstring getWstring( const picojson::object& obj, const std::string& name, const std::wstring defaultValue )
+  std::wstring getWstring( const picojson::object& obj, const std::string& name, const std::wstring& defaultValue )
   {
     std::wstring result( defaultValue );
     auto iter = obj.find( name );
@@ -39,7 +39,7 @@ namespace picojson
     return result;
   }
 
-  int64_t getInt64( const picojson::object& obj, const std::string& name, const int64_t defaultValue )
+  int64_t getInt64( const picojson::object& obj, const std::string& name, const int64_t& defaultValue )
   {
     int64_t result = defaultValue;
     auto boolParamsIter = obj.find( name );

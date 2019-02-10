@@ -9,13 +9,13 @@ static char THIS_FILE[] = __FILE__;
 #define new DEBUG_NEW
 #endif
 
-Entry::Entry( TYPE_ENTRY l_enType )
+Entry::Entry( TYPE_ENTRY entryType )
 {
   m_boolReadOnly = FALSE;
   m_boolActive = FALSE;
   m_intListItem = -1;
   m_byteVersion = 0;
-  m_enType = l_enType;
+  m_enType = entryType;
   SetInEdit( FALSE );
   Core()->GetLanguage()->GetString( 0x80, BYTE( m_enType ), &m_csItemName );
 }

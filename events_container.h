@@ -1,5 +1,4 @@
 // Document modified at : Sunday, January 12, 2003 01:55:24 AM , by user : Pavel Sokolov , from computer : CREA7OR
-// CEEventsContainer.h: interface for the CEEventsContainer class.
 #pragma once
 
 #include "abstract_container.h"

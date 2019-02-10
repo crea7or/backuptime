@@ -13,10 +13,10 @@ CEMessagesContainer::CEMessagesContainer()
 CEMessagesContainer::~CEMessagesContainer()
 {}
 
-LPENTRY CEMessagesContainer::GetNew( const TYPE_ENTRY l_enType )
+LPENTRY CEMessagesContainer::GetNew( const TYPE_ENTRY entryType )
 {
   LPENTRY entryPtr = NULL;
-  switch ( l_enType )
+  switch ( entryType )
   {
     case TYPE_MESSAGE:
       entryPtr = new CEMessage;
@@ -96,12 +96,12 @@ void CEMessagesContainer::SetColumnsWidth( LPELISTCTRL llstCtrlPtr, int l_intWid
   llstCtrlPtr->SetColumnWidth( 1, l_intWidth - l_intListCtrlSize );
 }
 
-void CEMessagesContainer::AddMessage( LPCTSTR lp_strMessage, const TYPE_MESSAGE_ICON l_enType )
+void CEMessagesContainer::AddMessage( LPCTSTR lp_strMessage, const TYPE_MESSAGE_ICON entryType )
 {
   m_ceCriticalSection.Enter();
 
   LPMESSAGE lp_ceMessage = new CEMessage( lp_strMessage );
-  lp_ceMessage->SetIcon( l_enType );
+  lp_ceMessage->SetIcon( entryType );
   if ( IsUpdated() == FALSE )
   {
     m_intLastIndex = m_caEntrys.GetSize();
@@ -110,7 +110,7 @@ void CEMessagesContainer::AddMessage( LPCTSTR lp_strMessage, const TYPE_MESSAGE_
 
   if ( Core()->GetSystemSet()->m_boolBeepOnError )
   {
-    if ( l_enType == MICON_ERROR )
+    if ( entryType == MICON_ERROR )
     {
       if ( Core()->GetSystemSet()->m_boolBeepOnSpeaker )
       {

@@ -15,8 +15,8 @@ enum TYPE_ITEM
   TYPE_ITEM_ROOT = 3
 };
 
-class CEActionCopy;
-class CEAction7Zip;
+class ActionCopy;
+class Action7zip;
 
 class CEItem
 {
@@ -108,9 +108,9 @@ public:
   void GetPathByRoot( LPSTRING lp_csString, CEItemRoot* lp_ceItemRoot );
   void GetRelativePath( LPSTRING lp_csString );
 
-  virtual BOOL ActionZip( const LP7ZIP lp_ce7ZipFile, CEAction7Zip* lp_ceAction ) = 0;
-  virtual BOOL ActionCopy( CEItemRoot* lp_ceItemRoot, CEActionCopy* lp_ceAction ) = 0;
-  virtual BOOL RemoveLocaly( BOOL, CEActionDelete* ) = 0;
+  virtual BOOL ActionZip( const LP7ZIP lp_ce7ZipFile, LPACTION7ZIP lp_ceAction ) = 0;
+  virtual BOOL ActionCopy( CEItemRoot* lp_ceItemRoot, LPACTIONCOPY lp_ceAction ) = 0;
+  virtual BOOL RemoveLocaly( BOOL, ActionDelete* ) = 0;
 
   BOOL IsAccessible();
 

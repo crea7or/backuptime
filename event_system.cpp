@@ -1,5 +1,4 @@
 // Document modified at : Thursday, May 13, 2010 9:18:41 PM , by user : Pavel Sokolov , from computer : CREA7OR
-// CEEventSystem.cpp: implementation of the CEEventSystem class.
 #include "stdafx.h"
 #include "event_system.h"
 
@@ -31,7 +30,7 @@ LPENTRY EventSystem::GetNewCopy()
   return entryPtr;
 }
 
-BOOL EventSystem::Check( const EVENT_DATA* dataPtr, EVENT_RESULT& triggerResult )
+BOOL EventSystem::Check( const EVENT_DATA*, EVENT_RESULT& )
 {
   BOOL result = FALSE;
   return result;

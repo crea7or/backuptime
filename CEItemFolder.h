@@ -11,9 +11,9 @@ public:
   virtual ~CEItemFolder();
 
   virtual BOOL CreateLocaly( LPCTSTR lp_strFolderName );
-  virtual BOOL RemoveLocaly( BOOL l_boolRemoveReadOnly, CEActionDelete* lp_ceActionDelete );
-  virtual BOOL ActionCopy( CEItemRoot* lp_ceItemRoot, CEActionCopy* lp_ceAction );
-  virtual BOOL ActionZip( const LP7ZIP /*lp_ce7ZipFile*/, CEAction7Zip* /*lp_ceAction*/ )
+  virtual BOOL RemoveLocaly( BOOL l_boolRemoveReadOnly, LPACTIONDELETE lp_ceActionDelete );
+  virtual BOOL ActionCopy( CEItemRoot* lp_ceItemRoot, LPACTIONCOPY lp_ceAction );
+  virtual BOOL ActionZip( const LP7ZIP /*lp_ce7ZipFile*/, LPACTION7ZIP /*lp_ceAction*/ )
   {
     return TRUE;
   }

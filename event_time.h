@@ -1,5 +1,4 @@
 // Document modified at : Thursday, May 13, 2010 9:13:51 PM , by user : Pavel Sokolov , from computer : CREA7OR
-// CEEventTime.h: interface for the CEEventTime class.
 #pragma once
 
 #include "images.h"
