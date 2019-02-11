@@ -159,9 +159,9 @@ void EventTimeDialog::OnOK()
 
   CTime l_mfcTime( m_mfcDateCtrl.GetYear(), m_mfcDateCtrl.GetMonth(), m_mfcDateCtrl.GetDay(), m_mfcTimeCtrl.GetHour(), m_mfcTimeCtrl.GetMinute(), 0 );
 
-  if ( m_csAlias.IsEmpty())
+  if ( m_csDescription.IsEmpty())
   {
-    CEHelper::GetTDFormat( &l_mfcTime, &m_csAlias, TRUE );
+    CEHelper::GetTDFormat( &l_mfcTime, &m_csDescription, TRUE );
   }
 
   mp_ceEvent->SetAlias( m_csAlias );
@@ -235,7 +235,7 @@ void EventTimeDialog::OnOK()
     }
   }
 
-  mp_ceEvent->SetActivationTime( ( uint64_t )l_mfcTime.GetTime() );
+  mp_ceEvent->SetActivationTime(( uint64_t )l_mfcTime.GetTime() );
 
   CEDialog::OnOK();
 }

@@ -104,14 +104,13 @@ void EventTime::SetActivationTime( const CompactTime& time )
 {
   eventActivationTime = time;
   SYSTEMTIME st( time.ToSystemTime());
-  CEHelper::GetTimeDateFormat( &st, NULL, NULL, &m_csInfo, LOCALE_SSHORTDATE, TRUE );
+  CEHelper::GetTimeDateFormat( &st, NULL, NULL, &m_csDescription, LOCALE_SSHORTDATE, TRUE );
 }
 
 CompactTime EventTime::GetActivationTime() const
 {
   return eventActivationTime;
 }
-
 
 bool EventTime::Save( picojson::object& entryObject )
 {
@@ -129,7 +128,7 @@ bool EventTime::Load( picojson::object& entryObject )
 {
   Event::Load( entryObject );
 
-  eventActivationTime.SetFromMinutes(( uint32_t )picojson::getInt64( entryObject, "event_activation_time", 0 ));
+  eventActivationTime.SetFromMinutes(( uint64_t )picojson::getInt64( entryObject, "event_activation_time", 0 ));
   weekDaysFilter = ( WEEK_DAYS )picojson::getInt64( entryObject, "week_days_filter", 0 );
   periodicitySelected = ( PERIODICITY )picojson::getInt64( entryObject, "periodicity_selected", 0 );
   periodicityValue = ( uint32_t )picojson::getInt64( entryObject, "periodicity_value", 0 );
