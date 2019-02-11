@@ -16,17 +16,6 @@ ActionPlaySound::ActionPlaySound() : Action( TYPE_ACTION_PLAYSOUND )
 ActionPlaySound::~ActionPlaySound()
 {}
 
-ActionPlaySound& ActionPlaySound::operator=( const ActionPlaySound & actionObject )
-{
-  Entry::operator =( actionObject );
-  return *this;
-}
-
-ActionPlaySound::ActionPlaySound( const ActionPlaySound &actionObject ) // copy
-{
-  *this = actionObject;
-}
-
 LPENTRY ActionPlaySound::GetNewCopy()
 {
   LPACTIONPLAYSOUND entryPtr = new ActionPlaySound;
@@ -34,7 +23,7 @@ LPENTRY ActionPlaySound::GetNewCopy()
   return entryPtr;
 }
 
-BOOL ActionPlaySound::StartAction()
+BOOL ActionPlaySound::StartAction( const Job* )
 {
   BOOL result = FALSE;
   PlaySound( m_csInfo, NULL, SND_ASYNC | SND_FILENAME );

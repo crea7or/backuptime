@@ -18,8 +18,8 @@ protected:
 
   static UINT StartTheThread( LPVOID lp_voidWork );
 
-  CECriticalSection m_ccCriticalSection;
-  CEOArray < LPJOB > m_caWorks;
+  CECriticalSection criticalSection;
+  CEOArray < LPJOB > jobsArray;
 
 };
 

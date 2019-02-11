@@ -5,6 +5,8 @@
 #include "entry.h"
 #include "folders_container.h"
 
+class Job;
+
 class Action : public Entry
 {
 public:
@@ -12,7 +14,7 @@ public:
   virtual ~Action();
 
   virtual LPENTRY GetNewCopy() = 0;
-  virtual BOOL StartAction() = 0;
+  virtual BOOL StartAction( const Job* ) = 0;
   virtual BOOL GetListDispInfo( LVITEM* listItemPtr );
 
   virtual int GetImage()

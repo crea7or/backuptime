@@ -9,12 +9,9 @@ public:
   ActionPower();
   virtual ~ActionPower();
 
-  ActionPower& operator=( const ActionPower& actionObject );
-  ActionPower( const ActionPower &actionObject );
-
   LPENTRY GetNewCopy();
 
-  virtual BOOL StartAction();
+  virtual BOOL StartAction( const Job* );
   virtual BOOL Edit( DWORD );
 
   BOOL IsHibernate()

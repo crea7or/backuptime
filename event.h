@@ -32,13 +32,13 @@ struct EVENT_RESULT
   {
     type = TYPE_NULL;
     time = CompactTime();
-    string.clear();
     arrayOfStrings.clear();
+    eventName.clear();
   }
 
+  std::wstring eventName;
   TYPE_ENTRY type;
   CompactTime time;
-  std::wstring string;
   std::vector< std::wstring > arrayOfStrings;
 };
 
@@ -63,6 +63,7 @@ public:
 
 protected:
 
+  void FillResult( EVENT_RESULT& triggerResult );
   CompactTime lastActivationTime;
 
 };

@@ -66,7 +66,7 @@ LPENTRY ActionCopy::GetNewCopy()
   return entryPtr;
 }
 
-BOOL ActionCopy::StartAction()
+BOOL ActionCopy::StartAction( const Job* )
 {
   BOOL result = TRUE;
 
@@ -79,22 +79,22 @@ BOOL ActionCopy::StartAction()
   CalculateFullBackup( &l_stCurrentFileTime );
   // precalculate time of next backup
 
-  ItemsContainer l_ceItemsContainerSrc;
-  ItemsContainer l_ceItemsContainerDst;
-  l_ceItemsContainerSrc.AddFoldersContainer( GetSourceFolders());
-  l_ceItemsContainerDst.AddFoldersContainer( GetDestinationFolders(), FALSE );
+  ItemsContainer sourceItems;
+  ItemsContainer destinationItems;
+  sourceItems.AddFoldersContainer( GetSourceFolders());
+  destinationItems.AddFoldersContainer( GetDestinationFolders(), FALSE );
 
   CString l_csTemp, l_csMessage;
-  LPITEMROOT lp_ceItemRoot, lp_ceItemFromRoot;
+  LPITEMROOT itemRootPtr, itemFromRootPtr;
 
-  int l_intRootsCount = l_ceItemsContainerDst.GetSize();
-  int l_intCount = l_ceItemsContainerSrc.GetSize();
+  int l_intRootsCount = destinationItems.GetSize();
+  int l_intCount = sourceItems.GetSize();
   for ( int l_intInd = 0; l_intInd < l_intRootsCount; l_intInd++ )
   {
-    lp_ceItemRoot = l_ceItemsContainerDst.GetAt( l_intInd );
-    if ( lp_ceItemRoot->CreateLocaly( lp_ceItemRoot->GetName()))
+    itemRootPtr = destinationItems.GetAt( l_intInd );
+    if ( itemRootPtr->CreateLocaly( itemRootPtr->GetName()))
     {
-      if ( lp_ceItemRoot->IsAccessible())
+      if ( itemRootPtr->IsAccessible())
       {
         m_dword64CopiedFiles = 0;
         m_dword64NotCopiedFiles = 0;
@@ -102,8 +102,8 @@ BOOL ActionCopy::StartAction()
 
         for ( int l_intCnt = 0; l_intCnt < l_intCount; l_intCnt++ )
         {
-          lp_ceItemFromRoot = l_ceItemsContainerSrc.GetAt( l_intCnt );
-          if ( lp_ceItemFromRoot->ActionCopy( lp_ceItemRoot, this ) == FALSE )
+          itemFromRootPtr = sourceItems.GetAt( l_intCnt );
+          if ( itemFromRootPtr->ActionCopy( itemRootPtr, this ) == FALSE )
           {
             // to prevent error reset with next success
             result = FALSE;
@@ -112,7 +112,7 @@ BOOL ActionCopy::StartAction()
 
         CString l_csTemp, l_csMessage, l_csName, l_csSize;
         Core()->GetLanguage()->GetString( 0, 0x31, &l_csTemp );
-        lp_ceItemRoot->GetPath( &l_csName );
+        itemRootPtr->GetPath( &l_csName );
         CEHelper::MakeBytesSizeString( &l_csSize, m_dword64CopiedSize );
         l_csMessage.Format( l_csTemp, l_csName, m_dword64CopiedFiles, m_dword64NotCopiedFiles );
         l_csMessage += _T( " " ) + l_csSize;
@@ -123,7 +123,7 @@ BOOL ActionCopy::StartAction()
         result = FALSE;
         CString l_csTemp, l_csMessage, l_csName;
         Core()->GetLanguage()->GetString( 0, 0x30, &l_csTemp );
-        lp_ceItemRoot->GetPath( &l_csName );
+        itemRootPtr->GetPath( &l_csName );
         l_csMessage.Format( l_csTemp, l_csName );
         Core()->GetMessages()->AddMessage( l_csMessage, MICON_ERROR );
       }

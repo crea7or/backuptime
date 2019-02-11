@@ -1,6 +1,8 @@
 // Document modified at : Tuesday, April 27, 2010 1:26:56 AM , by user : Pavel Sokolov , from computer : CREA7OR
 #include "stdafx.h"
 #include "job.h"
+#include "schedule.h"
+#include "actions_container.h"
 
 #ifdef _DEBUG
 #undef THIS_FILE
@@ -17,12 +19,14 @@ Job::Job()
 Job::~Job()
 {}
 
-void Job::SetActions( const LPACTIONSCONTAINER lp_ceActionsContainer )
+void Job::SetSchedule( Schedule* schedulePtr )
 {
-  m_ceActionsContainer = *lp_ceActionsContainer;
+  m_ceActionsContainer = *schedulePtr->GetActions();
+  m_csName = schedulePtr->GetAlias();
+  triggerResult = schedulePtr->GetEventResult();
 }
 
-LPACTIONSCONTAINER Job::GetActions()
+const ActionsContainer* Job::GetActions() const
 {
   return &m_ceActionsContainer;
 }
@@ -37,19 +41,14 @@ BOOL Job::GetActive()
   return m_boolActive;
 }
 
-void Job::SetName( LPCTSTR lp_strName )
-{
-  m_csName = lp_strName;
-}
-
-LPCTSTR Job::GetName()
+LPCWSTR Job::GetScheduleName() const
 {
   return m_csName;
 }
 
 void Job::StartActions()
 {
-  m_ceActionsContainer.StartActions( GetName());
+  m_ceActionsContainer.StartActions( this );
 }
 
 void Job::SetThreadClass( CWinThread* lp_mfcThread )
@@ -60,4 +59,9 @@ void Job::SetThreadClass( CWinThread* lp_mfcThread )
 CWinThread* Job::GetThreadClass()
 {
   return mp_mfcWinThread;
+}
+
+EVENT_RESULT* Job::GetEventResult()
+{
+  return &triggerResult;
 }

@@ -16,19 +16,6 @@ ActionPause::ActionPause() : Action( TYPE_ACTION_PAUSE )
 
 ActionPause::~ActionPause()
 {
-
-}
-
-ActionPause::ActionPause( const ActionPause &actionObject ) // copy
-{
-  *this = actionObject;
-}
-
-ActionPause& ActionPause::operator=( const ActionPause & actionObject )
-{
-  Entry::operator =( actionObject );
-  m_dwordMilliseconds = actionObject.m_dwordMilliseconds;
-  return *this;
 }
 
 DWORD ActionPause::GetPause()
@@ -66,7 +53,7 @@ LPENTRY ActionPause::GetNewCopy()
   return entryPtr;
 }
 
-BOOL ActionPause::StartAction()
+BOOL ActionPause::StartAction( const Job* )
 {
   BOOL result = TRUE;
   Sleep( m_dwordMilliseconds );

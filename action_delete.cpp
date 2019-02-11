@@ -19,21 +19,6 @@ ActionDelete::ActionDelete() : Action( TYPE_ACTION_DELETE )
 ActionDelete::~ActionDelete()
 {}
 
-ActionDelete& ActionDelete::operator=( const ActionDelete& actionObject )
-{
-  Entry::operator =( actionObject );
-  m_boolDeleteFolders = actionObject.m_boolDeleteFolders;
-  m_ceSourceFolders = actionObject.m_ceSourceFolders;
-  m_boolDeleteReadOnly = actionObject.m_boolDeleteReadOnly;
-
-  return *this;
-}
-
-ActionDelete::ActionDelete( const ActionDelete& actionObject )
-{
-  *this = actionObject;
-}
-
 bool ActionDelete::Save( picojson::object& entryObject )
 {
   Action::Save( entryObject );
@@ -65,7 +50,7 @@ LPENTRY ActionDelete::GetNewCopy()
   return entryPtr;
 }
 
-BOOL ActionDelete::StartAction()
+BOOL ActionDelete::StartAction( const Job* )
 {
   BOOL result = TRUE;
   ItemsContainer l_ceItemsContainerSrc;

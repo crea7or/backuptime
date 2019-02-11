@@ -126,6 +126,11 @@ void  Schedule::StartActions()
   }
 }
 
+EVENT_RESULT Schedule::GetEventResult() const
+{
+  return triggerResult;
+}
+
 BOOL Schedule::Edit( DWORD )
 {
   BOOL result = FALSE;

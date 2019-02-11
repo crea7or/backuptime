@@ -9,12 +9,9 @@ public:
   ActionExecute();
   virtual ~ActionExecute();
 
-  ActionExecute& operator=( const ActionExecute& actionObject );
-  ActionExecute( const ActionExecute &actionObject );
-
   LPENTRY GetNewCopy();
 
-  virtual BOOL StartAction();
+  virtual BOOL StartAction( const Job* );
   virtual BOOL Edit( DWORD );
 
   LPCTSTR GetArguments();
@@ -25,7 +22,7 @@ public:
 
 protected:
 
-  CString m_csArguments;
+  std::wstring m_csArguments;
 
 };
 

@@ -301,17 +301,22 @@
 #define IDC_0F_BUTTON_HELP              415
 #define IDC_0F_STATIC_03                416
 #define IDC_0F_EDIT_CONFIGURATION       417
+#define IDC_0F_EDIT_ENV_CONFIG          417
 #define IDC_0F_STATIC_04                418
 #define IDC_0F_EDIT_PREVIEW             419
-#define IDC_0F_CHECK_REGISTRY           420
+#define IDC_0F_STATIC_05                420
 #define IDC_0F_COMBO_HKEY               421
 #define IDC_0F_STATIC_01                422
 #define IDC_0F_EDIT_VALUE               423
 #define IDC_0F_STATIC_02                424
 #define IDC_16_BUTTON_SOURCE_CUSTOM     425
+#define IDC_0F_EDIT_CONFIG_EVENT        425
 #define IDC_09_STATIC_SPLITTER          426
+#define IDC_0F_STATIC_06                426
 #define IDC_0F_STATIC_SEPARATOR         427
 #define IDC_0D_STATIC_SEPARATOR         428
+#define IDC_0F_EDIT_VALUE2              428
+#define IDC_0F_EDIT_KEY_PATH            428
 #define IDC_10_STATIC_SEPARATOR1        429
 #define IDC_10_STATIC_SEPARATOR2        430
 #define IDC_16_STATIC_SEPARATOR1        431
@@ -385,15 +390,18 @@
 #define IDC_20_CHECK_DISCONNECTED       503
 #define IDC_20_STATIC_03                505
 #define IDC_20_STATIC_04                506
+#define IDC_0F_RADIO_ENVIRONMENT        507
+#define IDC_0F_RADIO_REGISTRY           508
+#define IDC_0F_RADIO_EVENT              509
 
 // Next default values for new objects
 // 
 #ifdef APSTUDIO_INVOKED
 #ifndef APSTUDIO_READONLY_SYMBOLS
 #define _APS_3D_CONTROLS                     1
-#define _APS_NEXT_RESOURCE_VALUE        170
+#define _APS_NEXT_RESOURCE_VALUE        171
 #define _APS_NEXT_COMMAND_VALUE         0
-#define _APS_NEXT_CONTROL_VALUE         507
+#define _APS_NEXT_CONTROL_VALUE         508
 #define _APS_NEXT_SYMED_VALUE           502
 #endif
 #endif

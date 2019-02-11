@@ -19,22 +19,6 @@ ActionPower::ActionPower() : Action( TYPE_ACTION_POWER )
 ActionPower::~ActionPower()
 {}
 
-ActionPower& ActionPower::operator=( const ActionPower & actionObject )
-{
-  Entry::operator =( actionObject );
-
-  m_boolHibernate = actionObject.m_boolHibernate;
-  m_boolForce = actionObject.m_boolForce;
-  m_uintOperation = actionObject.m_uintOperation;
-
-  return *this;
-}
-
-ActionPower::ActionPower( const ActionPower &actionObject ) // copy
-{
-  *this = actionObject;
-}
-
 bool ActionPower::Save( picojson::object& entryObject )
 {
   Action::Save( entryObject );
@@ -64,7 +48,7 @@ LPENTRY ActionPower::GetNewCopy()
   return entryPtr;
 }
 
-BOOL ActionPower::StartAction()
+BOOL ActionPower::StartAction( const Job* )
 {
   BOOL result = FALSE;
 

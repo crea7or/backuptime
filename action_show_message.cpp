@@ -15,17 +15,6 @@ ActionShowMessage::ActionShowMessage() : Action( TYPE_ACTION_SHOWMESSAGE )
 ActionShowMessage::~ActionShowMessage()
 {}
 
-ActionShowMessage& ActionShowMessage::operator=( const ActionShowMessage & actionObject )
-{
-  Entry::operator =( actionObject );
-  return *this;
-}
-
-ActionShowMessage::ActionShowMessage( const ActionShowMessage &actionObject ) // copy
-{
-  *this = actionObject;
-}
-
 LPENTRY ActionShowMessage::GetNewCopy()
 {
   LPACTIONSHOWMESSAGE entryPtr = new ActionShowMessage;
@@ -33,7 +22,7 @@ LPENTRY ActionShowMessage::GetNewCopy()
   return entryPtr;
 }
 
-BOOL ActionShowMessage::StartAction()
+BOOL ActionShowMessage::StartAction( const Job* )
 {
   BOOL result = FALSE;
   CWnd* lp_mfcWnd = AfxGetMainWnd();

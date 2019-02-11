@@ -9,12 +9,9 @@ public:
   ActionDelete();
   virtual ~ActionDelete();
 
-  ActionDelete& operator=( const ActionDelete& actionObject );
-  ActionDelete( const ActionDelete& actionObject );
-
   LPENTRY GetNewCopy();
 
-  BOOL StartAction();
+  BOOL StartAction( const Job* );
   BOOL Edit( DWORD );
 
   LPFOLDERSCONTAINER GetSourceFolders()

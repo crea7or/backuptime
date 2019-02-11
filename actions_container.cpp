@@ -2,6 +2,7 @@
 #include "stdafx.h"
 #include "actions_container.h"
 #include "schedule.h"
+#include "job.h"
 
 #ifdef _DEBUG
 #undef THIS_FILE
@@ -119,28 +120,26 @@ void ActionsContainer::MoveUpAction( const LPELISTCTRL llstCtrlPtr )
   }
 }
 
-void ActionsContainer::StartActions( LPCTSTR lp_strName )
+void ActionsContainer::StartActions( const Job* jobPtr )
 {
-  LPACTION lp_ceAction;
+  LPACTION actionPtr;
   CString l_csString, l_csTemp, l_csTempT;
 
   Core()->GetLanguage()->GetString( 0x00, 0x10, &l_csTemp );
-  l_csString.Format( l_csTemp, lp_strName );
-  Core()->GetMessages()->AddMessage( l_csString, MICON_WARNING );
+  l_csString.Format( l_csTemp, jobPtr->GetScheduleName());
+  Core()->GetMessages()->AddMessage( l_csString, MICON_INFO );
 
   CEMMtimer l_ceTimer;
   l_ceTimer.StartTimer();
 
   m_dwordScheduleTime = l_ceTimer.GetTime();
 
-  lp_ceAction = dynamic_cast< LPACTION >( GetFirstEntry());
-  TYPE_MESSAGE_ICON entryType = MICON_WARNING;
-  while ( lp_ceAction != NULL )
+  actionPtr = dynamic_cast< LPACTION >( GetFirstEntry());
+  TYPE_MESSAGE_ICON entryType = MICON_INFO;
+  while ( actionPtr != NULL )
   {
-
     m_dwordActionTime = l_ceTimer.GetTime();
-
-    if ( lp_ceAction->StartAction())
+    if ( actionPtr->StartAction( jobPtr ))
     {
       Core()->GetLanguage()->GetString( 0x00, 0x14, &l_csTemp );
     }
@@ -149,29 +148,29 @@ void ActionsContainer::StartActions( LPCTSTR lp_strName )
       entryType = MICON_ERROR;
       Core()->GetLanguage()->GetString( 0x00, 0x15, &l_csTemp );
     }
-    l_csString.Format( l_csTemp, lp_strName, lp_ceAction->GetAlias());
+    l_csString.Format( l_csTemp, jobPtr->GetScheduleName(), actionPtr->GetAlias());
     Core()->GetMessages()->AddMessage( l_csString, entryType );
 
     m_dwordActionTime = l_ceTimer.GetTime() - m_dwordActionTime;
     Core()->GetLanguage()->GetString( 0x00, 0x2B, &l_csTemp );
     CEHelper::MakeTimeSizeString( &l_csTempT, m_dwordActionTime );
-    l_csString.Format( l_csTemp, lp_ceAction->GetAlias(), l_csTempT );
+    l_csString.Format( l_csTemp, actionPtr->GetAlias(), l_csTempT );
     Core()->GetMessages()->AddMessage( l_csString, MICON_INFO );
 
-    lp_ceAction = dynamic_cast< LPACTION >( GetNextEntry());
+    actionPtr = dynamic_cast< LPACTION >( GetNextEntry());
   };
 
   m_dwordScheduleTime = l_ceTimer.GetTime() - m_dwordScheduleTime;
 
   Core()->GetLanguage()->GetString( 0x00, 0x2C, &l_csTemp );
   CEHelper::MakeTimeSizeString( &l_csTempT, m_dwordScheduleTime );
-  l_csString.Format( l_csTemp, lp_strName, l_csTempT );
+  l_csString.Format( l_csTemp, jobPtr->GetScheduleName(), l_csTempT );
   Core()->GetMessages()->AddMessage( l_csString, MICON_INFO );
 
   l_ceTimer.StopTimer();
 
 
   Core()->GetLanguage()->GetString( 0x00, 0x11, &l_csTemp );
-  l_csString.Format( l_csTemp, lp_strName );
+  l_csString.Format( l_csTemp, jobPtr->GetScheduleName());
   Core()->GetMessages()->AddMessage( l_csString, MICON_WARNING );
 }

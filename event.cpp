@@ -63,3 +63,11 @@ bool Event::Load( picojson::object& entryObject )
 
   return true;
 }
+
+
+void Event::FillResult( EVENT_RESULT& triggerResult )
+{
+  triggerResult.type = TYPE_EVENT_SYSTEM;
+  triggerResult.time = lastActivationTime;
+  triggerResult.eventName = GetAlias();
+}

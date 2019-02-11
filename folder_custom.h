@@ -3,6 +3,13 @@
 
 #include "folder_dynamic.h"
 
+enum class CUSTOM_FOLDER_TYPE : uint8_t
+{
+  ENVIRONMENT = 0,
+  REGISTRY = 1,
+  EVENT_RESULT = 2,
+};
+
 class FolderCustom : public FolderDynamic
 {
 public:
@@ -12,41 +19,20 @@ public:
   virtual LPENTRY GetNewCopy();
   virtual LPCTSTR GetAlias();
 
-  void MakePreview( LPSTRING lp_csString, BOOL l_boolRegMode, LPCTSTR lp_strDescription, LPCTSTR lp_strInfo, BYTE l_byteHkey );
-
+  CString MakePreview( CUSTOM_FOLDER_TYPE customType, LPCWSTR lp_strDescription, LPCWSTR lp_strInfo, BYTE l_byteHkey );
   virtual BOOL Edit( DWORD l_dwordValue = 0 );
-
-  virtual int GetImage()
-  {
-    return ICON_FOLDER_CUSTOM;
-  };
-
-  BOOL GetRegMode()
-  {
-    return m_boolRegMode;
-  };
-
-  void SetRegMode( BOOL l_boolRegMode )
-  {
-    m_boolRegMode = l_boolRegMode;
-  };
-
-  BYTE GetHkey()
-  {
-    return m_byteHkey;
-  };
-
-  void SetHkey( BYTE l_byteHkey )
-  {
-    m_byteHkey = l_byteHkey;
-  };
+  virtual int GetImage();
+  CUSTOM_FOLDER_TYPE GetCustomType() const;
+  void SetCustomType( const CUSTOM_FOLDER_TYPE type );
+  BYTE GetHkey();
+  void SetHkey( BYTE l_byteHkey );
 
   virtual bool Save( picojson::object& entryObject );
   virtual bool Load( picojson::object& entryObject );
 
 protected:
 
-  BOOL m_boolRegMode;
+  CUSTOM_FOLDER_TYPE customType;
   BYTE m_byteHkey;
 
 };

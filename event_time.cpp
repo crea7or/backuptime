@@ -199,8 +199,7 @@ BOOL EventTime::Check( const EVENT_DATA* dataPtr, EVENT_RESULT& triggerResult )
 
   if ( result )
   {
-    triggerResult.time = lastActivationTime;
-    triggerResult.type = TYPE_EVENT_TIME;
+    FillResult( triggerResult );
   }
 
   return result;

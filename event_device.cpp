@@ -137,8 +137,8 @@ BOOL EventDevice::Check( const EVENT_DATA* dataPtr, EVENT_RESULT& triggerResult 
 
   if ( triggerResult.arrayOfStrings.size() > 0 )
   {
-    triggerResult.time = CompactTime();
-    triggerResult.type = TYPE_EVENT_DEVICE;
+    lastActivationTime = CompactTime();
+    FillResult( triggerResult );
     result = TRUE;
   }
 

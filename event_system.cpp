@@ -30,9 +30,13 @@ LPENTRY EventSystem::GetNewCopy()
   return entryPtr;
 }
 
-BOOL EventSystem::Check( const EVENT_DATA*, EVENT_RESULT& )
+BOOL EventSystem::Check( const EVENT_DATA*, EVENT_RESULT& triggerResult )
 {
   BOOL result = FALSE;
+  if ( result )
+  {
+    FillResult( triggerResult );
+  }
   return result;
 }
 

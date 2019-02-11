@@ -56,7 +56,7 @@ bool FolderDynamic::Load( picojson::object& entryObject )
 {
   FilesFolder::Load( entryObject );
 
-  m_csConfiguration = StringUtils::FromUtf8( picojson::getString( entryObject, "configuration", "" )).c_str();
+  m_csConfiguration = picojson::getWstring( entryObject, "configuration", L"" ).c_str();
 
   return true;
 }

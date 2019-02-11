@@ -20,9 +20,10 @@ public:
   };
   CButtonST	m_ctrlButtonHelp0F;
   CComboBox	m_mfcComboHkey;
-  CEAdvButton	m_ctrlRegistryData;
   CString	m_csDescription;
-  CString	m_csConfiguration;
+  CString	m_csEnvironmentConfig;
+  CString	m_csEventConfig;
+  CString	m_csRegistryPath;
   //}}AFX_DATA
 
 
@@ -36,8 +37,10 @@ protected:
 // Implementation
 protected:
 
-  void  ReCalculateLayout();
+  void EnableControl( UINT controlId, BOOL enable );
+  void ReCalculateLayout();
   LPFOLDERCUSTOM mp_ceFolder;
+  CUSTOM_FOLDER_TYPE customTypeNew;
 
   // Generated message map functions
   //{{AFX_MSG(FolderCustomDialog)
@@ -47,7 +50,7 @@ protected:
   afx_msg void OnButtonImport();
   afx_msg void OnButtonExport();
   afx_msg void ShowPreview();
-  afx_msg void OnCheckRegistry();
+  afx_msg CString RadioSelectorChagned();
   //}}AFX_MSG
   DECLARE_MESSAGE_MAP()
 };

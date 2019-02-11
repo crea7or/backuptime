@@ -9,12 +9,9 @@ public:
   ActionPlaySound();
   virtual ~ActionPlaySound();
 
-  ActionPlaySound& operator=( const ActionPlaySound& actionObject );
-  ActionPlaySound( const ActionPlaySound &actionObject );
-
   LPENTRY GetNewCopy();
 
-  virtual BOOL StartAction();
+  virtual BOOL StartAction( const Job* );
   virtual BOOL Edit( DWORD );
 
 };

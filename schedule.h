@@ -33,6 +33,8 @@ public:
     m_boolDeleteAfterEvent = l_boolDeleteAfterEvent;
   };
 
+  EVENT_RESULT GetEventResult() const;
+
   virtual bool Save( picojson::object& entryObject );
   virtual bool Load( picojson::object& entryObject );
 

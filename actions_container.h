@@ -11,6 +11,7 @@
 #include "action_pause.h"
 #include "action_power.h"
 
+class Job;
 class Schedule;
 
 class ActionsContainer : public AbstractContainer
@@ -26,7 +27,7 @@ public:
 
   void AddListCtrlColumns( CEListCtrl* llstCtrlPtr, const BOOL l_boolTwoColumns = TRUE );
   virtual void SetColumnsWidth( LPELISTCTRL, int = 0 );
-  void StartActions( LPCTSTR lp_strName );
+  void StartActions( const Job* jobPtr );
   virtual LPENTRY GetNew( const TYPE_ENTRY );
 
   DWORD m_dwordScheduleTime;

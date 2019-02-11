@@ -9,12 +9,9 @@ public:
   ActionPause();
   virtual ~ActionPause();
 
-  ActionPause& operator=( const ActionPause& actionObject );
-  ActionPause( const ActionPause &actionObject );
-
   LPENTRY GetNewCopy();
 
-  virtual BOOL StartAction();
+  virtual BOOL StartAction( const Job* );
   virtual BOOL Edit( DWORD );
 
   DWORD GetPause();

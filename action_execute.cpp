@@ -15,35 +15,23 @@ ActionExecute::ActionExecute() : Action( TYPE_ACTION_EXECUTE )
 ActionExecute::~ActionExecute()
 {}
 
-ActionExecute::ActionExecute( const ActionExecute &actionObject ) // copy
-{
-  *this = actionObject;
-}
-
-ActionExecute& ActionExecute::operator=( const ActionExecute & actionObject )
-{
-  Entry::operator =( actionObject );
-  m_csArguments = actionObject.m_csArguments;
-  return *this;
-}
-
 LPCTSTR ActionExecute::GetArguments()
 {
-  return m_csArguments;
+  return m_csArguments.c_str();
 }
 
-void ActionExecute::SetArguments( LPCTSTR lp_strArguments )
+void ActionExecute::SetArguments( LPCTSTR arguments )
 {
-  m_csArguments = lp_strArguments;
+  m_csArguments = arguments;
 }
 
 bool ActionExecute::Save( picojson::object& entryObject )
 {
   Action::Save( entryObject );
 
-  if ( m_csArguments.GetLength() > 0 )
+  if ( m_csArguments.length() > 0 )
   {
-    entryObject[ "arguments" ] = picojson::value( picojson::value( StringUtils::ToUtf8( std::wstring( m_csArguments.operator LPCWSTR()))));
+    entryObject[ "arguments" ] = picojson::value( StringUtils::ToUtf8( m_csArguments ));
   }
 
   return true;
@@ -65,10 +53,10 @@ LPENTRY ActionExecute::GetNewCopy()
   return entryPtr;
 }
 
-BOOL ActionExecute::StartAction()
+BOOL ActionExecute::StartAction( const Job* )
 {
   BOOL result = FALSE;
-  ShellExecute( NULL, _T( "open" ), m_csInfo, m_csArguments, NULL, SW_SHOWNORMAL );
+  ShellExecute( NULL, _T( "open" ), m_csInfo, m_csArguments.c_str(), NULL, SW_SHOWNORMAL );
   result = TRUE;
   return result;
 }

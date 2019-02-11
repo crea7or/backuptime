@@ -9,12 +9,9 @@ public:
   ActionShowMessage();
   virtual ~ActionShowMessage();
 
-  ActionShowMessage& operator=( const ActionShowMessage& actionObject );
-  ActionShowMessage( const ActionShowMessage &actionObject );
-
   LPENTRY GetNewCopy();
 
-  BOOL StartAction();
+  BOOL StartAction( const Job* );
   BOOL Edit( DWORD );
 };
 

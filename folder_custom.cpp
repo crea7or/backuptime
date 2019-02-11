@@ -13,7 +13,7 @@ static char THIS_FILE[] = __FILE__;
 FolderCustom::FolderCustom()
 {
   m_enType = TYPE_FOLDER_CUSTOM;
-  m_boolRegMode = FALSE;
+  customType = CUSTOM_FOLDER_TYPE::ENVIRONMENT;
   m_byteHkey = 0;
 }
 
@@ -27,12 +27,40 @@ LPENTRY FolderCustom::GetNewCopy()
   return entryPtr;
 }
 
+int FolderCustom::GetImage()
+{
+  return ICON_FOLDER_CUSTOM;
+}
+
+CUSTOM_FOLDER_TYPE FolderCustom::GetCustomType() const
+{
+  return customType;
+}
+
+void FolderCustom::SetCustomType( const CUSTOM_FOLDER_TYPE type )
+{
+  customType = type;
+}
+
+BYTE FolderCustom::GetHkey()
+{
+  return m_byteHkey;
+}
+
+void FolderCustom::SetHkey( BYTE l_byteHkey )
+{
+  m_byteHkey = l_byteHkey;
+}
+
 bool FolderCustom::Save( picojson::object& entryObject )
 {
   FolderDynamic::Save( entryObject );
 
-  entryObject[ "hkey" ] = picojson::value(( int64_t )m_byteHkey );
-  entryObject[ "registry_mode" ] = picojson::value( m_boolRegMode ? true : false );
+  entryObject[ "custom_type" ] = picojson::value( ( int64_t )customType );
+  if ( customType == CUSTOM_FOLDER_TYPE::REGISTRY )
+  {
+    entryObject[ "hkey" ] = picojson::value( ( int64_t )m_byteHkey );
+  }
 
   return true;
 }
@@ -41,12 +69,14 @@ bool FolderCustom::Load( picojson::object& entryObject )
 {
   FolderDynamic::Load( entryObject );
 
-  m_byteHkey = ( BYTE )picojson::getInt64( entryObject, "hkey", 0 );
-  m_boolRegMode = ( BOOL )picojson::getBool( entryObject, "registry_mode", false );
+  customType = ( CUSTOM_FOLDER_TYPE )picojson::getInt64( entryObject, "custom_type", 0 );
+  if ( customType == CUSTOM_FOLDER_TYPE::REGISTRY )
+  {
+    m_byteHkey = ( BYTE ) picojson::getInt64( entryObject, "custom_type", 0 );
+  }
 
   return true;
 }
-
 
 BOOL FolderCustom::Edit( DWORD l_dwordValue )
 {
@@ -72,47 +102,53 @@ BOOL FolderCustom::Edit( DWORD l_dwordValue )
   return result;
 }
 
-
 LPCTSTR FolderCustom::GetAlias()
 {
-  MakePreview( &m_csAlias, m_boolRegMode, m_csDescription, m_csConfiguration, m_byteHkey );
+  m_csAlias = MakePreview( customType, m_csDescription, m_csConfiguration, m_byteHkey );
   return Entry::GetAlias();
 }
 
-void FolderCustom::MakePreview( LPSTRING lp_csString, BOOL l_boolRegMode, LPCTSTR lp_strDescription, LPCTSTR lp_strConfiguration, BYTE l_byteHkey )
+CString FolderCustom::MakePreview( CUSTOM_FOLDER_TYPE customType, LPCWSTR descriptionPtr, LPCWSTR configurationPtr, BYTE hkeyValue )
 {
-  TCHAR l_tcharValue[ 1024 ];
-  DWORD l_dwordValue = 1024;
-  memset( l_tcharValue, 0, l_dwordValue );
+  CString result;
+  wchar_t envValue[ 1024 ];
+  DWORD envValueSize = sizeof( envValue );
+  memset( envValue, 0, envValueSize );
 
-  if ( l_boolRegMode )
+  if ( customType == CUSTOM_FOLDER_TYPE::REGISTRY )
   {
-    HKEY l_hkRoot;
-    HKEY l_hkKey;
-    switch ( l_byteHkey )
+    HKEY hkeyRoot;
+    HKEY hkeyValueKey;
+    switch ( hkeyValue )
     {
       case 1:
-        l_hkRoot = HKEY_LOCAL_MACHINE;
+        hkeyRoot = HKEY_LOCAL_MACHINE;
         break;
       case 2:
-        l_hkRoot = HKEY_CLASSES_ROOT;
+        hkeyRoot = HKEY_CLASSES_ROOT;
         break;
       default:
-        l_hkRoot = HKEY_CURRENT_USER;
+        hkeyRoot = HKEY_CURRENT_USER;
         break;
 
     };
-    if ( RegOpenKeyEx( l_hkRoot, lp_strConfiguration, 0, KEY_QUERY_VALUE, &l_hkKey ) == ERROR_SUCCESS )
+    if ( RegOpenKeyEx( hkeyRoot, configurationPtr, 0, KEY_QUERY_VALUE, &hkeyValueKey ) == ERROR_SUCCESS )
     {
-      RegQueryValueEx( l_hkKey, lp_strDescription, NULL, NULL, LPBYTE( l_tcharValue ), &l_dwordValue );
-      RegCloseKey( l_hkKey );
+      RegQueryValueEx( hkeyValueKey, descriptionPtr, NULL, NULL, LPBYTE( envValue ), &envValueSize );
+      RegCloseKey( hkeyValueKey );
     }
+    result = envValue;
   }
-  else
+  else if ( customType == CUSTOM_FOLDER_TYPE::ENVIRONMENT )
   {
-    /*DWORD l_dwordVal = */
-    ExpandEnvironmentStrings( lp_strConfiguration, l_tcharValue, l_dwordValue );
-    //		l_csReturn = l_tcharValue;
+     ExpandEnvironmentStrings( configurationPtr, envValue, envValueSize );
+     result = envValue;
   }
-  *lp_csString = l_tcharValue;
+  else if ( customType == CUSTOM_FOLDER_TYPE::EVENT_RESULT )
+  {
+    result = L"EVENT_RESULT\\";
+    result += configurationPtr;
+  }
+
+  return result;
 }

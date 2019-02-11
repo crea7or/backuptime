@@ -15,7 +15,7 @@ public:
 
   LPENTRY GetNewCopy();
 
-  BOOL StartAction();
+  BOOL StartAction( const Job* );
   BOOL Edit( DWORD );
 
   virtual bool Save( picojson::object& entryObject );

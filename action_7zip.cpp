@@ -65,7 +65,7 @@ LPENTRY Action7zip::GetNewCopy()
   return entryPtr;
 }
 
-BOOL Action7zip::StartAction()
+BOOL Action7zip::StartAction( const Job* )
 {
   BOOL result = TRUE;
 
