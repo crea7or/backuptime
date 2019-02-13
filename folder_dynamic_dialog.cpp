@@ -115,15 +115,32 @@ void FolderDynamicDialog::OnButtonBrowse()
   }
 }
 
+// need to catch the erros in time formattiong CRT
+void emptyInvalidParameterHandler( const wchar_t* expression, const wchar_t* function, const wchar_t* file, unsigned int line, uintptr_t pReserved )
+{
+  // do nothing
+}
+
 void FolderDynamicDialog::ShowPreview()
 {
   UpdateData();
   CTime l_mfcTime;
   l_mfcTime = CTime::GetCurrentTime();
-  CString l_csPreview( " " ), l_csConfiguration;
+  CString l_csPreview( L" " ), l_csConfiguration;
   l_csPreview += m_csDescription;
   CEHelper::CompleteSlash( &l_csPreview );
+  //
+  // _tcsftime
+  // set new handler to catch formatting errors
+  _invalid_parameter_handler oldHandler, newHandler;
+  newHandler = emptyInvalidParameterHandler;
+  oldHandler = _set_invalid_parameter_handler( newHandler );
+  //
   l_csConfiguration = l_mfcTime.Format( m_csConfiguration );
+  //
+  // restore original handler
+  _set_invalid_parameter_handler( oldHandler );
+  //
   CEFile::ReplaceBadSymbols( &l_csConfiguration );
   l_csPreview += l_csConfiguration;
   SetDlgItemText( IDC_0D_STATIC_03, l_csPreview );
@@ -133,7 +150,6 @@ void FolderDynamicDialog::ConfigurationChanged()
 {
   ShowPreview();
 }
-
 
 void  FolderDynamicDialog::ReCalculateLayout()
 {
