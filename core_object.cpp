@@ -123,7 +123,7 @@ BOOL CoreObject::Start()
   return result;
 }
 
-BOOL CoreObject::SerializeContainer( LPCTSTR lp_strFilename, LPABSTRACTCONTAINER lp_ceContainer, BOOL l_boolStore )
+BOOL CoreObject::SerializeContainer( LPCTSTR lp_strFilename, LPABSTRACTCONTAINER containerPtr, BOOL l_boolStore )
 {
   BOOL result = FALSE;
   CString l_csFilePath, l_csOldFilePath, l_csNewFilePath;
@@ -143,7 +143,7 @@ BOOL CoreObject::SerializeContainer( LPCTSTR lp_strFilename, LPABSTRACTCONTAINER
 
   if ( l_boolStore )
   {
-    lp_ceContainer->Save( json.get<picojson::object>(), "schedules" );
+    containerPtr->Save( json.get<picojson::object>(), "schedules" );
     HANDLE file = CreateFile( l_csNewFilePath.GetString(), GENERIC_READ | GENERIC_WRITE, 0, NULL, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL );
     if ( file != INVALID_HANDLE_VALUE )
     {
@@ -170,7 +170,7 @@ BOOL CoreObject::SerializeContainer( LPCTSTR lp_strFilename, LPABSTRACTCONTAINER
           std::string err = picojson::parse( json, jsonString );
           if ( err.empty() && json.is<picojson::object>() )
           {
-            lp_ceContainer->Load( json.get<picojson::object>(), "schedules" );
+            containerPtr->Load( json.get<picojson::object>(), "schedules" );
             result = TRUE;
           }
         }

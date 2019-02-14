@@ -10,7 +10,7 @@ public:
   SchedulesContainer();
   virtual ~SchedulesContainer();
 
-  void Check( const EVENT_DATA* dataPtr );
+  void Check( const EVENT_DATA& eventData );
 
   void AddListCtrlColumns( LPELISTCTRL llstCtrlPtr, const BOOL l_boolTwoColumns = TRUE );
   virtual void SetColumnsWidth( LPELISTCTRL, int = 0 );

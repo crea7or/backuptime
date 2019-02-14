@@ -12,7 +12,7 @@ public:
   EventsContainer();
   virtual ~EventsContainer();
 
-  BOOL Check( const EVENT_DATA* dataPtr, EVENT_RESULT& triggerResult );
+  BOOL Check( const EVENT_DATA& eventData, EVENT_RESULT& triggerResult );
 
   virtual void SetColumnsWidth( LPELISTCTRL, int = 0 );
   void AddListCtrlColumns( CEListCtrl* llstCtrlPtr, const BOOL l_boolTwoColumns = TRUE );

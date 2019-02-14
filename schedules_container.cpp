@@ -66,7 +66,7 @@ void SchedulesContainer::SetColumnsWidth( LPELISTCTRL listCtrlPtr, int l_intWidt
   listCtrlPtr->SetColumnWidth( 3, l_intWidth - ( l_intListCtrlSize * 3 ));
 }
 
-void SchedulesContainer::Check( const EVENT_DATA* dataPtr )
+void SchedulesContainer::Check( const EVENT_DATA& eventData )
 {
   LPSCHEDULE schedulePtr;
   schedulePtr = dynamic_cast< LPSCHEDULE >( GetFirstEntry() );
@@ -74,7 +74,7 @@ void SchedulesContainer::Check( const EVENT_DATA* dataPtr )
   {
     if ( schedulePtr->IsActive() )
     {
-      if ( schedulePtr->Check( dataPtr ) )
+      if ( schedulePtr->Check( eventData ) )
       {
         if ( schedulePtr->IsDeleteAfterEvent() )
         {

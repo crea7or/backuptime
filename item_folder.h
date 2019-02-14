@@ -11,7 +11,7 @@ public:
 
   virtual BOOL CreateLocaly( LPCTSTR lp_strFolderName );
   virtual BOOL RemoveLocaly( BOOL l_boolRemoveReadOnly, LPACTIONDELETE lp_ceActionDelete );
-  virtual BOOL ActionCopy( ItemRoot* lp_ceItemRoot, LPACTIONCOPY lp_ceAction );
+  virtual BOOL ActionCopy( ItemRoot* itemRootPtr, LPACTIONCOPY lp_ceAction );
   virtual BOOL ActionZip( const LP7ZIP /*lp_ce7ZipFile*/, LPACTION7ZIP /*lp_ceAction*/ )
   {
     return TRUE;
@@ -23,7 +23,7 @@ protected:
 
   ItemFolder* GetRoot();
 
-  virtual BOOL AddItem( const LPITEM lp_ceItem );
+  virtual BOOL AddItem( const LPITEM itemPtr );
 };
 
 typedef ItemFolder* LPITEMFOLDER;

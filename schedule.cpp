@@ -103,10 +103,10 @@ BOOL Schedule::GetListDispInfo( LVITEM* listItemPtr )
   return result;
 }
 
-BOOL Schedule::Check( const EVENT_DATA* dataPtr )
+BOOL Schedule::Check( const EVENT_DATA& eventData )
 {
   triggerResult.Reset();
-  BOOL result = m_ceEvents.Check( dataPtr, triggerResult );
+  BOOL result = m_ceEvents.Check( eventData, triggerResult );
   if ( result )
   {
     // start action if any event match

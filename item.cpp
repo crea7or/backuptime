@@ -38,18 +38,18 @@ void Item::GetPath( LPSTRING lp_csString )
   *lp_csString += GetName();
 }
 
-void Item::GetPathByRoot( LPSTRING lp_csString, ItemRoot* lp_ceItemRoot )
+void Item::GetPathByRoot( LPSTRING lp_csString, ItemRoot* itemRootPtr )
 {
   if ( GetParentFolder() != NULL )
   {
-    GetParentFolder()->GetPathByRoot( lp_csString, lp_ceItemRoot );
+    GetParentFolder()->GetPathByRoot( lp_csString, itemRootPtr );
     CEHelper::CompleteSlash( lp_csString );
     *lp_csString += GetName();
   }
   else
   {
     CEHelper::CompleteSlash( lp_csString );
-    *lp_csString += lp_ceItemRoot->GetName();
+    *lp_csString += itemRootPtr->GetName();
   }
 }
 

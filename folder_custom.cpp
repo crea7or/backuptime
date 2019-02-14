@@ -42,7 +42,7 @@ void FolderCustom::SetCustomType( const CUSTOM_FOLDER_TYPE type )
   customType = type;
 }
 
-BYTE FolderCustom::GetHkey()
+BYTE FolderCustom::GetHkey() const
 {
   return m_byteHkey;
 }

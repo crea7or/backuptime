@@ -147,15 +147,15 @@ BOOL EventTime::GetListDispInfo( LVITEM* listItemPtr )
   return result;
 }
 
-BOOL EventTime::Check( const EVENT_DATA* dataPtr, EVENT_RESULT& triggerResult )
+BOOL EventTime::Check( const EVENT_DATA& eventData, EVENT_RESULT& triggerResult )
 {
   BOOL result = FALSE;
 
   // avoid double check
-  if ( lastActivationTime != dataPtr->time )
+  if ( lastActivationTime != eventData.time )
   {
     // check for week day filter - pass if match
-    if ( CheckForWeekDay( dataPtr->time.GetDayOfWeek()) )
+    if ( CheckForWeekDay( eventData.time.GetDayOfWeek()) )
     {
       if ( periodicitySelected != PERIODICITY::NO_PERIODICITY )
       {
@@ -164,22 +164,22 @@ BOOL EventTime::Check( const EVENT_DATA* dataPtr, EVENT_RESULT& triggerResult )
              periodicitySelected == PERIODICITY::HOURS ||
              periodicitySelected == PERIODICITY::MINUTES )
         {
-          uint64_t period = dataPtr->time.GetInMinutes() - eventActivationTime.GetInMinutes();
+          uint64_t period = eventData.time.GetInMinutes() - eventActivationTime.GetInMinutes();
           uint64_t periodicity = GetPeriodicityMinutes();
           uint64_t match = period / periodicity;
           // if divides without reminder - activate
           if (( match * periodicity ) == period )
           {
-            lastActivationTime = dataPtr->time;
+            lastActivationTime = eventData.time;
             result = TRUE;
           }
         }
         else
         {
           // compare that the year or month is not the same and others are the same
-          if ( CompareTimes( dataPtr->time, eventActivationTime ) )
+          if ( CompareTimes( eventData.time, eventActivationTime ) )
           {
-            lastActivationTime = dataPtr->time;
+            lastActivationTime = eventData.time;
             result = TRUE;
           }
         }
@@ -187,9 +187,9 @@ BOOL EventTime::Check( const EVENT_DATA* dataPtr, EVENT_RESULT& triggerResult )
       else
       {
         // no periodicity, just compare times and activate if they are match
-        if ( dataPtr->time == eventActivationTime )
+        if ( eventData.time == eventActivationTime )
         {
-          lastActivationTime = dataPtr->time;
+          lastActivationTime = eventData.time;
           result = TRUE;
         }
       }

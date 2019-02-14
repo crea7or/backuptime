@@ -31,7 +31,7 @@ void ItemRoot::SetUp( LPFOLDER lp_ceFolder, BOOL l_boolEnumerate )
       if ( CEFile::GetStatus( GetName(), &l_stData ))
       {
         CString l_csNewFolder, l_csRootName;
-        LPITEMFOLDER lp_ceItemFolder;
+        LPITEMFOLDER itemPtrFolder;
         int l_intSlashIndex;
         l_intSlashIndex = m_csName.ReverseFind( 0x005C ); //    \ <- symbol is 0x5C
         if ( l_intSlashIndex != -1 )
@@ -39,11 +39,11 @@ void ItemRoot::SetUp( LPFOLDER lp_ceFolder, BOOL l_boolEnumerate )
           l_csNewFolder = m_csName.Right( m_csName.GetLength() - l_intSlashIndex - 1 );
           l_csRootName = m_csName.Left( l_intSlashIndex );
           SetName( l_csRootName );
-          lp_ceItemFolder = new ItemFolder;
-          lp_ceItemFolder->SetFindData( &l_stData );
-          lp_ceItemFolder->SetParentFolder( this );
-          AddItem( lp_ceItemFolder );
-          lp_ceItemFolder->EnumLocalFolder( mp_ceOwnerFolder->GetSubFolders());
+          itemPtrFolder = new ItemFolder;
+          itemPtrFolder->SetFindData( &l_stData );
+          itemPtrFolder->SetParentFolder( this );
+          AddItem( itemPtrFolder );
+          itemPtrFolder->EnumLocalFolder( mp_ceOwnerFolder->GetSubFolders());
         }
       }
     }
@@ -132,13 +132,13 @@ BOOL ItemRoot::CreateLocaly( LPCTSTR lp_strFolderName )
   return result;
 }
 
-BOOL ItemRoot::ActionCopy( ItemRoot* lp_ceItemRoot, LPACTIONCOPY lp_ceAction )
+BOOL ItemRoot::ActionCopy( ItemRoot* itemRootPtr, LPACTIONCOPY lp_ceAction )
 {
   BOOL result = TRUE;
   int l_intCount = m_caItems.GetSize();
   for ( int l_intCnt = 0; l_intCnt < l_intCount; l_intCnt++ )
   {
-    if ( !m_caItems[ l_intCnt ]->ActionCopy( lp_ceItemRoot, lp_ceAction ))
+    if ( !m_caItems[ l_intCnt ]->ActionCopy( itemRootPtr, lp_ceAction ))
     {
       result = FALSE;
     }

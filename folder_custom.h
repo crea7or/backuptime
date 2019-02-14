@@ -24,7 +24,7 @@ public:
   virtual int GetImage();
   CUSTOM_FOLDER_TYPE GetCustomType() const;
   void SetCustomType( const CUSTOM_FOLDER_TYPE type );
-  BYTE GetHkey();
+  BYTE GetHkey() const;
   void SetHkey( BYTE l_byteHkey );
 
   virtual bool Save( picojson::object& entryObject );

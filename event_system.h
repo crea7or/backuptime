@@ -11,7 +11,7 @@ public:
   virtual ~EventSystem();
 
   LPENTRY GetNewCopy();
-  virtual BOOL Check( const EVENT_DATA*, EVENT_RESULT& );
+  virtual BOOL Check( const EVENT_DATA&, EVENT_RESULT& );
   virtual BOOL Edit( DWORD = 0 )
   {
     return FALSE;

@@ -18,12 +18,12 @@ ItemFolder::ItemFolder( ItemFolder* lp_ceParentItemFolder ) : Item( lp_ceParentI
 ItemFolder::~ItemFolder()
 {}
 
-BOOL ItemFolder::AddItem( const LPITEM lp_ceItem )
+BOOL ItemFolder::AddItem( const LPITEM itemPtr )
 {
   BOOL result = FALSE;
   if ( GetParentFolder() != NULL )
   {
-    GetParentFolder()->AddItem( lp_ceItem );
+    GetParentFolder()->AddItem( itemPtr );
     result = TRUE;
   }
   return result;
@@ -70,12 +70,12 @@ void ItemFolder::EnumLocalFolder( BOOL l_boolEnumerateSubFolders )
   CEHelper::CompleteSlash( &l_csRequest );
   l_csRequest += _T( "*.*" );
   WIN32_FIND_DATA l_stFindFileData;
-  LPITEMFOLDER lp_ceItemFolder;
-  LPITEMFILE lp_ceItemFile;
+  LPITEMFOLDER itemPtrFolder;
+  LPITEMFILE itemPtrFile;
   BOOL l_boolFilterPass;
 
-  LPITEMROOT lp_ceItemRoot = dynamic_cast< LPITEMROOT >( GetRoot());
-  LPFILTERSCONTAINER lp_ceFilters = lp_ceItemRoot->GetFilters();
+  LPITEMROOT itemRootPtr = dynamic_cast< LPITEMROOT >( GetRoot());
+  LPFILTERSCONTAINER lp_ceFilters = itemRootPtr->GetFilters();
 
   l_hHandle = FindFirstFile( l_csRequest, &l_stFindFileData );
   while ( l_hHandle != INVALID_HANDLE_VALUE )  // First file find for enumeration
@@ -96,10 +96,10 @@ void ItemFolder::EnumLocalFolder( BOOL l_boolEnumerateSubFolders )
           }
           if ( l_boolFilterPass )
           {
-            lp_ceItemFolder = new ItemFolder( this );
-            lp_ceItemFolder->SetFindData( &l_stFindFileData );
-            AddItem( lp_ceItemFolder );
-            lp_ceItemFolder->EnumLocalFolder();
+            itemPtrFolder = new ItemFolder( this );
+            itemPtrFolder->SetFindData( &l_stFindFileData );
+            AddItem( itemPtrFolder );
+            itemPtrFolder->EnumLocalFolder();
           }
         }
       }
@@ -112,9 +112,9 @@ void ItemFolder::EnumLocalFolder( BOOL l_boolEnumerateSubFolders )
         }
         if ( l_boolFilterPass )
         {
-          lp_ceItemFile = new ItemFile( this );
-          lp_ceItemFile->SetFindData( &l_stFindFileData );
-          AddItem( lp_ceItemFile );
+          itemPtrFile = new ItemFile( this );
+          itemPtrFile->SetFindData( &l_stFindFileData );
+          AddItem( itemPtrFile );
         }
       }
     }
@@ -126,13 +126,13 @@ void ItemFolder::EnumLocalFolder( BOOL l_boolEnumerateSubFolders )
   FindClose( l_hHandle );
 }
 
-BOOL ItemFolder::ActionCopy( ItemRoot* lp_ceItemRoot, LPACTIONCOPY /*lp_ceAction*/ )
+BOOL ItemFolder::ActionCopy( ItemRoot* itemRootPtr, LPACTIONCOPY /*lp_ceAction*/ )
 {
   BOOL result = FALSE;
   CString l_csFolderFrom, l_csFolderTo;
   GetPath( &l_csFolderFrom );
 
-  GetPathByRoot( &l_csFolderTo, lp_ceItemRoot );
+  GetPathByRoot( &l_csFolderTo, itemRootPtr );
   result = CreateLocaly( l_csFolderTo );
   if ( result )
   {

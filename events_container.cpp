@@ -81,16 +81,16 @@ void EventsContainer::SetColumnsWidth( LPELISTCTRL listCtrlPtr, int l_intWidth )
   listCtrlPtr->SetColumnWidth( 1, l_intWidth - listCtrlSize );
 }
 
-BOOL EventsContainer::Check( const EVENT_DATA* dataPtr, EVENT_RESULT& triggerResult )
+BOOL EventsContainer::Check( const EVENT_DATA& eventData, EVENT_RESULT& triggerResult )
 {
   BOOL result = FALSE;
   LPEVENT eventPtr = dynamic_cast< LPEVENT >( GetFirstEntry() );
   while ( eventPtr != NULL )
   {
-    if ( eventPtr->GetType() == dataPtr->type )
+    if ( eventPtr->GetType() == eventData.type )
     {
       triggerResult.Reset();
-      result = eventPtr->Check( dataPtr, triggerResult );
+      result = eventPtr->Check( eventData, triggerResult );
       if ( result )
       {
         // event triggered

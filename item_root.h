@@ -17,7 +17,7 @@ public:
   void SetUp( LPFOLDER lp_ceFolder, BOOL l_boolEnumerate = TRUE );
   virtual BOOL CreateLocaly( LPCTSTR lp_strFolderName );
   virtual BOOL ActionZip( const LP7ZIP lp_ce7ZipFile, LPACTION7ZIP lp_ceAction );
-  virtual BOOL ActionCopy( ItemRoot* lp_ceItemRoot, LPACTIONCOPY lp_ceAction );
+  virtual BOOL ActionCopy( ItemRoot* itemRootPtr, LPACTIONCOPY lp_ceAction );
 
   LPFILTERSCONTAINER GetFilters();
 
@@ -28,9 +28,9 @@ protected:
     return mp_ceOwnerFolder;
   };
 
-  virtual BOOL AddItem( const LPITEM lp_ceItem )
+  virtual BOOL AddItem( const LPITEM itemPtr )
   {
-    m_caItems.Add( lp_ceItem );
+    m_caItems.Add( itemPtr );
     return TRUE;
   };
 

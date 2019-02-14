@@ -405,7 +405,7 @@ void CBackUpDlg::OnTimer( UINT nIDEvent )
     EVENT_DATA data;
     data.type = TYPE_EVENT_TIME;
     // data.time contains current time
-    Core()->GetSchedules()->Check( &data );
+    Core()->GetSchedules()->Check( data );
 
     //Core()->GetSchedules()->Check( &l_mfcTimeCheck );
     Core()->GetJobs()->FreeMemory();
@@ -533,11 +533,34 @@ LRESULT CBackUpDlg::OnDeviceChange( WPARAM wParam, LPARAM lParam )
 {
   EVENT_DATA data;
   data.type = TYPE_EVENT_DEVICE;
-  data.message = WM_DEVICECHANGE;
-  data.wParam = wParam;
-  data.lParam = lParam;
+  data.message = ( UINT )wParam;
 
-  Core()->GetSchedules()->Check( &data );
+  // split messages that contains more than one volume info into separate messages
+  DEV_BROADCAST_HDR* deviceHdrPtr = ( DEV_BROADCAST_HDR* )lParam;
+  if ( wParam == DBT_DEVICEARRIVAL || wParam == DBT_DEVICEREMOVECOMPLETE )
+  {
+    // exact device detection
+    if ( deviceHdrPtr->dbch_devicetype == DBT_DEVTYP_VOLUME )
+    {
+      DEV_BROADCAST_VOLUME* volumePtr = ( DEV_BROADCAST_VOLUME* )lParam;
+      if ( volumePtr->dbcv_unitmask != 0 )
+      {
+        DWORD drives = volumePtr->dbcv_unitmask;
+        wchar_t driveLetter = L'A';
+        while ( drives > 0 )
+        {
+          if ( drives & 0x01 )
+          {
+            data.messageData = driveLetter;
+            data.messageData += L":\\";
+            Core()->GetSchedules()->Check( data );
+          }
+          ++driveLetter;
+          drives >>= 1;
+        }
+      }
+    }
+  }
   return 0;
 }
 

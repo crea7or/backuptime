@@ -13,7 +13,7 @@ public:
   DWORD64 GetTypesCount( const TYPE_ITEM entryType );
   DWORD64 GetMostHighSize();
   void AddFolder( LPFOLDER, BOOL l_boolEnum = TRUE );
-  void AddFoldersContainer( LPFOLDERSCONTAINER lp_ceContainer, BOOL l_boolEnum = TRUE );
+  void AddFoldersContainer( LPFOLDERSCONTAINER containerPtr, BOOL l_boolEnum = TRUE );
 
   LPITEMROOT GetAt( const int l_intIndex )
   {

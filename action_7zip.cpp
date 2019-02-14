@@ -93,7 +93,7 @@ BOOL Action7zip::StartAction( const Job* )
   }
   l_csName += _T( ".7z" );
 
-  LPITEMROOT lp_ceItemRoot;
+  LPITEMROOT itemRootPtr;
   int l_intRootsCount = l_ceItemsContainerDst.GetSize();
   int l_intSrcCount = l_ceItemsContainerSrc.GetSize();
 
@@ -102,17 +102,17 @@ BOOL Action7zip::StartAction( const Job* )
   CString l_csZipName, l_csTemp, l_csError;
   for ( int l_intInd = 0; l_intInd < l_intRootsCount; l_intInd++ )
   {
-    lp_ceItemRoot = l_ceItemsContainerDst.GetAt( l_intInd );
-    if ( lp_ceItemRoot->CreateLocaly( lp_ceItemRoot->GetName()))
+    itemRootPtr = l_ceItemsContainerDst.GetAt( l_intInd );
+    if ( itemRootPtr->CreateLocaly( itemRootPtr->GetName()))
     {
-      if ( lp_ceItemRoot->IsAccessible())
+      if ( itemRootPtr->IsAccessible())
       {
         m_dword64CopiedFiles = 0;
         m_dword64NotCopiedFiles = 0;
         m_dword64CopiedSize = 0;
 
         l_csZipName.Empty();
-        lp_ceItemRoot->GetPath( &l_csZipName );
+        itemRootPtr->GetPath( &l_csZipName );
         CEHelper::CompleteSlash( &l_csZipName );
         l_csZipName += l_csName;
         l_ce7ZipFile.SetArchiveName( l_csZipName );
@@ -158,7 +158,7 @@ BOOL Action7zip::StartAction( const Job* )
         result = FALSE;
         CString l_csTemp, l_csMessage, l_csName;
         Core()->GetLanguage()->GetString( 0, 0x30, &l_csTemp );
-        lp_ceItemRoot->GetPath( &l_csName );
+        itemRootPtr->GetPath( &l_csName );
         l_csMessage.Format( l_csTemp, l_csName );
         Core()->GetMessages()->AddMessage( l_csMessage, MICON_ERROR );
       }

@@ -16,9 +16,9 @@ struct EVENT_DATA
 
   TYPE_ENTRY type;
   CompactTime time;
+
   UINT message;
-  WPARAM wParam;
-  LPARAM lParam;
+  std::wstring messageData;
 };
 
 struct EVENT_RESULT
@@ -32,14 +32,14 @@ struct EVENT_RESULT
   {
     type = TYPE_NULL;
     time = CompactTime();
-    arrayOfStrings.clear();
+    eventData.clear();
     eventName.clear();
   }
 
   std::wstring eventName;
+  std::wstring eventData;
   TYPE_ENTRY type;
   CompactTime time;
-  std::vector< std::wstring > arrayOfStrings;
 };
 
 class Event : public Entry
@@ -53,7 +53,7 @@ public:
   virtual int GetImage() = 0;
 
   // results is filled by event that triggered
-  virtual BOOL Check( const EVENT_DATA*, EVENT_RESULT& result ) = 0;
+  virtual BOOL Check( const EVENT_DATA&, EVENT_RESULT& ) = 0;
 
   void SetLastActivationTime( const CompactTime& eventTime );
   CompactTime GetLastActivationTime() const;

@@ -31,7 +31,7 @@ BEGIN_MESSAGE_MAP( CEListCtrl, CListCtrl )
   //}}AFX_MSG_MAP
 END_MESSAGE_MAP()
 
-BOOL CEListCtrl::CtrlMoveUpItem( const LPENTRY lp_ceItem )
+BOOL CEListCtrl::CtrlMoveUpItem( const LPENTRY itemPtr )
 {
   BOOL result = FALSE;
 
@@ -39,20 +39,20 @@ BOOL CEListCtrl::CtrlMoveUpItem( const LPENTRY lp_ceItem )
 
 
   LPENTRY entryPtrUp;
-  int l_intItemId = lp_ceItem->GetListItem();
+  int l_intItemId = itemPtr->GetListItem();
   if ( l_intItemId > 0 )
   {
     entryPtrUp = reinterpret_cast< LPENTRY >( GetItemData( l_intItemId - 1 ));
     entryPtrUp->SetListItem( l_intItemId );
-    lp_ceItem->SetListItem( l_intItemId - 1 );
+    itemPtr->SetListItem( l_intItemId - 1 );
 
     LVITEM l_stListItem;
     memset( &l_stListItem, 0, sizeof( LVITEM ));
     l_stListItem.mask = LVIF_PARAM | LVIF_TEXT | LVIF_IMAGE | LVIF_STATE;
     l_stListItem.iImage = I_IMAGECALLBACK;
     l_stListItem.pszText = LPSTR_TEXTCALLBACK;
-    l_stListItem.lParam = LPARAM( lp_ceItem );
-    l_stListItem.iItem = lp_ceItem->GetListItem();
+    l_stListItem.lParam = LPARAM( itemPtr );
+    l_stListItem.iItem = itemPtr->GetListItem();
     l_stListItem.state = LVIS_SELECTED | LVIS_FOCUSED;
     l_stListItem.stateMask = LVIS_SELECTED | LVIS_FOCUSED;
     SetItem( &l_stListItem );
@@ -60,7 +60,7 @@ BOOL CEListCtrl::CtrlMoveUpItem( const LPENTRY lp_ceItem )
     l_stListItem.iItem = entryPtrUp->GetListItem();
     l_stListItem.state = 0;
     SetItem( &l_stListItem );
-    SetSelectionMark( lp_ceItem->GetListItem());
+    SetSelectionMark( itemPtr->GetListItem());
     result = TRUE;
   }
 
@@ -83,7 +83,7 @@ void CEListCtrl::MakeLastVisible()
 
 }
 
-BOOL CEListCtrl::CtrlAddItem( const LPENTRY lp_ceItem )
+BOOL CEListCtrl::CtrlAddItem( const LPENTRY itemPtr )
 {
   BOOL result = FALSE;
 
@@ -94,15 +94,15 @@ BOOL CEListCtrl::CtrlAddItem( const LPENTRY lp_ceItem )
   l_stListItem.mask = LVIF_PARAM | LVIF_TEXT | LVIF_IMAGE;
   l_stListItem.iImage = I_IMAGECALLBACK;
   l_stListItem.pszText = LPSTR_TEXTCALLBACK;
-  l_stListItem.lParam = LPARAM( lp_ceItem );
+  l_stListItem.lParam = LPARAM( itemPtr );
   l_stListItem.iItem = GetItemCount();
 
   int l_intItem = InsertItem( &l_stListItem );
   if ( l_intItem != -1 )
   {
-    if ( Entry::IsValid( lp_ceItem ))
+    if ( Entry::IsValid( itemPtr ))
     {
-      lp_ceItem->SetListItem( l_intItem );
+      itemPtr->SetListItem( l_intItem );
       CheckColumnsWidth();
       result = TRUE;
     }
@@ -116,12 +116,12 @@ BOOL CEListCtrl::CtrlAddItem( const LPENTRY lp_ceItem )
   return result;
 }
 
-BOOL CEListCtrl::CtrlDeleteItem( const LPENTRY lp_ceItem )
+BOOL CEListCtrl::CtrlDeleteItem( const LPENTRY itemPtr )
 {
   int l_intItem;
   BOOL result = FALSE;
 
-  l_intItem = FindByData( reinterpret_cast< DWORD >( lp_ceItem ));
+  l_intItem = FindByData( reinterpret_cast< DWORD >( itemPtr ));
   if ( l_intItem != -1 )
   {
     DeleteItem( l_intItem );

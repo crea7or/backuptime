@@ -17,7 +17,7 @@ public:
 
   BOOL CtrlAddItem( const LPENTRY );
   BOOL CtrlDeleteItem( const LPENTRY );
-  BOOL CtrlMoveUpItem( const LPENTRY lp_ceItem );
+  BOOL CtrlMoveUpItem( const LPENTRY itemPtr );
   int GetSelectedItem( int &l_intSelected );
   int GetColumnsCount();
   int GetColumnsSize();
@@ -28,9 +28,9 @@ public:
   void DeleteAllColumns();
   void CheckColumnsWidth();
   int FindByData( const DWORD l_dwordData );
-  void CtrlSetContainer( AbstractContainer* lp_ceContainer )
+  void CtrlSetContainer( AbstractContainer* containerPtr )
   {
-    mp_ceContainer = lp_ceContainer;
+    mp_ceContainer = containerPtr;
   };
 
   void MakeLastVisible();

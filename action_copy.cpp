@@ -66,7 +66,7 @@ LPENTRY ActionCopy::GetNewCopy()
   return entryPtr;
 }
 
-BOOL ActionCopy::StartAction( const Job* )
+BOOL ActionCopy::StartAction( const Job* jobPtr )
 {
   BOOL result = TRUE;
 
@@ -81,7 +81,7 @@ BOOL ActionCopy::StartAction( const Job* )
 
   ItemsContainer sourceItems;
   ItemsContainer destinationItems;
-  sourceItems.AddFoldersContainer( GetSourceFolders());
+  sourceItems.AddFoldersContainer( GetSourceFolders(), TRUE );
   destinationItems.AddFoldersContainer( GetDestinationFolders(), FALSE );
 
   CString l_csTemp, l_csMessage;

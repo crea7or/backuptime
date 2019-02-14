@@ -104,11 +104,11 @@ public:
   }
 
   void GetPath( LPSTRING lp_csString );
-  void GetPathByRoot( LPSTRING lp_csString, ItemRoot* lp_ceItemRoot );
+  void GetPathByRoot( LPSTRING lp_csString, ItemRoot* itemRootPtr );
   void GetRelativePath( LPSTRING lp_csString );
 
   virtual BOOL ActionZip( const LP7ZIP lp_ce7ZipFile, LPACTION7ZIP lp_ceAction ) = 0;
-  virtual BOOL ActionCopy( ItemRoot* lp_ceItemRoot, LPACTIONCOPY lp_ceAction ) = 0;
+  virtual BOOL ActionCopy( ItemRoot* itemRootPtr, LPACTIONCOPY lp_ceAction ) = 0;
   virtual BOOL RemoveLocaly( BOOL, ActionDelete* ) = 0;
 
   BOOL IsAccessible();

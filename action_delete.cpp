@@ -55,24 +55,24 @@ BOOL ActionDelete::StartAction( const Job* )
   BOOL result = TRUE;
   ItemsContainer l_ceItemsContainerSrc;
   l_ceItemsContainerSrc.AddFoldersContainer( GetSourceFolders());
-  LPITEMROOT lp_ceItemRoot;
+  LPITEMROOT itemRootPtr;
   int l_intCount = l_ceItemsContainerSrc.GetSize();
   for ( int l_intCnt = 0; l_intCnt < l_intCount; l_intCnt++ )
   {
-    lp_ceItemRoot = l_ceItemsContainerSrc.GetAt( l_intCnt );
+    itemRootPtr = l_ceItemsContainerSrc.GetAt( l_intCnt );
 
     m_dword64CopiedFiles = 0;
     m_dword64NotCopiedFiles = 0;
     m_dword64CopiedSize = 0;
 
-    if ( !lp_ceItemRoot->RemoveItemsLocaly( TYPE_ITEM_FILE, m_boolDeleteReadOnly, this ))
+    if ( !itemRootPtr->RemoveItemsLocaly( TYPE_ITEM_FILE, m_boolDeleteReadOnly, this ))
     {
       result = FALSE;
     }
 
     CString l_csTemp, l_csMessage, l_csName, l_csSize;
     Core()->GetLanguage()->GetString( 0, 0x34, &l_csTemp );
-    lp_ceItemRoot->GetPath( &l_csName );
+    itemRootPtr->GetPath( &l_csName );
     CEHelper::MakeBytesSizeString( &l_csSize, m_dword64CopiedSize );
     l_csMessage.Format( l_csTemp, l_csName, m_dword64CopiedFiles, m_dword64NotCopiedFiles );
     l_csMessage += _T( " " ) + l_csSize;
@@ -80,7 +80,7 @@ BOOL ActionDelete::StartAction( const Job* )
 
     if ( m_boolDeleteFolders )
     {
-      if ( !lp_ceItemRoot->RemoveItemsLocaly( TYPE_ITEM_FOLDER, m_boolDeleteReadOnly, this ))
+      if ( !itemRootPtr->RemoveItemsLocaly( TYPE_ITEM_FOLDER, m_boolDeleteReadOnly, this ))
       {
         result = FALSE;
       }

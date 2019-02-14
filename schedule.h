@@ -16,7 +16,7 @@ public:
   virtual int GetImage();
   LPENTRY GetNewCopy();
   BOOL Edit( DWORD l_dwordValue = 0 );
-  BOOL Check( const EVENT_DATA* dataPtr );
+  BOOL Check( const EVENT_DATA& eventData );
 
   void StartActions();
 

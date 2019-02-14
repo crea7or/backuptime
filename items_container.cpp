@@ -48,11 +48,11 @@ DWORD64 ItemsContainer::GetTypesCount( const TYPE_ITEM entryType )
   return l_dword64Count;
 }
 
-void ItemsContainer::AddFoldersContainer( LPFOLDERSCONTAINER lp_ceContainer, BOOL l_boolEnum )
+void ItemsContainer::AddFoldersContainer( LPFOLDERSCONTAINER containerPtr, BOOL l_boolEnum )
 {
   LPENTRY entryPtr;
   LPFOLDER lp_ceFolder;
-  entryPtr = lp_ceContainer->GetFirstEntry();
+  entryPtr = containerPtr->GetFirstEntry();
   while ( entryPtr != NULL )
   {
     lp_ceFolder = dynamic_cast< LPFOLDER >( entryPtr );
@@ -60,14 +60,14 @@ void ItemsContainer::AddFoldersContainer( LPFOLDERSCONTAINER lp_ceContainer, BOO
     {
       AddFolder( lp_ceFolder, l_boolEnum );
     }
-    entryPtr = lp_ceContainer->GetNextEntry();
+    entryPtr = containerPtr->GetNextEntry();
   }
 }
 
 void ItemsContainer::AddFolder( LPFOLDER lp_ceFolder, BOOL l_boolEnum )
 {
-  LPITEMROOT lp_ceItemRoot = new ItemRoot;
-  m_caRootFolders.Add( lp_ceItemRoot );
-  lp_ceItemRoot->SetUp( lp_ceFolder, l_boolEnum );
+  LPITEMROOT itemRootPtr = new ItemRoot;
+  m_caRootFolders.Add( itemRootPtr );
+  itemRootPtr->SetUp( lp_ceFolder, l_boolEnum );
 }
 

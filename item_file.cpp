@@ -17,13 +17,13 @@ ItemFile::ItemFile( ItemFolder* lp_ceParentItemFolder ) : Item( lp_ceParentItemF
 ItemFile::~ItemFile()
 {}
 
-BOOL ItemFile::ActionCopy( ItemRoot* lp_ceItemRoot, LPACTIONCOPY lp_ceAction )
+BOOL ItemFile::ActionCopy( ItemRoot* itemRootPtr, LPACTIONCOPY lp_ceAction )
 {
   BOOL result = TRUE;
 
   CString l_csFromFile, l_csToFile, l_csError, l_csTemp, l_csMessage;
   GetPath( &l_csFromFile );
-  GetPathByRoot( &l_csToFile, lp_ceItemRoot );
+  GetPathByRoot( &l_csToFile, itemRootPtr );
   WIN32_FIND_DATA l_stToFile;
   memset( &l_stToFile, 0, sizeof( WIN32_FIND_DATA ));
   DWORD l_dwordToAttrBackUp = 0;
