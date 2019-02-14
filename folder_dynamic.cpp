@@ -64,22 +64,22 @@ bool FolderDynamic::Load( picojson::object& entryObject )
 BOOL FolderDynamic::Edit( DWORD l_dwordValue )
 {
   BOOL result = FALSE;
-  CEDialog* lp_ceDialog = NULL;
+  CEDialog* dialogPtr = NULL;
   if ( l_dwordValue == 0 )
   {
-    lp_ceDialog = new FolderDialog( this );
+    dialogPtr = new FolderDialog( this );
   }
   else if ( l_dwordValue == 1 )
   {
-    lp_ceDialog = new FolderDynamicDialog( this );
+    dialogPtr = new FolderDynamicDialog( this );
   }
-  if ( lp_ceDialog != NULL )
+  if ( dialogPtr != NULL )
   {
-    if ( lp_ceDialog->DoModal() == IDOK )
+    if ( dialogPtr->DoModal() == IDOK )
     {
       result = TRUE;
     }
-    delete lp_ceDialog;
+    delete dialogPtr;
     Calculate();
   }
   return result;

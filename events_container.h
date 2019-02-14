@@ -15,7 +15,7 @@ public:
   BOOL Check( const EVENT_DATA& eventData, EVENT_RESULT& triggerResult );
 
   virtual void SetColumnsWidth( LPELISTCTRL, int = 0 );
-  void AddListCtrlColumns( CEListCtrl* llstCtrlPtr, const BOOL l_boolTwoColumns = TRUE );
+  void AddListCtrlColumns( CEListCtrl* listCtrlPtr, const BOOL twoColumns = TRUE );
 
   virtual LPENTRY GetNew( const TYPE_ENTRY );
 

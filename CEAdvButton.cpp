@@ -55,7 +55,7 @@ void CEAdvButton::SetCheck( const int l_intCheck )
 
 void CEAdvButton::EnableList( BOOL l_boolEnable )
 {
-  CWnd* lp_mfcWnd;
+  CWnd* mfcWndPtr;
   CEAdvButton* lp_ceAdvButton;
 
   if ( m_boolInvert )
@@ -72,11 +72,11 @@ void CEAdvButton::EnableList( BOOL l_boolEnable )
   int l_intSize = m_caIDs.GetSize();
   for ( int l_intCnt = 0; l_intCnt < l_intSize; l_intCnt++ )
   {
-    lp_mfcWnd = GetParent()->GetDlgItem( m_caIDs.GetAt( l_intCnt ));
-    lp_mfcWnd->EnableWindow( l_boolEnable );
+    mfcWndPtr = GetParent()->GetDlgItem( m_caIDs.GetAt( l_intCnt ));
+    mfcWndPtr->EnableWindow( l_boolEnable );
     if ( m_boolMonitorAdvButtonsInside )
     {
-      lp_ceAdvButton = dynamic_cast< CEAdvButton* >( lp_mfcWnd );
+      lp_ceAdvButton = dynamic_cast< CEAdvButton* >( mfcWndPtr );
       if ( lp_ceAdvButton != NULL )
       {
         if ( l_boolEnable )

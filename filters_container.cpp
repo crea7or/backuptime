@@ -37,13 +37,13 @@ LPENTRY FiltersContainer::GetNew( const TYPE_ENTRY entryType )
   return entryPtr;
 }
 
-void FiltersContainer::AddListCtrlColumns( CEListCtrl* llstCtrlPtr, const BOOL /*l_boolTwoColumns*/ )
+void FiltersContainer::AddListCtrlColumns( CEListCtrl* listCtrlPtr, const BOOL /*twoColumns*/ )
 {
-  AbstractContainer::AddListCtrlColumns( llstCtrlPtr );
+  AbstractContainer::AddListCtrlColumns( listCtrlPtr );
 
   int l_intListCtrlSize;
   CRect l_mfcRect;
-  llstCtrlPtr->GetClientRect( l_mfcRect );
+  listCtrlPtr->GetClientRect( l_mfcRect );
   l_intListCtrlSize = l_mfcRect.Width();
 
   CString l_csString;
@@ -52,15 +52,15 @@ void FiltersContainer::AddListCtrlColumns( CEListCtrl* llstCtrlPtr, const BOOL /
   l_stColumn.cx = l_intListCtrlSize;
   Core()->GetLanguage()->GetString( 0x86, 0x00, &l_csString );
   l_stColumn.pszText = LPTSTR( LPCTSTR( l_csString ));
-  llstCtrlPtr->InsertColumn( 0, &l_stColumn );
+  listCtrlPtr->InsertColumn( 0, &l_stColumn );
 }
 
-void FiltersContainer::SetColumnsWidth( LPELISTCTRL llstCtrlPtr, int l_intWidth )
+void FiltersContainer::SetColumnsWidth( LPELISTCTRL listCtrlPtr, int l_intWidth )
 {
-  llstCtrlPtr->SetColumnWidth( 0, l_intWidth );
+  listCtrlPtr->SetColumnWidth( 0, l_intWidth );
 }
 
-int FiltersContainer::AddNew( const TYPE_ENTRY entryType, const DWORD l_dwordValue, const LPELISTCTRL llstCtrlPtr )
+int FiltersContainer::AddNew( const TYPE_ENTRY entryType, const DWORD l_dwordValue, const LPELISTCTRL listCtrlPtr )
 {
   int l_intReturn = -1;
   if ( entryType == TYPE_FILTER )
@@ -77,7 +77,7 @@ int FiltersContainer::AddNew( const TYPE_ENTRY entryType, const DWORD l_dwordVal
       }
       else
       {
-        l_intReturn = AddAndList( lp_ceFilter, llstCtrlPtr );
+        l_intReturn = AddAndList( lp_ceFilter, listCtrlPtr );
       }
     }
     else
@@ -88,7 +88,7 @@ int FiltersContainer::AddNew( const TYPE_ENTRY entryType, const DWORD l_dwordVal
   }
   else
   {
-    l_intReturn = AbstractContainer::AddNew( entryType, l_dwordValue, llstCtrlPtr );
+    l_intReturn = AbstractContainer::AddNew( entryType, l_dwordValue, listCtrlPtr );
   }
   return l_intReturn;
 }

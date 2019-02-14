@@ -31,10 +31,12 @@ public:
   {
     m_dword64CopiedFiles++;
   }
+
   void CountFileNotCopied()
   {
     m_dword64NotCopiedFiles++;
   }
+
   void AddCopiedSize( DWORD64 l_dword64Size )
   {
     m_dword64CopiedSize += l_dword64Size;

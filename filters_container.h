@@ -13,9 +13,9 @@ public:
   FiltersContainer& operator=( const FiltersContainer& l_ceContainer );
   FiltersContainer( const FiltersContainer &l_ceContainer );
 
-  int AddNew( const TYPE_ENTRY entryType, const DWORD l_dwordValue = 0, const LPELISTCTRL llstCtrlPtr = NULL );
+  int AddNew( const TYPE_ENTRY entryType, const DWORD l_dwordValue = 0, const LPELISTCTRL listCtrlPtr = NULL );
   virtual void SetColumnsWidth( LPELISTCTRL, int = 0 );
-  void AddListCtrlColumns( CEListCtrl* llstCtrlPtr, const BOOL l_boolTwoColumns = TRUE );
+  void AddListCtrlColumns( CEListCtrl* listCtrlPtr, const BOOL twoColumns = TRUE );
 
   virtual LPENTRY GetNew( const TYPE_ENTRY );
 

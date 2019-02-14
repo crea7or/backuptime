@@ -32,6 +32,11 @@ int FolderCustom::GetImage()
   return ICON_FOLDER_CUSTOM;
 }
 
+void FolderCustom::SetEventData( const EVENT_RESULT& value )
+{
+  eventResult = value;
+}
+
 CUSTOM_FOLDER_TYPE FolderCustom::GetCustomType() const
 {
   return customType;
@@ -81,22 +86,22 @@ bool FolderCustom::Load( picojson::object& entryObject )
 BOOL FolderCustom::Edit( DWORD l_dwordValue )
 {
   BOOL result = FALSE;
-  CEDialog* lp_ceDialog = NULL;
+  CEDialog* dialogPtr = NULL;
   if ( l_dwordValue == 0 )
   {
-    lp_ceDialog = new FolderDialog( this );
+    dialogPtr = new FolderDialog( this );
   }
   else if ( l_dwordValue == 1 )
   {
-    lp_ceDialog = new FolderCustomDialog( this );
+    dialogPtr = new FolderCustomDialog( this );
   }
-  if ( lp_ceDialog != NULL )
+  if ( dialogPtr != NULL )
   {
-    if ( lp_ceDialog->DoModal() == IDOK )
+    if ( dialogPtr->DoModal() == IDOK )
     {
       result = TRUE;
     }
-    delete lp_ceDialog;
+    delete dialogPtr;
     Calculate();
   }
   return result;
@@ -104,11 +109,11 @@ BOOL FolderCustom::Edit( DWORD l_dwordValue )
 
 LPCTSTR FolderCustom::GetAlias()
 {
-  m_csAlias = MakePreview( customType, m_csDescription, m_csConfiguration, m_byteHkey );
+  m_csAlias = MakePreview( customType, m_csDescription, m_csConfiguration, m_byteHkey, &eventResult );
   return Entry::GetAlias();
 }
 
-CString FolderCustom::MakePreview( CUSTOM_FOLDER_TYPE customType, LPCWSTR descriptionPtr, LPCWSTR configurationPtr, BYTE hkeyValue )
+CString FolderCustom::MakePreview( CUSTOM_FOLDER_TYPE customType, LPCWSTR descriptionPtr, LPCWSTR configurationPtr, BYTE hkeyValue, EVENT_RESULT* eventResultPtr )
 {
   CString result;
   wchar_t envValue[ 1024 ];
@@ -146,7 +151,16 @@ CString FolderCustom::MakePreview( CUSTOM_FOLDER_TYPE customType, LPCWSTR descri
   }
   else if ( customType == CUSTOM_FOLDER_TYPE::EVENT_RESULT )
   {
-    result = L"EVENT_RESULT\\";
+    if ( eventResultPtr == NULL )
+    {
+      result = L"EVENT_RESULT_DISK:\\";
+    }
+    else
+    {
+      result = eventResultPtr->eventData.c_str();
+      CEHelper::CompleteSlash( &result );
+    }
+
     result += configurationPtr;
   }
 

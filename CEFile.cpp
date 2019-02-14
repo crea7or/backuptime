@@ -717,7 +717,7 @@ BOOL CEFile::IsDriveName( LPCTSTR lp_strName )
   return result;
 }
 
-BOOL CEFile::PickTheFolder( CWnd* lp_mfcWnd, CString *lp_csFolder )
+BOOL CEFile::PickTheFolder( CWnd* mfcWndPtr, CString *lp_csFolder )
 {
   BOOL result = FALSE;
 
@@ -735,9 +735,9 @@ BOOL CEFile::PickTheFolder( CWnd* lp_mfcWnd, CString *lp_csFolder )
   if ( ::SHGetMalloc( &pMalloc ) == NOERROR )
   {
     // Get help on BROWSEINFO struct - it's got all the bit settings.
-    if ( lp_mfcWnd != NULL )
+    if ( mfcWndPtr != NULL )
     {
-      bi.hwndOwner = lp_mfcWnd->m_hWnd;
+      bi.hwndOwner = mfcWndPtr->m_hWnd;
     }
     bi.pidlRoot = NULL;
     bi.pszDisplayName = m_szSelectedFolder;
@@ -764,7 +764,7 @@ BOOL CEFile::PickTheFolder( CWnd* lp_mfcWnd, CString *lp_csFolder )
   return result;
 }
 
-BOOL CEFile::PickTheFile( CWnd* lp_mfcWnd, CString *lp_csFolder, LPCTSTR lp_strMask )
+BOOL CEFile::PickTheFile( CWnd* mfcWndPtr, CString *lp_csFolder, LPCTSTR lp_strMask )
 {
   BOOL result = FALSE;
 
@@ -775,7 +775,7 @@ BOOL CEFile::PickTheFile( CWnd* lp_mfcWnd, CString *lp_csFolder, LPCTSTR lp_strM
   memset( &l_stOpenFile, 0, sizeof( l_stOpenFile ));
 
   l_stOpenFile.lStructSize = sizeof( l_stOpenFile );
-  l_stOpenFile.hwndOwner = lp_mfcWnd->GetSafeHwnd();
+  l_stOpenFile.hwndOwner = mfcWndPtr->GetSafeHwnd();
   l_stOpenFile.lpstrFilter = lp_strMask;
   l_stOpenFile.lpstrFile = l_tcharFilePath;
   l_stOpenFile.nMaxFile = sizeof( l_tcharFilePath );

@@ -11,7 +11,6 @@ static char THIS_FILE[] = __FILE__;
 
 AbstractContainer::AbstractContainer()
 {
-  SetVersion( 0 );
   m_boolUserAccess = TRUE;
 }
 
@@ -39,59 +38,59 @@ AbstractContainer& AbstractContainer::operator=( const AbstractContainer& l_ceAb
   return *this;
 }
 
-void AbstractContainer::AddListCtrlColumns( LPELISTCTRL llstCtrlPtr, const BOOL l_boolTwoColumns )
+void AbstractContainer::AddListCtrlColumns( LPELISTCTRL listCtrlPtr, const BOOL twoColumns )
 {
-  m_boolTwoColumns = l_boolTwoColumns;
-  llstCtrlPtr->CtrlSetContainer( this );
+  m_boolTwoColumns = twoColumns;
+  listCtrlPtr->CtrlSetContainer( this );
 
   DWORD l_dwordFlags = LVS_EX_FULLROWSELECT;
   if ( Core()->GetInterfaceSet()->m_boolListCtrlGrid )
   {
     l_dwordFlags |= LVS_EX_GRIDLINES;
   }
-  llstCtrlPtr->SetExtendedStyle( l_dwordFlags );
-  llstCtrlPtr->SetImageList( Core()->GetImages()->GetSmallImagesList(), LVSIL_SMALL );
+  listCtrlPtr->SetExtendedStyle( l_dwordFlags );
+  listCtrlPtr->SetImageList( Core()->GetImages()->GetSmallImagesList(), LVSIL_SMALL );
 }
 
-void AbstractContainer::AddItemsToListCtrl( const LPELISTCTRL llstCtrlPtr, const BOOL l_boolOnlyNew )
+void AbstractContainer::AddItemsToListCtrl( const LPELISTCTRL listCtrlPtr, const BOOL l_boolOnlyNew )
 {
-  llstCtrlPtr->CtrlSetContainer( this );
-  int l_intSize = m_caEntrys.GetSize();
+  listCtrlPtr->CtrlSetContainer( this );
+  int l_intSize = entries.GetSize();
   LPENTRY entryPtr;
   for ( int l_intCnt = 0; l_intCnt < l_intSize; l_intCnt++ )
   {
-    entryPtr = m_caEntrys[ l_intCnt ];
+    entryPtr = entries[ l_intCnt ];
     if ( l_boolOnlyNew )
     {
       if ( entryPtr->GetListItem() == -1 )
       {
-        llstCtrlPtr->CtrlAddItem( entryPtr );
+        listCtrlPtr->CtrlAddItem( entryPtr );
       }
     }
     else
     {
-      llstCtrlPtr->CtrlAddItem( entryPtr );
+      listCtrlPtr->CtrlAddItem( entryPtr );
     }
   }
 }
 
-BOOL AbstractContainer::EditEntry( const LPELISTCTRL llstCtrlPtr, DWORD l_dwordValue )
+BOOL AbstractContainer::EditEntry( const LPELISTCTRL listCtrlPtr, DWORD l_dwordValue )
 {
   BOOL result = FALSE;
-  LPENTRY entryPtr = GetEntryFromList( llstCtrlPtr );
+  LPENTRY entryPtr = GetEntryFromList( listCtrlPtr );
   if ( entryPtr != NULL )
   {
     entryPtr->SetInEdit( TRUE );
     if ( entryPtr->Edit( l_dwordValue ))
     {
-      llstCtrlPtr->RedrawItems( 0, llstCtrlPtr->GetItemCount());
+      listCtrlPtr->RedrawItems( 0, listCtrlPtr->GetItemCount());
     }
     entryPtr->SetInEdit( FALSE );
   }
   return result;
 }
 
-int AbstractContainer::AddNew( const TYPE_ENTRY entryType, DWORD l_dwordValue, const LPELISTCTRL llstCtrlPtr )
+int AbstractContainer::AddNew( const TYPE_ENTRY entryType, DWORD l_dwordValue, const LPELISTCTRL listCtrlPtr )
 {
   int l_intReturn = -1;
   LPENTRY entryPtr = GetNew( entryType );
@@ -99,7 +98,7 @@ int AbstractContainer::AddNew( const TYPE_ENTRY entryType, DWORD l_dwordValue, c
   {
     if ( entryPtr->Edit( l_dwordValue ))
     {
-      l_intReturn = AddAndList( entryPtr, llstCtrlPtr );
+      l_intReturn = AddAndList( entryPtr, listCtrlPtr );
     }
     else
     {
@@ -109,19 +108,19 @@ int AbstractContainer::AddNew( const TYPE_ENTRY entryType, DWORD l_dwordValue, c
   return l_intReturn;
 }
 
-int AbstractContainer::AddAndList( const LPENTRY entryPtr, const LPELISTCTRL llstCtrlPtr )
+int AbstractContainer::AddAndList( const LPENTRY entryPtr, const LPELISTCTRL listCtrlPtr )
 {
   int l_intReturn = -1;
   l_intReturn = AddEntry( entryPtr );
-  if ( llstCtrlPtr != NULL )
+  if ( listCtrlPtr != NULL )
   {
-    llstCtrlPtr->CtrlAddItem( entryPtr );
-    llstCtrlPtr->MakeLastVisible();
+    listCtrlPtr->CtrlAddItem( entryPtr );
+    listCtrlPtr->MakeLastVisible();
   }
   return l_intReturn;
 }
 
-BOOL AbstractContainer::AddNewCopy( const LPENTRY entryPtr, const LPELISTCTRL llstCtrlPtr )
+BOOL AbstractContainer::AddNewCopy( const LPENTRY entryPtr, const LPELISTCTRL listCtrlPtr )
 {
   BOOL result = FALSE;
   CString l_csText;
@@ -134,7 +133,7 @@ BOOL AbstractContainer::AddNewCopy( const LPENTRY entryPtr, const LPELISTCTRL ll
     lp_ceNewEntry->SetAlias( l_csText );
     if ( lp_ceNewEntry->Edit())
     {
-      AddAndList( lp_ceNewEntry, llstCtrlPtr );
+      AddAndList( lp_ceNewEntry, listCtrlPtr );
       result = TRUE;
     }
     else
@@ -155,7 +154,7 @@ BOOL AbstractContainer::DeleteEntry( const LPENTRY entryPtr )
     Core()->GetLanguage()->GetString( 0x00, 0x02, &l_csText );
     l_csLogText.Format( l_csText, entryPtr->GetItemName(), entryPtr->GetAlias());
 
-    m_caEntrys.SelfRemoveAt( l_intCnt );
+    entries.SelfRemoveAt( l_intCnt );
 
     Core()->GetMessages()->AddMessage( l_csLogText, MICON_INFO );
     l_boolReturn = TRUE;
@@ -163,10 +162,10 @@ BOOL AbstractContainer::DeleteEntry( const LPENTRY entryPtr )
   return l_boolReturn;
 }
 
-BOOL AbstractContainer::DeleteEntryPlus( const LPELISTCTRL llstCtrlPtr )
+BOOL AbstractContainer::DeleteEntryPlus( const LPELISTCTRL listCtrlPtr )
 {
   BOOL l_boolReturn = FALSE;
-  LPENTRY entryPtr = GetEntryFromList( llstCtrlPtr );
+  LPENTRY entryPtr = GetEntryFromList( listCtrlPtr );
   CString l_csLogText, l_csText;
   if ( entryPtr != NULL )
   {
@@ -174,7 +173,7 @@ BOOL AbstractContainer::DeleteEntryPlus( const LPELISTCTRL llstCtrlPtr )
     l_csLogText.Format( l_csText, entryPtr->GetItemName(), entryPtr->GetAlias());
     if ( Core()->GetLanguage()->Question( l_csLogText ))
     {
-      llstCtrlPtr->CtrlDeleteItem( entryPtr );
+      listCtrlPtr->CtrlDeleteItem( entryPtr );
       DeleteEntry( entryPtr );
       l_boolReturn = TRUE;
     }
@@ -189,10 +188,10 @@ BOOL AbstractContainer::DeleteEntryPlus( const LPELISTCTRL llstCtrlPtr )
 int AbstractContainer::SearchBy( const LPENTRY entryPtr )
 {
   int l_intResult = -1;
-  int l_intSize = m_caEntrys.GetSize();
+  int l_intSize = entries.GetSize();
   for ( int l_intCnt = 0; l_intCnt < l_intSize; l_intCnt++ )
   {
-    if ( m_caEntrys[ l_intCnt ] == entryPtr )
+    if ( entries[ l_intCnt ] == entryPtr )
     {
       l_intResult = l_intCnt;
       break;
@@ -203,10 +202,10 @@ int AbstractContainer::SearchBy( const LPENTRY entryPtr )
 
 int AbstractContainer::SearchBy( LPCTSTR lp_strAlias )
 {
-  int l_intSize = m_caEntrys.GetSize();
+  int l_intSize = entries.GetSize();
   for ( int l_intCnt = 0; l_intCnt < l_intSize; l_intCnt++ )
   {
-    if ( m_caEntrys[ l_intCnt ]->CompareAlias( lp_strAlias ))
+    if ( entries[ l_intCnt ]->CompareAlias( lp_strAlias ))
     {
       return l_intCnt;
     }
@@ -217,10 +216,10 @@ int AbstractContainer::SearchBy( LPCTSTR lp_strAlias )
 LPENTRY AbstractContainer::GetByAlias( LPCTSTR lp_strAlias )
 {
   LPENTRY entryPtr;
-  int l_intSize = m_caEntrys.GetSize();
+  int l_intSize = entries.GetSize();
   for ( int l_intCnt = 0; l_intCnt < l_intSize; l_intCnt++ )
   {
-    entryPtr = m_caEntrys[ l_intCnt ];
+    entryPtr = entries[ l_intCnt ];
     if ( entryPtr->CompareAlias( lp_strAlias ))
     {
       return entryPtr;
@@ -229,10 +228,10 @@ LPENTRY AbstractContainer::GetByAlias( LPCTSTR lp_strAlias )
   return NULL;
 }
 
-BOOL AbstractContainer::IsSelectedReadOnly( const LPELISTCTRL llstCtrlPtr )
+BOOL AbstractContainer::IsSelectedReadOnly( const LPELISTCTRL listCtrlPtr )
 {
   BOOL l_boolReturn = TRUE;
-  LPENTRY entryPtr = GetEntryFromList( llstCtrlPtr );
+  LPENTRY entryPtr = GetEntryFromList( listCtrlPtr );
   if ( entryPtr != NULL )
   {
     l_boolReturn = entryPtr->IsReadOnly();
@@ -240,13 +239,13 @@ BOOL AbstractContainer::IsSelectedReadOnly( const LPELISTCTRL llstCtrlPtr )
   return l_boolReturn;
 }
 
-LPENTRY AbstractContainer::GetEntryFromList( const LPELISTCTRL llstCtrlPtr )
+LPENTRY AbstractContainer::GetEntryFromList( const LPELISTCTRL listCtrlPtr )
 {
   LPENTRY entryPtr = NULL;
   int l_intListItem;
-  if ( llstCtrlPtr->GetSelectedItem( l_intListItem ) == 1 )
+  if ( listCtrlPtr->GetSelectedItem( l_intListItem ) == 1 )
   {
-    entryPtr = reinterpret_cast< LPENTRY >( llstCtrlPtr->GetItemData( l_intListItem ));
+    entryPtr = reinterpret_cast< LPENTRY >( listCtrlPtr->GetItemData( l_intListItem ));
   }
   return entryPtr;
 }

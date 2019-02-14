@@ -116,7 +116,7 @@ void FolderDynamicDialog::OnButtonBrowse()
 }
 
 // need to catch the erros in time formattiong CRT
-void emptyInvalidParameterHandler( const wchar_t* expression, const wchar_t* function, const wchar_t* file, unsigned int line, uintptr_t pReserved )
+void emptyInvalidParameterHandler( const wchar_t* , const wchar_t* , const wchar_t* , unsigned int , uintptr_t  )
 {
   // do nothing
 }

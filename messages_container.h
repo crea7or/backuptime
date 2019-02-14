@@ -11,7 +11,7 @@ public:
   virtual ~MessagesContainer();
 
   void AddMessage( LPCTSTR lp_strMessage, const TYPE_MESSAGE_ICON entryType = MICON_INFO );
-  void AddListCtrlColumns( CEListCtrl* llstCtrlPtr, const BOOL l_boolTwoColumns = TRUE );
+  void AddListCtrlColumns( CEListCtrl* listCtrlPtr, const BOOL twoColumns = TRUE );
   virtual void SetColumnsWidth( LPELISTCTRL, int = 0 );
   virtual LPENTRY GetNew( const TYPE_ENTRY );
 

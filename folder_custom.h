@@ -19,7 +19,7 @@ public:
   virtual LPENTRY GetNewCopy();
   virtual LPCTSTR GetAlias();
 
-  CString MakePreview( CUSTOM_FOLDER_TYPE customType, LPCWSTR lp_strDescription, LPCWSTR lp_strInfo, BYTE l_byteHkey );
+  CString MakePreview( CUSTOM_FOLDER_TYPE customType, LPCWSTR descriptionPtr, LPCWSTR configurationPtr, BYTE hkeyValue, EVENT_RESULT* eventResultPtr = NULL );
   virtual BOOL Edit( DWORD l_dwordValue = 0 );
   virtual int GetImage();
   CUSTOM_FOLDER_TYPE GetCustomType() const;
@@ -27,11 +27,14 @@ public:
   BYTE GetHkey() const;
   void SetHkey( BYTE l_byteHkey );
 
+  void SetEventData( const EVENT_RESULT& value );
+
   virtual bool Save( picojson::object& entryObject );
   virtual bool Load( picojson::object& entryObject );
 
 protected:
 
+  EVENT_RESULT eventResult;
   CUSTOM_FOLDER_TYPE customType;
   BYTE m_byteHkey;
 

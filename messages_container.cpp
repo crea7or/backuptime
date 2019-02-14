@@ -28,13 +28,13 @@ void MessagesContainer::CleanUp( const LPELISTCTRL lp_mfcList )
 {
   m_ceCriticalSection.Enter();
 
-  while ( Core()->GetSystemSet()->m_intEntriesInTheLog < m_caEntrys.GetSize())
+  while ( Core()->GetSystemSet()->m_intEntriesInTheLog < entries.GetSize())
   {
-    if ( m_caEntrys.GetAt( 0 )->GetListItem() != -1 )
+    if ( entries.GetAt( 0 )->GetListItem() != -1 )
     {
-      lp_mfcList->CtrlDeleteItem( m_caEntrys.GetAt( 0 ));
+      lp_mfcList->CtrlDeleteItem( entries.GetAt( 0 ));
     }
-    m_caEntrys.SelfRemoveAt( 0 );
+    entries.SelfRemoveAt( 0 );
     if ( m_intLastIndex > 0 )
     {
       m_intLastIndex--;
@@ -48,30 +48,30 @@ void MessagesContainer::AutoAdd( const LPELISTCTRL lp_mfcList )
 {
   m_ceCriticalSection.Enter();
 
-  if (( IsUpdated()) && ( m_intLastIndex < m_caEntrys.GetSize()))
+  if (( IsUpdated()) && ( m_intLastIndex < entries.GetSize()))
   {
-    for ( int l_intCnt = m_intLastIndex; l_intCnt < m_caEntrys.GetSize(); l_intCnt++ )
+    for ( int l_intCnt = m_intLastIndex; l_intCnt < entries.GetSize(); l_intCnt++ )
     {
-      if ( m_caEntrys.GetAt( l_intCnt )->GetListItem() == -1 )
+      if ( entries.GetAt( l_intCnt )->GetListItem() == -1 )
       {
-        lp_mfcList->CtrlAddItem( m_caEntrys.GetAt( l_intCnt ));
+        lp_mfcList->CtrlAddItem( entries.GetAt( l_intCnt ));
       }
     }
     lp_mfcList->MakeLastVisible();
     ResetUpdated();
-    m_intLastIndex = m_caEntrys.GetSize();
+    m_intLastIndex = entries.GetSize();
   }
 
   m_ceCriticalSection.Exit();
 }
 
-void MessagesContainer::AddListCtrlColumns( CEListCtrl* llstCtrlPtr, const BOOL /*l_boolTwoColumns */ )
+void MessagesContainer::AddListCtrlColumns( CEListCtrl* listCtrlPtr, const BOOL /*twoColumns */ )
 {
-  AbstractContainer::AddListCtrlColumns( llstCtrlPtr );
+  AbstractContainer::AddListCtrlColumns( listCtrlPtr );
 
   int l_intListCtrlSize;
   CRect l_mfcRect;
-  llstCtrlPtr->GetClientRect( l_mfcRect );
+  listCtrlPtr->GetClientRect( l_mfcRect );
   l_intListCtrlSize = l_mfcRect.Width() / 4;
 
   CString l_csString;
@@ -80,19 +80,19 @@ void MessagesContainer::AddListCtrlColumns( CEListCtrl* llstCtrlPtr, const BOOL 
   l_stColumn.cx = l_intListCtrlSize;
   Core()->GetLanguage()->GetString( 0x83, 0x00, &l_csString );
   l_stColumn.pszText = LPTSTR( LPCTSTR( l_csString ));
-  llstCtrlPtr->InsertColumn( 0, &l_stColumn );
+  listCtrlPtr->InsertColumn( 0, &l_stColumn );
   l_stColumn.cx = l_mfcRect.Width() - l_intListCtrlSize;
   Core()->GetLanguage()->GetString( 0x83, 0x01, &l_csString );
   l_stColumn.pszText = LPTSTR( LPCTSTR( l_csString ));
-  llstCtrlPtr->InsertColumn( 1, &l_stColumn );
+  listCtrlPtr->InsertColumn( 1, &l_stColumn );
 }
 
-void MessagesContainer::SetColumnsWidth( LPELISTCTRL llstCtrlPtr, int l_intWidth )
+void MessagesContainer::SetColumnsWidth( LPELISTCTRL listCtrlPtr, int l_intWidth )
 {
   int l_intListCtrlSize = l_intWidth / 4;
 
-  llstCtrlPtr->SetColumnWidth( 0, l_intListCtrlSize );
-  llstCtrlPtr->SetColumnWidth( 1, l_intWidth - l_intListCtrlSize );
+  listCtrlPtr->SetColumnWidth( 0, l_intListCtrlSize );
+  listCtrlPtr->SetColumnWidth( 1, l_intWidth - l_intListCtrlSize );
 }
 
 void MessagesContainer::AddMessage( LPCTSTR lp_strMessage, const TYPE_MESSAGE_ICON entryType )
@@ -103,7 +103,7 @@ void MessagesContainer::AddMessage( LPCTSTR lp_strMessage, const TYPE_MESSAGE_IC
   lp_ceMessage->SetIcon( entryType );
   if ( IsUpdated() == FALSE )
   {
-    m_intLastIndex = m_caEntrys.GetSize();
+    m_intLastIndex = entries.GetSize();
   }
   AddEntry( lp_ceMessage );
 

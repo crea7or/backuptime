@@ -5,14 +5,14 @@
 
 enum TYPE_ENTRY
 {
-  TYPE_NULL = 0,
-  TYPE_EVENT_TIME = 1, // each event hold two numbers
+  TYPE_NULL = 0x00,
+  TYPE_EVENT_TIME = 0x01, // each event hold two numbers
   // 0x02
-  TYPE_SCHEDULE = 3,
-  TYPE_MESSAGE = 4,
-  TYPE_FOLDER = 5,
-  TYPE_FILTER = 6,
-  TYPE_FOLDER_DYNAMIC = 7,
+  TYPE_SCHEDULE = 0x03,
+  TYPE_MESSAGE = 0x04,
+  TYPE_FOLDER = 0x05,
+  TYPE_FILTER = 0x06,
+  TYPE_FOLDER_DYNAMIC = 0x07,
   TYPE_ACTION_COPY = 0x11,
   TYPE_ACTION_EXECUTE = 0x14,
   TYPE_ACTION_SHOWMESSAGE = 0x1D,
@@ -49,8 +49,8 @@ public:
   virtual ~Entry();
 
   // Copy constructor
-  Entry& operator=( const Entry& l_ceListEntry );
-  Entry( const Entry &l_ceListEntry );
+  Entry& operator=( const Entry& entry );
+  Entry( const Entry &entry );
 
   // Getting display information for CListCtrl
   virtual BOOL GetListDispInfo( LVITEM* listItemPtr ) = 0;
@@ -82,20 +82,9 @@ public:
 
   static BOOL IsValid( Entry* entryPtr );
 
-  virtual BOOL Serialize( CArchive* mfcArchivePtr );
   virtual bool Save( picojson::object& entryObject );
   virtual bool Save( picojson::object& entryObject, const ENTRY_FIELDS fileds );
   virtual bool Load( picojson::object& entryObject );
-
-  BYTE GetVersion()
-  {
-    return m_byteVersion;
-  };
-
-  void SetVersion( BYTE l_byteVersion )
-  {
-    m_byteVersion = l_byteVersion;
-  };
 
   BOOL IsInEdit()
   {
@@ -107,11 +96,7 @@ public:
     m_boolInEdit = l_boolInEdit;
   };
 
-
-
 protected:
-
-  BYTE m_byteVersion;
 
   TYPE_ENTRY m_enType;
   BOOL m_boolReadOnly;

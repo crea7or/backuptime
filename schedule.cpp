@@ -9,13 +9,10 @@ static char THIS_FILE[] = __FILE__;
 #define new DEBUG_NEW
 #endif
 
-#define SCHEDULE_VERSION 1
-
 Schedule::Schedule() : Entry( TYPE_SCHEDULE )
 {
   SetActive( TRUE );
   SetDeleteAfterEvent( FALSE );
-  SetVersion( SCHEDULE_VERSION );
 }
 
 Schedule::~Schedule()

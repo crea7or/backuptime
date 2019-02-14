@@ -12,7 +12,7 @@ public:
 
   void Check( const EVENT_DATA& eventData );
 
-  void AddListCtrlColumns( LPELISTCTRL llstCtrlPtr, const BOOL l_boolTwoColumns = TRUE );
+  void AddListCtrlColumns( LPELISTCTRL listCtrlPtr, const BOOL twoColumns = TRUE );
   virtual void SetColumnsWidth( LPELISTCTRL, int = 0 );
   virtual LPENTRY GetNew( const TYPE_ENTRY );
 

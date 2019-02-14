@@ -16,38 +16,38 @@ public:
 
   LPENTRY GetFirstEntry()
   {
-    return m_caEntrys.GetFirst();
+    return entries.GetFirst();
   };
 
   LPENTRY GetNextEntry()
   {
-    return m_caEntrys.GetNext();
+    return entries.GetNext();
   };
 
   LPENTRY GetEntry( const int l_intIndex )
   {
-    return m_caEntrys[ l_intIndex ];
+    return entries[ l_intIndex ];
   };
 
   void GetBackIterator()
   {
-    m_caEntrys.GetBackIterator();
+    entries.GetBackIterator();
   };
 
   virtual int AddEntry( const LPENTRY entryPtr )
   {
-    return m_caEntrys.Add( entryPtr );
+    return entries.Add( entryPtr );
   };
 
   BOOL DeleteEntry( const LPENTRY entryPtr );
-  BOOL DeleteEntryPlus( const LPELISTCTRL llstCtrlPtr );
+  BOOL DeleteEntryPlus( const LPELISTCTRL listCtrlPtr );
 
-  virtual BOOL EditEntry( const LPELISTCTRL llstCtrlPtr, const DWORD l_dwordValue = 0 );
-  virtual int AddNew( const TYPE_ENTRY, const DWORD l_dwordValue = 0, const LPELISTCTRL llstCtrlPtr = NULL );
-  virtual BOOL AddNewCopy( const LPENTRY entryPtr, const LPELISTCTRL llstCtrlPtr = NULL );
-  virtual int AddAndList( const LPENTRY entryPtr, const LPELISTCTRL llstCtrlPtr = NULL );
-  virtual void AddListCtrlColumns( LPELISTCTRL llstCtrlPtr, const BOOL l_boolTwoColumns = TRUE );
-  virtual void AddItemsToListCtrl( const LPELISTCTRL llstCtrlPtr, const BOOL l_boolOnlyNew = FALSE );
+  virtual BOOL EditEntry( const LPELISTCTRL listCtrlPtr, const DWORD l_dwordValue = 0 );
+  virtual int AddNew( const TYPE_ENTRY, const DWORD l_dwordValue = 0, const LPELISTCTRL listCtrlPtr = NULL );
+  virtual BOOL AddNewCopy( const LPENTRY entryPtr, const LPELISTCTRL listCtrlPtr = NULL );
+  virtual int AddAndList( const LPENTRY entryPtr, const LPELISTCTRL listCtrlPtr = NULL );
+  virtual void AddListCtrlColumns( LPELISTCTRL listCtrlPtr, const BOOL twoColumns = TRUE );
+  virtual void AddItemsToListCtrl( const LPELISTCTRL listCtrlPtr, const BOOL l_boolOnlyNew = FALSE );
   virtual void SetColumnsWidth( LPELISTCTRL, int = 0 ) = 0;
 
   int SearchBy( const LPENTRY entryPtr );
@@ -66,22 +66,12 @@ public:
 
   int GetEntriesCount()
   {
-    return m_caEntrys.GetSize();
+    return entries.GetSize();
   };
 
   void DeleteAll()
   {
-    m_caEntrys.SelfRemoveAll();
-  };
-
-  DWORD GetVersion()
-  {
-    return m_dwordVersion;
-  };
-
-  void SetVersion( DWORD l_dwordVersion )
-  {
-    m_dwordVersion = l_dwordVersion;
+    entries.SelfRemoveAll();
   };
 
   static BOOL IsSelectedReadOnly( const LPELISTCTRL );
@@ -90,10 +80,9 @@ public:
 
 protected:
 
-  DWORD m_dwordVersion;
   BOOL m_boolUserAccess;
   BOOL m_boolTwoColumns;
-  CEOArray < LPENTRY > m_caEntrys;
+  CEOArray < LPENTRY > entries;
   CString m_csEntrysNamesList;
 
   int m_intEntry;

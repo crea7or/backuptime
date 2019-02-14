@@ -4,12 +4,9 @@
 #include "filter_dialog.h"
 #include <shlwapi.h>
 
-#define FILTER_VERSION 1
-
 Filter::Filter() : Entry( TYPE_FILTER )
 {
   m_boolReadOnly = FALSE;
-  SetVersion( FILTER_VERSION );
 }
 
 Filter::~Filter()

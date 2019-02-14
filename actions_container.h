@@ -23,9 +23,9 @@ public:
   ActionsContainer& operator=( const ActionsContainer& actionObjectsContainer );
   ActionsContainer( const ActionsContainer &actionObjectsContainer );
 
-  void MoveUpAction( const LPELISTCTRL llstCtrlPtr );
+  void MoveUpAction( const LPELISTCTRL listCtrlPtr );
 
-  void AddListCtrlColumns( CEListCtrl* llstCtrlPtr, const BOOL l_boolTwoColumns = TRUE );
+  void AddListCtrlColumns( CEListCtrl* listCtrlPtr, const BOOL twoColumns = TRUE );
   virtual void SetColumnsWidth( LPELISTCTRL, int = 0 );
   void StartActions( const Job* jobPtr );
   virtual LPENTRY GetNew( const TYPE_ENTRY );

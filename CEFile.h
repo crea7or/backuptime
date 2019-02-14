@@ -106,8 +106,8 @@ public:
 	static BOOL DeleteExist( LPCTSTR lp_strName );
 	static BOOL IsDriveName( LPCTSTR lp_strName );
 	static BOOL CreateFolder( LPCTSTR lp_strName );
-	static BOOL PickTheFolder( CWnd* lp_mfcWnd, CString *lp_csFolder );
-	static BOOL PickTheFile( CWnd* lp_mfcWnd, CString *lp_csFolder, LPCTSTR lp_strMask );
+	static BOOL PickTheFolder( CWnd* mfcWndPtr, CString *lp_csFolder );
+	static BOOL PickTheFile( CWnd* mfcWndPtr, CString *lp_csFolder, LPCTSTR lp_strMask );
 	static void ReplaceBadSymbols( LPSTRING lp_csString );
 	static BOOL IsDots( LPCTSTR lp_strName );
 

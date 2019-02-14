@@ -25,8 +25,8 @@ LPENTRY ActionShowMessage::GetNewCopy()
 BOOL ActionShowMessage::StartAction( const Job* )
 {
   BOOL result = FALSE;
-  CWnd* lp_mfcWnd = AfxGetMainWnd();
-  PostMessage( lp_mfcWnd->m_hWnd, MSG_SHOWWINDOW, 0, 0 );
+  CWnd* mfcWndPtr = AfxGetMainWnd();
+  PostMessage( mfcWndPtr->m_hWnd, MSG_SHOWWINDOW, 0, 0 );
   AfxMessageBox( m_csInfo );
   result = TRUE;
   return result;

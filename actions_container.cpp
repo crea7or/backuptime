@@ -62,13 +62,13 @@ LPENTRY ActionsContainer::GetNew( const TYPE_ENTRY entryType )
   return entryPtr;
 }
 
-void ActionsContainer::AddListCtrlColumns( CEListCtrl* llstCtrlPtr, const BOOL l_boolTwoColumns )
+void ActionsContainer::AddListCtrlColumns( CEListCtrl* listCtrlPtr, const BOOL twoColumns )
 {
-  AbstractContainer::AddListCtrlColumns( llstCtrlPtr, l_boolTwoColumns );
+  AbstractContainer::AddListCtrlColumns( listCtrlPtr, twoColumns );
   int l_intListCtrlSize;
   CRect l_mfcRect;
-  llstCtrlPtr->GetClientRect( l_mfcRect );
-  if ( l_boolTwoColumns )
+  listCtrlPtr->GetClientRect( l_mfcRect );
+  if ( twoColumns )
   {
     l_intListCtrlSize = l_mfcRect.Width() / 3;
   }
@@ -83,15 +83,15 @@ void ActionsContainer::AddListCtrlColumns( CEListCtrl* llstCtrlPtr, const BOOL l
   l_stColumn.cx = l_intListCtrlSize;
   Core()->GetLanguage()->GetString( 0x82, 0x00, &l_csString );
   l_stColumn.pszText = LPTSTR( LPCTSTR( l_csString ));
-  llstCtrlPtr->InsertColumn( 0, &l_stColumn );
+  listCtrlPtr->InsertColumn( 0, &l_stColumn );
 
   l_stColumn.cx = l_mfcRect.Width() - l_intListCtrlSize;
   Core()->GetLanguage()->GetString( 0x82, 0x01, &l_csString );
   l_stColumn.pszText = LPTSTR( LPCTSTR( l_csString ));
-  llstCtrlPtr->InsertColumn( 1, &l_stColumn );
+  listCtrlPtr->InsertColumn( 1, &l_stColumn );
 }
 
-void ActionsContainer::SetColumnsWidth( LPELISTCTRL llstCtrlPtr, int l_intWidth )
+void ActionsContainer::SetColumnsWidth( LPELISTCTRL listCtrlPtr, int l_intWidth )
 {
   int l_intListCtrlSize;
   if ( m_boolTwoColumns )
@@ -103,19 +103,19 @@ void ActionsContainer::SetColumnsWidth( LPELISTCTRL llstCtrlPtr, int l_intWidth 
     l_intListCtrlSize = l_intWidth / 4;
   }
 
-  llstCtrlPtr->SetColumnWidth( 0, l_intListCtrlSize );
-  llstCtrlPtr->SetColumnWidth( 1, l_intWidth - l_intListCtrlSize );
+  listCtrlPtr->SetColumnWidth( 0, l_intListCtrlSize );
+  listCtrlPtr->SetColumnWidth( 1, l_intWidth - l_intListCtrlSize );
 
 }
 
-void ActionsContainer::MoveUpAction( const LPELISTCTRL llstCtrlPtr )
+void ActionsContainer::MoveUpAction( const LPELISTCTRL listCtrlPtr )
 {
-  LPENTRY entryPtr = GetEntryFromList( llstCtrlPtr );
+  LPENTRY entryPtr = GetEntryFromList( listCtrlPtr );
   if ( entryPtr != NULL )
   {
-    if ( m_caEntrys.MoveUp( entryPtr ) > 0 )
+    if ( entries.MoveUp( entryPtr ) > 0 )
     {
-      llstCtrlPtr->CtrlMoveUpItem( entryPtr );
+      listCtrlPtr->CtrlMoveUpItem( entryPtr );
     }
   }
 }

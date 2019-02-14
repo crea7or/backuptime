@@ -27,7 +27,7 @@ LPENTRY SchedulesContainer::GetNew( const TYPE_ENTRY entryType )
   return entryPtr;
 }
 
-void SchedulesContainer::AddListCtrlColumns( LPELISTCTRL listCtrlPtr, const BOOL /*l_boolTwoColumns*/ )
+void SchedulesContainer::AddListCtrlColumns( LPELISTCTRL listCtrlPtr, const BOOL /*twoColumns*/ )
 {
   AbstractContainer::AddListCtrlColumns( listCtrlPtr );
 

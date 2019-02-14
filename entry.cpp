@@ -14,7 +14,6 @@ Entry::Entry( TYPE_ENTRY entryType )
   m_boolReadOnly = FALSE;
   m_boolActive = FALSE;
   m_intListItem = -1;
-  m_byteVersion = 0;
   m_enType = entryType;
   SetInEdit( FALSE );
   Core()->GetLanguage()->GetString( 0x80, BYTE( m_enType ), &m_csItemName );
@@ -42,21 +41,6 @@ Entry& Entry::operator=( const Entry& l_ceListEntry )
   m_enType = l_ceListEntry.m_enType;
   m_csDescription = l_ceListEntry.m_csDescription;
   return *this;
-}
-
-BOOL Entry::Serialize( CArchive* mfcArchivePtr )
-{
-  BOOL result = TRUE;
-  if ( mfcArchivePtr->IsStoring() == FALSE )
-  {
-    *mfcArchivePtr >> m_byteVersion;
-    *mfcArchivePtr >> m_boolReadOnly;
-    *mfcArchivePtr >> m_boolActive;
-    *mfcArchivePtr >> m_csAlias;
-    *mfcArchivePtr >> m_csInfo;
-    *mfcArchivePtr >> m_csDescription;
-  }
-  return result;
 }
 
 bool Entry::Save( picojson::object& entryObject )
