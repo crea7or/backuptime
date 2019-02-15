@@ -42,6 +42,8 @@ FolderCustomDialog::FolderCustomDialog( LPFOLDERCUSTOM lp_ceFolder, CWnd* pParen
   mp_ceFolder = lp_ceFolder;
   //{{AFX_DATA_INIT(FolderCustomDialog)
   //}}AFX_DATA_INIT
+
+  // alias is not set because in use
   m_csDescription = mp_ceFolder->GetDescription();
   if ( mp_ceFolder->GetCustomType() == CUSTOM_FOLDER_TYPE::ENVIRONMENT )
   {
@@ -134,18 +136,18 @@ void FolderCustomDialog::OnOK()
 {
   UpdateData();
   CString configNew = RadioSelectorChagned();
-  if ( configNew.IsEmpty())
+  if ( configNew.IsEmpty() && IsDlgButtonChecked( IDC_0F_RADIO_EVENT ) != BST_CHECKED )
   {
     Core()->GetLanguage()->Warning( 0x1C );
   }
   else
   {
-    /*
-    mp_ceFolder->SetConfiguration( m_csConfiguration );
+    // alias is not set because in use
+    mp_ceFolder->SetCustomType( customTypeNew );
+    mp_ceFolder->SetConfiguration( configNew );
     mp_ceFolder->SetDescription( m_csDescription );
-    mp_ceFolder->SetRegMode( m_ctrlRegistryData.GetCheck());
     mp_ceFolder->SetHkey( BYTE( m_mfcComboHkey.GetCurSel()));
-    */
+
     CEResizeDialog::OnOK();
   }
 }
