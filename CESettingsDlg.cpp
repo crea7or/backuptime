@@ -26,6 +26,7 @@ DWORD gControls00C[] =
   0x0C08, IDC_0C_BEEP_ON_ERROR,
   0x0C09, IDC_0C_BEEP_ON_SPEAKER,
   0x0C0B, IDC_0C_CHECK_UPDATES,
+  0x0C0C, IDC_0C_CHECK_LOG_SUCCESS,
   0
 };
 
@@ -40,18 +41,18 @@ CESettingsDlg::CESettingsDlg( CWnd* pParent /*=NULL*/ ) : CEDialog( CESettingsDl
   mp_dwordToolTips = gToolTips00C;
   //{{AFX_DATA_INIT(CESettingsDlg)
   //}}AFX_DATA_INIT
-  m_boolCheckFoldersSize = Core()->GetSystemSet()->m_boolCheckFoldersSize;
-  m_boolRunMinimised = Core()->GetInterfaceSet()->m_boolRunMinimised;
-  m_boolListCtrlGrid = Core()->GetInterfaceSet()->m_boolListCtrlGrid;
-  m_boolStartUp = Core()->GetInterfaceSet()->m_boolStartUp;
-  m_boolSystemTray = Core()->GetInterfaceSet()->m_boolSystemTray;
-  m_intEntriesInTheLog = Core()->GetSystemSet()->m_intEntriesInTheLog;
-  m_boolAskForExit = Core()->GetInterfaceSet()->m_boolAskForExit;
-  m_boolBeepOnError = Core()->GetSystemSet()->m_boolBeepOnError;
-  m_boolBeepOnSpeaker = Core()->GetSystemSet()->m_boolBeepOnSpeaker;
-  m_boolCheckForUpdates = Core()->GetInterfaceSet()->m_boolCheckForUpdates;
+  checkFoldersSize = Core()->GetSystemSet()->checkFoldersSize;
+  runMinimized = Core()->GetInterfaceSet()->runMinimized;
+  listCtrlGrid = Core()->GetInterfaceSet()->listCtrlGrid;
+  startAtBoot = Core()->GetInterfaceSet()->startAtBoot;
+  systemTrayIcon = Core()->GetInterfaceSet()->systemTrayIcon;
+  entriesInLog = Core()->GetSystemSet()->entriesInLog;
+  askBeforeExit = Core()->GetInterfaceSet()->askBeforeExit;
+  beepOnErrors = Core()->GetSystemSet()->beepOnErrors;
+  beepOnSpeaker = Core()->GetSystemSet()->beepOnSpeaker;
+  checkForUpdates = Core()->GetInterfaceSet()->checkForUpdates;
+  includeCopiedFilesInLog = Core()->GetSystemSet()->includeCopiedFilesInLog;
 }
-
 
 void CESettingsDlg::DoDataExchange( CDataExchange* pDX )
 {
@@ -60,21 +61,20 @@ void CESettingsDlg::DoDataExchange( CDataExchange* pDX )
   DDX_Control( pDX, IDC_0C_BEEP_ON_ERROR, m_ctrlBeepCheckbox );
   DDX_Control( pDX, IDC_0C_BUTTON_HELP, m_ctrlButtonHelp0C );
   DDX_Control( pDX, IDC_0C_COMBO_LANGUAGE, m_mfcLanguageCtrl );
-  DDX_Check( pDX, IDC_0C_CHECK_FOLDERS_SIZE, m_boolCheckFoldersSize );
-  DDX_Check( pDX, IDC_0C_CHECK_RUN_MINIMISED, m_boolRunMinimised );
-  DDX_Check( pDX, IDC_0C_CHECK_SHOW_GRID, m_boolListCtrlGrid );
-  DDX_Check( pDX, IDC_0C_CHECK_STARTUP, m_boolStartUp );
-  DDX_Check( pDX, IDC_0C_CHECK_SYSTEM_TRAY, m_boolSystemTray );
-  DDX_Text( pDX, IDC_0C_EDIT_LOG_SIZE, m_intEntriesInTheLog );
-  DDV_MinMaxInt( pDX, m_intEntriesInTheLog, 1, 1048900 );
-  DDX_Check( pDX, IDC_0C_CHECK_ASK_FOR_EXIT, m_boolAskForExit );
-  DDX_Check( pDX, IDC_0C_BEEP_ON_ERROR, m_boolBeepOnError );
-  DDX_Check( pDX, IDC_0C_BEEP_ON_SPEAKER, m_boolBeepOnSpeaker );
-
-  DDX_Check( pDX, IDC_0C_CHECK_UPDATES, m_boolCheckForUpdates );
+  DDX_Check( pDX, IDC_0C_CHECK_FOLDERS_SIZE, checkFoldersSize );
+  DDX_Check( pDX, IDC_0C_CHECK_RUN_MINIMISED, runMinimized );
+  DDX_Check( pDX, IDC_0C_CHECK_SHOW_GRID, listCtrlGrid );
+  DDX_Check( pDX, IDC_0C_CHECK_STARTUP, startAtBoot );
+  DDX_Check( pDX, IDC_0C_CHECK_SYSTEM_TRAY, systemTrayIcon );
+  DDX_Text( pDX, IDC_0C_EDIT_LOG_SIZE, entriesInLog );
+  DDV_MinMaxInt( pDX, entriesInLog, 1, 1048900 );
+  DDX_Check( pDX, IDC_0C_CHECK_ASK_FOR_EXIT, askBeforeExit );
+  DDX_Check( pDX, IDC_0C_BEEP_ON_ERROR, beepOnErrors );
+  DDX_Check( pDX, IDC_0C_BEEP_ON_SPEAKER, beepOnSpeaker );
+  DDX_Check( pDX, IDC_0C_CHECK_LOG_SUCCESS, includeCopiedFilesInLog );
+  DDX_Check( pDX, IDC_0C_CHECK_UPDATES, checkForUpdates );
   //}}AFX_DATA_MAP
 }
-
 
 BEGIN_MESSAGE_MAP( CESettingsDlg, CEDialog )
   //{{AFX_MSG_MAP(CESettingsDlg)
@@ -82,7 +82,6 @@ BEGIN_MESSAGE_MAP( CESettingsDlg, CEDialog )
   ON_BN_CLICKED( IDC_0C_BUTTON_HELP, OnButtonHelp )
   //}}AFX_MSG_MAP
 END_MESSAGE_MAP()
-
 
 BOOL CESettingsDlg::OnInitDialog()
 {
@@ -96,7 +95,7 @@ BOOL CESettingsDlg::OnInitDialog()
   m_mfcLanguageCtrl.SelectString( -1, Core()->GetInterfaceSet()->m_csLanguage );
 
   m_ctrlBeepCheckbox.AddControlToList( IDC_0C_BEEP_ON_SPEAKER );
-  m_ctrlBeepCheckbox.SetCheck( m_boolBeepOnError );
+  m_ctrlBeepCheckbox.SetCheck( beepOnErrors );
 
   m_ctrlButtonHelp0C.SetIcon( IDI_ICON_HELP_SMALL );
 
@@ -107,16 +106,17 @@ void CESettingsDlg::OnOK()
 {
   UpdateData( TRUE );
 
-  Core()->GetSystemSet()->m_boolCheckFoldersSize = m_boolCheckFoldersSize;
-  Core()->GetInterfaceSet()->m_boolRunMinimised = m_boolRunMinimised;
-  Core()->GetInterfaceSet()->m_boolListCtrlGrid = m_boolListCtrlGrid;
-  Core()->GetInterfaceSet()->m_boolStartUp = m_boolStartUp;
-  Core()->GetInterfaceSet()->m_boolSystemTray = m_boolSystemTray;
-  Core()->GetSystemSet()->m_intEntriesInTheLog = m_intEntriesInTheLog;
-  Core()->GetInterfaceSet()->m_boolAskForExit = m_boolAskForExit;
-  Core()->GetSystemSet()->m_boolBeepOnError = m_boolBeepOnError;
-  Core()->GetSystemSet()->m_boolBeepOnSpeaker = m_boolBeepOnSpeaker;
-  Core()->GetInterfaceSet()->m_boolCheckForUpdates = m_boolCheckForUpdates;
+  Core()->GetSystemSet()->checkFoldersSize = checkFoldersSize;
+  Core()->GetInterfaceSet()->runMinimized = runMinimized;
+  Core()->GetInterfaceSet()->listCtrlGrid = listCtrlGrid;
+  Core()->GetInterfaceSet()->startAtBoot = startAtBoot;
+  Core()->GetInterfaceSet()->systemTrayIcon = systemTrayIcon;
+  Core()->GetSystemSet()->entriesInLog = entriesInLog;
+  Core()->GetInterfaceSet()->askBeforeExit = askBeforeExit;
+  Core()->GetSystemSet()->beepOnErrors = beepOnErrors;
+  Core()->GetSystemSet()->beepOnSpeaker = beepOnSpeaker;
+  Core()->GetInterfaceSet()->checkForUpdates = checkForUpdates;
+  Core()->GetSystemSet()->includeCopiedFilesInLog = includeCopiedFilesInLog;
 
   CEDialog::OnOK();
 }

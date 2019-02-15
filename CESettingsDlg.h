@@ -18,16 +18,17 @@ public:
   CEAdvButton	m_ctrlBeepCheckbox;
   CButtonST	m_ctrlButtonHelp0C;
   CComboBox	m_mfcLanguageCtrl;
-  BOOL	m_boolCheckFoldersSize;
-  BOOL	m_boolRunMinimised;
-  BOOL	m_boolListCtrlGrid;
-  BOOL	m_boolStartUp;
-  BOOL	m_boolSystemTray;
-  int		m_intEntriesInTheLog;
-  BOOL	m_boolAskForExit;
-  BOOL	m_boolBeepOnError;
-  BOOL	m_boolBeepOnSpeaker;
-  BOOL	m_boolCheckForUpdates;
+  BOOL	checkFoldersSize;
+  BOOL	runMinimized;
+  BOOL	listCtrlGrid;
+  BOOL	startAtBoot;
+  BOOL	systemTrayIcon;
+  int		entriesInLog;
+  BOOL	askBeforeExit;
+  BOOL	beepOnErrors;
+  BOOL	beepOnSpeaker;
+  BOOL	checkForUpdates;
+  BOOL  includeCopiedFilesInLog;
   //}}AFX_DATA
 
 
