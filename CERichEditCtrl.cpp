@@ -117,7 +117,7 @@ void CERichEditCtrl::CopyToClipboard()
     if ( result == TRUE )
     {
       // Allocate a global memory object for the text.
-      LPTSTR  lp_strCopy;
+      LPWSTR  lp_strCopy;
       HGLOBAL m_hglbCopy;
       CERichEditMemoryStorage l_ceRichStorageTxt( NULL, 0, CERichEditMemoryStorage::enModeStreamOut );
       StreamOut( SF_TEXT | SFF_SELECTION, l_ceRichStorageTxt );
@@ -135,7 +135,7 @@ void CERichEditCtrl::CopyToClipboard()
         if ( result )
         {
           // Lock the handle and copy the text to the buffer.
-          lp_strCopy = LPTSTR( GlobalLock( m_hglbCopy ));
+          lp_strCopy = LPWSTR( GlobalLock( m_hglbCopy ));
           memcpy( lp_strCopy, l_ceRichStorageTxt.GetBuffer(), l_ceRichStorageTxt.GetBufferSize());
           lp_strCopy[ l_ceRichStorageTxt.GetBufferSize() ] = ( TCHAR )0;    // null character
           GlobalUnlock( m_hglbCopy );
@@ -165,7 +165,7 @@ void CERichEditCtrl::CopyToClipboard()
         if ( result )
         {
           // Lock the handle and copy the text to the buffer.
-          lp_strCopy = LPTSTR( GlobalLock( m_hglbCopy ));
+          lp_strCopy = LPWSTR( GlobalLock( m_hglbCopy ));
           memcpy( lp_strCopy, l_ceRichStorage.GetBuffer(), l_ceRichStorage.GetBufferSize());
           GlobalUnlock( m_hglbCopy );
           // Place the handle on the clipboard.
@@ -497,7 +497,7 @@ void CERichEditCtrl::SetFontName( const CString strFontName )
   GetSelectionCharFormat( cf );
   CString strName = strFontName.Left( 31 );
   memset( cf.szFaceName, 0, sizeof( cf.szFaceName ));
-  memcpy( cf.szFaceName, LPCTSTR( strName ), strFontName.GetLength() * sizeof( TCHAR ));
+  memcpy( cf.szFaceName, LPCWSTR( strName ), strFontName.GetLength() * sizeof( TCHAR ));
   cf.dwMask = CFM_FACE;
   SetSelectionCharFormat( cf );
 }
@@ -802,7 +802,7 @@ void CERichEditCtrl::ProcessRichLinkClick( NMHDR* pNMHDR, LRESULT* pResult )
   };
 }
 
-void CERichEditCtrl::PrintRTF( HDC hPrinterDC, LPCTSTR lp_strDocName )
+void CERichEditCtrl::PrintRTF( HDC hPrinterDC, LPCWSTR lp_strDocName )
 {
   FORMATRANGE fr;
   int nHorizRes = GetDeviceCaps( hPrinterDC, HORZRES ),
@@ -911,7 +911,7 @@ BOOL CERichEditCtrl::RtfToTxt( LPBYTE& lp_byteBuffer, DWORD& l_dwordBufferSize )
 
     for ( int l_intIndex = 0; l_intIndex < l_intLines; l_intIndex++ )
     {
-      l_dwordDwordBufferUsed = GetLine( l_intIndex, LPTSTR( lp_byteBufferLocal ), l_dwordBufferSizeLocal );
+      l_dwordDwordBufferUsed = GetLine( l_intIndex, LPWSTR( lp_byteBufferLocal ), l_dwordBufferSizeLocal );
       lp_byteBufferLocal += l_dwordDwordBufferUsed;
       l_dwordBufferSizeLocal -= l_dwordDwordBufferUsed;
       if ( l_dwordBufferSizeLocal == 0 )

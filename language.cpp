@@ -9,7 +9,7 @@
 static char THIS_FILE[] = __FILE__;
 #endif
 
-Language::Language( LPCTSTR lp_strPath )
+Language::Language( LPCWSTR lp_strPath )
 {
   if ( lp_strPath != NULL )
   {
@@ -55,7 +55,7 @@ BOOL Language::LoadLanguage()
         lp_byteLanguageBuffer += 2;
         l_dwordFileSize -= 2;
 
-        if ( MakeArrayOfLines( &l_csaLines, LPCTSTR( lp_byteLanguageBuffer ), l_dwordFileSize ) > 4 )
+        if ( MakeArrayOfLines( &l_csaLines, LPCWSTR( lp_byteLanguageBuffer ), l_dwordFileSize ) > 4 )
         {
           m_csLanguageName = l_csaLines.GetAt( 0 ); // First string is language name
           for ( int l_intSize = 0; l_intSize < l_csaLines.GetSize(); l_intSize++ )
@@ -93,7 +93,7 @@ BOOL Language::UnloadLanguage()
   return result;
 }
 
-int Language::MakeArrayOfLines( CStringArray* lp_csaLineArray, LPCTSTR lp_strText, DWORD l_dwordSizeInBytes )
+int Language::MakeArrayOfLines( CStringArray* lp_csaLineArray, LPCWSTR lp_strText, DWORD l_dwordSizeInBytes )
 {
   CString l_csLine;
   TCHAR l_tChar;
@@ -134,7 +134,7 @@ BOOL Language::GetString( const BYTE l_byteHigh, const BYTE l_byteLow, CString* 
     lp_stLanguageLine = m_caLines.GetAt( l_intIter );
     if ( lp_stLanguageLine->m_byteHigh == l_byteHigh && lp_stLanguageLine->m_byteLow == l_byteLow )
     {
-      *lp_csResult = LPCTSTR( lp_stLanguageLine->m_csData );
+      *lp_csResult = LPCWSTR( lp_stLanguageLine->m_csData );
       return TRUE;
     }
   }
@@ -185,7 +185,7 @@ BYTE Language::GetArray( const BYTE l_byteHigh, CMenu* lp_cMenu, CStringArray* l
   return l_byteItemsAdded;
 }
 
-BOOL Language::HexTextToInt( LPCTSTR lp_strHexText, DWORD& l_dwordOutput, DWORD l_dwordDigits )
+BOOL Language::HexTextToInt( LPCWSTR lp_strHexText, DWORD& l_dwordOutput, DWORD l_dwordDigits )
 {
   BOOL result = FALSE;
 
@@ -253,7 +253,7 @@ BOOL Language::HexTextToInt( LPCTSTR lp_strHexText, DWORD& l_dwordOutput, DWORD 
   return result;
 }
 
-BOOL Language::ParseLine( LPCTSTR lp_strDataLine, BYTE& l_byteHigh, BYTE& l_byteLow )
+BOOL Language::ParseLine( LPCWSTR lp_strDataLine, BYTE& l_byteHigh, BYTE& l_byteLow )
 {
   DWORD l_dwordData;
   if ( _tcslen( lp_strDataLine ) < 7 )

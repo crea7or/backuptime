@@ -3,7 +3,7 @@
 #include "message.h"
 #include "message_dialog.h"
 
-Message::Message( LPCTSTR lp_strMessage ) : Entry( TYPE_MESSAGE )
+Message::Message( LPCWSTR lp_strMessage ) : Entry( TYPE_MESSAGE )
 {
   if ( lp_strMessage != NULL )
   {
@@ -43,10 +43,10 @@ BOOL Message::GetListDispInfo( LVITEM* listItemPtr )
     switch ( listItemPtr->iSubItem )
     {
       case 0:		// Title
-        listItemPtr->pszText = LPTSTR( LPCTSTR( m_csAlias ));
+        listItemPtr->pszText = LPWSTR( LPCWSTR( m_csAlias ));
         break;
       default:
-        listItemPtr->pszText = LPTSTR( LPCTSTR( m_csDescription ));
+        listItemPtr->pszText = LPWSTR( LPCWSTR( m_csDescription ));
     }
   }
   if ( listItemPtr->mask & LVIF_IMAGE )
@@ -75,6 +75,9 @@ int Message::GetImage()
       break;
     case MICON_FAILED:
       l_intResult = ICON_FAILED;
+      break;
+    case MICON_DEVICE:
+      l_intResult = ICON_EVENT_DEVICE;
       break;
   };
 

@@ -20,7 +20,7 @@ public:
   void WndResetPosition(); // Show window in top left corner
   void WndMinimize();
   void WndShow(); // Show window
-  virtual void Tray( const DWORD l_dwordFlag, const HICON l_hIcon, LPCTSTR lp_strToolTip );
+  virtual void Tray( const DWORD l_dwordFlag, const HICON l_hIcon, LPCWSTR lp_strToolTip );
   virtual void TrayRightClick();
   virtual void TrayLeftClick();
   LRESULT TrayIconNotify( WPARAM, LPARAM lParam );

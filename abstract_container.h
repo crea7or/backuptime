@@ -51,9 +51,9 @@ public:
   virtual void SetColumnsWidth( LPELISTCTRL, int = 0 ) = 0;
 
   int SearchBy( const LPENTRY entryPtr );
-  int SearchBy( LPCTSTR lp_strAlias );
-  LPENTRY GetByAlias( LPCTSTR lp_strAlias );
-  LPCTSTR GetEntrysNamesList();
+  int SearchBy( LPCWSTR lp_strAlias );
+  LPENTRY GetByAlias( LPCWSTR lp_strAlias );
+  LPCWSTR GetEntrysNamesList();
   virtual LPENTRY GetNew( const TYPE_ENTRY ) = 0;
 
   virtual bool Save( picojson::object& entryObject, const LPSTR name );

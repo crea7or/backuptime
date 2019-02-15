@@ -5,7 +5,7 @@
 #include "filter_dialog.h"
 #include "items_container.h"
 
-FilesFolder::FilesFolder( LPCTSTR lp_strName ) : Entry( TYPE_FOLDER )
+FilesFolder::FilesFolder( LPCWSTR lp_strName ) : Entry( TYPE_FOLDER )
 {
   SetContent( FALSE );
   SetSubFolders( TRUE );
@@ -131,13 +131,13 @@ BOOL FilesFolder::GetListDispInfo( LVITEM* listItemPtr )
     switch ( listItemPtr->iSubItem )
     {
       case 0:		// Title
-        listItemPtr->pszText = LPTSTR( GetAlias());
+        listItemPtr->pszText = LPWSTR( GetAlias());
         break;
       case 1:		// Filters
-        listItemPtr->pszText = LPTSTR( m_ceFilters.GetEntrysNamesList());
+        listItemPtr->pszText = LPWSTR( m_ceFilters.GetEntrysNamesList());
         break;
       case 2:		// Size
-        listItemPtr->pszText = LPTSTR( LPCTSTR( m_csInfo ));
+        listItemPtr->pszText = LPWSTR( LPCWSTR( m_csInfo ));
         break;
     }
   }

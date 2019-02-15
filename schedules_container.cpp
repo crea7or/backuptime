@@ -41,19 +41,19 @@ void SchedulesContainer::AddListCtrlColumns( LPELISTCTRL listCtrlPtr, const BOOL
   l_stColumn.mask = LVCF_TEXT | LVCF_WIDTH;
   l_stColumn.cx = l_intListCtrlSize;
   Core()->GetLanguage()->GetString( 0x81, 0x00, &l_csString );
-  l_stColumn.pszText = LPTSTR( LPCTSTR( l_csString ));
+  l_stColumn.pszText = LPWSTR( LPCWSTR( l_csString ));
   listCtrlPtr->InsertColumn( 0, &l_stColumn );
   l_stColumn.cx = l_intListCtrlSize;
   Core()->GetLanguage()->GetString( 0x81, 0x01, &l_csString );
-  l_stColumn.pszText = LPTSTR( LPCTSTR( l_csString ));
+  l_stColumn.pszText = LPWSTR( LPCWSTR( l_csString ));
   listCtrlPtr->InsertColumn( 1, &l_stColumn );
   l_stColumn.cx = l_intListCtrlSize;
   Core()->GetLanguage()->GetString( 0x81, 0x02, &l_csString );
-  l_stColumn.pszText = LPTSTR( LPCTSTR( l_csString ));
+  l_stColumn.pszText = LPWSTR( LPCWSTR( l_csString ));
   listCtrlPtr->InsertColumn( 2, &l_stColumn );
   l_stColumn.cx = l_mfcRect.Width() - ( l_intListCtrlSize * 3 );
   Core()->GetLanguage()->GetString( 0x81, 0x03, &l_csString );
-  l_stColumn.pszText = LPTSTR( LPCTSTR( l_csString ));
+  l_stColumn.pszText = LPWSTR( LPCWSTR( l_csString ));
   listCtrlPtr->InsertColumn( 3, &l_stColumn );
 }
 

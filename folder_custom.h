@@ -17,7 +17,7 @@ public:
   virtual ~FolderCustom();
 
   virtual LPENTRY GetNewCopy();
-  virtual LPCTSTR GetAlias();
+  virtual LPCWSTR GetAlias();
 
   CString MakePreview( CUSTOM_FOLDER_TYPE customType, LPCWSTR descriptionPtr, LPCWSTR configurationPtr, BYTE hkeyValue, EVENT_RESULT* eventResultPtr = NULL );
   virtual BOOL Edit( DWORD l_dwordValue = 0 );

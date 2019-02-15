@@ -79,11 +79,11 @@ void MessagesContainer::AddListCtrlColumns( CEListCtrl* listCtrlPtr, const BOOL 
   l_stColumn.mask = LVCF_TEXT | LVCF_WIDTH;
   l_stColumn.cx = l_intListCtrlSize;
   Core()->GetLanguage()->GetString( 0x83, 0x00, &l_csString );
-  l_stColumn.pszText = LPTSTR( LPCTSTR( l_csString ));
+  l_stColumn.pszText = LPWSTR( LPCWSTR( l_csString ));
   listCtrlPtr->InsertColumn( 0, &l_stColumn );
   l_stColumn.cx = l_mfcRect.Width() - l_intListCtrlSize;
   Core()->GetLanguage()->GetString( 0x83, 0x01, &l_csString );
-  l_stColumn.pszText = LPTSTR( LPCTSTR( l_csString ));
+  l_stColumn.pszText = LPWSTR( LPCWSTR( l_csString ));
   listCtrlPtr->InsertColumn( 1, &l_stColumn );
 }
 
@@ -95,7 +95,7 @@ void MessagesContainer::SetColumnsWidth( LPELISTCTRL listCtrlPtr, int l_intWidth
   listCtrlPtr->SetColumnWidth( 1, l_intWidth - l_intListCtrlSize );
 }
 
-void MessagesContainer::AddMessage( LPCTSTR lp_strMessage, const TYPE_MESSAGE_ICON entryType )
+void MessagesContainer::AddMessage( LPCWSTR lp_strMessage, const TYPE_MESSAGE_ICON entryType )
 {
   m_ceCriticalSection.Enter();
 

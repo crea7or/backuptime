@@ -11,13 +11,13 @@ enum TYPE_MESSAGE_ICON
   MICON_ERROR = 3,
   MICON_DONE = 4,
   MICON_FAILED = 5,
-
+  MICON_DEVICE = 6,
 };
 
 class Message : public Entry
 {
 public:
-  Message( LPCTSTR lp_strMessage = NULL );
+  Message( LPCWSTR lp_strMessage = NULL );
   virtual ~Message();
 
   LPENTRY GetNewCopy();

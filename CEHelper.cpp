@@ -57,14 +57,14 @@ void CEHelper::GetTDFormat( CTime* lp_mfcTime, CString* lp_csResult, BOOL l_bool
   CEHelper::GetTimeAndDateFormat( &l_stSysTime, NULL, NULL, lp_csResult, l_boolNoSec );
 }
 
-void CEHelper::GetTimeAndDateFormat( SYSTEMTIME* lp_stSystemTime, LPCTSTR lp_strFormatTime, LPCTSTR lp_strFormatDate, CString* lp_csResult, BOOL l_boolNoSec )
+void CEHelper::GetTimeAndDateFormat( SYSTEMTIME* lp_stSystemTime, LPCWSTR lp_strFormatTime, LPCWSTR lp_strFormatDate, CString* lp_csResult, BOOL l_boolNoSec )
 {
   LCTYPE l_ctypeTimeDate = LOCALE_SSHORTDATE;
   lp_csResult->Empty();
   GetTimeDateFormat( lp_stSystemTime, lp_strFormatTime, lp_strFormatDate, lp_csResult, l_ctypeTimeDate, l_boolNoSec );
 }
 
-void CEHelper::GetTimeDateFormat( SYSTEMTIME* lp_stSystemTime, LPCTSTR lp_strFormatTime, LPCTSTR lp_strFormatDate, CString* lp_csResult, LCTYPE l_ctypeTimeDate, BOOL l_boolNoSec )
+void CEHelper::GetTimeDateFormat( SYSTEMTIME* lp_stSystemTime, LPCWSTR lp_strFormatTime, LPCWSTR lp_strFormatDate, CString* lp_csResult, LCTYPE l_ctypeTimeDate, BOOL l_boolNoSec )
 {
   TCHAR* lp_tcharString;
   TCHAR* lp_tcharDateTimeFormat = NULL;
@@ -168,7 +168,7 @@ void CEHelper::FreeBuffer( LPBYTE lp_byteBuffer )
   VirtualFree( lp_byteBuffer, 0, MEM_RELEASE );
 }
 
-int CEHelper::CountTheSymbols( LPCTSTR lp_strString, TCHAR l_charSymbol )
+int CEHelper::CountTheSymbols( LPCWSTR lp_strString, TCHAR l_charSymbol )
 {
   int l_intResult = 0;
   int l_intSize = _tcslen( lp_strString );
@@ -204,7 +204,7 @@ void CEHelper::PlayBeep()
   }
 }
 
-void CEHelper::WriteStringToRegistry( HKEY l_hRootKey, LPCTSTR lp_strSubKey, LPCTSTR lp_strValueName, LPCTSTR lp_strValue )
+void CEHelper::WriteStringToRegistry( HKEY l_hRootKey, LPCWSTR lp_strSubKey, LPCWSTR lp_strValueName, LPCWSTR lp_strValue )
 {
   HKEY l_hOpenKey = NULL;
   RegOpenKeyEx( l_hRootKey, lp_strSubKey, 0, KEY_WRITE | KEY_SET_VALUE, &l_hOpenKey );
@@ -212,7 +212,7 @@ void CEHelper::WriteStringToRegistry( HKEY l_hRootKey, LPCTSTR lp_strSubKey, LPC
   RegCloseKey( l_hOpenKey );
 }
 
-void CEHelper::DeleteStringFromRegistry( HKEY l_hRootKey, LPCTSTR lp_strSubKey, LPCTSTR lp_strValueName )
+void CEHelper::DeleteStringFromRegistry( HKEY l_hRootKey, LPCWSTR lp_strSubKey, LPCWSTR lp_strValueName )
 {
   HKEY l_hOpenKey = NULL;
   if ( RegOpenKeyEx( l_hRootKey, lp_strSubKey, 0, KEY_WRITE | KEY_SET_VALUE, &l_hOpenKey ) == ERROR_SUCCESS )
@@ -222,7 +222,7 @@ void CEHelper::DeleteStringFromRegistry( HKEY l_hRootKey, LPCTSTR lp_strSubKey, 
   RegCloseKey( l_hOpenKey );
 }
 
-void CEHelper::ArrayToCombo( CComboBox* lp_ctrlComboBox, CStringArray* lp_csaPaths, CPtrArray* lp_ptrArray, LPCTSTR lp_strSelect )
+void CEHelper::ArrayToCombo( CComboBox* lp_ctrlComboBox, CStringArray* lp_csaPaths, CPtrArray* lp_ptrArray, LPCWSTR lp_strSelect )
 {
   int l_intAdded = 0;
   CString l_csIn, l_csOut;
@@ -449,7 +449,7 @@ void CEHelper::PrintArray( CStringArray* lp_csString )
   AfxMessageBox( l_csString );
 }
 
-BOOL CEHelper::CompareStringsByMask( CString* lp_csString, LPCTSTR lp_strMask, BOOL l_boolNoCase )
+BOOL CEHelper::CompareStringsByMask( CString* lp_csString, LPCWSTR lp_strMask, BOOL l_boolNoCase )
 {
   BOOL result = FALSE;
   TCHAR l_tcharCharSrc, l_tcharMask;
@@ -531,7 +531,7 @@ void CEHelper::DeleteBackwardSpaces( CString* lp_csString )
   };
 }
 
-BOOL CEHelper::GetProfileBinary( LPCTSTR lp_strSection, LPCTSTR lp_strValue, LPBYTE lp_byteData, UINT l_uintBytes )
+BOOL CEHelper::GetProfileBinary( LPCWSTR lp_strSection, LPCWSTR lp_strValue, LPBYTE lp_byteData, UINT l_uintBytes )
 {
   BOOL result = FALSE;
   UINT	l_uintAllocatedSize;

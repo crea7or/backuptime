@@ -19,10 +19,10 @@ public:
 
   virtual LPENTRY GetNew( const TYPE_ENTRY );
 
-  BOOL CheckThePath( LPCTSTR lp_strPath );
+  BOOL CheckThePath( LPCWSTR lp_strPath );
   BOOL CheckThePath( WIN32_FIND_DATA* lp_stFindData );
 
-  BOOL MatchBy( LPCTSTR lp_strAlias );
+  BOOL MatchBy( LPCWSTR lp_strAlias );
   BOOL MatchBy( WIN32_FIND_DATA* lp_stFindData );
 
   int GetMode()

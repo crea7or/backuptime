@@ -12,14 +12,14 @@ public:
   CE7Zip();
   ~CE7Zip();
 
-  BOOL AddFileToArchive( LPCTSTR lp_wstrFileName, LPCTSTR lp_wstrFullPath );
-  BOOL CloseArhive( LPCTSTR lp_wstrArchiveName );
+  BOOL AddFileToArchive( LPCWSTR lp_wstrFileName, LPCWSTR lp_wstrFullPath );
+  BOOL CloseArhive( LPCWSTR lp_wstrArchiveName );
 
-  LPCTSTR GetArchiveName()
+  LPCWSTR GetArchiveName()
   {
     return m_csName;
   }
-  void	SetArchiveName( LPCTSTR lp_strName )
+  void	SetArchiveName( LPCWSTR lp_strName )
   {
     m_csName = lp_strName;
   }

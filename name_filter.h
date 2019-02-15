@@ -19,8 +19,8 @@ public:
 
   virtual BOOL GetListDispInfo( LVITEM* listItemPtr );
   virtual int GetImage();
-  BOOL Match( LPCTSTR lp_strFilename );
-  BOOL CheckExtension( LPCTSTR lp_strExt );
+  BOOL Match( LPCWSTR lp_strFilename );
+  BOOL CheckExtension( LPCWSTR lp_strExt );
 
   // load not required
   virtual bool Save( picojson::object& entryObject );

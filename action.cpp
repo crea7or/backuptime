@@ -28,10 +28,10 @@ BOOL Action::GetListDispInfo( LVITEM* listItemPtr )
     switch ( listItemPtr->iSubItem )
     {
       case 0:		// Title
-        listItemPtr->pszText = LPTSTR( LPCTSTR( m_csAlias ));
+        listItemPtr->pszText = LPWSTR( LPCWSTR( m_csAlias ));
         break;
       default:
-        listItemPtr->pszText = LPTSTR( LPCTSTR( m_csDescription ));
+        listItemPtr->pszText = LPWSTR( LPCWSTR( m_csDescription ));
     }
   }
   if ( listItemPtr->mask & LVIF_IMAGE )

@@ -63,14 +63,14 @@ public:
 
   int GetListItem();
   void SetListItem( const int l_intListItem );
-  BOOL CompareAlias( LPCTSTR );
-  virtual LPCTSTR GetAlias();
-  void SetAlias( LPCTSTR );
-  LPCTSTR GetDescription();
-  void SetDescription( LPCTSTR );
-  LPCTSTR GetInfo();
-  void SetInfo( LPCTSTR );
-  LPCTSTR GetItemName();
+  BOOL CompareAlias( LPCWSTR );
+  virtual LPCWSTR GetAlias();
+  void SetAlias( LPCWSTR );
+  LPCWSTR GetDescription();
+  void SetDescription( LPCWSTR );
+  LPCWSTR GetInfo();
+  void SetInfo( LPCWSTR );
+  LPCWSTR GetItemName();
 
   TYPE_ENTRY GetType();
 

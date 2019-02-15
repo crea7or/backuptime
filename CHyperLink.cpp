@@ -198,7 +198,7 @@ void CHyperLink::OnClicked()
   }
 }
 
-HINSTANCE CHyperLink::GotoURL( LPCTSTR url, int showcmd )
+HINSTANCE CHyperLink::GotoURL( LPCWSTR url, int showcmd )
 {
   HINSTANCE result = ShellExecute( NULL, _T( "open" ), url, NULL, NULL, showcmd );
   return result;

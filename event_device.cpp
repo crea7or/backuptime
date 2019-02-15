@@ -89,21 +89,13 @@ BOOL EventDevice::Check( const EVENT_DATA& eventData, EVENT_RESULT& triggerResul
   if ( ( eventData.message == DBT_DEVICEARRIVAL && GetStateFilter( DEVICE_STATE::CONNECTED ) ) ||
     ( eventData.message == DBT_DEVICEREMOVECOMPLETE && GetStateFilter( DEVICE_STATE::DISCONNECTED ) ) )
   {
-    wchar_t volumeNameBuffer[ _MAX_PATH ];
-    DWORD volumeSerialNumber;
-    DWORD maximumComponentLength;
-    DWORD fileSystemFlags;
     if ( deviceNameMask.length() > 0 )
     {
       // check drive in driveLetter
-      // get volume name because we should match the mask
-      if ( GetVolumeInformation( eventData.messageData.c_str(), volumeNameBuffer, _MAX_PATH, &volumeSerialNumber, &maximumComponentLength, &fileSystemFlags, NULL, 0 ) )
+      // check the matching
+      if ( PathMatchSpec( eventData.messageDataName.c_str(), deviceNameMask.c_str()))
       {
-        // check the matching
-        if ( PathMatchSpec( volumeNameBuffer, deviceNameMask.c_str() ) )
-        {
-          triggerResult.eventData = eventData.messageData;
-        }
+        triggerResult.eventData = eventData.messageData;
       }
     }
     else

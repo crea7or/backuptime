@@ -15,12 +15,12 @@ ActionExecute::ActionExecute() : Action( TYPE_ACTION_EXECUTE )
 ActionExecute::~ActionExecute()
 {}
 
-LPCTSTR ActionExecute::GetArguments()
+LPCWSTR ActionExecute::GetArguments()
 {
   return m_csArguments.c_str();
 }
 
-void ActionExecute::SetArguments( LPCTSTR arguments )
+void ActionExecute::SetArguments( LPCWSTR arguments )
 {
   m_csArguments = arguments;
 }

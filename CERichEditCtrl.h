@@ -59,7 +59,7 @@ public:
   virtual BOOL AutoURLDetect( BOOL in_fEnable );
   void InitRichEdit();
   void FormatSelectionWithDefaultFont();
-  void PrintRTF( HDC hPrinterDC, LPCTSTR lp_strDocName );
+  void PrintRTF( HDC hPrinterDC, LPCWSTR lp_strDocName );
   BOOL RtfToTxt( LPBYTE& lp_byteBuffer, DWORD& l_dwordBufferSize );
 
 private:

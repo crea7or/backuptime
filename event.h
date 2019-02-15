@@ -19,6 +19,7 @@ struct EVENT_DATA
 
   UINT message;
   std::wstring messageData;
+  std::wstring messageDataName;
 };
 
 struct EVENT_RESULT

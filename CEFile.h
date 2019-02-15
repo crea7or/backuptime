@@ -34,7 +34,7 @@ public:
 	CEFile();
 	~CEFile();
 	CEFile( HANDLE l_hFile );
-	CEFile( LPCTSTR lp_szFileName, DWORD l_dwordOpenFlags, HANDLE l_hTemplate = NULL  );
+	CEFile( LPCWSTR lp_szFileName, DWORD l_dwordOpenFlags, HANDLE l_hTemplate = NULL  );
 
   // Attributes
 	operator HFILE()
@@ -49,7 +49,7 @@ public:
 
 	DWORD64 GetPosition();
 	BOOL SetPosition( LONGLONG l_longlongNewPos, DWORD l_dwordMethod = FILE_CURRENT, LARGE_INTEGER*  lp_stPosResult = NULL );
-	BOOL Open(LPCTSTR lp_strFileName, DWORD l_dwordOpenFlags, HANDLE l_hTemplate = NULL  );
+	BOOL Open(LPCWSTR lp_strFileName, DWORD l_dwordOpenFlags, HANDLE l_hTemplate = NULL  );
 	BOOL SeekToEnd( LPDWORD lp_dwordSeek = NULL )
 	{
 		return Seek( 0 , eFileEnd , lp_dwordSeek );
@@ -72,7 +72,7 @@ public:
 	BOOL Flush();
 	BOOL Close();
 	BOOL IsValid();
-	LPCTSTR GetFileName()
+	LPCWSTR GetFileName()
 	{
 		return m_csFileName;
 	};
@@ -84,32 +84,32 @@ public:
 	BOOL SetFileTime( LPFILETIME lpCreationTime, LPFILETIME lpLastAccessTime, LPFILETIME lpLastWriteTime );
 
 // Static Operatiors
-	static BOOL CopyFileAttributes( LPCTSTR lp_strFileFrom, LPCTSTR lp_strFileTo );
+	static BOOL CopyFileAttributes( LPCWSTR lp_strFileFrom, LPCWSTR lp_strFileTo );
 	static BOOL CopyFileAttributes( CEFile* lp_strFileFrom, CEFile* lp_strFileTo );
-	static BOOL CopyFolderAttributes( LPCTSTR lp_strFileFrom, LPCTSTR lp_strFileTo );
-	static BOOL ShellCopy( LPCTSTR lp_strFileFrom, LPCTSTR lp_strFileTo );
-	static BOOL ApiCopy( LPCTSTR lp_strFileFrom, LPCTSTR lp_strFileTo );
+	static BOOL CopyFolderAttributes( LPCWSTR lp_strFileFrom, LPCWSTR lp_strFileTo );
+	static BOOL ShellCopy( LPCWSTR lp_strFileFrom, LPCWSTR lp_strFileTo );
+	static BOOL ApiCopy( LPCWSTR lp_strFileFrom, LPCWSTR lp_strFileTo );
 	static BOOL IsSameFileTime( FILETIME* lp_strFileFirst, FILETIME* lp_strFileSecond, DWORD l_dwordResolution = 1 );
-	static BOOL IsAccessible( LPCTSTR lp_strFilename );
-	static BOOL SetFileAttributes( LPCTSTR lp_strName, DWORD l_dwordAttr );
-	static DWORD GetFileAttributes( LPCTSTR lp_strName );
-	static BOOL Rename( LPCTSTR lpszOldName,	LPCTSTR lpszNewName );
+	static BOOL IsAccessible( LPCWSTR lp_strFilename );
+	static BOOL SetFileAttributes( LPCWSTR lp_strName, DWORD l_dwordAttr );
+	static DWORD GetFileAttributes( LPCWSTR lp_strName );
+	static BOOL Rename( LPCWSTR lpszOldName,	LPCWSTR lpszNewName );
 	static BOOL GetCurrentFolder( CString* lp_csStrign );
 	static CString GetCurrentFolder();
-	static int GetFilesByMask( CStringArray* lp_csaNames , LPCTSTR lp_strPath , BOOL l_boolFolders = FALSE );
-	static BOOL Remove( LPCTSTR lp_strFileName );
-	static BOOL RemoveFolder( LPCTSTR lpszFolderName );
-	static BOOL GetStatus( LPCTSTR lp_strFileName , WIN32_FIND_DATA* lp_stStatus );
-	static BOOL GetLength( LPCTSTR lp_strFileName , LPDWORD lp_dwordSize );
-	static BOOL GetLength( LPCTSTR lp_strFileName , DWORD64* lp_dword64Size );
-	static BOOL IsExist( LPCTSTR lp_strName );
-	static BOOL DeleteExist( LPCTSTR lp_strName );
-	static BOOL IsDriveName( LPCTSTR lp_strName );
-	static BOOL CreateFolder( LPCTSTR lp_strName );
+	static int GetFilesByMask( CStringArray* lp_csaNames , LPCWSTR lp_strPath , BOOL l_boolFolders = FALSE );
+	static BOOL Remove( LPCWSTR lp_strFileName );
+	static BOOL RemoveFolder( LPCWSTR lpszFolderName );
+	static BOOL GetStatus( LPCWSTR lp_strFileName , WIN32_FIND_DATA* lp_stStatus );
+	static BOOL GetLength( LPCWSTR lp_strFileName , LPDWORD lp_dwordSize );
+	static BOOL GetLength( LPCWSTR lp_strFileName , DWORD64* lp_dword64Size );
+	static BOOL IsExist( LPCWSTR lp_strName );
+	static BOOL DeleteExist( LPCWSTR lp_strName );
+	static BOOL IsDriveName( LPCWSTR lp_strName );
+	static BOOL CreateFolder( LPCWSTR lp_strName );
 	static BOOL PickTheFolder( CWnd* mfcWndPtr, CString *lp_csFolder );
-	static BOOL PickTheFile( CWnd* mfcWndPtr, CString *lp_csFolder, LPCTSTR lp_strMask );
+	static BOOL PickTheFile( CWnd* mfcWndPtr, CString *lp_csFolder, LPCWSTR lp_strMask );
 	static void ReplaceBadSymbols( LPSTRING lp_csString );
-	static BOOL IsDots( LPCTSTR lp_strName );
+	static BOOL IsDots( LPCWSTR lp_strName );
 
 	struct OPENFILENAMEEX : public OPENFILENAME
 	{

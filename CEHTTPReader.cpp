@@ -21,7 +21,7 @@ CEHTTPReader::~CEHTTPReader()
   m_ceBuffer.FreeBuffer();
 }
 
-DWORD CEHTTPReader::GetInternetFileIntoMemory( LPCTSTR lp_strUrl )
+DWORD CEHTTPReader::GetInternetFileIntoMemory( LPCWSTR lp_strUrl )
 {
   HINTERNET l_hInternetSession;
   HINTERNET l_hURL;
@@ -54,7 +54,7 @@ DWORD CEHTTPReader::GetInternetFileIntoMemory( LPCTSTR lp_strUrl )
   return l_dwordBytesRead;
 }
 
-DWORD CEHTTPReader::SaveInternetFileToDisk( LPCTSTR lp_strUrl, LPCTSTR lp_strPath )
+DWORD CEHTTPReader::SaveInternetFileToDisk( LPCWSTR lp_strUrl, LPCWSTR lp_strPath )
 {
   HINTERNET l_hInternetSession;
   HINTERNET l_hURL;

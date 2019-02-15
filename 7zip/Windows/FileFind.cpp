@@ -16,7 +16,7 @@ namespace NWindows {
 namespace NFile {
 
 #ifdef SUPPORT_DEVICE_FILE
-bool IsDeviceName(LPCTSTR n);
+bool IsDeviceName(LPCWSTR n);
 #ifndef _UNICODE
 bool IsDeviceName(LPCWSTR n);
 #endif
@@ -105,7 +105,7 @@ bool CFindFile::Close()
 }
 
 
-bool CFindFile::FindFirst(LPCTSTR wildcard, CFileInfo &fi)
+bool CFindFile::FindFirst(LPCWSTR wildcard, CFileInfo &fi)
 {
   if (!Close())
     return false;
@@ -198,7 +198,7 @@ void CFileInfoBase::Clear()
   Attrib = 0;
 }
 
-bool CFileInfo::Find(LPCTSTR wildcard)
+bool CFileInfo::Find(LPCWSTR wildcard)
 {
   #ifdef SUPPORT_DEVICE_FILE
   if (IsDeviceName(wildcard))
@@ -241,19 +241,19 @@ bool CFileInfoW::Find(LPCWSTR wildcard)
 }
 #endif
 
-bool DoesFileExist(LPCTSTR name)
+bool DoesFileExist(LPCWSTR name)
 {
   CFileInfo fi;
   return fi.Find(name) && !fi.IsDir();
 }
 
-bool DoesDirExist(LPCTSTR name)
+bool DoesDirExist(LPCWSTR name)
 {
   CFileInfo fi;
   return fi.Find(name) && fi.IsDir();
 }
 
-bool DoesFileOrDirExist(LPCTSTR name)
+bool DoesFileOrDirExist(LPCWSTR name)
 {
   CFileInfo fi;
   return fi.Find(name);
@@ -358,7 +358,7 @@ bool CFindChangeNotification::Close()
   return true;
 }
 
-HANDLE CFindChangeNotification::FindFirst(LPCTSTR pathName, bool watchSubtree, DWORD notifyFilter)
+HANDLE CFindChangeNotification::FindFirst(LPCWSTR pathName, bool watchSubtree, DWORD notifyFilter)
 {
   _handle = ::FindFirstChangeNotification(pathName, BoolToBOOL(watchSubtree), notifyFilter);
   #ifdef WIN_LONG_PATH2

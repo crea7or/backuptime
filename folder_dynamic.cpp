@@ -30,12 +30,12 @@ int FolderDynamic::GetImage()
   return ICON_FOLDER_DYNAMIC;
 }
 
-LPCTSTR FolderDynamic::GetConfiguration()
+LPCWSTR FolderDynamic::GetConfiguration()
 {
   return m_csConfiguration;
 }
 
-void FolderDynamic::SetConfiguration( LPCTSTR lp_strConfig )
+void FolderDynamic::SetConfiguration( LPCWSTR lp_strConfig )
 {
   m_csConfiguration = lp_strConfig;
 }
@@ -85,7 +85,7 @@ BOOL FolderDynamic::Edit( DWORD l_dwordValue )
   return result;
 }
 
-LPCTSTR FolderDynamic::GetAlias()
+LPCWSTR FolderDynamic::GetAlias()
 {
   CTime l_mfcTime;
   CString l_csConfiguration;

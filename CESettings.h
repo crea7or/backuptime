@@ -4,7 +4,7 @@
 class CESettings
 {
 public:
-  CESettings( LPCTSTR lp_strSection );
+  CESettings( LPCWSTR lp_strSection );
   virtual ~CESettings();
 
   virtual BOOL SaveSettings() = 0;

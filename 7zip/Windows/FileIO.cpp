@@ -19,7 +19,7 @@ namespace NWindows {
 namespace NFile {
 
 #ifdef SUPPORT_DEVICE_FILE
-bool IsDeviceName(LPCTSTR n)
+bool IsDeviceName(LPCWSTR n)
 {
   #ifdef UNDER_CE
   int len = (int)MyStringLen(n);
@@ -103,7 +103,7 @@ namespace NIO {
 
 CFileBase::~CFileBase() { Close(); }
 
-bool CFileBase::Create(LPCTSTR fileName, DWORD desiredAccess,
+bool CFileBase::Create(LPCWSTR fileName, DWORD desiredAccess,
     DWORD shareMode, DWORD creationDisposition, DWORD flagsAndAttributes)
 {
   if (!Close())
@@ -284,17 +284,17 @@ void CInFile::GetDeviceLength()
 #define MY_DEVICE_EXTRA_CODE
 #endif
 
-bool CInFile::Open(LPCTSTR fileName, DWORD shareMode, DWORD creationDisposition, DWORD flagsAndAttributes)
+bool CInFile::Open(LPCWSTR fileName, DWORD shareMode, DWORD creationDisposition, DWORD flagsAndAttributes)
 {
   bool res = Create(fileName, GENERIC_READ, shareMode, creationDisposition, flagsAndAttributes);
   MY_DEVICE_EXTRA_CODE
   return res;
 }
 
-bool CInFile::OpenShared(LPCTSTR fileName, bool shareForWrite)
+bool CInFile::OpenShared(LPCWSTR fileName, bool shareForWrite)
 { return Open(fileName, FILE_SHARE_READ | (shareForWrite ? FILE_SHARE_WRITE : 0), OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL); }
 
-bool CInFile::Open(LPCTSTR fileName)
+bool CInFile::Open(LPCWSTR fileName)
   { return OpenShared(fileName, false); }
 
 #ifndef _UNICODE
@@ -360,16 +360,16 @@ bool CInFile::Read(void *data, UInt32 size, UInt32 &processedSize)
 /////////////////////////
 // COutFile
 
-bool COutFile::Open(LPCTSTR fileName, DWORD shareMode, DWORD creationDisposition, DWORD flagsAndAttributes)
+bool COutFile::Open(LPCWSTR fileName, DWORD shareMode, DWORD creationDisposition, DWORD flagsAndAttributes)
   { return CFileBase::Create(fileName, GENERIC_WRITE, shareMode, creationDisposition, flagsAndAttributes); }
 
 static inline DWORD GetCreationDisposition(bool createAlways)
   { return createAlways? CREATE_ALWAYS: CREATE_NEW; }
 
-bool COutFile::Open(LPCTSTR fileName, DWORD creationDisposition)
+bool COutFile::Open(LPCWSTR fileName, DWORD creationDisposition)
   { return Open(fileName, FILE_SHARE_READ, creationDisposition, FILE_ATTRIBUTE_NORMAL); }
 
-bool COutFile::Create(LPCTSTR fileName, bool createAlways)
+bool COutFile::Create(LPCWSTR fileName, bool createAlways)
   { return Open(fileName, GetCreationDisposition(createAlways)); }
 
 #ifndef _UNICODE

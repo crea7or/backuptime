@@ -47,7 +47,7 @@ public:
     return mp_ceMessages;
   };
 
-  BOOL SerializeContainer( LPCTSTR lp_strFilename, LPABSTRACTCONTAINER containerPtr, BOOL l_boolStore = TRUE );
+  BOOL SerializeContainer( LPCWSTR lp_strFilename, LPABSTRACTCONTAINER containerPtr, BOOL l_boolStore = TRUE );
 
   LPIMAGES GetImages()
   {

@@ -63,7 +63,7 @@ struct CFileInfo: public CFileInfoBase
   CSysString Name;
 
   bool IsDots() const;
-  bool Find(LPCTSTR wildcard);
+  bool Find(LPCWSTR wildcard);
 };
 
 #ifdef _UNICODE
@@ -86,7 +86,7 @@ public:
   bool IsHandleAllocated() const { return _handle != INVALID_HANDLE_VALUE; }
   CFindFile(): _handle(INVALID_HANDLE_VALUE) {}
   ~CFindFile() {  Close(); }
-  bool FindFirst(LPCTSTR wildcard, CFileInfo &fileInfo);
+  bool FindFirst(LPCWSTR wildcard, CFileInfo &fileInfo);
   bool FindNext(CFileInfo &fileInfo);
   #ifndef _UNICODE
   bool FindFirst(LPCWSTR wildcard, CFileInfoW &fileInfo);
@@ -95,9 +95,9 @@ public:
   bool Close();
 };
 
-bool DoesFileExist(LPCTSTR name);
-bool DoesDirExist(LPCTSTR name);
-bool DoesFileOrDirExist(LPCTSTR name);
+bool DoesFileExist(LPCWSTR name);
+bool DoesDirExist(LPCWSTR name);
+bool DoesFileOrDirExist(LPCWSTR name);
 #ifndef _UNICODE
 bool DoesFileExist(LPCWSTR name);
 bool DoesDirExist(LPCWSTR name);
@@ -141,7 +141,7 @@ public:
   CFindChangeNotification(): _handle(INVALID_HANDLE_VALUE) {}
   ~CFindChangeNotification() { Close(); }
   bool Close();
-  HANDLE FindFirst(LPCTSTR pathName, bool watchSubtree, DWORD notifyFilter);
+  HANDLE FindFirst(LPCWSTR pathName, bool watchSubtree, DWORD notifyFilter);
   #ifndef _UNICODE
   HANDLE FindFirst(LPCWSTR pathName, bool watchSubtree, DWORD notifyFilter);
   #endif

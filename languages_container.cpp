@@ -61,7 +61,7 @@ BOOL LanguagesContainer::GetNames( CStringArray* lp_csaNames )
   return result;
 }
 
-BOOL LanguagesContainer::ActivateLanguage( LPCTSTR l_strLanguageName )
+BOOL LanguagesContainer::ActivateLanguage( LPCWSTR l_strLanguageName )
 {
   BOOL result = FALSE;
   LPLANGUAGE lp_ceLanguage;
@@ -167,9 +167,9 @@ BOOL LanguagesContainer::GetToolTip( const LPDWORD lp_dwordData, const DWORD l_d
     {
       if ( mp_ceLanguage->GetString( HIBYTE( l_dwordData ), LOBYTE( l_dwordData ), &l_csString ))
       {
-        lp_tiToolInfo->lpszText = LPTSTR( malloc(( l_csString.GetLength() * sizeof( TCHAR )) + sizeof( TCHAR )));
+        lp_tiToolInfo->lpszText = LPWSTR( malloc(( l_csString.GetLength() * sizeof( TCHAR )) + sizeof( TCHAR )));
         memset( lp_tiToolInfo->lpszText, 0, ( l_csString.GetLength() * sizeof( TCHAR )) + sizeof( TCHAR ));
-        memcpy( lp_tiToolInfo->lpszText, LPCTSTR( l_csString ), l_csString.GetLength() * sizeof( TCHAR ));
+        memcpy( lp_tiToolInfo->lpszText, LPCWSTR( l_csString ), l_csString.GetLength() * sizeof( TCHAR ));
         result = TRUE;
       }
       break;
@@ -215,7 +215,7 @@ BOOL LanguagesContainer::Question( const BYTE l_byteLow )
   return Question( l_csString );
 }
 
-BOOL LanguagesContainer::Question( const BYTE l_byteLow, LPCTSTR lp_strString )
+BOOL LanguagesContainer::Question( const BYTE l_byteLow, LPCWSTR lp_strString )
 {
   CString l_csString, l_csTemp;
   mp_ceLanguage->GetString( 1, l_byteLow, &l_csTemp );
@@ -231,7 +231,7 @@ BOOL LanguagesContainer::Question( const BYTE l_byteLow, const DWORD l_dwordNumb
   return Question( l_csString );
 }
 
-BOOL LanguagesContainer::Question( LPCTSTR lp_strString )
+BOOL LanguagesContainer::Question( LPCWSTR lp_strString )
 {
   if ( AfxMessageBox( lp_strString, MB_YESNO ) == IDYES )
   {
@@ -247,7 +247,7 @@ BOOL LanguagesContainer::Warning( const BYTE l_byteLow )
   return Warning( l_csString );
 }
 
-BOOL LanguagesContainer::Warning( const BYTE l_byteLow, LPCTSTR lp_strString )
+BOOL LanguagesContainer::Warning( const BYTE l_byteLow, LPCWSTR lp_strString )
 {
   CString l_csString, l_csTemp;
   mp_ceLanguage->GetString( 0, l_byteLow, &l_csTemp );
@@ -263,7 +263,7 @@ BOOL LanguagesContainer::Warning( const BYTE l_byteLow, const DWORD l_dwordNumbe
   return Warning( l_csString );
 }
 
-BOOL LanguagesContainer::Warning( LPCTSTR lp_strString )
+BOOL LanguagesContainer::Warning( LPCWSTR lp_strString )
 {
   AfxMessageBox( lp_strString );
   return TRUE;

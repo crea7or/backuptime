@@ -122,7 +122,7 @@ void ItemRoot::GetMostHighSize( DWORD64* lp_dword64size )
   }
 }
 
-BOOL ItemRoot::CreateLocaly( LPCTSTR lp_strFolderName )
+BOOL ItemRoot::CreateLocaly( LPCWSTR lp_strFolderName )
 {
   BOOL result = TRUE;
   if ( !CEFile::IsDriveName( lp_strFolderName ))

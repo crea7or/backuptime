@@ -41,14 +41,14 @@ public:
   CInFileStream();
   #endif
 
-  bool Open( LPCTSTR fileName );
+  bool Open( LPCWSTR fileName );
   #ifdef USE_WIN_FILE
   #ifndef _UNICODE
   bool Open( LPCWSTR fileName );
   #endif
   #endif
 
-  bool OpenShared( LPCTSTR fileName, bool shareForWrite );
+  bool OpenShared( LPCWSTR fileName, bool shareForWrite );
   #ifdef USE_WIN_FILE
   #ifndef _UNICODE
   bool OpenShared( LPCWSTR fileName, bool shareForWrite );
@@ -87,12 +87,12 @@ class COutFileStream :
 public:
   virtual ~COutFileStream()
   {}
-  bool Create( LPCTSTR fileName, bool createAlways )
+  bool Create( LPCWSTR fileName, bool createAlways )
   {
     ProcessedSize = 0;
     return File.Create( fileName, createAlways );
   }
-  bool Open( LPCTSTR fileName, DWORD creationDisposition )
+  bool Open( LPCWSTR fileName, DWORD creationDisposition )
   {
     ProcessedSize = 0;
     return File.Open( fileName, creationDisposition );

@@ -81,16 +81,16 @@ BOOL Schedule::GetListDispInfo( LVITEM* listItemPtr )
     switch ( listItemPtr->iSubItem )
     {
       case 0:		// Title
-        listItemPtr->pszText = LPTSTR( LPCTSTR( m_csAlias ));
+        listItemPtr->pszText = LPWSTR( LPCWSTR( m_csAlias ));
         break;
       case 1:		// Actions
-        listItemPtr->pszText = LPTSTR( m_ceActions.GetEntrysNamesList());
+        listItemPtr->pszText = LPWSTR( m_ceActions.GetEntrysNamesList());
         break;
       case 2:		// Events
-        listItemPtr->pszText = LPTSTR( m_ceEvents.GetEntrysNamesList());
+        listItemPtr->pszText = LPWSTR( m_ceEvents.GetEntrysNamesList());
         break;
       case 3:
-        listItemPtr->pszText = LPTSTR( LPCTSTR( m_csInfo ));
+        listItemPtr->pszText = LPWSTR( LPCWSTR( m_csInfo ));
     }
   }
   if ( listItemPtr->mask & LVIF_IMAGE )

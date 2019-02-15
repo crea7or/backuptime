@@ -4,7 +4,7 @@
 class Language
 {
 public:
-  Language( LPCTSTR lp_strPath = NULL );
+  Language( LPCWSTR lp_strPath = NULL );
   ~Language();
 
   CString GetName();
@@ -17,9 +17,9 @@ public:
 private:
 
   int GetLinesCount();
-  BOOL ParseLine( LPCTSTR lp_strDataLine, BYTE& l_byteHigh, BYTE& l_byteLow );
-  BOOL HexTextToInt( LPCTSTR lp_strHexText, DWORD& l_dwordOutput, DWORD l_dwordDigits );
-  int MakeArrayOfLines( CStringArray* lp_csaLineArray, LPCTSTR lp_strText, DWORD l_dwordSizeInBytes );
+  BOOL ParseLine( LPCWSTR lp_strDataLine, BYTE& l_byteHigh, BYTE& l_byteLow );
+  BOOL HexTextToInt( LPCWSTR lp_strHexText, DWORD& l_dwordOutput, DWORD l_dwordDigits );
+  int MakeArrayOfLines( CStringArray* lp_csaLineArray, LPCWSTR lp_strText, DWORD l_dwordSizeInBytes );
 
   struct ELanguageLine
   {

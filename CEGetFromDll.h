@@ -5,10 +5,10 @@
 class CEGetFromDll
 {
 public:
-	CEGetFromDll( LPCTSTR lp_strName );
+	CEGetFromDll( LPCWSTR lp_strName );
 	~CEGetFromDll();
 
-	void OpenDll( LPCTSTR lp_strName );
+	void OpenDll( LPCWSTR lp_strName );
 	void CloseDll();
 
 	FARPROC GetProcAddress( LPCSTR lp_strName );

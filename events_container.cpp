@@ -52,7 +52,7 @@ void EventsContainer::AddListCtrlColumns( CEListCtrl* listCtrlPtr, const BOOL tw
   l_stColumn.mask = LVCF_TEXT | LVCF_WIDTH;
   l_stColumn.cx = l_intListCtrlSize;
   Core()->GetLanguage()->GetString( 0x84, 0x00, &l_csString );
-  l_stColumn.pszText = LPTSTR( LPCTSTR( l_csString ));
+  l_stColumn.pszText = LPWSTR( LPCWSTR( l_csString ));
   listCtrlPtr->InsertColumn( 0, &l_stColumn );
   if ( !twoColumns )
   {
@@ -63,13 +63,13 @@ void EventsContainer::AddListCtrlColumns( CEListCtrl* listCtrlPtr, const BOOL tw
     l_stColumn.cx = l_mfcRect.Width() - l_intListCtrlSize;
   }
   Core()->GetLanguage()->GetString( 0x84, 0x01, &l_csString );
-  l_stColumn.pszText = LPTSTR( LPCTSTR( l_csString ));
+  l_stColumn.pszText = LPWSTR( LPCWSTR( l_csString ));
   listCtrlPtr->InsertColumn( 1, &l_stColumn );
   if ( !twoColumns )
   {
     l_stColumn.cx = l_mfcRect.Width() - ( l_intListCtrlSize * 2 );
     Core()->GetLanguage()->GetString( 0x84, 0x02, &l_csString );
-    l_stColumn.pszText = LPTSTR( LPCTSTR( l_csString ));
+    l_stColumn.pszText = LPWSTR( LPCWSTR( l_csString ));
     listCtrlPtr->InsertColumn( 2, &l_stColumn );
   }
 }

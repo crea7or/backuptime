@@ -22,7 +22,7 @@ Entry::Entry( TYPE_ENTRY entryType )
 Entry::~Entry()
 {}
 
-BOOL Entry::CompareAlias( LPCTSTR lp_strAlias )
+BOOL Entry::CompareAlias( LPCWSTR lp_strAlias )
 {
   BOOL result = FALSE;
   if ( m_csAlias.CompareNoCase( lp_strAlias ) == 0 )
@@ -113,37 +113,37 @@ int Entry::GetListItem()
   return m_intListItem;
 }
 
-LPCTSTR Entry::GetAlias()
+LPCWSTR Entry::GetAlias()
 {
   return m_csAlias;
 }
 
-LPCTSTR Entry::GetItemName()
+LPCWSTR Entry::GetItemName()
 {
   return m_csItemName;
 }
 
-void Entry::SetAlias( LPCTSTR lp_strNewTaskAlias )
+void Entry::SetAlias( LPCWSTR lp_strNewTaskAlias )
 {
   m_csAlias = lp_strNewTaskAlias;
 }
 
-LPCTSTR Entry::GetDescription()
+LPCWSTR Entry::GetDescription()
 {
   return m_csDescription;
 }
 
-void Entry::SetDescription( LPCTSTR lp_strNewDescription )
+void Entry::SetDescription( LPCWSTR lp_strNewDescription )
 {
   m_csDescription = lp_strNewDescription;
 }
 
-LPCTSTR Entry::GetInfo()
+LPCWSTR Entry::GetInfo()
 {
   return m_csInfo;
 }
 
-void Entry::SetInfo( LPCTSTR lp_strInfo )
+void Entry::SetInfo( LPCWSTR lp_strInfo )
 {
   m_csInfo = lp_strInfo;
 }

@@ -13,9 +13,9 @@ public:
   virtual BOOL Edit( DWORD l_dwordValue = 0 );
 
   virtual LPENTRY GetNewCopy();
-  virtual LPCTSTR GetAlias();
-  LPCTSTR GetConfiguration();
-  void SetConfiguration( LPCTSTR lp_strConfig );
+  virtual LPCWSTR GetAlias();
+  LPCWSTR GetConfiguration();
+  void SetConfiguration( LPCWSTR lp_strConfig );
 
   virtual bool Save( picojson::object& entryObject );
   virtual bool Load( picojson::object& entryObject );

@@ -7,7 +7,7 @@
 class FilesFolder : public Entry
 {
 public:
-  FilesFolder( LPCTSTR lp_strName = NULL );
+  FilesFolder( LPCWSTR lp_strName = NULL );
   virtual ~FilesFolder();
 
   virtual BOOL Edit( DWORD l_dwordValue = 0 );

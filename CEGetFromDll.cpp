@@ -9,7 +9,7 @@ static char THIS_FILE[] = __FILE__;
 #define new DEBUG_NEW
 #endif
 
-CEGetFromDll::CEGetFromDll( LPCTSTR lp_strName )
+CEGetFromDll::CEGetFromDll( LPCWSTR lp_strName )
 {
   OpenDll( lp_strName );
 }
@@ -19,7 +19,7 @@ CEGetFromDll::~CEGetFromDll()
   CloseDll();
 }
 
-void CEGetFromDll::OpenDll( LPCTSTR lp_strName )
+void CEGetFromDll::OpenDll( LPCWSTR lp_strName )
 {
   m_hInst = ::LoadLibrary( lp_strName );
 }

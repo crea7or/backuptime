@@ -9,7 +9,7 @@ public:
   ItemFolder( ItemFolder* lp_ceParentItemFolder = NULL );
   virtual ~ItemFolder();
 
-  virtual BOOL CreateLocaly( LPCTSTR lp_strFolderName );
+  virtual BOOL CreateLocaly( LPCWSTR lp_strFolderName );
   virtual BOOL RemoveLocaly( BOOL l_boolRemoveReadOnly, LPACTIONDELETE lp_ceActionDelete );
   virtual BOOL ActionCopy( ItemRoot* itemRootPtr, LPACTIONCOPY lp_ceAction );
   virtual BOOL ActionZip( const LP7ZIP /*lp_ce7ZipFile*/, LPACTION7ZIP /*lp_ceAction*/ )

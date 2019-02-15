@@ -18,7 +18,7 @@ Filter& Filter::operator=( const Filter& l_ceEntry )
   return *this;
 }
 
-BOOL Filter::CheckExtension( LPCTSTR lp_strExtension )
+BOOL Filter::CheckExtension( LPCWSTR lp_strExtension )
 {
   return CompareAlias( lp_strExtension );
 }
@@ -53,7 +53,7 @@ BOOL Filter::GetListDispInfo( LVITEM* listItemPtr )
     switch ( listItemPtr->iSubItem )
     {
       case 0:
-        listItemPtr->pszText = LPTSTR( LPCTSTR( m_csAlias ));
+        listItemPtr->pszText = LPWSTR( LPCWSTR( m_csAlias ));
         break;
     }
   }
@@ -75,7 +75,7 @@ BOOL Filter::Edit( DWORD )
   return result;
 }
 
-BOOL Filter::Match( LPCTSTR lp_strFilename )
+BOOL Filter::Match( LPCWSTR lp_strFilename )
 {
   return PathMatchSpec( lp_strFilename, GetAlias());
 }

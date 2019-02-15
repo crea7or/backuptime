@@ -14,8 +14,8 @@ public:
   virtual BOOL StartAction( const Job* );
   virtual BOOL Edit( DWORD );
 
-  LPCTSTR GetArguments();
-  void SetArguments( LPCTSTR );
+  LPCWSTR GetArguments();
+  void SetArguments( LPCWSTR );
 
   virtual bool Save( picojson::object& entryObject );
   virtual bool Load( picojson::object& entryObject );

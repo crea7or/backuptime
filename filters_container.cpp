@@ -51,7 +51,7 @@ void FiltersContainer::AddListCtrlColumns( CEListCtrl* listCtrlPtr, const BOOL /
   l_stColumn.mask = LVCF_TEXT | LVCF_WIDTH;
   l_stColumn.cx = l_intListCtrlSize;
   Core()->GetLanguage()->GetString( 0x86, 0x00, &l_csString );
-  l_stColumn.pszText = LPTSTR( LPCTSTR( l_csString ));
+  l_stColumn.pszText = LPWSTR( LPCWSTR( l_csString ));
   listCtrlPtr->InsertColumn( 0, &l_stColumn );
 }
 
@@ -93,7 +93,7 @@ int FiltersContainer::AddNew( const TYPE_ENTRY entryType, const DWORD l_dwordVal
   return l_intReturn;
 }
 
-BOOL FiltersContainer::CheckThePath( LPCTSTR lp_strPath )
+BOOL FiltersContainer::CheckThePath( LPCWSTR lp_strPath )
 {
   if ( MatchBy( lp_strPath ) == FALSE )
   {
@@ -105,7 +105,7 @@ BOOL FiltersContainer::CheckThePath( LPCTSTR lp_strPath )
   }
 }
 
-BOOL FiltersContainer::MatchBy( LPCTSTR lp_strAlias )
+BOOL FiltersContainer::MatchBy( LPCWSTR lp_strAlias )
 {
   BOOL result = FALSE;
   LPFILTER lp_ceFilter = dynamic_cast< LPFILTER >( GetFirstEntry());

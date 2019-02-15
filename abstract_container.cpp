@@ -200,7 +200,7 @@ int AbstractContainer::SearchBy( const LPENTRY entryPtr )
   return l_intResult;
 }
 
-int AbstractContainer::SearchBy( LPCTSTR lp_strAlias )
+int AbstractContainer::SearchBy( LPCWSTR lp_strAlias )
 {
   int l_intSize = entries.GetSize();
   for ( int l_intCnt = 0; l_intCnt < l_intSize; l_intCnt++ )
@@ -213,7 +213,7 @@ int AbstractContainer::SearchBy( LPCTSTR lp_strAlias )
   return -1;
 }
 
-LPENTRY AbstractContainer::GetByAlias( LPCTSTR lp_strAlias )
+LPENTRY AbstractContainer::GetByAlias( LPCWSTR lp_strAlias )
 {
   LPENTRY entryPtr;
   int l_intSize = entries.GetSize();
@@ -250,7 +250,7 @@ LPENTRY AbstractContainer::GetEntryFromList( const LPELISTCTRL listCtrlPtr )
   return entryPtr;
 }
 
-LPCTSTR AbstractContainer::GetEntrysNamesList()
+LPCWSTR AbstractContainer::GetEntrysNamesList()
 {
   m_csEntrysNamesList.Empty();
   LPENTRY entryPtr;

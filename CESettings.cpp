@@ -2,7 +2,7 @@
 #include "StdAfx.h"
 #include "cesettings.h"
 
-CESettings::CESettings( LPCTSTR lp_strSection )
+CESettings::CESettings( LPCWSTR lp_strSection )
 {
   m_csSection = lp_strSection;
 }

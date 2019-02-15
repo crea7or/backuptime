@@ -10,15 +10,15 @@ public:
   CEHTTPReader();
   virtual ~CEHTTPReader();
 
-  DWORD GetInternetFileIntoMemory( LPCTSTR lp_strUrl );
-  DWORD SaveInternetFileToDisk( LPCTSTR lp_strUrl, LPCTSTR lp_strPath );
+  DWORD GetInternetFileIntoMemory( LPCWSTR lp_strUrl );
+  DWORD SaveInternetFileToDisk( LPCWSTR lp_strUrl, LPCWSTR lp_strPath );
 
-  void SetUserAgent( LPCTSTR lp_strAgent )
+  void SetUserAgent( LPCWSTR lp_strAgent )
   {
     m_csUserAgent = lp_strAgent;
   }
 
-  LPCTSTR GetUserAgent()
+  LPCWSTR GetUserAgent()
   {
     return m_csUserAgent;
   }

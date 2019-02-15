@@ -9,7 +9,7 @@ static char THIS_FILE[] = __FILE__;
 #define new DEBUG_NEW
 #endif
 
-CEFileError::CEFileError( LPCTSTR lp_strFile, LPCSTR lp_strFunc )
+CEFileError::CEFileError( LPCWSTR lp_strFile, LPCSTR lp_strFunc )
 {
   CString l_csError, l_csTemp, l_csSystemError;
   Core()->GetLanguage()->GetString( 0, 0x25, &l_csTemp );

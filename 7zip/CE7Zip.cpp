@@ -309,7 +309,7 @@ STDMETHODIMP CArchiveUpdateCallback::CryptoGetTextPassword2( Int32 *passwordIsDe
   return StringToBstr( Password, password );
 }
 
-BOOL CE7Zip::AddFileToArchive( LPCTSTR lp_wstrFileName, LPCTSTR lp_wstrFullPath )
+BOOL CE7Zip::AddFileToArchive( LPCWSTR lp_wstrFileName, LPCWSTR lp_wstrFullPath )
 {
   BOOL result = FALSE;
 
@@ -340,7 +340,7 @@ BOOL CE7Zip::AddFileToArchive( LPCTSTR lp_wstrFileName, LPCTSTR lp_wstrFullPath 
 
 
 
-BOOL CE7Zip::CloseArhive( LPCTSTR lp_wstrArchiveName )
+BOOL CE7Zip::CloseArhive( LPCWSTR lp_wstrArchiveName )
 {
   BOOL result = FALSE;
 

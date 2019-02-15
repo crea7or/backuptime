@@ -37,13 +37,13 @@ bool CLibrary::LoadOperations(HMODULE newModule)
   return true;
 }
 
-bool CLibrary::LoadEx(LPCTSTR fileName, DWORD flags)
+bool CLibrary::LoadEx(LPCWSTR fileName, DWORD flags)
 {
   // MessageBox(0, fileName, TEXT("LoadEx"), 0);
   return LoadOperations(::LoadLibraryEx(fileName, NULL, flags));
 }
 
-bool CLibrary::Load(LPCTSTR fileName)
+bool CLibrary::Load(LPCWSTR fileName)
 {
   // MessageBox(0, fileName, TEXT("Load"), 0);
   // Sleep(5000);

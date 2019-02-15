@@ -142,7 +142,7 @@ BOOL ItemFolder::ActionCopy( ItemRoot* itemRootPtr, LPACTIONCOPY /*lp_ceAction*/
   return result;
 }
 
-BOOL ItemFolder::CreateLocaly( LPCTSTR lp_strFolderName )
+BOOL ItemFolder::CreateLocaly( LPCWSTR lp_strFolderName )
 {
   BOOL result = FALSE;
   CString l_csError, l_csTemp;

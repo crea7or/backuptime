@@ -31,7 +31,7 @@ protected:
 
   // Implementation
 protected:
-  HINSTANCE GotoURL( LPCTSTR url, int showcmd );
+  HINSTANCE GotoURL( LPCWSTR url, int showcmd );
   void PositionWindow();
 
   // Protected attributes

@@ -226,7 +226,7 @@ void CEDialog::WndResetPosition()
   WndShow();
 }
 
-void CEDialog::Tray( const DWORD l_dwordMsgType, const HICON hIconAtIndex, LPCTSTR lp_strToolTip )
+void CEDialog::Tray( const DWORD l_dwordMsgType, const HICON hIconAtIndex, LPCWSTR lp_strToolTip )
 {
   if (( l_dwordMsgType == NIM_DELETE ) && ( m_boolSystemTray == FALSE ))
   {

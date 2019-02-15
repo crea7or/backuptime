@@ -242,7 +242,7 @@ void CButtonST::DrawItem( LPDRAWITEMSTRUCT lpDIS )
   captionRect.OffsetRect(( centerRect.Width() - captionRect.Width()) / 2, ( centerRect.Height() - captionRect.Height()) / 2 );
 
   pDC->SetBkMode( TRANSPARENT );
-  pDC->DrawState( captionRect.TopLeft(), captionRect.Size(), ( LPCTSTR )sTitle, ( bIsDisabled ? DSS_DISABLED : DSS_NORMAL ), TRUE, 0, ( CBrush* )NULL );
+  pDC->DrawState( captionRect.TopLeft(), captionRect.Size(), ( LPCWSTR )sTitle, ( bIsDisabled ? DSS_DISABLED : DSS_NORMAL ), TRUE, 0, ( CBrush* )NULL );
   pDC->SelectObject( pOldFont );
 
 }

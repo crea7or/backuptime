@@ -15,7 +15,7 @@ public:
   DWORD64 GetTypesCount( const TYPE_ITEM entryType );
 
   void SetUp( LPFOLDER lp_ceFolder, BOOL l_boolEnumerate = TRUE );
-  virtual BOOL CreateLocaly( LPCTSTR lp_strFolderName );
+  virtual BOOL CreateLocaly( LPCWSTR lp_strFolderName );
   virtual BOOL ActionZip( const LP7ZIP lp_ce7ZipFile, LPACTION7ZIP lp_ceAction );
   virtual BOOL ActionCopy( ItemRoot* itemRootPtr, LPACTIONCOPY lp_ceAction );
 

@@ -23,12 +23,12 @@ bool MyGetSystemDirectory(UString &path);
 
 bool SetDirTime(LPCWSTR fileName, const FILETIME *cTime, const FILETIME *aTime, const FILETIME *mTime);
 
-bool MySetFileAttributes(LPCTSTR fileName, DWORD fileAttributes);
-bool MyMoveFile(LPCTSTR existFileName, LPCTSTR newFileName);
-bool MyRemoveDirectory(LPCTSTR pathName);
-bool MyCreateDirectory(LPCTSTR pathName);
-bool CreateComplexDirectory(LPCTSTR pathName);
-bool DeleteFileAlways(LPCTSTR name);
+bool MySetFileAttributes(LPCWSTR fileName, DWORD fileAttributes);
+bool MyMoveFile(LPCWSTR existFileName, LPCWSTR newFileName);
+bool MyRemoveDirectory(LPCWSTR pathName);
+bool MyCreateDirectory(LPCWSTR pathName);
+bool CreateComplexDirectory(LPCWSTR pathName);
+bool DeleteFileAlways(LPCWSTR name);
 bool RemoveDirectoryWithSubItems(const CSysString &path);
 
 #ifndef _UNICODE
@@ -41,16 +41,16 @@ bool DeleteFileAlways(LPCWSTR name);
 bool RemoveDirectoryWithSubItems(const UString &path);
 #endif
 
-bool GetOnlyDirPrefix(LPCTSTR fileName, CSysString &resultName);
-bool GetOnlyName(LPCTSTR fileName, CSysString &resultName);
+bool GetOnlyDirPrefix(LPCWSTR fileName, CSysString &resultName);
+bool GetOnlyName(LPCWSTR fileName, CSysString &resultName);
 #ifdef UNDER_CE
 bool MyGetFullPathName(LPCWSTR fileName, UString &resultPath);
 bool MyGetFullPathName(LPCWSTR fileName, UString &resultPath, int &fileNamePartStartIndex);
 #else
-bool MyGetShortPathName(LPCTSTR longPath, CSysString &shortPath);
+bool MyGetShortPathName(LPCWSTR longPath, CSysString &shortPath);
 
-bool MyGetFullPathName(LPCTSTR fileName, CSysString &resultPath, int &fileNamePartStartIndex);
-bool MyGetFullPathName(LPCTSTR fileName, CSysString &resultPath);
+bool MyGetFullPathName(LPCWSTR fileName, CSysString &resultPath, int &fileNamePartStartIndex);
+bool MyGetFullPathName(LPCWSTR fileName, CSysString &resultPath);
 #ifndef _UNICODE
 bool MyGetFullPathName(LPCWSTR fileName, UString &resultPath,
     int &fileNamePartStartIndex);
@@ -59,7 +59,7 @@ bool GetOnlyName(LPCWSTR fileName, UString &resultName);
 bool GetOnlyDirPrefix(LPCWSTR fileName, UString &resultName);
 #endif
 
-inline bool MySetCurrentDirectory(LPCTSTR path)
+inline bool MySetCurrentDirectory(LPCWSTR path)
   { return BOOLToBool(::SetCurrentDirectory(path)); }
 bool MyGetCurrentDirectory(CSysString &resultPath);
 #ifndef _UNICODE
@@ -67,12 +67,12 @@ bool MySetCurrentDirectory(LPCWSTR path);
 bool MyGetCurrentDirectory(UString &resultPath);
 #endif
 
-bool MySearchPath(LPCTSTR path, LPCTSTR fileName, LPCTSTR extension, CSysString &resultPath, UINT32 &filePart);
+bool MySearchPath(LPCWSTR path, LPCWSTR fileName, LPCWSTR extension, CSysString &resultPath, UINT32 &filePart);
 #ifndef _UNICODE
 bool MySearchPath(LPCWSTR path, LPCWSTR fileName, LPCWSTR extension, UString &resultPath, UINT32 &filePart);
 #endif
 
-inline bool MySearchPath(LPCTSTR path, LPCTSTR fileName, LPCTSTR extension, CSysString &resultPath)
+inline bool MySearchPath(LPCWSTR path, LPCWSTR fileName, LPCWSTR extension, CSysString &resultPath)
 {
   UINT32 value;
   return MySearchPath(path, fileName, extension, resultPath, value);
@@ -93,7 +93,7 @@ bool MyGetTempPath(CSysString &resultPath);
 bool MyGetTempPath(UString &resultPath);
 #endif
 
-UINT MyGetTempFileName(LPCTSTR dirPath, LPCTSTR prefix, CSysString &resultPath);
+UINT MyGetTempFileName(LPCWSTR dirPath, LPCWSTR prefix, CSysString &resultPath);
 #ifndef _UNICODE
 UINT MyGetTempFileName(LPCWSTR dirPath, LPCWSTR prefix, UString &resultPath);
 #endif
@@ -106,8 +106,8 @@ public:
   CTempFile(): _mustBeDeleted(false) {}
   ~CTempFile() { Remove(); }
   void DisableDeleting() { _mustBeDeleted = false; }
-  UINT Create(LPCTSTR dirPath, LPCTSTR prefix, CSysString &resultPath);
-  bool Create(LPCTSTR prefix, CSysString &resultPath);
+  UINT Create(LPCWSTR dirPath, LPCWSTR prefix, CSysString &resultPath);
+  bool Create(LPCWSTR prefix, CSysString &resultPath);
   bool Remove();
 };
 
@@ -128,7 +128,7 @@ public:
 };
 #endif
 
-bool CreateTempDirectory(LPCTSTR prefixChars, CSysString &dirName);
+bool CreateTempDirectory(LPCWSTR prefixChars, CSysString &dirName);
 
 class CTempDirectory
 {
@@ -138,7 +138,7 @@ public:
   const CSysString &GetPath() const { return _tempDir; }
   CTempDirectory(): _mustBeDeleted(false) {}
   ~CTempDirectory() { Remove();  }
-  bool Create(LPCTSTR prefix) ;
+  bool Create(LPCWSTR prefix) ;
   bool Remove()
   {
     if (!_mustBeDeleted)

@@ -123,7 +123,7 @@ BOOL CoreObject::Start()
   return result;
 }
 
-BOOL CoreObject::SerializeContainer( LPCTSTR lp_strFilename, LPABSTRACTCONTAINER containerPtr, BOOL l_boolStore )
+BOOL CoreObject::SerializeContainer( LPCWSTR lp_strFilename, LPABSTRACTCONTAINER containerPtr, BOOL l_boolStore )
 {
   BOOL result = FALSE;
   CString l_csFilePath, l_csOldFilePath, l_csNewFilePath;

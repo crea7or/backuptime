@@ -107,7 +107,7 @@ BOOL FolderCustom::Edit( DWORD l_dwordValue )
   return result;
 }
 
-LPCTSTR FolderCustom::GetAlias()
+LPCWSTR FolderCustom::GetAlias()
 {
   m_csAlias = MakePreview( customType, m_csDescription, m_csConfiguration, m_byteHkey, &eventResult );
   return Entry::GetAlias();

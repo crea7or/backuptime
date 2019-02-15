@@ -25,10 +25,10 @@ BOOL Event::GetListDispInfo( LVITEM* listItemPtr )
     switch ( listItemPtr->iSubItem )
     {
       case 0:		// Title
-        listItemPtr->pszText = LPTSTR( LPCTSTR( m_csAlias ));
+        listItemPtr->pszText = LPWSTR( LPCWSTR( m_csAlias ));
         break;
       case 1:		// Descr
-        listItemPtr->pszText = LPTSTR( LPCTSTR( m_csDescription ));
+        listItemPtr->pszText = LPWSTR( LPCWSTR( m_csDescription ));
         break;
     }
   }

@@ -11,7 +11,7 @@ public:
 
   BOOL GetLanguagesList();
   BOOL GetNames( CStringArray* lp_csaNames );
-  BOOL ActivateLanguage( LPCTSTR lp_strLanguage );
+  BOOL ActivateLanguage( LPCWSTR lp_strLanguage );
   void PrintActiveLanguage();
   BOOL OnInitControls( const CWnd* lp_wndDlg, const LPDWORD lp_dwordData );
   BOOL OnInitWindow( CWnd* lp_wndDlg, const LPDWORD lp_dwordData );
@@ -20,14 +20,14 @@ public:
   BOOL GetArray( const BYTE l_byteHigh, CStringArray* lp_csResultArray );
   BOOL GetMenu( const BYTE l_byteHigh, CMenu* lp_cMenu );
   int ShowMenu( const BYTE l_byteHigh, const CWnd* lp_cWnd = NULL, const LPPOINT lp_stPoint = NULL );
-  BOOL Question( LPCTSTR lp_strString );
+  BOOL Question( LPCWSTR lp_strString );
   BOOL Question( const BYTE l_byteLow );
-  BOOL Question( const BYTE l_byteLow, LPCTSTR lp_strString );
+  BOOL Question( const BYTE l_byteLow, LPCWSTR lp_strString );
   BOOL Question( const BYTE l_byteLow, const DWORD l_dwordNumber );
   BOOL Warning( const BYTE l_byteLow );
-  BOOL Warning( const BYTE l_byteLow, LPCTSTR lp_strString );
+  BOOL Warning( const BYTE l_byteLow, LPCWSTR lp_strString );
   BOOL Warning( const BYTE l_byteLow, const DWORD l_dwordNumber );
-  BOOL Warning( LPCTSTR lp_strString );
+  BOOL Warning( LPCWSTR lp_strString );
   BOOL GetToolTip( const LPDWORD lp_dwordData, const DWORD l_dwordID, TOOLINFO*  lp_tiToolInfo );
 
 private:

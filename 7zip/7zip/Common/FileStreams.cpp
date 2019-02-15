@@ -29,7 +29,7 @@ static inline HRESULT ConvertBoolToHRESULT( bool result )
   #endif
 }
 
-bool CInFileStream::Open( LPCTSTR fileName )
+bool CInFileStream::Open( LPCWSTR fileName )
 {
   return File.Open( fileName );
 }
@@ -43,7 +43,7 @@ bool CInFileStream::Open( LPCWSTR fileName )
 #endif
 #endif
 
-bool CInFileStream::OpenShared( LPCTSTR fileName, bool shareForWrite )
+bool CInFileStream::OpenShared( LPCWSTR fileName, bool shareForWrite )
 {
   return File.OpenShared( fileName, shareForWrite );
 }

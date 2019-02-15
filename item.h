@@ -40,22 +40,22 @@ public:
   virtual void SetSize( DWORD64 )
   {};
 
-  LPCTSTR GetName()
+  LPCWSTR GetName()
   {
     return m_csName;
   };
 
-  void SetName( LPCTSTR lp_strName )
+  void SetName( LPCWSTR lp_strName )
   {
     m_csName = lp_strName;
   };
 
-  LPCTSTR GetPath()
+  LPCWSTR GetPath()
   {
     return m_csPath;
   };
 
-  void SetPath( LPCTSTR lp_strPath )
+  void SetPath( LPCWSTR lp_strPath )
   {
     m_csPath = lp_strPath;
   };
