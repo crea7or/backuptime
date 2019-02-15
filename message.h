@@ -8,7 +8,10 @@ enum TYPE_MESSAGE_ICON
   MICON_INFO = 0,
   MICON_QUESTION = 1,
   MICON_WARNING = 2,
-  MICON_ERROR = 3
+  MICON_ERROR = 3,
+  MICON_DONE = 4,
+  MICON_FAILED = 5,
+
 };
 
 class Message : public Entry

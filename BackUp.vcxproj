@@ -371,12 +371,14 @@
     <Image Include="res\Action.ico" />
     <Image Include="res\Actions.ico" />
     <Image Include="res\BackUp.ico" />
+    <Image Include="res\done.ico" />
     <Image Include="res\error.ico" />
     <Image Include="res\error_big.ico" />
     <Image Include="res\events.ico" />
     <Image Include="res\event_device.ico" />
     <Image Include="res\event_system.ico" />
     <Image Include="res\event_time.ico" />
+    <Image Include="res\failed.ico" />
     <Image Include="res\filter.ico" />
     <Image Include="res\folder.ico" />
     <Image Include="res\folder_custom.ico" />

@@ -46,6 +46,10 @@ Images::Images()
   m_mfcSmallImageList.Add( l_hiIcon ); // 16
   l_hiIcon = AfxGetApp()->LoadIcon( IDI_ICON_EVENT_DEVICE );
   m_mfcSmallImageList.Add( l_hiIcon ); // 17
+  l_hiIcon = AfxGetApp()->LoadIcon( IDI_ICON_DONE );
+  m_mfcSmallImageList.Add( l_hiIcon ); // 18
+  l_hiIcon = AfxGetApp()->LoadIcon( IDI_ICON_FAILED );
+  m_mfcSmallImageList.Add( l_hiIcon ); // 19
 
   m_hiTrayOn = HICON( LoadImage( AfxGetInstanceHandle(), MAKEINTRESOURCE( IDI_ICON_TRAY_ON ), IMAGE_ICON, 16, 16, LR_DEFAULTCOLOR ));
   m_hiTrayOff = HICON( LoadImage( AfxGetInstanceHandle(), MAKEINTRESOURCE( IDI_ICON_TRAY_OFF ), IMAGE_ICON, 16, 16, LR_DEFAULTCOLOR ));

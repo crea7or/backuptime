@@ -17,11 +17,11 @@
 #define ICON_FOLDER 12
 #define ICON_FOLDER_DYNAMIC 13
 #define ICON_FOLDER_CUSTOM 14
-
 #define ICON_FILTER 15
 #define ICON_SCHEDULE_GRAY 16
-
 #define ICON_EVENT_DEVICE 17
+#define ICON_DONE 18
+#define ICON_FAILED 19
 
 class Images
 {

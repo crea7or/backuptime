@@ -856,6 +856,12 @@
     <Image Include="res\event_device.ico">
       <Filter>Resource Files</Filter>
     </Image>
+    <Image Include="res\done.ico">
+      <Filter>Resource Files</Filter>
+    </Image>
+    <Image Include="res\failed.ico">
+      <Filter>Resource Files</Filter>
+    </Image>
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="BackUp.rc">

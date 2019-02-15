@@ -821,6 +821,10 @@ IDI_ICON_FOLDER_CUSTOM  ICON                    "res\\folder_custom.ico"
 
 IDI_ICON_EVENT_DEVICE   ICON                    "res\\event_device.ico"
 
+IDI_ICON_DONE           ICON                    "res\\done.ico"
+
+IDI_ICON_FAILED         ICON                    "res\\failed.ico"
+
 
 /////////////////////////////////////////////////////////////////////////////
 //

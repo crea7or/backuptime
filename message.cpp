@@ -70,7 +70,14 @@ int Message::GetImage()
     case MICON_ERROR:
       l_intResult = ICON_ERROR;
       break;
+    case MICON_DONE:
+      l_intResult = ICON_DONE;
+      break;
+    case MICON_FAILED:
+      l_intResult = ICON_FAILED;
+      break;
   };
+
   return l_intResult;
 }
 

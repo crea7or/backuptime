@@ -69,6 +69,9 @@
 #define IDD_1A_ACTION_CREATE_LIST       165
 #define IDI_ICON_EVENT_DEVICE           167
 #define IDD_20_EVENT_DEVICE             168
+#define IDI_ICON_DONE                   172
+#define IDI_ICON1                       173
+#define IDI_ICON_FAILED                 173
 #define IDC_03_BUTTON_ABOUT             200
 #define IDC_03_BUTTON_DELETE            201
 #define IDC_03_BUTTON_EDIT              202
@@ -315,7 +318,6 @@
 #define IDC_0F_STATIC_06                426
 #define IDC_0F_STATIC_SEPARATOR         427
 #define IDC_0D_STATIC_SEPARATOR         428
-#define IDC_0F_EDIT_VALUE2              428
 #define IDC_0F_EDIT_KEY_PATH            428
 #define IDC_10_STATIC_SEPARATOR1        429
 #define IDC_10_STATIC_SEPARATOR2        430
@@ -399,7 +401,7 @@
 #ifdef APSTUDIO_INVOKED
 #ifndef APSTUDIO_READONLY_SYMBOLS
 #define _APS_3D_CONTROLS                     1
-#define _APS_NEXT_RESOURCE_VALUE        171
+#define _APS_NEXT_RESOURCE_VALUE        174
 #define _APS_NEXT_COMMAND_VALUE         0
 #define _APS_NEXT_CONTROL_VALUE         508
 #define _APS_NEXT_SYMED_VALUE           502

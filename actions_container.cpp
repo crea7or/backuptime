@@ -136,16 +136,19 @@ void ActionsContainer::StartActions( const Job* jobPtr )
 
   actionPtr = dynamic_cast< LPACTION >( GetFirstEntry());
   TYPE_MESSAGE_ICON entryType = MICON_INFO;
+  uint32_t errors = 0;
   while ( actionPtr != NULL )
   {
     m_dwordActionTime = l_ceTimer.GetTime();
     if ( actionPtr->StartAction( jobPtr ))
     {
+      entryType = MICON_DONE;
       Core()->GetLanguage()->GetString( 0x00, 0x14, &l_csTemp );
     }
     else
     {
-      entryType = MICON_ERROR;
+      entryType = MICON_FAILED;
+      errors++;
       Core()->GetLanguage()->GetString( 0x00, 0x15, &l_csTemp );
     }
     l_csString.Format( l_csTemp, jobPtr->GetScheduleName(), actionPtr->GetAlias());
@@ -172,5 +175,12 @@ void ActionsContainer::StartActions( const Job* jobPtr )
 
   Core()->GetLanguage()->GetString( 0x00, 0x11, &l_csTemp );
   l_csString.Format( l_csTemp, jobPtr->GetScheduleName());
-  Core()->GetMessages()->AddMessage( l_csString, MICON_WARNING );
+  if ( errors > 0 )
+  {
+    Core()->GetMessages()->AddMessage( l_csString, MICON_WARNING );
+  }
+  else
+  {
+    Core()->GetMessages()->AddMessage( l_csString, MICON_DONE );
+  }
 }
