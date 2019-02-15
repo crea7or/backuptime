@@ -18,15 +18,15 @@ CESettingsInterface::~CESettingsInterface()
 BOOL CESettingsInterface::SaveSettings()
 {
   AfxGetApp()->WriteProfileString( m_csSection, _T( "m_csLanguage" ), m_csLanguage );
-  AfxGetApp()->WriteProfileInt( m_csSection, _T( "m_boolListCtrlGrid" ), m_boolListCtrlGrid );
-  AfxGetApp()->WriteProfileInt( m_csSection, _T( "m_boolAskForExit" ), m_boolAskForExit );
-  AfxGetApp()->WriteProfileInt( m_csSection, _T( "m_boolRunMinimised" ), m_boolRunMinimised );
-  AfxGetApp()->WriteProfileInt( m_csSection, _T( "m_boolStartUp" ), m_boolStartUp );
-  AfxGetApp()->WriteProfileInt( m_csSection, _T( "m_boolSystemTray" ), m_boolSystemTray );
+  AfxGetApp()->WriteProfileInt( m_csSection, _T( "listCtrlGrid" ), listCtrlGrid );
+  AfxGetApp()->WriteProfileInt( m_csSection, _T( "askBeforeExit" ), askBeforeExit );
+  AfxGetApp()->WriteProfileInt( m_csSection, _T( "runMinimized" ), runMinimized );
+  AfxGetApp()->WriteProfileInt( m_csSection, _T( "startAtBoot" ), startAtBoot );
+  AfxGetApp()->WriteProfileInt( m_csSection, _T( "systemTrayIcon" ), systemTrayIcon );
   AfxGetApp()->WriteProfileInt( m_csSection, _T( "m_boolSimpleScheduleCreation" ), m_boolSimpleScheduleCreation );
-  AfxGetApp()->WriteProfileInt( m_csSection, _T( "m_boolCheckForUpdates" ), m_boolCheckForUpdates );
+  AfxGetApp()->WriteProfileInt( m_csSection, _T( "checkForUpdates" ), checkForUpdates );
 
-  if ( m_boolStartUp )
+  if ( startAtBoot )
   {
     CEHelper::WriteStringToRegistry( HKEY_LOCAL_MACHINE, _T( "Software\\Microsoft\\Windows\\CurrentVersion\\Run" ), _T( "BackUpTime" ), _T( "\"" ) + Core()->GetRunTimeSet()->m_csAppPath + _T( "BackUp.exe\"" ));
   }
@@ -47,13 +47,13 @@ BOOL CESettingsInterface::LoadSettings()
   m_csLanguage = AfxGetApp()->GetProfileString( m_csSection, _T( "m_csLanguage" ), _T( "English" ));
   #endif
 
-  m_boolListCtrlGrid = AfxGetApp()->GetProfileInt( m_csSection, _T( "m_boolListCtrlGrid" ), TRUE );
-  m_boolRunMinimised = AfxGetApp()->GetProfileInt( m_csSection, _T( "m_boolRunMinimised" ), FALSE );
-  m_boolStartUp = AfxGetApp()->GetProfileInt( m_csSection, _T( "m_boolStartUp" ), TRUE );
-  m_boolSystemTray = AfxGetApp()->GetProfileInt( m_csSection, _T( "m_boolSystemTray" ), TRUE );
-  m_boolAskForExit = AfxGetApp()->GetProfileInt( m_csSection, _T( "m_boolAskForExit" ), FALSE );
+  listCtrlGrid = AfxGetApp()->GetProfileInt( m_csSection, _T( "listCtrlGrid" ), TRUE );
+  runMinimized = AfxGetApp()->GetProfileInt( m_csSection, _T( "runMinimized" ), FALSE );
+  startAtBoot = AfxGetApp()->GetProfileInt( m_csSection, _T( "startAtBoot" ), TRUE );
+  systemTrayIcon = AfxGetApp()->GetProfileInt( m_csSection, _T( "systemTrayIcon" ), TRUE );
+  askBeforeExit = AfxGetApp()->GetProfileInt( m_csSection, _T( "askBeforeExit" ), FALSE );
   m_boolSimpleScheduleCreation = AfxGetApp()->GetProfileInt( m_csSection, _T( "m_boolSimpleScheduleCreation" ), TRUE );
-  m_boolCheckForUpdates = AfxGetApp()->GetProfileInt( m_csSection, _T( "m_boolCheckForUpdates" ), TRUE );
+  checkForUpdates = AfxGetApp()->GetProfileInt( m_csSection, _T( "checkForUpdates" ), TRUE );
 
   return TRUE;
 }

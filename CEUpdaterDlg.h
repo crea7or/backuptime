@@ -20,7 +20,7 @@ public:
   CButtonST	m_ctrlButtonBrowse;
   CString	m_csPath;
   CERichEditCtrl	m_ctrlRichEditMessage;
-  BOOL	m_boolCheckForUpdates;
+  BOOL	checkForUpdates;
   //}}AFX_DATA
 
 

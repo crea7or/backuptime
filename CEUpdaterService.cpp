@@ -22,7 +22,7 @@ void CEUpdaterService::CheckForUpdates()
 {
   CTime l_mfcTime = CTime::GetCurrentTime();
   DWORD l_dwordTime = DWORD( l_mfcTime.GetTime()); // 60*60*24*7
-  if ( Core()->GetInterfaceSet()->m_boolCheckForUpdates && (( l_dwordTime - Core()->GetSystemSet()->m_dwordCheckedTime ) > ( 604800 ))) //            60*60*24*7
+  if ( Core()->GetInterfaceSet()->checkForUpdates && (( l_dwordTime - Core()->GetSystemSet()->m_dwordCheckedTime ) > ( 604800 ))) //            60*60*24*7
   {
     Core()->GetSystemSet()->m_dwordCheckedTime = l_dwordTime;
 

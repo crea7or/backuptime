@@ -18,7 +18,7 @@ CEDialog::CEDialog( UINT l_uintDlgID, CWnd* pParent /*=NULL*/ ) : CDialog( l_uin
     // NOTE: the ClassWizard will add member initialization here
   //}}AFX_DATA_INIT
   m_boolHiddenWindow = FALSE;
-  m_boolSystemTray = FALSE;
+  systemTrayIcon = FALSE;
   m_boolAllowResize = FALSE;
   mp_dwordToolTips = NULL;
 }
@@ -228,21 +228,21 @@ void CEDialog::WndResetPosition()
 
 void CEDialog::Tray( const DWORD l_dwordMsgType, const HICON hIconAtIndex, LPCWSTR lp_strToolTip )
 {
-  if (( l_dwordMsgType == NIM_DELETE ) && ( m_boolSystemTray == FALSE ))
+  if (( l_dwordMsgType == NIM_DELETE ) && ( systemTrayIcon == FALSE ))
   {
     return;
   }
-  if (( l_dwordMsgType == NIM_ADD ) && ( m_boolSystemTray == TRUE ))
+  if (( l_dwordMsgType == NIM_ADD ) && ( systemTrayIcon == TRUE ))
   {
     return;
   }
   if ( l_dwordMsgType == NIM_ADD )
   {
-    m_boolSystemTray = TRUE;
+    systemTrayIcon = TRUE;
   }
   if ( l_dwordMsgType == NIM_DELETE )
   {
-    m_boolSystemTray = FALSE;
+    systemTrayIcon = FALSE;
   }
   NOTIFYICONDATA l_stIconData;
   l_stIconData.cbSize = sizeof( NOTIFYICONDATA );
@@ -277,7 +277,7 @@ LRESULT CEDialog::TrayIconNotify( WPARAM, LPARAM lParam )
 void CEDialog::WndMinimize()
 {
   ShowWindow( SW_MINIMIZE );
-  if ( Core()->GetInterfaceSet()->m_boolSystemTray )
+  if ( Core()->GetInterfaceSet()->systemTrayIcon )
   {
     ShowWindow( SW_HIDE );
   }

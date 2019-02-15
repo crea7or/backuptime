@@ -44,7 +44,7 @@ void AbstractContainer::AddListCtrlColumns( LPELISTCTRL listCtrlPtr, const BOOL 
   listCtrlPtr->CtrlSetContainer( this );
 
   DWORD l_dwordFlags = LVS_EX_FULLROWSELECT;
-  if ( Core()->GetInterfaceSet()->m_boolListCtrlGrid )
+  if ( Core()->GetInterfaceSet()->listCtrlGrid )
   {
     l_dwordFlags |= LVS_EX_GRIDLINES;
   }

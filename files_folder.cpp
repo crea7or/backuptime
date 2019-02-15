@@ -82,7 +82,7 @@ bool FilesFolder::Load( picojson::object& entryObject )
 
 void FilesFolder::Calculate()
 {
-  if ( Core()->GetSystemSet()->m_boolCheckFoldersSize )
+  if ( Core()->GetSystemSet()->checkFoldersSize )
   {
     CWaitCursor l_mfcCursor;
     ItemsContainer l_ceItemsContainer;

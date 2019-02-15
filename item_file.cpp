@@ -139,7 +139,7 @@ BOOL ItemFile::ActionCopy( ItemRoot* itemRootPtr, LPACTIONCOPY lp_ceAction )
   {
     if ( result )
     {
-      if ( Core()->GetSystemSet()->m_boolIncludeCopiedFilesInLog )
+      if ( Core()->GetSystemSet()->includeCopiedFilesInLog )
       {
         Core()->GetLanguage()->GetString( 0x00, 0x2D, &l_csTemp );
         l_csMessage.Format( l_csTemp, l_csToFile );
@@ -191,7 +191,7 @@ BOOL ItemFile::ActionZip( const LP7ZIP lp_ce7ZipFile, LPACTION7ZIP lp_ceAction )
       }
       //Stats
 
-      if ( Core()->GetSystemSet()->m_boolIncludeCopiedFilesInLog )
+      if ( Core()->GetSystemSet()->includeCopiedFilesInLog )
       {
         Core()->GetLanguage()->GetString( 0x00, 0x2E, &l_csTemp );
         l_csError.Format( l_csTemp, l_csFullFileName, lp_ce7ZipFile->GetArchiveName());

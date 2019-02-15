@@ -43,7 +43,7 @@ protected:
 protected:
 
   BOOL	m_boolHiddenWindow;
-  BOOL	m_boolSystemTray;
+  BOOL	systemTrayIcon;
   BOOL	m_boolAllowResize;
   LPDWORD mp_dwordToolTips;
   CRect m_mfcMainWindowRect;

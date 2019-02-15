@@ -13,11 +13,11 @@ public:
   virtual BOOL SaveSettings();
   virtual BOOL LoadSettings();
 
-  BOOL m_boolCheckFoldersSize;
-  BOOL m_intEntriesInTheLog;
-  BOOL m_boolBeepOnError;
-  BOOL m_boolBeepOnSpeaker;
-  BOOL m_boolIncludeCopiedFilesInLog;
+  BOOL checkFoldersSize;
+  BOOL entriesInLog;
+  BOOL beepOnErrors;
+  BOOL beepOnSpeaker;
+  BOOL includeCopiedFilesInLog;
 
   DWORD m_dwordBuild;
   DWORD m_dwordCheckedTime;

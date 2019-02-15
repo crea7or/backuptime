@@ -47,7 +47,7 @@ CEUpdaterDlg::CEUpdaterDlg( CWnd* pParent /*=NULL*/ ) : CDialog( CEUpdaterDlg::I
       m_csPath = Core()->GetRunTimeSet()->m_csMyDocumentsPath;
     }
   }
-  m_boolCheckForUpdates = Core()->GetInterfaceSet()->m_boolCheckForUpdates;
+  checkForUpdates = Core()->GetInterfaceSet()->checkForUpdates;
 }
 
 void CEUpdaterDlg::DoDataExchange( CDataExchange* pDX )
@@ -59,7 +59,7 @@ void CEUpdaterDlg::DoDataExchange( CDataExchange* pDX )
   DDX_Text( pDX, IDC_3F_PATH, m_csPath );
   DDV_MaxChars( pDX, m_csPath, 250 );
   DDX_Control( pDX, IDC_3F_MESSAGE, m_ctrlRichEditMessage );
-  DDX_Check( pDX, IDC_3F_CHECK_FOR_UPDATES, m_boolCheckForUpdates );
+  DDX_Check( pDX, IDC_3F_CHECK_FOR_UPDATES, checkForUpdates );
   //}}AFX_DATA_MAP
 }
 
@@ -93,7 +93,7 @@ void CEUpdaterDlg::OnCancel()
 {
   UpdateData();
   Core()->GetSystemSet()->m_csUpdateSavePath = m_csPath;
-  Core()->GetInterfaceSet()->m_boolCheckForUpdates = m_boolCheckForUpdates;
+  Core()->GetInterfaceSet()->checkForUpdates = checkForUpdates;
   CDialog::OnCancel();
 }
 
@@ -117,7 +117,7 @@ void CEUpdaterDlg::OnOK()
 
   UpdateData();
   Core()->GetSystemSet()->m_csUpdateSavePath = m_csPath;
-  Core()->GetInterfaceSet()->m_boolCheckForUpdates = m_boolCheckForUpdates;
+  Core()->GetInterfaceSet()->checkForUpdates = checkForUpdates;
 
   CDialog::OnOK();
 }

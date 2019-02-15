@@ -175,13 +175,13 @@ BOOL CBackUpDlg::OnInitDialog()
     Core()->GetMessages()->AddMessage( l_csString, MICON_ERROR );
   }
 
-  if ( Core()->GetInterfaceSet()->m_boolSystemTray )
+  if ( Core()->GetInterfaceSet()->systemTrayIcon )
   {
     m_boolTrayIconType = FALSE;
     Tray( NIM_ADD, Core()->GetImages()->GetIconTray( m_boolTrayIconType ), BACKUPTIME );
   }
 
-  if ( Core()->GetInterfaceSet()->m_boolRunMinimised )
+  if ( Core()->GetInterfaceSet()->runMinimized )
   {
     WndMinimize();
   }
@@ -416,13 +416,13 @@ void CBackUpDlg::OnTimer( UINT nIDEvent )
     l_csMessage = _T( " " ) + l_csMessage;
     SetDlgItemText( IDC_03_STATIC_STATUS, l_csMessage );
 
-    if ( Core()->GetInterfaceSet()->m_boolSystemTray )
+    if ( Core()->GetInterfaceSet()->systemTrayIcon )
     {
       HWND l_hWndTray = ::FindWindow( _T( "Shell_TrayWnd" ), _T( "" ));
       if ( Core()->GetRunTimeSet()->m_hSystemTrayWnd != l_hWndTray )
       {
         m_boolTrayIconType = FALSE;
-        m_boolSystemTray = FALSE;
+        systemTrayIcon = FALSE;
         Tray( NIM_ADD, Core()->GetImages()->GetIconTray( m_boolTrayIconType ), BACKUPTIME );
         Core()->GetRunTimeSet()->m_hSystemTrayWnd = l_hWndTray;
       }
@@ -483,12 +483,12 @@ void CBackUpDlg::OnButtonRunnow()
 void CBackUpDlg::OnButtonSetting()
 {
   CESettingsDlg l_mfcSettingsDlg;
-  BOOL l_boolTray = Core()->GetInterfaceSet()->m_boolSystemTray;
+  BOOL l_boolTray = Core()->GetInterfaceSet()->systemTrayIcon;
   if ( l_mfcSettingsDlg.DoModal() == IDOK )
   {
-    if ( l_boolTray != Core()->GetInterfaceSet()->m_boolSystemTray )
+    if ( l_boolTray != Core()->GetInterfaceSet()->systemTrayIcon )
     {
-      if ( Core()->GetInterfaceSet()->m_boolSystemTray )
+      if ( Core()->GetInterfaceSet()->systemTrayIcon )
       {
         m_boolTrayIconType = FALSE;
         Tray( NIM_ADD, Core()->GetImages()->GetIconTray( m_boolTrayIconType ), BACKUPTIME );
@@ -598,7 +598,7 @@ void CBackUpDlg::OnOK()
 
 void CBackUpDlg::OnCancel()
 {
-  if (( !Core()->GetInterfaceSet()->m_boolAskForExit ) || ( Core()->GetLanguage()->Question( BYTE( 0x00 ))))
+  if (( !Core()->GetInterfaceSet()->askBeforeExit ) || ( Core()->GetLanguage()->Question( BYTE( 0x00 ))))
   {
     if ( OnExitDialog())
     {
@@ -625,7 +625,7 @@ BOOL CBackUpDlg::OnExitDialog()
 
   KillTimer( m_intTimer );
 
-  if ( Core()->GetInterfaceSet()->m_boolSystemTray )
+  if ( Core()->GetInterfaceSet()->systemTrayIcon )
   {
     Tray( NIM_DELETE, Core()->GetImages()->GetIconTray( FALSE ), BACKUPTIME );
   }

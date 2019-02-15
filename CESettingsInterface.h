@@ -14,13 +14,13 @@ public:
   virtual BOOL LoadSettings();
 
   CString m_csLanguage;
-  BOOL m_boolListCtrlGrid;
-  BOOL m_boolRunMinimised;
-  BOOL m_boolAskForExit;
-  BOOL m_boolStartUp;
-  BOOL m_boolSystemTray;
+  BOOL listCtrlGrid;
+  BOOL runMinimized;
+  BOOL askBeforeExit;
+  BOOL startAtBoot;
+  BOOL systemTrayIcon;
   BOOL m_boolSimpleScheduleCreation;
-  BOOL m_boolCheckForUpdates;
+  BOOL checkForUpdates;
   LOGFONT m_stFontStyleText;
 
 };

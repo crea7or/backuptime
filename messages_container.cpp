@@ -28,7 +28,7 @@ void MessagesContainer::CleanUp( const LPELISTCTRL lp_mfcList )
 {
   m_ceCriticalSection.Enter();
 
-  while ( Core()->GetSystemSet()->m_intEntriesInTheLog < entries.GetSize())
+  while ( Core()->GetSystemSet()->entriesInLog < entries.GetSize())
   {
     if ( entries.GetAt( 0 )->GetListItem() != -1 )
     {
@@ -107,11 +107,11 @@ void MessagesContainer::AddMessage( LPCWSTR lp_strMessage, const TYPE_MESSAGE_IC
   }
   AddEntry( lp_ceMessage );
 
-  if ( Core()->GetSystemSet()->m_boolBeepOnError )
+  if ( Core()->GetSystemSet()->beepOnErrors )
   {
     if ( entryType == MICON_ERROR )
     {
-      if ( Core()->GetSystemSet()->m_boolBeepOnSpeaker )
+      if ( Core()->GetSystemSet()->beepOnSpeaker )
       {
         CEHelper::PlayBeep();
       }

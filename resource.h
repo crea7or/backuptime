@@ -70,7 +70,6 @@
 #define IDI_ICON_EVENT_DEVICE           167
 #define IDD_20_EVENT_DEVICE             168
 #define IDI_ICON_DONE                   172
-#define IDI_ICON1                       173
 #define IDI_ICON_FAILED                 173
 #define IDC_03_BUTTON_ABOUT             200
 #define IDC_03_BUTTON_DELETE            201
@@ -340,6 +339,8 @@
 #define IDC_3F_STATIC_00                451
 #define IDC_0C_CHECK_UPDATES            451
 #define IDC_3F_MESSAGE                  452
+#define IDC_0C_CHECK_UPDATES2           452
+#define IDC_0C_CHECK_LOG_SUCCESS        452
 #define IDC_3F_CHECK_FOR_UPDATES        453
 #define IDC_3F_STATIC_01                454
 #define IDC_3F_PATH                     455
@@ -401,7 +402,7 @@
 #ifdef APSTUDIO_INVOKED
 #ifndef APSTUDIO_READONLY_SYMBOLS
 #define _APS_3D_CONTROLS                     1
-#define _APS_NEXT_RESOURCE_VALUE        174
+#define _APS_NEXT_RESOURCE_VALUE        175
 #define _APS_NEXT_COMMAND_VALUE         0
 #define _APS_NEXT_CONTROL_VALUE         508
 #define _APS_NEXT_SYMED_VALUE           502
