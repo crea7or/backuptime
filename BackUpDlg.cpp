@@ -142,15 +142,15 @@ BOOL CBackUpDlg::OnInitDialog()
   TCITEM l_stTcItem;
   l_stTcItem.mask = TCIF_TEXT | TCIF_IMAGE;
   Core()->GetLanguage()->GetString( 0x03, 0x00, &l_csString );
-  l_stTcItem.pszText = LPTSTR( LPCTSTR( l_csString ));
+  l_stTcItem.pszText = LPWSTR( LPCWSTR( l_csString ));
   l_stTcItem.iImage = ICON_SCHEDULES;
   m_mfcTabCtrl.InsertItem( 0, &l_stTcItem );
   Core()->GetLanguage()->GetString( 0x03, 0x01, &l_csString );
-  l_stTcItem.pszText = LPTSTR( LPCTSTR( l_csString ));
+  l_stTcItem.pszText = LPWSTR( LPCWSTR( l_csString ));
   l_stTcItem.iImage = ICON_ACTIONS;
   m_mfcTabCtrl.InsertItem( 1, &l_stTcItem );
   Core()->GetLanguage()->GetString( 0x03, 0x02, &l_csString );
-  l_stTcItem.pszText = LPTSTR( LPCTSTR( l_csString ));
+  l_stTcItem.pszText = LPWSTR( LPCWSTR( l_csString ));
   l_stTcItem.iImage = ICON_MESSAGES;
   m_mfcTabCtrl.InsertItem( 2, &l_stTcItem );
 
@@ -534,7 +534,7 @@ LRESULT CBackUpDlg::OnDeviceChange( WPARAM wParam, LPARAM lParam )
   EVENT_DATA data;
   data.type = TYPE_EVENT_DEVICE;
   data.message = ( UINT )wParam;
-
+  CString templateString, messageString;
   // split messages that contains more than one volume info into separate messages
   DEV_BROADCAST_HDR* deviceHdrPtr = ( DEV_BROADCAST_HDR* )lParam;
   if ( wParam == DBT_DEVICEARRIVAL || wParam == DBT_DEVICEREMOVECOMPLETE )
@@ -545,6 +545,13 @@ LRESULT CBackUpDlg::OnDeviceChange( WPARAM wParam, LPARAM lParam )
       DEV_BROADCAST_VOLUME* volumePtr = ( DEV_BROADCAST_VOLUME* )lParam;
       if ( volumePtr->dbcv_unitmask != 0 )
       {
+        // GetVolumeInformation
+        wchar_t volumeNameBuffer[ _MAX_PATH ];
+        DWORD volumeSerialNumber;
+        DWORD maximumComponentLength;
+        DWORD fileSystemFlags;
+        // GetVolumeInformation
+
         DWORD drives = volumePtr->dbcv_unitmask;
         wchar_t driveLetter = L'A';
         while ( drives > 0 )
@@ -553,7 +560,29 @@ LRESULT CBackUpDlg::OnDeviceChange( WPARAM wParam, LPARAM lParam )
           {
             data.messageData = driveLetter;
             data.messageData += L":\\";
-            Core()->GetSchedules()->Check( data );
+
+            // check drive in driveLetter
+            // get volume name because we should match the mask
+            if ( GetVolumeInformation( data.messageData.c_str(), volumeNameBuffer, _MAX_PATH, &volumeSerialNumber, &maximumComponentLength, &fileSystemFlags, NULL, 0 ) )
+            {
+              data.messageDataName = volumeNameBuffer;
+
+              if ( wParam == DBT_DEVICEARRIVAL )
+              {
+                // connected
+                Core()->GetLanguage()->GetString( 0, 0x21, &templateString );
+              }
+              else
+              {
+                // disconnected
+                Core()->GetLanguage()->GetString( 0, 0x22, &templateString );
+              }
+              messageString.Format( templateString, data.messageDataName.c_str(), data.messageData.c_str());
+              Core()->GetMessages()->AddMessage( messageString, MICON_DEVICE );
+
+              // check events
+              Core()->GetSchedules()->Check( data );
+            }
           }
           ++driveLetter;
           drives >>= 1;
