@@ -19,7 +19,6 @@ public:
   BOOL askBeforeExit;
   BOOL startAtBoot;
   BOOL systemTrayIcon;
-  BOOL m_boolSimpleScheduleCreation;
   BOOL checkForUpdates;
   LOGFONT m_stFontStyleText;
 

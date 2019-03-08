@@ -44,7 +44,7 @@ BOOL CESettingsSystem::SaveSettings()
 
 BOOL CESettingsSystem::LoadSettings()
 {
-  checkFoldersSize = AfxGetApp()->GetProfileInt( m_csSection, _T( "ñheckFoldersSize" ), TRUE );
+  checkFoldersSize = AfxGetApp()->GetProfileInt( m_csSection, _T( "ñheckFoldersSize" ), FALSE );
   entriesInLog = AfxGetApp()->GetProfileInt( m_csSection, _T( "entriesInLog" ), 2048 );
   if ( entriesInLog > 1048900 )
   {
@@ -55,7 +55,7 @@ BOOL CESettingsSystem::LoadSettings()
   m_csUpdateSavePath = AfxGetApp()->GetProfileString( m_csSection, _T( "m_csUpdateSavePath" ), _T( "" ));
   m_dwordCheckedTime = AfxGetApp()->GetProfileInt( m_csSection, _T( "m_dwordCheckedTime" ), 0 );
   m_dwordCheckedBuild = AfxGetApp()->GetProfileInt( m_csSection, _T( "m_dwordCheckedBuild" ), 0 );
-  includeCopiedFilesInLog = AfxGetApp()->GetProfileInt( m_csSection, _T( "includeCopiedFilesInLog" ), TRUE );
+  includeCopiedFilesInLog = AfxGetApp()->GetProfileInt( m_csSection, _T( "includeCopiedFilesInLog" ), FALSE );
 
   return TRUE;
 }
