@@ -118,6 +118,7 @@ void  Schedule::StartActions()
   {
     lastActivationTime = triggerResult.time;
     SYSTEMTIME st( lastActivationTime.ToSystemTime());
+    m_csInfo.Empty();
     CEHelper::GetTimeDateFormat( &st, NULL, NULL, &m_csInfo, LOCALE_SSHORTDATE, FALSE );
     Core()->GetJobs()->StartNew( this );
   }
