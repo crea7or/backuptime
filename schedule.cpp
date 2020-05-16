@@ -81,7 +81,7 @@ BOOL Schedule::GetListDispInfo( LVITEM* listItemPtr )
     switch ( listItemPtr->iSubItem )
     {
       case 0:		// Title
-        listItemPtr->pszText = LPWSTR( LPCWSTR( m_csAlias ));
+        listItemPtr->pszText = LPWSTR( LPCWSTR( alias ));
         break;
       case 1:		// Actions
         listItemPtr->pszText = LPWSTR( m_ceActions.GetEntrysNamesList());
@@ -90,7 +90,7 @@ BOOL Schedule::GetListDispInfo( LVITEM* listItemPtr )
         listItemPtr->pszText = LPWSTR( m_ceEvents.GetEntrysNamesList());
         break;
       case 3:
-        listItemPtr->pszText = LPWSTR( LPCWSTR( m_csInfo ));
+        listItemPtr->pszText = LPWSTR( LPCWSTR( info ));
     }
   }
   if ( listItemPtr->mask & LVIF_IMAGE )
@@ -118,8 +118,8 @@ void  Schedule::StartActions()
   {
     lastActivationTime = triggerResult.time;
     SYSTEMTIME st( lastActivationTime.ToSystemTime());
-    m_csInfo.Empty();
-    CEHelper::GetTimeDateFormat( &st, NULL, NULL, &m_csInfo, LOCALE_SSHORTDATE, FALSE );
+    info.Empty();
+    CEHelper::GetTimeDateFormat( &st, NULL, NULL, &info, LOCALE_SSHORTDATE, FALSE );
     Core()->GetJobs()->StartNew( this );
   }
 }

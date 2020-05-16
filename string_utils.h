@@ -1,19 +1,19 @@
 #pragma once
 
-#include <string>
-#include <cctype>
 #include <algorithm>
+#include <cctype>
+#include <string>
 
 namespace StringUtils
 {
   // convert a wide string to a utf8 string
-  std::string ToUtf8( const std::wstring &wstr );
+  std::string ToUtf8( const std::wstring& wstr );
 
   // convert a wchar_t to a utf8 string
   std::string ToUtf8( const wchar_t* wstr );
 
   // convert an utf8 string to a wide string
-  std::wstring FromUtf8( const std::string &str );
+  std::wstring FromUtf8( const std::string& str );
 
   // convert a wchar to a string by truncation (value should be ascii!)
   inline std::string wchar2string( const wchar_t* value )
@@ -45,10 +45,15 @@ namespace StringUtils
   std::string EscapeAsciiString( const std::string& toEscape );
   std::wstring EscapeWideString( const std::wstring& toEscape );
 
+  bool CompareNoCase( const std::wstring& first, const std::wstring& second );
+
   template < typename T >
   inline void RemoveNonDigits( std::basic_string< T >& string )
   {
-    string.erase( std::remove_if( string.begin(), string.end(), []( T x ) { return ( x >= ( T )'0' && ( T )'9' <= x ); } ), string.end());
+    string.erase( std::remove_if( string.begin(), string.end(), []( T x )
+    {
+      return ( x >= ( T )'0' && ( T )'9' <= x );
+    }), string.end());
   }
 
   // slice string with one delimiter char(wchar...)
@@ -63,7 +68,7 @@ namespace StringUtils
       {
         if ( _first != _cur )
         {
-          _conttype.push_back( std::basic_string<typename _inputIterator::value_type>( _first, _cur ));
+          _conttype.push_back( std::basic_string< typename _inputIterator::value_type >( _first, _cur ));
         }
         _first = ++_cur;
       }
@@ -74,13 +79,13 @@ namespace StringUtils
     }
     if ( _first != _cur )
     {
-      _conttype.push_back( std::basic_string<typename _inputIterator::value_type>( _first, _cur ));
+      _conttype.push_back( std::basic_string< typename _inputIterator::value_type >( _first, _cur ));
     }
   }
 
   // trim spaces from start (in place)
   template < typename _charType >
-  static inline void trimLeft( std::basic_string< _charType > &s, _charType trim )
+  static inline void trimLeft( std::basic_string< _charType >& s, _charType trim )
   {
     s.erase( s.begin(), std::find_if( s.begin(), s.end(), [ trim ]( _charType ch )
     {
@@ -90,7 +95,7 @@ namespace StringUtils
 
   // trim spaces from end (in place)
   template < typename _charType >
-  static inline void trimRight( std::basic_string< _charType > &s, _charType trim )
+  static inline void trimRight( std::basic_string< _charType >& s, _charType trim )
   {
     s.erase( std::find_if( s.rbegin(), s.rend(), [ trim ]( _charType ch )
     {
@@ -100,10 +105,9 @@ namespace StringUtils
 
   // trim spaces from both ends (in place)
   template < typename _charType >
-  static inline void trim( std::basic_string< _charType > &s, _charType trim )
+  static inline void trim( std::basic_string< _charType >& s, _charType trim )
   {
     trimLeft( s, trim );
     trimRight( s, trim );
   }
-};
-
+} // namespace StringUtils

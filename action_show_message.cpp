@@ -27,7 +27,7 @@ BOOL ActionShowMessage::StartAction( const Job* )
   BOOL result = FALSE;
   CWnd* mfcWndPtr = AfxGetMainWnd();
   PostMessage( mfcWndPtr->m_hWnd, MSG_SHOWWINDOW, 0, 0 );
-  AfxMessageBox( m_csInfo );
+  AfxMessageBox( info );
   result = TRUE;
   return result;
 }

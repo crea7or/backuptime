@@ -66,7 +66,7 @@ LPENTRY ActionCopy::GetNewCopy()
   return entryPtr;
 }
 
-BOOL ActionCopy::StartAction( const Job* jobPtr )
+BOOL ActionCopy::StartAction( const Job* )
 {
   BOOL result = TRUE;
 

@@ -85,7 +85,7 @@ BOOL Action7zip::StartAction( const Job* )
   CString l_csName;
   CTime l_mfcTime;
   l_mfcTime = CTime::GetCurrentTime();
-  l_csName = l_mfcTime.Format( m_csInfo );
+  l_csName = l_mfcTime.Format( info );
   CEFile::ReplaceBadSymbols( &l_csName );
   if ( l_csName.IsEmpty())
   {

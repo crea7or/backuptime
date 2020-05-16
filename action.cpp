@@ -10,11 +10,11 @@ static char THIS_FILE[] = __FILE__;
 
 Action::Action( TYPE_ENTRY entryType ) : Entry( entryType )
 {
-  m_boolReadOnly = TRUE;
+  readOnly = TRUE;
   m_dwordActionErrors = 0;
 
-  Core()->GetLanguage()->GetString( 0x80, BYTE( entryType + 1 ), &m_csAlias );
-  Core()->GetLanguage()->GetString( 0x80, BYTE( entryType + 2 ), &m_csDescription );
+  Core()->GetLanguage()->GetString( 0x80, BYTE( entryType + 1 ), &alias );
+  Core()->GetLanguage()->GetString( 0x80, BYTE( entryType + 2 ), &description );
 }
 
 Action::~Action()
@@ -28,10 +28,10 @@ BOOL Action::GetListDispInfo( LVITEM* listItemPtr )
     switch ( listItemPtr->iSubItem )
     {
       case 0:		// Title
-        listItemPtr->pszText = LPWSTR( LPCWSTR( m_csAlias ));
+        listItemPtr->pszText = LPWSTR( LPCWSTR( alias ));
         break;
       default:
-        listItemPtr->pszText = LPWSTR( LPCWSTR( m_csDescription ));
+        listItemPtr->pszText = LPWSTR( LPCWSTR( description ));
     }
   }
   if ( listItemPtr->mask & LVIF_IMAGE )

@@ -30,7 +30,7 @@ CESettingsSystem::~CESettingsSystem()
 
 BOOL CESettingsSystem::SaveSettings()
 {
-  AfxGetApp()->WriteProfileInt( m_csSection, _T( "ñheckFoldersSize" ), checkFoldersSize );
+  AfxGetApp()->WriteProfileInt( m_csSection, _T( "checkFoldersSize" ), checkFoldersSize );
   AfxGetApp()->WriteProfileInt( m_csSection, _T( "entriesInLog" ), entriesInLog );
   AfxGetApp()->WriteProfileInt( m_csSection, _T( "beepOnErrors" ), beepOnErrors );
   AfxGetApp()->WriteProfileInt( m_csSection, _T( "beepOnSpeaker" ), beepOnSpeaker );
@@ -44,7 +44,7 @@ BOOL CESettingsSystem::SaveSettings()
 
 BOOL CESettingsSystem::LoadSettings()
 {
-  checkFoldersSize = AfxGetApp()->GetProfileInt( m_csSection, _T( "ñheckFoldersSize" ), FALSE );
+  checkFoldersSize = AfxGetApp()->GetProfileInt( m_csSection, _T( "checkFoldersSize" ), FALSE );
   entriesInLog = AfxGetApp()->GetProfileInt( m_csSection, _T( "entriesInLog" ), 2048 );
   if ( entriesInLog > 1048900 )
   {

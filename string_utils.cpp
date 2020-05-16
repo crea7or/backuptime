@@ -49,4 +49,13 @@ namespace StringUtils
     }
     return result;
   }
+
+  bool CompareNoCase( const std::wstring& first, const std::wstring& second )
+  {
+    std::wstring firstLow( first );
+    CharLower( &firstLow[ 0 ] );
+    std::wstring secondLow( second );
+    CharLower( &secondLow[ 0 ] );
+    return firstLow == secondLow;
+  }
 }

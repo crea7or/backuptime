@@ -90,7 +90,7 @@ void FilesFolder::Calculate()
     m_dword64Size = l_ceItemsContainer.GetFilesSize();
     m_dword64Folders = l_ceItemsContainer.GetTypesCount( TYPE_ITEM_FOLDER );
     m_dword64Files = l_ceItemsContainer.GetTypesCount( TYPE_ITEM_FILE );
-    CEHelper::MakeBytesSizeString( &m_csInfo, m_dword64Size );
+    CEHelper::MakeBytesSizeString( &info, m_dword64Size );
   }
 }
 
@@ -137,7 +137,7 @@ BOOL FilesFolder::GetListDispInfo( LVITEM* listItemPtr )
         listItemPtr->pszText = LPWSTR( m_ceFilters.GetEntrysNamesList());
         break;
       case 2:		// Size
-        listItemPtr->pszText = LPWSTR( LPCWSTR( m_csInfo ));
+        listItemPtr->pszText = LPWSTR( LPCWSTR( info ));
         break;
     }
   }

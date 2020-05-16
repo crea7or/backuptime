@@ -79,22 +79,22 @@ void CEHelper::GetTimeDateFormat( SYSTEMTIME* lp_stSystemTime, LPCWSTR lp_strFor
   if ( lp_strFormatDate == NULL )
   {
     int l_intSize;
-    l_intSize = GetLocaleInfo( LOCALE_SYSTEM_DEFAULT, l_ctypeTimeDate, NULL, 0 );
+    l_intSize = GetLocaleInfo( LOCALE_USER_DEFAULT, l_ctypeTimeDate, NULL, 0 );
     if ( l_intSize > 0 )
     {
       lp_tcharDateTimeFormat = ( TCHAR* )malloc( l_intSize * sizeof( TCHAR ));
-      GetLocaleInfo( LOCALE_SYSTEM_DEFAULT, l_ctypeTimeDate, lp_tcharDateTimeFormat, l_intSize );
+      GetLocaleInfo( LOCALE_USER_DEFAULT, l_ctypeTimeDate, lp_tcharDateTimeFormat, l_intSize );
       lp_strFormatDate = lp_tcharDateTimeFormat;
     }
   }
 
   if ( lp_strFormatDate != NULL )
   {
-    l_intBufferSize = GetDateFormat( LOCALE_SYSTEM_DEFAULT, 0, lp_stSystemTime, lp_strFormatDate, NULL, 0 );
+    l_intBufferSize = GetDateFormat( LOCALE_USER_DEFAULT, 0, lp_stSystemTime, lp_strFormatDate, NULL, 0 );
     if ( l_intBufferSize > 0 )
     {
       lp_tcharString = ( TCHAR* )malloc( l_intBufferSize * sizeof( TCHAR ));
-      GetDateFormat( LOCALE_SYSTEM_DEFAULT, 0, lp_stSystemTime, lp_strFormatDate, lp_tcharString, l_intBufferSize );
+      GetDateFormat( LOCALE_USER_DEFAULT, 0, lp_stSystemTime, lp_strFormatDate, lp_tcharString, l_intBufferSize );
       *lp_csResult += lp_tcharString;
       free( lp_tcharString );
     }
@@ -108,11 +108,11 @@ void CEHelper::GetTimeDateFormat( SYSTEMTIME* lp_stSystemTime, LPCWSTR lp_strFor
   if ( lp_strFormatTime == NULL )
   {
     int l_intSize;
-    l_intSize = GetLocaleInfo( LOCALE_SYSTEM_DEFAULT, LOCALE_SLONGDATE, NULL, 0 );
+    l_intSize = GetLocaleInfo( LOCALE_USER_DEFAULT, LOCALE_SLONGDATE, NULL, 0 );
     if ( l_intSize > 0 )
     {
       lp_tcharDateTimeFormat = ( TCHAR* )malloc( l_intSize * sizeof( TCHAR ));
-      GetLocaleInfo( LOCALE_SYSTEM_DEFAULT, LOCALE_STIMEFORMAT, lp_tcharDateTimeFormat, l_intSize );
+      GetLocaleInfo( LOCALE_USER_DEFAULT, LOCALE_STIMEFORMAT, lp_tcharDateTimeFormat, l_intSize );
       lp_strFormatTime = lp_tcharDateTimeFormat;
     }
   }
@@ -122,11 +122,11 @@ void CEHelper::GetTimeDateFormat( SYSTEMTIME* lp_stSystemTime, LPCWSTR lp_strFor
     {
       *lp_csResult += TCHAR( 0x20 );
     }
-    l_intBufferSize = GetTimeFormat( LOCALE_SYSTEM_DEFAULT, l_dwordTimeFlags, lp_stSystemTime, lp_strFormatTime, NULL, 0 );
+    l_intBufferSize = GetTimeFormat( LOCALE_USER_DEFAULT, l_dwordTimeFlags, lp_stSystemTime, lp_strFormatTime, NULL, 0 );
     if ( l_intBufferSize > 0 )
     {
       lp_tcharString = ( TCHAR* )malloc( l_intBufferSize * sizeof( TCHAR ));
-      GetTimeFormat( LOCALE_SYSTEM_DEFAULT, l_dwordTimeFlags, lp_stSystemTime, lp_strFormatTime, lp_tcharString, l_intBufferSize );
+      GetTimeFormat( LOCALE_USER_DEFAULT, l_dwordTimeFlags, lp_stSystemTime, lp_strFormatTime, lp_tcharString, l_intBufferSize );
       *lp_csResult += lp_tcharString;
       free( lp_tcharString );
     }

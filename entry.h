@@ -86,29 +86,18 @@ public:
   virtual bool Save( picojson::object& entryObject, const ENTRY_FIELDS fileds );
   virtual bool Load( picojson::object& entryObject );
 
-  BOOL IsInEdit()
-  {
-    return m_boolInEdit;
-  };
-
-  void SetInEdit( BOOL l_boolInEdit )
-  {
-    m_boolInEdit = l_boolInEdit;
-  };
-
 protected:
 
-  TYPE_ENTRY m_enType;
-  BOOL m_boolReadOnly;
-  BOOL m_boolActive;
-  BOOL m_boolInEdit;
+  TYPE_ENTRY type;
+  BOOL readOnly;
+  BOOL active;
 
-  CString m_csAlias;
-  CString m_csInfo;
-  CString m_csItemName;
-  CString m_csDescription;
+  CString alias;
+  CString info;
+  CString itemName;
+  CString description;
 
-  int m_intListItem;
+  int listItemIndex;
 
 };
 

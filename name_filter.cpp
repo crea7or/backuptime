@@ -6,7 +6,7 @@
 
 Filter::Filter() : Entry( TYPE_FILTER )
 {
-  m_boolReadOnly = FALSE;
+  readOnly = FALSE;
 }
 
 Filter::~Filter()
@@ -53,7 +53,7 @@ BOOL Filter::GetListDispInfo( LVITEM* listItemPtr )
     switch ( listItemPtr->iSubItem )
     {
       case 0:
-        listItemPtr->pszText = LPWSTR( LPCWSTR( m_csAlias ));
+        listItemPtr->pszText = LPWSTR( LPCWSTR( alias ));
         break;
     }
   }

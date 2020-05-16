@@ -7,12 +7,12 @@ Message::Message( LPCWSTR lp_strMessage ) : Entry( TYPE_MESSAGE )
 {
   if ( lp_strMessage != NULL )
   {
-    m_csDescription = lp_strMessage;
+    description = lp_strMessage;
     m_mfcMessageTime = CTime::GetCurrentTime();
-    CEHelper::GetTDFormat( &m_mfcMessageTime, &m_csAlias );
+    CEHelper::GetTDFormat( &m_mfcMessageTime, &alias );
   }
   m_enIconType = MICON_INFO;
-  m_boolReadOnly = TRUE;
+  readOnly = TRUE;
 }
 
 Message::~Message()
@@ -43,10 +43,10 @@ BOOL Message::GetListDispInfo( LVITEM* listItemPtr )
     switch ( listItemPtr->iSubItem )
     {
       case 0:		// Title
-        listItemPtr->pszText = LPWSTR( LPCWSTR( m_csAlias ));
+        listItemPtr->pszText = LPWSTR( LPCWSTR( alias ));
         break;
       default:
-        listItemPtr->pszText = LPWSTR( LPCWSTR( m_csDescription ));
+        listItemPtr->pszText = LPWSTR( LPCWSTR( description ));
     }
   }
   if ( listItemPtr->mask & LVIF_IMAGE )

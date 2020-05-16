@@ -56,7 +56,7 @@ LPENTRY ActionExecute::GetNewCopy()
 BOOL ActionExecute::StartAction( const Job* )
 {
   BOOL result = FALSE;
-  ShellExecute( NULL, _T( "open" ), m_csInfo, m_csArguments.c_str(), NULL, SW_SHOWNORMAL );
+  ShellExecute( NULL, _T( "open" ), info, m_csArguments.c_str(), NULL, SW_SHOWNORMAL );
   result = TRUE;
   return result;
 }

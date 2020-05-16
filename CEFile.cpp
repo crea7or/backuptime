@@ -386,15 +386,22 @@ BOOL CEFile::GetStatus( WIN32_FIND_DATA* lp_stStatus )
   return GetStatus( m_csFileName, lp_stStatus );
 }
 
-BOOL CEFile::GetStatus( LPCWSTR lp_strFileName, WIN32_FIND_DATA* lp_stStatus )
+BOOL CEFile::GetStatus( LPCWSTR fileNamePtr, WIN32_FIND_DATA* statusPtr )
 {
   BOOL result = FALSE;
-  HANDLE l_hFind = FindFirstFile( lp_strFileName, lp_stStatus );
-  if ( l_hFind != INVALID_HANDLE_VALUE )
+  statusPtr->dwFileAttributes = GetFileAttributes( fileNamePtr );
+  HANDLE file = CreateFile( fileNamePtr, 0, 0, NULL, OPEN_EXISTING, FILE_FLAG_OPEN_NO_RECALL, NULL );
+  if ( file != INVALID_HANDLE_VALUE )
   {
-    result = TRUE;
+    LARGE_INTEGER size{ 0 };
+    if ( GetFileSizeEx( file, &size ))
+    {
+      statusPtr->nFileSizeLow = size.LowPart;
+      statusPtr->nFileSizeHigh = size.HighPart;
+      result = ::GetFileTime( file, &statusPtr->ftCreationTime, &statusPtr->ftLastAccessTime, &statusPtr->ftLastWriteTime );
+    }
+    CloseHandle( file );
   }
-  FindClose( l_hFind );
   return result;
 }
 

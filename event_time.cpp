@@ -104,7 +104,7 @@ void EventTime::SetActivationTime( const CompactTime& time )
 {
   eventActivationTime = time;
   SYSTEMTIME st( time.ToSystemTime());
-  CEHelper::GetTimeDateFormat( &st, NULL, NULL, &m_csDescription, LOCALE_SSHORTDATE, TRUE );
+  CEHelper::GetTimeDateFormat( &st, NULL, NULL, &description, LOCALE_SSHORTDATE, TRUE );
 }
 
 CompactTime EventTime::GetActivationTime() const

@@ -11,12 +11,11 @@ static char THIS_FILE[] = __FILE__;
 
 Entry::Entry( TYPE_ENTRY entryType )
 {
-  m_boolReadOnly = FALSE;
-  m_boolActive = FALSE;
-  m_intListItem = -1;
-  m_enType = entryType;
-  SetInEdit( FALSE );
-  Core()->GetLanguage()->GetString( 0x80, BYTE( m_enType ), &m_csItemName );
+  readOnly = FALSE;
+  active = FALSE;
+  listItemIndex = -1;
+  type = entryType;
+  Core()->GetLanguage()->GetString( 0x80, BYTE( type ), &itemName );
 }
 
 Entry::~Entry()
@@ -24,22 +23,17 @@ Entry::~Entry()
 
 BOOL Entry::CompareAlias( LPCWSTR lp_strAlias )
 {
-  BOOL result = FALSE;
-  if ( m_csAlias.CompareNoCase( lp_strAlias ) == 0 )
-  {
-    result = TRUE;
-  }
-  return result;
+  return alias.CompareNoCase( lp_strAlias ) == 0 ? TRUE : FALSE;
 }
 
 Entry& Entry::operator=( const Entry& l_ceListEntry )
 {
-  m_boolReadOnly = l_ceListEntry.m_boolReadOnly;
-  m_boolActive = l_ceListEntry.m_boolActive;
-  m_csInfo = l_ceListEntry.m_csInfo;
-  m_csAlias = l_ceListEntry.m_csAlias;
-  m_enType = l_ceListEntry.m_enType;
-  m_csDescription = l_ceListEntry.m_csDescription;
+  readOnly = l_ceListEntry.readOnly;
+  active = l_ceListEntry.active;
+  info = l_ceListEntry.info;
+  alias = l_ceListEntry.alias;
+  type = l_ceListEntry.type;
+  description = l_ceListEntry.description;
   return *this;
 }
 
@@ -52,55 +46,55 @@ bool Entry::Save( picojson::object& entryObject, const ENTRY_FIELDS fileds )
 {
   if (( fileds & FIELD_READONLY ) > 0 )
   {
-    entryObject[ "read_only" ] = picojson::value( m_boolReadOnly ? true : false );
+    entryObject[ "read_only" ] = picojson::value( readOnly ? true : false );
   }
   if (( fileds & FIELD_ACTIVE ) > 0 )
   {
-    entryObject[ "active" ] = picojson::value( m_boolActive ? true : false );
+    entryObject[ "active" ] = picojson::value( active ? true : false );
   }
-  if ( m_csAlias.GetLength() > 0 && ( fileds & FIELD_ALIAS ) > 0 )
+  if ( alias.GetLength() > 0 && ( fileds & FIELD_ALIAS ) > 0 )
   {
-    entryObject[ "alias" ] = picojson::value( StringUtils::ToUtf8( std::wstring( m_csAlias.GetString())));
+    entryObject[ "alias" ] = picojson::value( StringUtils::ToUtf8( alias ));
   }
-  if ( m_csInfo.GetLength() > 0 && ( fileds & FIELD_INFO ) > 0 )
+  if ( info.GetLength() > 0 && ( fileds & FIELD_INFO ) > 0 )
   {
-    entryObject[ "info" ] = picojson::value( StringUtils::ToUtf8( std::wstring( m_csInfo.GetString())));
+    entryObject[ "info" ] = picojson::value( StringUtils::ToUtf8( info ));
   }
-  if ( m_csDescription.GetLength() > 0 && ( fileds & FIELD_DESCRIPTION ) > 0 )
+  if ( description.GetLength() > 0 && ( fileds & FIELD_DESCRIPTION ) > 0 )
   {
-    entryObject[ "description" ] = picojson::value( StringUtils::ToUtf8( std::wstring( m_csDescription.GetString())));
+    entryObject[ "description" ] = picojson::value( StringUtils::ToUtf8( description ));
   }
   return true;
 }
 
 bool Entry::Load( picojson::object& entryObject )
 {
-  m_boolReadOnly = picojson::getBool( entryObject, "read_only", false );
-  m_boolActive = picojson::getBool( entryObject, "active", false );
-  m_csAlias = picojson::getWstring( entryObject, "alias", L"" ).c_str();
-  m_csInfo = picojson::getWstring( entryObject, "info", L"" ).c_str();
-  m_csDescription = picojson::getWstring( entryObject, "description", L"" ).c_str();
+  readOnly = picojson::getBool( entryObject, "read_only", false );
+  active = picojson::getBool( entryObject, "active", false );
+  alias = picojson::getWstring( entryObject, "alias", L"" ).c_str();
+  info = picojson::getWstring( entryObject, "info", L"" ).c_str();
+  description = picojson::getWstring( entryObject, "description", L"" ).c_str();
   return true;
 }
 
 void Entry::SetActive( const BOOL l_boolActive )
 {
-  m_boolActive = l_boolActive;
+  active = l_boolActive;
 }
 
 BOOL Entry::IsActive()
 {
-  return m_boolActive;
+  return active;
 }
 
 void Entry::SetReadOnly( const BOOL l_boolReadOnly )
 {
-  m_boolReadOnly = l_boolReadOnly;
+  readOnly = l_boolReadOnly;
 }
 
 void Entry::SetListItem( const int l_intListItem )
 {
-  m_intListItem = l_intListItem;
+  listItemIndex = l_intListItem;
 }
 
 Entry::Entry( const Entry &l_ceListEntry ) // copy
@@ -110,52 +104,52 @@ Entry::Entry( const Entry &l_ceListEntry ) // copy
 
 int Entry::GetListItem()
 {
-  return m_intListItem;
+  return listItemIndex;
 }
 
 LPCWSTR Entry::GetAlias()
 {
-  return m_csAlias;
+  return alias.GetString();
 }
 
 LPCWSTR Entry::GetItemName()
 {
-  return m_csItemName;
+  return itemName.GetString();
 }
 
 void Entry::SetAlias( LPCWSTR lp_strNewTaskAlias )
 {
-  m_csAlias = lp_strNewTaskAlias;
+  alias = lp_strNewTaskAlias;
 }
 
 LPCWSTR Entry::GetDescription()
 {
-  return m_csDescription;
+  return description.GetString();
 }
 
 void Entry::SetDescription( LPCWSTR lp_strNewDescription )
 {
-  m_csDescription = lp_strNewDescription;
+  description = lp_strNewDescription;
 }
 
 LPCWSTR Entry::GetInfo()
 {
-  return m_csInfo;
+  return info.GetString();
 }
 
 void Entry::SetInfo( LPCWSTR lp_strInfo )
 {
-  m_csInfo = lp_strInfo;
+  info = lp_strInfo;
 }
 
 TYPE_ENTRY Entry::GetType()
 {
-  return m_enType;
+  return type;
 }
 
 BOOL Entry::IsReadOnly()
 {
-  return m_boolReadOnly;
+  return readOnly;
 }
 
 BOOL Entry::IsValid( Entry* entryPtr )

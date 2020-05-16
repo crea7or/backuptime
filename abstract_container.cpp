@@ -80,12 +80,10 @@ BOOL AbstractContainer::EditEntry( const LPELISTCTRL listCtrlPtr, DWORD l_dwordV
   LPENTRY entryPtr = GetEntryFromList( listCtrlPtr );
   if ( entryPtr != NULL )
   {
-    entryPtr->SetInEdit( TRUE );
     if ( entryPtr->Edit( l_dwordValue ))
     {
       listCtrlPtr->RedrawItems( 0, listCtrlPtr->GetItemCount());
     }
-    entryPtr->SetInEdit( FALSE );
   }
   return result;
 }

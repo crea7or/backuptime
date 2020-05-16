@@ -44,7 +44,7 @@ BOOL ItemFile::ActionCopy( ItemRoot* itemRootPtr, LPACTIONCOPY lp_ceAction )
   // copy a file
   if ( l_boolCopyFile )
   {
-    //check target
+    // check target
     if ( CEFile::GetStatus( l_csToFile, &l_stToFile ))
     {
       l_dwordToAttrBackUp = l_stToFile.dwFileAttributes;

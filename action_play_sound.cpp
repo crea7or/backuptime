@@ -26,7 +26,7 @@ LPENTRY ActionPlaySound::GetNewCopy()
 BOOL ActionPlaySound::StartAction( const Job* )
 {
   BOOL result = FALSE;
-  PlaySound( m_csInfo, NULL, SND_ASYNC | SND_FILENAME );
+  PlaySound( info, NULL, SND_ASYNC | SND_FILENAME );
   result = TRUE;
   return result;
 }

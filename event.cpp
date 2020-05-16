@@ -10,8 +10,8 @@ static char THIS_FILE[] = __FILE__;
 
 Event::Event( TYPE_ENTRY entryType ) : Entry( entryType )
 {
-  Core()->GetLanguage()->GetString( 0x80, BYTE( entryType + 0 ), &m_csAlias );
-  Core()->GetLanguage()->GetString( 0x80, BYTE( entryType + 1 ), &m_csDescription );
+  Core()->GetLanguage()->GetString( 0x80, BYTE( entryType + 0 ), &alias );
+  Core()->GetLanguage()->GetString( 0x80, BYTE( entryType + 1 ), &description );
 }
 
 Event::~Event()
@@ -25,10 +25,10 @@ BOOL Event::GetListDispInfo( LVITEM* listItemPtr )
     switch ( listItemPtr->iSubItem )
     {
       case 0:		// Title
-        listItemPtr->pszText = LPWSTR( LPCWSTR( m_csAlias ));
+        listItemPtr->pszText = LPWSTR( LPCWSTR( alias ));
         break;
       case 1:		// Descr
-        listItemPtr->pszText = LPWSTR( LPCWSTR( m_csDescription ));
+        listItemPtr->pszText = LPWSTR( LPCWSTR( description ));
         break;
     }
   }
@@ -66,7 +66,7 @@ bool Event::Load( picojson::object& entryObject )
 
 void Event::FillResult( EVENT_RESULT& triggerResult )
 {
-  triggerResult.type = m_enType;
+  triggerResult.type = type;
   triggerResult.time = lastActivationTime;
   triggerResult.eventName = GetAlias();
 }

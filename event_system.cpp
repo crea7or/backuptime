@@ -11,8 +11,8 @@ static char THIS_FILE[] = __FILE__;
 EventSystem::EventSystem() : Event( TYPE_EVENT_SYSTEM )
 {
   m_uintEvent = 0;
-  m_csInfo = m_csItemName;
-  m_boolReadOnly = TRUE;
+  info = itemName;
+  readOnly = TRUE;
 }
 
 EventSystem::~EventSystem()

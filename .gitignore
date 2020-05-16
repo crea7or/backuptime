@@ -1,5 +1,6 @@
 *.ncb
 *.obj
+*.opt
 *.aps
 *.idb
 *.pdb

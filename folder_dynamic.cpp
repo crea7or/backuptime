@@ -12,7 +12,7 @@ static char THIS_FILE[] = __FILE__;
 
 FolderDynamic::FolderDynamic() : FilesFolder( NULL )
 {
-  m_enType = TYPE_FOLDER_DYNAMIC;
+  type = TYPE_FOLDER_DYNAMIC;
 }
 
 FolderDynamic::~FolderDynamic()
@@ -90,10 +90,10 @@ LPCWSTR FolderDynamic::GetAlias()
   CTime l_mfcTime;
   CString l_csConfiguration;
   l_mfcTime = CTime::GetCurrentTime();
-  m_csAlias = m_csDescription;
-  CEHelper::CompleteSlash( &m_csAlias );
+  alias = description;
+  CEHelper::CompleteSlash( &alias );
   l_csConfiguration = l_mfcTime.Format( m_csConfiguration );
   CEFile::ReplaceBadSymbols( &l_csConfiguration );
-  m_csAlias += l_csConfiguration;
+  alias += l_csConfiguration;
   return Entry::GetAlias();
 }

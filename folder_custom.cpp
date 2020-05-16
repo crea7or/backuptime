@@ -12,7 +12,7 @@ static char THIS_FILE[] = __FILE__;
 
 FolderCustom::FolderCustom()
 {
-  m_enType = TYPE_FOLDER_CUSTOM;
+  type = TYPE_FOLDER_CUSTOM;
   customType = CUSTOM_FOLDER_TYPE::ENVIRONMENT;
   m_byteHkey = 0;
 }
@@ -109,7 +109,7 @@ BOOL FolderCustom::Edit( DWORD l_dwordValue )
 
 LPCWSTR FolderCustom::GetAlias()
 {
-  m_csAlias = MakePreview( customType, m_csDescription, m_csConfiguration, m_byteHkey, &eventResult );
+  alias = MakePreview( customType, description, m_csConfiguration, m_byteHkey, &eventResult );
   return Entry::GetAlias();
 }
 
