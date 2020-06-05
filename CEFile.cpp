@@ -390,17 +390,33 @@ BOOL CEFile::GetStatus( LPCWSTR fileNamePtr, WIN32_FIND_DATA* statusPtr )
 {
   BOOL result = FALSE;
   statusPtr->dwFileAttributes = GetFileAttributes( fileNamePtr );
-  HANDLE file = CreateFile( fileNamePtr, 0, 0, NULL, OPEN_EXISTING, FILE_FLAG_OPEN_NO_RECALL, NULL );
-  if ( file != INVALID_HANDLE_VALUE )
+  if ( INVALID_FILE_ATTRIBUTES != statusPtr->dwFileAttributes )
   {
-    LARGE_INTEGER size{ 0 };
-    if ( GetFileSizeEx( file, &size ))
+    if (( statusPtr->dwFileAttributes & ( FILE_ATTRIBUTE_OFFLINE | FILE_ATTRIBUTE_RECALL_ON_DATA_ACCESS )) > 0 && ( statusPtr->dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY ) == 0 )
     {
-      statusPtr->nFileSizeLow = size.LowPart;
-      statusPtr->nFileSizeHigh = size.HighPart;
-      result = ::GetFileTime( file, &statusPtr->ftCreationTime, &statusPtr->ftLastAccessTime, &statusPtr->ftLastWriteTime );
+      HANDLE file = CreateFile( fileNamePtr, 0, 0, NULL, OPEN_EXISTING, FILE_FLAG_OPEN_NO_RECALL, NULL );
+      if ( file != INVALID_HANDLE_VALUE )
+      {
+        LARGE_INTEGER size{ 0 };
+        if ( GetFileSizeEx( file, &size ) )
+        {
+          statusPtr->nFileSizeLow = size.LowPart;
+          statusPtr->nFileSizeHigh = size.HighPart;
+          result = ::GetFileTime( file, &statusPtr->ftCreationTime, &statusPtr->ftLastAccessTime, &statusPtr->ftLastWriteTime );
+        }
+        CloseHandle( file );
+      }
     }
-    CloseHandle( file );
+    else
+    {
+      HANDLE findHandle = FindFirstFile( fileNamePtr, statusPtr );
+      if ( findHandle != INVALID_HANDLE_VALUE )
+      {
+        FindClose( findHandle );
+      }
+    }
+
+    result = TRUE;
   }
   return result;
 }

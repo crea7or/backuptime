@@ -51,7 +51,7 @@ BOOL ItemFile::ActionCopy( ItemRoot* itemRootPtr, LPACTIONCOPY lp_ceAction )
 
       // target file is found
       DWORD l_dwordResolution = 1;
-      if ( l_dwordToAttrBackUp & FILE_ATTRIBUTE_OFFLINE )
+      if ( l_dwordToAttrBackUp & ( FILE_ATTRIBUTE_OFFLINE | FILE_ATTRIBUTE_RECALL_ON_DATA_ACCESS ))
       {
         // Offline files in OneDrive have resolutions 1 sec.
         l_dwordResolution = 10000000;
@@ -99,7 +99,7 @@ BOOL ItemFile::ActionCopy( ItemRoot* itemRootPtr, LPACTIONCOPY lp_ceAction )
 
     if ( l_boolCopyFile )
     {
-      if ( l_dwordToAttrBackUp & FILE_ATTRIBUTE_OFFLINE )
+      if ( l_dwordToAttrBackUp & ( FILE_ATTRIBUTE_OFFLINE | FILE_ATTRIBUTE_RECALL_ON_DATA_ACCESS ))
       {
         result = CEFile::ShellCopy( l_csFromFile, l_csToFile );
       }
