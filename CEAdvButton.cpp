@@ -70,9 +70,9 @@ void CEAdvButton::EnableList( BOOL l_boolEnable )
     }
   }
   int l_intSize = m_caIDs.GetSize();
-  for ( int l_intCnt = 0; l_intCnt < l_intSize; l_intCnt++ )
+  for ( int cnt = 0; cnt < l_intSize; cnt++ )
   {
-    mfcWndPtr = GetParent()->GetDlgItem( m_caIDs.GetAt( l_intCnt ));
+    mfcWndPtr = GetParent()->GetDlgItem( m_caIDs.GetAt( cnt ));
     mfcWndPtr->EnableWindow( l_boolEnable );
     if ( m_boolMonitorAdvButtonsInside )
     {

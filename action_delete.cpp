@@ -57,9 +57,9 @@ BOOL ActionDelete::StartAction( const Job* )
   l_ceItemsContainerSrc.AddFoldersContainer( GetSourceFolders());
   LPITEMROOT itemRootPtr;
   int l_intCount = l_ceItemsContainerSrc.GetSize();
-  for ( int l_intCnt = 0; l_intCnt < l_intCount; l_intCnt++ )
+  for ( int cnt = 0; cnt < l_intCount; cnt++ )
   {
-    itemRootPtr = l_ceItemsContainerSrc.GetAt( l_intCnt );
+    itemRootPtr = l_ceItemsContainerSrc.GetAt( cnt );
 
     m_dword64CopiedFiles = 0;
     m_dword64NotCopiedFiles = 0;

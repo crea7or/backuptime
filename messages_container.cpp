@@ -50,11 +50,11 @@ void MessagesContainer::AutoAdd( const LPELISTCTRL lp_mfcList )
 
   if (( IsUpdated()) && ( m_intLastIndex < entries.GetSize()))
   {
-    for ( int l_intCnt = m_intLastIndex; l_intCnt < entries.GetSize(); l_intCnt++ )
+    for ( int cnt = m_intLastIndex; cnt < entries.GetSize(); cnt++ )
     {
-      if ( entries.GetAt( l_intCnt )->GetListItem() == -1 )
+      if ( entries.GetAt( cnt )->GetListItem() == -1 )
       {
-        lp_mfcList->CtrlAddItem( entries.GetAt( l_intCnt ));
+        lp_mfcList->CtrlAddItem( entries.GetAt( cnt ));
       }
     }
     lp_mfcList->MakeLastVisible();

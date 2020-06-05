@@ -57,9 +57,9 @@ void AbstractContainer::AddItemsToListCtrl( const LPELISTCTRL listCtrlPtr, const
   listCtrlPtr->CtrlSetContainer( this );
   int l_intSize = entries.GetSize();
   LPENTRY entryPtr;
-  for ( int l_intCnt = 0; l_intCnt < l_intSize; l_intCnt++ )
+  for ( int cnt = 0; cnt < l_intSize; cnt++ )
   {
-    entryPtr = entries[ l_intCnt ];
+    entryPtr = entries[ cnt ];
     if ( l_boolOnlyNew )
     {
       if ( entryPtr->GetListItem() == -1 )
@@ -145,14 +145,14 @@ BOOL AbstractContainer::AddNewCopy( const LPENTRY entryPtr, const LPELISTCTRL li
 BOOL AbstractContainer::DeleteEntry( const LPENTRY entryPtr )
 {
   BOOL l_boolReturn = FALSE;
-  int l_intCnt = SearchBy( entryPtr );
+  int cnt = SearchBy( entryPtr );
   CString l_csLogText, l_csText;
-  if ( l_intCnt != -1 )
+  if ( cnt != -1 )
   {
     Core()->GetLanguage()->GetString( 0x00, 0x02, &l_csText );
     l_csLogText.Format( l_csText, entryPtr->GetItemName(), entryPtr->GetAlias());
 
-    entries.SelfRemoveAt( l_intCnt );
+    entries.SelfRemoveAt( cnt );
 
     Core()->GetMessages()->AddMessage( l_csLogText, MICON_INFO );
     l_boolReturn = TRUE;
@@ -187,11 +187,11 @@ int AbstractContainer::SearchBy( const LPENTRY entryPtr )
 {
   int l_intResult = -1;
   int l_intSize = entries.GetSize();
-  for ( int l_intCnt = 0; l_intCnt < l_intSize; l_intCnt++ )
+  for ( int cnt = 0; cnt < l_intSize; cnt++ )
   {
-    if ( entries[ l_intCnt ] == entryPtr )
+    if ( entries[ cnt ] == entryPtr )
     {
-      l_intResult = l_intCnt;
+      l_intResult = cnt;
       break;
     }
   }
@@ -201,11 +201,11 @@ int AbstractContainer::SearchBy( const LPENTRY entryPtr )
 int AbstractContainer::SearchBy( LPCWSTR lp_strAlias )
 {
   int l_intSize = entries.GetSize();
-  for ( int l_intCnt = 0; l_intCnt < l_intSize; l_intCnt++ )
+  for ( int cnt = 0; cnt < l_intSize; cnt++ )
   {
-    if ( entries[ l_intCnt ]->CompareAlias( lp_strAlias ))
+    if ( entries[ cnt ]->CompareAlias( lp_strAlias ))
     {
-      return l_intCnt;
+      return cnt;
     }
   }
   return -1;
@@ -215,9 +215,9 @@ LPENTRY AbstractContainer::GetByAlias( LPCWSTR lp_strAlias )
 {
   LPENTRY entryPtr;
   int l_intSize = entries.GetSize();
-  for ( int l_intCnt = 0; l_intCnt < l_intSize; l_intCnt++ )
+  for ( int cnt = 0; cnt < l_intSize; cnt++ )
   {
-    entryPtr = entries[ l_intCnt ];
+    entryPtr = entries[ cnt ];
     if ( entryPtr->CompareAlias( lp_strAlias ))
     {
       return entryPtr;

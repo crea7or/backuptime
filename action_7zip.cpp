@@ -78,10 +78,10 @@ BOOL Action7zip::StartAction( const Job* )
   CalculateFullBackup( &l_stCurrentFileTime );
   // precalculate time of next backup
 
-  ItemsContainer l_ceItemsContainerSrc;
-  ItemsContainer l_ceItemsContainerDst;
-  l_ceItemsContainerSrc.AddFoldersContainer( GetSourceFolders());
-  l_ceItemsContainerDst.AddFoldersContainer( GetDestinationFolders(), FALSE );
+  ItemsContainer sourceItems;
+  ItemsContainer destinationItems;
+  sourceItems.AddFoldersContainer( GetSourceFolders(), TRUE );
+  destinationItems.AddFoldersContainer( GetDestinationFolders(), FALSE );
   CString l_csName;
   CTime l_mfcTime;
   l_mfcTime = CTime::GetCurrentTime();
@@ -94,15 +94,15 @@ BOOL Action7zip::StartAction( const Job* )
   l_csName += _T( ".7z" );
 
   LPITEMROOT itemRootPtr;
-  int l_intRootsCount = l_ceItemsContainerDst.GetSize();
-  int l_intSrcCount = l_ceItemsContainerSrc.GetSize();
+  int dstCount = destinationItems.GetSize();
+  int l_intSrcCount = sourceItems.GetSize();
 
-  CE7Zip l_ce7ZipFile;
+  CE7Zip archive7Zip;
 
-  CString l_csZipName, l_csTemp, l_csError;
-  for ( int l_intInd = 0; l_intInd < l_intRootsCount; l_intInd++ )
+  CString archivePath, l_csTemp, l_csError;
+  for ( int l_intInd = 0; l_intInd < dstCount; l_intInd++ )
   {
-    itemRootPtr = l_ceItemsContainerDst.GetAt( l_intInd );
+    itemRootPtr = destinationItems.GetAt( l_intInd );
     if ( itemRootPtr->CreateLocaly( itemRootPtr->GetName()))
     {
       if ( itemRootPtr->IsAccessible())
@@ -111,24 +111,24 @@ BOOL Action7zip::StartAction( const Job* )
         m_dword64NotCopiedFiles = 0;
         m_dword64CopiedSize = 0;
 
-        l_csZipName.Empty();
-        itemRootPtr->GetPath( &l_csZipName );
-        CEHelper::CompleteSlash( &l_csZipName );
-        l_csZipName += l_csName;
-        l_ce7ZipFile.SetArchiveName( l_csZipName );
+        archivePath.Empty();
+        itemRootPtr->GetPath( &archivePath );
+        CEHelper::CompleteSlash( &archivePath );
+        archivePath += l_csName;
+        archive7Zip.SetArchiveName( archivePath );
 
-        for ( int l_intCnt = 0; l_intCnt < l_intSrcCount; l_intCnt++ )
+        for ( int cnt = 0; cnt < l_intSrcCount; cnt++ )
         {
-          if ( !l_ceItemsContainerSrc.GetAt( l_intCnt )->ActionZip( &l_ce7ZipFile, this ))
+          if ( !sourceItems.GetAt( cnt )->ActionZip( &archive7Zip, this ))
           {
             result = FALSE;
           }
         }
 
-        if ( l_ce7ZipFile.CloseArhive( l_csZipName ) == FALSE )
+        if ( archive7Zip.CloseArhive( archivePath ) == FALSE )
         {
           Core()->GetLanguage()->GetString( 0x00, 0x17, &l_csTemp );
-          l_csError.Format( l_csTemp, l_csZipName );
+          l_csError.Format( l_csTemp, archivePath );
           Core()->GetMessages()->AddMessage( l_csError, MICON_ERROR );
           result = FALSE;
           break;
@@ -140,10 +140,10 @@ BOOL Action7zip::StartAction( const Job* )
           CEHelper::MakeBytesSizeString( &l_csSizeFiles, m_dword64CopiedSize );
 
           DWORD64 l_dword64SizeFile = 0;
-          CEFile::GetLength( l_csZipName, &l_dword64SizeFile );
+          CEFile::GetLength( archivePath, &l_dword64SizeFile );
           CEHelper::MakeBytesSizeString( &l_csSizeArchive, l_dword64SizeFile );
 
-          l_csMessage.Format( l_csTemp, l_csZipName, m_dword64CopiedFiles, m_dword64NotCopiedFiles );
+          l_csMessage.Format( l_csTemp, archivePath, m_dword64CopiedFiles, m_dword64NotCopiedFiles );
           l_csMessage += _T( " " ) + l_csSizeFiles;
 
           Core()->GetLanguage()->GetString( 0, 0x33, &l_csTemp );

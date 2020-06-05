@@ -124,8 +124,8 @@ void CESettingsDlg::OnOK()
 void CESettingsDlg::SelectLanguage()
 {
   CString l_csString;
-  int l_intCnt = m_mfcLanguageCtrl.GetCurSel();
-  m_mfcLanguageCtrl.GetLBText( l_intCnt, l_csString );
+  int cnt = m_mfcLanguageCtrl.GetCurSel();
+  m_mfcLanguageCtrl.GetLBText( cnt, l_csString );
   if ( l_csString.Compare( Core()->GetInterfaceSet()->m_csLanguage ) != 0 )
   {
     if ( Core()->GetLanguage()->ActivateLanguage( l_csString ))

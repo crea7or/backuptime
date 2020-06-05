@@ -61,9 +61,9 @@ DWORD64 ItemRoot::GetSize()
 {
   DWORD64 l_dword64Size = 0;
   int l_intCount = m_caItems.GetSize();
-  for ( int l_intCnt = 0; l_intCnt < l_intCount; l_intCnt++ )
+  for ( int cnt = 0; cnt < l_intCount; cnt++ )
   {
-    l_dword64Size += m_caItems[ l_intCnt ]->GetSize();
+    l_dword64Size += m_caItems[ cnt ]->GetSize();
   }
   return l_dword64Size;
 }
@@ -72,9 +72,9 @@ DWORD64 ItemRoot::GetTypesCount( const TYPE_ITEM entryType )
 {
   DWORD64 l_dword64Count = 0;
   int l_intCount = m_caItems.GetSize();
-  for ( int l_intCnt = 0; l_intCnt < l_intCount; l_intCnt++ )
+  for ( int cnt = 0; cnt < l_intCount; cnt++ )
   {
-    if ( m_caItems[ l_intCnt ]->GetType() == entryType )
+    if ( m_caItems[ cnt ]->GetType() == entryType )
     {
       l_dword64Count++;
     }
@@ -113,11 +113,11 @@ LPFILTERSCONTAINER ItemRoot::GetFilters()
 void ItemRoot::GetMostHighSize( DWORD64* lp_dword64size )
 {
   int l_intCount = m_caItems.GetSize();
-  for ( int l_intCnt = 0; l_intCnt < l_intCount; l_intCnt++ )
+  for ( int cnt = 0; cnt < l_intCount; cnt++ )
   {
-    if ( m_caItems[ l_intCnt ]->GetSize() > *lp_dword64size )
+    if ( m_caItems[ cnt ]->GetSize() > *lp_dword64size )
     {
-      *lp_dword64size = m_caItems[ l_intCnt ]->GetSize();
+      *lp_dword64size = m_caItems[ cnt ]->GetSize();
     }
   }
 }
@@ -136,9 +136,9 @@ BOOL ItemRoot::ActionCopy( ItemRoot* itemRootPtr, LPACTIONCOPY lp_ceAction )
 {
   BOOL result = TRUE;
   int l_intCount = m_caItems.GetSize();
-  for ( int l_intCnt = 0; l_intCnt < l_intCount; l_intCnt++ )
+  for ( int cnt = 0; cnt < l_intCount; cnt++ )
   {
-    if ( !m_caItems[ l_intCnt ]->ActionCopy( itemRootPtr, lp_ceAction ))
+    if ( !m_caItems[ cnt ]->ActionCopy( itemRootPtr, lp_ceAction ))
     {
       result = FALSE;
     }
@@ -150,9 +150,9 @@ BOOL ItemRoot::ActionZip( const LP7ZIP lp_ce7ZipFile, LPACTION7ZIP lp_ceAction )
 {
   BOOL result = TRUE;
   int l_intCount = m_caItems.GetSize();
-  for ( int l_intCnt = 0; l_intCnt < l_intCount; l_intCnt++ )
+  for ( int cnt = 0; cnt < l_intCount; cnt++ )
   {
-    if ( !m_caItems[ l_intCnt ]->ActionZip( lp_ce7ZipFile, lp_ceAction ))
+    if ( !m_caItems[ cnt ]->ActionZip( lp_ce7ZipFile, lp_ceAction ))
     {
       result = FALSE;
     }

@@ -85,7 +85,7 @@ BOOL ActionCopy::StartAction( const Job* )
   destinationItems.AddFoldersContainer( GetDestinationFolders(), FALSE );
 
   CString l_csTemp, l_csMessage;
-  LPITEMROOT itemRootPtr, itemFromRootPtr;
+  LPITEMROOT itemRootPtr;
 
   int l_intRootsCount = destinationItems.GetSize();
   int l_intCount = sourceItems.GetSize();
@@ -100,10 +100,9 @@ BOOL ActionCopy::StartAction( const Job* )
         m_dword64NotCopiedFiles = 0;
         m_dword64CopiedSize = 0;
 
-        for ( int l_intCnt = 0; l_intCnt < l_intCount; l_intCnt++ )
+        for ( int cnt = 0; cnt < l_intCount; cnt++ )
         {
-          itemFromRootPtr = sourceItems.GetAt( l_intCnt );
-          if ( itemFromRootPtr->ActionCopy( itemRootPtr, this ) == FALSE )
+          if ( !sourceItems.GetAt( cnt )->ActionCopy( itemRootPtr, this ))
           {
             // to prevent error reset with next success
             result = FALSE;

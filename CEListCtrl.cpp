@@ -255,9 +255,9 @@ int CEListCtrl::GetColumnsSize()
   int l_intCount = GetColumnsCount();
   if ( l_intCount > 0 )
   {
-    for ( int l_intCnt = 0; l_intCnt < l_intCount; l_intCnt++ )
+    for ( int cnt = 0; cnt < l_intCount; cnt++ )
     {
-      l_intSize += GetColumnWidth( l_intCnt );
+      l_intSize += GetColumnWidth( cnt );
     }
   }
 
@@ -289,7 +289,7 @@ void CEListCtrl::DeleteAllColumns()
 
 
   int l_intColumnCount = GetColumnsCount();
-  for ( int l_intCnt = 0; l_intCnt < l_intColumnCount; l_intCnt++ )
+  for ( int cnt = 0; cnt < l_intColumnCount; cnt++ )
   {
     DeleteColumn( 0 );
   }

@@ -174,9 +174,9 @@ int CEHelper::CountTheSymbols( LPCWSTR lp_strString, TCHAR l_charSymbol )
   int l_intSize = _tcslen( lp_strString );
   if ( l_intSize > 0 )
   {
-    for ( int l_intCnt = 0; l_intCnt < l_intSize; l_intCnt++ )
+    for ( int cnt = 0; cnt < l_intSize; cnt++ )
     {
-      if ( lp_strString[ l_intCnt ] == l_charSymbol )
+      if ( lp_strString[ cnt ] == l_charSymbol )
       {
         l_intResult++;
       }
@@ -197,7 +197,7 @@ void CEHelper::PlayBeep()
   }
   else
   {
-    for ( int l_intCnt = 0; l_intCnt < 500; l_intCnt++ )
+    for ( int cnt = 0; cnt < 500; cnt++ )
     {
       Beep( 0, 0 );
     }
@@ -226,12 +226,12 @@ void CEHelper::ArrayToCombo( CComboBox* lp_ctrlComboBox, CStringArray* lp_csaPat
 {
   int l_intAdded = 0;
   CString l_csIn, l_csOut;
-  for ( int l_intCnt = 0; l_intCnt < lp_csaPaths->GetSize(); l_intCnt++ )
+  for ( int cnt = 0; cnt < lp_csaPaths->GetSize(); cnt++ )
   {
-    l_intAdded = lp_ctrlComboBox->AddString( lp_csaPaths->GetAt( l_intCnt ));
+    l_intAdded = lp_ctrlComboBox->AddString( lp_csaPaths->GetAt( cnt ));
     if ( lp_ptrArray != NULL )
     {
-      lp_ctrlComboBox->SetItemDataPtr( l_intAdded, lp_ptrArray->GetAt( l_intCnt ));
+      lp_ctrlComboBox->SetItemDataPtr( l_intAdded, lp_ptrArray->GetAt( cnt ));
     }
   }
   if ( lp_strSelect != NULL )
@@ -441,9 +441,9 @@ void CEHelper::PN( DWORD l_dwordNumber )
 void CEHelper::PrintArray( CStringArray* lp_csString )
 {
   CString l_csString;
-  for ( int l_intCnt = 0; l_intCnt < lp_csString->GetSize(); l_intCnt++ )
+  for ( int cnt = 0; cnt < lp_csString->GetSize(); cnt++ )
   {
-    l_csString += lp_csString->GetAt( l_intCnt );
+    l_csString += lp_csString->GetAt( cnt );
     l_csString += _T( "\r\n" );
   }
   AfxMessageBox( l_csString );
@@ -516,13 +516,13 @@ void CEHelper::DeleteForceSpaces( CString* lp_csString )
 
 void CEHelper::DeleteBackwardSpaces( CString* lp_csString )
 {
-  int l_intCnt = lp_csString->GetLength();
-  while ( l_intCnt > 0 )
+  int cnt = lp_csString->GetLength();
+  while ( cnt > 0 )
   {
-    if ( lp_csString->GetAt( l_intCnt ) == 32 )
+    if ( lp_csString->GetAt( cnt ) == 32 )
     {
-      lp_csString->Delete( l_intCnt );
-      l_intCnt--;
+      lp_csString->Delete( cnt );
+      cnt--;
     }
     else
     {

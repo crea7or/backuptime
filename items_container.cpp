@@ -19,9 +19,9 @@ DWORD64 ItemsContainer::GetFilesSize()
 {
   DWORD64 l_dword64Size = 0;
   int l_intCount = m_caRootFolders.GetSize();
-  for ( int l_intCnt = 0; l_intCnt < l_intCount; l_intCnt++ )
+  for ( int cnt = 0; cnt < l_intCount; cnt++ )
   {
-    l_dword64Size += m_caRootFolders[ l_intCnt ]->GetSize();
+    l_dword64Size += m_caRootFolders[ cnt ]->GetSize();
   }
   return l_dword64Size;
 }
@@ -30,9 +30,9 @@ DWORD64 ItemsContainer::GetMostHighSize()
 {
   DWORD64 l_dword64Size = 0;
   int l_intCount = m_caRootFolders.GetSize();
-  for ( int l_intCnt = 0; l_intCnt < l_intCount; l_intCnt++ )
+  for ( int cnt = 0; cnt < l_intCount; cnt++ )
   {
-    m_caRootFolders[ l_intCnt ]->GetMostHighSize( &l_dword64Size );
+    m_caRootFolders[ cnt ]->GetMostHighSize( &l_dword64Size );
   }
   return l_dword64Size;
 }
@@ -41,9 +41,9 @@ DWORD64 ItemsContainer::GetTypesCount( const TYPE_ITEM entryType )
 {
   DWORD64 l_dword64Count = 0;
   int l_intCount = m_caRootFolders.GetSize();
-  for ( int l_intCnt = 0; l_intCnt < l_intCount; l_intCnt++ )
+  for ( int cnt = 0; cnt < l_intCount; cnt++ )
   {
-    l_dword64Count += m_caRootFolders[ l_intCnt ]->GetTypesCount( entryType );
+    l_dword64Count += m_caRootFolders[ cnt ]->GetTypesCount( entryType );
   }
   return l_dword64Count;
 }

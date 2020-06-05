@@ -18,11 +18,12 @@ public:
   LPITEMROOT GetAt( const int l_intIndex )
   {
     return m_caRootFolders.GetAt( l_intIndex );
-  };
+  }
+
   int GetSize()
   {
     return m_caRootFolders.GetSize();
-  };
+  }
 
 protected:
 
