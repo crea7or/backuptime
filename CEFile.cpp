@@ -389,7 +389,7 @@ BOOL CEFile::GetStatus( WIN32_FIND_DATA* lp_stStatus )
 BOOL CEFile::GetStatus( LPCWSTR fileNamePtr, WIN32_FIND_DATA* statusPtr )
 {
   BOOL result = FALSE;
-  statusPtr->dwFileAttributes = GetFileAttributes( fileNamePtr );
+  statusPtr->dwFileAttributes = ::GetFileAttributes( fileNamePtr );
   if ( INVALID_FILE_ATTRIBUTES != statusPtr->dwFileAttributes )
   {
     if (( statusPtr->dwFileAttributes & ( FILE_ATTRIBUTE_OFFLINE | FILE_ATTRIBUTE_RECALL_ON_DATA_ACCESS )) > 0 && ( statusPtr->dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY ) == 0 )
@@ -493,14 +493,25 @@ BOOL CEFile::CopyFolderAttributes( LPCWSTR lp_strFileFrom, LPCWSTR lp_strFileTo 
 BOOL CEFile::ShellCopy( LPCWSTR lp_strFileFrom, LPCWSTR lp_strFileTo )
 {
   BOOL result = FALSE;
+  if (lp_strFileFrom == NULL || lp_strFileTo == NULL) {
+    return result;
+  }
 
   int l_intSizeFrom = _tcslen( lp_strFileFrom );
   LPWSTR lp_strFrom = ( LPWSTR )malloc(( l_intSizeFrom + 2 ) * sizeof( TCHAR ));
+  if (lp_strFrom == NULL) {
+    return result;
+  }
   memset( lp_strFrom, 0, ( l_intSizeFrom + 2 ) * sizeof( TCHAR ));
   memcpy( lp_strFrom, lp_strFileFrom, l_intSizeFrom * sizeof( TCHAR ));
 
   int l_intSizeTo = _tcslen( lp_strFileTo );
   LPWSTR lp_strTo = ( LPWSTR )malloc(( l_intSizeTo + 2 ) * sizeof( TCHAR ));
+  if (lp_strTo == NULL) {
+    free(lp_strFrom);
+    return result;
+  }
+
   memset( lp_strTo, 0, ( l_intSizeTo + 2 ) * sizeof( TCHAR ));
   memcpy( lp_strTo, lp_strFileTo, l_intSizeTo * sizeof( TCHAR ));
 
