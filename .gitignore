@@ -29,3 +29,5 @@ debug/*
 *.exe
 *.sdf
 *.ipch
+*.opensdf
+

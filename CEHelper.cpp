@@ -187,21 +187,7 @@ int CEHelper::CountTheSymbols( LPCWSTR lp_strString, TCHAR l_charSymbol )
 
 void CEHelper::PlayBeep()
 {
-  // NT system check
-  OSVERSIONINFO l_stOSVersionInfo;
-  l_stOSVersionInfo.dwOSVersionInfoSize = sizeof( OSVERSIONINFO );
-  VERIFY( GetVersionEx( &l_stOSVersionInfo ));
-  if ( l_stOSVersionInfo.dwPlatformId == VER_PLATFORM_WIN32_NT )
-  {
-    Beep( 1000, 500 );
-  }
-  else
-  {
-    for ( int cnt = 0; cnt < 500; cnt++ )
-    {
-      Beep( 0, 0 );
-    }
-  }
+  Beep( 1000, 500 );
 }
 
 void CEHelper::WriteStringToRegistry( HKEY l_hRootKey, LPCWSTR lp_strSubKey, LPCWSTR lp_strValueName, LPCWSTR lp_strValue )

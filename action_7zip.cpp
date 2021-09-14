@@ -128,14 +128,14 @@ BOOL Action7zip::StartAction( const Job* )
         if ( archive7Zip.CloseArhive( archivePath ) == FALSE )
         {
           Core()->GetLanguage()->GetString( 0x00, 0x17, &l_csTemp );
-          l_csError.Format( l_csTemp, archivePath );
+          l_csError.Format(l_csTemp.GetString(), archivePath.GetString());
           Core()->GetMessages()->AddMessage( l_csError, MICON_ERROR );
           result = FALSE;
           break;
         }
         else
         {
-          CString l_csTemp, l_csMessage, l_csSizeFiles, l_csSizeArchive;
+          CString l_csMessage, l_csSizeFiles, l_csSizeArchive;
           Core()->GetLanguage()->GetString( 0, 0x32, &l_csTemp );
           CEHelper::MakeBytesSizeString( &l_csSizeFiles, m_dword64CopiedSize );
 
@@ -143,11 +143,12 @@ BOOL Action7zip::StartAction( const Job* )
           CEFile::GetLength( archivePath, &l_dword64SizeFile );
           CEHelper::MakeBytesSizeString( &l_csSizeArchive, l_dword64SizeFile );
 
-          l_csMessage.Format( l_csTemp, archivePath, m_dword64CopiedFiles, m_dword64NotCopiedFiles );
+          l_csMessage.Format(
+              l_csTemp.GetString(), archivePath.GetString(), m_dword64CopiedFiles, m_dword64NotCopiedFiles);
           l_csMessage += _T( " " ) + l_csSizeFiles;
 
           Core()->GetLanguage()->GetString( 0, 0x33, &l_csTemp );
-          l_csSizeFiles.Format( l_csTemp, l_csSizeArchive );
+          l_csSizeFiles.Format(l_csTemp.GetString(), l_csSizeArchive.GetString());
           l_csMessage += l_csSizeFiles;
 
           Core()->GetMessages()->AddMessage( l_csMessage, MICON_INFO );
@@ -156,10 +157,10 @@ BOOL Action7zip::StartAction( const Job* )
       else
       {
         result = FALSE;
-        CString l_csTemp, l_csMessage, l_csName;
+        CString l_csMessage;
         Core()->GetLanguage()->GetString( 0, 0x30, &l_csTemp );
         itemRootPtr->GetPath( &l_csName );
-        l_csMessage.Format( l_csTemp, l_csName );
+        l_csMessage.Format(l_csTemp.GetString(), l_csName.GetString());
         Core()->GetMessages()->AddMessage( l_csMessage, MICON_ERROR );
       }
     }

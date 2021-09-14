@@ -26,7 +26,7 @@ public:
   CString m_csMyDocumentsPath;
   BOOL m_boolPrivelegiesForShutdown;
   BOOL m_boolSilentForShutdown;
-  BOOL m_boolWindows8andLater;
+  //BOOL m_boolWindows8andLater;
 
 protected:
 

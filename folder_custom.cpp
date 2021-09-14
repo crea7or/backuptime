@@ -42,9 +42,9 @@ CUSTOM_FOLDER_TYPE FolderCustom::GetCustomType() const
   return customType;
 }
 
-void FolderCustom::SetCustomType( const CUSTOM_FOLDER_TYPE type )
+void FolderCustom::SetCustomType( const CUSTOM_FOLDER_TYPE folder_type )
 {
-  customType = type;
+  customType = folder_type;
 }
 
 BYTE FolderCustom::GetHkey() const
@@ -113,14 +113,14 @@ LPCWSTR FolderCustom::GetAlias()
   return Entry::GetAlias();
 }
 
-CString FolderCustom::MakePreview( CUSTOM_FOLDER_TYPE customType, LPCWSTR descriptionPtr, LPCWSTR configurationPtr, BYTE hkeyValue, EVENT_RESULT* eventResultPtr )
+CString FolderCustom::MakePreview( CUSTOM_FOLDER_TYPE custom_type, LPCWSTR descriptionPtr, LPCWSTR configurationPtr, BYTE hkeyValue, EVENT_RESULT* eventResultPtr )
 {
   CString result;
   wchar_t envValue[ 1024 ];
   DWORD envValueSize = sizeof( envValue );
   memset( envValue, 0, envValueSize );
 
-  if ( customType == CUSTOM_FOLDER_TYPE::REGISTRY )
+  if (custom_type == CUSTOM_FOLDER_TYPE::REGISTRY)
   {
     HKEY hkeyRoot;
     HKEY hkeyValueKey;

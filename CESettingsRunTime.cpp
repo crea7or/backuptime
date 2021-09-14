@@ -14,7 +14,7 @@ CESettingsRunTime::CESettingsRunTime() : CESettings( _T( "RunTime Settings" ))
 {
   m_boolPrivelegiesForShutdown = TRUE;
   m_boolSilentForShutdown = FALSE;
-  m_boolWindows8andLater = FALSE;
+ // m_boolWindows8andLater = FALSE;
 }
 
 CESettingsRunTime::~CESettingsRunTime()
@@ -35,6 +35,7 @@ BOOL CESettingsRunTime::LoadSettings()
   CEHelper::CompleteSlash( &m_csAppPath );
   m_csExePath = m_csAppPath + _T( "BackUpTime.exe" );
 
+  /*
   DWORD dwVersion = GetVersion();
   // Get the Windows version.
   DWORD dwMajorVersion = ( DWORD )( LOBYTE( LOWORD( dwVersion )));
@@ -42,8 +43,9 @@ BOOL CESettingsRunTime::LoadSettings()
 
   if ( dwMajorVersion >= 6 && dwMinorVersion >= 2 )
   {
-    m_boolWindows8andLater = TRUE;
+   // m_boolWindows8andLater = TRUE;
   }
+  */
 
   // End NT check
   // Get local computer name

@@ -402,6 +402,9 @@
     <ClCompile Include="item.cpp">
       <Filter>Core Classes\Items</Filter>
     </ClCompile>
+    <ClCompile Include="system_utils.cpp">
+      <Filter>System Classes</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="BackUp.h">
@@ -739,6 +742,9 @@
     </ClInclude>
     <ClInclude Include="item.h">
       <Filter>Core Classes\Items</Filter>
+    </ClInclude>
+    <ClInclude Include="system_utils.h">
+      <Filter>System Classes</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

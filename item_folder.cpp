@@ -126,8 +126,9 @@ void ItemFolder::EnumLocalFolder( BOOL l_boolEnumerateSubFolders )
   FindClose( l_hHandle );
 }
 
-BOOL ItemFolder::ActionCopy( ItemRoot* itemRootPtr, LPACTIONCOPY /*lp_ceAction*/ )
+BOOL ItemFolder::ActionCopy( ItemRoot* /*itemRootPtr*/, LPACTIONCOPY /*lp_ceAction*/ )
 {
+  /*
   BOOL result = FALSE;
   CString l_csFolderFrom, l_csFolderTo;
   GetPath( &l_csFolderFrom );
@@ -138,23 +139,28 @@ BOOL ItemFolder::ActionCopy( ItemRoot* itemRootPtr, LPACTIONCOPY /*lp_ceAction*/
   {
     result = CEFile::CopyFolderAttributes( l_csFolderFrom, l_csFolderTo );
   }
-
   return result;
+  */
+  return TRUE;
 }
 
-BOOL ItemFolder::CreateLocaly( LPCWSTR lp_strFolderName )
+BOOL ItemFolder::CreateLocaly(LPCWSTR folder_name_ptr)
 {
+  if (folder_name_ptr == NULL)
+  {
+    folder_name_ptr = m_csName.GetString();
+  }
   BOOL result = FALSE;
   CString l_csError, l_csTemp;
-  if ( CEFile::CreateFolder( lp_strFolderName ))
+  if (CEFile::CreateFolder(folder_name_ptr))
   {
     result = TRUE;
   }
   else
   {
-    Core()->GetLanguage()->GetString( 0x00, 0x19, &l_csTemp );
-    l_csError.Format( l_csTemp, lp_strFolderName );
-    Core()->GetMessages()->AddMessage( l_csError, MICON_ERROR );
+    Core()->GetLanguage()->GetString(0x00, 0x19, &l_csTemp);
+    l_csError.Format(l_csTemp.GetString(), folder_name_ptr);
+    Core()->GetMessages()->AddMessage(l_csError, MICON_ERROR);
   }
   return 	result;
 }

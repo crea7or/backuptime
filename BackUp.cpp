@@ -37,7 +37,7 @@ BOOL CBackUpApp::InitInstance()
   #endif
 
   HANDLE l_hQuit = CreateMutex( NULL, TRUE, L"CEZEO software BackUpTime Application" );
-  if ( ::GetLastError() != ERROR_ALREADY_EXISTS )
+  if (::GetLastError() != ERROR_ALREADY_EXISTS)
   {
     // Change App Name! ###
     const wchar_t newAppName[] = L"BackUpTime";
@@ -53,9 +53,8 @@ BOOL CBackUpApp::InitInstance()
     wcscat( l_strPath, l_strDir );
     SetCurrentDirectory( l_strPath );
 
-    CoInitialize( NULL );
-
-    if ( AfxInitRichEditEx())
+    HRESULT hr = CoInitializeEx(NULL, COINIT_APARTMENTTHREADED | COINIT_DISABLE_OLE1DDE);
+    if (SUCCEEDED(hr) && AfxInitRichEditEx())
     {
       // Create core component
       NewCore();
@@ -83,15 +82,16 @@ BOOL CBackUpApp::InitInstance()
     }
     else
     {
-      AfxMessageBox( L"Can't init RichEdit control" );
+      AfxMessageBox( L"Can't init COM or RichEdit control" );
     }
 
     // Restore App Name ! ###
     m_pszAppName = oldNameApp;
     // End Restore App Name ! ###
-
-    ReleaseMutex( l_hQuit );
-    CloseHandle( l_hQuit );
+    if (l_hQuit != NULL) {
+      ReleaseMutex(l_hQuit);
+      CloseHandle(l_hQuit);
+    }
   }
   return FALSE;
 }

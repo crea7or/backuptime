@@ -16,6 +16,7 @@ namespace StringUtils
   std::wstring FromUtf8( const std::string& str );
 
   // convert a wchar to a string by truncation (value should be ascii!)
+  /*
   inline std::string wchar2string( const wchar_t* value )
   {
     std::wstring wstr( value );
@@ -28,8 +29,10 @@ namespace StringUtils
     std::string str( value );
     return std::wstring( str.begin(), str.end());
   }
+  */
 
   // convert a std::wstring to a string by truncation (value should be ascii!)
+  /*
   inline std::string wstring2string( const std::wstring& value )
   {
     return std::string( value.begin(), value.end());
@@ -40,6 +43,7 @@ namespace StringUtils
   {
     return std::wstring( value.begin(), value.end());
   }
+  */
 
   // escape strings
   std::string EscapeAsciiString( const std::string& toEscape );

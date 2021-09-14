@@ -37,8 +37,8 @@ BOOL CoreObject::SaveSettings()
   m_ceSettingsInterface.SaveSettings();
   m_ceSettingsSystem.SaveSettings();
   m_ceSettingsWindows.SaveSettings();
-  SerializeContainer( _T( "messages" ), GetMessages(), TRUE );
-  SerializeContainer( _T( "schedules" ), GetSchedules(), TRUE );
+  SerializeContainer(_T("messages"), GetMessages(), TRUE);
+  SerializeContainer(_T("schedules"), GetSchedules(), TRUE);
   return result;
 }
 
@@ -50,7 +50,7 @@ BOOL CoreObject::Start()
   m_ceSettingsSystem.LoadSettings();
   m_ceSettingsWindows.LoadSettings();
 
-  if ( !m_ceSettingsRunTime.LoadSettings() )
+  if (!m_ceSettingsRunTime.LoadSettings())
   {
     return FALSE;
   }
@@ -58,77 +58,77 @@ BOOL CoreObject::Start()
   CString l_csMessage;
   CStringArray l_csaArray;
   m_ceLanguagesContainer.GetLanguagesList();
-  m_ceLanguagesContainer.GetNames( &l_csaArray );
-  if ( l_csaArray.GetSize() > 0 )
+  m_ceLanguagesContainer.GetNames(&l_csaArray);
+  if (l_csaArray.GetSize() > 0)
   {
-    if ( GetLanguage()->ActivateLanguage( m_ceSettingsInterface.m_csLanguage ) )
+    if (GetLanguage()->ActivateLanguage(m_ceSettingsInterface.m_csLanguage))
     {
       result = TRUE;
     }
     else
     {
-      if ( GetLanguage()->ActivateLanguage( l_csaArray[ 0 ] ) )
+      if (GetLanguage()->ActivateLanguage(l_csaArray[0]))
       {
         result = TRUE;
       }
       else
       {
-        AfxMessageBox( _T( "Can not activate language" ) );
+        AfxMessageBox(_T("Can not activate language"));
         return FALSE;
       }
     }
   }
   else
   {
-    AfxMessageBox( _T( "No Languages found" ) );
+    AfxMessageBox(_T("No Languages found"));
     return FALSE;
   }
 
   // create actions source container
   LPACTION lp_ceAction;
   lp_ceAction = new ActionCopy;
-  GetActions()->AddEntry( lp_ceAction );
+  GetActions()->AddEntry(lp_ceAction);
   lp_ceAction = new Action7zip;
-  GetActions()->AddEntry( lp_ceAction );
+  GetActions()->AddEntry(lp_ceAction);
   lp_ceAction = new ActionExecute;
-  GetActions()->AddEntry( lp_ceAction );
+  GetActions()->AddEntry(lp_ceAction);
   lp_ceAction = new ActionShowMessage;
-  GetActions()->AddEntry( lp_ceAction );
+  GetActions()->AddEntry(lp_ceAction);
   lp_ceAction = new ActionPlaySound;
-  GetActions()->AddEntry( lp_ceAction );
+  GetActions()->AddEntry(lp_ceAction);
   lp_ceAction = new ActionPause;
-  GetActions()->AddEntry( lp_ceAction );
+  GetActions()->AddEntry(lp_ceAction);
   lp_ceAction = new ActionDelete;
-  GetActions()->AddEntry( lp_ceAction );
-  if ( Core()->GetRunTimeSet()->m_boolPrivelegiesForShutdown )
+  GetActions()->AddEntry(lp_ceAction);
+  if (Core()->GetRunTimeSet()->m_boolPrivelegiesForShutdown)
   {
     lp_ceAction = new ActionPower;
-    GetActions()->AddEntry( lp_ceAction );
+    GetActions()->AddEntry(lp_ceAction);
   }
 
   // create events source container
   LPEVENT lp_ceEvent;
   lp_ceEvent = new EventTime();
-  GetEvents()->AddEntry( lp_ceEvent );
+  GetEvents()->AddEntry(lp_ceEvent);
   lp_ceEvent = new EventDevice();
-  GetEvents()->AddEntry( lp_ceEvent );
+  GetEvents()->AddEntry(lp_ceEvent);
   // ystem event is not yet ready
   //lp_ceEvent = new EventSystem();
   //GetEvents()->AddEntry( lp_ceEvent );
 
   // Items loading
-  SerializeContainer( L"messages", GetMessages(), FALSE );
-  SerializeContainer( L"schedules", GetSchedules(), FALSE );
+  SerializeContainer(L"messages", GetMessages(), FALSE);
+  SerializeContainer(L"schedules", GetSchedules(), FALSE);
 
   return result;
 }
 
-BOOL CoreObject::SerializeContainer( LPCWSTR lp_strFilename, LPABSTRACTCONTAINER containerPtr, BOOL l_boolStore )
+BOOL CoreObject::SerializeContainer(LPCWSTR lp_strFilename, LPABSTRACTCONTAINER containerPtr, BOOL l_boolStore)
 {
   BOOL result = FALSE;
   CString l_csFilePath, l_csOldFilePath, l_csNewFilePath;
   l_csFilePath = Core()->GetRunTimeSet()->m_csUserDataFolder;
-  CEHelper::CompleteSlash( &l_csFilePath );
+  CEHelper::CompleteSlash(&l_csFilePath);
   l_csFilePath += lp_strFilename;
 
   l_csOldFilePath = l_csFilePath;
@@ -138,44 +138,44 @@ BOOL CoreObject::SerializeContainer( LPCWSTR lp_strFilename, LPABSTRACTCONTAINER
   l_csNewFilePath += L".json";
   l_csNewFilePath = l_csNewFilePath.MakeLower();
 
-  picojson::value json;
-  json.set<picojson::object>( picojson::object() );
+  picojson::value json_obj;
+  json_obj.set<picojson::object>(picojson::object());
 
-  if ( l_boolStore )
+  if (l_boolStore)
   {
-    containerPtr->Save( json.get<picojson::object>(), "schedules" );
-    HANDLE file = CreateFile( l_csNewFilePath.GetString(), GENERIC_READ | GENERIC_WRITE, 0, NULL, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL );
-    if ( file != INVALID_HANDLE_VALUE )
+    containerPtr->Save(json_obj.get<picojson::object>(), "schedules");
+    HANDLE file = CreateFile(l_csNewFilePath.GetString(), GENERIC_READ | GENERIC_WRITE, 0, NULL, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
+    if (file != INVALID_HANDLE_VALUE)
     {
       DWORD written = 0;
-      std::string jsonString( json.serialize() );
-      result = ( WriteFile( file, jsonString.c_str(), jsonString.size(), &written, NULL ) && written == jsonString.size() );
-      CloseHandle( file );
+      std::string jsonString(json_obj.serialize());
+      result = (WriteFile(file, jsonString.c_str(), jsonString.size(), &written, NULL) && written == jsonString.size());
+      CloseHandle(file);
     }
   }
   else
   {
-    HANDLE file = CreateFile( l_csNewFilePath.GetString(), GENERIC_READ, 0, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL );
-    if ( file != INVALID_HANDLE_VALUE )
+    HANDLE file = CreateFile(l_csNewFilePath.GetString(), GENERIC_READ, 0, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
+    if (file != INVALID_HANDLE_VALUE)
     {
-      LARGE_INTEGER fileSize = { 0 };
-      if ( GetFileSizeEx( file, &fileSize ) )
+      LARGE_INTEGER fileSize = {0};
+      if (GetFileSizeEx(file, &fileSize))
       {
-        std::string jsonString( ( size_t )fileSize.LowPart, 0 );
+        std::string jsonString((size_t)fileSize.LowPart, 0);
         DWORD readed = 0;
-        if ( ReadFile( file, &jsonString[ 0 ], jsonString.size(), &readed, NULL ) && readed == jsonString.size() )
+        if (ReadFile(file, &jsonString[0], jsonString.size(), &readed, NULL) && readed == jsonString.size())
         {
           // process json
           picojson::value json;
-          std::string err = picojson::parse( json, jsonString );
-          if ( err.empty() && json.is<picojson::object>() )
+          std::string err = picojson::parse(json, jsonString);
+          if (err.empty() && json.is<picojson::object>())
           {
-            containerPtr->Load( json.get<picojson::object>(), "schedules" );
+            containerPtr->Load(json.get<picojson::object>(), "schedules");
             result = TRUE;
           }
         }
       }
-      CloseHandle( file );
+      CloseHandle(file);
     }
   }
   return result;

@@ -74,7 +74,7 @@ BOOL ActionDelete::StartAction( const Job* )
     Core()->GetLanguage()->GetString( 0, 0x34, &l_csTemp );
     itemRootPtr->GetPath( &l_csName );
     CEHelper::MakeBytesSizeString( &l_csSize, m_dword64CopiedSize );
-    l_csMessage.Format( l_csTemp, l_csName, m_dword64CopiedFiles, m_dword64NotCopiedFiles );
+    l_csMessage.Format(l_csTemp.GetString(), l_csName.GetString(), m_dword64CopiedFiles, m_dword64NotCopiedFiles);
     l_csMessage += _T( " " ) + l_csSize;
     Core()->GetMessages()->AddMessage( l_csMessage, MICON_INFO );
 

@@ -651,19 +651,19 @@ void CBackUpDlg::OnRclickList( NMHDR* /*pNMHDR*/, LRESULT* pResult )
   POINT l_stPoint;
   RECT l_stRect;
   GetCursorPos( &l_stPoint );
-  int l_intSelected;
+  int selected_item;
   if ( entryPtr != NULL )
   {
     l_stPoint.y = 0;
     GetCurrentListCtrl()->GetWindowRect( &l_stRect );
     l_stPoint.y = l_stRect.top;
-    GetCurrentListCtrl()->GetSelectedItem( l_intSelected );
-    GetCurrentListCtrl()->GetItemRect( l_intSelected, &l_stRect, LVIR_LABEL );
+    GetCurrentListCtrl()->GetSelectedItem(selected_item);
+    GetCurrentListCtrl()->GetItemRect(selected_item, &l_stRect, LVIR_LABEL);
     l_stPoint.y += l_stRect.bottom + 1;
   }
-  l_intSelected = m_mfcTabCtrl.GetCurSel();
+  selected_item = m_mfcTabCtrl.GetCurSel();
 
-  switch ( l_intSelected )
+  switch (selected_item)
   {
     case 0:
     {
@@ -678,10 +678,10 @@ void CBackUpDlg::OnRclickList( NMHDR* /*pNMHDR*/, LRESULT* pResult )
           l_mfcMenu.EnableMenuItem( 8, MF_GRAYED );
         }
         SetForegroundWindow();
-        int l_intSelected = TrackPopupMenuEx( l_mfcMenu.GetSafeHmenu(), TPM_LEFTALIGN | TPM_TOPALIGN | TPM_RETURNCMD, l_stPoint.x, l_stPoint.y, GetSafeHwnd(), NULL );
-        if ( l_intSelected )
+        int menu_selected = TrackPopupMenuEx( l_mfcMenu.GetSafeHmenu(), TPM_LEFTALIGN | TPM_TOPALIGN | TPM_RETURNCMD, l_stPoint.x, l_stPoint.y, GetSafeHwnd(), NULL );
+        if (menu_selected)
         {
-          switch ( l_intSelected )
+          switch (menu_selected)
           {
             case 1:
               OnButtonNew();
