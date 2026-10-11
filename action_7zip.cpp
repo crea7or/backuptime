@@ -14,6 +14,9 @@ static char THIS_FILE[] = __FILE__;
 #endif
 
 Action7zip::Action7zip() : Action(TYPE_ACTION_7ZIP) {
+  m_dword64CopiedFiles = 0;
+  m_dword64NotCopiedFiles = 0;
+  m_dword64CopiedSize = 0;
 }
 
 Action7zip::~Action7zip() {
@@ -27,6 +30,9 @@ Action7zip::Action7zip(const Action7zip& actionObject)  // copy
 Action7zip& Action7zip::operator=(const Action7zip& actionObject) {
   Entry::operator=(actionObject);
   AdvancedFilter::operator=(actionObject);
+  m_dword64CopiedFiles = 0;
+  m_dword64NotCopiedFiles = 0;
+  m_dword64CopiedSize = 0;
 
   m_ceSourceFolders = actionObject.m_ceSourceFolders;
   m_ceDestinationFolders = actionObject.m_ceDestinationFolders;
@@ -125,13 +131,18 @@ BOOL Action7zip::StartAction(const Job*) {
         archivePath += l_csName;
         archive7Zip.SetArchiveName(archivePath);
 
+        BOOL sources_ok = TRUE;
         for (int cnt = 0; cnt < l_intSrcCount; cnt++) {
           if (!sourceItems.GetAt(cnt)->ActionZip(&archive7Zip, this)) {
             result = FALSE;
+            sources_ok = FALSE;
           }
         }
+        if (!sources_ok) {
+          continue;
+        }
 
-        if (archive7Zip.CloseArhive(archivePath) == FALSE) {
+        if (WriteArchive(&archive7Zip, archivePath) == FALSE) {
           Core()->GetLanguage()->GetString(0x00, 0x17, &l_csTemp);
           l_csError.Format(l_csTemp.GetString(), archivePath.GetString());
           Core()->GetMessages()->AddMessage(l_csError, MICON_ERROR);
@@ -143,7 +154,11 @@ BOOL Action7zip::StartAction(const Job*) {
           CEHelper::MakeBytesSizeString(&l_csSizeFiles, m_dword64CopiedSize);
 
           DWORD64 l_dword64SizeFile = 0;
-          CEFile::GetLength(archivePath, &l_dword64SizeFile);
+          if (!CEFile::GetLength(archivePath, &l_dword64SizeFile)) {
+            result = FALSE;
+            Core()->GetMessages()->AddMessage(L"Archive output could not be read: " + archivePath, MICON_ERROR);
+            continue;
+          }
           CEHelper::MakeBytesSizeString(&l_csSizeArchive, l_dword64SizeFile);
 
           l_csMessage.Format(l_csTemp.GetString(), archivePath.GetString(), m_dword64CopiedFiles, m_dword64NotCopiedFiles);
@@ -163,6 +178,8 @@ BOOL Action7zip::StartAction(const Job*) {
         l_csMessage.Format(l_csTemp.GetString(), l_csName.GetString());
         Core()->GetMessages()->AddMessage(l_csMessage, MICON_ERROR);
       }
+    } else {
+      result = FALSE;
     }
   }
 
@@ -179,4 +196,8 @@ BOOL Action7zip::Edit(DWORD) {
     result = TRUE;
   }
   return result;
+}
+
+BOOL Action7zip::WriteArchive(CE7Zip* archive, LPCWSTR path) {
+  return archive->CloseArhive(path);
 }

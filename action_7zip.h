@@ -4,6 +4,8 @@
 #include "action.h"
 #include "advanced_filter.h"
 
+class CE7Zip;
+
 class Action7zip : public Action, public AdvancedFilter {
  public:
 
@@ -42,6 +44,9 @@ class Action7zip : public Action, public AdvancedFilter {
   virtual bool Load(picojson::object& entryObject);
 
  protected:
+
+  // Override the final writer for controlled adapter tests without loading a DLL.
+  virtual BOOL WriteArchive(CE7Zip* archive, LPCWSTR path);
 
   FoldersContainer m_ceSourceFolders;
   FoldersContainer m_ceDestinationFolders;

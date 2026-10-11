@@ -14,6 +14,9 @@ static char THIS_FILE[] = __FILE__;
 
 ActionCopy::ActionCopy() : Action(TYPE_ACTION_COPY) {
   m_boolUnusedOption = FALSE;
+  m_dword64CopiedFiles = 0;
+  m_dword64NotCopiedFiles = 0;
+  m_dword64CopiedSize = 0;
 }
 
 ActionCopy::~ActionCopy() {
@@ -27,6 +30,10 @@ ActionCopy::ActionCopy(const ActionCopy& actionObject)  // copy
 ActionCopy& ActionCopy::operator=(const ActionCopy& actionObject) {
   Entry::operator=(actionObject);
   AdvancedFilter::operator=(actionObject);
+  m_boolUnusedOption = actionObject.m_boolUnusedOption;
+  m_dword64CopiedFiles = 0;
+  m_dword64NotCopiedFiles = 0;
+  m_dword64CopiedSize = 0;
 
   m_ceSourceFolders = actionObject.m_ceSourceFolders;
   m_ceDestinationFolders = actionObject.m_ceDestinationFolders;
@@ -103,10 +110,10 @@ BOOL ActionCopy::StartAction(const Job*) {
   int l_intCount = sourceItems.GetSize();
   for (int l_intInd = 0; l_intInd < l_intRootsCount; l_intInd++) {
     itemRootPtr = destinationItems.GetAt(l_intInd);
-    // if ( itemRootPtr->CreateLocaly( itemRootPtr->GetName()))
-    //{
-    // if ( itemRootPtr->IsAccessible())
-    //{
+    if (!itemRootPtr->IsReady() || !itemRootPtr->CreateLocaly(nullptr)) {
+      result = FALSE;
+      continue;
+    }
     m_dword64CopiedFiles = 0;
     m_dword64NotCopiedFiles = 0;
     m_dword64CopiedSize = 0;
@@ -133,17 +140,6 @@ BOOL ActionCopy::StartAction(const Job*) {
     l_csMessage.Format(l_csTemp.GetString(), l_csName.GetString(), m_dword64CopiedFiles, m_dword64NotCopiedFiles);
     l_csMessage += _T(" ") + l_csSize;
     Core()->GetMessages()->AddMessage(l_csMessage, MICON_INFO);
-    //}
-    //  else
-    //  {
-    //    result = FALSE;
-    //    CString l_csName;
-    //    Core()->GetLanguage()->GetString( 0, 0x30, &l_csTemp );
-    //    itemRootPtr->GetPath( &l_csName );
-    //    l_csMessage.Format(l_csTemp.GetString(), l_csName.GetString());
-    //    Core()->GetMessages()->AddMessage( l_csMessage, MICON_ERROR );
-    //  }
-    //}
   }
 
   if (result) {

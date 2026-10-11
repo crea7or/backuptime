@@ -251,10 +251,32 @@ BOOL CEFile::IsValid() {
 }
 
 BOOL CEFile::CreateFolder(LPCWSTR lp_strName) {
+  if (!lp_strName || !*lp_strName) {
+    SetLastError(ERROR_INVALID_NAME);
+    return FALSE;
+  }
+  if (_tcslen(lp_strName) >= MAX_PATH) {
+    SetLastError(ERROR_FILENAME_EXCED_RANGE);
+    return FALSE;
+  }
   if (CreateDirectory(lp_strName, NULL) == FALSE) {
-    if (GetLastError() != ERROR_ALREADY_EXISTS) {
-      return FALSE;
+    const DWORD error = GetLastError();
+    if (error == ERROR_ALREADY_EXISTS) {
+      const DWORD attributes = ::GetFileAttributes(lp_strName);
+      return attributes != INVALID_FILE_ATTRIBUTES && (attributes & FILE_ATTRIBUTE_DIRECTORY);
     }
+    if (error == ERROR_PATH_NOT_FOUND) {
+      CString parent(lp_strName);
+      const int slash = parent.ReverseFind(L'\\');
+      if (slash > 0 && !CEFile::IsDriveName(lp_strName)) {
+        parent = parent.Left(slash + (slash == 2 ? 1 : 0));
+        if (CreateFolder(parent)) {
+          return CreateDirectory(lp_strName, nullptr);
+        }
+      }
+    }
+    SetLastError(error);
+    return FALSE;
   }
   return TRUE;
 }
@@ -315,31 +337,47 @@ BOOL CEFile::GetStatus(WIN32_FIND_DATA* lp_stStatus) {
 }
 
 BOOL CEFile::GetStatus(LPCWSTR fileNamePtr, WIN32_FIND_DATA* statusPtr) {
-  BOOL result = FALSE;
-  statusPtr->dwFileAttributes = ::GetFileAttributes(fileNamePtr);
-  if (INVALID_FILE_ATTRIBUTES != statusPtr->dwFileAttributes) {
-    if ((statusPtr->dwFileAttributes & (FILE_ATTRIBUTE_OFFLINE | FILE_ATTRIBUTE_RECALL_ON_DATA_ACCESS)) > 0 &&
-        (statusPtr->dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) == 0) {
-      HANDLE file = CreateFile(fileNamePtr, 0, 0, NULL, OPEN_EXISTING, FILE_FLAG_OPEN_NO_RECALL, NULL);
-      if (file != INVALID_HANDLE_VALUE) {
-        LARGE_INTEGER size{0};
-        if (GetFileSizeEx(file, &size)) {
-          statusPtr->nFileSizeLow = size.LowPart;
-          statusPtr->nFileSizeHigh = size.HighPart;
-          result = ::GetFileTime(file, &statusPtr->ftCreationTime, &statusPtr->ftLastAccessTime, &statusPtr->ftLastWriteTime);
-        }
-        CloseHandle(file);
-      }
-    } else {
-      HANDLE findHandle = FindFirstFile(fileNamePtr, statusPtr);
-      if (findHandle != INVALID_HANDLE_VALUE) {
-        FindClose(findHandle);
-      }
-    }
-
-    result = TRUE;
+  if (!fileNamePtr || !statusPtr) {
+    SetLastError(ERROR_INVALID_PARAMETER);
+    return FALSE;
   }
-  return result;
+  *statusPtr = WIN32_FIND_DATA();
+  WIN32_FILE_ATTRIBUTE_DATA data = {};
+  if (!GetFileAttributesEx(fileNamePtr, GetFileExInfoStandard, &data)) {
+    return FALSE;
+  }
+  statusPtr->dwFileAttributes = data.dwFileAttributes;
+  statusPtr->ftCreationTime = data.ftCreationTime;
+  statusPtr->ftLastAccessTime = data.ftLastAccessTime;
+  statusPtr->ftLastWriteTime = data.ftLastWriteTime;
+  statusPtr->nFileSizeHigh = data.nFileSizeHigh;
+  statusPtr->nFileSizeLow = data.nFileSizeLow;
+  wcsncpy_s(statusPtr->cFileName, PathFindFileName(fileNamePtr), _TRUNCATE);
+  if ((data.dwFileAttributes & (FILE_ATTRIBUTE_OFFLINE | FILE_ATTRIBUTE_RECALL_ON_DATA_ACCESS)) &&
+      !(data.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY)) {
+    const HANDLE file = CreateFile(fileNamePtr,
+                                   FILE_READ_ATTRIBUTES,
+                                   FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
+                                   nullptr,
+                                   OPEN_EXISTING,
+                                   FILE_FLAG_OPEN_NO_RECALL,
+                                   nullptr);
+    if (file == INVALID_HANDLE_VALUE) {
+      return FALSE;
+    }
+    LARGE_INTEGER size = {};
+    const BOOL result = GetFileSizeEx(file, &size) &&
+                        ::GetFileTime(file, &statusPtr->ftCreationTime, &statusPtr->ftLastAccessTime, &statusPtr->ftLastWriteTime);
+    const DWORD error = GetLastError();
+    CloseHandle(file);
+    if (!result) {
+      SetLastError(error);
+      return FALSE;
+    }
+    statusPtr->nFileSizeLow = size.LowPart;
+    statusPtr->nFileSizeHigh = static_cast<DWORD>(size.HighPart);
+  }
+  return TRUE;
 }
 
 BOOL CEFile::CopyFileAttributes(LPCWSTR lp_strFileFrom, LPCWSTR lp_strFileTo) {

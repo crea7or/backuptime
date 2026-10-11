@@ -128,21 +128,10 @@ BOOL ItemFolder::EnumLocalFolder(BOOL l_boolEnumerateSubFolders) {
   return result;
 }
 
-BOOL ItemFolder::ActionCopy(ItemRoot* /*itemRootPtr*/, LPACTIONCOPY /*lp_ceAction*/) {
-  /*
-  BOOL result = FALSE;
-  CString l_csFolderFrom, l_csFolderTo;
-  GetPath( &l_csFolderFrom );
-
-  GetPathByRoot( &l_csFolderTo, itemRootPtr );
-  result = CreateLocaly( l_csFolderTo );
-  if ( result )
-  {
-    result = CEFile::CopyFolderAttributes( l_csFolderFrom, l_csFolderTo );
-  }
-  return result;
-  */
-  return TRUE;
+BOOL ItemFolder::ActionCopy(ItemRoot* destination, LPACTIONCOPY /*action*/) {
+  CString path;
+  GetPathByRoot(&path, destination);
+  return CreateLocaly(path);
 }
 
 BOOL ItemFolder::CreateLocaly(LPCWSTR folder_name_ptr) {

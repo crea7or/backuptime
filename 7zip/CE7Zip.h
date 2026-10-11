@@ -15,6 +15,10 @@ class CE7Zip {
   BOOL AddFileToArchive(LPCWSTR lp_wstrFileName, LPCWSTR lp_wstrFullPath);
   BOOL CloseArhive(LPCWSTR lp_wstrArchiveName);
 
+  int GetFileCount() const {
+    return dirItems.Size();
+  }
+
   LPCWSTR GetArchiveName() {
     return m_csName;
   }

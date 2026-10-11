@@ -19,6 +19,7 @@
 #include "action_pause.h"
 #include "event_time.h"
 #include "folder_custom.h"
+#include "item_file.h"
 #include "items_container.h"
 #include "schedule.h"
 #include "size_utils.h"
@@ -839,6 +840,242 @@ void TestSafeTraversal() {
   std::cout << "junction cycles, external/root/ancestor links, directory mutation guards and bounded delete passed\n";
 }
 
+void AddBackupFolder(FoldersContainer* folders, const std::wstring& path, BOOL content = TRUE) {
+  FilesFolder* folder = new FilesFolder(path.c_str());
+  folder->SetContent(content);
+  folders->AddEntry(folder);
+}
+
+void SeedBackupProgress(AdvancedFilter* filter, const FILETIME& time) {
+  filter->SetOptionOnlyNewAndModified(TRUE);
+  filter->SetOptionCopyFullSourceEveryValue(10);
+  filter->SetOptionCopyFullSourceEveryType(enTYPE_BACKUPS_COUNT);
+  picojson::object object;
+  filter->Save(object);
+  object["time_of_last_backup"] = picojson::value(static_cast<int64_t>(BackupTicks(time)));
+  object["time_of_last_full_backup"] = picojson::value(static_cast<int64_t>(BackupTicks(time)));
+  object["backups_since_full_source"] = picojson::value(int64_t(2));
+  Check(filter->Load(object), "backup progress fixture");
+}
+
+void CheckUnchangedProgress(AdvancedFilter* filter, const FILETIME& time) {
+  picojson::object saved;
+  filter->Save(saved);
+  Check(BackupTicks(filter->GetTimeOfLastBackup()) == BackupTicks(time) && filter->GetBackupsSinceFullSource() == 2 &&
+            static_cast<uint64_t>(picojson::getInt64(saved, "time_of_last_full_backup", 0)) == BackupTicks(time),
+        "failed backup advanced time/count/full progress");
+}
+
+class ControlledArchive : public Action7zip {
+ public:
+
+  bool succeed = true;
+  int writes = 0;
+  int queued_files = -1;
+
+ protected:
+
+  BOOL WriteArchive(CE7Zip* archive, LPCWSTR path) override {
+    ++writes;
+    queued_files = archive->GetFileCount();
+    if (!succeed) {
+      return FALSE;
+    }
+    WriteFixture(path, "controlled archive writer fixture");
+    return TRUE;
+  }
+};
+
+void TestBackupResults() {
+  const std::wstring base = FixtureDirectory(L"backup-results");
+  const std::wstring source = base + L"\\source";
+  const std::wstring destination = base + L"\\destination";
+  Check(CEFile::CreateFolder(source.c_str()) && CEFile::CreateFolder(destination.c_str()), "backup fixture directories");
+  WriteFixture(source + L"\\good.txt", "good backup data");
+  WriteFixture(source + L"\\locked.txt", "locked backup data");
+  DeleteFile((destination + L"\\good.txt").c_str());
+  DeleteFile((destination + L"\\locked.txt").c_str());
+  const SYSTEMTIME calendar = CalendarTime(2020, 1, 1, 0, 0).ToSystemTime();
+  FILETIME baseline;
+  Check(SystemTimeToFileTime(&calendar, &baseline), "backup baseline fixture");
+  WIN32_FIND_DATA metadata = {};
+  Check(CEFile::GetStatus(source.c_str(), &metadata) && (metadata.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY), "directory metadata");
+  Check(!CEFile::GetStatus((source + L"\\missing.txt").c_str(), &metadata) && metadata.dwFileAttributes == 0,
+        "failed metadata returned success/stale attributes");
+
+  ActionCopy missing;
+  AddBackupFolder(missing.GetSourceFolders(), source + L"\\missing-directory");
+  AddBackupFolder(missing.GetDestinationFolders(), destination);
+  SeedBackupProgress(&missing, baseline);
+  Check(!missing.StartAction(nullptr), "missing source directory succeeded");
+  CheckUnchangedProgress(&missing, baseline);
+  ActionCopy missing_file;
+  AddBackupFolder(missing_file.GetSourceFolders(), source + L"\\missing.txt");
+  AddBackupFolder(missing_file.GetDestinationFolders(), destination);
+  SeedBackupProgress(&missing_file, baseline);
+  Check(!missing_file.StartAction(nullptr), "missing selected source file succeeded");
+  CheckUnchangedProgress(&missing_file, baseline);
+
+  // A file disappearing after enumeration must fail even when its old timestamp
+  // would have made it eligible to skip in an incremental backup.
+  ItemRoot source_root;
+  source_root.SetName(source.c_str());
+  ItemFile vanished(&source_root);
+  vanished.SetName(L"missing.txt");
+  vanished.SetLastWriteTime(BackupTime(10));
+  FilesFolder target_folder(destination.c_str());
+  ItemRoot target;
+  Check(target.SetUp(&target_folder, FALSE), "direct copy destination fixture");
+  missing_file.CalculateFullBackup(&baseline);
+  Check(!vanished.ActionCopy(&target, &missing_file), "vanished incremental source silently skipped");
+  ControlledArchive vanished_archive;
+  SeedBackupProgress(&vanished_archive, baseline);
+  vanished_archive.CalculateFullBackup(&baseline);
+  CE7Zip entries;
+  Check(!vanished.ActionZip(&entries, &vanished_archive) && entries.GetFileCount() == 0, "vanished archive source silently skipped");
+
+  const std::wstring invalid_destination = base + L"\\destination-is-file";
+  WriteFixture(invalid_destination, "retain destination fixture");
+  Check(!CEFile::CreateFolder(invalid_destination.c_str()), "existing file accepted as directory");
+  ActionCopy invalid;
+  AddBackupFolder(invalid.GetSourceFolders(), source);
+  AddBackupFolder(invalid.GetDestinationFolders(), invalid_destination);
+  SeedBackupProgress(&invalid, baseline);
+  Check(!invalid.StartAction(nullptr) && ReadFixture(invalid_destination) == "retain destination fixture", "invalid destination succeeded");
+  CheckUnchangedProgress(&invalid, baseline);
+  ControlledArchive invalid_archive;
+  AddBackupFolder(invalid_archive.GetSourceFolders(), source);
+  AddBackupFolder(invalid_archive.GetDestinationFolders(), invalid_destination);
+  SeedBackupProgress(&invalid_archive, baseline);
+  Check(!invalid_archive.StartAction(nullptr) && invalid_archive.writes == 0, "failed archive directory creation succeeded");
+  CheckUnchangedProgress(&invalid_archive, baseline);
+
+  const HANDLE blocked_directory = CreateFile(
+      source.c_str(), GENERIC_WRITE, 0, nullptr, OPEN_EXISTING, FILE_FLAG_BACKUP_SEMANTICS | FILE_FLAG_OPEN_REPARSE_POINT, nullptr);
+  Check(blocked_directory != INVALID_HANDLE_VALUE, "blocked enumeration fixture");
+  ActionCopy enumeration;
+  AddBackupFolder(enumeration.GetSourceFolders(), source);
+  AddBackupFolder(enumeration.GetDestinationFolders(), destination);
+  SeedBackupProgress(&enumeration, baseline);
+  const BOOL enumerated = enumeration.StartAction(nullptr);
+  CloseHandle(blocked_directory);
+  Check(!enumerated, "unreadable directory enumeration succeeded");
+  CheckUnchangedProgress(&enumeration, baseline);
+
+  ActionCopy partial;
+  AddBackupFolder(partial.GetSourceFolders(), source);
+  AddBackupFolder(partial.GetDestinationFolders(), destination);
+  SeedBackupProgress(&partial, baseline);
+  const HANDLE locked_file = CreateFile((source + L"\\locked.txt").c_str(), GENERIC_READ, 0, nullptr, OPEN_EXISTING, 0, nullptr);
+  Check(locked_file != INVALID_HANDLE_VALUE, "locked copy fixture");
+  const BOOL copied_partial = partial.StartAction(nullptr);
+  CloseHandle(locked_file);
+  Check(!copied_partial && ReadFixture(destination + L"\\good.txt") == "good backup data", "partial backup lost failure/result");
+  CheckUnchangedProgress(&partial, baseline);
+  Check(partial.StartAction(nullptr) && ReadFixture(destination + L"\\locked.txt") == "locked backup data", "retry successful copy failed");
+  Check(BackupTicks(partial.GetTimeOfLastBackup()) > BackupTicks(baseline) && partial.GetBackupsSinceFullSource() == 3,
+        "successful copy did not advance progress");
+
+  // An old source still needs copying into a new destination. Equal timestamps
+  // also cannot hide a changed file length.
+  const std::wstring old_source = base + L"\\old-source";
+  Check(CEFile::CreateFolder(old_source.c_str()), "old source fixture");
+  WriteFixture(old_source + L"\\old.txt", "new length backup data");
+  const HANDLE old_file =
+      CreateFile((old_source + L"\\old.txt").c_str(), FILE_WRITE_ATTRIBUTES, FILE_SHARE_READ, nullptr, OPEN_EXISTING, 0, nullptr);
+  Check(old_file != INVALID_HANDLE_VALUE && SetFileTime(old_file, nullptr, nullptr, &baseline), "old source timestamp fixture");
+  CloseHandle(old_file);
+  ActionCopy old;
+  AddBackupFolder(old.GetSourceFolders(), old_source);
+  AddBackupFolder(old.GetDestinationFolders(), base + L"\\new-target\\nested");
+  const FILETIME recent = BackupTime(BackupTicks(baseline) + 600000000ULL);
+  SeedBackupProgress(&old, recent);
+  Check(old.StartAction(nullptr) && ReadFixture(base + L"\\new-target\\nested\\old.txt") == "new length backup data",
+        "old source omitted from new destination");
+  WriteFixture(base + L"\\new-target\\nested\\old.txt", "short");
+  const HANDLE short_file = CreateFile(
+      (base + L"\\new-target\\nested\\old.txt").c_str(), FILE_WRITE_ATTRIBUTES, FILE_SHARE_READ, nullptr, OPEN_EXISTING, 0, nullptr);
+  Check(short_file != INVALID_HANDLE_VALUE && SetFileTime(short_file, nullptr, nullptr, &baseline), "same-time target fixture");
+  CloseHandle(short_file);
+  Check(old.StartAction(nullptr) && ReadFixture(base + L"\\new-target\\nested\\old.txt") == "new length backup data",
+        "equal timestamp hid different file length");
+
+  ActionCopy multi;
+  AddBackupFolder(multi.GetSourceFolders(), source);
+  AddBackupFolder(multi.GetSourceFolders(), source + L"\\missing-source");
+  AddBackupFolder(multi.GetDestinationFolders(), destination);
+  SeedBackupProgress(&multi, baseline);
+  Check(!multi.StartAction(nullptr), "multi-source failure was reset by success");
+  CheckUnchangedProgress(&multi, baseline);
+  ActionCopy multi_target;
+  AddBackupFolder(multi_target.GetSourceFolders(), source);
+  AddBackupFolder(multi_target.GetDestinationFolders(), invalid_destination);
+  AddBackupFolder(multi_target.GetDestinationFolders(), base + L"\\partial-target");
+  SeedBackupProgress(&multi_target, baseline);
+  Check(!multi_target.StartAction(nullptr) && ReadFixture(base + L"\\partial-target\\good.txt") == "good backup data",
+        "copy destination failure reset by later success");
+  CheckUnchangedProgress(&multi_target, baseline);
+  Schedule failed_schedule;
+  ActionCopy* failed_action = new ActionCopy;
+  AddBackupFolder(failed_action->GetSourceFolders(), source);
+  AddBackupFolder(failed_action->GetDestinationFolders(), invalid_destination);
+  SeedBackupProgress(failed_action, baseline);
+  failed_schedule.GetActions()->AddEntry(failed_action);
+  JobsContainer failed_jobs;
+  failed_jobs.StartNew(&failed_schedule);
+  failed_jobs.WaitForAll();
+  CheckUnchangedProgress(failed_action, baseline);
+
+  const std::wstring nested_source = base + L"\\nested-source";
+  Check(CEFile::CreateFolder((nested_source + L"\\empty-child").c_str()), "nested empty source fixture");
+  Check(CEFile::CreateFolder((nested_source + L"\\child").c_str()), "nested source fixture");
+  WriteFixture(nested_source + L"\\child\\file.txt", "nested backup data");
+  ActionCopy tree;
+  AddBackupFolder(tree.GetSourceFolders(), nested_source, FALSE);
+  AddBackupFolder(tree.GetDestinationFolders(), base + L"\\tree-target");
+  Check(tree.StartAction(nullptr) && ReadFixture(base + L"\\tree-target\\nested-source\\child\\file.txt") == "nested backup data" &&
+            (GetFileAttributes((base + L"\\tree-target\\nested-source\\empty-child").c_str()) & FILE_ATTRIBUTE_DIRECTORY),
+        "nested/empty source directories were not copied");
+  ActionCopy unconfigured;
+  SeedBackupProgress(&unconfigured, baseline);
+  Check(!unconfigured.StartAction(nullptr), "unconfigured empty backup succeeded");
+  CheckUnchangedProgress(&unconfigured, baseline);
+  const std::wstring empty_source = base + L"\\empty-source";
+  Check(CEFile::CreateFolder(empty_source.c_str()), "empty source fixture");
+  ActionCopy empty;
+  AddBackupFolder(empty.GetSourceFolders(), empty_source, FALSE);
+  AddBackupFolder(empty.GetDestinationFolders(), base + L"\\empty-target");
+  Check(empty.StartAction(nullptr), "configured existing empty source failed");
+  const DWORD empty_attributes = GetFileAttributes((base + L"\\empty-target\\empty-source").c_str());
+  Check(empty_attributes != INVALID_FILE_ATTRIBUTES && (empty_attributes & FILE_ATTRIBUTE_DIRECTORY),
+        "empty source directory not preserved");
+  ControlledArchive empty_archive;
+  AddBackupFolder(empty_archive.GetSourceFolders(), empty_source);
+  AddBackupFolder(empty_archive.GetDestinationFolders(), base + L"\\empty-archive-target");
+  Check(empty_archive.StartAction(nullptr) && empty_archive.writes == 1 && empty_archive.queued_files == 0,
+        "configured empty archive source failed");
+
+  ControlledArchive failed_archive;
+  AddBackupFolder(failed_archive.GetSourceFolders(), source);
+  AddBackupFolder(failed_archive.GetDestinationFolders(), base + L"\\archive-target");
+  SeedBackupProgress(&failed_archive, baseline);
+  failed_archive.succeed = false;
+  Check(!failed_archive.StartAction(nullptr) && failed_archive.writes == 1 && failed_archive.queued_files == 2,
+        "archive writer failure ignored");
+  CheckUnchangedProgress(&failed_archive, baseline);
+  failed_archive.succeed = true;
+  Check(failed_archive.StartAction(nullptr) && failed_archive.queued_files == 2, "controlled archive success failed");
+  Check(BackupTicks(failed_archive.GetTimeOfLastBackup()) > BackupTicks(baseline), "successful archive did not advance progress");
+  ControlledArchive multi_destination;
+  AddBackupFolder(multi_destination.GetSourceFolders(), source);
+  AddBackupFolder(multi_destination.GetDestinationFolders(), invalid_destination);
+  AddBackupFolder(multi_destination.GetDestinationFolders(), base + L"\\archive-partial");
+  SeedBackupProgress(&multi_destination, baseline);
+  Check(!multi_destination.StartAction(nullptr) && multi_destination.writes == 1, "archive destination failure reset by later success");
+  CheckUnchangedProgress(&multi_destination, baseline);
+  std::cout << "missing/locked sources, metadata/enumeration/destination failures, partial results and progress integrity passed\n";
+}
+
 void TestWindowsUtilities() {
   Check(size_utils::CheckedSize<int>(0) == 0, "zero size conversion");
   const size_t maximum = static_cast<size_t>((std::numeric_limits<int>::max)());
@@ -954,6 +1191,7 @@ int main() {
     TestPersistence();
     TestCustomPaths();
     TestSafeTraversal();
+    TestBackupResults();
     TestWindowsUtilities();
     BenchmarkLookup();
     TestCoreShutdown();

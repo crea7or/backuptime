@@ -72,3 +72,11 @@ fails safely. Directory handles remain held during execution to prevent an
 enumerated tree from being renamed or converted into a junction. Device-relative
 custom paths require a device event; running them manually without that context
 fails instead of using the current directory.
+
+Copy and archive actions require at least one configured source and destination.
+An existing empty source directory is valid; a missing or unreadable source is an
+error. Failed or partial backups retain the previous successful-backup progress
+so a later run can retry. Incremental copy skips a file only when the destination
+exists with the same size and write time; older files are still copied into new
+destinations. Copy preserves nested and empty directories. Archive regressions use
+a controlled writer at the final adapter boundary; they do not qualify a 7z.dll.

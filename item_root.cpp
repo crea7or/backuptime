@@ -236,12 +236,18 @@ void ItemRoot::GetMostHighSize(DWORD64* lp_dword64size) {
 }
 
 BOOL ItemRoot::CreateLocaly(LPCWSTR folder_name_ptr) {
+  if (!ready_) {
+    return FALSE;
+  }
   BOOL result = TRUE;
   if (folder_name_ptr == NULL) {
     folder_name_ptr = m_csName.GetString();
   }
   if (!CEFile::IsDriveName(folder_name_ptr)) {
     result = ItemFolder::CreateLocaly(folder_name_ptr);
+  } else {
+    const DWORD attributes = ::GetFileAttributes(folder_name_ptr);
+    result = attributes != INVALID_FILE_ATTRIBUTES && (attributes & FILE_ATTRIBUTE_DIRECTORY);
   }
   return result;
 }
