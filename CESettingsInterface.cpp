@@ -17,24 +17,28 @@ CESettingsInterface::~CESettingsInterface() {
 }
 
 BOOL CESettingsInterface::SaveSettings() {
-  AfxGetApp()->WriteProfileString(m_csSection, _T( "m_csLanguage" ), m_csLanguage);
-  AfxGetApp()->WriteProfileInt(m_csSection, _T( "listCtrlGrid" ), listCtrlGrid);
-  AfxGetApp()->WriteProfileInt(m_csSection, _T( "askBeforeExit" ), askBeforeExit);
-  AfxGetApp()->WriteProfileInt(m_csSection, _T( "runMinimized" ), runMinimized);
-  AfxGetApp()->WriteProfileInt(m_csSection, _T( "startAtBoot" ), startAtBoot);
-  AfxGetApp()->WriteProfileInt(m_csSection, _T( "systemTrayIcon" ), systemTrayIcon);
-  AfxGetApp()->WriteProfileInt(m_csSection, _T( "checkForUpdates" ), checkForUpdates);
+  BOOL result = TRUE;
+  result = AfxGetApp()->WriteProfileString(m_csSection, _T( "m_csLanguage" ), m_csLanguage) && result;
+  result = AfxGetApp()->WriteProfileInt(m_csSection, _T( "listCtrlGrid" ), listCtrlGrid) && result;
+  result = AfxGetApp()->WriteProfileInt(m_csSection, _T( "askBeforeExit" ), askBeforeExit) && result;
+  result = AfxGetApp()->WriteProfileInt(m_csSection, _T( "runMinimized" ), runMinimized) && result;
+  result = AfxGetApp()->WriteProfileInt(m_csSection, _T( "startAtBoot" ), startAtBoot) && result;
+  result = AfxGetApp()->WriteProfileInt(m_csSection, _T( "systemTrayIcon" ), systemTrayIcon) && result;
+  result = AfxGetApp()->WriteProfileInt(m_csSection, _T( "checkForUpdates" ), checkForUpdates) && result;
 
   if (startAtBoot) {
-    CEHelper::WriteStringToRegistry(HKEY_LOCAL_MACHINE,
-                                    _T( "Software\\Microsoft\\Windows\\CurrentVersion\\Run" ),
-                                    _T( "BackUpTime" ),
-                                    _T( "\"" ) + Core()->GetRunTimeSet()->m_csAppPath + _T( "BackUp.exe\"" ));
+    result = CEHelper::WriteStringToRegistry(HKEY_LOCAL_MACHINE,
+                                             _T( "Software\\Microsoft\\Windows\\CurrentVersion\\Run" ),
+                                             _T( "BackUpTime" ),
+                                             _T( "\"" ) + Core()->GetRunTimeSet()->m_csAppPath + _T( "BackUp.exe\"" )) &&
+             result;
   } else {
-    CEHelper::DeleteStringFromRegistry(HKEY_LOCAL_MACHINE, _T( "Software\\Microsoft\\Windows\\CurrentVersion\\Run" ), _T( "BackUpTime" ));
+    result = CEHelper::DeleteStringFromRegistry(
+                 HKEY_LOCAL_MACHINE, _T( "Software\\Microsoft\\Windows\\CurrentVersion\\Run" ), _T( "BackUpTime" )) &&
+             result;
   }
 
-  return TRUE;
+  return result;
 }
 
 BOOL CESettingsInterface::LoadSettings() {

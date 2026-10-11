@@ -21,7 +21,9 @@ ActionPower::~ActionPower() {
 }
 
 bool ActionPower::Save(picojson::object& entryObject) {
-  Action::Save(entryObject);
+  if (!Action::Save(entryObject)) {
+    return false;
+  }
 
   entryObject["hibernate"] = picojson::value(m_boolHibernate ? true : false);
   entryObject["force"] = picojson::value(m_boolForce ? true : false);
@@ -31,7 +33,9 @@ bool ActionPower::Save(picojson::object& entryObject) {
 }
 
 bool ActionPower::Load(picojson::object& entryObject) {
-  Action::Load(entryObject);
+  if (!Action::Load(entryObject)) {
+    return false;
+  }
 
   m_boolHibernate = (BOOL)picojson::getBool(entryObject, "hibernate", false);
   m_boolForce = (BOOL)picojson::getBool(entryObject, "force", false);

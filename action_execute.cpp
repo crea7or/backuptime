@@ -26,7 +26,9 @@ void ActionExecute::SetArguments(LPCWSTR arguments) {
 }
 
 bool ActionExecute::Save(picojson::object& entryObject) {
-  Action::Save(entryObject);
+  if (!Action::Save(entryObject)) {
+    return false;
+  }
 
   if (m_csArguments.length() > 0) {
     entryObject["arguments"] = picojson::value(StringUtils::ToUtf8(m_csArguments));
@@ -36,7 +38,9 @@ bool ActionExecute::Save(picojson::object& entryObject) {
 }
 
 bool ActionExecute::Load(picojson::object& entryObject) {
-  Action::Load(entryObject);
+  if (!Action::Load(entryObject)) {
+    return false;
+  }
 
   m_csArguments = picojson::getWstring(entryObject, "arguments", L"").c_str();
 

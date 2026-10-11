@@ -113,7 +113,9 @@ BOOL EventDevice::Edit(DWORD) {
 }
 
 bool EventDevice::Save(picojson::object& entryObject) {
-  Event::Save(entryObject);
+  if (!Event::Save(entryObject)) {
+    return false;
+  }
 
   entryObject["device_name_mask"] = picojson::value(StringUtils::ToUtf8(deviceNameMask));
   entryObject["device_state"] = picojson::value((int64_t)deviceState);
@@ -122,7 +124,9 @@ bool EventDevice::Save(picojson::object& entryObject) {
 }
 
 bool EventDevice::Load(picojson::object& entryObject) {
-  Event::Load(entryObject);
+  if (!Event::Load(entryObject)) {
+    return false;
+  }
 
   deviceNameMask = picojson::getWstring(entryObject, "device_name_mask", L"").c_str();
   deviceState = (DEVICE_STATE)picojson::getInt64(entryObject, "device_state", 0);

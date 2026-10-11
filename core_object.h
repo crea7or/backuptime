@@ -2,6 +2,10 @@
 // CECore.h: interface for the CECore class.
 #pragma once
 
+#include <mutex>
+#include <set>
+#include <string>
+
 #include "CESettingsInterface.h"
 #include "CESettingsRunTime.h"
 #include "CESettingsSystem.h"
@@ -92,6 +96,8 @@ class CoreObject {
   std::unique_ptr<MessagesContainer> messages_;
 
   JobsContainer jobsContainer;
+  std::mutex persistence_mutex_;
+  std::set<std::wstring> failed_load_paths_;
 };
 
 typedef CoreObject* LPCORE;

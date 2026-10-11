@@ -28,19 +28,35 @@ CESettingsWindows::~CESettingsWindows() {
 }
 
 BOOL CESettingsWindows::SaveSettings() {
-  AfxGetApp()->WriteProfileBinary(m_csSection, _T( "m_stMainWindow" ), LPBYTE(&m_stMainWindow), sizeof(WINDOW_SETTINGS));
-  AfxGetApp()->WriteProfileBinary(m_csSection, _T( "m_stAddEntrys" ), LPBYTE(&m_stAddEntrys), sizeof(WINDOW_SETTINGS));
-  AfxGetApp()->WriteProfileBinary(m_csSection, _T( "m_stSchedulerEditor" ), LPBYTE(&m_stSchedulerEditor), sizeof(WINDOW_SETTINGS));
-  AfxGetApp()->WriteProfileBinary(m_csSection, _T( "m_stActionCopyEditor" ), LPBYTE(&m_stActionCopyEditor), sizeof(WINDOW_SETTINGS));
-  AfxGetApp()->WriteProfileBinary(m_csSection, _T( "m_stActionDeleteEditor" ), LPBYTE(&m_stActionDeleteEditor), sizeof(WINDOW_SETTINGS));
-  AfxGetApp()->WriteProfileBinary(m_csSection, _T( "m_stFolderEditor" ), LPBYTE(&m_stFolderEditor), sizeof(WINDOW_SETTINGS));
-  AfxGetApp()->WriteProfileBinary(m_csSection, _T( "m_stFolderDynamicEditor" ), LPBYTE(&m_stFolderDynamicEditor), sizeof(WINDOW_SETTINGS));
-  AfxGetApp()->WriteProfileBinary(m_csSection, _T( "m_stFolderCustomEditor" ), LPBYTE(&m_stFolderCustomEditor), sizeof(WINDOW_SETTINGS));
-  AfxGetApp()->WriteProfileBinary(m_csSection, _T( "m_stMessageEditor" ), LPBYTE(&m_stMessageEditor), sizeof(WINDOW_SETTINGS));
-  AfxGetApp()->WriteProfileBinary(m_csSection, _T( "m_stFtpSelectDlg" ), LPBYTE(&m_stFtpSelectDlg), sizeof(WINDOW_SETTINGS));
-  AfxGetApp()->WriteProfileBinary(m_csSection, _T( "m_stAction7ZipEditor" ), LPBYTE(&m_stAction7ZipEditor), sizeof(WINDOW_SETTINGS));
+  BOOL result = TRUE;
+  result = AfxGetApp()->WriteProfileBinary(m_csSection, _T( "m_stMainWindow" ), LPBYTE(&m_stMainWindow), sizeof(WINDOW_SETTINGS)) && result;
+  result = AfxGetApp()->WriteProfileBinary(m_csSection, _T( "m_stAddEntrys" ), LPBYTE(&m_stAddEntrys), sizeof(WINDOW_SETTINGS)) && result;
+  result =
+      AfxGetApp()->WriteProfileBinary(m_csSection, _T( "m_stSchedulerEditor" ), LPBYTE(&m_stSchedulerEditor), sizeof(WINDOW_SETTINGS)) &&
+      result;
+  result =
+      AfxGetApp()->WriteProfileBinary(m_csSection, _T( "m_stActionCopyEditor" ), LPBYTE(&m_stActionCopyEditor), sizeof(WINDOW_SETTINGS)) &&
+      result;
+  result = AfxGetApp()->WriteProfileBinary(
+               m_csSection, _T( "m_stActionDeleteEditor" ), LPBYTE(&m_stActionDeleteEditor), sizeof(WINDOW_SETTINGS)) &&
+           result;
+  result =
+      AfxGetApp()->WriteProfileBinary(m_csSection, _T( "m_stFolderEditor" ), LPBYTE(&m_stFolderEditor), sizeof(WINDOW_SETTINGS)) && result;
+  result = AfxGetApp()->WriteProfileBinary(
+               m_csSection, _T( "m_stFolderDynamicEditor" ), LPBYTE(&m_stFolderDynamicEditor), sizeof(WINDOW_SETTINGS)) &&
+           result;
+  result = AfxGetApp()->WriteProfileBinary(
+               m_csSection, _T( "m_stFolderCustomEditor" ), LPBYTE(&m_stFolderCustomEditor), sizeof(WINDOW_SETTINGS)) &&
+           result;
+  result = AfxGetApp()->WriteProfileBinary(m_csSection, _T( "m_stMessageEditor" ), LPBYTE(&m_stMessageEditor), sizeof(WINDOW_SETTINGS)) &&
+           result;
+  result =
+      AfxGetApp()->WriteProfileBinary(m_csSection, _T( "m_stFtpSelectDlg" ), LPBYTE(&m_stFtpSelectDlg), sizeof(WINDOW_SETTINGS)) && result;
+  result =
+      AfxGetApp()->WriteProfileBinary(m_csSection, _T( "m_stAction7ZipEditor" ), LPBYTE(&m_stAction7ZipEditor), sizeof(WINDOW_SETTINGS)) &&
+      result;
 
-  return TRUE;
+  return result;
 }
 
 BOOL CESettingsWindows::LoadSettings() {

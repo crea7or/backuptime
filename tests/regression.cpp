@@ -521,6 +521,126 @@ void TestFullBackupIntervals() {
   std::cout << "FILETIME persistence, full backup time/count boundaries and legacy baseline migration passed\n";
 }
 
+void WriteFixture(const std::wstring& path, const std::string& contents) {
+  std::ofstream stream(path.c_str(), std::ios::binary | std::ios::trunc);
+  stream.write(contents.data(), static_cast<std::streamsize>(contents.size()));
+  Check(stream.good(), "fixture write failed");
+}
+
+std::string ReadFixture(const std::wstring& path) {
+  std::ifstream stream(path.c_str(), std::ios::binary);
+  Check(stream.good(), "fixture read failed");
+  return std::string(std::istreambuf_iterator<char>(stream), std::istreambuf_iterator<char>());
+}
+
+std::wstring FixtureDirectory(const wchar_t* name) {
+  wchar_t full[MAX_PATH];
+  const std::wstring relative = std::wstring(L"..\\..\\tests\\") + name;
+  const DWORD length = GetFullPathName(relative.c_str(), MAX_PATH, full, nullptr);
+  Check(length != 0 && length < MAX_PATH, "fixture path resolution");
+  Check(CreateDirectory(full, nullptr) || GetLastError() == ERROR_ALREADY_EXISTS, "fixture directory creation");
+  return full;
+}
+
+class FailedSaveAction : public ActionPause {
+ public:
+
+  bool Save(picojson::object&) override {
+    return false;
+  }
+};
+
+void TestPersistence() {
+  const std::wstring directory = FixtureDirectory(L"persistence");
+  const std::wstring path = directory + L"\\schedules.json";
+  const CString old_directory = Core()->GetRunTimeSet()->m_csUserDataFolder;
+  Core()->GetRunTimeSet()->m_csUserDataFolder = directory.c_str();
+  SchedulesContainer schedules;
+  Schedule* schedule = new Schedule;
+  schedule->SetAlias(L"backup \u0414\u0430\u043d\u043d\u044b\u0435 \u65e5\u672c\u8a9e");
+  schedule->GetActions()->AddEntry(new ActionCopy);
+  EventTime* event = new EventTime;
+  event->SetActivationTime(CalendarTime(2026, 10, 12, 23, 59));
+  schedule->GetEvents()->AddEntry(event);
+  schedules.AddEntry(schedule);
+  Check(Core()->SerializeContainer(L"schedules", &schedules, TRUE), "initial atomic save");
+  const std::string valid = ReadFixture(path);
+  SchedulesContainer loaded;
+  Check(Core()->SerializeContainer(L"schedules", &loaded, FALSE) && loaded.GetEntriesCount() == 1, "saved schedules reload");
+  Check(CString(loaded.GetEntry(0)->GetAlias()) == schedule->GetAlias(), "Unicode persistence round trip");
+  schedule->SetAlias(L"replacement");
+  Check(Core()->SerializeContainer(L"schedules", &schedules, TRUE) && ReadFixture(path) != valid, "atomic replacement unchanged");
+  WriteFixture(path, valid);
+  const HANDLE locked = CreateFile(path.c_str(), GENERIC_READ, 0, nullptr, OPEN_EXISTING, 0, nullptr);
+  Check(locked != INVALID_HANDLE_VALUE, "locked target fixture");
+  const BOOL lock_save = Core()->SerializeContainer(L"schedules", &schedules, TRUE);
+  const BOOL lock_load = Core()->SerializeContainer(L"schedules", &loaded, FALSE);
+  CloseHandle(locked);
+  Check(!lock_save && !lock_load && ReadFixture(path) == valid, "locked target was accepted/modified");
+  Check(!Core()->SerializeContainer(L"schedules", &schedules, TRUE), "save after unreadable load was not blocked");
+  Check(Core()->SerializeContainer(L"schedules", &loaded, FALSE), "successful reload did not recover");
+  Check(SetFileAttributes(path.c_str(), FILE_ATTRIBUTE_READONLY), "readonly fixture");
+  const BOOL readonly_save = Core()->SerializeContainer(L"schedules", &schedules, TRUE);
+  SetFileAttributes(path.c_str(), FILE_ATTRIBUTE_NORMAL);
+  Check(!readonly_save && ReadFixture(path) == valid, "failed replacement destroyed original");
+  schedule->GetActions()->AddEntry(new FailedSaveAction);
+  Check(!Core()->SerializeContainer(L"schedules", &schedules, TRUE) && ReadFixture(path) == valid,
+        "nested serialization failure overwrote original");
+
+  const std::string invalid_files[] = {
+      "",
+      "{",
+      valid.substr(0, valid.size() / 2),
+      "[]",
+      "{}",
+      "{\"schedules\":{}}",
+      "{\"schedules\":[42]}",
+      "{\"schedules\":[{\"type\":999}]}",
+      "{\"schedules\":[{\"type\":4294967299}]}",
+      "{\"schedules\":[{\"type\":\"3\"}]}",
+      "{\"schedules\":[{\"type\":3,\"actions\":[],\"events\":[],\"active\":\"yes\"}]}",
+      "{\"schedules\":[{\"type\":3,\"actions\":[],\"events\":[]},{\"type\":3,\"actions\":42,\"events\":[]}]}",
+      "{\"schedules\":[{\"type\":3,\"actions\":[{\"type\":17,\"source_folders\":[],\"destination_folders\":[],\"only_new_and_modified\":"
+      "\"yes\"}],\"events\":[]}]}",
+      "{\"schedules\":[{\"type\":3,\"actions\":[{\"type\":38,\"milliseconds\":4294967296}],\"events\":[]}]}",
+      "{\"schedules\":[{\"type\":3,\"actions\":[],\"events\":[],\"alias\":\"bad\\u0000path\"}]}",
+      "{\"schedules\":[{\"type\":3,\"actions\":[],\"events\":[],\"alias\":\"\xFF\"}]}",
+      valid + "garbage",
+      std::string(65, '[') + "0" + std::string(65, ']')};
+  Entry* original = loaded.GetEntry(0);
+  for (const auto& invalid : invalid_files) {
+    WriteFixture(path, invalid);
+    Check(!Core()->SerializeContainer(L"schedules", &loaded, FALSE), "corrupt/schema-invalid JSON accepted");
+    Check(loaded.GetEntriesCount() == 1 && loaded.GetEntry(0) == original, "failed load published partial/default entries");
+    Check(!Core()->SerializeContainer(L"schedules", &loaded, TRUE) && ReadFixture(path) == invalid,
+          "automatic save destroyed failed-load original");
+  }
+  WriteFixture(path, "{\"schedules\":[{\"type\":3,\"actions\":[],\"events\":[]}]}");
+  Check(Core()->SerializeContainer(L"schedules", &loaded, FALSE), "legacy optional-field defaults rejected");
+  Check(Core()->SerializeContainer(L"schedules", &loaded, TRUE), "save after explicit recovery failed");
+  SchedulesContainer empty;
+  Check(Core()->SerializeContainer(L"schedules", &empty, TRUE), "empty container save reported failure");
+  Check(Core()->SerializeContainer(L"schedules", &loaded, FALSE) && loaded.GetEntriesCount() == 0, "empty load did not replace entries");
+  DeleteFile(path.c_str());
+  Check(Core()->SerializeContainer(L"schedules", &loaded, FALSE), "missing first-run file treated as corruption");
+  WIN32_FIND_DATA found;
+  const HANDLE temporary = FindFirstFile((directory + L"\\bkt*.tmp").c_str(), &found);
+  if (temporary != INVALID_HANDLE_VALUE) {
+    FindClose(temporary);
+  }
+  Check(temporary == INVALID_HANDLE_VALUE, "failed save left temporary files");
+  Core()->GetRunTimeSet()->m_csUserDataFolder = old_directory;
+  CESettingsSystem settings;
+  settings.LoadSettings();
+  Check(settings.SaveSettings(), "disposable profile save failed");
+  const wchar_t* old_profile = app.m_pszProfileName;
+  app.m_pszProfileName = directory.c_str();
+  const BOOL failed_profile = settings.SaveSettings();
+  app.m_pszProfileName = old_profile;
+  Check(!failed_profile, "profile write failure ignored");
+  std::cout << "atomic persistence, blocked failed-load saves, transactional schema validation and recovery passed\n";
+}
+
 void TestWindowsUtilities() {
   Check(size_utils::CheckedSize<int>(0) == 0, "zero size conversion");
   const size_t maximum = static_cast<size_t>((std::numeric_limits<int>::max)());
@@ -631,6 +751,7 @@ int main() {
     TestBackupProgress();
     TestCalendarAndEvents();
     TestFullBackupIntervals();
+    TestPersistence();
     TestWindowsUtilities();
     BenchmarkLookup();
     TestCoreShutdown();

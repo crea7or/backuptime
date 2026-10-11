@@ -76,7 +76,9 @@ int Message::GetImage() {
 }
 
 bool Message::Save(picojson::object& entryObject) {
-  Entry::Save(entryObject, (ENTRY_FIELDS)(FIELD_ALIAS | FIELD_DESCRIPTION));
+  if (!Entry::Save(entryObject, (ENTRY_FIELDS)(FIELD_ALIAS | FIELD_DESCRIPTION))) {
+    return false;
+  }
 
   entryObject["message_time"] = picojson::value((int64_t)m_mfcMessageTime.GetTime());
   entryObject["message_icon"] = picojson::value((int64_t)(m_enIconType));
@@ -85,7 +87,9 @@ bool Message::Save(picojson::object& entryObject) {
 }
 
 bool Message::Load(picojson::object& entryObject) {
-  Entry::Load(entryObject);
+  if (!Entry::Load(entryObject)) {
+    return false;
+  }
 
   m_mfcMessageTime = (__time64_t)picojson::getInt64(entryObject, "message_time", 0);
   m_enIconType = (TYPE_MESSAGE_ICON)picojson::getInt64(entryObject, "message_icon", 0);

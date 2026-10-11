@@ -26,25 +26,37 @@ LPENTRY Schedule::GetNewCopy() {
 }
 
 bool Schedule::Save(picojson::object& entryObject) {
-  Entry::Save(entryObject, (ENTRY_FIELDS)(FIELD_ALIAS | FIELD_ACTIVE | FIELD_INFO));
+  if (!Entry::Save(entryObject, (ENTRY_FIELDS)(FIELD_ALIAS | FIELD_ACTIVE | FIELD_INFO))) {
+    return false;
+  }
 
   entryObject["last_activation_time"] = picojson::value((int64_t)lastActivationTime.GetInMinutes());
   entryObject["delete_after_event"] = picojson::value(m_boolDeleteAfterEvent ? true : false);
 
-  m_ceActions.Save(entryObject, "actions");
-  m_ceEvents.Save(entryObject, "events");
+  if (!m_ceActions.Save(entryObject, "actions")) {
+    return false;
+  }
+  if (!m_ceEvents.Save(entryObject, "events")) {
+    return false;
+  }
 
   return true;
 }
 
 bool Schedule::Load(picojson::object& entryObject) {
-  Entry::Load(entryObject);
+  if (!Entry::Load(entryObject)) {
+    return false;
+  }
 
   lastActivationTime.SetFromMinutes(picojson::getInt64(entryObject, "last_activation_time", 0));
   m_boolDeleteAfterEvent = (BOOL)picojson::getBool(entryObject, "delete_after_event", false);
 
-  m_ceActions.Load(entryObject, "actions");
-  m_ceEvents.Load(entryObject, "events");
+  if (!m_ceActions.Load(entryObject, "actions")) {
+    return false;
+  }
+  if (!m_ceEvents.Load(entryObject, "events")) {
+    return false;
+  }
 
   return true;
 }

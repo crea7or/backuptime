@@ -8,6 +8,8 @@
 #include "picojson.h"
 
 namespace picojson {
+// Validate optional known fields without silently coercing corrupt values.
+bool ValidateEntryFields(const picojson::object& object);
 bool getBool(const picojson::object& obj, const std::string& name, const bool defaultValue);
 
 std::string getString(const picojson::object& obj, const std::string& name, const std::string& defaultValue);

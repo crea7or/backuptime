@@ -52,7 +52,9 @@ void FolderCustom::SetHkey(BYTE l_byteHkey) {
 }
 
 bool FolderCustom::Save(picojson::object& entryObject) {
-  FolderDynamic::Save(entryObject);
+  if (!FolderDynamic::Save(entryObject)) {
+    return false;
+  }
 
   entryObject["custom_type"] = picojson::value((int64_t)customType);
   if (customType == CUSTOM_FOLDER_TYPE::REGISTRY) {
@@ -63,7 +65,9 @@ bool FolderCustom::Save(picojson::object& entryObject) {
 }
 
 bool FolderCustom::Load(picojson::object& entryObject) {
-  FolderDynamic::Load(entryObject);
+  if (!FolderDynamic::Load(entryObject)) {
+    return false;
+  }
 
   customType = (CUSTOM_FOLDER_TYPE)picojson::getInt64(entryObject, "custom_type", 0);
   if (customType == CUSTOM_FOLDER_TYPE::REGISTRY) {

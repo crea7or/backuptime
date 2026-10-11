@@ -41,8 +41,8 @@ class CEHelper {
   static BOOL GetHexFromText(LPCSTR lp_strStr, DWORD l_dwordBytes, DWORD& l_dwordOutput);
   static BOOL GetHexFromText(LPCWSTR lp_strStr, DWORD l_dwordBytes, DWORD& l_dwordOutput);
   static BOOL GetTextFromHex(CString* lp_csStr, DWORD l_dwordBytes, DWORD l_dwordInput);
-  static void WriteStringToRegistry(HKEY l_hRootKey, LPCWSTR lp_strSubKey, LPCWSTR lp_strValueName, LPCWSTR lp_strValue);
-  static void DeleteStringFromRegistry(HKEY l_hRootKey, LPCWSTR lp_strSubKey, LPCWSTR lp_strValueName);
+  static BOOL WriteStringToRegistry(HKEY l_hRootKey, LPCWSTR lp_strSubKey, LPCWSTR lp_strValueName, LPCWSTR lp_strValue);
+  static BOOL DeleteStringFromRegistry(HKEY l_hRootKey, LPCWSTR lp_strSubKey, LPCWSTR lp_strValueName);
 
 #ifdef _UNICODE
   static CString CEHelper::ASCIItoUNICODE(LPCSTR lp_strASCII);

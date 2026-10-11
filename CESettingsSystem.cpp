@@ -29,16 +29,17 @@ CESettingsSystem::~CESettingsSystem() {
 }
 
 BOOL CESettingsSystem::SaveSettings() {
-  AfxGetApp()->WriteProfileInt(m_csSection, _T( "checkFoldersSize" ), checkFoldersSize);
-  AfxGetApp()->WriteProfileInt(m_csSection, _T( "entriesInLog" ), entriesInLog);
-  AfxGetApp()->WriteProfileInt(m_csSection, _T( "beepOnErrors" ), beepOnErrors);
-  AfxGetApp()->WriteProfileInt(m_csSection, _T( "beepOnSpeaker" ), beepOnSpeaker);
-  AfxGetApp()->WriteProfileString(m_csSection, _T( "m_csUpdateSavePath" ), m_csUpdateSavePath);
-  AfxGetApp()->WriteProfileInt(m_csSection, _T( "m_dwordCheckedTime" ), m_dwordCheckedTime);
-  AfxGetApp()->WriteProfileInt(m_csSection, _T( "m_dwordCheckedBuild" ), m_dwordCheckedBuild);
-  AfxGetApp()->WriteProfileInt(m_csSection, _T( "includeCopiedFilesInLog" ), includeCopiedFilesInLog);
+  BOOL result = TRUE;
+  result = AfxGetApp()->WriteProfileInt(m_csSection, _T( "checkFoldersSize" ), checkFoldersSize) && result;
+  result = AfxGetApp()->WriteProfileInt(m_csSection, _T( "entriesInLog" ), entriesInLog) && result;
+  result = AfxGetApp()->WriteProfileInt(m_csSection, _T( "beepOnErrors" ), beepOnErrors) && result;
+  result = AfxGetApp()->WriteProfileInt(m_csSection, _T( "beepOnSpeaker" ), beepOnSpeaker) && result;
+  result = AfxGetApp()->WriteProfileString(m_csSection, _T( "m_csUpdateSavePath" ), m_csUpdateSavePath) && result;
+  result = AfxGetApp()->WriteProfileInt(m_csSection, _T( "m_dwordCheckedTime" ), m_dwordCheckedTime) && result;
+  result = AfxGetApp()->WriteProfileInt(m_csSection, _T( "m_dwordCheckedBuild" ), m_dwordCheckedBuild) && result;
+  result = AfxGetApp()->WriteProfileInt(m_csSection, _T( "includeCopiedFilesInLog" ), includeCopiedFilesInLog) && result;
 
-  return TRUE;
+  return result;
 }
 
 BOOL CESettingsSystem::LoadSettings() {

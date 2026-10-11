@@ -21,23 +21,31 @@ ActionDelete::~ActionDelete() {
 }
 
 bool ActionDelete::Save(picojson::object& entryObject) {
-  Action::Save(entryObject);
+  if (!Action::Save(entryObject)) {
+    return false;
+  }
 
   entryObject["delete_folders"] = picojson::value(m_boolDeleteFolders ? true : false);
   entryObject["delete_read_only"] = picojson::value(m_boolDeleteReadOnly ? true : false);
 
-  m_ceSourceFolders.Save(entryObject, "source_folders");
+  if (!m_ceSourceFolders.Save(entryObject, "source_folders")) {
+    return false;
+  }
 
   return true;
 }
 
 bool ActionDelete::Load(picojson::object& entryObject) {
-  Action::Load(entryObject);
+  if (!Action::Load(entryObject)) {
+    return false;
+  }
 
   m_boolDeleteFolders = (BOOL)picojson::getBool(entryObject, "delete_folders", false);
   m_boolDeleteReadOnly = (BOOL)picojson::getBool(entryObject, "delete_read_only", false);
 
-  m_ceSourceFolders.Load(entryObject, "source_folders");
+  if (!m_ceSourceFolders.Load(entryObject, "source_folders")) {
+    return false;
+  }
 
   return true;
 }

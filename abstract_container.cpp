@@ -220,62 +220,45 @@ LPCWSTR AbstractContainer::GetEntrysNamesList() {
 }
 
 bool AbstractContainer::Load(picojson::object& container_object, const LPSTR name) {
-  // true for empty array
-  bool result = true;
-
-  auto filtersIter = container_object.find(name);
-  if (filtersIter != container_object.end() && filtersIter->second.is<picojson::array>()) {
-    picojson::array& jsonArray = filtersIter->second.get<picojson::array>();
-
-    LPENTRY entryPtr;
-    int64_t entryType;
-    // iterate over all oobjects in array
-    for (picojson::value::array::const_iterator objectIterator = jsonArray.begin(); objectIterator != jsonArray.end(); ++objectIterator) {
-      // should be object
-      if (objectIterator->is<picojson::object>()) {
-        picojson::object entryObject = objectIterator->get<picojson::object>();
-        // should contain numeric field type
-        entryType = picojson::getInt64(entryObject, "type", -1);
-        if (entryType != -1) {
-          entryPtr = GetNew(TYPE_ENTRY(entryType));
-          if (entryPtr != NULL) {
-            // valid entry
-            result = entryPtr->Load(entryObject);
-            if (result) {
-              // success load
-              AddEntry(entryPtr);
-            } else {
-              // delete bad object
-              delete entryPtr;
-              break;
-            }
-          }
-        }
-      }
-    }
+  const auto array = container_object.find(name);
+  if (array == container_object.end() || !array->second.is<picojson::array>()) {
+    return false;
   }
-  return result;
+  std::vector<std::unique_ptr<Entry>> loaded;
+  for (const auto& value : array->second.get<picojson::array>()) {
+    if (!value.is<picojson::object>()) {
+      return false;
+    }
+    picojson::object object = value.get<picojson::object>();
+    const int64_t type = picojson::getInt64(object, "type", -1);
+    if (type < 0 || type > (std::numeric_limits<int>::max)() || !picojson::ValidateEntryFields(object)) {
+      return false;
+    }
+    std::unique_ptr<Entry> entry(GetNew(static_cast<TYPE_ENTRY>(type)));
+    if (!entry || !entry->Load(object)) {
+      return false;
+    }
+    loaded.push_back(std::move(entry));
+  }
+  entries.swap(loaded);
+  entry_iterator_ = 0;
+  return true;
 }
 
 bool AbstractContainer::Save(picojson::object& container_object, const LPSTR name) {
-  bool result = FALSE;
-
   picojson::array jsonArray;
-  LPENTRY entryPtr = GetFirstEntry();
-  if (entryPtr != NULL) {
-    do {
-      picojson::object entryObject;
-      entryObject["type"] = picojson::value((int64_t)entryPtr->GetType());
-      result = entryPtr->Save(entryObject);
-      if (result) {
-        jsonArray.push_back(picojson::value(entryObject));
-      }
-    } while (entryPtr = GetNextEntry(), (entryPtr != NULL && result == true));
+  for (const auto& entry : entries) {
+    picojson::object entryObject;
+    entryObject["type"] = picojson::value(static_cast<int64_t>(entry->GetType()));
+    if (!entry->Save(entryObject)) {
+      return false;
+    }
+    jsonArray.push_back(picojson::value(entryObject));
   }
 
   container_object[name].set<picojson::value::array>(jsonArray);
 
-  return result;
+  return true;
 }
 
 BOOL AbstractContainer::IsValid(AbstractContainer* containerPtr) {

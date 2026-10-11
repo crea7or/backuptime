@@ -59,6 +59,9 @@ bool Entry::Save(picojson::object& entryObject, const ENTRY_FIELDS fileds) {
 }
 
 bool Entry::Load(picojson::object& entryObject) {
+  if (!picojson::ValidateEntryFields(entryObject)) {
+    return false;
+  }
   readOnly = picojson::getBool(entryObject, "read_only", false);
   active = picojson::getBool(entryObject, "active", false);
   alias = picojson::getWstring(entryObject, "alias", L"").c_str();

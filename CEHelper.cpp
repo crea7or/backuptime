@@ -159,21 +159,37 @@ void CEHelper::PlayBeep() {
   Beep(1000, 500);
 }
 
-void CEHelper::WriteStringToRegistry(HKEY root_key, LPCWSTR subkey, LPCWSTR value_name, LPCWSTR value) {
+BOOL CEHelper::WriteStringToRegistry(HKEY root_key, LPCWSTR subkey, LPCWSTR value_name, LPCWSTR value) {
   const DWORD bytes = size_utils::CheckedSize<DWORD>((_tcslen(value) + 1) * sizeof(TCHAR));
   HKEY key = nullptr;
   if (RegOpenKeyEx(root_key, subkey, 0, KEY_WRITE | KEY_SET_VALUE, &key) == ERROR_SUCCESS) {
-    RegSetValueEx(key, value_name, 0, REG_SZ, reinterpret_cast<const BYTE*>(value), bytes);
+    const LONG result = RegSetValueEx(key, value_name, 0, REG_SZ, reinterpret_cast<const BYTE*>(value), bytes);
     RegCloseKey(key);
+    return result == ERROR_SUCCESS;
   }
+  return FALSE;
 }
 
-void CEHelper::DeleteStringFromRegistry(HKEY l_hRootKey, LPCWSTR lp_strSubKey, LPCWSTR lp_strValueName) {
-  HKEY l_hOpenKey = NULL;
-  if (RegOpenKeyEx(l_hRootKey, lp_strSubKey, 0, KEY_WRITE | KEY_SET_VALUE, &l_hOpenKey) == ERROR_SUCCESS) {
-    RegDeleteValue(l_hOpenKey, lp_strValueName);
+BOOL CEHelper::DeleteStringFromRegistry(HKEY root, LPCWSTR subkey, LPCWSTR value_name) {
+  HKEY key = nullptr;
+  LONG result = RegOpenKeyEx(root, subkey, 0, KEY_QUERY_VALUE, &key);
+  if (result == ERROR_FILE_NOT_FOUND) {
+    return TRUE;
   }
-  RegCloseKey(l_hOpenKey);
+  if (result != ERROR_SUCCESS) {
+    return FALSE;
+  }
+  result = RegQueryValueEx(key, value_name, nullptr, nullptr, nullptr, nullptr);
+  RegCloseKey(key);
+  if (result == ERROR_FILE_NOT_FOUND) {
+    return TRUE;
+  }
+  if (result != ERROR_SUCCESS || RegOpenKeyEx(root, subkey, 0, KEY_SET_VALUE, &key) != ERROR_SUCCESS) {
+    return FALSE;
+  }
+  result = RegDeleteValue(key, value_name);
+  RegCloseKey(key);
+  return result == ERROR_SUCCESS || result == ERROR_FILE_NOT_FOUND;
 }
 
 void CEHelper::ArrayToCombo(CComboBox* lp_ctrlComboBox,

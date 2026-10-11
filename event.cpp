@@ -41,7 +41,9 @@ CompactTime Event::GetLastActivationTime() const {
 }
 
 bool Event::Save(picojson::object& entryObject) {
-  Entry::Save(entryObject);
+  if (!Entry::Save(entryObject)) {
+    return false;
+  }
 
   entryObject["last_activation_time"] = picojson::value((int64_t)lastActivationTime.GetInMinutes());
 
@@ -49,7 +51,9 @@ bool Event::Save(picojson::object& entryObject) {
 }
 
 bool Event::Load(picojson::object& entryObject) {
-  Entry::Load(entryObject);
+  if (!Entry::Load(entryObject)) {
+    return false;
+  }
 
   lastActivationTime.SetFromMinutes((uint64_t)picojson::getInt64(entryObject, "last_activation_time", 0));
 

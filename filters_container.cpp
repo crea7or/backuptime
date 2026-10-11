@@ -134,7 +134,9 @@ BOOL FiltersContainer::GetModeBool() {
 }
 
 bool FiltersContainer::Save(picojson::object& entryObject, const LPSTR name) {
-  AbstractContainer::Save(entryObject, name);
+  if (!AbstractContainer::Save(entryObject, name)) {
+    return false;
+  }
 
   DWORD l_dwordFlags = GetFlags()->GetFlags();
   entryObject["filters_exclude_mode"] = picojson::value((bool)(m_intMode == 0));
@@ -144,7 +146,9 @@ bool FiltersContainer::Save(picojson::object& entryObject, const LPSTR name) {
 }
 
 bool FiltersContainer::Load(picojson::object& entryObject, const LPSTR name) {
-  AbstractContainer::Load(entryObject, name);
+  if (!AbstractContainer::Load(entryObject, name)) {
+    return false;
+  }
 
   m_intMode = picojson::getBool(entryObject, "filters_exclude_mode", true) ? 0 : 1;
   GetFlags()->SetFlags((DWORD)picojson::getInt64(entryObject, "filters_flags", 0));

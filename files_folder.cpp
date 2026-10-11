@@ -50,23 +50,31 @@ LPENTRY FilesFolder::GetNewCopy() {
 }
 
 bool FilesFolder::Save(picojson::object& entryObject) {
-  Entry::Save(entryObject, (ENTRY_FIELDS)(FIELD_ALIAS | FIELD_DESCRIPTION));
+  if (!Entry::Save(entryObject, (ENTRY_FIELDS)(FIELD_ALIAS | FIELD_DESCRIPTION))) {
+    return false;
+  }
 
   entryObject["content_only"] = picojson::value(m_boolContentOnly ? true : false);
   entryObject["sub_folders"] = picojson::value(m_boolSubFolders ? true : false);
 
-  m_ceFilters.Save(entryObject, "filters");
+  if (!m_ceFilters.Save(entryObject, "filters")) {
+    return false;
+  }
 
   return true;
 }
 
 bool FilesFolder::Load(picojson::object& entryObject) {
-  Entry::Load(entryObject);
+  if (!Entry::Load(entryObject)) {
+    return false;
+  }
 
   m_boolContentOnly = (BOOL)picojson::getBool(entryObject, "content_only", false);
   m_boolSubFolders = (BOOL)picojson::getBool(entryObject, "sub_folders", false);
 
-  m_ceFilters.Load(entryObject, "filters");
+  if (!m_ceFilters.Load(entryObject, "filters")) {
+    return false;
+  }
 
   return true;
 }

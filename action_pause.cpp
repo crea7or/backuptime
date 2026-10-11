@@ -27,7 +27,9 @@ void ActionPause::SetPause(DWORD l_dwordMilliseconds) {
 }
 
 bool ActionPause::Save(picojson::object& entryObject) {
-  Action::Save(entryObject);
+  if (!Action::Save(entryObject)) {
+    return false;
+  }
 
   entryObject["milliseconds"] = picojson::value((int64_t)m_dwordMilliseconds);
 
@@ -35,7 +37,9 @@ bool ActionPause::Save(picojson::object& entryObject) {
 }
 
 bool ActionPause::Load(picojson::object& entryObject) {
-  Action::Load(entryObject);
+  if (!Action::Load(entryObject)) {
+    return false;
+  }
 
   m_dwordMilliseconds = (UINT)picojson::getInt64(entryObject, "milliseconds", 0);
 

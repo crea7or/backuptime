@@ -38,7 +38,9 @@ void FolderDynamic::SetConfiguration(LPCWSTR lp_strConfig) {
 }
 
 bool FolderDynamic::Save(picojson::object& entryObject) {
-  FilesFolder::Save(entryObject);
+  if (!FilesFolder::Save(entryObject)) {
+    return false;
+  }
 
   if (m_csConfiguration.GetLength()) {
     entryObject["configuration"] = picojson::value(StringUtils::ToUtf8(m_csConfiguration.GetString()));
@@ -48,7 +50,9 @@ bool FolderDynamic::Save(picojson::object& entryObject) {
 }
 
 bool FolderDynamic::Load(picojson::object& entryObject) {
-  FilesFolder::Load(entryObject);
+  if (!FilesFolder::Load(entryObject)) {
+    return false;
+  }
 
   m_csConfiguration = picojson::getWstring(entryObject, "configuration", L"").c_str();
 

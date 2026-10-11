@@ -9,6 +9,95 @@
 #include "event_time.h"
 #include "resource.h"
 
+namespace {
+const DWORD kMaximumJsonBytes = 64 * 1024 * 1024;
+
+class FileHandle {
+ public:
+
+  explicit FileHandle(HANDLE handle) : handle_(handle) {
+  }
+
+  ~FileHandle() {
+    Close();
+  }
+
+  HANDLE get() const {
+    return handle_;
+  }
+
+  bool Close() {
+    if (handle_ == INVALID_HANDLE_VALUE) {
+      return true;
+    }
+    const HANDLE handle = handle_;
+    handle_ = INVALID_HANDLE_VALUE;
+    return CloseHandle(handle) != FALSE;
+  }
+
+ private:
+
+  HANDLE handle_;
+};
+
+bool WriteJsonFile(const CString& path, const std::string& contents) {
+  if (contents.size() > kMaximumJsonBytes) {
+    return false;
+  }
+  const int slash = path.ReverseFind(L'\\');
+  if (slash < 0) {
+    return false;
+  }
+  wchar_t temporary[MAX_PATH];
+  if (!GetTempFileName(path.Left(slash + 1), L"bkt", 0, temporary)) {
+    return false;
+  }
+  FileHandle file(CreateFile(temporary, GENERIC_WRITE, 0, nullptr, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr));
+  DWORD written = 0;
+  bool success = file.get() != INVALID_HANDLE_VALUE &&
+                 WriteFile(file.get(), contents.data(), static_cast<DWORD>(contents.size()), &written, nullptr) &&
+                 written == contents.size() && FlushFileBuffers(file.get());
+  success = file.Close() && success;
+  if (success) {
+    // Same-directory rename: never truncate the destination or fall back to copy.
+    success = MoveFileEx(temporary, path, MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH) != FALSE;
+  }
+  if (!success) {
+    DeleteFile(temporary);
+  }
+  return success;
+}
+
+bool HasSafeJsonDepth(const std::string& text) {
+  unsigned int depth = 0;
+  bool quoted = false;
+  bool escaped = false;
+  for (char character : text) {
+    if (quoted) {
+      if (escaped) {
+        escaped = false;
+      } else if (character == '\\') {
+        escaped = true;
+      } else if (character == '"') {
+        quoted = false;
+      }
+    } else if (character == '"') {
+      quoted = true;
+    } else if (character == '{' || character == '[') {
+      if (++depth > 64) {
+        return false;
+      }
+    } else if (character == '}' || character == ']') {
+      if (depth == 0) {
+        return false;
+      }
+      --depth;
+    }
+  }
+  return depth == 0 && !quoted;
+}
+}  // namespace
+
 #ifdef _DEBUG
 #undef THIS_FILE
 static char THIS_FILE[] = __FILE__;
@@ -31,13 +120,14 @@ CoreObject::~CoreObject() {
 }
 
 BOOL CoreObject::SaveSettings() {
-  BOOL result = FALSE;
-
-  m_ceSettingsInterface.SaveSettings();
-  m_ceSettingsSystem.SaveSettings();
-  m_ceSettingsWindows.SaveSettings();
-  SerializeContainer(_T("messages"), GetMessages(), TRUE);
-  SerializeContainer(_T("schedules"), GetSchedules(), TRUE);
+  BOOL result = m_ceSettingsInterface.SaveSettings();
+  result = m_ceSettingsSystem.SaveSettings() && result;
+  result = m_ceSettingsWindows.SaveSettings() && result;
+  result = SerializeContainer(L"messages", GetMessages(), TRUE) && result;
+  result = SerializeContainer(L"schedules", GetSchedules(), TRUE) && result;
+  if (!result) {
+    GetMessages()->AddMessage(L"Some settings could not be saved. Check the user data folder and profile permissions.", MICON_ERROR);
+  }
   return result;
 }
 
@@ -104,63 +194,81 @@ BOOL CoreObject::Start() {
   // GetEvents()->AddEntry( lp_ceEvent );
 
   // Items loading
-  SerializeContainer(L"messages", GetMessages(), FALSE);
-  SerializeContainer(L"schedules", GetSchedules(), FALSE);
+  const BOOL messages_loaded = SerializeContainer(L"messages", GetMessages(), FALSE);
+  const BOOL schedules_loaded = SerializeContainer(L"schedules", GetSchedules(), FALSE);
+  if (!messages_loaded || !schedules_loaded) {
+    AfxMessageBox(
+        L"Saved data could not be loaded. The original files have been preserved. "
+        L"Restore messages.json or schedules.json from a backup in the user data folder, then restart BackUpTime.");
+    return FALSE;
+  }
 
   return result;
 }
 
-BOOL CoreObject::SerializeContainer(LPCWSTR lp_strFilename, LPABSTRACTCONTAINER containerPtr, BOOL l_boolStore) {
+BOOL CoreObject::SerializeContainer(LPCWSTR filename, LPABSTRACTCONTAINER container, BOOL store) {
   std::unique_lock<std::recursive_mutex> message_lock(*GetMessages()->GetCriticalSection(), std::defer_lock);
-  if (containerPtr == GetMessages()) {
+  if (container == GetMessages()) {
     message_lock.lock();
   }
-  BOOL result = FALSE;
-  CString l_csFilePath, l_csOldFilePath, l_csNewFilePath;
-  l_csFilePath = Core()->GetRunTimeSet()->m_csUserDataFolder;
-  CEHelper::CompleteSlash(&l_csFilePath);
-  l_csFilePath += lp_strFilename;
-
-  l_csOldFilePath = l_csFilePath;
-  l_csOldFilePath += L".BackUpTime";
-
-  l_csNewFilePath = l_csFilePath;
-  l_csNewFilePath += L".json";
-  l_csNewFilePath = l_csNewFilePath.MakeLower();
-
-  picojson::value json_obj;
-  json_obj.set<picojson::object>(picojson::object());
-
-  if (l_boolStore) {
-    containerPtr->Save(json_obj.get<picojson::object>(), "schedules");
-    HANDLE file =
-        CreateFile(l_csNewFilePath.GetString(), GENERIC_READ | GENERIC_WRITE, 0, NULL, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
-    if (file != INVALID_HANDLE_VALUE) {
-      DWORD written = 0;
-      std::string jsonString(json_obj.serialize());
-      result = (jsonString.size() <= MAXDWORD &&
-                WriteFile(file, jsonString.c_str(), static_cast<DWORD>(jsonString.size()), &written, NULL) && written == jsonString.size());
-      CloseHandle(file);
-    }
-  } else {
-    HANDLE file = CreateFile(l_csNewFilePath.GetString(), GENERIC_READ, 0, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
-    if (file != INVALID_HANDLE_VALUE) {
-      LARGE_INTEGER fileSize = {0};
-      if (GetFileSizeEx(file, &fileSize) && fileSize.QuadPart > 0 && fileSize.QuadPart <= MAXDWORD) {
-        std::string jsonString(static_cast<size_t>(fileSize.QuadPart), 0);
-        DWORD readed = 0;
-        if (ReadFile(file, &jsonString[0], static_cast<DWORD>(jsonString.size()), &readed, NULL) && readed == jsonString.size()) {
-          // process json
-          picojson::value json;
-          std::string err = picojson::parse(json, jsonString);
-          if (err.empty() && json.is<picojson::object>()) {
-            containerPtr->Load(json.get<picojson::object>(), "schedules");
-            result = TRUE;
-          }
-        }
-      }
-      CloseHandle(file);
-    }
+  std::lock_guard<std::mutex> persistence_lock(persistence_mutex_);
+  CString path = GetRunTimeSet()->m_csUserDataFolder;
+  CEHelper::CompleteSlash(&path);
+  path += filename;
+  path += L".json";
+  // Windows paths are case-insensitive. Keep the on-disk spelling unchanged.
+  CString key(path);
+  key.MakeLower();
+  const std::wstring failure_key(key.GetString());
+  if (store && failed_load_paths_.count(failure_key) != 0) {
+    return FALSE;
   }
-  return result;
+  if (!store) {
+    // Leave this guard set for every unsuccessful exit, including exceptions.
+    failed_load_paths_.insert(failure_key);
+  }
+  try {
+    if (store) {
+      picojson::object object;
+      // "schedules" is the historical root key for both persisted containers.
+      return container->Save(object, "schedules") && WriteJsonFile(path, picojson::value(object).serialize());
+    }
+    FileHandle file(CreateFile(path, GENERIC_READ, FILE_SHARE_READ, nullptr, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr));
+    if (file.get() == INVALID_HANDLE_VALUE) {
+      if (GetLastError() == ERROR_FILE_NOT_FOUND) {
+        failed_load_paths_.erase(failure_key);
+        return TRUE;
+      }
+      return FALSE;
+    }
+    LARGE_INTEGER size = {};
+    if (!GetFileSizeEx(file.get(), &size) || size.QuadPart <= 0 || size.QuadPart > kMaximumJsonBytes) {
+      return FALSE;
+    }
+    std::string contents(static_cast<size_t>(size.QuadPart), '\0');
+    DWORD read = 0;
+    if (!ReadFile(file.get(), &contents[0], static_cast<DWORD>(contents.size()), &read, nullptr) || read != contents.size() ||
+        !HasSafeJsonDepth(contents)) {
+      return FALSE;
+    }
+    picojson::value json;
+    std::string error;
+    const auto end = picojson::parse(json, contents.begin(), contents.end(), &error);
+    if (!error.empty() || !json.is<picojson::object>()) {
+      return FALSE;
+    }
+    for (auto trailing = end; trailing != contents.end(); ++trailing) {
+      if (*trailing != ' ' && *trailing != '\t' && *trailing != '\r' && *trailing != '\n') {
+        return FALSE;
+      }
+    }
+    if (!container->Load(json.get<picojson::object>(), "schedules")) {
+      return FALSE;
+    }
+    failed_load_paths_.erase(failure_key);
+    return TRUE;
+  } catch (CException* error) {
+    error->Delete();
+  } catch (const std::exception&) {}
+  return FALSE;
 }
