@@ -1,0 +1,60 @@
+# BackUpTime
+
+BackUpTime is a Unicode MFC Windows desktop backup scheduler. The main dialog
+provides schedules, actions, events, messages and settings; worker threads execute
+copy, 7-Zip archive, delete, process, pause, sound, message and power actions.
+
+## Source map
+
+- BackUp.cpp / BackUpDlg.cpp: application startup and main dialog.
+- core_object.*: service ownership, startup, settings and JSON persistence.
+- entry.*, abstract_container.*, *_container.*: domain entries and collections.
+- schedule.*, job.*, event_*, action_*, folder_*, *_filter.*: execution model.
+- *_dialog.*, CE* controls, images.* and BackUp.rc: MFC UI and resources.
+- CESettings*: registry profiles and per-user paths.
+- language.*, languages_container.*: bilingual .language resources.
+- 7zip/CE7Zip.*: application adapter; other 7zip files are bundled SDK code.
+- picojson.h: bundled JSON library; picojson_utils.*: application adapters.
+- HtmlHelp/: English/Russian help sources. plans/: migration and validation notes.
+
+## Build and compatibility
+
+BackUp.sln and BackUp.vcxproj are the supported build entry points. The migration
+targets x64 Windows Vista and later. Keep release source compatible with v120
+(Visual Studio 2013, MFC, C++11); do not adopt APIs requiring newer Windows or
+C++17 merely because the formatter parses C++17. Use static release MFC/CRT.
+Build Debug and Release with MSBuild, /p:Platform=x64. A PlatformToolset=v143
+override is useful for local checks, but VS2022 output does not qualify Vista.
+The runtime archive DLL must be x64 and implement the bundled SDK's COM ABI;
+legacy Debug/Release 7z.dll binaries are x86 and must not be packaged.
+
+## Ownership and data
+
+Containers own their entries; UI list item data and window arrays are observers.
+Keep polymorphic destructors virtual and preserve deep-copy behavior for schedules.
+Use std containers and unique_ptr for suitable ownership. Retain Windows handles,
+MFC UI classes and COM reference counting at API boundaries. Use pointer-sized
+types for pointers stored in LPARAM/DWORD_PTR. Windows transfer sizes remain DWORD
+and require checked conversion from size_t. Keep locks scoped and account for
+reentrant callers and worker lifetime before changing synchronization.
+
+User data lives in roaming AppData/CEZEO software/BackUpTime; registry profiles
+contain application settings. Preserve JSON keys, language IDs, action order and
+existing readable files. Do not run destructive backup/delete/power actions on
+real user data during validation; use disposable fixtures for integration tests.
+
+## Style and workflow
+
+Use the root .clang-format (Google with explicit repository overrides). Keep
+stdafx.h first in translation units for precompiled headers. Follow Google C++
+style for project-owned code: clear names, scoped ownership, explicit conversions,
+small functions and self-contained includes. Preserve MFC override names,
+Win32/COM ABI names, resources and third-party public interfaces. Rename identifiers
+in declaration/reference groups and compile after each group; avoid blanket regex
+renames. Keep vendor licenses and distinguish adapter changes from SDK changes.
+
+Record scope, status and validation in plans/. Commit after each completed plan
+using lowercase messages. Stage only intended files and run git diff --cached
+--check. Respect existing user edits. Validate both builds and formatting; focused
+tests should cover ownership, ordering and compatibility changes. State absent
+toolchains, Vista runtime and archive-DLL validation explicitly.
