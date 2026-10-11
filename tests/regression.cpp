@@ -13,6 +13,7 @@
 #include "CERichEditMemoryStorage.h"
 #include "action_copy.h"
 #include "action_pause.h"
+#include "event_time.h"
 #include "schedule.h"
 #include "size_utils.h"
 
@@ -340,6 +341,11 @@ void TestBackupProgress() {
   ProgressAction* action = new ProgressAction;
   action->SetOptionCopyFullSourceEveryValue(MAXDWORD);
   action->SetOptionCopyFullSourceEveryType(enTYPE_BACKUPS_COUNT);
+  action->SetOptionOnlyNewAndModified(TRUE);
+  FILETIME baseline;
+  GetSystemTimeAsFileTime(&baseline);
+  action->CalculateFullBackup(&baseline);
+  action->UpdateValues(&baseline);
   schedule.GetActions()->AddEntry(action);
   JobsContainer jobs;
   jobs.StartNew(&schedule);
@@ -349,6 +355,170 @@ void TestBackupProgress() {
   schedule.GetActions()->DeleteAll();
   jobs.WaitForAll();
   std::cout << "independent copies, deleted source, job binding and synchronized monotonic progress passed\n";
+}
+
+FILETIME BackupTime(uint64_t value) {
+  FILETIME time = {static_cast<DWORD>(value), static_cast<DWORD>(value >> 32)};
+  return time;
+}
+
+uint64_t BackupTicks(const FILETIME& time) {
+  return (uint64_t(time.dwHighDateTime) << 32) | time.dwLowDateTime;
+}
+
+CompactTime CalendarTime(WORD year, WORD month, WORD day, WORD hour, WORD minute) {
+  SYSTEMTIME calendar = {};
+  calendar.wYear = year;
+  calendar.wMonth = month;
+  calendar.wDay = day;
+  calendar.wHour = hour;
+  calendar.wMinute = minute;
+  FILETIME time;
+  Check(SystemTimeToFileTime(&calendar, &time) && FileTimeToSystemTime(&time, &calendar), "calendar fixture invalid");
+  return CompactTime(calendar);
+}
+
+void TestCalendarAndEvents() {
+  for (WORD hour = 0; hour < 24; ++hour) {
+    const CompactTime calendar = CalendarTime(2026, 10, 12, hour, 59);
+    Check(calendar.GetHour() == hour && calendar.GetMinute() == 59 && calendar.GetDayOfWeek() == 1, "hour/weekday packing");
+    CompactTime restored(0);
+    Check(restored.SetFromMinutes(calendar.GetInMinutes()) && restored == calendar, "calendar minutes round trip");
+    EventTime event;
+    event.SetActivationTime(calendar);
+    picojson::object saved;
+    event.Save(saved);
+    EventTime loaded;
+    Check(loaded.Load(saved) && loaded.GetActivationTime() == calendar, "saved event hour changed");
+    EVENT_DATA data;
+    data.time = calendar;
+    EVENT_RESULT result;
+    Check(loaded.Check(data, result) && !loaded.Check(data, result), "one-shot event duplicate/omitted");
+  }
+  const CompactTime maximum = CalendarTime(2993, 12, 31, 23, 59);
+  CompactTime restored(0);
+  Check(restored.SetFromMinutes(maximum.GetInMinutes()) && restored == maximum, "maximum calendar year packing");
+  const CompactTime leap = CalendarTime(2028, 2, 29, 23, 59);
+  Check(restored.SetFromMinutes(leap.GetInMinutes()) && restored == leap, "leap date round trip");
+  Check(!restored.SetFromMinutes((std::numeric_limits<uint64_t>::max)()) && restored.IsEmpty(), "minute overflow accepted");
+  SYSTEMTIME converted;
+  const CompactTime future = CalendarTime(2040, 6, 1, 23, 59);
+  TimeUtils::UnixTimeToSystemTime(static_cast<__time64_t>(future.GetInMinutes() * 60), &converted);
+  Check(CompactTime(converted) == future, "post-2038 Unix conversion truncated");
+  const SYSTEMTIME pre_epoch = {1969, 12, 3, 31, 23, 59, 0, 0};
+  Check(TimeUtils::SystemTimeToUnixTime(pre_epoch) == 0, "pre-epoch Unix conversion underflow");
+
+  EventTime periodic;
+  const CompactTime start = CalendarTime(2026, 10, 12, 13, 15);
+  periodic.SetActivationTime(start);
+  periodic.SetSelectedPeriodicity(PERIODICITY::MINUTES);
+  periodic.SetPeriodicityValue(60);
+  EVENT_DATA data;
+  EVENT_RESULT result;
+  data.time = CalendarTime(2026, 10, 12, 12, 15);
+  Check(!periodic.Check(data, result), "future event fired before its start");
+  data.time = CalendarTime(2026, 10, 12, 14, 14);
+  Check(!periodic.Check(data, result), "periodic event fired between intervals");
+  data.time = CalendarTime(2026, 10, 12, 14, 15);
+  Check(periodic.Check(data, result), "periodic event missing at boundary");
+  periodic.SetPeriodicityValue(0);
+  data.time = start;
+  Check(!periodic.Check(data, result), "zero periodic interval accepted");
+  picojson::object saved;
+  periodic.Save(saved);
+  EventTime invalid;
+  Check(!invalid.Load(saved), "zero periodic interval loaded");
+  saved["periodicity_value"] = picojson::value(int64_t(-1));
+  Check(!invalid.Load(saved), "negative periodic interval loaded");
+  saved["periodicity_value"] = picojson::value(int64_t(MAXDWORD) + 1);
+  Check(!invalid.Load(saved), "overflowing periodic interval loaded");
+  saved["periodicity_value"] = picojson::value(int64_t(1));
+  saved["periodicity_selected"] = picojson::value(int64_t(256));
+  Check(!invalid.Load(saved), "invalid periodic enum wrapped on load");
+  saved["periodicity_selected"] = picojson::value(int64_t(PERIODICITY::DAYS));
+  saved["periodicity_value"] = picojson::value(int64_t(MAXDWORD));
+  Check(invalid.Load(saved), "valid large periodic interval rejected");
+  data.time = CalendarTime(2026, 10, 13, 13, 15);
+  Check(!invalid.Check(data, result), "large day interval multiplication overflowed");
+  saved["event_activation_time"] = picojson::value((std::numeric_limits<int64_t>::max)());
+  Check(!invalid.Load(saved), "unrepresentable activation date loaded");
+  periodic.SetSelectedPeriodicity(PERIODICITY::YEARS);
+  periodic.SetPeriodicityValue(1);
+  data.time = CalendarTime(2025, 10, 12, 13, 15);
+  Check(!periodic.Check(data, result), "yearly event fired before start");
+  data.time = CalendarTime(2027, 10, 12, 13, 15);
+  Check(periodic.Check(data, result), "yearly event missing");
+  std::cout << "all hours, calendar persistence, post-2038 conversion and periodic validation passed\n";
+}
+
+void TestFullBackupIntervals() {
+  FILETIME start;
+  const SYSTEMTIME calendar = CalendarTime(2026, 10, 12, 12, 0).ToSystemTime();
+  Check(SystemTimeToFileTime(&calendar, &start), "backup date fixture");
+  AdvancedFilter filter;
+  filter.SetOptionOnlyNewAndModified(TRUE);
+  filter.SetOptionCopyFullSourceEveryValue(60);
+  filter.SetOptionCopyFullSourceEveryType(enTYPE_BACKUPS_MINUTES);
+  filter.CalculateFullBackup(&start);
+  Check(filter.DoFullBackup(), "first backup not full");
+  filter.UpdateValues(&start);
+  picojson::object saved;
+  filter.Save(saved);
+  Check(static_cast<uint64_t>(picojson::getInt64(saved, "time_of_last_backup", 0)) == BackupTicks(start),
+        "FILETIME serialization lost bits");
+  AdvancedFilter restored;
+  Check(restored.Load(saved) && BackupTicks(restored.GetTimeOfLastBackup()) == BackupTicks(start), "FILETIME reload lost bits");
+  FILETIME half = BackupTime(BackupTicks(start) + 30 * 60 * 10000000ULL);
+  restored.CalculateFullBackup(&half);
+  Check(!restored.DoFullBackup(), "full backup before interval");
+  restored.UpdateValues(&half);
+  FILETIME boundary = BackupTime(BackupTicks(start) + 60 * 60 * 10000000ULL);
+  restored.CalculateFullBackup(&boundary);
+  Check(restored.DoFullBackup(), "incremental backup postponed full interval");
+  restored.UpdateValues(&boundary);
+  restored.Save(saved);
+  Check(static_cast<uint64_t>(picojson::getInt64(saved, "time_of_last_full_backup", 0)) == BackupTicks(boundary),
+        "last full timestamp not saved");
+
+  const DWORD types[] = {enTYPE_BACKUPS_MINUTES, enTYPE_BACKUPS_HOURS, enTYPE_BACKUPS_DAYS};
+  const uint64_t seconds[] = {60, 3600, 86400};
+  for (int i = 0; i < 3; ++i) {
+    Check(restored.Load(saved), "interval fixture reload");
+    restored.SetOptionCopyFullSourceEveryValue(1);
+    restored.SetOptionCopyFullSourceEveryType(types[i]);
+    FILETIME before = BackupTime(BackupTicks(boundary) + seconds[i] * 10000000ULL - 1);
+    restored.CalculateFullBackup(&before);
+    Check(!restored.DoFullBackup(), "full backup before unit boundary");
+    FILETIME at = BackupTime(BackupTicks(boundary) + seconds[i] * 10000000ULL);
+    restored.CalculateFullBackup(&at);
+    Check(restored.DoFullBackup(), "full backup missing at unit boundary");
+    restored.SetOptionCopyFullSourceEveryValue(MAXDWORD);
+    restored.CalculateFullBackup(&at);
+    Check(!restored.DoFullBackup(), "large full interval overflowed");
+    restored.CalculateFullBackup(&start);
+    Check(!restored.DoFullBackup(), "clock rollback triggered full backup");
+  }
+  Check(restored.Load(saved), "count fixture reload");
+  restored.SetOptionCopyFullSourceEveryValue(2);
+  restored.SetOptionCopyFullSourceEveryType(enTYPE_BACKUPS_COUNT);
+  for (int i = 1; i <= 3; ++i) {
+    FILETIME next = BackupTime(BackupTicks(boundary) + uint64_t(i) * 10000000ULL);
+    restored.CalculateFullBackup(&next);
+    Check((restored.DoFullBackup() != FALSE) == (i == 3), "count full backup boundary");
+    restored.UpdateValues(&next);
+  }
+  Check(restored.GetBackupsSinceFullSource() == 0, "full backup did not reset count");
+  saved.erase("time_of_last_full_backup");
+  Check(restored.Load(saved), "legacy backup JSON rejected");
+  restored.CalculateFullBackup(&boundary);
+  Check(restored.DoFullBackup(), "legacy file did not establish full baseline");
+  saved["time_of_last_backup"] = picojson::value(int64_t(1));
+  Check(restored.Load(saved) && BackupTicks(restored.GetTimeOfLastBackup()) == 0, "logical OR legacy timestamp not cleared");
+  restored.CalculateFullBackup(&boundary);
+  Check(restored.DoFullBackup(), "corrupted legacy time did not request full backup");
+  saved["copy_full_source_every_value"] = picojson::value(int64_t(-1));
+  Check(!restored.Load(saved), "negative full interval loaded");
+  std::cout << "FILETIME persistence, full backup time/count boundaries and legacy baseline migration passed\n";
 }
 
 void TestWindowsUtilities() {
@@ -459,6 +629,8 @@ int main() {
     TestStreams();
     TestJobsAndMessages();
     TestBackupProgress();
+    TestCalendarAndEvents();
+    TestFullBackupIntervals();
     TestWindowsUtilities();
     BenchmarkLookup();
     TestCoreShutdown();

@@ -11,7 +11,7 @@ CompactTime::CompactTime() {
 }
 
 // construct directly from internal data
-CompactTime::CompactTime(const uint32_t value) {
+CompactTime::CompactTime(const uint64_t value) {
   data = value;
 }
 
@@ -45,48 +45,48 @@ uint32_t CompactTime::GetMinute() const {
 }
 
 void CompactTime::SetMinute(const uint32_t minute) {
-  data = (data & 0xFFFFFFC0) | (minute & 0x3F);
+  data = (data & ~uint64_t(0x3F)) | (minute & 0x3F);
 }
 
 uint32_t CompactTime::GetHour() const {
-  return (data >> 6) & 0x0F;  // 15 - 4 bits
+  return (data >> 6) & 0x1F;  // 31 - 5 bits
 }
 
 void CompactTime::SetHour(const uint32_t hour) {
-  data = (data & 0xFFFFFC3F) | ((hour & 0x0F) << 6);
+  data = (data & ~(uint64_t(0x1F) << 6)) | (uint64_t(hour & 0x1F) << 6);
 }
 
 uint32_t CompactTime::GetDayOfWeek() const {
-  return (data >> 10) & 0x07;  // 7 - 3 bits
+  return (data >> 11) & 0x07;  // 7 - 3 bits
 }
 
 void CompactTime::SetDayOfWeek(const uint32_t dayOfWeek) {
-  data = (data & 0xFFFFE3FF) | ((dayOfWeek & 0x07) << 10);
+  data = (data & ~(uint64_t(0x07) << 11)) | (uint64_t(dayOfWeek & 0x07) << 11);
 }
 
 uint32_t CompactTime::GetDay() const {
-  return (data >> 13) & 0x1F;  // 31 - 5 bits
+  return (data >> 14) & 0x1F;  // 31 - 5 bits
 }
 
 void CompactTime::SetDay(const uint32_t day) {
-  data = (data & 0xFFFC1FFF) | ((day & 0x1F) << 13);
+  data = (data & ~(uint64_t(0x1F) << 14)) | (uint64_t(day & 0x1F) << 14);
 }
 
 uint32_t CompactTime::GetMonth() const {
-  return (data >> 18) & 0x0F;  // 15 - 4 bits
+  return (data >> 19) & 0x0F;  // 15 - 4 bits
 }
 
 void CompactTime::SetMonth(const uint32_t month) {
-  data = (data & 0xFFC3FFFF) | ((month & 0x0F) << 18);
+  data = (data & ~(uint64_t(0x0F) << 19)) | (uint64_t(month & 0x0F) << 19);
 }
 
 uint32_t CompactTime::GetYear() const {
-  return 1970 + (data >> 22);  // 1023 - 10 bits
+  return 1970 + static_cast<uint32_t>((data >> 23) & 0x3FF);
 }
 
 void CompactTime::SetYear(const uint32_t year) {
   if (year >= 1970 && year <= 2993) {
-    data = (data & 0x003FFFFF) | (((year - 1970) & 0x3FF) << 22);
+    data = (data & ~(uint64_t(0x3FF) << 23)) | (uint64_t((year - 1970) & 0x3FF) << 23);
   }
 }
 
@@ -96,6 +96,10 @@ void CompactTime::SetYear(const uint32_t year) {
 
 void CompactTime::FromSystemTime(const SYSTEMTIME& st) {
   data = 0;
+  FILETIME validated;
+  if (st.wYear < 1970 || st.wYear > 2993 || !SystemTimeToFileTime(&st, &validated)) {
+    return;
+  }
   SetYear(st.wYear);
   SetMonth(st.wMonth);
   SetDayOfWeek(st.wDayOfWeek);
@@ -119,15 +123,21 @@ SYSTEMTIME CompactTime::ToSystemTime() const {
 
 #pragma endregion
 
-// get minutes since January 1, 1601 (UTC)
+// Get minutes since January 1, 1970 (UTC).
 uint64_t CompactTime::GetInMinutes() const {
+  if (!IsValid()) {
+    return 0;
+  }
   SYSTEMTIME st(ToSystemTime());
   uint64_t time = TimeUtils::SystemTimeToUnixTime(st);
   return (time / 60);
 }
 
-// set from minutes since January 1, 1601 (UTC)
-void CompactTime::SetFromMinutes(const uint64_t minutes) {
+bool CompactTime::SetFromMinutes(const uint64_t minutes) {
+  data = 0;
+  if (minutes > ((std::numeric_limits<uint64_t>::max)() - 116444736000000000ULL) / 600000000ULL) {
+    return false;
+  }
   // January 1, 1970 is unix time start time
   // January 1, 1601 is filetime start time
   // 116444736000000000 is the difference in nanoseconds from January 1, 1601 to January 1, 1970
@@ -136,12 +146,20 @@ void CompactTime::SetFromMinutes(const uint64_t minutes) {
   FILETIME ft;
   ft.dwLowDateTime = (DWORD)time;
   ft.dwHighDateTime = (DWORD)(time >> 32);
-  SYSTEMTIME st;
-  if (FileTimeToSystemTime(&ft, &st)) {
+  SYSTEMTIME st = {};
+  if (FileTimeToSystemTime(&ft, &st) && st.wYear >= 1970 && st.wYear <= 2993) {
     FromSystemTime(st);
+    return IsValid();
   }
+  return false;
 }
 
 bool CompactTime::IsEmpty() const {
   return data == 0;
+}
+
+bool CompactTime::IsValid() const {
+  const SYSTEMTIME st = ToSystemTime();
+  FILETIME time;
+  return !IsEmpty() && st.wDayOfWeek <= 6 && SystemTimeToFileTime(&st, &time) != FALSE;
 }

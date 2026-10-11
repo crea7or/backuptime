@@ -106,12 +106,20 @@ bool EventTime::Save(picojson::object& entryObject) {
 }
 
 bool EventTime::Load(picojson::object& entryObject) {
-  Event::Load(entryObject);
-
-  eventActivationTime.SetFromMinutes((uint64_t)picojson::getInt64(entryObject, "event_activation_time", 0));
-  weekDaysFilter = (WEEK_DAYS)picojson::getInt64(entryObject, "week_days_filter", 0);
-  periodicitySelected = (PERIODICITY)picojson::getInt64(entryObject, "periodicity_selected", 0);
-  periodicityValue = (uint32_t)picojson::getInt64(entryObject, "periodicity_value", 0);
+  const int64_t minutes = picojson::getInt64(entryObject, "event_activation_time", -1);
+  const int64_t days = picojson::getInt64(entryObject, "week_days_filter", 0);
+  const int64_t period = picojson::getInt64(entryObject, "periodicity_selected", 0);
+  const int64_t value = picojson::getInt64(entryObject, "periodicity_value", 0);
+  CompactTime activation(0);
+  if (minutes < 0 || !activation.SetFromMinutes(static_cast<uint64_t>(minutes)) || days < 0 || days > 127 || period < 0 ||
+      period > static_cast<int64_t>(PERIODICITY::MINUTES) || value < 0 || value > MAXDWORD || (period != 0 && value == 0) ||
+      (period > 0 && period <= static_cast<int64_t>(PERIODICITY::MONTHS) && value != 1) || !Event::Load(entryObject)) {
+    return false;
+  }
+  eventActivationTime = activation;
+  weekDaysFilter = static_cast<WEEK_DAYS>(days);
+  periodicitySelected = static_cast<PERIODICITY>(period);
+  periodicityValue = static_cast<uint32_t>(value);
 
   return true;
 }
@@ -127,6 +135,12 @@ BOOL EventTime::GetListDispInfo(LVITEM* listItemPtr) {
 
 BOOL EventTime::Check(const EVENT_DATA& eventData, EVENT_RESULT& triggerResult) {
   BOOL result = FALSE;
+  if (!eventData.time.IsValid() || !eventActivationTime.IsValid() || eventData.time.GetInMinutes() < eventActivationTime.GetInMinutes() ||
+      static_cast<uint8_t>(periodicitySelected) > static_cast<uint8_t>(PERIODICITY::MINUTES) ||
+      (periodicitySelected != PERIODICITY::NO_PERIODICITY && periodicityValue == 0) ||
+      ((periodicitySelected == PERIODICITY::MONTHS || periodicitySelected == PERIODICITY::YEARS) && periodicityValue != 1)) {
+    return FALSE;
+  }
 
   // avoid double check
   if (lastActivationTime != eventData.time) {
@@ -138,9 +152,8 @@ BOOL EventTime::Check(const EVENT_DATA& eventData, EVENT_RESULT& triggerResult) 
             periodicitySelected == PERIODICITY::MINUTES) {
           uint64_t period = eventData.time.GetInMinutes() - eventActivationTime.GetInMinutes();
           uint64_t periodicity = GetPeriodicityMinutes();
-          uint64_t match = period / periodicity;
           // if divides without reminder - activate
-          if ((match * periodicity) == period) {
+          if (periodicity != 0 && period % periodicity == 0) {
             lastActivationTime = eventData.time;
             result = TRUE;
           }
@@ -172,9 +185,9 @@ BOOL EventTime::Check(const EVENT_DATA& eventData, EVENT_RESULT& triggerResult) 
 uint64_t EventTime::GetPeriodicityMinutes() const {
   uint64_t result = 0;
   if (periodicitySelected == PERIODICITY::DAYS) {
-    result = 60 * 24 * periodicityValue;
+    result = uint64_t(60) * 24 * periodicityValue;
   } else if (periodicitySelected == PERIODICITY::HOURS) {
-    result = 60 * periodicityValue;
+    result = uint64_t(60) * periodicityValue;
   } else if (periodicitySelected == PERIODICITY::MINUTES) {
     result = periodicityValue;
   }

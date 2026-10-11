@@ -78,6 +78,7 @@ class AdvancedFilter {
 
   struct ProgressValues {
     FILETIME last_backup = {};
+    FILETIME last_full_backup = {};
     DWORD backups_since_full = 0;
   };
 

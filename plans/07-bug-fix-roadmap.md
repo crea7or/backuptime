@@ -33,8 +33,14 @@ never exercise power actions or destructive operations against user data.
 | B22 | P2 | Power actions pass force flags as the shutdown reason | 16 |
 | B23 | P2 | Cancelling schedule editing retains changes to the live schedule | 16 |
 | B24 | P2 | Rich-edit text conversion confuses UTF-16 characters and byte capacity | 16 |
+| B25 | P2 | Unix seconds truncate to 32 bits; pre-epoch conversion underflows | 10 |
 
 Compatibility: preserve persisted JSON keys and readable schedules. Source remains
 C++11/v120 and Windows Vista x64 compatible. Local v143 validation does not qualify
 Vista or the absent compatible x64 archive DLL. Original reproductions are in the
 ignored build/bug-audit results; durable regression coverage belongs in tests/.
+
+Implementation checkpoint: plans 08, 09 and 10 are complete, with regression
+coverage and lowercase commits. Plans 11 through 13 are the remaining P1 work;
+plans 14 through 16 remain pending P2 work. B25 was discovered and fixed while
+implementing plan 10.

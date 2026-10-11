@@ -142,7 +142,9 @@ void EventTimeDialog::OnCancel() {
 }
 
 void EventTimeDialog::OnOK() {
-  UpdateData();
+  if (!UpdateData()) {
+    return;
+  }
 
   CTime l_mfcTime(
       m_mfcDateCtrl.GetYear(), m_mfcDateCtrl.GetMonth(), m_mfcDateCtrl.GetDay(), m_mfcTimeCtrl.GetHour(), m_mfcTimeCtrl.GetMinute(), 0);

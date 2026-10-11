@@ -1,6 +1,7 @@
 #pragma once
 
-// 32 bits time storage with day of week info and without seconds
+// 33 bits of calendar data, including all 24 hours, without seconds. Persistence
+// uses Unix minutes, not this internal representation.
 class CompactTime {
  public:
 
@@ -8,7 +9,7 @@ class CompactTime {
 
   CompactTime();
   // construct directly from internal data format (serialization)
-  CompactTime(const uint32_t value);
+  CompactTime(const uint64_t value);
   CompactTime(const SYSTEMTIME& st);
 
 #pragma endregion
@@ -45,10 +46,11 @@ class CompactTime {
 
 #pragma endregion
 
-  // get minutes since January 1, 1601 (UTC)
+  // Get minutes since January 1, 1970 (UTC).
   uint64_t GetInMinutes() const;
-  void SetFromMinutes(const uint64_t minutes);
+  bool SetFromMinutes(const uint64_t minutes);
   bool IsEmpty() const;
+  bool IsValid() const;
 
-  uint32_t data;
+  uint64_t data;
 };

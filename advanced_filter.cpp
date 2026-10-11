@@ -3,6 +3,25 @@
 
 #include "advanced_filter.h"
 
+namespace {
+uint64_t FileTimeValue(const FILETIME& time) {
+  return (uint64_t(time.dwHighDateTime) << 32) | time.dwLowDateTime;
+}
+
+bool ReadBackupTime(picojson::object& object, const char* key, FILETIME* time) {
+  const int64_t value = picojson::getInt64(object, key, 0);
+  if (value < 0) {
+    return false;
+  }
+  // Previous releases stored logical OR, so their 0/1 values carry no timestamp.
+  const uint64_t timestamp = value <= 1 ? 0 : static_cast<uint64_t>(value);
+  time->dwHighDateTime = static_cast<DWORD>(timestamp >> 32);
+  time->dwLowDateTime = static_cast<DWORD>(timestamp);
+  SYSTEMTIME validated;
+  return timestamp == 0 || FileTimeToSystemTime(time, &validated) != FALSE;
+}
+}  // namespace
+
 #ifdef _DEBUG
 #undef THIS_FILE
 static char THIS_FILE[] = __FILE__;
@@ -16,8 +35,6 @@ AdvancedFilter::AdvancedFilter() : progress_(new ProgressState) {
 
   m_dwordCopyFullSourceEveryValue = 0;
   m_dwordCopyFullSourceEveryType = 0;
-
-  // internals
 
   // local, isn't storable
   m_boolNextFullBackup = FALSE;
@@ -55,22 +72,27 @@ bool AdvancedFilter::Save(picojson::object& entryObject) {
   entryObject["copy_full_source_every_type"] = picojson::value((int64_t)m_dwordCopyFullSourceEveryType);
   entryObject["backups_since_full_source"] = picojson::value((int64_t)progress.backups_since_full);
 
-  uint64_t fileTime = (uint64_t)progress.last_backup.dwHighDateTime << 32 || progress.last_backup.dwLowDateTime;
-  entryObject["time_of_last_backup"] = picojson::value((int64_t)fileTime);
+  entryObject["time_of_last_backup"] = picojson::value(static_cast<int64_t>(FileTimeValue(progress.last_backup)));
+  entryObject["time_of_last_full_backup"] = picojson::value(static_cast<int64_t>(FileTimeValue(progress.last_full_backup)));
 
   return true;
 }
 
 bool AdvancedFilter::Load(picojson::object& entryObject) {
-  m_boolOnlyNewAndModified = (BOOL)picojson::getBool(entryObject, "only_new_and_modified", false);
-  m_dwordCopyFullSourceEveryValue = (DWORD)picojson::getInt64(entryObject, "copy_full_source_every_value", 0);
-  m_dwordCopyFullSourceEveryType = (DWORD)picojson::getInt64(entryObject, "copy_full_source_every_type", 0);
+  const int64_t interval = picojson::getInt64(entryObject, "copy_full_source_every_value", 0);
+  const int64_t type = picojson::getInt64(entryObject, "copy_full_source_every_type", 0);
+  const int64_t count = picojson::getInt64(entryObject, "backups_since_full_source", 0);
   ProgressValues progress;
-  progress.backups_since_full = (DWORD)picojson::getInt64(entryObject, "backups_since_full_source", 0);
-
-  uint64_t fileTime = (uint64_t)picojson::getInt64(entryObject, "time_of_last_backup", 0);
-  progress.last_backup.dwHighDateTime = (DWORD)(fileTime >> 32);
-  progress.last_backup.dwLowDateTime = (DWORD)(fileTime & 0xFFFFFFFF);
+  if (interval < 0 || interval > MAXDWORD || type < enTYPE_BACKUPS_COUNT || type > enTYPE_BACKUPS_DAYS || count < 0 || count > MAXDWORD ||
+      !ReadBackupTime(entryObject, "time_of_last_backup", &progress.last_backup) ||
+      !ReadBackupTime(entryObject, "time_of_last_full_backup", &progress.last_full_backup) ||
+      CompareFileTime(&progress.last_full_backup, &progress.last_backup) > 0) {
+    return false;
+  }
+  m_boolOnlyNewAndModified = picojson::getBool(entryObject, "only_new_and_modified", false) ? TRUE : FALSE;
+  m_dwordCopyFullSourceEveryValue = static_cast<DWORD>(interval);
+  m_dwordCopyFullSourceEveryType = static_cast<DWORD>(type);
+  progress.backups_since_full = static_cast<DWORD>(count);
   std::lock_guard<std::mutex> lock(progress_->mutex);
   progress_->values = progress;
 
@@ -79,39 +101,37 @@ bool AdvancedFilter::Load(picojson::object& entryObject) {
 
 void AdvancedFilter::CalculateFullBackup(FILETIME* lp_stCurrentFileTime) {
   const ProgressValues progress = ReadProgress();
-  DWORD l_dwordFullBackUpSeconds = 0;
-  // precalculate time of next backup
-  m_boolNextFullBackup = FALSE;
-  if (m_dwordCopyFullSourceEveryValue != 0) {
-    switch (m_dwordCopyFullSourceEveryType) {
-      case enTYPE_BACKUPS_COUNT:
-        if (progress.backups_since_full >= m_dwordCopyFullSourceEveryValue) {
-          m_boolNextFullBackup = TRUE;
-        }
-        break;
-      case enTYPE_BACKUPS_MINUTES:
-        l_dwordFullBackUpSeconds = 1 * 60 * m_dwordCopyFullSourceEveryValue;
-        break;
-      case enTYPE_BACKUPS_HOURS:
-        l_dwordFullBackUpSeconds = 60 * 60 * m_dwordCopyFullSourceEveryValue;
-        break;
-      case enTYPE_BACKUPS_DAYS:
-        l_dwordFullBackUpSeconds = 3600 * 60 * m_dwordCopyFullSourceEveryValue;
-        break;
-    }
-
-    if (l_dwordFullBackUpSeconds > 0) {
-
-      CTime l_mfcTimeOfNextBackup(progress.last_backup);
-      CTimeSpan l_mfcTimeSpan(l_dwordFullBackUpSeconds);
-      l_mfcTimeOfNextBackup = l_mfcTimeOfNextBackup + l_mfcTimeSpan;
-      CTime l_mfcTimeNow(*lp_stCurrentFileTime);
-      if (l_mfcTimeOfNextBackup >= l_mfcTimeNow) {
-        m_boolNextFullBackup = TRUE;
-      }
-    }
+  const uint64_t last_backup = FileTimeValue(progress.last_backup);
+  const uint64_t last_full = FileTimeValue(progress.last_full_backup);
+  const uint64_t now = FileTimeValue(*lp_stCurrentFileTime);
+  m_boolNextFullBackup = !m_boolOnlyNewAndModified || last_backup <= 1;
+  if (m_boolNextFullBackup || m_dwordCopyFullSourceEveryValue == 0) {
+    return;
   }
-  // precalculate time of next backup
+  // Older files lack the full-backup timestamp. Establish a reliable baseline.
+  if (last_full <= 1) {
+    m_boolNextFullBackup = TRUE;
+    return;
+  }
+  uint64_t interval_seconds = 0;
+  switch (m_dwordCopyFullSourceEveryType) {
+    case enTYPE_BACKUPS_COUNT:
+      m_boolNextFullBackup = progress.backups_since_full >= m_dwordCopyFullSourceEveryValue;
+      return;
+    case enTYPE_BACKUPS_MINUTES:
+      interval_seconds = uint64_t(60) * m_dwordCopyFullSourceEveryValue;
+      break;
+    case enTYPE_BACKUPS_HOURS:
+      interval_seconds = uint64_t(3600) * m_dwordCopyFullSourceEveryValue;
+      break;
+    case enTYPE_BACKUPS_DAYS:
+      interval_seconds = uint64_t(86400) * m_dwordCopyFullSourceEveryValue;
+      break;
+    default:
+      return;
+  }
+  // Divide elapsed ticks rather than multiply the interval into overflowing ticks.
+  m_boolNextFullBackup = now >= last_full && (now - last_full) / 10000000ULL >= interval_seconds;
 }
 
 void AdvancedFilter::UpdateValues(FILETIME* lp_stCurrentFileTime) {
@@ -125,6 +145,9 @@ void AdvancedFilter::UpdateValues(FILETIME* lp_stCurrentFileTime) {
 void AdvancedFilter::PublishCompletion(const std::shared_ptr<ProgressState>& state, const FILETIME& time) {
   std::lock_guard<std::mutex> lock(state->mutex);
   ProgressValues& progress = state->values;
+  if (m_boolNextFullBackup && CompareFileTime(&time, &progress.last_full_backup) > 0) {
+    progress.last_full_backup = time;
+  }
   if (CompareFileTime(&time, &progress.last_backup) < 0) {
     return;
   }
