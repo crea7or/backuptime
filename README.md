@@ -1,0 +1,36 @@
+# BackUpTime
+
+A Unicode MFC backup scheduler for x64 Windows Vista and later. See [AGENTS.md](AGENTS.md)
+for the source map and [plans](plans) for migration progress.
+
+Build with Visual Studio 2013 (v120), the Windows SDK and x64 MFC libraries:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build.ps1 -Configuration Debug
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build.ps1 -Configuration Release
+```
+
+Outputs and language resources go to `build/x64/Debug` and `build/x64/Release`.
+The release uses static MFC/CRT; Debug needs matching debug runtime libraries.
+The VS2022 build script can locate MSBuild through vswhere; older build hosts can
+invoke `MSBuild BackUp.sln /p:Configuration=Release /p:Platform=x64` directly.
+
+For local compilation on a host with only VS2022:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build.ps1 -Configuration Debug -PlatformToolset v143 -AllowLegacyWarnings
+```
+
+That override checks compilation and AMD64/PE32+/subsystem 6.00 headers. It does
+not establish Vista support: [Microsoft's supported-platform matrix](https://learn.microsoft.com/en-us/cpp/overview/supported-platforms-visual-cpp)
+excludes Vista for VS2022. Vista qualification requires the default toolset and
+execution on Vista x64, including the archive DLL and runtime dependencies.
+
+Archive actions require an x64 `7z.dll` compatible with the COM interfaces in the
+bundled legacy SDK. Place a qualified DLL beside the executable. The old x86 DLLs
+in Debug/Release are deliberately not copied. Neither a newer DLL nor its Vista
+compatibility can be assumed solely from its architecture. Test archive creation,
+opening and extraction independently before packaging.
+
+Keep real backup data outside test fixtures. The application also supports delete
+and power actions; smoke tests must use disposable paths and harmless schedules.

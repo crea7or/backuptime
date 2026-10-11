@@ -149,7 +149,7 @@ BOOL CoreObject::SerializeContainer(LPCWSTR lp_strFilename, LPABSTRACTCONTAINER 
     {
       DWORD written = 0;
       std::string jsonString(json_obj.serialize());
-      result = (WriteFile(file, jsonString.c_str(), jsonString.size(), &written, NULL) && written == jsonString.size());
+      result = (jsonString.size() <= MAXDWORD && WriteFile(file, jsonString.c_str(), static_cast<DWORD>(jsonString.size()), &written, NULL) && written == jsonString.size());
       CloseHandle(file);
     }
   }
@@ -159,11 +159,11 @@ BOOL CoreObject::SerializeContainer(LPCWSTR lp_strFilename, LPABSTRACTCONTAINER 
     if (file != INVALID_HANDLE_VALUE)
     {
       LARGE_INTEGER fileSize = {0};
-      if (GetFileSizeEx(file, &fileSize))
+      if (GetFileSizeEx(file, &fileSize) && fileSize.QuadPart > 0 && fileSize.QuadPart <= MAXDWORD)
       {
-        std::string jsonString((size_t)fileSize.LowPart, 0);
+        std::string jsonString(static_cast<size_t>(fileSize.QuadPart), 0);
         DWORD readed = 0;
-        if (ReadFile(file, &jsonString[0], jsonString.size(), &readed, NULL) && readed == jsonString.size())
+        if (ReadFile(file, &jsonString[0], static_cast<DWORD>(jsonString.size()), &readed, NULL) && readed == jsonString.size())
         {
           // process json
           picojson::value json;

@@ -40,7 +40,7 @@ BEGIN_MESSAGE_MAP( CEDialog, CDialog )
   //}}AFX_MSG_MAP
 END_MESSAGE_MAP()
 
-int CEDialog::DoModal()
+INT_PTR CEDialog::DoModal()
 {
   // can be constructed with a resource template or InitModalIndirect
   ASSERT( m_lpszTemplateName != NULL || m_hDialogTemplate != NULL || m_lpDialogTemplate != NULL );
@@ -335,9 +335,9 @@ BOOL CEDialog::IsOnScreen()
   return l_boolReturn;
 }
 
-int CEDialog::OnToolHitTest( CPoint l_cpPoint, TOOLINFO*  lp_tiToolInfo ) const
+INT_PTR CEDialog::OnToolHitTest( CPoint l_cpPoint, TOOLINFO*  lp_tiToolInfo ) const
 {
-  int l_iHit = CWnd::OnToolHitTest( l_cpPoint, lp_tiToolInfo );
+  INT_PTR l_iHit = CWnd::OnToolHitTest( l_cpPoint, lp_tiToolInfo );
   if ( lp_tiToolInfo != NULL && mp_dwordToolTips != NULL )
   {
     Core()->GetLanguage()->GetToolTip( mp_dwordToolTips, DWORD( l_iHit ), lp_tiToolInfo );

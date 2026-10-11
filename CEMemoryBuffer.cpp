@@ -91,7 +91,7 @@ void CEMemoryBuffer::FillMemoryWith( BYTE l_byteToFill )
 BOOL CEMemoryBuffer::CheckMemoryWith( BYTE l_byteToFill )
 {
   BOOL result = TRUE;
-  for ( DWORD l_dwordInd = 0; l_dwordInd < m_dwordBufferSize; l_dwordInd++ )
+  for ( SIZE_T l_dwordInd = 0; l_dwordInd < m_dwordBufferSize; l_dwordInd++ )
   {
     if ( mp_byteBuffer[ l_dwordInd ] != l_byteToFill )
     {

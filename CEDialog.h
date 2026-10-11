@@ -27,8 +27,8 @@ public:
   BOOL IsOnScreen();
   BOOL IsScreenSaver();
 
-  int DoModal();
-  int OnToolHitTest( CPoint l_cpPoint, TOOLINFO*  lp_tiToolInfo ) const;
+  INT_PTR DoModal();
+  INT_PTR OnToolHitTest( CPoint l_cpPoint, TOOLINFO*  lp_tiToolInfo ) const;
 
   // Overrides
   // ClassWizard generated virtual function overrides

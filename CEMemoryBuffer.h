@@ -8,7 +8,7 @@ public:
   CEMemoryBuffer();
   ~CEMemoryBuffer();
 
-  LPBYTE AllocateBuffer( const DWORD l_dwordBufferSize );
+  LPBYTE AllocateBuffer( const SIZE_T l_dwordBufferSize );
   BOOL FreeBuffer();
 
   LPBYTE GetBuffer()
@@ -16,7 +16,7 @@ public:
     return mp_byteBuffer;
   };
 
-  DWORD GetBufferSize()
+  SIZE_T GetBufferSize()
   {
     return m_dwordBufferSize;
   };
@@ -32,7 +32,7 @@ private:
 
   BOOL CheckMemoryWith( BYTE l_byteToFill );
 
-  DWORD m_dwordBufferSize; // SIZE_T can be used
+  SIZE_T m_dwordBufferSize; // SIZE_T can be used
   LPBYTE mp_byteBuffer;
 
 };

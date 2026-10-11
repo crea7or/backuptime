@@ -41,9 +41,9 @@ public:
 	CEFile( LPCWSTR lp_szFileName, DWORD l_dwordOpenFlags, HANDLE l_hTemplate = NULL  );
 
   // Attributes
-	operator HFILE()
+	explicit operator HANDLE()
 	{
-		return UINT( m_hFile );
+		return m_hFile;
 	}
 
 	HANDLE GetHandle()

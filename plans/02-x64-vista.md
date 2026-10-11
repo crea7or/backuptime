@@ -1,6 +1,6 @@
 # x64-only Windows Vista and later
 
-Status: pending.
+Status: implementation completed (2026-10-12); target-runtime qualification pending.
 
 1. Keep the Vista-capable v120 toolset and C++11-compatible source; convert both
    solution configurations, MIDL targets and output directories to x64 only.
@@ -17,3 +17,17 @@ Qualification gate: build with v120 plus MFC on an appropriate host, supply and
 test an x64 7z.dll, then run Vista x64 and modern Windows smoke tests for startup,
 save/reload, scheduling, copy, delete and archive/restore. Local v143 builds must
 never be described as Vista-qualified binaries.
+
+Implemented x64-only solution/project, isolated outputs, amd64 manifest, Vista API
+and subsystem baseline, pointer-sized list data/timers/dialog results/RichEdit
+cookies, safe file-handle conversion and checked JSON byte counts. Removed the
+obsolete VC6 x86 projects and invalid x86 optimization pragma. Build copies language
+resources without legacy DLLs. scripts/build.ps1 checks PE architecture/subsystem.
+
+Validation: v143 Debug and Release builds passed with explicitly allowed legacy
+warnings. No pointer-truncation C4302/C4311/C4312 warnings remained. Extracted the
+release manifest and verified amd64, common controls, asInvoker and supported OS
+declarations. Default v120 build reports MSB8020 (toolset absent). Remaining size
+and legacy style warnings are recorded for the std/style plans. No application
+actions were executed against user data; Vista execution and archive DLL remain
+the qualification gate above.

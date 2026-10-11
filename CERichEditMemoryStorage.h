@@ -15,8 +15,8 @@ public:
   CERichEditMemoryStorage( LPBYTE lp_byteBuffer, DWORD l_dwordBufferSize, DWORD l_dwordMode = enModeStreamIn );
   virtual ~CERichEditMemoryStorage();
 
-  static DWORD CALLBACK OutCallback( DWORD l_dwordCookie, LPBYTE lp_byteBuffer, LONG l_longBytes, LONG * lp_longWritten );
-  static DWORD CALLBACK InCallback( DWORD l_dwordCookie, LPBYTE lp_byteBuffer, LONG l_longBytes, LONG * lp_longWritten );
+  static DWORD CALLBACK OutCallback( DWORD_PTR l_dwordCookie, LPBYTE lp_byteBuffer, LONG l_longBytes, LONG * lp_longWritten );
+  static DWORD CALLBACK InCallback( DWORD_PTR l_dwordCookie, LPBYTE lp_byteBuffer, LONG l_longBytes, LONG * lp_longWritten );
 
   void ClearValues();
   void ClearBuffer();

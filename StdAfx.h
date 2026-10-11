@@ -6,12 +6,12 @@
 // modified at : Thursday, April 18, 2002 00:33:00 AM , by user : Pavel Sokolov , from computer : CREA7OR
 #pragma once
 
-#ifdef NDEBUG // /Og (global optimizations), /Os (favor small code), /Oy (no frame pointers)
-#pragma optimize("gy",on)
+#ifndef _WIN64
+#error BackUpTime requires a 64-bit Windows target.
 #endif
 
-#define WINVER 0x0501
-#define _WIN32_WINNT 0x0501
+#define WINVER 0x0600
+#define _WIN32_WINNT 0x0600
 
 #define _AFX_NO_MFC_CONTROLS_IN_DIALOGS
 #pragma warning( disable : 4097 )  // 7zip

@@ -396,7 +396,7 @@ void CBackUpDlg::ReCalculateLayout()
   InvalidateAllControls();
 }
 
-void CBackUpDlg::OnTimer( UINT nIDEvent )
+void CBackUpDlg::OnTimer( UINT_PTR nIDEvent )
 {
   if ( m_boolAllowTimer )
   {
