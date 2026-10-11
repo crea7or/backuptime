@@ -4,16 +4,16 @@
 
 #include "CESettings.h"
 
-class CESettingsRunTime : public CESettings
-{
-public:
+class CESettingsRunTime : public CESettings {
+ public:
+
   CESettingsRunTime();
   virtual ~CESettingsRunTime();
 
   virtual BOOL SaveSettings();
   virtual BOOL LoadSettings();
 
-  //RunTime
+  // RunTime
   OSVERSIONINFO m_stOSVersionInfo;
   BOOL m_boolSystemNT;
   CFont* mp_cDialogFont;
@@ -26,11 +26,10 @@ public:
   CString m_csMyDocumentsPath;
   BOOL m_boolPrivelegiesForShutdown;
   BOOL m_boolSilentForShutdown;
-  //BOOL m_boolWindows8andLater;
+  // BOOL m_boolWindows8andLater;
 
-protected:
+ protected:
 
   BOOL CreateFoldersDebug();
   BOOL CreateFoldersRetail();
-
 };

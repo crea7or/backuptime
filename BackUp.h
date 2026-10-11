@@ -8,15 +8,17 @@
 
 #include "resource.h"
 
-class CBackUpApp : public CWinApp
-{
-public:
+class CBackUpApp : public CWinApp {
+ public:
+
   CBackUpApp();
 
   // Overrides
   // ClassWizard generated virtual function overrides
   //{{AFX_VIRTUAL(CBackUpApp)
-public:
+
+ public:
+
   virtual BOOL InitInstance();
   //}}AFX_VIRTUAL
 

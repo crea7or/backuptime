@@ -1,6 +1,8 @@
 // Document modified at : Thursday, May 13, 2010 9:19:10 PM , by user : Pavel Sokolov , from computer : CREA7OR
 #include "stdafx.h"
+
 #include "action_execute.h"
+
 #include "action_execute_dialog.h"
 
 #ifdef _DEBUG
@@ -9,64 +11,55 @@ static char THIS_FILE[] = __FILE__;
 #define new DEBUG_NEW
 #endif
 
-ActionExecute::ActionExecute() : Action( TYPE_ACTION_EXECUTE )
-{}
+ActionExecute::ActionExecute() : Action(TYPE_ACTION_EXECUTE) {
+}
 
-ActionExecute::~ActionExecute()
-{}
+ActionExecute::~ActionExecute() {
+}
 
-LPCWSTR ActionExecute::GetArguments()
-{
+LPCWSTR ActionExecute::GetArguments() {
   return m_csArguments.c_str();
 }
 
-void ActionExecute::SetArguments( LPCWSTR arguments )
-{
+void ActionExecute::SetArguments(LPCWSTR arguments) {
   m_csArguments = arguments;
 }
 
-bool ActionExecute::Save( picojson::object& entryObject )
-{
-  Action::Save( entryObject );
+bool ActionExecute::Save(picojson::object& entryObject) {
+  Action::Save(entryObject);
 
-  if ( m_csArguments.length() > 0 )
-  {
-    entryObject[ "arguments" ] = picojson::value( StringUtils::ToUtf8( m_csArguments ));
+  if (m_csArguments.length() > 0) {
+    entryObject["arguments"] = picojson::value(StringUtils::ToUtf8(m_csArguments));
   }
 
   return true;
 }
 
-bool ActionExecute::Load( picojson::object& entryObject )
-{
-  Action::Load( entryObject );
+bool ActionExecute::Load(picojson::object& entryObject) {
+  Action::Load(entryObject);
 
-  m_csArguments = picojson::getWstring( entryObject, "arguments", L"" ).c_str();
+  m_csArguments = picojson::getWstring(entryObject, "arguments", L"").c_str();
 
   return true;
 }
 
-LPENTRY ActionExecute::GetNewCopy()
-{
+LPENTRY ActionExecute::GetNewCopy() {
   LPACTIONEXECUTE entryPtr = new ActionExecute;
   *entryPtr = *this;
   return entryPtr;
 }
 
-BOOL ActionExecute::StartAction( const Job* )
-{
+BOOL ActionExecute::StartAction(const Job*) {
   BOOL result = FALSE;
-  ShellExecute( NULL, _T( "open" ), info, m_csArguments.c_str(), NULL, SW_SHOWNORMAL );
+  ShellExecute(NULL, _T( "open" ), info, m_csArguments.c_str(), NULL, SW_SHOWNORMAL);
   result = TRUE;
   return result;
 }
 
-BOOL ActionExecute::Edit( DWORD )
-{
+BOOL ActionExecute::Edit(DWORD) {
   BOOL result = FALSE;
-  ActionExecuteDialog l_mfcDialog( this );
-  if ( l_mfcDialog.DoModal() == IDOK )
-  {
+  ActionExecuteDialog l_mfcDialog(this);
+  if (l_mfcDialog.DoModal() == IDOK) {
     result = TRUE;
   }
   return result;

@@ -1,6 +1,7 @@
 // Document modified at : Thursday, November 10, 2005 07:35:42 AM , by user : Pavel Sokolov , from computer : CREA7OR
 // CERichEditMemoryStorage.cpp: implementation of the CERichEditMemoryStorage class.
 #include "stdafx.h"
+
 #include "CERichEditMemoryStorage.h"
 
 #include <algorithm>
@@ -12,28 +13,24 @@ static char THIS_FILE[] = __FILE__;
 #define new DEBUG_NEW
 #endif
 
-CERichEditMemoryStorage::CERichEditMemoryStorage( LPBYTE lp_byteBuffer, DWORD l_dwordBufferSize, DWORD l_dwordMode )
-{
+CERichEditMemoryStorage::CERichEditMemoryStorage(LPBYTE lp_byteBuffer, DWORD l_dwordBufferSize, DWORD l_dwordMode) {
   //	SetMessage( NULL );
-  SetBuffer( lp_byteBuffer );
-  SetBufferSize( l_dwordBufferSize );
-  SetCopiedSize( 0 );
+  SetBuffer(lp_byteBuffer);
+  SetBufferSize(l_dwordBufferSize);
+  SetCopiedSize(0);
 
   dwError = 0;
-  dwCookie = reinterpret_cast<DWORD_PTR>( this );
+  dwCookie = reinterpret_cast<DWORD_PTR>(this);
 
-  if ( l_dwordMode == enModeStreamIn )
-  {
+  if (l_dwordMode == enModeStreamIn) {
     pfnCallback = CERichEditMemoryStorage::InCallback;
-  }
-  else
-  {
+  } else {
     pfnCallback = CERichEditMemoryStorage::OutCallback;
   }
 }
 
-CERichEditMemoryStorage::~CERichEditMemoryStorage()
-{}
+CERichEditMemoryStorage::~CERichEditMemoryStorage() {
+}
 
 void CERichEditMemoryStorage::ClearValues() {
   ClearBuffer();

@@ -6,41 +6,37 @@
 #include "abstract_container.h"
 #include "message.h"
 
-class MessagesContainer : public AbstractContainer
-{
-public:
+class MessagesContainer : public AbstractContainer {
+ public:
+
   MessagesContainer();
   virtual ~MessagesContainer();
 
-  void AddMessage( LPCWSTR lp_strMessage, const TYPE_MESSAGE_ICON entryType = MICON_INFO );
-  void AddListCtrlColumns( CEListCtrl* listCtrlPtr, const BOOL twoColumns = TRUE );
-  virtual void SetColumnsWidth( LPELISTCTRL, int = 0 );
-  virtual LPENTRY GetNew( const TYPE_ENTRY );
+  void AddMessage(LPCWSTR lp_strMessage, const TYPE_MESSAGE_ICON entryType = MICON_INFO);
+  void AddListCtrlColumns(CEListCtrl* listCtrlPtr, const BOOL twoColumns = TRUE);
+  virtual void SetColumnsWidth(LPELISTCTRL, int = 0);
+  virtual LPENTRY GetNew(const TYPE_ENTRY);
 
-  std::recursive_mutex* GetCriticalSection()
-  {
+  std::recursive_mutex* GetCriticalSection() {
     return &mutex_;
   }
 
-  void CleanUp( const LPELISTCTRL );
-  void AutoAdd( const LPELISTCTRL lp_mfcList );
+  void CleanUp(const LPELISTCTRL);
+  void AutoAdd(const LPELISTCTRL lp_mfcList);
 
-  BOOL MessagesContainer::IsUpdated()
-  {
+  BOOL MessagesContainer::IsUpdated() {
     return m_boolUpdated;
   }
 
-  void MessagesContainer::ResetUpdated()
-  {
+  void MessagesContainer::ResetUpdated() {
     m_boolUpdated = FALSE;
   }
 
-protected:
+ protected:
 
   BOOL m_boolUpdated;
   int m_intLastIndex;
   std::recursive_mutex mutex_;
-
 };
 
 typedef MessagesContainer* LPMESSAGESCONTAINER;

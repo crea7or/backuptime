@@ -3,53 +3,49 @@
 
 #include "action.h"
 
-class ActionPower : public Action
-{
-public:
+class ActionPower : public Action {
+ public:
+
   ActionPower();
   virtual ~ActionPower();
 
   LPENTRY GetNewCopy();
 
-  virtual BOOL StartAction( const Job* );
-  virtual BOOL Edit( DWORD );
+  virtual BOOL StartAction(const Job*);
+  virtual BOOL Edit(DWORD);
 
-  BOOL IsHibernate()
-  {
+  BOOL IsHibernate() {
     return m_boolHibernate;
   };
-  BOOL IsForce()
-  {
+
+  BOOL IsForce() {
     return m_boolForce;
   };
-  UINT GetOperation()
-  {
+
+  UINT GetOperation() {
     return m_uintOperation;
   };
 
-  void SetHibernate( BOOL l_boolHibernate )
-  {
+  void SetHibernate(BOOL l_boolHibernate) {
     m_boolHibernate = l_boolHibernate;
   };
-  void SetForce( BOOL l_boolForce )
-  {
+
+  void SetForce(BOOL l_boolForce) {
     m_boolForce = l_boolForce;
   };
-  void SetOperation( UINT l_uintOperation )
-  {
+
+  void SetOperation(UINT l_uintOperation) {
     m_uintOperation = l_uintOperation;
   };
 
-  virtual bool Save( picojson::object& entryObject );
-  virtual bool Load( picojson::object& entryObject );
+  virtual bool Save(picojson::object& entryObject);
+  virtual bool Load(picojson::object& entryObject);
 
-protected:
+ protected:
 
   BOOL m_boolHibernate;
   BOOL m_boolForce;
   UINT m_uintOperation;
-
-
 };
 
 typedef ActionPower* LPACTIONPOWER;

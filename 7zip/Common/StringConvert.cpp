@@ -1,6 +1,6 @@
 // Common/StringConvert.cpp
 
-#include "StdAfx.h"
+#include "stdafx.h"
 
 #include "StringConvert.h"
 
@@ -9,51 +9,43 @@
 #endif
 
 #ifdef _WIN32
-UString MultiByteToUnicodeString( const AString &srcString, UINT codePage )
-{
+UString MultiByteToUnicodeString(const AString& srcString, UINT codePage) {
   UString resultString;
-  if ( !srcString.IsEmpty())
-  {
-    int numChars = MultiByteToWideChar( codePage, 0, srcString,
-                                        srcString.Length(), resultString.GetBuffer( srcString.Length()),
-                                        srcString.Length() + 1 );
-    if ( numChars == 0 )
+  if (!srcString.IsEmpty()) {
+    int numChars =
+        MultiByteToWideChar(codePage, 0, srcString, srcString.Length(), resultString.GetBuffer(srcString.Length()), srcString.Length() + 1);
+    if (numChars == 0)
       throw 282228;
-    resultString.ReleaseBuffer( numChars );
+    resultString.ReleaseBuffer(numChars);
   }
   return resultString;
 }
 
-AString UnicodeStringToMultiByte( const UString &s, UINT codePage, char defaultChar, bool &defaultCharWasUsed )
-{
+AString UnicodeStringToMultiByte(const UString& s, UINT codePage, char defaultChar, bool& defaultCharWasUsed) {
   AString dest;
   defaultCharWasUsed = false;
-  if ( !s.IsEmpty())
-  {
+  if (!s.IsEmpty()) {
     int numRequiredBytes = s.Length() * 2;
     BOOL defUsed;
-    int numChars = WideCharToMultiByte( codePage, 0, s, s.Length(),
-                                        dest.GetBuffer( numRequiredBytes ), numRequiredBytes + 1,
-                                        &defaultChar, &defUsed );
-    defaultCharWasUsed = ( defUsed != FALSE );
-    if ( numChars == 0 )
+    int numChars =
+        WideCharToMultiByte(codePage, 0, s, s.Length(), dest.GetBuffer(numRequiredBytes), numRequiredBytes + 1, &defaultChar, &defUsed);
+    defaultCharWasUsed = (defUsed != FALSE);
+    if (numChars == 0)
       throw 282229;
-    dest.ReleaseBuffer( numChars );
+    dest.ReleaseBuffer(numChars);
   }
   return dest;
 }
 
-AString UnicodeStringToMultiByte( const UString &srcString, UINT codePage )
-{
+AString UnicodeStringToMultiByte(const UString& srcString, UINT codePage) {
   bool defaultCharWasUsed;
-  return UnicodeStringToMultiByte( srcString, codePage, '_', defaultCharWasUsed );
+  return UnicodeStringToMultiByte(srcString, codePage, '_', defaultCharWasUsed);
 }
 
 #ifndef UNDER_CE
-AString SystemStringToOemString( const CSysString &srcString )
-{
+AString SystemStringToOemString(const CSysString& srcString) {
   AString result;
-  CharToOem( srcString, result.GetBuffer( srcString.Length() * 2 ));
+  CharToOem(srcString, result.GetBuffer(srcString.Length() * 2));
   result.ReleaseBuffer();
   return result;
 }
@@ -61,11 +53,10 @@ AString SystemStringToOemString( const CSysString &srcString )
 
 #else
 
-UString MultiByteToUnicodeString( const AString &srcString, UINT codePage )
-{
+UString MultiByteToUnicodeString(const AString& srcString, UINT codePage) {
   UString resultString;
-  for ( int i = 0; i < srcString.Length(); i++ )
-    resultString += wchar_t( srcString[ i ] );
+  for (int i = 0; i < srcString.Length(); i++)
+    resultString += wchar_t(srcString[i]);
   /*
   if (!srcString.IsEmpty())
   {
@@ -77,11 +68,10 @@ UString MultiByteToUnicodeString( const AString &srcString, UINT codePage )
   return resultString;
 }
 
-AString UnicodeStringToMultiByte( const UString &srcString, UINT codePage )
-{
+AString UnicodeStringToMultiByte(const UString& srcString, UINT codePage) {
   AString resultString;
-  for ( int i = 0; i < srcString.Length(); i++ )
-    resultString += char( srcString[ i ] );
+  for (int i = 0; i < srcString.Length(); i++)
+    resultString += char(srcString[i]);
   /*
   if (!srcString.IsEmpty())
   {

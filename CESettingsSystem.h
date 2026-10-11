@@ -4,9 +4,9 @@
 
 #include "CESettings.h"
 
-class CESettingsSystem : public CESettings
-{
-public:
+class CESettingsSystem : public CESettings {
+ public:
+
   CESettingsSystem();
   virtual ~CESettingsSystem();
 
@@ -25,5 +25,4 @@ public:
   DWORD m_dwordCheckedBuild;
 
   CString m_csUpdateSavePath;
-
 };

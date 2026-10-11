@@ -8,24 +8,23 @@
 
 #include "job.h"
 
-class JobsContainer
-{
-public:
+class JobsContainer {
+ public:
+
   JobsContainer();
   virtual ~JobsContainer();
 
-  void StartNew( const LPSCHEDULE lp_ceSchedule );
+  void StartNew(Schedule* schedule);
   void FreeMemory();
   int GetSize();
   void WaitForAll();
 
-protected:
+ protected:
 
-  static UINT StartTheThread( LPVOID lp_voidWork );
+  static UINT StartTheThread(LPVOID lp_voidWork);
 
   std::recursive_mutex mutex_;
   std::vector<std::unique_ptr<Job>> jobs_;
-
 };
 
 typedef JobsContainer* LPJOBSCONTAINER;

@@ -3,27 +3,26 @@
 
 #include "action.h"
 
-class ActionExecute : public Action
-{
-public:
+class ActionExecute : public Action {
+ public:
+
   ActionExecute();
   virtual ~ActionExecute();
 
   LPENTRY GetNewCopy();
 
-  virtual BOOL StartAction( const Job* );
-  virtual BOOL Edit( DWORD );
+  virtual BOOL StartAction(const Job*);
+  virtual BOOL Edit(DWORD);
 
   LPCWSTR GetArguments();
-  void SetArguments( LPCWSTR );
+  void SetArguments(LPCWSTR);
 
-  virtual bool Save( picojson::object& entryObject );
-  virtual bool Load( picojson::object& entryObject );
+  virtual bool Save(picojson::object& entryObject);
+  virtual bool Load(picojson::object& entryObject);
 
-protected:
+ protected:
 
   std::wstring m_csArguments;
-
 };
 
 typedef ActionExecute* LPACTIONEXECUTE;

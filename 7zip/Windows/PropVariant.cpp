@@ -1,6 +1,6 @@
 // Windows/PropVariant.cpp
 
-#include "StdAfx.h"
+#include "stdafx.h"
 
 #include "PropVariant.h"
 
@@ -9,86 +9,71 @@
 namespace NWindows {
 namespace NCOM {
 
-CPropVariant::CPropVariant(const PROPVARIANT& varSrc)
-{
+CPropVariant::CPropVariant(const PROPVARIANT& varSrc) {
   vt = VT_EMPTY;
   InternalCopy(&varSrc);
 }
 
-CPropVariant::CPropVariant(const CPropVariant& varSrc)
-{
+CPropVariant::CPropVariant(const CPropVariant& varSrc) {
   vt = VT_EMPTY;
   InternalCopy(&varSrc);
 }
 
-CPropVariant::CPropVariant(BSTR bstrSrc)
-{
+CPropVariant::CPropVariant(BSTR bstrSrc) {
   vt = VT_EMPTY;
   *this = bstrSrc;
 }
 
-CPropVariant::CPropVariant(LPCOLESTR lpszSrc)
-{
+CPropVariant::CPropVariant(LPCOLESTR lpszSrc) {
   vt = VT_EMPTY;
   *this = lpszSrc;
 }
 
-CPropVariant& CPropVariant::operator=(const CPropVariant& varSrc)
-{
-  InternalCopy(&varSrc);
-  return *this;
-}
-CPropVariant& CPropVariant::operator=(const PROPVARIANT& varSrc)
-{
+CPropVariant& CPropVariant::operator=(const CPropVariant& varSrc) {
   InternalCopy(&varSrc);
   return *this;
 }
 
-CPropVariant& CPropVariant::operator=(BSTR bstrSrc)
-{
+CPropVariant& CPropVariant::operator=(const PROPVARIANT& varSrc) {
+  InternalCopy(&varSrc);
+  return *this;
+}
+
+CPropVariant& CPropVariant::operator=(BSTR bstrSrc) {
   *this = (LPCOLESTR)bstrSrc;
   return *this;
 }
 
-CPropVariant& CPropVariant::operator=(LPCOLESTR lpszSrc)
-{
+CPropVariant& CPropVariant::operator=(LPCOLESTR lpszSrc) {
   InternalClear();
   vt = VT_BSTR;
   wReserved1 = 0;
   bstrVal = ::SysAllocString(lpszSrc);
-  if (bstrVal == NULL && lpszSrc != NULL)
-  {
+  if (bstrVal == NULL && lpszSrc != NULL) {
     vt = VT_ERROR;
     scode = E_OUTOFMEMORY;
   }
   return *this;
 }
 
-
-CPropVariant& CPropVariant::operator=(const char *s)
-{
+CPropVariant& CPropVariant::operator=(const char* s) {
   InternalClear();
   vt = VT_BSTR;
   wReserved1 = 0;
   UINT len = (UINT)strlen(s);
   bstrVal = ::SysAllocStringByteLen(0, (UINT)len * sizeof(OLECHAR));
-  if (bstrVal == NULL)
-  {
+  if (bstrVal == NULL) {
     vt = VT_ERROR;
     scode = E_OUTOFMEMORY;
-  }
-  else
-  {
+  } else {
     for (UINT i = 0; i <= len; i++)
       bstrVal[i] = s[i];
   }
   return *this;
 }
 
-CPropVariant& CPropVariant::operator=(bool bSrc)
-{
-  if (vt != VT_BOOL)
-  {
+CPropVariant& CPropVariant::operator=(bool bSrc) {
+  if (vt != VT_BOOL) {
     InternalClear();
     vt = VT_BOOL;
   }
@@ -96,10 +81,8 @@ CPropVariant& CPropVariant::operator=(bool bSrc)
   return *this;
 }
 
-CPropVariant& CPropVariant::operator=(UInt32 value)
-{
-  if (vt != VT_UI4)
-  {
+CPropVariant& CPropVariant::operator=(UInt32 value) {
+  if (vt != VT_UI4) {
     InternalClear();
     vt = VT_UI4;
   }
@@ -107,10 +90,8 @@ CPropVariant& CPropVariant::operator=(UInt32 value)
   return *this;
 }
 
-CPropVariant& CPropVariant::operator=(UInt64 value)
-{
-  if (vt != VT_UI8)
-  {
+CPropVariant& CPropVariant::operator=(UInt64 value) {
+  if (vt != VT_UI8) {
     InternalClear();
     vt = VT_UI8;
   }
@@ -118,10 +99,8 @@ CPropVariant& CPropVariant::operator=(UInt64 value)
   return *this;
 }
 
-CPropVariant& CPropVariant::operator=(const FILETIME &value)
-{
-  if (vt != VT_FILETIME)
-  {
+CPropVariant& CPropVariant::operator=(const FILETIME& value) {
+  if (vt != VT_FILETIME) {
     InternalClear();
     vt = VT_FILETIME;
   }
@@ -129,10 +108,8 @@ CPropVariant& CPropVariant::operator=(const FILETIME &value)
   return *this;
 }
 
-CPropVariant& CPropVariant::operator=(Int32 value)
-{
-  if (vt != VT_I4)
-  {
+CPropVariant& CPropVariant::operator=(Int32 value) {
+  if (vt != VT_I4) {
     InternalClear();
     vt = VT_I4;
   }
@@ -141,10 +118,8 @@ CPropVariant& CPropVariant::operator=(Int32 value)
   return *this;
 }
 
-CPropVariant& CPropVariant::operator=(Byte value)
-{
-  if (vt != VT_UI1)
-  {
+CPropVariant& CPropVariant::operator=(Byte value) {
+  if (vt != VT_UI1) {
     InternalClear();
     vt = VT_UI1;
   }
@@ -152,10 +127,8 @@ CPropVariant& CPropVariant::operator=(Byte value)
   return *this;
 }
 
-CPropVariant& CPropVariant::operator=(Int16 value)
-{
-  if (vt != VT_I2)
-  {
+CPropVariant& CPropVariant::operator=(Int16 value) {
+  if (vt != VT_I2) {
     InternalClear();
     vt = VT_I2;
   }
@@ -176,10 +149,8 @@ CPropVariant& CPropVariant::operator=(LONG value)
 }
 */
 
-static HRESULT MyPropVariantClear(PROPVARIANT *propVariant)
-{
-  switch(propVariant->vt)
-  {
+static HRESULT MyPropVariantClear(PROPVARIANT* propVariant) {
+  switch (propVariant->vt) {
     case VT_UI1:
     case VT_I1:
     case VT_I2:
@@ -200,19 +171,16 @@ static HRESULT MyPropVariantClear(PROPVARIANT *propVariant)
       propVariant->wReserved1 = 0;
       return S_OK;
   }
-  return ::VariantClear((VARIANTARG *)propVariant);
+  return ::VariantClear((VARIANTARG*)propVariant);
 }
 
-HRESULT CPropVariant::Clear()
-{
+HRESULT CPropVariant::Clear() {
   return MyPropVariantClear(this);
 }
 
-HRESULT CPropVariant::Copy(const PROPVARIANT* pSrc)
-{
-  ::VariantClear((tagVARIANT *)this);
-  switch(pSrc->vt)
-  {
+HRESULT CPropVariant::Copy(const PROPVARIANT* pSrc) {
+  ::VariantClear((tagVARIANT*)this);
+  switch (pSrc->vt) {
     case VT_UI1:
     case VT_I1:
     case VT_I2:
@@ -232,12 +200,10 @@ HRESULT CPropVariant::Copy(const PROPVARIANT* pSrc)
       memmove((PROPVARIANT*)this, pSrc, sizeof(PROPVARIANT));
       return S_OK;
   }
-  return ::VariantCopy((tagVARIANT *)this, (tagVARIANT *)(pSrc));
+  return ::VariantCopy((tagVARIANT*)this, (tagVARIANT*)(pSrc));
 }
 
-
-HRESULT CPropVariant::Attach(PROPVARIANT* pSrc)
-{
+HRESULT CPropVariant::Attach(PROPVARIANT* pSrc) {
   HRESULT hr = Clear();
   if (FAILED(hr))
     return hr;
@@ -246,8 +212,7 @@ HRESULT CPropVariant::Attach(PROPVARIANT* pSrc)
   return S_OK;
 }
 
-HRESULT CPropVariant::Detach(PROPVARIANT* pDest)
-{
+HRESULT CPropVariant::Detach(PROPVARIANT* pDest) {
   HRESULT hr = MyPropVariantClear(pDest);
   if (FAILED(hr))
     return hr;
@@ -256,33 +221,27 @@ HRESULT CPropVariant::Detach(PROPVARIANT* pDest)
   return S_OK;
 }
 
-HRESULT CPropVariant::InternalClear()
-{
+HRESULT CPropVariant::InternalClear() {
   HRESULT hr = Clear();
-  if (FAILED(hr))
-  {
+  if (FAILED(hr)) {
     vt = VT_ERROR;
     scode = hr;
   }
   return hr;
 }
 
-void CPropVariant::InternalCopy(const PROPVARIANT* pSrc)
-{
+void CPropVariant::InternalCopy(const PROPVARIANT* pSrc) {
   HRESULT hr = Copy(pSrc);
-  if (FAILED(hr))
-  {
+  if (FAILED(hr)) {
     vt = VT_ERROR;
     scode = hr;
   }
 }
 
-int CPropVariant::Compare(const CPropVariant &a)
-{
+int CPropVariant::Compare(const CPropVariant& a) {
   if (vt != a.vt)
-    return 0; // it's mean some bug
-  switch (vt)
-  {
+    return 0;  // it's mean some bug
+  switch (vt) {
     case VT_EMPTY:
       return 0;
 
@@ -321,7 +280,7 @@ int CPropVariant::Compare(const CPropVariant &a)
     case VT_FILETIME:
       return ::CompareFileTime(&filetime, &a.filetime);
     case VT_BSTR:
-      return 0; // Not implemented
+      return 0;  // Not implemented
       // return MyCompare(aPropVarint.cVal);
 
     default:
@@ -329,4 +288,5 @@ int CPropVariant::Compare(const CPropVariant &a)
   }
 }
 
-}}
+}  // namespace NCOM
+}  // namespace NWindows

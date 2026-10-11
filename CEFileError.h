@@ -4,9 +4,9 @@
 
 #include "CEError.h"
 
-class CEFileError : public CEError
-{
-public:
-  CEFileError( LPCWSTR lp_strFile = NULL, LPCWSTR lp_strFunc = NULL );
+class CEFileError : public CEError {
+ public:
+
+  CEFileError(LPCWSTR lp_strFile = NULL, LPCWSTR lp_strFunc = NULL);
   virtual ~CEFileError();
 };

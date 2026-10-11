@@ -2,26 +2,25 @@
 
 #include <stddef.h>
 
-namespace TimeUtils
+namespace TimeUtils {
+void UnixTimeToFileTime(__time64_t t, LPFILETIME pft);
+void UnixTimeToSystemTime(__time64_t t, LPSYSTEMTIME pst);
+uint64_t SystemTimeToUnixTime(const SYSTEMTIME& st);
+
+/*
+void FileTimeToUnixTime( LPFILETIME pft, __time64_t t )
 {
-  void UnixTimeToFileTime( __time64_t t, LPFILETIME pft );
-  void UnixTimeToSystemTime( __time64_t t, LPSYSTEMTIME pst );
-  uint64_t SystemTimeToUnixTime( const SYSTEMTIME& st );
-
-  /*
-  void FileTimeToUnixTime( LPFILETIME pft, __time64_t t )
-  {
-    uint64_t ll;
-    ll = Int32x32To64( t, 10000000 ) + 116444736000000000;
-    pft->dwLowDateTime = ( DWORD )ll;
-    pft->dwHighDateTime = ll >> 32;
-  }
-
-  void SystemTimeToUnixTime( LPSYSTEMTIME pst, __time64_t t )
-  {
-    FILETIME ft;
-    UnixTimeToFileTime( t, &ft );
-    FileTimeToSystemTime( &ft, pst );
-  }
-  */
+  uint64_t ll;
+  ll = Int32x32To64( t, 10000000 ) + 116444736000000000;
+  pft->dwLowDateTime = ( DWORD )ll;
+  pft->dwHighDateTime = ll >> 32;
 }
+
+void SystemTimeToUnixTime( LPSYSTEMTIME pst, __time64_t t )
+{
+  FILETIME ft;
+  UnixTimeToFileTime( t, &ft );
+  FileTimeToSystemTime( &ft, pst );
+}
+*/
+}  // namespace TimeUtils

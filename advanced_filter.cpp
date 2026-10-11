@@ -1,5 +1,6 @@
 // Document modified at : Wednesday, May 05, 2010 11:44:39 PM , by user : Pavel Sokolov , from computer : CREA7OR
 #include "stdafx.h"
+
 #include "advanced_filter.h"
 
 #ifdef _DEBUG
@@ -10,8 +11,7 @@ static char THIS_FILE[] = __FILE__;
 
 #define ADVANCED_FILTER_VERSION 0
 
-AdvancedFilter::AdvancedFilter()
-{
+AdvancedFilter::AdvancedFilter() {
   m_boolOnlyNewAndModified = FALSE;
 
   m_dwordCopyFullSourceEveryValue = 0;
@@ -26,16 +26,15 @@ AdvancedFilter::AdvancedFilter()
   m_boolNextFullBackup = FALSE;
 }
 
-AdvancedFilter::~AdvancedFilter()
-{}
+AdvancedFilter::~AdvancedFilter() {
+}
 
-AdvancedFilter::AdvancedFilter( const AdvancedFilter &actionObject ) // copy
+AdvancedFilter::AdvancedFilter(const AdvancedFilter& actionObject)  // copy
 {
   *this = actionObject;
 }
 
-AdvancedFilter& AdvancedFilter::operator=( const AdvancedFilter & actionObject )
-{
+AdvancedFilter& AdvancedFilter::operator=(const AdvancedFilter& actionObject) {
   m_dwordCopyFullSourceEveryValue = actionObject.m_dwordCopyFullSourceEveryValue;
   m_dwordCopyFullSourceEveryType = actionObject.m_dwordCopyFullSourceEveryType;
 
@@ -43,50 +42,44 @@ AdvancedFilter& AdvancedFilter::operator=( const AdvancedFilter & actionObject )
   m_boolOnlyNewAndModified = actionObject.m_boolOnlyNewAndModified;
   m_stTimeOfLastBackup = actionObject.m_stTimeOfLastBackup;
 
-  mp_ceAdvancedFilterParentCopy = LPADVANCEDFILTER( &actionObject );
+  mp_ceAdvancedFilterParentCopy = LPADVANCEDFILTER(&actionObject);
 
   return *this;
 }
 
-bool AdvancedFilter::Save( picojson::object& entryObject )
-{
-  entryObject[ "only_new_and_modified" ] = picojson::value( m_boolOnlyNewAndModified ? true : false );
-  entryObject[ "copy_full_source_every_value" ] = picojson::value(( int64_t )m_dwordCopyFullSourceEveryValue );
-  entryObject[ "copy_full_source_every_type" ] = picojson::value(( int64_t )m_dwordCopyFullSourceEveryType );
-  entryObject[ "backups_since_full_source" ] = picojson::value(( int64_t )m_dwordBackupsSinceFullSource );
+bool AdvancedFilter::Save(picojson::object& entryObject) {
+  entryObject["only_new_and_modified"] = picojson::value(m_boolOnlyNewAndModified ? true : false);
+  entryObject["copy_full_source_every_value"] = picojson::value((int64_t)m_dwordCopyFullSourceEveryValue);
+  entryObject["copy_full_source_every_type"] = picojson::value((int64_t)m_dwordCopyFullSourceEveryType);
+  entryObject["backups_since_full_source"] = picojson::value((int64_t)m_dwordBackupsSinceFullSource);
 
-  uint64_t fileTime = ( uint64_t )m_stTimeOfLastBackup.dwHighDateTime << 32 || m_stTimeOfLastBackup.dwLowDateTime;
-  entryObject[ "time_of_last_backup" ] = picojson::value(( int64_t )fileTime );
-
-  return true;
-}
-
-bool AdvancedFilter::Load( picojson::object& entryObject )
-{
-  m_boolOnlyNewAndModified = ( BOOL )picojson::getBool( entryObject, "only_new_and_modified", false );
-  m_dwordCopyFullSourceEveryValue = ( DWORD )picojson::getInt64( entryObject, "copy_full_source_every_value", 0 );
-  m_dwordCopyFullSourceEveryType = ( DWORD )picojson::getInt64( entryObject, "copy_full_source_every_type", 0 );
-  m_dwordBackupsSinceFullSource = ( DWORD )picojson::getInt64( entryObject, "backups_since_full_source", 0 );
-
-  uint64_t fileTime = ( uint64_t )picojson::getInt64( entryObject, "time_of_last_backup", 0 );
-  m_stTimeOfLastBackup.dwHighDateTime = ( DWORD )( fileTime >> 32 );
-  m_stTimeOfLastBackup.dwLowDateTime = ( DWORD )( fileTime & 0xFFFFFFFF );
+  uint64_t fileTime = (uint64_t)m_stTimeOfLastBackup.dwHighDateTime << 32 || m_stTimeOfLastBackup.dwLowDateTime;
+  entryObject["time_of_last_backup"] = picojson::value((int64_t)fileTime);
 
   return true;
 }
 
-void AdvancedFilter::CalculateFullBackup( FILETIME* lp_stCurrentFileTime )
-{
+bool AdvancedFilter::Load(picojson::object& entryObject) {
+  m_boolOnlyNewAndModified = (BOOL)picojson::getBool(entryObject, "only_new_and_modified", false);
+  m_dwordCopyFullSourceEveryValue = (DWORD)picojson::getInt64(entryObject, "copy_full_source_every_value", 0);
+  m_dwordCopyFullSourceEveryType = (DWORD)picojson::getInt64(entryObject, "copy_full_source_every_type", 0);
+  m_dwordBackupsSinceFullSource = (DWORD)picojson::getInt64(entryObject, "backups_since_full_source", 0);
+
+  uint64_t fileTime = (uint64_t)picojson::getInt64(entryObject, "time_of_last_backup", 0);
+  m_stTimeOfLastBackup.dwHighDateTime = (DWORD)(fileTime >> 32);
+  m_stTimeOfLastBackup.dwLowDateTime = (DWORD)(fileTime & 0xFFFFFFFF);
+
+  return true;
+}
+
+void AdvancedFilter::CalculateFullBackup(FILETIME* lp_stCurrentFileTime) {
   DWORD l_dwordFullBackUpSeconds = 0;
   // precalculate time of next backup
   m_boolNextFullBackup = FALSE;
-  if ( m_dwordCopyFullSourceEveryValue != 0 )
-  {
-    switch ( m_dwordCopyFullSourceEveryType )
-    {
+  if (m_dwordCopyFullSourceEveryValue != 0) {
+    switch (m_dwordCopyFullSourceEveryType) {
       case enTYPE_BACKUPS_COUNT:
-        if ( m_dwordBackupsSinceFullSource >= m_dwordCopyFullSourceEveryValue )
-        {
+        if (m_dwordBackupsSinceFullSource >= m_dwordCopyFullSourceEveryValue) {
           m_boolNextFullBackup = TRUE;
         }
         break;
@@ -101,15 +94,13 @@ void AdvancedFilter::CalculateFullBackup( FILETIME* lp_stCurrentFileTime )
         break;
     }
 
-    if ( l_dwordFullBackUpSeconds > 0 )
-    {
+    if (l_dwordFullBackUpSeconds > 0) {
 
-      CTime l_mfcTimeOfNextBackup( m_stTimeOfLastBackup );
-      CTimeSpan l_mfcTimeSpan( l_dwordFullBackUpSeconds );
+      CTime l_mfcTimeOfNextBackup(m_stTimeOfLastBackup);
+      CTimeSpan l_mfcTimeSpan(l_dwordFullBackUpSeconds);
       l_mfcTimeOfNextBackup = l_mfcTimeOfNextBackup + l_mfcTimeSpan;
-      CTime l_mfcTimeNow( *lp_stCurrentFileTime );
-      if ( l_mfcTimeOfNextBackup >= l_mfcTimeNow )
-      {
+      CTime l_mfcTimeNow(*lp_stCurrentFileTime);
+      if (l_mfcTimeOfNextBackup >= l_mfcTimeNow) {
         m_boolNextFullBackup = TRUE;
       }
     }
@@ -117,31 +108,23 @@ void AdvancedFilter::CalculateFullBackup( FILETIME* lp_stCurrentFileTime )
   // precalculate time of next backup
 }
 
-void AdvancedFilter::UpdateValues( FILETIME* lp_stCurrentFileTime )
-{
+void AdvancedFilter::UpdateValues(FILETIME* lp_stCurrentFileTime) {
   m_stTimeOfLastBackup = *lp_stCurrentFileTime;
-  if ( m_dwordCopyFullSourceEveryValue != 0 && m_dwordCopyFullSourceEveryType == enTYPE_BACKUPS_COUNT )
-  {
+  if (m_dwordCopyFullSourceEveryValue != 0 && m_dwordCopyFullSourceEveryType == enTYPE_BACKUPS_COUNT) {
     // full backups enabled
-    if ( m_dwordCopyFullSourceEveryValue == m_dwordBackupsSinceFullSource )
-    {
+    if (m_dwordCopyFullSourceEveryValue == m_dwordBackupsSinceFullSource) {
       m_dwordBackupsSinceFullSource = 0;
-    }
-    else
-    {
+    } else {
       m_dwordBackupsSinceFullSource++;
     }
-  }
-  else
-  {
-    //full backups disabled
+  } else {
+    // full backups disabled
     m_dwordBackupsSinceFullSource = 0;
   }
 
   // few variables (time & cnt ) should be saved to the real copyaction!!!!!!!!!!!!!!!
-  if ( mp_ceAdvancedFilterParentCopy != NULL )
-  {
-    mp_ceAdvancedFilterParentCopy->SetTimeOfLastBackup( &m_stTimeOfLastBackup );
-    mp_ceAdvancedFilterParentCopy->SetBackupsSinceFullSource( m_dwordBackupsSinceFullSource );
+  if (mp_ceAdvancedFilterParentCopy != NULL) {
+    mp_ceAdvancedFilterParentCopy->SetTimeOfLastBackup(&m_stTimeOfLastBackup);
+    mp_ceAdvancedFilterParentCopy->SetBackupsSinceFullSource(m_dwordBackupsSinceFullSource);
   }
 }

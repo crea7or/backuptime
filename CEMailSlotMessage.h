@@ -2,43 +2,41 @@
 // CEMailSlotMessage.h: interface for the CEMailSlotMessage class.
 #pragma once
 
-class CEMailSlotMessage
-{
-public:
-	CEMailSlotMessage();
-	~CEMailSlotMessage();
+class CEMailSlotMessage {
+ public:
 
-	LPCTSTR GetMessage();
-	LPCTSTR GetFrom();
-	LPCTSTR GetTo();
-	LPBYTE GetBuffer();
-	DWORD GetBufferSize();
+  CEMailSlotMessage();
+  ~CEMailSlotMessage();
 
-	void SetMessage( LPCTSTR );
-	void SetFrom( LPCTSTR );
-	void SetTo( LPCTSTR );
+  LPCTSTR GetMessage();
+  LPCTSTR GetFrom();
+  LPCTSTR GetTo();
+  LPBYTE GetBuffer();
+  DWORD GetBufferSize();
 
-	LPBYTE SetBufferSize( const DWORD l_dwordSize );
+  void SetMessage(LPCTSTR);
+  void SetFrom(LPCTSTR);
+  void SetTo(LPCTSTR);
 
-	BOOL TextToBuffer();
-	BOOL BufferToText();
+  LPBYTE SetBufferSize(const DWORD l_dwordSize);
 
-protected:
+  BOOL TextToBuffer();
+  BOOL BufferToText();
 
-	void AllocateBuffer( const DWORD l_dwordSize );
-	void FreeBuffer();
+ protected:
 
-//	BOOL TextLineToBuffer( LPSTRING lp_csString, LPBYTE lp_byteBuffrer, DWORD l_dwordBufferLength, DWORD& l_dwordNumber );
-	BOOL TextLineToBuffer( LPSTR lp_strString, LPBYTE lp_byteBuffrer, DWORD l_dwordBufferLength, DWORD& l_dwordNumber );
-	BOOL BufferToTextLine( LPSTRING lp_csString, LPBYTE lp_byteBuffrer, DWORD l_dwordBufferLength, DWORD& l_dwordNumber );
+  void AllocateBuffer(const DWORD l_dwordSize);
+  void FreeBuffer();
 
-	CString m_csMessage;
-	CString m_csFrom;
-	CString m_csTo;
-	LPBYTE mp_byteBuffer;
-	DWORD m_dwordBufferSize;
+  //	BOOL TextLineToBuffer( LPSTRING lp_csString, LPBYTE lp_byteBuffrer, DWORD l_dwordBufferLength, DWORD& l_dwordNumber );
+  BOOL TextLineToBuffer(LPSTR lp_strString, LPBYTE lp_byteBuffrer, DWORD l_dwordBufferLength, DWORD& l_dwordNumber);
+  BOOL BufferToTextLine(LPSTRING lp_csString, LPBYTE lp_byteBuffrer, DWORD l_dwordBufferLength, DWORD& l_dwordNumber);
 
+  CString m_csMessage;
+  CString m_csFrom;
+  CString m_csTo;
+  LPBYTE mp_byteBuffer;
+  DWORD m_dwordBufferSize;
 };
-
 
 typedef CEMailSlotMessage* LPMAILSLOTMESSAGE;

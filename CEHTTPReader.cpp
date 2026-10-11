@@ -1,9 +1,9 @@
 #include "stdafx.h"
 
+#include "CEHTTPReader.h"
+
 #include <algorithm>
 #include <memory>
-
-#include "CEHTTPReader.h"
 
 namespace {
 using InternetHandle = std::unique_ptr<void, decltype(&InternetCloseHandle)>;
@@ -13,7 +13,8 @@ CEHTTPReader::CEHTTPReader() {
   SetUserAgent(BACKUPTIME);
 }
 
-CEHTTPReader::~CEHTTPReader() {}
+CEHTTPReader::~CEHTTPReader() {
+}
 
 DWORD CEHTTPReader::GetInternetFileIntoMemory(LPCWSTR url) {
   if (GetBufferSize() == 0) {

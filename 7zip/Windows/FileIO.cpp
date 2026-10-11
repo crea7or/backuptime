@@ -1,6 +1,6 @@
 // Windows/FileIO.cpp
 
-#include "StdAfx.h"
+#include "stdafx.h"
 
 #include "FileIO.h"
 
@@ -19,17 +19,16 @@ namespace NWindows {
 namespace NFile {
 
 #ifdef SUPPORT_DEVICE_FILE
-bool IsDeviceName(LPCWSTR n)
-{
-  #ifdef UNDER_CE
+bool IsDeviceName(LPCWSTR n) {
+#ifdef UNDER_CE
   int len = (int)MyStringLen(n);
   if (len < 5 || len > 5 || memcmp(n, TEXT("DSK"), 3 * sizeof(TCHAR)) != 0)
     return false;
   if (n[4] != ':')
     return false;
-  // for reading use SG_REQ sg; if (DeviceIoControl(dsk, IOCTL_DISK_READ));
-  #else
-  if (n[0] != '\\' || n[1] != '\\' || n[2] != '.' ||  n[3] != '\\')
+// for reading use SG_REQ sg; if (DeviceIoControl(dsk, IOCTL_DISK_READ));
+#else
+  if (n[0] != '\\' || n[1] != '\\' || n[2] != '.' || n[3] != '\\')
     return false;
   int len = (int)MyStringLen(n);
   if (len == 6 && n[5] == ':')
@@ -39,14 +38,13 @@ bool IsDeviceName(LPCWSTR n)
   for (int i = 17; i < len; i++)
     if (n[i] < '0' || n[i] > '9')
       return false;
-  #endif
+#endif
   return true;
 }
 
 #ifndef _UNICODE
-bool IsDeviceName(LPCWSTR n)
-{
-  if (n[0] != '\\' || n[1] != '\\' || n[2] != '.' ||  n[3] != '\\')
+bool IsDeviceName(LPCWSTR n) {
+  if (n[0] != '\\' || n[1] != '\\' || n[2] != '.' || n[3] != '\\')
     return false;
   int len = (int)wcslen(n);
   if (len == 6 && n[5] == ':')
@@ -66,8 +64,7 @@ bool IsDeviceName(LPCWSTR n)
 #endif
 
 #ifdef WIN_LONG_PATH
-bool GetLongPathBase(LPCWSTR s, UString &res)
-{
+bool GetLongPathBase(LPCWSTR s, UString& res) {
   res.Empty();
   int len = MyStringLen(s);
   wchar_t c = s[0];
@@ -78,21 +75,19 @@ bool GetLongPathBase(LPCWSTR s, UString &res)
   if (len > 3)
     isAbs = (s[1] == L':' && s[2] == L'\\' && (c >= L'a' && c <= L'z' || c >= L'A' && c <= L'Z'));
 
-  if (!isAbs)
-    {
-      DWORD needLength = ::GetCurrentDirectoryW(MAX_PATH + 1, curDir.GetBuffer(MAX_PATH + 1));
-      curDir.ReleaseBuffer();
-      if (needLength == 0 || needLength > MAX_PATH)
-        return false;
-      if (curDir[curDir.Length() - 1] != L'\\')
-        curDir += L'\\';
-    }
+  if (!isAbs) {
+    DWORD needLength = ::GetCurrentDirectoryW(MAX_PATH + 1, curDir.GetBuffer(MAX_PATH + 1));
+    curDir.ReleaseBuffer();
+    if (needLength == 0 || needLength > MAX_PATH)
+      return false;
+    if (curDir[curDir.Length() - 1] != L'\\')
+      curDir += L'\\';
+  }
   res = UString(L"\\\\?\\") + curDir + s;
   return true;
 }
 
-bool GetLongPath(LPCWSTR path, UString &longPath)
-{
+bool GetLongPath(LPCWSTR path, UString& longPath) {
   if (GetLongPathBase(path, longPath))
     return !longPath.IsEmpty();
   return false;
@@ -101,63 +96,57 @@ bool GetLongPath(LPCWSTR path, UString &longPath)
 
 namespace NIO {
 
-CFileBase::~CFileBase() { Close(); }
+CFileBase::~CFileBase() {
+  Close();
+}
 
-bool CFileBase::Create(LPCWSTR fileName, DWORD desiredAccess,
-    DWORD shareMode, DWORD creationDisposition, DWORD flagsAndAttributes)
-{
+bool CFileBase::Create(LPCWSTR fileName, DWORD desiredAccess, DWORD shareMode, DWORD creationDisposition, DWORD flagsAndAttributes) {
   if (!Close())
     return false;
-  _handle = ::CreateFile(fileName, desiredAccess, shareMode,
-      (LPSECURITY_ATTRIBUTES)NULL, creationDisposition,
-      flagsAndAttributes, (HANDLE)NULL);
-  #ifdef WIN_LONG_PATH2
-  if (_handle == INVALID_HANDLE_VALUE)
-  {
+  _handle =
+      ::CreateFile(fileName, desiredAccess, shareMode, (LPSECURITY_ATTRIBUTES)NULL, creationDisposition, flagsAndAttributes, (HANDLE)NULL);
+#ifdef WIN_LONG_PATH2
+  if (_handle == INVALID_HANDLE_VALUE) {
     UString longPath;
     if (GetLongPath(fileName, longPath))
-      _handle = ::CreateFileW(longPath, desiredAccess, shareMode,
-        (LPSECURITY_ATTRIBUTES)NULL, creationDisposition,
-        flagsAndAttributes, (HANDLE)NULL);
+      _handle = ::CreateFileW(
+          longPath, desiredAccess, shareMode, (LPSECURITY_ATTRIBUTES)NULL, creationDisposition, flagsAndAttributes, (HANDLE)NULL);
   }
-  #endif
-  #ifdef SUPPORT_DEVICE_FILE
+#endif
+#ifdef SUPPORT_DEVICE_FILE
   IsDeviceFile = false;
-  #endif
+#endif
   return (_handle != INVALID_HANDLE_VALUE);
 }
 
 #ifndef _UNICODE
-bool CFileBase::Create(LPCWSTR fileName, DWORD desiredAccess,
-    DWORD shareMode, DWORD creationDisposition, DWORD flagsAndAttributes)
-{
+bool CFileBase::Create(LPCWSTR fileName, DWORD desiredAccess, DWORD shareMode, DWORD creationDisposition, DWORD flagsAndAttributes) {
   if (!g_IsNT)
     return Create(UnicodeStringToMultiByte(fileName, ::AreFileApisANSI() ? CP_ACP : CP_OEMCP),
-      desiredAccess, shareMode, creationDisposition, flagsAndAttributes);
+                  desiredAccess,
+                  shareMode,
+                  creationDisposition,
+                  flagsAndAttributes);
   if (!Close())
     return false;
-  _handle = ::CreateFileW(fileName, desiredAccess, shareMode,
-    (LPSECURITY_ATTRIBUTES)NULL, creationDisposition,
-    flagsAndAttributes, (HANDLE)NULL);
-  #ifdef WIN_LONG_PATH
-  if (_handle == INVALID_HANDLE_VALUE)
-  {
+  _handle =
+      ::CreateFileW(fileName, desiredAccess, shareMode, (LPSECURITY_ATTRIBUTES)NULL, creationDisposition, flagsAndAttributes, (HANDLE)NULL);
+#ifdef WIN_LONG_PATH
+  if (_handle == INVALID_HANDLE_VALUE) {
     UString longPath;
     if (GetLongPath(fileName, longPath))
-      _handle = ::CreateFileW(longPath, desiredAccess, shareMode,
-        (LPSECURITY_ATTRIBUTES)NULL, creationDisposition,
-        flagsAndAttributes, (HANDLE)NULL);
+      _handle = ::CreateFileW(
+          longPath, desiredAccess, shareMode, (LPSECURITY_ATTRIBUTES)NULL, creationDisposition, flagsAndAttributes, (HANDLE)NULL);
   }
-  #endif
-  #ifdef SUPPORT_DEVICE_FILE
+#endif
+#ifdef SUPPORT_DEVICE_FILE
   IsDeviceFile = false;
-  #endif
+#endif
   return (_handle != INVALID_HANDLE_VALUE);
 }
 #endif
 
-bool CFileBase::Close()
-{
+bool CFileBase::Close() {
   if (_handle == INVALID_HANDLE_VALUE)
     return true;
   if (!::CloseHandle(_handle))
@@ -166,20 +155,17 @@ bool CFileBase::Close()
   return true;
 }
 
-bool CFileBase::GetPosition(UInt64 &position) const
-{
+bool CFileBase::GetPosition(UInt64& position) const {
   return Seek(0, FILE_CURRENT, position);
 }
 
-bool CFileBase::GetLength(UInt64 &length) const
-{
-  #ifdef SUPPORT_DEVICE_FILE
-  if (IsDeviceFile && LengthDefined)
-  {
+bool CFileBase::GetLength(UInt64& length) const {
+#ifdef SUPPORT_DEVICE_FILE
+  if (IsDeviceFile && LengthDefined) {
     length = Length;
     return true;
   }
-  #endif
+#endif
 
   DWORD sizeHigh;
   DWORD sizeLow = ::GetFileSize(_handle, &sizeHigh);
@@ -190,15 +176,13 @@ bool CFileBase::GetLength(UInt64 &length) const
   return true;
 }
 
-bool CFileBase::Seek(Int64 distanceToMove, DWORD moveMethod, UInt64 &newPosition) const
-{
-  #ifdef SUPPORT_DEVICE_FILE
-  if (IsDeviceFile && LengthDefined && moveMethod == FILE_END)
-  {
+bool CFileBase::Seek(Int64 distanceToMove, DWORD moveMethod, UInt64& newPosition) const {
+#ifdef SUPPORT_DEVICE_FILE
+  if (IsDeviceFile && LengthDefined && moveMethod == FILE_END) {
     distanceToMove += Length;
     moveMethod = FILE_BEGIN;
   }
-  #endif
+#endif
 
   LARGE_INTEGER value;
   value.QuadPart = distanceToMove;
@@ -210,24 +194,20 @@ bool CFileBase::Seek(Int64 distanceToMove, DWORD moveMethod, UInt64 &newPosition
   return true;
 }
 
-bool CFileBase::Seek(UInt64 position, UInt64 &newPosition)
-{
+bool CFileBase::Seek(UInt64 position, UInt64& newPosition) {
   return Seek(position, FILE_BEGIN, newPosition);
 }
 
-bool CFileBase::SeekToBegin()
-{
+bool CFileBase::SeekToBegin() {
   UInt64 newPosition;
   return Seek(0, newPosition);
 }
 
-bool CFileBase::SeekToEnd(UInt64 &newPosition)
-{
+bool CFileBase::SeekToEnd(UInt64& newPosition) {
   return Seek(0, FILE_END, newPosition);
 }
 
-bool CFileBase::GetFileInformation(CByHandleFileInfo &fileInfo) const
-{
+bool CFileBase::GetFileInformation(CByHandleFileInfo& fileInfo) const {
   BY_HANDLE_FILE_INFORMATION winFileInfo;
   if (!::GetFileInformationByHandle(_handle, &winFileInfo))
     return false;
@@ -236,7 +216,7 @@ bool CFileBase::GetFileInformation(CByHandleFileInfo &fileInfo) const
   fileInfo.ATime = winFileInfo.ftLastAccessTime;
   fileInfo.MTime = winFileInfo.ftLastWriteTime;
   fileInfo.VolumeSerialNumber = winFileInfo.dwFileAttributes;
-  fileInfo.Size = (((UInt64)winFileInfo.nFileSizeHigh) << 32) +  winFileInfo.nFileSizeLow;
+  fileInfo.Size = (((UInt64)winFileInfo.nFileSizeHigh) << 32) + winFileInfo.nFileSizeLow;
   fileInfo.NumberOfLinks = winFileInfo.nNumberOfLinks;
   fileInfo.FileIndex = (((UInt64)winFileInfo.nFileIndexHigh) << 32) + winFileInfo.nFileIndexLow;
   return true;
@@ -246,23 +226,20 @@ bool CFileBase::GetFileInformation(CByHandleFileInfo &fileInfo) const
 // CInFile
 
 #ifdef SUPPORT_DEVICE_FILE
-void CInFile::GetDeviceLength()
-{
-  if (_handle != INVALID_HANDLE_VALUE && IsDeviceFile)
-  {
-    #ifdef UNDER_CE
+void CInFile::GetDeviceLength() {
+  if (_handle != INVALID_HANDLE_VALUE && IsDeviceFile) {
+#ifdef UNDER_CE
     LengthDefined = true;
     Length = 128 << 20;
 
-    #else
+#else
     PARTITION_INFORMATION partInfo;
     LengthDefined = true;
     Length = 0;
 
     if (GetPartitionInfo(&partInfo))
       Length = partInfo.PartitionLength.QuadPart;
-    else
-    {
+    else {
       DISK_GEOMETRY geom;
       if (!GetGeometry(&geom))
         if (!GetCdRomGeometry(&geom))
@@ -270,46 +247,48 @@ void CInFile::GetDeviceLength()
       if (LengthDefined)
         Length = geom.Cylinders.QuadPart * geom.TracksPerCylinder * geom.SectorsPerTrack * geom.BytesPerSector;
     }
-    // SeekToBegin();
-    #endif
+// SeekToBegin();
+#endif
   }
 }
 
 // ((desiredAccess & (FILE_WRITE_DATA | FILE_APPEND_DATA | GENERIC_WRITE)) == 0 &&
 
-#define MY_DEVICE_EXTRA_CODE \
+#define MY_DEVICE_EXTRA_CODE             \
   IsDeviceFile = IsDeviceName(fileName); \
   GetDeviceLength();
 #else
 #define MY_DEVICE_EXTRA_CODE
 #endif
 
-bool CInFile::Open(LPCWSTR fileName, DWORD shareMode, DWORD creationDisposition, DWORD flagsAndAttributes)
-{
+bool CInFile::Open(LPCWSTR fileName, DWORD shareMode, DWORD creationDisposition, DWORD flagsAndAttributes) {
   bool res = Create(fileName, GENERIC_READ, shareMode, creationDisposition, flagsAndAttributes);
   MY_DEVICE_EXTRA_CODE
   return res;
 }
 
-bool CInFile::OpenShared(LPCWSTR fileName, bool shareForWrite)
-{ return Open(fileName, FILE_SHARE_READ | (shareForWrite ? FILE_SHARE_WRITE : 0), OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL); }
+bool CInFile::OpenShared(LPCWSTR fileName, bool shareForWrite) {
+  return Open(fileName, FILE_SHARE_READ | (shareForWrite ? FILE_SHARE_WRITE : 0), OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL);
+}
 
-bool CInFile::Open(LPCWSTR fileName)
-  { return OpenShared(fileName, false); }
+bool CInFile::Open(LPCWSTR fileName) {
+  return OpenShared(fileName, false);
+}
 
 #ifndef _UNICODE
-bool CInFile::Open(LPCWSTR fileName, DWORD shareMode, DWORD creationDisposition, DWORD flagsAndAttributes)
-{
+bool CInFile::Open(LPCWSTR fileName, DWORD shareMode, DWORD creationDisposition, DWORD flagsAndAttributes) {
   bool res = Create(fileName, GENERIC_READ, shareMode, creationDisposition, flagsAndAttributes);
   MY_DEVICE_EXTRA_CODE
   return res;
 }
 
-bool CInFile::OpenShared(LPCWSTR fileName, bool shareForWrite)
-{ return Open(fileName, FILE_SHARE_READ | (shareForWrite ? FILE_SHARE_WRITE : 0), OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL); }
+bool CInFile::OpenShared(LPCWSTR fileName, bool shareForWrite) {
+  return Open(fileName, FILE_SHARE_READ | (shareForWrite ? FILE_SHARE_WRITE : 0), OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL);
+}
 
-bool CInFile::Open(LPCWSTR fileName)
-  { return OpenShared(fileName, false); }
+bool CInFile::Open(LPCWSTR fileName) {
+  return OpenShared(fileName, false);
+}
 #endif
 
 // ReadFile and WriteFile functions in Windows have BUG:
@@ -323,26 +302,22 @@ bool CInFile::Open(LPCWSTR fileName)
 
 static UInt32 kChunkSizeMax = (1 << 22);
 
-bool CInFile::Read1(void *data, UInt32 size, UInt32 &processedSize)
-{
+bool CInFile::Read1(void* data, UInt32 size, UInt32& processedSize) {
   DWORD processedLoc = 0;
   bool res = BOOLToBool(::ReadFile(_handle, data, size, &processedLoc, NULL));
   processedSize = (UInt32)processedLoc;
   return res;
 }
 
-bool CInFile::ReadPart(void *data, UInt32 size, UInt32 &processedSize)
-{
+bool CInFile::ReadPart(void* data, UInt32 size, UInt32& processedSize) {
   if (size > kChunkSizeMax)
     size = kChunkSizeMax;
   return Read1(data, size, processedSize);
 }
 
-bool CInFile::Read(void *data, UInt32 size, UInt32 &processedSize)
-{
+bool CInFile::Read(void* data, UInt32 size, UInt32& processedSize) {
   processedSize = 0;
-  do
-  {
+  do {
     UInt32 processedLoc = 0;
     bool res = ReadPart(data, size, processedLoc);
     processedSize += processedLoc;
@@ -350,48 +325,56 @@ bool CInFile::Read(void *data, UInt32 size, UInt32 &processedSize)
       return false;
     if (processedLoc == 0)
       return true;
-    data = (void *)((unsigned char *)data + processedLoc);
+    data = (void*)((unsigned char*)data + processedLoc);
     size -= processedLoc;
-  }
-  while (size > 0);
+  } while (size > 0);
   return true;
 }
 
 /////////////////////////
 // COutFile
 
-bool COutFile::Open(LPCWSTR fileName, DWORD shareMode, DWORD creationDisposition, DWORD flagsAndAttributes)
-  { return CFileBase::Create(fileName, GENERIC_WRITE, shareMode, creationDisposition, flagsAndAttributes); }
+bool COutFile::Open(LPCWSTR fileName, DWORD shareMode, DWORD creationDisposition, DWORD flagsAndAttributes) {
+  return CFileBase::Create(fileName, GENERIC_WRITE, shareMode, creationDisposition, flagsAndAttributes);
+}
 
-static inline DWORD GetCreationDisposition(bool createAlways)
-  { return createAlways? CREATE_ALWAYS: CREATE_NEW; }
+static inline DWORD GetCreationDisposition(bool createAlways) {
+  return createAlways ? CREATE_ALWAYS : CREATE_NEW;
+}
 
-bool COutFile::Open(LPCWSTR fileName, DWORD creationDisposition)
-  { return Open(fileName, FILE_SHARE_READ, creationDisposition, FILE_ATTRIBUTE_NORMAL); }
+bool COutFile::Open(LPCWSTR fileName, DWORD creationDisposition) {
+  return Open(fileName, FILE_SHARE_READ, creationDisposition, FILE_ATTRIBUTE_NORMAL);
+}
 
-bool COutFile::Create(LPCWSTR fileName, bool createAlways)
-  { return Open(fileName, GetCreationDisposition(createAlways)); }
+bool COutFile::Create(LPCWSTR fileName, bool createAlways) {
+  return Open(fileName, GetCreationDisposition(createAlways));
+}
 
 #ifndef _UNICODE
 
-bool COutFile::Open(LPCWSTR fileName, DWORD shareMode, DWORD creationDisposition, DWORD flagsAndAttributes)
-  { return CFileBase::Create(fileName, GENERIC_WRITE, shareMode, creationDisposition, flagsAndAttributes); }
+bool COutFile::Open(LPCWSTR fileName, DWORD shareMode, DWORD creationDisposition, DWORD flagsAndAttributes) {
+  return CFileBase::Create(fileName, GENERIC_WRITE, shareMode, creationDisposition, flagsAndAttributes);
+}
 
-bool COutFile::Open(LPCWSTR fileName, DWORD creationDisposition)
-  { return Open(fileName, FILE_SHARE_READ, creationDisposition, FILE_ATTRIBUTE_NORMAL); }
+bool COutFile::Open(LPCWSTR fileName, DWORD creationDisposition) {
+  return Open(fileName, FILE_SHARE_READ, creationDisposition, FILE_ATTRIBUTE_NORMAL);
+}
 
-bool COutFile::Create(LPCWSTR fileName, bool createAlways)
-  { return Open(fileName, GetCreationDisposition(createAlways)); }
+bool COutFile::Create(LPCWSTR fileName, bool createAlways) {
+  return Open(fileName, GetCreationDisposition(createAlways));
+}
 
 #endif
 
-bool COutFile::SetTime(const FILETIME *cTime, const FILETIME *aTime, const FILETIME *mTime)
-  { return BOOLToBool(::SetFileTime(_handle, cTime, aTime, mTime)); }
+bool COutFile::SetTime(const FILETIME* cTime, const FILETIME* aTime, const FILETIME* mTime) {
+  return BOOLToBool(::SetFileTime(_handle, cTime, aTime, mTime));
+}
 
-bool COutFile::SetMTime(const FILETIME *mTime) {  return SetTime(NULL, NULL, mTime); }
+bool COutFile::SetMTime(const FILETIME* mTime) {
+  return SetTime(NULL, NULL, mTime);
+}
 
-bool COutFile::WritePart(const void *data, UInt32 size, UInt32 &processedSize)
-{
+bool COutFile::WritePart(const void* data, UInt32 size, UInt32& processedSize) {
   if (size > kChunkSizeMax)
     size = kChunkSizeMax;
   DWORD processedLoc = 0;
@@ -400,11 +383,9 @@ bool COutFile::WritePart(const void *data, UInt32 size, UInt32 &processedSize)
   return res;
 }
 
-bool COutFile::Write(const void *data, UInt32 size, UInt32 &processedSize)
-{
+bool COutFile::Write(const void* data, UInt32 size, UInt32& processedSize) {
   processedSize = 0;
-  do
-  {
+  do {
     UInt32 processedLoc = 0;
     bool res = WritePart(data, size, processedLoc);
     processedSize += processedLoc;
@@ -412,17 +393,17 @@ bool COutFile::Write(const void *data, UInt32 size, UInt32 &processedSize)
       return false;
     if (processedLoc == 0)
       return true;
-    data = (const void *)((const unsigned char *)data + processedLoc);
+    data = (const void*)((const unsigned char*)data + processedLoc);
     size -= processedLoc;
-  }
-  while (size > 0);
+  } while (size > 0);
   return true;
 }
 
-bool COutFile::SetEndOfFile() { return BOOLToBool(::SetEndOfFile(_handle)); }
+bool COutFile::SetEndOfFile() {
+  return BOOLToBool(::SetEndOfFile(_handle));
+}
 
-bool COutFile::SetLength(UInt64 length)
-{
+bool COutFile::SetLength(UInt64 length) {
   UInt64 newPosition;
   if (!Seek(length, newPosition))
     return false;
@@ -431,4 +412,6 @@ bool COutFile::SetLength(UInt64 length)
   return SetEndOfFile();
 }
 
-}}}
+}  // namespace NIO
+}  // namespace NFile
+}  // namespace NWindows

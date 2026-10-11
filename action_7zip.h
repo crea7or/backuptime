@@ -2,50 +2,46 @@
 #pragma once
 
 #include "action.h"
+#include "advanced_filter.h"
 
-class Action7zip : public Action, public AdvancedFilter
-{
-public:
+class Action7zip : public Action, public AdvancedFilter {
+ public:
+
   Action7zip();
   virtual ~Action7zip();
 
-  Action7zip& operator=( const Action7zip& actionObject );
-  Action7zip( const Action7zip& actionObject );
+  Action7zip& operator=(const Action7zip& actionObject);
+  Action7zip(const Action7zip& actionObject);
 
   LPENTRY GetNewCopy();
 
-  BOOL StartAction( const Job* );
-  BOOL Edit( DWORD );
+  BOOL StartAction(const Job*);
+  BOOL Edit(DWORD);
 
-  LPFOLDERSCONTAINER Action7zip::GetSourceFolders()
-  {
+  LPFOLDERSCONTAINER Action7zip::GetSourceFolders() {
     return &m_ceSourceFolders;
   }
 
-  LPFOLDERSCONTAINER Action7zip::GetDestinationFolders()
-  {
+  LPFOLDERSCONTAINER Action7zip::GetDestinationFolders() {
     return &m_ceDestinationFolders;
   }
 
-  void CountFileCopied()
-  {
+  void CountFileCopied() {
     m_dword64CopiedFiles++;
   }
 
-  void CountFileNotCopied()
-  {
+  void CountFileNotCopied() {
     m_dword64NotCopiedFiles++;
   }
 
-  void AddCopiedSize( DWORD64 l_dword64Size )
-  {
+  void AddCopiedSize(DWORD64 l_dword64Size) {
     m_dword64CopiedSize += l_dword64Size;
   }
 
-  virtual bool Save( picojson::object& entryObject );
-  virtual bool Load( picojson::object& entryObject );
+  virtual bool Save(picojson::object& entryObject);
+  virtual bool Load(picojson::object& entryObject);
 
-protected:
+ protected:
 
   FoldersContainer m_ceSourceFolders;
   FoldersContainer m_ceDestinationFolders;

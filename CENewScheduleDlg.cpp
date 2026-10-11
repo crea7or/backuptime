@@ -3,6 +3,7 @@
 //
 
 #include "stdafx.h"
+
 #include "CENewScheduleDlg.h"
 
 #ifdef _DEBUG
@@ -11,37 +12,33 @@
 static char THIS_FILE[] = __FILE__;
 #endif
 
-CENewScheduleDlg::CENewScheduleDlg( LPSCHEDULE lp_ceSchedule, CWnd* pParent /*=NULL*/) : CEResizeDialog(CENewScheduleDlg::IDD, pParent)
-{
-	mp_ceSchedule = lp_ceSchedule;
-	//{{AFX_DATA_INIT(CENewScheduleDlg)
-	m_csAlias = _T("");
-	m_csDescription = _T("");
-	//}}AFX_DATA_INIT
-	Core()->GetLanguage()->GetString( 0x00, 0x26, &m_csAlias );
+CENewScheduleDlg::CENewScheduleDlg(LPSCHEDULE lp_ceSchedule, CWnd* pParent /*=NULL*/) : CEResizeDialog(CENewScheduleDlg::IDD, pParent) {
+  mp_ceSchedule = lp_ceSchedule;
+  //{{AFX_DATA_INIT(CENewScheduleDlg)
+  m_csAlias = _T("");
+  m_csDescription = _T("");
+  //}}AFX_DATA_INIT
+  Core()->GetLanguage()->GetString(0x00, 0x26, &m_csAlias);
 }
 
-
-void CENewScheduleDlg::DoDataExchange(CDataExchange* pDX)
-{
-	CEResizeDialog::DoDataExchange(pDX);
-	//{{AFX_DATA_MAP(CENewScheduleDlg)
-	DDX_Control(pDX, IDC_1A_LIST, m_ctrlListOfActions);
-	DDX_Text(pDX, IDC_EDIT_ALIAS, m_csAlias);
-	DDX_Text(pDX, IDC_EDIT_DESCRIPTION, m_csDescription);
-	//}}AFX_DATA_MAP
+void CENewScheduleDlg::DoDataExchange(CDataExchange* pDX) {
+  CEResizeDialog::DoDataExchange(pDX);
+  //{{AFX_DATA_MAP(CENewScheduleDlg)
+  DDX_Control(pDX, IDC_1A_LIST, m_ctrlListOfActions);
+  DDX_Text(pDX, IDC_EDIT_ALIAS, m_csAlias);
+  DDX_Text(pDX, IDC_EDIT_DESCRIPTION, m_csDescription);
+  //}}AFX_DATA_MAP
 }
 
 
 BEGIN_MESSAGE_MAP(CENewScheduleDlg, CEResizeDialog)
-	//{{AFX_MSG_MAP(CENewScheduleDlg)
-	//}}AFX_MSG_MAP
+//{{AFX_MSG_MAP(CENewScheduleDlg)
+//}}AFX_MSG_MAP
 END_MESSAGE_MAP()
 
-BOOL CENewScheduleDlg::OnInitDialog()
-{
-	CEResizeDialog::OnInitDialog();
+BOOL CENewScheduleDlg::OnInitDialog() {
+  CEResizeDialog::OnInitDialog();
 
 
-	return TRUE;
+  return TRUE;
 }

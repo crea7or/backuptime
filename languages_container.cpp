@@ -1,6 +1,8 @@
 // Document modified at : Thursday, March 25, 2010 2:04:20 AM , by user : Pavel Sokolov , from computer : CREA7OR
 #include "stdafx.h"
+
 #include "languages_container.h"
+
 #include "CEFile.h"
 
 #ifdef _DEBUG
@@ -9,66 +11,56 @@
 static char THIS_FILE[] = __FILE__;
 #endif
 
-LanguagesContainer::LanguagesContainer()
-{
+LanguagesContainer::LanguagesContainer() {
   mp_ceLanguage = NULL;
 }
 
-LanguagesContainer::~LanguagesContainer()
-{}
+LanguagesContainer::~LanguagesContainer() {
+}
 
-BOOL LanguagesContainer::GetLanguagesList()
-{
+BOOL LanguagesContainer::GetLanguagesList() {
   BOOL result = FALSE;
   CString l_csPath;
   std::vector<CString> l_csaLNGfilesArray;
   LPLANGUAGE lp_ceLanguage;
   mp_ceLanguage = nullptr;
   languages_.clear();
-  CEFile::GetFilesByMask( &l_csaLNGfilesArray, _T( "Languages\\*.language" ));
+  CEFile::GetFilesByMask(&l_csaLNGfilesArray, _T( "Languages\\*.language" ));
   CEFile l_ceLngFile;
-  for ( int l_intIter = 0; l_intIter < l_csaLNGfilesArray.size(); l_intIter++ )
-  {
-    CEFile::GetCurrentFolder( &l_csPath );
-    CEHelper::CompleteSlash( &l_csPath );
+  for (int l_intIter = 0; l_intIter < l_csaLNGfilesArray.size(); l_intIter++) {
+    CEFile::GetCurrentFolder(&l_csPath);
+    CEHelper::CompleteSlash(&l_csPath);
     l_csPath += _T( "Languages\\" );
     l_csPath += l_csaLNGfilesArray[l_intIter];
     std::unique_ptr<Language> language(new Language(l_csPath));
     lp_ceLanguage = language.get();
-    if ( lp_ceLanguage->LoadLanguage())
-    {
+    if (lp_ceLanguage->LoadLanguage()) {
       languages_.push_back(std::move(language));
       lp_ceLanguage->UnloadLanguage();
       result = TRUE;
     }
-
   }
   return result;
 }
 
-BOOL LanguagesContainer::GetNames( std::vector<CString>* lp_csaNames )
-{
+BOOL LanguagesContainer::GetNames(std::vector<CString>* lp_csaNames) {
   BOOL result = FALSE;
   lp_csaNames->clear();
   LPLANGUAGE lp_ceLanguage;
-  for ( size_t l_intIter = 0; l_intIter < languages_.size(); l_intIter++ )
-  {
+  for (size_t l_intIter = 0; l_intIter < languages_.size(); l_intIter++) {
     lp_ceLanguage = languages_[l_intIter].get();
-    lp_csaNames->push_back( lp_ceLanguage->GetName());
+    lp_csaNames->push_back(lp_ceLanguage->GetName());
     result = TRUE;
   }
   return result;
 }
 
-BOOL LanguagesContainer::ActivateLanguage( LPCWSTR l_strLanguageName )
-{
+BOOL LanguagesContainer::ActivateLanguage(LPCWSTR l_strLanguageName) {
   BOOL result = FALSE;
   LPLANGUAGE lp_ceLanguage;
-  for ( size_t l_intIter = 0; l_intIter < languages_.size(); l_intIter++ )
-  {
+  for (size_t l_intIter = 0; l_intIter < languages_.size(); l_intIter++) {
     lp_ceLanguage = languages_[l_intIter].get();
-    if ( lp_ceLanguage->GetName().CompareNoCase( l_strLanguageName ) == 0 )
-    {
+    if (lp_ceLanguage->GetName().CompareNoCase(l_strLanguageName) == 0) {
       mp_ceLanguage = lp_ceLanguage;
       result = mp_ceLanguage->LoadLanguage();
       break;
@@ -77,98 +69,81 @@ BOOL LanguagesContainer::ActivateLanguage( LPCWSTR l_strLanguageName )
   return result;
 }
 
-void LanguagesContainer::PrintActiveLanguage()
-{
+void LanguagesContainer::PrintActiveLanguage() {
   CString l_csString;
-  GetString( 0, 0, &l_csString );
-  Core()->GetMessages()->AddMessage( l_csString );
+  GetString(0, 0, &l_csString);
+  Core()->GetMessages()->AddMessage(l_csString);
 }
 
-BOOL LanguagesContainer::OnInitControls( const CWnd* lp_wndDlg, const LPDWORD lp_dwordData )
-{
+BOOL LanguagesContainer::OnInitControls(const CWnd* lp_wndDlg, const LPDWORD lp_dwordData) {
   CWnd* lp_wndCtrl;
   CString l_csString;
   BYTE l_byteConuter = 0;
   DWORD l_dwordData;
-  while ( lp_dwordData[ l_byteConuter ] > 0 )
-  {
-    l_dwordData = lp_dwordData[ l_byteConuter ];
-    if ( !mp_ceLanguage->GetString( HIBYTE( l_dwordData ), LOBYTE( l_dwordData ), &l_csString ))
-    {
+  while (lp_dwordData[l_byteConuter] > 0) {
+    l_dwordData = lp_dwordData[l_byteConuter];
+    if (!mp_ceLanguage->GetString(HIBYTE(l_dwordData), LOBYTE(l_dwordData), &l_csString)) {
       return FALSE;
     }
-    lp_wndCtrl = lp_wndDlg->GetDlgItem( lp_dwordData[ l_byteConuter + 1 ] );
-    lp_wndCtrl->SetWindowText( l_csString );
+    lp_wndCtrl = lp_wndDlg->GetDlgItem(lp_dwordData[l_byteConuter + 1]);
+    lp_wndCtrl->SetWindowText(l_csString);
     l_byteConuter += 2;
   };
   return TRUE;
 }
 
-BOOL LanguagesContainer::OnInitWindow( CWnd* lp_wndDlg, const LPDWORD lp_dwordData )
-{
+BOOL LanguagesContainer::OnInitWindow(CWnd* lp_wndDlg, const LPDWORD lp_dwordData) {
   DWORD l_dwordData;
   CString l_csString;
-  if ( OnInitControls( lp_wndDlg, lp_dwordData ))
-  {
-    l_dwordData = lp_dwordData[ 0 ];
-    if ( mp_ceLanguage->GetString( HIBYTE( l_dwordData ), 0xFF, &l_csString ))
-    {
-      lp_wndDlg->SetWindowText( l_csString );
+  if (OnInitControls(lp_wndDlg, lp_dwordData)) {
+    l_dwordData = lp_dwordData[0];
+    if (mp_ceLanguage->GetString(HIBYTE(l_dwordData), 0xFF, &l_csString)) {
+      lp_wndDlg->SetWindowText(l_csString);
       return TRUE;
     }
   }
   return FALSE;
 }
 
-BOOL LanguagesContainer::GetString( const BYTE l_byteHigh, const BYTE l_byteLow, CString* lp_csResult )
-{
-  return mp_ceLanguage->GetString( l_byteHigh, l_byteLow, lp_csResult );
+BOOL LanguagesContainer::GetString(const BYTE l_byteHigh, const BYTE l_byteLow, CString* lp_csResult) {
+  return mp_ceLanguage->GetString(l_byteHigh, l_byteLow, lp_csResult);
 }
 
-BOOL LanguagesContainer::GetCombobox( const BYTE l_byteHigh, CComboBox* lp_mfcCombobox )
-{
+BOOL LanguagesContainer::GetCombobox(const BYTE l_byteHigh, CComboBox* lp_mfcCombobox) {
   BOOL result = FALSE;
   std::vector<CString> l_csArr;
 
-  result = mp_ceLanguage->GetArray( l_byteHigh, NULL, &l_csArr );
-  if ( result && l_csArr.size() > 0 )
-  {
+  result = mp_ceLanguage->GetArray(l_byteHigh, NULL, &l_csArr);
+  if (result && l_csArr.size() > 0) {
     int l_intSize = l_csArr.size();
-    for ( int l_intInd = 0; l_intInd < l_intSize; l_intInd++ )
-    {
-      lp_mfcCombobox->AddString( l_csArr[l_intInd]);
+    for (int l_intInd = 0; l_intInd < l_intSize; l_intInd++) {
+      lp_mfcCombobox->AddString(l_csArr[l_intInd]);
     }
   }
   return result;
 }
 
-BOOL  LanguagesContainer::GetArray( const BYTE l_byteHigh, std::vector<CString>* lp_csResultArray )
-{
-  return mp_ceLanguage->GetArray( l_byteHigh, NULL, lp_csResultArray );
+BOOL LanguagesContainer::GetArray(const BYTE l_byteHigh, std::vector<CString>* lp_csResultArray) {
+  return mp_ceLanguage->GetArray(l_byteHigh, NULL, lp_csResultArray);
 }
 
-BOOL LanguagesContainer::GetMenu( const BYTE l_byteHigh, CMenu* lp_cMenu )
-{
-  return mp_ceLanguage->GetArray( l_byteHigh, lp_cMenu, NULL );
+BOOL LanguagesContainer::GetMenu(const BYTE l_byteHigh, CMenu* lp_cMenu) {
+  return mp_ceLanguage->GetArray(l_byteHigh, lp_cMenu, NULL);
 }
 
-BOOL LanguagesContainer::GetToolTip( const LPDWORD lp_dwordData, const DWORD l_dwordID, TOOLINFO*  lp_tiToolInfo )
-{
+BOOL LanguagesContainer::GetToolTip(const LPDWORD lp_dwordData, const DWORD l_dwordID, TOOLINFO* lp_tiToolInfo) {
   BOOL result = FALSE;
   CString l_csString;
   BYTE l_byteConuter = 0;
   DWORD l_dwordData, l_dwordControl;
-  while ( lp_dwordData[ l_byteConuter ] > 0 )
-  {
-    l_dwordData = lp_dwordData[ l_byteConuter ];
-    l_dwordControl = lp_dwordData[ l_byteConuter + 1 ];
-    if ( l_dwordControl == l_dwordID )
-    {
-      if ( mp_ceLanguage->GetString( HIBYTE( l_dwordData ), LOBYTE( l_dwordData ), &l_csString ))
-      {
-        lp_tiToolInfo->lpszText = LPWSTR( malloc(( l_csString.GetLength() * sizeof( TCHAR )) + sizeof( TCHAR )));
-        memset( lp_tiToolInfo->lpszText, 0, ( l_csString.GetLength() * sizeof( TCHAR )) + sizeof( TCHAR ));
-        memcpy( lp_tiToolInfo->lpszText, LPCWSTR( l_csString ), l_csString.GetLength() * sizeof( TCHAR ));
+  while (lp_dwordData[l_byteConuter] > 0) {
+    l_dwordData = lp_dwordData[l_byteConuter];
+    l_dwordControl = lp_dwordData[l_byteConuter + 1];
+    if (l_dwordControl == l_dwordID) {
+      if (mp_ceLanguage->GetString(HIBYTE(l_dwordData), LOBYTE(l_dwordData), &l_csString)) {
+        lp_tiToolInfo->lpszText = LPWSTR(malloc((l_csString.GetLength() * sizeof(TCHAR)) + sizeof(TCHAR)));
+        memset(lp_tiToolInfo->lpszText, 0, (l_csString.GetLength() * sizeof(TCHAR)) + sizeof(TCHAR));
+        memcpy(lp_tiToolInfo->lpszText, LPCWSTR(l_csString), l_csString.GetLength() * sizeof(TCHAR));
         result = TRUE;
       }
       break;
@@ -178,92 +153,80 @@ BOOL LanguagesContainer::GetToolTip( const LPDWORD lp_dwordData, const DWORD l_d
   return result;
 }
 
-int LanguagesContainer::ShowMenu( const BYTE l_byteHigh, const CWnd* lp_cWnd, const LPPOINT lp_stPoint )
-{
+int LanguagesContainer::ShowMenu(const BYTE l_byteHigh, const CWnd* lp_cWnd, const LPPOINT lp_stPoint) {
   int l_intSelected = 0;
   HMENU l_hMenu;
   CMenu l_cMenu;
   l_hMenu = CreatePopupMenu();
-  l_cMenu.Attach( l_hMenu );
-  if ( GetMenu( l_byteHigh, &l_cMenu ))
-  {
-    if ( lp_cWnd == NULL )
-    {
+  l_cMenu.Attach(l_hMenu);
+  if (GetMenu(l_byteHigh, &l_cMenu)) {
+    if (lp_cWnd == NULL) {
       lp_cWnd = AfxGetMainWnd();
     }
     POINT l_xyPoint;
-    GetCursorPos( &l_xyPoint );
-    SetForegroundWindow( lp_cWnd->m_hWnd );
-    UpdateWindow( lp_cWnd->m_hWnd );
-    if ( lp_stPoint != 0 )
-    {
+    GetCursorPos(&l_xyPoint);
+    SetForegroundWindow(lp_cWnd->m_hWnd);
+    UpdateWindow(lp_cWnd->m_hWnd);
+    if (lp_stPoint != 0) {
       l_xyPoint.x = lp_stPoint->x;
       l_xyPoint.y = lp_stPoint->y;
     }
-    l_intSelected = TrackPopupMenuEx( l_hMenu, TPM_LEFTALIGN | TPM_TOPALIGN | TPM_RETURNCMD, l_xyPoint.x, l_xyPoint.y, lp_cWnd->m_hWnd, NULL );
+    l_intSelected =
+        TrackPopupMenuEx(l_hMenu, TPM_LEFTALIGN | TPM_TOPALIGN | TPM_RETURNCMD, l_xyPoint.x, l_xyPoint.y, lp_cWnd->m_hWnd, NULL);
   }
   l_cMenu.Detach();
-  DestroyMenu( l_hMenu );
+  DestroyMenu(l_hMenu);
   return l_intSelected;
 }
 
-BOOL LanguagesContainer::Question( const BYTE l_byteLow )
-{
+BOOL LanguagesContainer::Question(const BYTE l_byteLow) {
   CString l_csString;
-  mp_ceLanguage->GetString( 1, l_byteLow, &l_csString );
-  return Question( l_csString );
+  mp_ceLanguage->GetString(1, l_byteLow, &l_csString);
+  return Question(l_csString);
 }
 
-BOOL LanguagesContainer::Question( const BYTE l_byteLow, LPCWSTR lp_strString )
-{
+BOOL LanguagesContainer::Question(const BYTE l_byteLow, LPCWSTR lp_strString) {
   CString l_csString, l_csTemp;
-  mp_ceLanguage->GetString( 1, l_byteLow, &l_csTemp );
-  l_csString.Format( l_csTemp, lp_strString );
-  return Question( l_csString );
+  mp_ceLanguage->GetString(1, l_byteLow, &l_csTemp);
+  l_csString.Format(l_csTemp, lp_strString);
+  return Question(l_csString);
 }
 
-BOOL LanguagesContainer::Question( const BYTE l_byteLow, const DWORD l_dwordNumber )
-{
+BOOL LanguagesContainer::Question(const BYTE l_byteLow, const DWORD l_dwordNumber) {
   CString l_csString, l_csTemp;
-  mp_ceLanguage->GetString( 1, l_byteLow, &l_csTemp );
-  l_csString.Format( l_csTemp, l_dwordNumber );
-  return Question( l_csString );
+  mp_ceLanguage->GetString(1, l_byteLow, &l_csTemp);
+  l_csString.Format(l_csTemp, l_dwordNumber);
+  return Question(l_csString);
 }
 
-BOOL LanguagesContainer::Question( LPCWSTR lp_strString )
-{
-  if ( AfxMessageBox( lp_strString, MB_YESNO ) == IDYES )
-  {
+BOOL LanguagesContainer::Question(LPCWSTR lp_strString) {
+  if (AfxMessageBox(lp_strString, MB_YESNO) == IDYES) {
     return TRUE;
   }
   return FALSE;
 }
 
-BOOL LanguagesContainer::Warning( const BYTE l_byteLow )
-{
+BOOL LanguagesContainer::Warning(const BYTE l_byteLow) {
   CString l_csString;
-  mp_ceLanguage->GetString( 0, l_byteLow, &l_csString );
-  return Warning( l_csString );
+  mp_ceLanguage->GetString(0, l_byteLow, &l_csString);
+  return Warning(l_csString);
 }
 
-BOOL LanguagesContainer::Warning( const BYTE l_byteLow, LPCWSTR lp_strString )
-{
+BOOL LanguagesContainer::Warning(const BYTE l_byteLow, LPCWSTR lp_strString) {
   CString l_csString, l_csTemp;
-  mp_ceLanguage->GetString( 0, l_byteLow, &l_csTemp );
-  l_csString.Format( l_csTemp, lp_strString );
-  return Warning( l_csString );
+  mp_ceLanguage->GetString(0, l_byteLow, &l_csTemp);
+  l_csString.Format(l_csTemp, lp_strString);
+  return Warning(l_csString);
 }
 
-BOOL LanguagesContainer::Warning( const BYTE l_byteLow, const DWORD l_dwordNumber )
-{
+BOOL LanguagesContainer::Warning(const BYTE l_byteLow, const DWORD l_dwordNumber) {
   CString l_csString, l_csTemp;
-  mp_ceLanguage->GetString( 0, l_byteLow, &l_csTemp );
-  l_csString.Format( l_csTemp, l_dwordNumber );
-  return Warning( l_csString );
+  mp_ceLanguage->GetString(0, l_byteLow, &l_csTemp);
+  l_csString.Format(l_csTemp, l_dwordNumber);
+  return Warning(l_csString);
 }
 
-BOOL LanguagesContainer::Warning( LPCWSTR lp_strString )
-{
-  AfxMessageBox( lp_strString );
+BOOL LanguagesContainer::Warning(LPCWSTR lp_strString) {
+  AfxMessageBox(lp_strString);
   return TRUE;
 }

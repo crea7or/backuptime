@@ -1,12 +1,13 @@
 #include "stdafx.h"
 
+#include "jobs_container.h"
+
 #include <algorithm>
 #include <limits>
 #include <stdexcept>
 
-#include "jobs_container.h"
-
-JobsContainer::JobsContainer() {}
+JobsContainer::JobsContainer() {
+}
 
 JobsContainer::~JobsContainer() {
   WaitForAll();
@@ -17,7 +18,7 @@ int JobsContainer::GetSize() {
   return static_cast<int>(jobs_.size());
 }
 
-void JobsContainer::StartNew(const LPSCHEDULE schedule) {
+void JobsContainer::StartNew(Schedule* schedule) {
   std::lock_guard<std::recursive_mutex> lock(mutex_);
   if (jobs_.size() >= static_cast<size_t>(std::numeric_limits<int>::max())) {
     throw std::length_error("Too many active jobs");
@@ -42,7 +43,11 @@ void JobsContainer::StartNew(const LPSCHEDULE schedule) {
 
 void JobsContainer::FreeMemory() {
   std::lock_guard<std::recursive_mutex> lock(mutex_);
-  jobs_.erase(std::remove_if(jobs_.begin(), jobs_.end(), [](const std::unique_ptr<Job>& job) { return !job->GetActive(); }),
+  jobs_.erase(std::remove_if(jobs_.begin(),
+                             jobs_.end(),
+                             [](const std::unique_ptr<Job>& job) {
+                               return !job->GetActive();
+                             }),
               jobs_.end());
   // Retain capacity for subsequent backup runs instead of shrinking every tick.
 }

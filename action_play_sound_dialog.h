@@ -4,31 +4,33 @@
 #include "action_dialog.h"
 #include "action_play_sound.h"
 
-class ActionPlaySoundDialog : public ActionDialog
-{
+class ActionPlaySoundDialog : public ActionDialog {
   // Construction
-public:
-  ActionPlaySoundDialog( LPACTIONPLAYSOUND lp_ceAction, CWnd* pParent = NULL );   // standard constructor
 
-// Dialog Data
+ public:
+
+  ActionPlaySoundDialog(LPACTIONPLAYSOUND lp_ceAction, CWnd* pParent = NULL);  // standard constructor
+
+  // Dialog Data
   //{{AFX_DATA(ActionPlaySoundDialog)
-  enum
-  {
-    IDD = IDD_12_ACTION_PLAYSOUND
-  };
-  CButtonST	m_ctrlButtonHelp12;
+  enum { IDD = IDD_12_ACTION_PLAYSOUND };
+
+  CButtonST m_ctrlButtonHelp12;
   //}}AFX_DATA
 
 
-// Overrides
+  // Overrides
   // ClassWizard generated virtual function overrides
   //{{AFX_VIRTUAL(ActionPlaySoundDialog)
-protected:
-  virtual void DoDataExchange( CDataExchange* pDX );    // DDX/DDV support
-  //}}AFX_VIRTUAL
 
-// Implementation
-protected:
+ protected:
+
+  virtual void DoDataExchange(CDataExchange* pDX);  // DDX/DDV support
+                                                    //}}AFX_VIRTUAL
+
+  // Implementation
+
+ protected:
 
   LPACTIONPLAYSOUND mp_ceAction;
 

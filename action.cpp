@@ -1,5 +1,6 @@
 // Document modified at : Sunday, March 21, 2010 3:28:59 PM , by user : Pavel Sokolov , from computer : CREA7OR
 #include "stdafx.h"
+
 #include "action.h"
 
 #ifdef _DEBUG
@@ -8,34 +9,29 @@ static char THIS_FILE[] = __FILE__;
 #define new DEBUG_NEW
 #endif
 
-Action::Action( TYPE_ENTRY entryType ) : Entry( entryType )
-{
+Action::Action(TYPE_ENTRY entryType) : Entry(entryType) {
   readOnly = TRUE;
   m_dwordActionErrors = 0;
 
-  Core()->GetLanguage()->GetString( 0x80, BYTE( entryType + 1 ), &alias );
-  Core()->GetLanguage()->GetString( 0x80, BYTE( entryType + 2 ), &description );
+  Core()->GetLanguage()->GetString(0x80, BYTE(entryType + 1), &alias);
+  Core()->GetLanguage()->GetString(0x80, BYTE(entryType + 2), &description);
 }
 
-Action::~Action()
-{}
+Action::~Action() {
+}
 
-BOOL Action::GetListDispInfo( LVITEM* listItemPtr )
-{
+BOOL Action::GetListDispInfo(LVITEM* listItemPtr) {
   BOOL result = TRUE;
-  if ( listItemPtr->mask & LVIF_TEXT )
-  {
-    switch ( listItemPtr->iSubItem )
-    {
-      case 0:		// Title
-        listItemPtr->pszText = LPWSTR( LPCWSTR( alias ));
+  if (listItemPtr->mask & LVIF_TEXT) {
+    switch (listItemPtr->iSubItem) {
+      case 0:  // Title
+        listItemPtr->pszText = LPWSTR(LPCWSTR(alias));
         break;
       default:
-        listItemPtr->pszText = LPWSTR( LPCWSTR( description ));
+        listItemPtr->pszText = LPWSTR(LPCWSTR(description));
     }
   }
-  if ( listItemPtr->mask & LVIF_IMAGE )
-  {
+  if (listItemPtr->mask & LVIF_IMAGE) {
     listItemPtr->iImage = GetImage();
   }
   return result;

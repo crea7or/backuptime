@@ -1,47 +1,48 @@
 // Document modified at : Sunday, May 16, 2010 4:08:46 AM , by user : Pavel Sokolov , from computer : CREA7OR
 #pragma once
 
-#include "entry.h"
-#include "abstract_container.h"
 #include "CEResizeDialog.h"
+#include "abstract_container.h"
+#include "entry.h"
 
-class AddEntriesDialog : public CEResizeDialog
-{
+class AddEntriesDialog : public CEResizeDialog {
   // Construction
-public:
-  AddEntriesDialog( LPABSTRACTCONTAINER lp_ceSource, LPABSTRACTCONTAINER lp_ceDestination, CWnd* pParent = NULL );   // standard constructor
 
-// Dialog Data
+ public:
+
+  AddEntriesDialog(LPABSTRACTCONTAINER lp_ceSource, LPABSTRACTCONTAINER lp_ceDestination, CWnd* pParent = NULL);  // standard constructor
+
+  // Dialog Data
   //{{AFX_DATA(CEAddEntrysDlg)
-  enum
-  {
-    IDD = IDD_08_ADD_ENTRIES
-  };
+  enum { IDD = IDD_08_ADD_ENTRIES };
+
   CButtonST m_ctrlButtonHelp08;
-  CEListCtrl	m_mfcListCtrl;
+  CEListCtrl m_mfcListCtrl;
   //}}AFX_DATA
 
 
-// Overrides
+  // Overrides
   // ClassWizard generated virtual function overrides
   //{{AFX_VIRTUAL(CEAddEntrysDlg)
-protected:
-  virtual void DoDataExchange( CDataExchange* pDX );    // DDX/DDV support
-  //}}AFX_VIRTUAL
 
-public:
+ protected:
 
-  LPENTRY GetAddedAction()
-  {
+  virtual void DoDataExchange(CDataExchange* pDX);  // DDX/DDV support
+                                                    //}}AFX_VIRTUAL
+
+ public:
+
+  LPENTRY GetAddedAction() {
     return mp_ceAddedAction;
   }
 
   // Implementation
-protected:
+
+ protected:
 
   virtual void ReCalculateLayout();
 
-  BOOL CopyItem( int l_intItem );
+  BOOL CopyItem(int l_intItem);
   int m_intAdded;
   int m_intDublicated;
   LPENTRY mp_ceAddedAction;
@@ -54,9 +55,8 @@ protected:
   virtual void OnOK();
   virtual BOOL OnInitDialog();
   afx_msg void NewEntry();
-  afx_msg void OnDblClickList( NMHDR* pNMHDR, LRESULT* pResult );
+  afx_msg void OnDblClickList(NMHDR* pNMHDR, LRESULT* pResult);
   afx_msg void OnButtonHelp();
   //}}AFX_MSG
   DECLARE_MESSAGE_MAP()
 };
-

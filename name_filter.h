@@ -5,26 +5,25 @@
 
 #include "entry.h"
 
-class Filter : public Entry
-{
-public:
+class Filter : public Entry {
+ public:
+
   Filter();
   virtual ~Filter();
 
-  Filter& operator=( const Filter& l_ceListEntry );
-  Filter( const Filter &l_ceListEntry );
+  Filter& operator=(const Filter& l_ceListEntry);
+  Filter(const Filter& l_ceListEntry);
 
   LPENTRY GetNewCopy();
-  BOOL Edit( DWORD = 0 );
+  BOOL Edit(DWORD = 0);
 
-  virtual BOOL GetListDispInfo( LVITEM* listItemPtr );
+  virtual BOOL GetListDispInfo(LVITEM* listItemPtr);
   virtual int GetImage();
-  BOOL Match( LPCWSTR lp_strFilename );
-  BOOL CheckExtension( LPCWSTR lp_strExt );
+  BOOL Match(LPCWSTR lp_strFilename);
+  BOOL CheckExtension(LPCWSTR lp_strExt);
 
   // load not required
-  virtual bool Save( picojson::object& entryObject );
-
+  virtual bool Save(picojson::object& entryObject);
 };
 
 typedef Filter* LPFILTER;

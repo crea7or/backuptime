@@ -4,8 +4,7 @@
 
 #include "CESettings.h"
 
-struct WINDOW_SETTINGS
-{
+struct WINDOW_SETTINGS {
   int m_intXpos;
   int m_intYpos;
   int m_intXwidth;
@@ -13,12 +12,12 @@ struct WINDOW_SETTINGS
   BYTE m_byteValid;
   BYTE m_byteIsMaximized;
   BYTE m_byteIsMinimized;
-  BYTE m_byteReserved[ 32 ];
+  BYTE m_byteReserved[32];
 };
 
-class CESettingsWindows : public CESettings
-{
-public:
+class CESettingsWindows : public CESettings {
+ public:
+
   CESettingsWindows();
   virtual ~CESettingsWindows();
 
@@ -36,7 +35,6 @@ public:
   WINDOW_SETTINGS m_stFolderCustomEditor;
   WINDOW_SETTINGS m_stMainWindow;
   WINDOW_SETTINGS m_stFtpSelectDlg;
-
 };
 
 typedef CESettingsWindows* LPSETTINGSWINDOWS;

@@ -6,29 +6,27 @@
 
 struct CDirItem;
 
-class CE7Zip
-{
-public:
+class CE7Zip {
+ public:
+
   CE7Zip();
   ~CE7Zip();
 
-  BOOL AddFileToArchive( LPCWSTR lp_wstrFileName, LPCWSTR lp_wstrFullPath );
-  BOOL CloseArhive( LPCWSTR lp_wstrArchiveName );
+  BOOL AddFileToArchive(LPCWSTR lp_wstrFileName, LPCWSTR lp_wstrFullPath);
+  BOOL CloseArhive(LPCWSTR lp_wstrArchiveName);
 
-  LPCWSTR GetArchiveName()
-  {
+  LPCWSTR GetArchiveName() {
     return m_csName;
   }
-  void	SetArchiveName( LPCWSTR lp_strName )
-  {
+
+  void SetArchiveName(LPCWSTR lp_strName) {
     m_csName = lp_strName;
   }
 
-private:
+ private:
 
   CString m_csName;
   CObjectVector<CDirItem> dirItems;
-
 };
 
 typedef CE7Zip* LP7ZIP;

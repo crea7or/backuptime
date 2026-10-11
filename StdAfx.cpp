@@ -7,12 +7,10 @@
 
 std::unique_ptr<CoreObject> core_instance;
 
-void NewCore()
-{
+void NewCore() {
   core_instance.reset(new CoreObject);
 }
 
-void DeleteCore()
-{
+void DeleteCore() {
   core_instance.reset();
 }

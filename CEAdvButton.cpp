@@ -1,6 +1,7 @@
 // Document modified at : Monday, March 22, 2010 2:54:07 AM , by user : Pavel Sokolov , from computer : CREA7OR
 // CEAdvButton.cpp : implementation file
 #include "stdafx.h"
+
 #include "CEAdvButton.h"
 
 #ifdef _DEBUG
@@ -9,42 +10,35 @@
 static char THIS_FILE[] = __FILE__;
 #endif
 
-CEAdvButton::CEAdvButton()
-{
-  SetInvert( FALSE );
+CEAdvButton::CEAdvButton() {
+  SetInvert(FALSE);
   m_boolMonitorAdvButtonsInside = FALSE;
 }
 
-CEAdvButton::~CEAdvButton()
-{}
+CEAdvButton::~CEAdvButton() {
+}
 
-BEGIN_MESSAGE_MAP( CEAdvButton, CButton )
-  //{{AFX_MSG_MAP(CEAdvButton)
-  ON_CONTROL_REFLECT_EX( BN_CLICKED, OnClicked )
-  //}}AFX_MSG_MAP
+BEGIN_MESSAGE_MAP(CEAdvButton, CButton)
+//{{AFX_MSG_MAP(CEAdvButton)
+ON_CONTROL_REFLECT_EX(BN_CLICKED, OnClicked)
+//}}AFX_MSG_MAP
 END_MESSAGE_MAP()
 
-void CEAdvButton::AddControlToList( const int l_intID )
-{
+void CEAdvButton::AddControlToList(const int l_intID) {
   m_caIDs.push_back(l_intID);
 }
 
-void CEAdvButton::ClearList()
-{
+void CEAdvButton::ClearList() {
   m_caIDs.clear();
 }
 
-void CEAdvButton::SetCheck( const int l_intCheck )
-{
-  if ( l_intCheck == 0 )
-  {
-    EnableList( FALSE );
+void CEAdvButton::SetCheck(const int l_intCheck) {
+  if (l_intCheck == 0) {
+    EnableList(FALSE);
+  } else {
+    EnableList(TRUE);
   }
-  else
-  {
-    EnableList( TRUE );
-  }
-  CButton::SetCheck( l_intCheck );
+  CButton::SetCheck(l_intCheck);
 }
 
 /*void CEAdvButton::SetCheck( const BOOL l_boolCheck )
@@ -53,46 +47,35 @@ void CEAdvButton::SetCheck( const int l_intCheck )
   CButton::SetCheck( l_boolCheck ? 1 : 0 );
 }*/
 
-void CEAdvButton::EnableList( BOOL l_boolEnable )
-{
+void CEAdvButton::EnableList(BOOL l_boolEnable) {
   CWnd* mfcWndPtr;
   CEAdvButton* lp_ceAdvButton;
 
-  if ( m_boolInvert )
-  {
-    if ( l_boolEnable )
-    {
+  if (m_boolInvert) {
+    if (l_boolEnable) {
       l_boolEnable = FALSE;
-    }
-    else
-    {
+    } else {
       l_boolEnable = TRUE;
     }
   }
   size_t l_intSize = m_caIDs.size();
-  for ( size_t cnt = 0; cnt < l_intSize; cnt++ )
-  {
-    mfcWndPtr = GetParent()->GetDlgItem( m_caIDs[cnt]);
-    mfcWndPtr->EnableWindow( l_boolEnable );
-    if ( m_boolMonitorAdvButtonsInside )
-    {
-      lp_ceAdvButton = dynamic_cast< CEAdvButton* >( mfcWndPtr );
-      if ( lp_ceAdvButton != NULL )
-      {
-        if ( l_boolEnable )
-        {
-          lp_ceAdvButton->EnableList( lp_ceAdvButton->GetCheck());
-        }
-        else
-        {
-          lp_ceAdvButton->EnableList( FALSE ); //  hide
+  for (size_t cnt = 0; cnt < l_intSize; cnt++) {
+    mfcWndPtr = GetParent()->GetDlgItem(m_caIDs[cnt]);
+    mfcWndPtr->EnableWindow(l_boolEnable);
+    if (m_boolMonitorAdvButtonsInside) {
+      lp_ceAdvButton = dynamic_cast<CEAdvButton*>(mfcWndPtr);
+      if (lp_ceAdvButton != NULL) {
+        if (l_boolEnable) {
+          lp_ceAdvButton->EnableList(lp_ceAdvButton->GetCheck());
+        } else {
+          lp_ceAdvButton->EnableList(FALSE);  //  hide
         }
       }
     }
   }
 }
-BOOL  CEAdvButton::OnClicked()
-{
-  SetCheck( GetCheck());
+
+BOOL CEAdvButton::OnClicked() {
+  SetCheck(GetCheck());
   return FALSE;
 }

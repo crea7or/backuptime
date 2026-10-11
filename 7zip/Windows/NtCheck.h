@@ -6,32 +6,34 @@
 #ifdef _WIN32
 
 #if !defined(_WIN64) && !defined(UNDER_CE)
-static inline bool IsItWindowsNT()
-{
-	return true;
+static inline bool IsItWindowsNT() {
+  return true;
 }
 #endif
 
 #ifndef _UNICODE
-  #if defined(_WIN64) || defined(UNDER_CE)
-    bool g_IsNT = true;
-    #define SET_IS_NT
-  #else
-    bool g_IsNT = false;
-    #define SET_IS_NT g_IsNT = IsItWindowsNT();
-  #endif
-  #define NT_CHECK_ACTION
-  // #define NT_CHECK_ACTION { NT_CHECK_FAIL_ACTION }
+#if defined(_WIN64) || defined(UNDER_CE)
+bool g_IsNT = true;
+#define SET_IS_NT
 #else
-  #if !defined(_WIN64) && !defined(UNDER_CE)
-    #define NT_CHECK_ACTION if (!IsItWindowsNT()) { NT_CHECK_FAIL_ACTION }
-  #else
-    #define NT_CHECK_ACTION
-  #endif
-  #define SET_IS_NT
+bool g_IsNT = false;
+#define SET_IS_NT g_IsNT = IsItWindowsNT();
+#endif
+#define NT_CHECK_ACTION
+// #define NT_CHECK_ACTION { NT_CHECK_FAIL_ACTION }
+#else
+#if !defined(_WIN64) && !defined(UNDER_CE)
+#define NT_CHECK_ACTION   \
+  if (!IsItWindowsNT()) { \
+    NT_CHECK_FAIL_ACTION  \
+  }
+#else
+#define NT_CHECK_ACTION
+#endif
+#define SET_IS_NT
 #endif
 
-#define NT_CHECK  NT_CHECK_ACTION SET_IS_NT
+#define NT_CHECK NT_CHECK_ACTION SET_IS_NT
 
 #else
 

@@ -2,23 +2,21 @@
 // CEFilesList.h: interface for the CEFilesList class.
 #pragma once
 
-class CEFilesList  
-{
-public:
-	CEFilesList();
-	virtual ~CEFilesList();
+class CEFilesList {
+ public:
 
-	BOOL AddFile(  LPITEMFILE lp_ceItem, LPCTSTR lp_strToFileName ) = 0;
+  CEFilesList();
+  virtual ~CEFilesList();
 
-	void SetRootItem( LPITEMROOT lp_ceRoot )
-	{
-		mp_ceRootItem = lp_ceRoot;
-	}
+  BOOL AddFile(LPITEMFILE lp_ceItem, LPCTSTR lp_strToFileName) = 0;
 
-protected:
+  void SetRootItem(LPITEMROOT lp_ceRoot) {
+    mp_ceRootItem = lp_ceRoot;
+  }
 
-	LPITEMROOT mp_ceRootItem;
+ protected:
 
+  LPITEMROOT mp_ceRootItem;
 };
 
 typedef CEFilesList* LPFILESLIST;

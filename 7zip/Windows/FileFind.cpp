@@ -1,8 +1,9 @@
 // Windows/FileFind.cpp
 
-#include "StdAfx.h"
+#include "stdafx.h"
 
 #include "FileFind.h"
+
 #include "FileIO.h"
 #ifndef _UNICODE
 #include "../Common/StringConvert.h"
@@ -26,14 +27,13 @@ bool IsDeviceName(LPCWSTR n);
 #define WIN_LONG_PATH2
 #endif
 
-bool GetLongPath(LPCWSTR fileName, UString &res);
+bool GetLongPath(LPCWSTR fileName, UString& res);
 
 namespace NFind {
 
 static const TCHAR kDot = TEXT('.');
 
-bool CFileInfo::IsDots() const
-{
+bool CFileInfo::IsDots() const {
   if (!IsDir() || Name.IsEmpty())
     return false;
   if (Name[0] != kDot)
@@ -42,8 +42,7 @@ bool CFileInfo::IsDots() const
 }
 
 #ifndef _UNICODE
-bool CFileInfoW::IsDots() const
-{
+bool CFileInfoW::IsDots() const {
   if (!IsDir() || Name.IsEmpty())
     return false;
   if (Name[0] != kDot)
@@ -52,40 +51,39 @@ bool CFileInfoW::IsDots() const
 }
 #endif
 
-#define WIN_FD_TO_MY_FI(fi, fd) \
-  fi.Attrib = fd.dwFileAttributes; \
-  fi.CTime = fd.ftCreationTime; \
-  fi.ATime = fd.ftLastAccessTime; \
-  fi.MTime = fd.ftLastWriteTime; \
+#define WIN_FD_TO_MY_FI(fi, fd)                                   \
+  fi.Attrib = fd.dwFileAttributes;                                \
+  fi.CTime = fd.ftCreationTime;                                   \
+  fi.ATime = fd.ftLastAccessTime;                                 \
+  fi.MTime = fd.ftLastWriteTime;                                  \
   fi.Size = (((UInt64)fd.nFileSizeHigh) << 32) + fd.nFileSizeLow; \
   fi.IsDevice = false;
 
-  /*
-  #ifdef UNDER_CE
-  fi.ObjectID = fd.dwOID;
-  #else
-  fi.ReparseTag = fd.dwReserved0;
-  #endif
-  */
+/*
+#ifdef UNDER_CE
+fi.ObjectID = fd.dwOID;
+#else
+fi.ReparseTag = fd.dwReserved0;
+#endif
+*/
 
-static void ConvertWIN32_FIND_DATA_To_FileInfo(const WIN32_FIND_DATA &fd, CFileInfo &fi)
-{
+static void ConvertWIN32_FIND_DATA_To_FileInfo(const WIN32_FIND_DATA& fd, CFileInfo& fi) {
   WIN_FD_TO_MY_FI(fi, fd);
   fi.Name = fd.cFileName;
 }
 
 #ifndef _UNICODE
 
-static inline UINT GetCurrentCodePage() { return ::AreFileApisANSI() ? CP_ACP : CP_OEMCP; }
+static inline UINT GetCurrentCodePage() {
+  return ::AreFileApisANSI() ? CP_ACP : CP_OEMCP;
+}
 
-static void ConvertWIN32_FIND_DATA_To_FileInfo(const WIN32_FIND_DATAW &fd, CFileInfoW &fi)
-{
+static void ConvertWIN32_FIND_DATA_To_FileInfo(const WIN32_FIND_DATAW& fd, CFileInfoW& fi) {
   WIN_FD_TO_MY_FI(fi, fd);
   fi.Name = fd.cFileName;
 }
 
-static void ConvertWIN32_FIND_DATA_To_FileInfo(const WIN32_FIND_DATA &fd, CFileInfoW &fi)
-{
+static void ConvertWIN32_FIND_DATA_To_FileInfo(const WIN32_FIND_DATA& fd, CFileInfoW& fi) {
   WIN_FD_TO_MY_FI(fi, fd);
   fi.Name = GetUnicodeString(fd.cFileName, GetCurrentCodePage());
 }
@@ -94,8 +92,7 @@ static void ConvertWIN32_FIND_DATA_To_FileInfo(const WIN32_FIND_DATA &fd, CFileI
 ////////////////////////////////
 // CFindFile
 
-bool CFindFile::Close()
-{
+bool CFindFile::Close() {
   if (_handle == INVALID_HANDLE_VALUE)
     return true;
   if (!::FindClose(_handle))
@@ -104,21 +101,18 @@ bool CFindFile::Close()
   return true;
 }
 
-
-bool CFindFile::FindFirst(LPCWSTR wildcard, CFileInfo &fi)
-{
+bool CFindFile::FindFirst(LPCWSTR wildcard, CFileInfo& fi) {
   if (!Close())
     return false;
   WIN32_FIND_DATA fd;
   _handle = ::FindFirstFile(wildcard, &fd);
-  #ifdef WIN_LONG_PATH2
-  if (_handle == INVALID_HANDLE_VALUE)
-  {
+#ifdef WIN_LONG_PATH2
+  if (_handle == INVALID_HANDLE_VALUE) {
     UString longPath;
     if (GetLongPath(wildcard, longPath))
       _handle = ::FindFirstFileW(longPath, &fd);
   }
-  #endif
+#endif
   if (_handle == INVALID_HANDLE_VALUE)
     return false;
   ConvertWIN32_FIND_DATA_To_FileInfo(fd, fi);
@@ -126,30 +120,24 @@ bool CFindFile::FindFirst(LPCWSTR wildcard, CFileInfo &fi)
 }
 
 #ifndef _UNICODE
-bool CFindFile::FindFirst(LPCWSTR wildcard, CFileInfoW &fi)
-{
+bool CFindFile::FindFirst(LPCWSTR wildcard, CFileInfoW& fi) {
   if (!Close())
     return false;
-  if (g_IsNT)
-  {
+  if (g_IsNT) {
     WIN32_FIND_DATAW fd;
     _handle = ::FindFirstFileW(wildcard, &fd);
-    #ifdef WIN_LONG_PATH
-    if (_handle == INVALID_HANDLE_VALUE)
-    {
+#ifdef WIN_LONG_PATH
+    if (_handle == INVALID_HANDLE_VALUE) {
       UString longPath;
       if (GetLongPath(wildcard, longPath))
         _handle = ::FindFirstFileW(longPath, &fd);
     }
-    #endif
+#endif
     if (_handle != INVALID_HANDLE_VALUE)
       ConvertWIN32_FIND_DATA_To_FileInfo(fd, fi);
-  }
-  else
-  {
+  } else {
     WIN32_FIND_DATAA fd;
-    _handle = ::FindFirstFileA(UnicodeStringToMultiByte(wildcard,
-        GetCurrentCodePage()), &fd);
+    _handle = ::FindFirstFileA(UnicodeStringToMultiByte(wildcard, GetCurrentCodePage()), &fd);
     if (_handle != INVALID_HANDLE_VALUE)
       ConvertWIN32_FIND_DATA_To_FileInfo(fd, fi);
   }
@@ -157,8 +145,7 @@ bool CFindFile::FindFirst(LPCWSTR wildcard, CFileInfoW &fi)
 }
 #endif
 
-bool CFindFile::FindNext(CFileInfo &fi)
-{
+bool CFindFile::FindNext(CFileInfo& fi) {
   WIN32_FIND_DATA fd;
   bool result = BOOLToBool(::FindNextFile(_handle, &fd));
   if (result)
@@ -167,17 +154,13 @@ bool CFindFile::FindNext(CFileInfo &fi)
 }
 
 #ifndef _UNICODE
-bool CFindFile::FindNext(CFileInfoW &fi)
-{
-  if (g_IsNT)
-  {
+bool CFindFile::FindNext(CFileInfoW& fi) {
+  if (g_IsNT) {
     WIN32_FIND_DATAW fd;
     if (!::FindNextFileW(_handle, &fd))
       return false;
     ConvertWIN32_FIND_DATA_To_FileInfo(fd, fi);
-  }
-  else
-  {
+  } else {
     WIN32_FIND_DATAA fd;
     if (!::FindNextFileA(_handle, &fd))
       return false;
@@ -189,8 +172,7 @@ bool CFindFile::FindNext(CFileInfoW &fi)
 
 #define MY_CLEAR_FILETIME(ft) ft.dwLowDateTime = ft.dwHighDateTime = 0;
 
-void CFileInfoBase::Clear()
-{
+void CFileInfoBase::Clear() {
   Size = 0;
   MY_CLEAR_FILETIME(CTime);
   MY_CLEAR_FILETIME(ATime);
@@ -198,11 +180,9 @@ void CFileInfoBase::Clear()
   Attrib = 0;
 }
 
-bool CFileInfo::Find(LPCWSTR wildcard)
-{
-  #ifdef SUPPORT_DEVICE_FILE
-  if (IsDeviceName(wildcard))
-  {
+bool CFileInfo::Find(LPCWSTR wildcard) {
+#ifdef SUPPORT_DEVICE_FILE
+  if (IsDeviceName(wildcard)) {
     Clear();
     IsDevice = true;
     NIO::CInFile inFile;
@@ -213,18 +193,16 @@ bool CFileInfo::Find(LPCWSTR wildcard)
       Size = inFile.Length;
     return true;
   }
-  #endif
+#endif
   CFindFile finder;
   return finder.FindFirst(wildcard, *this);
 }
 
 
 #ifndef _UNICODE
-bool CFileInfoW::Find(LPCWSTR wildcard)
-{
-  #ifdef SUPPORT_DEVICE_FILE
-  if (IsDeviceName(wildcard))
-  {
+bool CFileInfoW::Find(LPCWSTR wildcard) {
+#ifdef SUPPORT_DEVICE_FILE
+  if (IsDeviceName(wildcard)) {
     Clear();
     IsDevice = true;
     NIO::CInFile inFile;
@@ -235,44 +213,39 @@ bool CFileInfoW::Find(LPCWSTR wildcard)
       Size = inFile.Length;
     return true;
   }
-  #endif
+#endif
   CFindFile finder;
   return finder.FindFirst(wildcard, *this);
 }
 #endif
 
-bool DoesFileExist(LPCWSTR name)
-{
+bool DoesFileExist(LPCWSTR name) {
   CFileInfo fi;
   return fi.Find(name) && !fi.IsDir();
 }
 
-bool DoesDirExist(LPCWSTR name)
-{
+bool DoesDirExist(LPCWSTR name) {
   CFileInfo fi;
   return fi.Find(name) && fi.IsDir();
 }
 
-bool DoesFileOrDirExist(LPCWSTR name)
-{
+bool DoesFileOrDirExist(LPCWSTR name) {
   CFileInfo fi;
   return fi.Find(name);
 }
 
 #ifndef _UNICODE
-bool DoesFileExist(LPCWSTR name)
-{
+bool DoesFileExist(LPCWSTR name) {
   CFileInfoW fi;
   return fi.Find(name) && !fi.IsDir();
 }
 
-bool DoesDirExist(LPCWSTR name)
-{
+bool DoesDirExist(LPCWSTR name) {
   CFileInfoW fi;
   return fi.Find(name) && fi.IsDir();
 }
-bool DoesFileOrDirExist(LPCWSTR name)
-{
+
+bool DoesFileOrDirExist(LPCWSTR name) {
   CFileInfoW fi;
   return fi.Find(name);
 }
@@ -281,18 +254,15 @@ bool DoesFileOrDirExist(LPCWSTR name)
 /////////////////////////////////////
 // CEnumerator
 
-bool CEnumerator::NextAny(CFileInfo &fi)
-{
+bool CEnumerator::NextAny(CFileInfo& fi) {
   if (_findFile.IsHandleAllocated())
     return _findFile.FindNext(fi);
   else
     return _findFile.FindFirst(_wildcard, fi);
 }
 
-bool CEnumerator::Next(CFileInfo &fi)
-{
-  for (;;)
-  {
+bool CEnumerator::Next(CFileInfo& fi) {
+  for (;;) {
     if (!NextAny(fi))
       return false;
     if (!fi.IsDots())
@@ -300,10 +270,8 @@ bool CEnumerator::Next(CFileInfo &fi)
   }
 }
 
-bool CEnumerator::Next(CFileInfo &fi, bool &found)
-{
-  if (Next(fi))
-  {
+bool CEnumerator::Next(CFileInfo& fi, bool& found) {
+  if (Next(fi)) {
     found = true;
     return true;
   }
@@ -312,18 +280,15 @@ bool CEnumerator::Next(CFileInfo &fi, bool &found)
 }
 
 #ifndef _UNICODE
-bool CEnumeratorW::NextAny(CFileInfoW &fi)
-{
+bool CEnumeratorW::NextAny(CFileInfoW& fi) {
   if (_findFile.IsHandleAllocated())
     return _findFile.FindNext(fi);
   else
     return _findFile.FindFirst(_wildcard, fi);
 }
 
-bool CEnumeratorW::Next(CFileInfoW &fi)
-{
-  for (;;)
-  {
+bool CEnumeratorW::Next(CFileInfoW& fi) {
+  for (;;) {
     if (!NextAny(fi))
       return false;
     if (!fi.IsDots())
@@ -331,10 +296,8 @@ bool CEnumeratorW::Next(CFileInfoW &fi)
   }
 }
 
-bool CEnumeratorW::Next(CFileInfoW &fi, bool &found)
-{
-  if (Next(fi))
-  {
+bool CEnumeratorW::Next(CFileInfoW& fi, bool& found) {
+  if (Next(fi)) {
     found = true;
     return true;
   }
@@ -348,8 +311,7 @@ bool CEnumeratorW::Next(CFileInfoW &fi, bool &found)
 // CFindChangeNotification
 // FindFirstChangeNotification can return 0. MSDN doesn't tell about it.
 
-bool CFindChangeNotification::Close()
-{
+bool CFindChangeNotification::Close() {
   if (!IsHandleAllocated())
     return true;
   if (!::FindCloseChangeNotification(_handle))
@@ -358,41 +320,36 @@ bool CFindChangeNotification::Close()
   return true;
 }
 
-HANDLE CFindChangeNotification::FindFirst(LPCWSTR pathName, bool watchSubtree, DWORD notifyFilter)
-{
+HANDLE CFindChangeNotification::FindFirst(LPCWSTR pathName, bool watchSubtree, DWORD notifyFilter) {
   _handle = ::FindFirstChangeNotification(pathName, BoolToBOOL(watchSubtree), notifyFilter);
-  #ifdef WIN_LONG_PATH2
-  if (!IsHandleAllocated())
-  {
+#ifdef WIN_LONG_PATH2
+  if (!IsHandleAllocated()) {
     UString longPath;
     if (GetLongPath(pathName, longPath))
       _handle = ::FindFirstChangeNotificationW(longPath, BoolToBOOL(watchSubtree), notifyFilter);
   }
-  #endif
+#endif
   return _handle;
 }
 
 #ifndef _UNICODE
-HANDLE CFindChangeNotification::FindFirst(LPCWSTR pathName, bool watchSubtree, DWORD notifyFilter)
-{
+HANDLE CFindChangeNotification::FindFirst(LPCWSTR pathName, bool watchSubtree, DWORD notifyFilter) {
   if (!g_IsNT)
     return FindFirst(UnicodeStringToMultiByte(pathName, GetCurrentCodePage()), watchSubtree, notifyFilter);
   _handle = ::FindFirstChangeNotificationW(pathName, BoolToBOOL(watchSubtree), notifyFilter);
-  #ifdef WIN_LONG_PATH
-  if (!IsHandleAllocated())
-  {
+#ifdef WIN_LONG_PATH
+  if (!IsHandleAllocated()) {
     UString longPath;
     if (GetLongPath(pathName, longPath))
       _handle = ::FindFirstChangeNotificationW(longPath, BoolToBOOL(watchSubtree), notifyFilter);
   }
-  #endif
+#endif
   return _handle;
 }
 #endif
 
 #ifndef UNDER_CE
-bool MyGetLogicalDriveStrings(CSysStringVector &driveStrings)
-{
+bool MyGetLogicalDriveStrings(CSysStringVector& driveStrings) {
   driveStrings.Clear();
   UINT32 size = GetLogicalDriveStrings(0, NULL);
   if (size == 0)
@@ -404,15 +361,12 @@ bool MyGetLogicalDriveStrings(CSysStringVector &driveStrings)
   if (newSize > size)
     return false;
   CSysString string;
-  for (UINT32 i = 0; i < newSize; i++)
-  {
+  for (UINT32 i = 0; i < newSize; i++) {
     TCHAR c = buffer[i];
-    if (c == TEXT('\0'))
-    {
+    if (c == TEXT('\0')) {
       driveStrings.Add(string);
       string.Empty();
-    }
-    else
+    } else
       string += c;
   }
   if (!string.IsEmpty())
@@ -421,11 +375,9 @@ bool MyGetLogicalDriveStrings(CSysStringVector &driveStrings)
 }
 
 #ifndef _UNICODE
-bool MyGetLogicalDriveStrings(UStringVector &driveStrings)
-{
+bool MyGetLogicalDriveStrings(UStringVector& driveStrings) {
   driveStrings.Clear();
-  if (g_IsNT)
-  {
+  if (g_IsNT) {
     UINT32 size = GetLogicalDriveStringsW(0, NULL);
     if (size == 0)
       return false;
@@ -436,15 +388,12 @@ bool MyGetLogicalDriveStrings(UStringVector &driveStrings)
     if (newSize > size)
       return false;
     UString string;
-    for (UINT32 i = 0; i < newSize; i++)
-    {
+    for (UINT32 i = 0; i < newSize; i++) {
       WCHAR c = buffer[i];
-      if (c == L'\0')
-      {
+      if (c == L'\0') {
         driveStrings.Add(string);
         string.Empty();
-      }
-      else
+      } else
         string += c;
     }
     return string.IsEmpty();
@@ -459,4 +408,6 @@ bool MyGetLogicalDriveStrings(UStringVector &driveStrings)
 
 #endif
 
-}}}
+}  // namespace NFind
+}  // namespace NFile
+}  // namespace NWindows

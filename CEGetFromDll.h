@@ -2,21 +2,20 @@
 // CEGetFromDll.h: interface for the CEGetFromDll class.
 #pragma once
 
-class CEGetFromDll
-{
-public:
-	CEGetFromDll( LPCWSTR lp_strName );
-	~CEGetFromDll();
+class CEGetFromDll {
+ public:
 
-	void OpenDll( LPCWSTR lp_strName );
-	void CloseDll();
+  CEGetFromDll(LPCWSTR lp_strName);
+  ~CEGetFromDll();
 
-	FARPROC GetProcAddress( LPCSTR lp_strName );
+  void OpenDll(LPCWSTR lp_strName);
+  void CloseDll();
 
-protected:
+  FARPROC GetProcAddress(LPCSTR lp_strName);
 
-	HINSTANCE m_hInst;
+ protected:
 
+  HINSTANCE m_hInst;
 };
 
 typedef CEGetFromDll* LPRUNFROMDLL;

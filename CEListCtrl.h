@@ -1,56 +1,60 @@
 // Document modified at : Tuesday, March 24, 2009 11:56:18 PM , by user : Pavel Sokolov , from computer : CREA7OR
 #pragma once
 
-#include "entry.h"
 #include <afxcmn.h>
+
+#include "entry.h"
 
 class AbstractContainer;
 
-class CEListCtrl : public CListCtrl
-{
+class CEListCtrl : public CListCtrl {
   // Construction
-public:
+
+ public:
+
   CEListCtrl();
   virtual ~CEListCtrl();
 
-  void SubclassList( UINT l_uintID, CWnd* lp_cWnd );
+  void SubclassList(UINT l_uintID, CWnd* lp_cWnd);
 
-  BOOL CtrlAddItem( const LPENTRY );
-  BOOL CtrlDeleteItem( const LPENTRY );
-  BOOL CtrlMoveUpItem( const LPENTRY itemPtr );
-  int GetSelectedItem( int &l_intSelected );
+  BOOL CtrlAddItem(const LPENTRY);
+  BOOL CtrlDeleteItem(const LPENTRY);
+  BOOL CtrlMoveUpItem(const LPENTRY itemPtr);
+  int GetSelectedItem(int& l_intSelected);
   int GetColumnsCount();
   int GetColumnsSize();
-  void AllowAutoResize( const BOOL l_boolResize )
-  {
+
+  void AllowAutoResize(const BOOL l_boolResize) {
     m_boolAllowAutoResize = l_boolResize;
   };
+
   void DeleteAllColumns();
   void CheckColumnsWidth();
-  int FindByData( const DWORD_PTR l_dwordData );
-  void CtrlSetContainer( AbstractContainer* containerPtr )
-  {
+  int FindByData(const DWORD_PTR l_dwordData);
+
+  void CtrlSetContainer(AbstractContainer* containerPtr) {
     mp_ceContainer = containerPtr;
   };
 
   void MakeLastVisible();
 
-protected:
+ protected:
 
   AbstractContainer* mp_ceContainer;
 
   // Overrides
-    // ClassWizard generated virtual function overrides
-    //{{AFX_VIRTUAL(CEListCtrl)
-    //}}AFX_VIRTUAL
+  // ClassWizard generated virtual function overrides
+  //{{AFX_VIRTUAL(CEListCtrl)
+  //}}AFX_VIRTUAL
 
   // Implementation
-public:
+
+ public:
 
   virtual BOOL DeleteAllItems();
-  virtual BOOL DeleteItem( int nItem );
+  virtual BOOL DeleteItem(int nItem);
 
-protected:
+ protected:
 
 
   CRect m_mfcWndRect;
@@ -59,17 +63,18 @@ protected:
 
   //	void SetLastColumnSize( int );
 
-    // Generated message map functions
-protected:
+  // Generated message map functions
+
+ protected:
+
   //{{AFX_MSG(CEListCtrl)
-  afx_msg void OnGetdispinfo( NMHDR* pNMHDR, LRESULT* pResult );
-  afx_msg void OnSize( UINT nType, int cx, int cy );
-  afx_msg void OnWindowPosChanging( WINDOWPOS FAR* lpwndpos );
-  afx_msg void OnWindowPosChanged( WINDOWPOS FAR* lpwndpos );
+  afx_msg void OnGetdispinfo(NMHDR* pNMHDR, LRESULT* pResult);
+  afx_msg void OnSize(UINT nType, int cx, int cy);
+  afx_msg void OnWindowPosChanging(WINDOWPOS FAR* lpwndpos);
+  afx_msg void OnWindowPosChanged(WINDOWPOS FAR* lpwndpos);
   //}}AFX_MSG
 
   DECLARE_MESSAGE_MAP()
 };
 
 typedef CEListCtrl* LPELISTCTRL;
-

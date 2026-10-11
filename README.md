@@ -45,3 +45,15 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts/test.ps1 -PlatformTo
 The suite links application objects and resources, uses a profile and data files
 under build/tests, and executes only short pause actions. Its lookup timings are
 a representative fixture comparison, not a production throughput guarantee.
+
+Apply or check the Google-based C/C++ formatting configuration with clang-format
+19 or newer:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/format.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/format.ps1 -Check
+```
+
+The formatter covers all tracked C/C++ files, including the bundled SDK. Binary
+resources, help, language data, XML projects and resource scripts have their own
+formats. Semantic naming/style changes are tracked separately in plan 05.

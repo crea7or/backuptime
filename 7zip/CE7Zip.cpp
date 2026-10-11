@@ -1,12 +1,18 @@
 // Document modified at : Friday, May 14, 2010 11:26:24 AM , by user : Pavel Sokolov , from computer : CREA7OR
 // CE7Zip.cpp: implementation of the CE7Zip class.
 #include "stdafx.h"
-#include "CE7Zip.h"
 
-#include "Common/IntToString.h"
+// Instantiate SDK GUIDs before any COM interface headers declare them.
+// clang-format off
 #include "Common/MyInitGuid.h"
-#include "Common/StringConvert.h"
+// clang-format on
 
+#include "7zip/Archive/IArchive.h"
+#include "7zip/Common/FileStreams.h"
+#include "7zip/IPassword.h"
+#include "CE7Zip.h"
+#include "Common/IntToString.h"
+#include "Common/StringConvert.h"
 #include "Windows/DLL.h"
 #include "Windows/FileDir.h"
 #include "Windows/FileFind.h"
@@ -15,25 +21,17 @@
 #include "Windows/PropVariant.h"
 #include "Windows/PropVariantConversions.h"
 
-#include "7zip/Common/FileStreams.h"
-
-#include "7zip/Archive/IArchive.h"
-
-#include "7zip/IPassword.h"
-
 // use another CLSIDs, if you want to support other formats (zip, rar, ...).
 // {23170F69-40C1-278A-1000-000110070000}
-DEFINE_GUID( CLSID_CFormat7z, 0x23170F69, 0x40C1, 0x278A, 0x10, 0x00, 0x00, 0x01, 0x10, 0x07, 0x00, 0x00 );
+DEFINE_GUID(CLSID_CFormat7z, 0x23170F69, 0x40C1, 0x278A, 0x10, 0x00, 0x00, 0x01, 0x10, 0x07, 0x00, 0x00);
 
 using namespace NWindows;
 
 #define kDllName "7z.dll"
 
-typedef UINT32( WINAPI * CreateObjectFunc )( const GUID *clsID, const GUID *interfaceID, void **outObject );
+typedef UINT32(WINAPI* CreateObjectFunc)(const GUID* clsID, const GUID* interfaceID, void** outObject);
 
-
-struct CDirItem
-{
+struct CDirItem {
   UInt64 Size;
   FILETIME CTime;
   FILETIME ATime;
@@ -42,14 +40,10 @@ struct CDirItem
   UString FullPath;
   UInt32 Attrib;
 
-  bool isDir() const
-  {
-    return ( Attrib & FILE_ATTRIBUTE_DIRECTORY ) != 0;
+  bool isDir() const {
+    return (Attrib & FILE_ATTRIBUTE_DIRECTORY) != 0;
   }
 };
-
-
-
 
 /*
 
@@ -82,47 +76,44 @@ void PrintError(const AString &s)
 }
 */
 
-//static const wchar_t *kEmptyFileAlias = L"[Content]";
+// static const wchar_t *kEmptyFileAlias = L"[Content]";
 
-CE7Zip::CE7Zip()
-{}
+CE7Zip::CE7Zip() {
+}
 
-CE7Zip::~CE7Zip()
-{}
+CE7Zip::~CE7Zip() {
+}
 
 //////////////////////////////////////////////////////////////
 // Archive Creating callback class
 
-class CArchiveUpdateCallback :
-  public IArchiveUpdateCallback2,
-  public ICryptoGetTextPassword2,
-  public CMyUnknownImp
-{
-public:
-  MY_UNKNOWN_IMP2( IArchiveUpdateCallback2, ICryptoGetTextPassword2 )
+class CArchiveUpdateCallback : public IArchiveUpdateCallback2, public ICryptoGetTextPassword2, public CMyUnknownImp {
+ public:
 
-    // IProgress
-    STDMETHOD( SetTotal )( UInt64 size );
-  STDMETHOD( SetCompleted )( const UInt64 *completeValue );
+  MY_UNKNOWN_IMP2(IArchiveUpdateCallback2, ICryptoGetTextPassword2)
+
+  // IProgress
+  STDMETHOD(SetTotal)(UInt64 size);
+  STDMETHOD(SetCompleted)(const UInt64* completeValue);
 
   // IUpdateCallback2
-  STDMETHOD( EnumProperties )( IEnumSTATPROPSTG **enumerator );
-  STDMETHOD( GetUpdateItemInfo )( UInt32 index, Int32 *newData, Int32 *newProperties, UInt32 *indexInArchive );
-  STDMETHOD( GetProperty )( UInt32 index, PROPID propID, PROPVARIANT *value );
-  STDMETHOD( GetStream )( UInt32 index, ISequentialInStream **inStream );
-  STDMETHOD( SetOperationResult )( Int32 operationResult );
-  STDMETHOD( GetVolumeSize )( UInt32 index, UInt64 *size );
-  STDMETHOD( GetVolumeStream )( UInt32 index, ISequentialOutStream **volumeStream );
-  STDMETHOD( CryptoGetTextPassword2 )( Int32 *passwordIsDefined, BSTR *password );
+  STDMETHOD(EnumProperties)(IEnumSTATPROPSTG** enumerator);
+  STDMETHOD(GetUpdateItemInfo)(UInt32 index, Int32* newData, Int32* newProperties, UInt32* indexInArchive);
+  STDMETHOD(GetProperty)(UInt32 index, PROPID propID, PROPVARIANT* value);
+  STDMETHOD(GetStream)(UInt32 index, ISequentialInStream** inStream);
+  STDMETHOD(SetOperationResult)(Int32 operationResult);
+  STDMETHOD(GetVolumeSize)(UInt32 index, UInt64* size);
+  STDMETHOD(GetVolumeStream)(UInt32 index, ISequentialOutStream** volumeStream);
+  STDMETHOD(CryptoGetTextPassword2)(Int32* passwordIsDefined, BSTR* password);
 
-public:
+ public:
 
   CRecordVector<UInt64> VolumesSizes;
   UString VolName;
   UString VolExt;
 
   UString DirPrefix;
-  const CObjectVector<CDirItem> *DirItems;
+  const CObjectVector<CDirItem>* DirItems;
 
   bool PasswordIsDefined;
   UString Password;
@@ -133,17 +124,15 @@ public:
   UStringVector FailedFiles;
   CRecordVector<HRESULT> FailedCodes;
 
-  CArchiveUpdateCallback() : PasswordIsDefined( false ), AskPassword( false ), DirItems( 0 )
-  {};
+  CArchiveUpdateCallback() : PasswordIsDefined(false), AskPassword(false), DirItems(0) {};
 
-  ~CArchiveUpdateCallback()
-  {
+  ~CArchiveUpdateCallback() {
     Finilize();
   }
+
   HRESULT Finilize();
 
-  void Init( const CObjectVector<CDirItem> *dirItems )
-  {
+  void Init(const CObjectVector<CDirItem>* dirItems) {
     DirItems = dirItems;
     m_NeedBeClosed = false;
     FailedFiles.Clear();
@@ -151,166 +140,161 @@ public:
   }
 };
 
-STDMETHODIMP CArchiveUpdateCallback::SetTotal( UInt64 /* size */ )
-{
+STDMETHODIMP CArchiveUpdateCallback::SetTotal(UInt64 /* size */) {
   return S_OK;
 }
 
-STDMETHODIMP CArchiveUpdateCallback::SetCompleted( const UInt64 * /* completeValue */ )
-{
+STDMETHODIMP CArchiveUpdateCallback::SetCompleted(const UInt64* /* completeValue */) {
   return S_OK;
 }
 
-
-STDMETHODIMP CArchiveUpdateCallback::EnumProperties( IEnumSTATPROPSTG ** /* enumerator */ )
-{
+STDMETHODIMP CArchiveUpdateCallback::EnumProperties(IEnumSTATPROPSTG** /* enumerator */) {
   return E_NOTIMPL;
 }
 
-STDMETHODIMP CArchiveUpdateCallback::GetUpdateItemInfo( UInt32 /* index */, Int32 *newData, Int32 *newProperties, UInt32 *indexInArchive )
-{
-  if ( newData != NULL )
-    *newData = BoolToInt( true );
-  if ( newProperties != NULL )
-    *newProperties = BoolToInt( true );
-  if ( indexInArchive != NULL )
-    *indexInArchive = ( UInt32 )-1;
+STDMETHODIMP CArchiveUpdateCallback::GetUpdateItemInfo(UInt32 /* index */, Int32* newData, Int32* newProperties, UInt32* indexInArchive) {
+  if (newData != NULL)
+    *newData = BoolToInt(true);
+  if (newProperties != NULL)
+    *newProperties = BoolToInt(true);
+  if (indexInArchive != NULL)
+    *indexInArchive = (UInt32)-1;
   return S_OK;
 }
 
-STDMETHODIMP CArchiveUpdateCallback::GetProperty( UInt32 index, PROPID propID, PROPVARIANT *value )
-{
+STDMETHODIMP CArchiveUpdateCallback::GetProperty(UInt32 index, PROPID propID, PROPVARIANT* value) {
   NWindows::NCOM::CPropVariant prop;
 
-  if ( propID == kpidIsAnti )
-  {
+  if (propID == kpidIsAnti) {
     prop = false;
-    prop.Detach( value );
+    prop.Detach(value);
     return S_OK;
   }
 
   {
-    const CDirItem &dirItem = ( *DirItems )[ index ];
-    switch ( propID )
-    {
-      case kpidPath:  prop = dirItem.Name; break;
-      case kpidIsDir:  prop = dirItem.isDir(); break;
-      case kpidSize:  prop = dirItem.Size; break;
-      case kpidAttrib:	prop = dirItem.Attrib; break;
-      case kpidCTime:  prop = dirItem.CTime; break;
-      case kpidATime:  prop = dirItem.ATime; break;
-      case kpidMTime:  prop = dirItem.MTime; break;
+    const CDirItem& dirItem = (*DirItems)[index];
+    switch (propID) {
+      case kpidPath:
+        prop = dirItem.Name;
+        break;
+      case kpidIsDir:
+        prop = dirItem.isDir();
+        break;
+      case kpidSize:
+        prop = dirItem.Size;
+        break;
+      case kpidAttrib:
+        prop = dirItem.Attrib;
+        break;
+      case kpidCTime:
+        prop = dirItem.CTime;
+        break;
+      case kpidATime:
+        prop = dirItem.ATime;
+        break;
+      case kpidMTime:
+        prop = dirItem.MTime;
+        break;
     }
   }
-  prop.Detach( value );
+  prop.Detach(value);
   return S_OK;
 }
 
-HRESULT CArchiveUpdateCallback::Finilize()
-{
-  if ( m_NeedBeClosed )
-  {
+HRESULT CArchiveUpdateCallback::Finilize() {
+  if (m_NeedBeClosed) {
     //		PrintNewLine();
     m_NeedBeClosed = false;
   }
   return S_OK;
 }
 
-//static void GetStream2(const wchar_t *name)
+// static void GetStream2(const wchar_t *name)
 //{
 //	PrintString("Compressing  ");
 //	if (name[0] == 0)
-    //name = _T("[Content]");
+// name = _T("[Content]");
 //	PrintString(name);
 //}
 
-STDMETHODIMP CArchiveUpdateCallback::GetStream( UInt32 index, ISequentialInStream **inStream )
-{
-  RINOK( Finilize());
+STDMETHODIMP CArchiveUpdateCallback::GetStream(UInt32 index, ISequentialInStream** inStream) {
+  RINOK(Finilize());
 
-  const CDirItem &dirItem = ( *DirItems )[ index ];
+  const CDirItem& dirItem = (*DirItems)[index];
   //	GetStream2(dirItem.Name);
 
-  if ( dirItem.isDir())
+  if (dirItem.isDir())
     return S_OK;
 
   {
-    CInFileStream *inStreamSpec = new CInFileStream;
-    CMyComPtr<ISequentialInStream> inStreamLoc( inStreamSpec );
+    CInFileStream* inStreamSpec = new CInFileStream;
+    CMyComPtr<ISequentialInStream> inStreamLoc(inStreamSpec);
     UString path = DirPrefix + dirItem.FullPath;
-    if ( !inStreamSpec->Open( path ))
-    {
+    if (!inStreamSpec->Open(path)) {
       DWORD sysError = ::GetLastError();
-      FailedCodes.Add( sysError );
-      FailedFiles.Add( path );
+      FailedCodes.Add(sysError);
+      FailedFiles.Add(path);
       // if (systemError == ERROR_SHARING_VIOLATION)
-//			{
-//				PrintNewLine();
-//				PrintError("WARNING: can't open file");
-        // PrintString(NError::MyFormatMessageW(systemError));
+      //			{
+      //				PrintNewLine();
+      //				PrintError("WARNING: can't open file");
+      // PrintString(NError::MyFormatMessageW(systemError));
       return S_FALSE;
       //			}
-            // return sysError;
+      // return sysError;
     }
     *inStream = inStreamLoc.Detach();
   }
   return S_OK;
 }
 
-STDMETHODIMP CArchiveUpdateCallback::SetOperationResult( Int32 /* operationResult */ )
-{
+STDMETHODIMP CArchiveUpdateCallback::SetOperationResult(Int32 /* operationResult */) {
   m_NeedBeClosed = true;
   return S_OK;
 }
 
-STDMETHODIMP CArchiveUpdateCallback::GetVolumeSize( UInt32 index, UInt64 *size )
-{
-  if ( VolumesSizes.Size() == 0 )
+STDMETHODIMP CArchiveUpdateCallback::GetVolumeSize(UInt32 index, UInt64* size) {
+  if (VolumesSizes.Size() == 0)
     return S_FALSE;
-  if ( index >= ( UInt32 )VolumesSizes.Size())
+  if (index >= (UInt32)VolumesSizes.Size())
     index = VolumesSizes.Size() - 1;
-  *size = VolumesSizes[ index ];
+  *size = VolumesSizes[index];
   return S_OK;
 }
 
-STDMETHODIMP CArchiveUpdateCallback::GetVolumeStream( UInt32 index, ISequentialOutStream **volumeStream )
-{
-  wchar_t temp[ 16 ];
-  ConvertUInt32ToString( index + 1, temp );
+STDMETHODIMP CArchiveUpdateCallback::GetVolumeStream(UInt32 index, ISequentialOutStream** volumeStream) {
+  wchar_t temp[16];
+  ConvertUInt32ToString(index + 1, temp);
   UString res = temp;
-  while ( res.Length() < 2 )
-    res = UString( L'0' ) + res;
+  while (res.Length() < 2)
+    res = UString(L'0') + res;
   UString fileName = VolName;
   fileName += L'.';
   fileName += res;
   fileName += VolExt;
-  COutFileStream *streamSpec = new COutFileStream;
-  CMyComPtr<ISequentialOutStream> streamLoc( streamSpec );
-  if ( !streamSpec->Create( fileName, false ))
+  COutFileStream* streamSpec = new COutFileStream;
+  CMyComPtr<ISequentialOutStream> streamLoc(streamSpec);
+  if (!streamSpec->Create(fileName, false))
     return ::GetLastError();
   *volumeStream = streamLoc.Detach();
   return S_OK;
 }
 
-STDMETHODIMP CArchiveUpdateCallback::CryptoGetTextPassword2( Int32 *passwordIsDefined, BSTR *password )
-{
-  if ( !PasswordIsDefined )
-  {
-    if ( AskPassword )
-    {
+STDMETHODIMP CArchiveUpdateCallback::CryptoGetTextPassword2(Int32* passwordIsDefined, BSTR* password) {
+  if (!PasswordIsDefined) {
+    if (AskPassword) {
       // You can ask real password here from user
       // Password = GetPassword(OutStream);
       // PasswordIsDefined = true;
-//			PrintError("Password is not defined");
+      //			PrintError("Password is not defined");
       return E_ABORT;
     }
   }
-  *passwordIsDefined = BoolToInt( PasswordIsDefined );
-  return StringToBstr( Password, password );
+  *passwordIsDefined = BoolToInt(PasswordIsDefined);
+  return StringToBstr(Password, password);
 }
 
-BOOL CE7Zip::AddFileToArchive( LPCWSTR lp_wstrFileName, LPCWSTR lp_wstrFullPath )
-{
+BOOL CE7Zip::AddFileToArchive(LPCWSTR lp_wstrFileName, LPCWSTR lp_wstrFullPath) {
   BOOL result = FALSE;
 
   CDirItem di;
@@ -319,12 +303,9 @@ BOOL CE7Zip::AddFileToArchive( LPCWSTR lp_wstrFileName, LPCWSTR lp_wstrFullPath 
 
   NFile::NFind::CFileInfoW fi;
 
-  if ( !fi.Find( name ))
-  {
+  if (!fi.Find(name)) {
     //		  PrintString(UString(L"Can't find file") + name);
-  }
-  else
-  {
+  } else {
     di.Attrib = fi.Attrib;
     di.Size = fi.Size;
     di.CTime = fi.CTime;
@@ -332,60 +313,51 @@ BOOL CE7Zip::AddFileToArchive( LPCWSTR lp_wstrFileName, LPCWSTR lp_wstrFullPath 
     di.MTime = fi.MTime;
     di.Name = ustringOnlyname;
     di.FullPath = name;
-    dirItems.Add( di );
+    dirItems.Add(di);
     result = TRUE;
   }
   return result;
 }
 
-
-
-BOOL CE7Zip::CloseArhive( LPCWSTR lp_wstrArchiveName )
-{
+BOOL CE7Zip::CloseArhive(LPCWSTR lp_wstrArchiveName) {
   BOOL result = FALSE;
 
   NWindows::NDLL::CLibrary lib;
-  if ( !lib.Load( TEXT( kDllName )))
-  {
-    //PrintError("Can not load 7-zip library");
+  if (!lib.Load(TEXT(kDllName))) {
+    // PrintError("Can not load 7-zip library");
     return result;
   }
 
-  CreateObjectFunc createObjectFunc = ( CreateObjectFunc )lib.GetProc( "CreateObject" );
-  if ( createObjectFunc != 0 )
-  {
-    //PrintError("Can not get CreateObject");
+  CreateObjectFunc createObjectFunc = (CreateObjectFunc)lib.GetProc("CreateObject");
+  if (createObjectFunc != 0) {
+    // PrintError("Can not get CreateObject");
     result = TRUE;
   }
 
-  COutFileStream *outFileStreamSpec = new COutFileStream;
+  COutFileStream* outFileStreamSpec = new COutFileStream;
   CMyComPtr<IOutStream> outFileStream = outFileStreamSpec;
 
-  if ( !outFileStreamSpec->Create( lp_wstrArchiveName, true ))
-  {
+  if (!outFileStreamSpec->Create(lp_wstrArchiveName, true)) {
     //		PrintError("can't create archive file");
     return FALSE;
   }
 
   CMyComPtr<IOutArchive> outArchive;
-  if ( createObjectFunc( &CLSID_CFormat7z, &IID_IOutArchive, ( void ** )&outArchive ) != S_OK )
-  {
+  if (createObjectFunc(&CLSID_CFormat7z, &IID_IOutArchive, (void**)&outArchive) != S_OK) {
     //		PrintError("Can not get class object");
     return FALSE;
   }
 
-  CArchiveUpdateCallback *updateCallbackSpec = new CArchiveUpdateCallback;
-  CMyComPtr<IArchiveUpdateCallback2> updateCallback( updateCallbackSpec );
-  updateCallbackSpec->Init( &dirItems );
+  CArchiveUpdateCallback* updateCallbackSpec = new CArchiveUpdateCallback;
+  CMyComPtr<IArchiveUpdateCallback2> updateCallback(updateCallbackSpec);
+  updateCallbackSpec->Init(&dirItems);
   // updateCallbackSpec->PasswordIsDefined = true;
   // updateCallbackSpec->Password = L"1";
 
 
-
-  HRESULT updateResult = outArchive->UpdateItems( outFileStream, dirItems.Size(), updateCallback );
+  HRESULT updateResult = outArchive->UpdateItems(outFileStream, dirItems.Size(), updateCallback);
   updateCallbackSpec->Finilize();
-  if ( updateResult != S_OK )
-  {
+  if (updateResult != S_OK) {
     //		PrintError("Update Error");
     return FALSE;
   }
@@ -396,12 +368,9 @@ BOOL CE7Zip::CloseArhive( LPCWSTR lp_wstrArchiveName )
   //		PrintNewLine();
   //		PrintString((UString)L"Error for file: " + updateCallbackSpec->FailedFiles[i]);
   //	}
-  if ( updateCallbackSpec->FailedFiles.Size() != 0 )
-  {
+  if (updateCallbackSpec->FailedFiles.Size() != 0) {
     return FALSE;
   }
 
   return result;
 }
-
-

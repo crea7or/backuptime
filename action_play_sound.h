@@ -3,17 +3,16 @@
 
 #include "action.h"
 
-class ActionPlaySound : public Action
-{
-public:
+class ActionPlaySound : public Action {
+ public:
+
   ActionPlaySound();
   virtual ~ActionPlaySound();
 
   LPENTRY GetNewCopy();
 
-  virtual BOOL StartAction( const Job* );
-  virtual BOOL Edit( DWORD );
-
+  virtual BOOL StartAction(const Job*);
+  virtual BOOL Edit(DWORD);
 };
 
 typedef ActionPlaySound* LPACTIONPLAYSOUND;

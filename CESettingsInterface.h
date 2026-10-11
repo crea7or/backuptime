@@ -4,9 +4,9 @@
 
 #include "CESettings.h"
 
-class CESettingsInterface : public CESettings
-{
-public:
+class CESettingsInterface : public CESettings {
+ public:
+
   CESettingsInterface();
   virtual ~CESettingsInterface();
 
@@ -21,5 +21,4 @@ public:
   BOOL systemTrayIcon;
   BOOL checkForUpdates;
   LOGFONT m_stFontStyleText;
-
 };

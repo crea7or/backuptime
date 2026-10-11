@@ -4,27 +4,25 @@
 
 #include "CEMailSlotMessage.h"
 
-class CEMailSlot
-{
-public:
-	CEMailSlot( LPCTSTR lp_strName = NULL );
-	~CEMailSlot();
+class CEMailSlot {
+ public:
 
-	BOOL CreateReceiver();
-	void DestroyReceiver();
+  CEMailSlot(LPCTSTR lp_strName = NULL);
+  ~CEMailSlot();
 
-	BOOL Send( LPCTSTR lp_strRecepient, LPCTSTR lp_strText );
-	BOOL Send( const LPMAILSLOTMESSAGE lp_ceMSMessage, LPCTSTR lp_strRecepient );
-	BOOL Receive( const LPMAILSLOTMESSAGE lp_ceMSMessage );
+  BOOL CreateReceiver();
+  void DestroyReceiver();
 
-	void SetName(  LPCTSTR lp_strName );
+  BOOL Send(LPCTSTR lp_strRecepient, LPCTSTR lp_strText);
+  BOOL Send(const LPMAILSLOTMESSAGE lp_ceMSMessage, LPCTSTR lp_strRecepient);
+  BOOL Receive(const LPMAILSLOTMESSAGE lp_ceMSMessage);
 
-protected:
+  void SetName(LPCTSTR lp_strName);
 
-	CString m_csSlotName;
-	HANDLE m_hReceiver;
+ protected:
 
+  CString m_csSlotName;
+  HANDLE m_hReceiver;
 };
-
 
 typedef CEMailSlot* LPMAILSLOT;

@@ -1,6 +1,6 @@
 // Windows/DLL.cpp
 
-#include "StdAfx.h"
+#include "stdafx.h"
 
 #ifndef _UNICODE
 #include "../Common/StringConvert.h"
@@ -15,8 +15,7 @@ extern bool g_IsNT;
 namespace NWindows {
 namespace NDLL {
 
-bool CLibrary::Free()
-{
+bool CLibrary::Free() {
   if (_module == 0)
     return true;
   // MessageBox(0, TEXT(""), TEXT("Free"), 0);
@@ -27,8 +26,7 @@ bool CLibrary::Free()
   return true;
 }
 
-bool CLibrary::LoadOperations(HMODULE newModule)
-{
+bool CLibrary::LoadOperations(HMODULE newModule) {
   if (newModule == NULL)
     return false;
   if (!Free())
@@ -37,14 +35,12 @@ bool CLibrary::LoadOperations(HMODULE newModule)
   return true;
 }
 
-bool CLibrary::LoadEx(LPCWSTR fileName, DWORD flags)
-{
+bool CLibrary::LoadEx(LPCWSTR fileName, DWORD flags) {
   // MessageBox(0, fileName, TEXT("LoadEx"), 0);
   return LoadOperations(::LoadLibraryEx(fileName, NULL, flags));
 }
 
-bool CLibrary::Load(LPCWSTR fileName)
-{
+bool CLibrary::Load(LPCWSTR fileName) {
   // MessageBox(0, fileName, TEXT("Load"), 0);
   // Sleep(5000);
   // OutputDebugString(fileName);
@@ -53,31 +49,32 @@ bool CLibrary::Load(LPCWSTR fileName)
 }
 
 #ifndef _UNICODE
-static inline UINT GetCurrentCodePage() { return ::AreFileApisANSI() ? CP_ACP : CP_OEMCP; }
-CSysString GetSysPath(LPCWSTR sysPath)
-  { return UnicodeStringToMultiByte(sysPath, GetCurrentCodePage()); }
+static inline UINT GetCurrentCodePage() {
+  return ::AreFileApisANSI() ? CP_ACP : CP_OEMCP;
+}
 
-bool CLibrary::LoadEx(LPCWSTR fileName, DWORD flags)
-{
+CSysString GetSysPath(LPCWSTR sysPath) {
+  return UnicodeStringToMultiByte(sysPath, GetCurrentCodePage());
+}
+
+bool CLibrary::LoadEx(LPCWSTR fileName, DWORD flags) {
   if (g_IsNT)
     return LoadOperations(::LoadLibraryExW(fileName, NULL, flags));
   return LoadEx(GetSysPath(fileName), flags);
 }
-bool CLibrary::Load(LPCWSTR fileName)
-{
+
+bool CLibrary::Load(LPCWSTR fileName) {
   if (g_IsNT)
     return LoadOperations(::LoadLibraryW(fileName));
   return Load(GetSysPath(fileName));
 }
 #endif
 
-bool MyGetModuleFileName(HMODULE hModule, CSysString &result)
-{
+bool MyGetModuleFileName(HMODULE hModule, CSysString& result) {
   result.Empty();
   TCHAR fullPath[MAX_PATH + 2];
   DWORD size = ::GetModuleFileName(hModule, fullPath, MAX_PATH + 1);
-  if (size <= MAX_PATH && size != 0)
-  {
+  if (size <= MAX_PATH && size != 0) {
     result = fullPath;
     return true;
   }
@@ -85,15 +82,12 @@ bool MyGetModuleFileName(HMODULE hModule, CSysString &result)
 }
 
 #ifndef _UNICODE
-bool MyGetModuleFileName(HMODULE hModule, UString &result)
-{
+bool MyGetModuleFileName(HMODULE hModule, UString& result) {
   result.Empty();
-  if (g_IsNT)
-  {
+  if (g_IsNT) {
     wchar_t fullPath[MAX_PATH + 2];
     DWORD size = ::GetModuleFileNameW(hModule, fullPath, MAX_PATH + 1);
-    if (size <= MAX_PATH && size != 0)
-    {
+    if (size <= MAX_PATH && size != 0) {
       result = fullPath;
       return true;
     }
@@ -107,4 +101,5 @@ bool MyGetModuleFileName(HMODULE hModule, UString &result)
 }
 #endif
 
-}}
+}  // namespace NDLL
+}  // namespace NWindows

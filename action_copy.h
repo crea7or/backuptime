@@ -4,49 +4,44 @@
 #include "action.h"
 #include "advanced_filter.h"
 
-class ActionCopy : public Action, public AdvancedFilter
-{
-public:
+class ActionCopy : public Action, public AdvancedFilter {
+ public:
+
   ActionCopy();
   virtual ~ActionCopy();
 
-  ActionCopy& operator=( const ActionCopy& actionObject );
-  ActionCopy( const ActionCopy &actionObject );
+  ActionCopy& operator=(const ActionCopy& actionObject);
+  ActionCopy(const ActionCopy& actionObject);
 
   LPENTRY GetNewCopy();
 
-  BOOL StartAction( const Job* );
-  BOOL Edit( DWORD );
+  BOOL StartAction(const Job*);
+  BOOL Edit(DWORD);
 
-  virtual bool Save( picojson::object& entryObject );
-  virtual bool Load( picojson::object& entryObject );
+  virtual bool Save(picojson::object& entryObject);
+  virtual bool Load(picojson::object& entryObject);
 
-  LPFOLDERSCONTAINER GetSourceFolders()
-  {
+  LPFOLDERSCONTAINER GetSourceFolders() {
     return &m_ceSourceFolders;
   }
 
-  LPFOLDERSCONTAINER GetDestinationFolders()
-  {
+  LPFOLDERSCONTAINER GetDestinationFolders() {
     return &m_ceDestinationFolders;
   }
 
-  void CountFileCopied()
-  {
+  void CountFileCopied() {
     m_dword64CopiedFiles++;
   }
 
-  void CountFileNotCopied()
-  {
+  void CountFileNotCopied() {
     m_dword64NotCopiedFiles++;
   }
 
-  void AddCopiedSize( DWORD64 l_dword64Size )
-  {
+  void AddCopiedSize(DWORD64 l_dword64Size) {
     m_dword64CopiedSize += l_dword64Size;
   }
 
-protected:
+ protected:
 
   ActionCopy* mp_ceParentCopy;
 

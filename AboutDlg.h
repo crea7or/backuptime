@@ -2,12 +2,12 @@
 // AboutDlg.h : header file
 #pragma once
 
-#include "CHyperLink.h"
 #include "CEDialog.h"
+#include "CHyperLink.h"
 
-class CAboutDlg : public CEDialog
-{
-public:
+class CAboutDlg : public CEDialog {
+ public:
+
   CAboutDlg();
 
   CHyperLink m_ctrlWebPage;
@@ -17,21 +17,23 @@ public:
 
   // Dialog Data
   //{{AFX_DATA(CAboutDlg)
-  enum
-  {
-    IDD = IDD_04_ABOUTBOX
-  };
-  CButtonST	m_ctrlButtonHelp04;
+  enum { IDD = IDD_04_ABOUTBOX };
+
+  CButtonST m_ctrlButtonHelp04;
   //}}AFX_DATA
 
   // ClassWizard generated virtual function overrides
   //{{AFX_VIRTUAL(CAboutDlg)
-protected:
-  virtual void DoDataExchange( CDataExchange* pDX );    // DDX/DDV support
-  //}}AFX_VIRTUAL
 
-// Implementation
-protected:
+ protected:
+
+  virtual void DoDataExchange(CDataExchange* pDX);  // DDX/DDV support
+                                                    //}}AFX_VIRTUAL
+
+  // Implementation
+
+ protected:
+
   //{{AFX_MSG(CAboutDlg)
   virtual BOOL OnInitDialog();
   afx_msg void OnButtonHelp();

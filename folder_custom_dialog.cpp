@@ -1,5 +1,6 @@
 // Document modified at : Sunday, January 24, 2010 4:03:06 AM , by user : Pavel Sokolov , from computer : CREA7OR
 #include "stdafx.h"
+
 #include "folder_custom_dialog.h"
 
 #ifdef _DEBUG
@@ -8,36 +9,29 @@
 static char THIS_FILE[] = __FILE__;
 #endif
 
-#define THIS_WND	0x0F
+#define THIS_WND 0x0F
 
-DWORD gControls00F[] =
-{
-  0x0F00, IDC_0F_STATIC_00,
-  0x0200, IDOK,
-  0x0201, IDCANCEL,
-  0x0F01, IDC_0F_STATIC_01,
-  0x0F02, IDC_0F_STATIC_02,
-  0x0F03, IDC_0F_STATIC_03,
-  0x0F04, IDC_0F_STATIC_04,
-  0x0F09, IDC_0F_STATIC_05,
-  0x0F06, IDC_0F_STATIC_06,
-  0x020B, IDC_0F_BUTTON_IMPORT,
-  0x020C, IDC_0F_BUTTON_EXPORT,
-  0x0F05, IDC_0F_RADIO_REGISTRY,
-  0x0F07, IDC_0F_RADIO_ENVIRONMENT,
-  0x0F08, IDC_0F_RADIO_EVENT,
-  0
-};
+DWORD gControls00F[] = {0x0F00, IDC_0F_STATIC_00,
+                        0x0200, IDOK,
+                        0x0201, IDCANCEL,
+                        0x0F01, IDC_0F_STATIC_01,
+                        0x0F02, IDC_0F_STATIC_02,
+                        0x0F03, IDC_0F_STATIC_03,
+                        0x0F04, IDC_0F_STATIC_04,
+                        0x0F09, IDC_0F_STATIC_05,
+                        0x0F06, IDC_0F_STATIC_06,
+                        0x020B, IDC_0F_BUTTON_IMPORT,
+                        0x020C, IDC_0F_BUTTON_EXPORT,
+                        0x0F05, IDC_0F_RADIO_REGISTRY,
+                        0x0F07, IDC_0F_RADIO_ENVIRONMENT,
+                        0x0F08, IDC_0F_RADIO_EVENT,
+                        0};
 
-DWORD gToolTips00F[] =
-{
-  0xA000, IDC_0F_BUTTON_HELP,
-  0
-};
+DWORD gToolTips00F[] = {0xA000, IDC_0F_BUTTON_HELP, 0};
 
-FolderCustomDialog::FolderCustomDialog( LPFOLDERCUSTOM lp_ceFolder, CWnd* pParent /*=NULL*/ ) : CEResizeDialog( FolderCustomDialog::IDD, pParent )
-{
-  SetWindowSettingsStructure( &Core()->GetWindowsSet()->m_stFolderCustomEditor );
+FolderCustomDialog::FolderCustomDialog(LPFOLDERCUSTOM lp_ceFolder, CWnd* pParent /*=NULL*/)
+    : CEResizeDialog(FolderCustomDialog::IDD, pParent) {
+  SetWindowSettingsStructure(&Core()->GetWindowsSet()->m_stFolderCustomEditor);
   mp_dwordToolTips = gToolTips00F;
   mp_ceFolder = lp_ceFolder;
   //{{AFX_DATA_INIT(FolderCustomDialog)
@@ -45,70 +39,58 @@ FolderCustomDialog::FolderCustomDialog( LPFOLDERCUSTOM lp_ceFolder, CWnd* pParen
 
   // alias is not set because in use
   m_csDescription = mp_ceFolder->GetDescription();
-  if ( mp_ceFolder->GetCustomType() == CUSTOM_FOLDER_TYPE::ENVIRONMENT )
-  {
+  if (mp_ceFolder->GetCustomType() == CUSTOM_FOLDER_TYPE::ENVIRONMENT) {
     m_csEnvironmentConfig = mp_ceFolder->GetConfiguration();
-  }
-  else if ( mp_ceFolder->GetCustomType() == CUSTOM_FOLDER_TYPE::ENVIRONMENT )
-  {
+  } else if (mp_ceFolder->GetCustomType() == CUSTOM_FOLDER_TYPE::ENVIRONMENT) {
     m_csRegistryPath = mp_ceFolder->GetConfiguration();
-  }
-  else if ( mp_ceFolder->GetCustomType() == CUSTOM_FOLDER_TYPE::EVENT_RESULT )
-  {
+  } else if (mp_ceFolder->GetCustomType() == CUSTOM_FOLDER_TYPE::EVENT_RESULT) {
     m_csEventConfig = mp_ceFolder->GetConfiguration();
   }
 }
 
-void FolderCustomDialog::DoDataExchange( CDataExchange* pDX )
-{
-  CEResizeDialog::DoDataExchange( pDX );
+void FolderCustomDialog::DoDataExchange(CDataExchange* pDX) {
+  CEResizeDialog::DoDataExchange(pDX);
   //{{AFX_DATA_MAP(FolderCustomDialog)
-  DDX_Control( pDX, IDC_0F_BUTTON_HELP, m_ctrlButtonHelp0F );
-  DDX_Control( pDX, IDC_0F_COMBO_HKEY, m_mfcComboHkey );
-  DDX_Text( pDX, IDC_0F_EDIT_VALUE, m_csDescription );
-  DDV_MaxChars( pDX, m_csDescription, 256 );
-  DDX_Text( pDX, IDC_0F_EDIT_ENV_CONFIG, m_csEnvironmentConfig );
-  DDV_MaxChars( pDX, m_csEnvironmentConfig, 256 );
-  DDX_Text( pDX, IDC_0F_EDIT_CONFIG_EVENT, m_csEventConfig );
-  DDV_MaxChars( pDX, m_csEventConfig, 256 );
-  DDX_Text( pDX, IDC_0F_EDIT_KEY_PATH, m_csRegistryPath );
-  DDV_MaxChars( pDX, m_csRegistryPath, 256 );
+  DDX_Control(pDX, IDC_0F_BUTTON_HELP, m_ctrlButtonHelp0F);
+  DDX_Control(pDX, IDC_0F_COMBO_HKEY, m_mfcComboHkey);
+  DDX_Text(pDX, IDC_0F_EDIT_VALUE, m_csDescription);
+  DDV_MaxChars(pDX, m_csDescription, 256);
+  DDX_Text(pDX, IDC_0F_EDIT_ENV_CONFIG, m_csEnvironmentConfig);
+  DDV_MaxChars(pDX, m_csEnvironmentConfig, 256);
+  DDX_Text(pDX, IDC_0F_EDIT_CONFIG_EVENT, m_csEventConfig);
+  DDV_MaxChars(pDX, m_csEventConfig, 256);
+  DDX_Text(pDX, IDC_0F_EDIT_KEY_PATH, m_csRegistryPath);
+  DDV_MaxChars(pDX, m_csRegistryPath, 256);
   //}}AFX_DATA_MAP
 }
 
-BEGIN_MESSAGE_MAP( FolderCustomDialog, CEResizeDialog )
-  //{{AFX_MSG_MAP(FolderCustomDialog)
-  ON_BN_CLICKED( IDC_0F_BUTTON_HELP, OnButtonHelp )
-  ON_BN_CLICKED( IDC_0F_BUTTON_IMPORT, OnButtonImport )
-  ON_BN_CLICKED( IDC_0F_BUTTON_EXPORT, OnButtonExport )
-  ON_CBN_SELCHANGE( IDC_0F_COMBO_HKEY, ShowPreview )
-  ON_EN_CHANGE( IDC_0F_EDIT_VALUE, ShowPreview )
-  ON_EN_CHANGE( IDC_0F_EDIT_ENV_CONFIG, ShowPreview )
-  ON_EN_CHANGE( IDC_0F_EDIT_KEY_PATH, ShowPreview )
-  ON_EN_CHANGE( IDC_0F_EDIT_CONFIG_EVENT, ShowPreview )
-  ON_BN_CLICKED( IDC_0F_RADIO_ENVIRONMENT, ShowPreview )
-  ON_BN_CLICKED( IDC_0F_RADIO_EVENT, ShowPreview )
-  ON_BN_CLICKED( IDC_0F_RADIO_REGISTRY, ShowPreview )
-  //}}AFX_MSG_MAP
+BEGIN_MESSAGE_MAP(FolderCustomDialog, CEResizeDialog)
+//{{AFX_MSG_MAP(FolderCustomDialog)
+ON_BN_CLICKED(IDC_0F_BUTTON_HELP, OnButtonHelp)
+ON_BN_CLICKED(IDC_0F_BUTTON_IMPORT, OnButtonImport)
+ON_BN_CLICKED(IDC_0F_BUTTON_EXPORT, OnButtonExport)
+ON_CBN_SELCHANGE(IDC_0F_COMBO_HKEY, ShowPreview)
+ON_EN_CHANGE(IDC_0F_EDIT_VALUE, ShowPreview)
+ON_EN_CHANGE(IDC_0F_EDIT_ENV_CONFIG, ShowPreview)
+ON_EN_CHANGE(IDC_0F_EDIT_KEY_PATH, ShowPreview)
+ON_EN_CHANGE(IDC_0F_EDIT_CONFIG_EVENT, ShowPreview)
+ON_BN_CLICKED(IDC_0F_RADIO_ENVIRONMENT, ShowPreview)
+ON_BN_CLICKED(IDC_0F_RADIO_EVENT, ShowPreview)
+ON_BN_CLICKED(IDC_0F_RADIO_REGISTRY, ShowPreview)
+//}}AFX_MSG_MAP
 END_MESSAGE_MAP()
 
-BOOL FolderCustomDialog::OnInitDialog()
-{
+BOOL FolderCustomDialog::OnInitDialog() {
   CEResizeDialog::OnInitDialog();
 
   customTypeNew = mp_ceFolder->GetCustomType();
 
-  if ( mp_ceFolder->GetCustomType() == CUSTOM_FOLDER_TYPE::ENVIRONMENT )
-  {
-    CheckRadioButton( IDC_0F_RADIO_ENVIRONMENT, IDC_0F_RADIO_EVENT, IDC_0F_RADIO_ENVIRONMENT );
-  }
-  else if ( mp_ceFolder->GetCustomType() == CUSTOM_FOLDER_TYPE::REGISTRY )
-  {
-    CheckRadioButton( IDC_0F_RADIO_ENVIRONMENT, IDC_0F_RADIO_EVENT, IDC_0F_RADIO_REGISTRY );
-  }
-  else if ( mp_ceFolder->GetCustomType() == CUSTOM_FOLDER_TYPE::EVENT_RESULT )
-  {
-    CheckRadioButton( IDC_0F_RADIO_ENVIRONMENT, IDC_0F_RADIO_EVENT, IDC_0F_RADIO_EVENT );
+  if (mp_ceFolder->GetCustomType() == CUSTOM_FOLDER_TYPE::ENVIRONMENT) {
+    CheckRadioButton(IDC_0F_RADIO_ENVIRONMENT, IDC_0F_RADIO_EVENT, IDC_0F_RADIO_ENVIRONMENT);
+  } else if (mp_ceFolder->GetCustomType() == CUSTOM_FOLDER_TYPE::REGISTRY) {
+    CheckRadioButton(IDC_0F_RADIO_ENVIRONMENT, IDC_0F_RADIO_EVENT, IDC_0F_RADIO_REGISTRY);
+  } else if (mp_ceFolder->GetCustomType() == CUSTOM_FOLDER_TYPE::EVENT_RESULT) {
+    CheckRadioButton(IDC_0F_RADIO_ENVIRONMENT, IDC_0F_RADIO_EVENT, IDC_0F_RADIO_EVENT);
   }
 
   /*
@@ -117,11 +99,11 @@ BOOL FolderCustomDialog::OnInitDialog()
   m_ctrlRegistryData.AddControlToList( IDC_0F_COMBO_HKEY );
   m_ctrlRegistryData.AddControlToList( IDC_0F_EDIT_VALUE );
   */
-  m_mfcComboHkey.SetCurSel( mp_ceFolder->GetHkey());
+  m_mfcComboHkey.SetCurSel(mp_ceFolder->GetHkey());
 
-  Core()->GetLanguage()->OnInitWindow( this, gControls00F );
+  Core()->GetLanguage()->OnInitWindow(this, gControls00F);
 
-  m_ctrlButtonHelp0F.SetIcon( IDI_ICON_HELP_SMALL );
+  m_ctrlButtonHelp0F.SetIcon(IDI_ICON_HELP_SMALL);
 
   // update enabled/disabled controls
   RadioSelectorChagned();
@@ -132,38 +114,37 @@ BOOL FolderCustomDialog::OnInitDialog()
   return TRUE;
 }
 
-void FolderCustomDialog::OnOK()
-{
+void FolderCustomDialog::OnOK() {
   UpdateData();
   CString configNew = RadioSelectorChagned();
-  if ( configNew.IsEmpty() && IsDlgButtonChecked( IDC_0F_RADIO_EVENT ) != BST_CHECKED )
-  {
-    Core()->GetLanguage()->Warning( 0x1C );
-  }
-  else
-  {
+  if (configNew.IsEmpty() && IsDlgButtonChecked(IDC_0F_RADIO_EVENT) != BST_CHECKED) {
+    Core()->GetLanguage()->Warning(0x1C);
+  } else {
     // alias is not set because in use
-    mp_ceFolder->SetCustomType( customTypeNew );
-    mp_ceFolder->SetConfiguration( configNew );
-    mp_ceFolder->SetDescription( m_csDescription );
-    mp_ceFolder->SetHkey( BYTE( m_mfcComboHkey.GetCurSel()));
+    mp_ceFolder->SetCustomType(customTypeNew);
+    mp_ceFolder->SetConfiguration(configNew);
+    mp_ceFolder->SetDescription(m_csDescription);
+    mp_ceFolder->SetHkey(BYTE(m_mfcComboHkey.GetCurSel()));
 
     CEResizeDialog::OnOK();
   }
 }
 
-void FolderCustomDialog::OnButtonHelp()
-{
-  ShellExecute( GetDesktopWindow()->m_hWnd, _T( "open" ), _T( "HH.EXE" ), _T( "ms-its:backuptime.chm::/html/folder-custom-editor.html" ), NULL, SW_SHOWDEFAULT );
+void FolderCustomDialog::OnButtonHelp() {
+  ShellExecute(GetDesktopWindow()->m_hWnd,
+               _T( "open" ),
+               _T( "HH.EXE" ),
+               _T( "ms-its:backuptime.chm::/html/folder-custom-editor.html" ),
+               NULL,
+               SW_SHOWDEFAULT);
 }
 
-void FolderCustomDialog::OnButtonImport()
-{
+void FolderCustomDialog::OnButtonImport() {
   /*
   FolderCustom l_ceFolder;
   BOOL result = FALSE;
-  CFileDialog l_mfcDialog( TRUE, _T( "btf" ), _T( "Untited.btf" ), OFN_OVERWRITEPROMPT | OFN_PATHMUSTEXIST | OFN_FILEMUSTEXIST | OFN_ENABLESIZING | OFN_NOCHANGEDIR | OFN_EXPLORER, _T( "BackUpTime folders (*.btf)|*.btf|" ), this );
-  if ( l_mfcDialog.DoModal() == IDOK )
+  CFileDialog l_mfcDialog( TRUE, _T( "btf" ), _T( "Untited.btf" ), OFN_OVERWRITEPROMPT | OFN_PATHMUSTEXIST | OFN_FILEMUSTEXIST |
+  OFN_ENABLESIZING | OFN_NOCHANGEDIR | OFN_EXPLORER, _T( "BackUpTime folders (*.btf)|*.btf|" ), this ); if ( l_mfcDialog.DoModal() == IDOK )
   {
     CString l_csFile = l_mfcDialog.GetPathName();
     try
@@ -200,8 +181,7 @@ void FolderCustomDialog::OnButtonImport()
   */
 }
 
-void FolderCustomDialog::OnButtonExport()
-{
+void FolderCustomDialog::OnButtonExport() {
   /*
   UpdateData();
   FolderCustom l_ceFolder;
@@ -211,8 +191,8 @@ void FolderCustomDialog::OnButtonExport()
   l_ceFolder.SetRegMode( m_ctrlRegistryData.GetCheck());
   l_ceFolder.SetHkey( BYTE( m_mfcComboHkey.GetCurSel()));
 
-  CFileDialog l_mfcDialog( FALSE, _T( "btf" ), _T( "Untited.btf" ), OFN_OVERWRITEPROMPT | OFN_PATHMUSTEXIST | OFN_ENABLESIZING | OFN_NOCHANGEDIR | OFN_EXPLORER, _T( "BackUpTime folders (*.btf)|*.btf||" ), this );
-  if ( l_mfcDialog.DoModal() == IDOK )
+  CFileDialog l_mfcDialog( FALSE, _T( "btf" ), _T( "Untited.btf" ), OFN_OVERWRITEPROMPT | OFN_PATHMUSTEXIST | OFN_ENABLESIZING |
+  OFN_NOCHANGEDIR | OFN_EXPLORER, _T( "BackUpTime folders (*.btf)|*.btf||" ), this ); if ( l_mfcDialog.DoModal() == IDOK )
   {
     CString l_csFile = l_mfcDialog.GetPathName();
     try
@@ -237,47 +217,41 @@ void FolderCustomDialog::OnButtonExport()
   */
 }
 
-void FolderCustomDialog::ShowPreview()
-{
+void FolderCustomDialog::ShowPreview() {
   UpdateData();
-  SetDlgItemText( IDC_0F_EDIT_PREVIEW, mp_ceFolder->MakePreview( customTypeNew, m_csDescription, RadioSelectorChagned(), BYTE( m_mfcComboHkey.GetCurSel())));
+  SetDlgItemText(IDC_0F_EDIT_PREVIEW,
+                 mp_ceFolder->MakePreview(customTypeNew, m_csDescription, RadioSelectorChagned(), BYTE(m_mfcComboHkey.GetCurSel())));
 }
 
-CString FolderCustomDialog::RadioSelectorChagned()
-{
+CString FolderCustomDialog::RadioSelectorChagned() {
   CString configNew;
 
-  if ( IsDlgButtonChecked( IDC_0F_RADIO_ENVIRONMENT ) == BST_CHECKED )
-  {
+  if (IsDlgButtonChecked(IDC_0F_RADIO_ENVIRONMENT) == BST_CHECKED) {
     customTypeNew = CUSTOM_FOLDER_TYPE::ENVIRONMENT;
     configNew = m_csEnvironmentConfig;
-    EnableControl( IDC_0F_EDIT_ENV_CONFIG, true );
-    EnableControl( IDC_0F_EDIT_KEY_PATH, false );
-    EnableControl( IDC_0F_EDIT_CONFIG_EVENT, false );
-    EnableControl( IDC_0F_COMBO_HKEY, false );
-    EnableControl( IDC_0F_EDIT_VALUE, false );
-  }
-  else if ( IsDlgButtonChecked( IDC_0F_RADIO_REGISTRY ) == BST_CHECKED )
-  {
+    EnableControl(IDC_0F_EDIT_ENV_CONFIG, true);
+    EnableControl(IDC_0F_EDIT_KEY_PATH, false);
+    EnableControl(IDC_0F_EDIT_CONFIG_EVENT, false);
+    EnableControl(IDC_0F_COMBO_HKEY, false);
+    EnableControl(IDC_0F_EDIT_VALUE, false);
+  } else if (IsDlgButtonChecked(IDC_0F_RADIO_REGISTRY) == BST_CHECKED) {
     customTypeNew = CUSTOM_FOLDER_TYPE::REGISTRY;
     configNew = m_csRegistryPath;
 
-    EnableControl( IDC_0F_EDIT_ENV_CONFIG, false );
-    EnableControl( IDC_0F_EDIT_KEY_PATH, true );
-    EnableControl( IDC_0F_EDIT_CONFIG_EVENT, false );
-    EnableControl( IDC_0F_COMBO_HKEY, true );
-    EnableControl( IDC_0F_EDIT_VALUE, true );
-  }
-  else if ( IsDlgButtonChecked( IDC_0F_RADIO_EVENT ) == BST_CHECKED )
-  {
+    EnableControl(IDC_0F_EDIT_ENV_CONFIG, false);
+    EnableControl(IDC_0F_EDIT_KEY_PATH, true);
+    EnableControl(IDC_0F_EDIT_CONFIG_EVENT, false);
+    EnableControl(IDC_0F_COMBO_HKEY, true);
+    EnableControl(IDC_0F_EDIT_VALUE, true);
+  } else if (IsDlgButtonChecked(IDC_0F_RADIO_EVENT) == BST_CHECKED) {
     customTypeNew = CUSTOM_FOLDER_TYPE::EVENT_RESULT;
     configNew = m_csEventConfig;
 
-    EnableControl( IDC_0F_EDIT_ENV_CONFIG, false );
-    EnableControl( IDC_0F_EDIT_KEY_PATH, false );
-    EnableControl( IDC_0F_EDIT_CONFIG_EVENT, true );
-    EnableControl( IDC_0F_COMBO_HKEY, false );
-    EnableControl( IDC_0F_EDIT_VALUE, false );
+    EnableControl(IDC_0F_EDIT_ENV_CONFIG, false);
+    EnableControl(IDC_0F_EDIT_KEY_PATH, false);
+    EnableControl(IDC_0F_EDIT_CONFIG_EVENT, true);
+    EnableControl(IDC_0F_COMBO_HKEY, false);
+    EnableControl(IDC_0F_EDIT_VALUE, false);
   }
 
   return configNew;
@@ -300,35 +274,32 @@ void FolderCustomDialog::OnCheckRegistry()
 }
 */
 
-void FolderCustomDialog::EnableControl( UINT controlId, BOOL enable )
-{
+void FolderCustomDialog::EnableControl(UINT controlId, BOOL enable) {
   HWND window;
-  GetDlgItem( controlId, &window );
-  if ( window != NULL )
-  {
-    ::EnableWindow( window, enable );
+  GetDlgItem(controlId, &window);
+  if (window != NULL) {
+    ::EnableWindow(window, enable);
   }
 }
 
-void  FolderCustomDialog::ReCalculateLayout()
-{
+void FolderCustomDialog::ReCalculateLayout() {
   int l_intDx, l_intDy;
-  GetNewOffset( l_intDx, l_intDy );
+  GetNewOffset(l_intDx, l_intDy);
 
-  MoveSizeLeft( IDC_0F_BUTTON_HELP, l_intDx );
-  MoveSizeWidth( IDC_0F_COMBO_HKEY, l_intDx );
-  MoveSizeWidth( IDC_0F_EDIT_VALUE, l_intDx );
+  MoveSizeLeft(IDC_0F_BUTTON_HELP, l_intDx);
+  MoveSizeWidth(IDC_0F_COMBO_HKEY, l_intDx);
+  MoveSizeWidth(IDC_0F_EDIT_VALUE, l_intDx);
 
-  MoveSizeWidth( IDC_0F_EDIT_ENV_CONFIG, l_intDx );
-  MoveSizeWidth( IDC_0F_EDIT_KEY_PATH, l_intDx );
-  MoveSizeWidth( IDC_0F_EDIT_CONFIG_EVENT, l_intDx );
+  MoveSizeWidth(IDC_0F_EDIT_ENV_CONFIG, l_intDx);
+  MoveSizeWidth(IDC_0F_EDIT_KEY_PATH, l_intDx);
+  MoveSizeWidth(IDC_0F_EDIT_CONFIG_EVENT, l_intDx);
 
-  MoveSizeWidth( IDC_0F_EDIT_PREVIEW, l_intDx );
-  MoveSizeTopWidth( IDC_0F_STATIC_SEPARATOR, l_intDy, l_intDx );
-  MoveSizePos( IDOK, l_intDx, l_intDy );
-  MoveSizePos( IDCANCEL, l_intDx, l_intDy );
-  MoveSizeTop( IDC_0F_BUTTON_EXPORT, l_intDy );
-  MoveSizeTop( IDC_0F_BUTTON_IMPORT, l_intDy );
+  MoveSizeWidth(IDC_0F_EDIT_PREVIEW, l_intDx);
+  MoveSizeTopWidth(IDC_0F_STATIC_SEPARATOR, l_intDy, l_intDx);
+  MoveSizePos(IDOK, l_intDx, l_intDy);
+  MoveSizePos(IDCANCEL, l_intDx, l_intDy);
+  MoveSizeTop(IDC_0F_BUTTON_EXPORT, l_intDy);
+  MoveSizeTop(IDC_0F_BUTTON_IMPORT, l_intDy);
 
   InvalidateAllControls();
 }

@@ -6,32 +6,29 @@
 
 #include "item_root.h"
 
-class ItemsContainer
-{
-public:
+class ItemsContainer {
+ public:
+
   ItemsContainer();
   virtual ~ItemsContainer();
 
   DWORD64 GetFilesSize();
-  DWORD64 GetTypesCount( const TYPE_ITEM entryType );
+  DWORD64 GetTypesCount(const TYPE_ITEM entryType);
   DWORD64 GetMostHighSize();
-  void AddFolder( LPFOLDER, BOOL l_boolEnum = TRUE );
-  void AddFoldersContainer( LPFOLDERSCONTAINER containerPtr, BOOL l_boolEnum = TRUE );
+  void AddFolder(LPFOLDER, BOOL l_boolEnum = TRUE);
+  void AddFoldersContainer(LPFOLDERSCONTAINER containerPtr, BOOL l_boolEnum = TRUE);
 
-  LPITEMROOT GetAt( const int l_intIndex )
-  {
+  LPITEMROOT GetAt(const int l_intIndex) {
     return root_folders_.at(l_intIndex).get();
   }
 
-  int GetSize()
-  {
+  int GetSize() {
     return static_cast<int>(root_folders_.size());
   }
 
-protected:
+ protected:
 
   std::vector<std::unique_ptr<ItemRoot>> root_folders_;
-
 };
 
 typedef ItemsContainer* LPITEMSCONTAINER;

@@ -3,28 +3,26 @@
 
 #include "action.h"
 
-class ActionPause : public Action
-{
-public:
+class ActionPause : public Action {
+ public:
+
   ActionPause();
   virtual ~ActionPause();
 
   LPENTRY GetNewCopy();
 
-  virtual BOOL StartAction( const Job* );
-  virtual BOOL Edit( DWORD );
+  virtual BOOL StartAction(const Job*);
+  virtual BOOL Edit(DWORD);
 
   DWORD GetPause();
-  void SetPause( DWORD );
+  void SetPause(DWORD);
 
-  virtual bool Save( picojson::object& entryObject );
-  virtual bool Load( picojson::object& entryObject );
+  virtual bool Save(picojson::object& entryObject);
+  virtual bool Load(picojson::object& entryObject);
 
-protected:
+ protected:
 
   DWORD m_dwordMilliseconds;
-
 };
-
 
 typedef ActionPause* LPACTIONPAUSE;

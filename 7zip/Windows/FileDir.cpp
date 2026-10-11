@@ -1,6 +1,6 @@
 // Windows/FileDir.cpp
 
-#include "StdAfx.h"
+#include "stdafx.h"
 
 #ifndef _UNICODE
 #include "../Common/StringConvert.h"
@@ -24,31 +24,35 @@ namespace NFile {
 // SetCurrentDirectory doesn't support \\?\ prefix
 
 #ifdef WIN_LONG_PATH
-bool GetLongPathBase(LPCWSTR fileName, UString &res);
-bool GetLongPath(LPCWSTR fileName, UString &res);
+bool GetLongPathBase(LPCWSTR fileName, UString& res);
+bool GetLongPath(LPCWSTR fileName, UString& res);
 #endif
 
 namespace NDirectory {
 
 #ifndef _UNICODE
-static inline UINT GetCurrentCodePage() { return ::AreFileApisANSI() ? CP_ACP : CP_OEMCP; }
-static UString GetUnicodePath(const CSysString &sysPath)
-  { return MultiByteToUnicodeString(sysPath, GetCurrentCodePage()); }
-static CSysString GetSysPath(LPCWSTR sysPath)
-  { return UnicodeStringToMultiByte(sysPath, GetCurrentCodePage()); }
+static inline UINT GetCurrentCodePage() {
+  return ::AreFileApisANSI() ? CP_ACP : CP_OEMCP;
+}
+
+static UString GetUnicodePath(const CSysString& sysPath) {
+  return MultiByteToUnicodeString(sysPath, GetCurrentCodePage());
+}
+
+static CSysString GetSysPath(LPCWSTR sysPath) {
+  return UnicodeStringToMultiByte(sysPath, GetCurrentCodePage());
+}
 #endif
 
 #ifndef UNDER_CE
 
-bool MyGetWindowsDirectory(CSysString &path)
-{
+bool MyGetWindowsDirectory(CSysString& path) {
   UINT needLength = ::GetWindowsDirectory(path.GetBuffer(MAX_PATH + 1), MAX_PATH + 1);
   path.ReleaseBuffer();
   return (needLength > 0 && needLength <= MAX_PATH);
 }
 
-bool MyGetSystemDirectory(CSysString &path)
-{
+bool MyGetSystemDirectory(CSysString& path) {
   UINT needLength = ::GetSystemDirectory(path.GetBuffer(MAX_PATH + 1), MAX_PATH + 1);
   path.ReleaseBuffer();
   return (needLength > 0 && needLength <= MAX_PATH);
@@ -57,10 +61,8 @@ bool MyGetSystemDirectory(CSysString &path)
 #endif
 
 #ifndef _UNICODE
-bool MyGetWindowsDirectory(UString &path)
-{
-  if (g_IsNT)
-  {
+bool MyGetWindowsDirectory(UString& path) {
+  if (g_IsNT) {
     UINT needLength = ::GetWindowsDirectoryW(path.GetBuffer(MAX_PATH + 1), MAX_PATH + 1);
     path.ReleaseBuffer();
     return (needLength > 0 && needLength <= MAX_PATH);
@@ -72,10 +74,8 @@ bool MyGetWindowsDirectory(UString &path)
   return true;
 }
 
-bool MyGetSystemDirectory(UString &path)
-{
-  if (g_IsNT)
-  {
+bool MyGetSystemDirectory(UString& path) {
+  if (g_IsNT) {
     UINT needLength = ::GetSystemDirectoryW(path.GetBuffer(MAX_PATH + 1), MAX_PATH + 1);
     path.ReleaseBuffer();
     return (needLength > 0 && needLength <= MAX_PATH);
@@ -88,161 +88,146 @@ bool MyGetSystemDirectory(UString &path)
 }
 #endif
 
-bool SetDirTime(LPCWSTR fileName, const FILETIME *cTime, const FILETIME *aTime, const FILETIME *mTime)
-{
-  #ifndef _UNICODE
-  if (!g_IsNT)
-  {
+bool SetDirTime(LPCWSTR fileName, const FILETIME* cTime, const FILETIME* aTime, const FILETIME* mTime) {
+#ifndef _UNICODE
+  if (!g_IsNT) {
     ::SetLastError(ERROR_CALL_NOT_IMPLEMENTED);
     return false;
   }
-  #endif
-  HANDLE hDir = ::CreateFileW(fileName, GENERIC_WRITE,
-      FILE_SHARE_READ | FILE_SHARE_WRITE,
-      NULL, OPEN_EXISTING, FILE_FLAG_BACKUP_SEMANTICS, NULL);
-  #ifdef WIN_LONG_PATH
-  if (hDir == INVALID_HANDLE_VALUE)
-  {
+#endif
+  HANDLE hDir =
+      ::CreateFileW(fileName, GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE, NULL, OPEN_EXISTING, FILE_FLAG_BACKUP_SEMANTICS, NULL);
+#ifdef WIN_LONG_PATH
+  if (hDir == INVALID_HANDLE_VALUE) {
     UString longPath;
     if (GetLongPath(fileName, longPath))
-      hDir = ::CreateFileW(longPath, GENERIC_WRITE,
-        FILE_SHARE_READ | FILE_SHARE_WRITE,
-        NULL, OPEN_EXISTING, FILE_FLAG_BACKUP_SEMANTICS, NULL);
+      hDir =
+          ::CreateFileW(longPath, GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE, NULL, OPEN_EXISTING, FILE_FLAG_BACKUP_SEMANTICS, NULL);
   }
-  #endif
+#endif
 
   bool res = false;
-  if (hDir != INVALID_HANDLE_VALUE)
-  {
+  if (hDir != INVALID_HANDLE_VALUE) {
     res = BOOLToBool(::SetFileTime(hDir, cTime, aTime, mTime));
     ::CloseHandle(hDir);
   }
   return res;
 }
 
-bool MySetFileAttributes(LPCWSTR fileName, DWORD fileAttributes)
-{
+bool MySetFileAttributes(LPCWSTR fileName, DWORD fileAttributes) {
   if (::SetFileAttributes(fileName, fileAttributes))
     return true;
-  #ifdef WIN_LONG_PATH2
+#ifdef WIN_LONG_PATH2
   UString longPath;
   if (GetLongPath(fileName, longPath))
     return BOOLToBool(::SetFileAttributesW(longPath, fileAttributes));
-  #endif
+#endif
   return false;
 }
 
-bool MyRemoveDirectory(LPCWSTR pathName)
-{
+bool MyRemoveDirectory(LPCWSTR pathName) {
   if (::RemoveDirectory(pathName))
     return true;
-  #ifdef WIN_LONG_PATH2
+#ifdef WIN_LONG_PATH2
   UString longPath;
   if (GetLongPath(pathName, longPath))
     return BOOLToBool(::RemoveDirectoryW(longPath));
-  #endif
+#endif
   return false;
 }
 
 #ifdef WIN_LONG_PATH
-bool GetLongPaths(LPCWSTR s1, LPCWSTR s2, UString &d1, UString &d2)
-{
+bool GetLongPaths(LPCWSTR s1, LPCWSTR s2, UString& d1, UString& d2) {
   if (!GetLongPathBase(s1, d1) || !GetLongPathBase(s2, d2))
     return false;
-  if (d1.IsEmpty() && d2.IsEmpty()) return false;
-  if (d1.IsEmpty()) d1 = s1;
-  if (d2.IsEmpty()) d2 = s2;
+  if (d1.IsEmpty() && d2.IsEmpty())
+    return false;
+  if (d1.IsEmpty())
+    d1 = s1;
+  if (d2.IsEmpty())
+    d2 = s2;
   return true;
 }
 #endif
 
-bool MyMoveFile(LPCWSTR existFileName, LPCWSTR newFileName)
-{
+bool MyMoveFile(LPCWSTR existFileName, LPCWSTR newFileName) {
   if (::MoveFile(existFileName, newFileName))
     return true;
-  #ifdef WIN_LONG_PATH2
+#ifdef WIN_LONG_PATH2
   UString d1, d2;
   if (GetLongPaths(existFileName, newFileName, d1, d2))
     return BOOLToBool(::MoveFileW(d1, d2));
-  #endif
+#endif
   return false;
 }
 
 #ifndef _UNICODE
-bool MySetFileAttributes(LPCWSTR fileName, DWORD fileAttributes)
-{
+bool MySetFileAttributes(LPCWSTR fileName, DWORD fileAttributes) {
   if (!g_IsNT)
     return MySetFileAttributes(GetSysPath(fileName), fileAttributes);
   if (::SetFileAttributesW(fileName, fileAttributes))
     return true;
-  #ifdef WIN_LONG_PATH
+#ifdef WIN_LONG_PATH
   UString longPath;
   if (GetLongPath(fileName, longPath))
     return BOOLToBool(::SetFileAttributesW(longPath, fileAttributes));
-  #endif
+#endif
   return false;
 }
 
-
-bool MyRemoveDirectory(LPCWSTR pathName)
-{
+bool MyRemoveDirectory(LPCWSTR pathName) {
   if (!g_IsNT)
     return MyRemoveDirectory(GetSysPath(pathName));
   if (::RemoveDirectoryW(pathName))
     return true;
-  #ifdef WIN_LONG_PATH
+#ifdef WIN_LONG_PATH
   UString longPath;
   if (GetLongPath(pathName, longPath))
     return BOOLToBool(::RemoveDirectoryW(longPath));
-  #endif
+#endif
   return false;
 }
 
-bool MyMoveFile(LPCWSTR existFileName, LPCWSTR newFileName)
-{
+bool MyMoveFile(LPCWSTR existFileName, LPCWSTR newFileName) {
   if (!g_IsNT)
     return MyMoveFile(GetSysPath(existFileName), GetSysPath(newFileName));
   if (::MoveFileW(existFileName, newFileName))
     return true;
-  #ifdef WIN_LONG_PATH
+#ifdef WIN_LONG_PATH
   UString d1, d2;
   if (GetLongPaths(existFileName, newFileName, d1, d2))
     return BOOLToBool(::MoveFileW(d1, d2));
-  #endif
+#endif
   return false;
 }
 #endif
 
-bool MyCreateDirectory(LPCWSTR pathName)
-{
+bool MyCreateDirectory(LPCWSTR pathName) {
   if (::CreateDirectory(pathName, NULL))
     return true;
-  #ifdef WIN_LONG_PATH2
-  if (::GetLastError() != ERROR_ALREADY_EXISTS)
-  {
+#ifdef WIN_LONG_PATH2
+  if (::GetLastError() != ERROR_ALREADY_EXISTS) {
     UString longPath;
     if (GetLongPath(pathName, longPath))
       return BOOLToBool(::CreateDirectoryW(longPath, NULL));
   }
-  #endif
+#endif
   return false;
 }
 
 #ifndef _UNICODE
-bool MyCreateDirectory(LPCWSTR pathName)
-{
+bool MyCreateDirectory(LPCWSTR pathName) {
   if (!g_IsNT)
     return MyCreateDirectory(GetSysPath(pathName));
   if (::CreateDirectoryW(pathName, NULL))
     return true;
-  #ifdef WIN_LONG_PATH
-  if (::GetLastError() != ERROR_ALREADY_EXISTS)
-  {
+#ifdef WIN_LONG_PATH
+  if (::GetLastError() != ERROR_ALREADY_EXISTS) {
     UString longPath;
     if (GetLongPath(pathName, longPath))
       return BOOLToBool(::CreateDirectoryW(longPath, NULL));
   }
-  #endif
+#endif
   return false;
 }
 #endif
@@ -276,26 +261,22 @@ bool CreateComplexDirectory(LPCWSTR pathName)
 }
 */
 
-bool CreateComplexDirectory(LPCWSTR _aPathName)
-{
+bool CreateComplexDirectory(LPCWSTR _aPathName) {
   CSysString pathName = _aPathName;
   int pos = pathName.ReverseFind(TEXT(CHAR_PATH_SEPARATOR));
-  if (pos > 0 && pos == pathName.Length() - 1)
-  {
+  if (pos > 0 && pos == pathName.Length() - 1) {
     if (pathName.Length() == 3 && pathName[1] == ':')
-      return true; // Disk folder;
+      return true;  // Disk folder;
     pathName.Delete(pos);
   }
   CSysString pathName2 = pathName;
   pos = pathName.Length();
-  for (;;)
-  {
+  for (;;) {
     if (MyCreateDirectory(pathName))
       break;
-    if (::GetLastError() == ERROR_ALREADY_EXISTS)
-    {
+    if (::GetLastError() == ERROR_ALREADY_EXISTS) {
       NFind::CFileInfo fileInfo;
-      if (!fileInfo.Find(pathName)) // For network folders
+      if (!fileInfo.Find(pathName))  // For network folders
         return true;
       if (!fileInfo.IsDir())
         return false;
@@ -309,8 +290,7 @@ bool CreateComplexDirectory(LPCWSTR _aPathName)
     pathName = pathName.Left(pos);
   }
   pathName = pathName2;
-  while (pos < pathName.Length())
-  {
+  while (pos < pathName.Length()) {
     pos = pathName.Find(TEXT(CHAR_PATH_SEPARATOR), pos + 1);
     if (pos < 0)
       pos = pathName.Length();
@@ -322,26 +302,22 @@ bool CreateComplexDirectory(LPCWSTR _aPathName)
 
 #ifndef _UNICODE
 
-bool CreateComplexDirectory(LPCWSTR _aPathName)
-{
+bool CreateComplexDirectory(LPCWSTR _aPathName) {
   UString pathName = _aPathName;
   int pos = pathName.ReverseFind(WCHAR_PATH_SEPARATOR);
-  if (pos > 0 && pos == pathName.Length() - 1)
-  {
+  if (pos > 0 && pos == pathName.Length() - 1) {
     if (pathName.Length() == 3 && pathName[1] == L':')
-      return true; // Disk folder;
+      return true;  // Disk folder;
     pathName.Delete(pos);
   }
   UString pathName2 = pathName;
   pos = pathName.Length();
-  for (;;)
-  {
+  for (;;) {
     if (MyCreateDirectory(pathName))
       break;
-    if (::GetLastError() == ERROR_ALREADY_EXISTS)
-    {
+    if (::GetLastError() == ERROR_ALREADY_EXISTS) {
       NFind::CFileInfoW fileInfo;
-      if (!fileInfo.Find(pathName)) // For network folders
+      if (!fileInfo.Find(pathName))  // For network folders
         return true;
       if (!fileInfo.IsDir())
         return false;
@@ -355,8 +331,7 @@ bool CreateComplexDirectory(LPCWSTR _aPathName)
     pathName = pathName.Left(pos);
   }
   pathName = pathName2;
-  while (pos < pathName.Length())
-  {
+  while (pos < pathName.Length()) {
     pos = pathName.Find(WCHAR_PATH_SEPARATOR, pos + 1);
     if (pos < 0)
       pos = pathName.Length();
@@ -368,47 +343,43 @@ bool CreateComplexDirectory(LPCWSTR _aPathName)
 
 #endif
 
-bool DeleteFileAlways(LPCWSTR name)
-{
+bool DeleteFileAlways(LPCWSTR name) {
   if (!MySetFileAttributes(name, 0))
     return false;
   if (::DeleteFile(name))
     return true;
-  #ifdef WIN_LONG_PATH2
+#ifdef WIN_LONG_PATH2
   UString longPath;
   if (GetLongPath(name, longPath))
     return BOOLToBool(::DeleteFileW(longPath));
-  #endif
+#endif
   return false;
 }
 
 #ifndef _UNICODE
-bool DeleteFileAlways(LPCWSTR name)
-{
+bool DeleteFileAlways(LPCWSTR name) {
   if (!g_IsNT)
     return DeleteFileAlways(GetSysPath(name));
   if (!MySetFileAttributes(name, 0))
     return false;
   if (::DeleteFileW(name))
     return true;
-  #ifdef WIN_LONG_PATH
+#ifdef WIN_LONG_PATH
   UString longPath;
   if (GetLongPath(name, longPath))
     return BOOLToBool(::DeleteFileW(longPath));
-  #endif
+#endif
   return false;
 }
 #endif
 
-static bool RemoveDirectorySubItems2(const CSysString pathPrefix, const NFind::CFileInfo &fileInfo)
-{
+static bool RemoveDirectorySubItems2(const CSysString pathPrefix, const NFind::CFileInfo& fileInfo) {
   if (fileInfo.IsDir())
     return RemoveDirectoryWithSubItems(pathPrefix + fileInfo.Name);
   return DeleteFileAlways(pathPrefix + fileInfo.Name);
 }
 
-bool RemoveDirectoryWithSubItems(const CSysString &path)
-{
+bool RemoveDirectoryWithSubItems(const CSysString& path) {
   NFind::CFileInfo fileInfo;
   CSysString pathPrefix = path + NName::kDirDelimiter;
   {
@@ -423,14 +394,13 @@ bool RemoveDirectoryWithSubItems(const CSysString &path)
 }
 
 #ifndef _UNICODE
-static bool RemoveDirectorySubItems2(const UString pathPrefix, const NFind::CFileInfoW &fileInfo)
-{
+static bool RemoveDirectorySubItems2(const UString pathPrefix, const NFind::CFileInfoW& fileInfo) {
   if (fileInfo.IsDir())
     return RemoveDirectoryWithSubItems(pathPrefix + fileInfo.Name);
   return DeleteFileAlways(pathPrefix + fileInfo.Name);
 }
-bool RemoveDirectoryWithSubItems(const UString &path)
-{
+
+bool RemoveDirectoryWithSubItems(const UString& path) {
   NFind::CFileInfoW fileInfo;
   UString pathPrefix = path + UString(NName::kDirDelimiter);
   {
@@ -445,8 +415,7 @@ bool RemoveDirectoryWithSubItems(const UString &path)
 }
 #endif
 
-bool GetOnlyDirPrefix(LPCWSTR fileName, CSysString &resultName)
-{
+bool GetOnlyDirPrefix(LPCWSTR fileName, CSysString& resultName) {
   int index;
   if (!MyGetFullPathName(fileName, resultName, index))
     return false;
@@ -454,8 +423,7 @@ bool GetOnlyDirPrefix(LPCWSTR fileName, CSysString &resultName)
   return true;
 }
 
-bool GetOnlyName(LPCWSTR fileName, CSysString &resultName)
-{
+bool GetOnlyName(LPCWSTR fileName, CSysString& resultName) {
   int index;
   if (!MyGetFullPathName(fileName, resultName, index))
     return false;
@@ -464,14 +432,12 @@ bool GetOnlyName(LPCWSTR fileName, CSysString &resultName)
 }
 
 #ifdef UNDER_CE
-bool MyGetFullPathName(LPCWSTR fileName, UString &resultPath)
-{
+bool MyGetFullPathName(LPCWSTR fileName, UString& resultPath) {
   resultPath = fileName;
   return true;
 }
 
-bool MyGetFullPathName(LPCWSTR fileName, UString &resultPath, int &fileNamePartStartIndex)
-{
+bool MyGetFullPathName(LPCWSTR fileName, UString& resultPath, int& fileNamePartStartIndex) {
   resultPath = fileName;
   // change it
   fileNamePartStartIndex = resultPath.ReverseFind('\\');
@@ -481,15 +447,13 @@ bool MyGetFullPathName(LPCWSTR fileName, UString &resultPath, int &fileNamePartS
 
 #else
 
-bool MyGetShortPathName(LPCWSTR longPath, CSysString &shortPath)
-{
+bool MyGetShortPathName(LPCWSTR longPath, CSysString& shortPath) {
   DWORD needLength = ::GetShortPathName(longPath, shortPath.GetBuffer(MAX_PATH + 1), MAX_PATH + 1);
   shortPath.ReleaseBuffer();
   return (needLength > 0 && needLength < MAX_PATH);
 }
 
-bool MyGetFullPathName(LPCWSTR fileName, CSysString &resultPath, int &fileNamePartStartIndex)
-{
+bool MyGetFullPathName(LPCWSTR fileName, CSysString& resultPath, int& fileNamePartStartIndex) {
   resultPath.Empty();
   LPWSTR fileNamePointer = 0;
   LPWSTR buffer = resultPath.GetBuffer(MAX_PATH);
@@ -497,15 +461,14 @@ bool MyGetFullPathName(LPCWSTR fileName, CSysString &resultPath, int &fileNamePa
   resultPath.ReleaseBuffer();
   if (needLength == 0)
     return false;
-  if (needLength >= MAX_PATH)
-  {
-    #ifdef WIN_LONG_PATH2
+  if (needLength >= MAX_PATH) {
+#ifdef WIN_LONG_PATH2
     needLength++;
     buffer = resultPath.GetBuffer(needLength + 1);
     DWORD needLength2 = ::GetFullPathNameW(fileName, needLength, buffer, &fileNamePointer);
     resultPath.ReleaseBuffer();
     if (needLength2 == 0 || needLength2 > needLength)
-    #endif
+#endif
       return false;
   }
   if (fileNamePointer == 0)
@@ -516,35 +479,30 @@ bool MyGetFullPathName(LPCWSTR fileName, CSysString &resultPath, int &fileNamePa
 }
 
 #ifndef _UNICODE
-bool MyGetFullPathName(LPCWSTR fileName, UString &resultPath, int &fileNamePartStartIndex)
-{
+bool MyGetFullPathName(LPCWSTR fileName, UString& resultPath, int& fileNamePartStartIndex) {
   resultPath.Empty();
-  if (g_IsNT)
-  {
+  if (g_IsNT) {
     LPWSTR fileNamePointer = 0;
     LPWSTR buffer = resultPath.GetBuffer(MAX_PATH);
     DWORD needLength = ::GetFullPathNameW(fileName, MAX_PATH + 1, buffer, &fileNamePointer);
     resultPath.ReleaseBuffer();
     if (needLength == 0)
       return false;
-    if (needLength >= MAX_PATH)
-    {
-      #ifdef WIN_LONG_PATH
+    if (needLength >= MAX_PATH) {
+#ifdef WIN_LONG_PATH
       needLength++;
       buffer = resultPath.GetBuffer(needLength + 1);
       DWORD needLength2 = ::GetFullPathNameW(fileName, needLength, buffer, &fileNamePointer);
       resultPath.ReleaseBuffer();
       if (needLength2 == 0 || needLength2 > needLength)
-      #endif
+#endif
         return false;
     }
     if (fileNamePointer == 0)
       fileNamePartStartIndex = MyStringLen(fileName);
     else
       fileNamePartStartIndex = (int)(fileNamePointer - buffer);
-  }
-  else
-  {
+  } else {
     CSysString sysPath;
     if (!MyGetFullPathName(GetSysPath(fileName), sysPath, fileNamePartStartIndex))
       return false;
@@ -558,23 +516,20 @@ bool MyGetFullPathName(LPCWSTR fileName, UString &resultPath, int &fileNamePartS
 #endif
 
 
-bool MyGetFullPathName(LPCWSTR fileName, CSysString &path)
-{
+bool MyGetFullPathName(LPCWSTR fileName, CSysString& path) {
   int index;
   return MyGetFullPathName(fileName, path, index);
 }
 
 #ifndef _UNICODE
-bool MyGetFullPathName(LPCWSTR fileName, UString &path)
-{
+bool MyGetFullPathName(LPCWSTR fileName, UString& path) {
   int index;
   return MyGetFullPathName(fileName, path, index);
 }
 #endif
 
 #ifndef _UNICODE
-bool GetOnlyName(LPCWSTR fileName, UString &resultName)
-{
+bool GetOnlyName(LPCWSTR fileName, UString& resultName) {
   int index;
   if (!MyGetFullPathName(fileName, resultName, index))
     return false;
@@ -584,8 +539,7 @@ bool GetOnlyName(LPCWSTR fileName, UString &resultName)
 #endif
 
 #ifndef _UNICODE
-bool GetOnlyDirPrefix(LPCWSTR fileName, UString &resultName)
-{
+bool GetOnlyDirPrefix(LPCWSTR fileName, UString& resultName) {
   int index;
   if (!MyGetFullPathName(fileName, resultName, index))
     return false;
@@ -594,24 +548,21 @@ bool GetOnlyDirPrefix(LPCWSTR fileName, UString &resultName)
 }
 #endif
 
-bool MyGetCurrentDirectory(CSysString &path)
-{
+bool MyGetCurrentDirectory(CSysString& path) {
   DWORD needLength = ::GetCurrentDirectory(MAX_PATH + 1, path.GetBuffer(MAX_PATH + 1));
   path.ReleaseBuffer();
   return (needLength > 0 && needLength <= MAX_PATH);
 }
 
 #ifndef _UNICODE
-bool MySetCurrentDirectory(LPCWSTR path)
-{
+bool MySetCurrentDirectory(LPCWSTR path) {
   if (g_IsNT)
     return BOOLToBool(::SetCurrentDirectoryW(path));
   return MySetCurrentDirectory(GetSysPath(path));
 }
-bool MyGetCurrentDirectory(UString &path)
-{
-  if (g_IsNT)
-  {
+
+bool MyGetCurrentDirectory(UString& path) {
+  if (g_IsNT) {
     DWORD needLength = ::GetCurrentDirectoryW(MAX_PATH + 1, path.GetBuffer(MAX_PATH + 1));
     path.ReleaseBuffer();
     return (needLength > 0 && needLength <= MAX_PATH);
@@ -624,12 +575,9 @@ bool MyGetCurrentDirectory(UString &path)
 }
 #endif
 
-bool MySearchPath(LPCWSTR path, LPCWSTR fileName, LPCWSTR extension,
-  CSysString &resultPath, UINT32 &filePart)
-{
+bool MySearchPath(LPCWSTR path, LPCWSTR fileName, LPCWSTR extension, CSysString& resultPath, UINT32& filePart) {
   LPWSTR filePartPointer;
-  DWORD value = ::SearchPath(path, fileName, extension,
-    MAX_PATH, resultPath.GetBuffer(MAX_PATH + 1), &filePartPointer);
+  DWORD value = ::SearchPath(path, fileName, extension, MAX_PATH, resultPath.GetBuffer(MAX_PATH + 1), &filePartPointer);
   filePart = (UINT32)(filePartPointer - (LPCWSTR)resultPath);
   resultPath.ReleaseBuffer();
   return (value > 0 && value <= MAX_PATH);
@@ -637,25 +585,21 @@ bool MySearchPath(LPCWSTR path, LPCWSTR fileName, LPCWSTR extension,
 #endif
 
 #ifndef _UNICODE
-bool MySearchPath(LPCWSTR path, LPCWSTR fileName, LPCWSTR extension,
-  UString &resultPath, UINT32 &filePart)
-{
-  if (g_IsNT)
-  {
+bool MySearchPath(LPCWSTR path, LPCWSTR fileName, LPCWSTR extension, UString& resultPath, UINT32& filePart) {
+  if (g_IsNT) {
     LPWSTR filePartPointer = 0;
-    DWORD value = ::SearchPathW(path, fileName, extension,
-        MAX_PATH, resultPath.GetBuffer(MAX_PATH + 1), &filePartPointer);
+    DWORD value = ::SearchPathW(path, fileName, extension, MAX_PATH, resultPath.GetBuffer(MAX_PATH + 1), &filePartPointer);
     filePart = (UINT32)(filePartPointer - (LPCWSTR)resultPath);
     resultPath.ReleaseBuffer();
     return (value > 0 && value <= MAX_PATH);
   }
 
   CSysString sysPath;
-  if (!MySearchPath(
-      path != 0 ? (LPCWSTR)GetSysPath(path): 0,
-      fileName != 0 ? (LPCWSTR)GetSysPath(fileName): 0,
-      extension != 0 ? (LPCWSTR)GetSysPath(extension): 0,
-      sysPath, filePart))
+  if (!MySearchPath(path != 0 ? (LPCWSTR)GetSysPath(path) : 0,
+                    fileName != 0 ? (LPCWSTR)GetSysPath(fileName) : 0,
+                    extension != 0 ? (LPCWSTR)GetSysPath(extension) : 0,
+                    sysPath,
+                    filePart))
     return false;
   UString resultPath1 = GetUnicodePath(sysPath.Left(filePart));
   UString resultPath2 = GetUnicodePath(sysPath.Mid(filePart));
@@ -665,19 +609,16 @@ bool MySearchPath(LPCWSTR path, LPCWSTR fileName, LPCWSTR extension,
 }
 #endif
 
-bool MyGetTempPath(CSysString &path)
-{
+bool MyGetTempPath(CSysString& path) {
   DWORD needLength = ::GetTempPath(MAX_PATH + 1, path.GetBuffer(MAX_PATH + 1));
   path.ReleaseBuffer();
   return (needLength > 0 && needLength <= MAX_PATH);
 }
 
 #ifndef _UNICODE
-bool MyGetTempPath(UString &path)
-{
+bool MyGetTempPath(UString& path) {
   path.Empty();
-  if (g_IsNT)
-  {
+  if (g_IsNT) {
     DWORD needLength = ::GetTempPathW(MAX_PATH + 1, path.GetBuffer(MAX_PATH + 1));
     path.ReleaseBuffer();
     return (needLength > 0 && needLength <= MAX_PATH);
@@ -690,62 +631,52 @@ bool MyGetTempPath(UString &path)
 }
 #endif
 
-UINT MyGetTempFileName(LPCWSTR dirPath, LPCWSTR prefix, CSysString &path)
-{
+UINT MyGetTempFileName(LPCWSTR dirPath, LPCWSTR prefix, CSysString& path) {
   UINT number = ::GetTempFileName(dirPath, prefix, 0, path.GetBuffer(MAX_PATH + 1));
   path.ReleaseBuffer();
   return number;
 }
 
 #ifndef _UNICODE
-UINT MyGetTempFileName(LPCWSTR dirPath, LPCWSTR prefix, UString &path)
-{
-  if (g_IsNT)
-  {
+UINT MyGetTempFileName(LPCWSTR dirPath, LPCWSTR prefix, UString& path) {
+  if (g_IsNT) {
     UINT number = ::GetTempFileNameW(dirPath, prefix, 0, path.GetBuffer(MAX_PATH));
     path.ReleaseBuffer();
     return number;
   }
   CSysString sysPath;
-  UINT number = MyGetTempFileName(
-      dirPath ? (LPCWSTR)GetSysPath(dirPath): 0,
-      prefix ? (LPCWSTR)GetSysPath(prefix): 0,
-      sysPath);
+  UINT number = MyGetTempFileName(dirPath ? (LPCWSTR)GetSysPath(dirPath) : 0, prefix ? (LPCWSTR)GetSysPath(prefix) : 0, sysPath);
   path = GetUnicodePath(sysPath);
   return number;
 }
 #endif
 
-UINT CTempFile::Create(LPCWSTR dirPath, LPCWSTR prefix, CSysString &resultPath)
-{
+UINT CTempFile::Create(LPCWSTR dirPath, LPCWSTR prefix, CSysString& resultPath) {
   Remove();
   UINT number = MyGetTempFileName(dirPath, prefix, resultPath);
-  if (number != 0)
-  {
+  if (number != 0) {
     _fileName = resultPath;
     _mustBeDeleted = true;
   }
   return number;
 }
 
-bool CTempFile::Create(LPCWSTR prefix, CSysString &resultPath)
-{
+bool CTempFile::Create(LPCWSTR prefix, CSysString& resultPath) {
   CSysString tempPath;
   if (!MyGetTempPath(tempPath))
     return false;
   if (Create(tempPath, prefix, resultPath) != 0)
     return true;
-  #ifdef UNDER_CE
+#ifdef UNDER_CE
   return false;
-  #else
+#else
   if (!MyGetWindowsDirectory(tempPath))
     return false;
   return (Create(tempPath, prefix, resultPath) != 0);
-  #endif
+#endif
 }
 
-bool CTempFile::Remove()
-{
+bool CTempFile::Remove() {
   if (!_mustBeDeleted)
     return true;
   _mustBeDeleted = !DeleteFileAlways(_fileName);
@@ -754,20 +685,17 @@ bool CTempFile::Remove()
 
 #ifndef _UNICODE
 
-UINT CTempFileW::Create(LPCWSTR dirPath, LPCWSTR prefix, UString &resultPath)
-{
+UINT CTempFileW::Create(LPCWSTR dirPath, LPCWSTR prefix, UString& resultPath) {
   Remove();
   UINT number = MyGetTempFileName(dirPath, prefix, resultPath);
-  if (number != 0)
-  {
+  if (number != 0) {
     _fileName = resultPath;
     _mustBeDeleted = true;
   }
   return number;
 }
 
-bool CTempFileW::Create(LPCWSTR prefix, UString &resultPath)
-{
+bool CTempFileW::Create(LPCWSTR prefix, UString& resultPath) {
   UString tempPath;
   if (!MyGetTempPath(tempPath))
     return false;
@@ -778,8 +706,7 @@ bool CTempFileW::Create(LPCWSTR prefix, UString &resultPath)
   return (Create(tempPath, prefix, resultPath) != 0);
 }
 
-bool CTempFileW::Remove()
-{
+bool CTempFileW::Remove() {
   if (!_mustBeDeleted)
     return true;
   _mustBeDeleted = !DeleteFileAlways(_fileName);
@@ -788,15 +715,13 @@ bool CTempFileW::Remove()
 
 #endif
 
-bool CreateTempDirectory(LPCWSTR prefix, CSysString &dirName)
-{
+bool CreateTempDirectory(LPCWSTR prefix, CSysString& dirName) {
   /*
   CSysString prefix = tempPath + prefixChars;
   CRandom random;
   random.Init();
   */
-  for (;;)
-  {
+  for (;;) {
     {
       CTempFile tempFile;
       if (!tempFile.Create(prefix, dirName))
@@ -819,23 +744,20 @@ bool CreateTempDirectory(LPCWSTR prefix, CSysString &dirName)
   }
 }
 
-bool CTempDirectory::Create(LPCWSTR prefix)
-{
+bool CTempDirectory::Create(LPCWSTR prefix) {
   Remove();
   return (_mustBeDeleted = CreateTempDirectory(prefix, _tempDir));
 }
 
 #ifndef _UNICODE
 
-bool CreateTempDirectory(LPCWSTR prefix, UString &dirName)
-{
+bool CreateTempDirectory(LPCWSTR prefix, UString& dirName) {
   /*
   CSysString prefix = tempPath + prefixChars;
   CRandom random;
   random.Init();
   */
-  for (;;)
-  {
+  for (;;) {
     {
       CTempFileW tempFile;
       if (!tempFile.Create(prefix, dirName))
@@ -858,12 +780,13 @@ bool CreateTempDirectory(LPCWSTR prefix, UString &dirName)
   }
 }
 
-bool CTempDirectoryW::Create(LPCWSTR prefix)
-{
+bool CTempDirectoryW::Create(LPCWSTR prefix) {
   Remove();
   return (_mustBeDeleted = CreateTempDirectory(prefix, _tempDir));
 }
 
 #endif
 
-}}}
+}  // namespace NDirectory
+}  // namespace NFile
+}  // namespace NWindows

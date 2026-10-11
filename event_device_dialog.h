@@ -1,40 +1,42 @@
 // Document modified at : Thursday, July 03, 2003 02:48:33 AM , by user : Pavel Sokolov , from computer : CREA7OR
 #pragma once
 
-#include "resource.h"
 #include "CECheckStatic.h"
-#include "event_device.h"
 #include "CEDialog.h"
+#include "event_device.h"
+#include "resource.h"
 
-class EventDeviceDialog : public CEDialog
-{
+class EventDeviceDialog : public CEDialog {
   // Construction
-public:
-  EventDeviceDialog( LPEVENTDEVICE, CWnd* pParent = NULL );   // standard constructor
 
-// Dialog Data
+ public:
+
+  EventDeviceDialog(LPEVENTDEVICE, CWnd* pParent = NULL);  // standard constructor
+
+  // Dialog Data
   //{{AFX_DATA(EventDeviceDialog)
-  enum
-  {
-    IDD = IDD_20_EVENT_DEVICE
-  };
-  CButtonST	helpButton;
+  enum { IDD = IDD_20_EVENT_DEVICE };
+
+  CButtonST helpButton;
   CEdit nameFilterControl;
-  CString	eventAlias;
-  CString	eventDescription;
+  CString eventAlias;
+  CString eventDescription;
   CString deviceNameMask;
   //}}AFX_DATA
 
 
-// Overrides
+  // Overrides
   // ClassWizard generated virtual function overrides
   //{{AFX_VIRTUAL(EventDeviceDialog)
-protected:
-  virtual void DoDataExchange( CDataExchange* pDX );    // DDX/DDV support
-  //}}AFX_VIRTUAL
 
-// Implementation
-protected:
+ protected:
+
+  virtual void DoDataExchange(CDataExchange* pDX);  // DDX/DDV support
+                                                    //}}AFX_VIRTUAL
+
+  // Implementation
+
+ protected:
 
   BOOL checkNameMask;
   BOOL checkDeviceConnected;

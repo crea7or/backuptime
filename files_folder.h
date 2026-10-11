@@ -4,32 +4,32 @@
 #include "entry.h"
 #include "filters_container.h"
 
-class FilesFolder : public Entry
-{
-public:
-  FilesFolder( LPCWSTR lp_strName = NULL );
+class FilesFolder : public Entry {
+ public:
+
+  FilesFolder(LPCWSTR lp_strName = NULL);
   virtual ~FilesFolder();
 
-  virtual BOOL Edit( DWORD l_dwordValue = 0 );
+  virtual BOOL Edit(DWORD l_dwordValue = 0);
 
   LPENTRY GetNewCopy();
 
-  virtual BOOL GetListDispInfo( LVITEM* listItemPtr );
+  virtual BOOL GetListDispInfo(LVITEM* listItemPtr);
   virtual int GetImage();
 
   LPFILTERSCONTAINER GetFilters();
 
   void Calculate();
 
-  void SetContent( const BOOL l_boolContent );
+  void SetContent(const BOOL l_boolContent);
   BOOL GetContent();
-  void SetSubFolders( const BOOL l_boolSubFolders );
+  void SetSubFolders(const BOOL l_boolSubFolders);
   BOOL GetSubFolders();
 
-  virtual bool Save( picojson::object& entryObject );
-  virtual bool Load( picojson::object& entryObject );
+  virtual bool Save(picojson::object& entryObject);
+  virtual bool Load(picojson::object& entryObject);
 
-protected:
+ protected:
 
   FiltersContainer m_ceFilters;
   DWORD64 m_dword64Size;
@@ -37,7 +37,6 @@ protected:
   DWORD64 m_dword64Files;
   BOOL m_boolContentOnly;
   BOOL m_boolSubFolders;
-
 };
 
 typedef FilesFolder* LPFOLDER;

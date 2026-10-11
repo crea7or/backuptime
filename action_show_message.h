@@ -3,16 +3,16 @@
 
 #include "action.h"
 
-class ActionShowMessage : public Action
-{
-public:
+class ActionShowMessage : public Action {
+ public:
+
   ActionShowMessage();
   virtual ~ActionShowMessage();
 
   LPENTRY GetNewCopy();
 
-  BOOL StartAction( const Job* );
-  BOOL Edit( DWORD );
+  BOOL StartAction(const Job*);
+  BOOL Edit(DWORD);
 };
 
 typedef ActionShowMessage* LPACTIONSHOWMESSAGE;

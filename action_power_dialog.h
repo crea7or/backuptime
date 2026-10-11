@@ -1,39 +1,41 @@
 // Document modified at : Thursday, January 09, 2003 12:12:34 AM , by user : Pavel Sokolov , from computer : CREA7OR
 #pragma once
 
+#include "CButtonST.h"
+#include "CEAdvButton.h"
 #include "action_dialog.h"
 #include "action_power.h"
-#include "CEAdvButton.h"
-#include "CButtonST.h"
 
-class ActionPowerDialog : public ActionDialog
-{
+class ActionPowerDialog : public ActionDialog {
   // Construction
-public:
-  ActionPowerDialog( LPACTIONPOWER lp_ceAction, CWnd* pParent = NULL );   // standard constructor
 
-// Dialog Data
+ public:
+
+  ActionPowerDialog(LPACTIONPOWER lp_ceAction, CWnd* pParent = NULL);  // standard constructor
+
+  // Dialog Data
   //{{AFX_DATA(ActionPowerDialog)
-  enum
-  {
-    IDD = IDD_19_ACTION_POWER
-  };
-  CButtonST	m_ctrlButtonHelp19;
-  CEAdvButton	m_ctrlButtonHibernate;
-  CButton	m_ctrlButtonForce;
-  CComboBox	m_mfcComboCtrl;
+  enum { IDD = IDD_19_ACTION_POWER };
+
+  CButtonST m_ctrlButtonHelp19;
+  CEAdvButton m_ctrlButtonHibernate;
+  CButton m_ctrlButtonForce;
+  CComboBox m_mfcComboCtrl;
   //}}AFX_DATA
 
 
-// Overrides
+  // Overrides
   // ClassWizard generated virtual function overrides
   //{{AFX_VIRTUAL(ActionPowerDialog)
-protected:
-  virtual void DoDataExchange( CDataExchange* pDX );    // DDX/DDV support
-  //}}AFX_VIRTUAL
 
-// Implementation
-protected:
+ protected:
+
+  virtual void DoDataExchange(CDataExchange* pDX);  // DDX/DDV support
+                                                    //}}AFX_VIRTUAL
+
+  // Implementation
+
+ protected:
 
   LPACTIONPOWER mp_ceAction;
 

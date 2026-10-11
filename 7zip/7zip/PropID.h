@@ -3,8 +3,7 @@
 #ifndef __7ZIP_PROPID_H
 #define __7ZIP_PROPID_H
 
-enum
-{
+enum {
   kpidNoProperty = 0,
   kpidMainSubfile = 1,
   kpidHandlerItemIndex = 2,

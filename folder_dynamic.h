@@ -3,27 +3,26 @@
 
 #include "files_folder.h"
 
-class FolderDynamic : public FilesFolder
-{
-public:
+class FolderDynamic : public FilesFolder {
+ public:
+
   FolderDynamic();
   virtual ~FolderDynamic();
 
   virtual int GetImage();
-  virtual BOOL Edit( DWORD l_dwordValue = 0 );
+  virtual BOOL Edit(DWORD l_dwordValue = 0);
 
   virtual LPENTRY GetNewCopy();
   virtual LPCWSTR GetAlias();
   LPCWSTR GetConfiguration();
-  void SetConfiguration( LPCWSTR lp_strConfig );
+  void SetConfiguration(LPCWSTR lp_strConfig);
 
-  virtual bool Save( picojson::object& entryObject );
-  virtual bool Load( picojson::object& entryObject );
+  virtual bool Save(picojson::object& entryObject);
+  virtual bool Load(picojson::object& entryObject);
 
-protected:
+ protected:
 
   CString m_csConfiguration;
-
 };
 
 typedef FolderDynamic* LPFOLDERDYNAMIC;

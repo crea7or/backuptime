@@ -14,137 +14,128 @@
 #endif
 
 #include "../../Common/MyCom.h"
-
 #include "../IStream.h"
 
-class CInFileStream :
-  public IInStream,
-  public IStreamGetSize,
-  public CMyUnknownImp
-{
-public:
-  #ifdef USE_WIN_FILE
+class CInFileStream : public IInStream, public IStreamGetSize, public CMyUnknownImp {
+ public:
+
+#ifdef USE_WIN_FILE
   NWindows::NFile::NIO::CInFile File;
-  #ifdef SUPPORT_DEVICE_FILE
+#ifdef SUPPORT_DEVICE_FILE
   UInt64 VirtPos;
   UInt64 PhyPos;
   UInt64 BufferStartPos;
-  Byte *Buffer;
+  Byte* Buffer;
   UInt32 BufferSize;
-  #endif
-  #else
+#endif
+#else
   NC::NFile::NIO::CInFile File;
-  #endif
+#endif
   virtual ~CInFileStream();
 
-  #ifdef SUPPORT_DEVICE_FILE
+#ifdef SUPPORT_DEVICE_FILE
   CInFileStream();
-  #endif
+#endif
 
-  bool Open( LPCWSTR fileName );
-  #ifdef USE_WIN_FILE
-  #ifndef _UNICODE
-  bool Open( LPCWSTR fileName );
-  #endif
-  #endif
+  bool Open(LPCWSTR fileName);
+#ifdef USE_WIN_FILE
+#ifndef _UNICODE
+  bool Open(LPCWSTR fileName);
+#endif
+#endif
 
-  bool OpenShared( LPCWSTR fileName, bool shareForWrite );
-  #ifdef USE_WIN_FILE
-  #ifndef _UNICODE
-  bool OpenShared( LPCWSTR fileName, bool shareForWrite );
-  #endif
-  #endif
+  bool OpenShared(LPCWSTR fileName, bool shareForWrite);
+#ifdef USE_WIN_FILE
+#ifndef _UNICODE
+  bool OpenShared(LPCWSTR fileName, bool shareForWrite);
+#endif
+#endif
 
-  MY_UNKNOWN_IMP2( IInStream, IStreamGetSize )
+  MY_UNKNOWN_IMP2(IInStream, IStreamGetSize)
 
-    STDMETHOD( Read )( void *data, UInt32 size, UInt32 *processedSize );
-  STDMETHOD( Seek )( Int64 offset, UInt32 seekOrigin, UInt64 *newPosition );
+  STDMETHOD(Read)(void* data, UInt32 size, UInt32* processedSize);
+  STDMETHOD(Seek)(Int64 offset, UInt32 seekOrigin, UInt64* newPosition);
 
-  STDMETHOD( GetSize )( UInt64 *size );
+  STDMETHOD(GetSize)(UInt64* size);
 };
 
-class CStdInFileStream :
-  public ISequentialInStream,
-  public CMyUnknownImp
-{
-public:
+class CStdInFileStream : public ISequentialInStream, public CMyUnknownImp {
+ public:
+
   MY_UNKNOWN_IMP
 
-    virtual ~CStdInFileStream()
-  {}
-  STDMETHOD( Read )( void *data, UInt32 size, UInt32 *processedSize );
+  virtual ~CStdInFileStream() {
+  }
+
+  STDMETHOD(Read)(void* data, UInt32 size, UInt32* processedSize);
 };
 
-class COutFileStream :
-  public IOutStream,
-  public CMyUnknownImp
-{
-  #ifdef USE_WIN_FILE
+class COutFileStream : public IOutStream, public CMyUnknownImp {
+#ifdef USE_WIN_FILE
   NWindows::NFile::NIO::COutFile File;
-  #else
+#else
   NC::NFile::NIO::COutFile File;
-  #endif
-public:
-  virtual ~COutFileStream()
-  {}
-  bool Create( LPCWSTR fileName, bool createAlways )
-  {
-    ProcessedSize = 0;
-    return File.Create( fileName, createAlways );
+#endif
+
+ public:
+
+  virtual ~COutFileStream() {
   }
-  bool Open( LPCWSTR fileName, DWORD creationDisposition )
-  {
+
+  bool Create(LPCWSTR fileName, bool createAlways) {
     ProcessedSize = 0;
-    return File.Open( fileName, creationDisposition );
+    return File.Create(fileName, createAlways);
   }
-  #ifdef USE_WIN_FILE
-  #ifndef _UNICODE
-  bool Create( LPCWSTR fileName, bool createAlways )
-  {
+
+  bool Open(LPCWSTR fileName, DWORD creationDisposition) {
     ProcessedSize = 0;
-    return File.Create( fileName, createAlways );
+    return File.Open(fileName, creationDisposition);
   }
-  bool Open( LPCWSTR fileName, DWORD creationDisposition )
-  {
+#ifdef USE_WIN_FILE
+#ifndef _UNICODE
+  bool Create(LPCWSTR fileName, bool createAlways) {
     ProcessedSize = 0;
-    return File.Open( fileName, creationDisposition );
+    return File.Create(fileName, createAlways);
   }
-  #endif
-  #endif
+
+  bool Open(LPCWSTR fileName, DWORD creationDisposition) {
+    ProcessedSize = 0;
+    return File.Open(fileName, creationDisposition);
+  }
+#endif
+#endif
 
   HRESULT Close();
 
   UInt64 ProcessedSize;
 
-  #ifdef USE_WIN_FILE
-  bool SetTime( const FILETIME *cTime, const FILETIME *aTime, const FILETIME *mTime )
-  {
-    return File.SetTime( cTime, aTime, mTime );
+#ifdef USE_WIN_FILE
+  bool SetTime(const FILETIME* cTime, const FILETIME* aTime, const FILETIME* mTime) {
+    return File.SetTime(cTime, aTime, mTime);
   }
-  bool SetMTime( const FILETIME *mTime )
-  {
-    return File.SetMTime( mTime );
+
+  bool SetMTime(const FILETIME* mTime) {
+    return File.SetMTime(mTime);
   }
-  #endif
+#endif
 
 
-  MY_UNKNOWN_IMP1( IOutStream )
+  MY_UNKNOWN_IMP1(IOutStream)
 
-    STDMETHOD( Write )( const void *data, UInt32 size, UInt32 *processedSize );
-  STDMETHOD( Seek )( Int64 offset, UInt32 seekOrigin, UInt64 *newPosition );
-  STDMETHOD( SetSize )( Int64 newSize );
+  STDMETHOD(Write)(const void* data, UInt32 size, UInt32* processedSize);
+  STDMETHOD(Seek)(Int64 offset, UInt32 seekOrigin, UInt64* newPosition);
+  STDMETHOD(SetSize)(Int64 newSize);
 };
 
-class CStdOutFileStream :
-  public ISequentialOutStream,
-  public CMyUnknownImp
-{
-public:
+class CStdOutFileStream : public ISequentialOutStream, public CMyUnknownImp {
+ public:
+
   MY_UNKNOWN_IMP
 
-    virtual ~CStdOutFileStream()
-  {}
-  STDMETHOD( Write )( const void *data, UInt32 size, UInt32 *processedSize );
+  virtual ~CStdOutFileStream() {
+  }
+
+  STDMETHOD(Write)(const void* data, UInt32 size, UInt32* processedSize);
 };
 
 #endif

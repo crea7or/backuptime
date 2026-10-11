@@ -9,4 +9,3 @@
 typedef int HRes;
 
 #endif
-

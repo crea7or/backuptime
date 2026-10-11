@@ -4,32 +4,34 @@
 #include "action_dialog.h"
 #include "action_pause.h"
 
-class ActionPauseDialog : public ActionDialog
-{
+class ActionPauseDialog : public ActionDialog {
   // Construction
-public:
-  ActionPauseDialog( LPACTIONPAUSE lp_ceAction, CWnd* pParent = NULL );   // standard constructor
 
-// Dialog Data
+ public:
+
+  ActionPauseDialog(LPACTIONPAUSE lp_ceAction, CWnd* pParent = NULL);  // standard constructor
+
+  // Dialog Data
   //{{AFX_DATA(ActionPauseDialog)
-  enum
-  {
-    IDD = IDD_17_ACTION_PAUSE
-  };
-  CButtonST	m_ctrlButtonHelp17;
-  DWORD	m_dwordMilliseconds;
+  enum { IDD = IDD_17_ACTION_PAUSE };
+
+  CButtonST m_ctrlButtonHelp17;
+  DWORD m_dwordMilliseconds;
   //}}AFX_DATA
 
 
-// Overrides
+  // Overrides
   // ClassWizard generated virtual function overrides
   //{{AFX_VIRTUAL(ActionPauseDialog)
-protected:
-  virtual void DoDataExchange( CDataExchange* pDX );    // DDX/DDV support
-  //}}AFX_VIRTUAL
 
-// Implementation
-protected:
+ protected:
+
+  virtual void DoDataExchange(CDataExchange* pDX);  // DDX/DDV support
+                                                    //}}AFX_VIRTUAL
+
+  // Implementation
+
+ protected:
 
   LPACTIONPAUSE mp_ceAction;
 

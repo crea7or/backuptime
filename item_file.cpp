@@ -1,7 +1,9 @@
 // Document modified at : Thursday, November 07, 2013 9:48:44 PM , by user : Pavel Sokolov , from computer: XPDEVELOPMENT
 // CEItemFile.cpp: implementation of the CEItemFile class.
 #include "stdafx.h"
+
 #include "item_file.h"
+
 #include "item_root.h"
 
 #ifdef _DEBUG
@@ -10,15 +12,14 @@ static char THIS_FILE[] = __FILE__;
 #define new DEBUG_NEW
 #endif
 
-ItemFile::ItemFile(ItemFolder* lp_ceParentItemFolder) : Item(lp_ceParentItemFolder)
-{
+ItemFile::ItemFile(ItemFolder* lp_ceParentItemFolder) : Item(lp_ceParentItemFolder) {
   m_enType = TYPE_ITEM_FILE;
 }
 
-ItemFile::~ItemFile() {}
+ItemFile::~ItemFile() {
+}
 
-BOOL ItemFile::ActionCopy(ItemRoot* itemRootPtr, LPACTIONCOPY lp_ceAction)
-{
+BOOL ItemFile::ActionCopy(ItemRoot* itemRootPtr, LPACTIONCOPY lp_ceAction) {
   BOOL result = TRUE;
   CString l_csFromFile, l_csToFile, l_csError, l_csTemp, l_csMessage;
   GetPath(&l_csFromFile);
@@ -35,10 +36,8 @@ BOOL ItemFile::ActionCopy(ItemRoot* itemRootPtr, LPACTIONCOPY lp_ceAction)
   BOOL fixTargetAttributes = FALSE;
 
   // only new or modified?
-  if (lp_ceAction->GetOptionOnlyNewAndModified())
-  {
-    if (CompareFileTime(&m_ftLastWriteTime, lp_ceAction->GetTimeOfLastBackUpPtr()) < 0)
-    {
+  if (lp_ceAction->GetOptionOnlyNewAndModified()) {
+    if (CompareFileTime(&m_ftLastWriteTime, lp_ceAction->GetTimeOfLastBackUpPtr()) < 0) {
       // file is not so new
       // maybe a full backup?
       copy_file = lp_ceAction->DoFullBackup();
@@ -46,29 +45,23 @@ BOOL ItemFile::ActionCopy(ItemRoot* itemRootPtr, LPACTIONCOPY lp_ceAction)
   }
 
   // copy a file
-  if (copy_file)
-  {
-    if (CEFile::GetStatus(l_csFromFile, &l_stFromFile))
-    {
+  if (copy_file) {
+    if (CEFile::GetStatus(l_csFromFile, &l_stFromFile)) {
       l_dwordFromAttrBackUp = l_stFromFile.dwFileAttributes;
 
       // check target
-      if (CEFile::GetStatus(l_csToFile, &l_stToFile))
-      {
+      if (CEFile::GetStatus(l_csToFile, &l_stToFile)) {
         l_dwordToAttrBackUp = l_stToFile.dwFileAttributes;
 
         // target file is found
         DWORD resolution = 1;
-        if (l_dwordToAttrBackUp & (FILE_ATTRIBUTE_OFFLINE | FILE_ATTRIBUTE_RECALL_ON_DATA_ACCESS))
-        {
+        if (l_dwordToAttrBackUp & (FILE_ATTRIBUTE_OFFLINE | FILE_ATTRIBUTE_RECALL_ON_DATA_ACCESS)) {
           // Off-line files in OneDrive have resolutions 1 sec.
           resolution = 10000000;
         }
-        if (CEFile::IsSameFileTime(&m_ftLastWriteTime, &l_stToFile.ftLastWriteTime, resolution) == FALSE)
-        {
+        if (CEFile::IsSameFileTime(&m_ftLastWriteTime, &l_stToFile.ftLastWriteTime, resolution) == FALSE) {
           // we have newer file! backup it but check the read only flag first
-          if ((l_stToFile.dwFileAttributes & (FILE_ATTRIBUTE_READONLY | FILE_ATTRIBUTE_HIDDEN)) > 0)
-          {
+          if ((l_stToFile.dwFileAttributes & (FILE_ATTRIBUTE_READONLY | FILE_ATTRIBUTE_HIDDEN)) > 0) {
             fixTargetAttributes = TRUE;
           }
           // 128 809 273 928 753 750 normal ntfs
@@ -76,61 +69,48 @@ BOOL ItemFile::ActionCopy(ItemRoot* itemRootPtr, LPACTIONCOPY lp_ceAction)
           // 128 809 274 038 597 500
           // 128 809 274 030 000 000
           // 129 596 627 900 000 000 --
-        }
-        else
-        {
+        } else {
           copy_file = FALSE;
         }
       }
-    }
-    else
-    {
+    } else {
       CEFileError l_ceError(l_csFromFile.GetString());
       copy_file = FALSE;
     }
   }
 
-  if (copy_file)
-  {
+  if (copy_file) {
     //
     // System file copying
     //
-    if (fixTargetAttributes)
-    {
+    if (fixTargetAttributes) {
       // readonly or hidden flag found, remove it
       l_stToFile.dwFileAttributes &= ~(FILE_ATTRIBUTE_READONLY | FILE_ATTRIBUTE_HIDDEN);
-      if (CEFile::SetFileAttributes(l_csToFile, l_stToFile.dwFileAttributes) == FALSE)
-      {
+      if (CEFile::SetFileAttributes(l_csToFile, l_stToFile.dwFileAttributes) == FALSE) {
         copy_file = FALSE;
         result = FALSE;
         CEFileError l_ceError(l_csToFile.GetString());
       }
     }
 
-    if (copy_file)
-    {
+    if (copy_file) {
       // check if directory is exist, error reported in CreateLocaly
-      if (itemRootPtr->CreateLocaly(NULL))
-      {
+      if (itemRootPtr->CreateLocaly(NULL)) {
         // Now safe to copy
-        if (l_dwordFromAttrBackUp & (FILE_ATTRIBUTE_REPARSE_POINT | FILE_ATTRIBUTE_SPARSE_FILE))
-        {
+        if (l_dwordFromAttrBackUp & (FILE_ATTRIBUTE_REPARSE_POINT | FILE_ATTRIBUTE_SPARSE_FILE)) {
           result = CopyFileEx(l_csFromFile,
-            l_csToFile,
-            NULL,
-            NULL,
-            NULL,
-            COPY_FILE_ALLOW_DECRYPTED_DESTINATION | 0x00000800);  // 0x00000800 = COPY_FILE_COPY_SYMLINK
+                              l_csToFile,
+                              NULL,
+                              NULL,
+                              NULL,
+                              COPY_FILE_ALLOW_DECRYPTED_DESTINATION | 0x00000800);  // 0x00000800 = COPY_FILE_COPY_SYMLINK
           l_boolTransferAttributes = TRUE;
-        }
-        else
-        {
+        } else {
           // if (l_dwordToAttrBackUp & (FILE_ATTRIBUTE_OFFLINE | FILE_ATTRIBUTE_RECALL_ON_DATA_ACCESS)) {
           result = CEFile::ShellCopy(l_csFromFile, l_csToFile);
         }
 
-        if (result)
-        {
+        if (result) {
           // Stats
           lp_ceAction->CountFileCopied();
 
@@ -139,20 +119,16 @@ BOOL ItemFile::ActionCopy(ItemRoot* itemRootPtr, LPACTIONCOPY lp_ceAction)
           lp_ceAction->AddCopiedSize(dword64SizeFile);
 
           // Stats
-          if (l_boolTransferAttributes == TRUE)
-          {
+          if (l_boolTransferAttributes == TRUE) {
             result = CEFile::CopyFileAttributes(l_csFromFile, l_csToFile);
           }
-        }
-        else
-        {
+        } else {
           // Stats
           lp_ceAction->CountFileNotCopied();
           // Stats
 
           // Restore original attributes if changed
-          if (fixTargetAttributes)
-          {
+          if (fixTargetAttributes) {
             CEFile::SetFileAttributes(l_csToFile.GetString(), l_dwordToAttrBackUp);
           }
           CEFileError l_ceError(l_csFromFile);
@@ -162,19 +138,14 @@ BOOL ItemFile::ActionCopy(ItemRoot* itemRootPtr, LPACTIONCOPY lp_ceAction)
   }
 
   // copy a file
-  if (copy_file)
-  {
-    if (result)
-    {
-      if (Core()->GetSystemSet()->includeCopiedFilesInLog)
-      {
+  if (copy_file) {
+    if (result) {
+      if (Core()->GetSystemSet()->includeCopiedFilesInLog) {
         Core()->GetLanguage()->GetString(0x00, 0x2D, &l_csTemp);
         l_csMessage.Format(l_csTemp.GetString(), l_csToFile.GetString());
         Core()->GetMessages()->AddMessage(l_csMessage, MICON_INFO);
       }
-    }
-    else
-    {
+    } else {
       //
       Core()->GetLanguage()->GetString(0x00, 0x18, &l_csTemp);
       l_csError.Format(l_csTemp.GetString(), l_csFromFile.GetString(), l_csToFile.GetString());
@@ -184,48 +155,39 @@ BOOL ItemFile::ActionCopy(ItemRoot* itemRootPtr, LPACTIONCOPY lp_ceAction)
   return result;
 }
 
-BOOL ItemFile::ActionZip(const LP7ZIP lp_ce7ZipFile, LPACTION7ZIP lp_ceAction)
-{
+BOOL ItemFile::ActionZip(const LP7ZIP lp_ce7ZipFile, LPACTION7ZIP lp_ceAction) {
   BOOL result = TRUE, l_boolZipFile = TRUE;
   CString l_csFullFileName, l_csShortFileName, l_csError, l_csTemp;
   GetPath(&l_csFullFileName);
   GetRelativePath(&l_csShortFileName);
 
   // only new or modified?
-  if (lp_ceAction->GetOptionOnlyNewAndModified())
-  {
-    if (CompareFileTime(&m_ftLastWriteTime, lp_ceAction->GetTimeOfLastBackUpPtr()) < 0)
-    {
+  if (lp_ceAction->GetOptionOnlyNewAndModified()) {
+    if (CompareFileTime(&m_ftLastWriteTime, lp_ceAction->GetTimeOfLastBackUpPtr()) < 0) {
       // file is not so new
       // maybe a full backup?
       l_boolZipFile = lp_ceAction->DoFullBackup();
     }
   }
 
-  if (l_boolZipFile)
-  {
+  if (l_boolZipFile) {
     result = lp_ce7ZipFile->AddFileToArchive(l_csShortFileName, l_csFullFileName);
 
-    if (result)
-    {
+    if (result) {
       // Stats
       lp_ceAction->CountFileCopied();
       DWORD64 l_dword64SizeFile = 0;
-      if (CEFile::GetLength(l_csFullFileName, &l_dword64SizeFile))
-      {
+      if (CEFile::GetLength(l_csFullFileName, &l_dword64SizeFile)) {
         lp_ceAction->AddCopiedSize(l_dword64SizeFile);
       }
       // Stats
 
-      if (Core()->GetSystemSet()->includeCopiedFilesInLog)
-      {
+      if (Core()->GetSystemSet()->includeCopiedFilesInLog) {
         Core()->GetLanguage()->GetString(0x00, 0x2E, &l_csTemp);
         l_csError.Format(l_csTemp.GetString(), l_csFullFileName.GetString(), lp_ce7ZipFile->GetArchiveName());
         Core()->GetMessages()->AddMessage(l_csError, MICON_INFO);
       }
-    }
-    else
-    {
+    } else {
       // Stats
       lp_ceAction->CountFileNotCopied();
       // Stats
@@ -240,17 +202,14 @@ BOOL ItemFile::ActionZip(const LP7ZIP lp_ce7ZipFile, LPACTION7ZIP lp_ceAction)
   return result;
 }
 
-BOOL ItemFile::RemoveLocaly(BOOL l_boolRemoveReadOnly, LPACTIONDELETE lp_ceActionDelete)
-{
+BOOL ItemFile::RemoveLocaly(BOOL l_boolRemoveReadOnly, LPACTIONDELETE lp_ceActionDelete) {
   BOOL result;
   CString l_csFullFileName;
   GetPath(&l_csFullFileName);
   DWORD l_dwordAttr;
-  if (l_boolRemoveReadOnly)
-  {
+  if (l_boolRemoveReadOnly) {
     l_dwordAttr = CEFile::GetFileAttributes(l_csFullFileName);
-    if ((l_dwordAttr & FILE_ATTRIBUTE_READONLY) > 0)
-    {
+    if ((l_dwordAttr & FILE_ATTRIBUTE_READONLY) > 0) {
       l_dwordAttr ^= FILE_ATTRIBUTE_READONLY;
       CEFile::SetFileAttributes(l_csFullFileName, l_dwordAttr);
     }
@@ -261,13 +220,10 @@ BOOL ItemFile::RemoveLocaly(BOOL l_boolRemoveReadOnly, LPACTIONDELETE lp_ceActio
   result = CEFile::Remove(l_csFullFileName);
 
   // stats
-  if (result)
-  {
+  if (result) {
     lp_ceActionDelete->CountFileCopied();
     lp_ceActionDelete->AddCopiedSize(l_dword64Size);
-  }
-  else
-  {
+  } else {
     lp_ceActionDelete->CountFileNotCopied();
   }
   // stats

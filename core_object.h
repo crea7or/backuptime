@@ -2,94 +2,81 @@
 // CECore.h: interface for the CECore class.
 #pragma once
 
-#include "actions_container.h"
-#include "schedules_container.h"
-#include "messages_container.h"
-#include "languages_container.h"
-#include "CESettingsRunTime.h"
 #include "CESettingsInterface.h"
+#include "CESettingsRunTime.h"
 #include "CESettingsSystem.h"
 #include "CESettingsWindows.h"
-#include "jobs_container.h"
+#include "actions_container.h"
 #include "images.h"
+#include "jobs_container.h"
+#include "languages_container.h"
+#include "messages_container.h"
+#include "schedules_container.h"
 
-class CoreObject
-{
-public:
+class CoreObject {
+ public:
+
   CoreObject();
   ~CoreObject();
 
   BOOL Start();
   BOOL SaveSettings();
 
-  LPLANGUAGESCONTAINER GetLanguage()
-  {
+  LPLANGUAGESCONTAINER GetLanguage() {
     return &m_ceLanguagesContainer;
   };
 
-  LPACTIONSCONTAINER GetActions()
-  {
+  LPACTIONSCONTAINER GetActions() {
     return actions_.get();
   };
 
-  LPEVENTSCONTAINER GetEvents()
-  {
+  LPEVENTSCONTAINER GetEvents() {
     return events_.get();
   };
 
-  LPSCHEDULESCONTAINER GetSchedules()
-  {
+  LPSCHEDULESCONTAINER GetSchedules() {
     return schedules_.get();
   };
 
-  LPMESSAGESCONTAINER GetMessages()
-  {
+  LPMESSAGESCONTAINER GetMessages() {
     return messages_.get();
   };
 
-  BOOL SerializeContainer( LPCWSTR lp_strFilename, LPABSTRACTCONTAINER containerPtr, BOOL l_boolStore = TRUE );
+  BOOL SerializeContainer(LPCWSTR lp_strFilename, LPABSTRACTCONTAINER containerPtr, BOOL l_boolStore = TRUE);
 
-  LPIMAGES GetImages()
-  {
+  LPIMAGES GetImages() {
     return &m_ceImages;
   };
 
-  HICON GetMainIcon()
-  {
+  HICON GetMainIcon() {
     return GetImages()->GetIconMain();
   };
 
-  CESettingsRunTime* GetRunTimeSet()
-  {
+  CESettingsRunTime* GetRunTimeSet() {
     return &m_ceSettingsRunTime;
   };
 
-  CESettingsInterface* GetInterfaceSet()
-  {
+  CESettingsInterface* GetInterfaceSet() {
     return &m_ceSettingsInterface;
   };
 
-  CESettingsSystem* GetSystemSet()
-  {
+  CESettingsSystem* GetSystemSet() {
     return &m_ceSettingsSystem;
   };
 
-  CESettingsWindows* GetWindowsSet()
-  {
+  CESettingsWindows* GetWindowsSet() {
     return &m_ceSettingsWindows;
   };
 
-  int GetActiveWorksCount()
-  {
+  int GetActiveWorksCount() {
     return jobsContainer.GetSize();
   };
 
-  LPJOBSCONTAINER GetJobs()
-  {
+  LPJOBSCONTAINER GetJobs() {
     return &jobsContainer;
   };
 
-protected:
+ protected:
 
   CESettingsWindows m_ceSettingsWindows;
   CESettingsRunTime m_ceSettingsRunTime;

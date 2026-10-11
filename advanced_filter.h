@@ -1,81 +1,73 @@
 // Document modified at : Wednesday, May 05, 2010 11:44:17 PM , by user : Pavel Sokolov , from computer : CREA7OR
 #pragma once
 
-enum TYPE_FULL_BACKUPS_AFTER
-{
+enum TYPE_FULL_BACKUPS_AFTER {
   enTYPE_BACKUPS_COUNT = 0,
   enTYPE_BACKUPS_MINUTES = 1,
   enTYPE_BACKUPS_HOURS = 2,
   enTYPE_BACKUPS_DAYS = 3,
 };
 
-class AdvancedFilter
-{
-public:
+class AdvancedFilter {
+ public:
+
   AdvancedFilter();
   virtual ~AdvancedFilter();
 
-  AdvancedFilter& operator=( const AdvancedFilter& l_ceAdvancedFilter );
-  AdvancedFilter( const AdvancedFilter &l_ceAdvancedFilter );
+  AdvancedFilter& operator=(const AdvancedFilter& l_ceAdvancedFilter);
+  AdvancedFilter(const AdvancedFilter& l_ceAdvancedFilter);
 
-  void SetOptionOnlyNewAndModified( const BOOL l_boolOnlyNewAndModified )
-  {
+  void SetOptionOnlyNewAndModified(const BOOL l_boolOnlyNewAndModified) {
     m_boolOnlyNewAndModified = l_boolOnlyNewAndModified;
   }
-  void SetOptionCopyFullSourceEveryValue( const DWORD l_dwordCopyFullSourceEveryValue )
-  {
+
+  void SetOptionCopyFullSourceEveryValue(const DWORD l_dwordCopyFullSourceEveryValue) {
     m_dwordCopyFullSourceEveryValue = l_dwordCopyFullSourceEveryValue;
   }
-  void SetOptionCopyFullSourceEveryType( const DWORD l_dwordCopyFullSourceEveryType )
-  {
+
+  void SetOptionCopyFullSourceEveryType(const DWORD l_dwordCopyFullSourceEveryType) {
     m_dwordCopyFullSourceEveryType = l_dwordCopyFullSourceEveryType;
   }
 
-  BOOL GetOptionOnlyNewAndModified()
-  {
+  BOOL GetOptionOnlyNewAndModified() {
     return m_boolOnlyNewAndModified;
   }
-  DWORD GetOptionCopyFullSourceEveryValue()
-  {
+
+  DWORD GetOptionCopyFullSourceEveryValue() {
     return m_dwordCopyFullSourceEveryValue;
   }
-  DWORD GetOptionCopyFullSourceEveryType()
-  {
+
+  DWORD GetOptionCopyFullSourceEveryType() {
     return m_dwordCopyFullSourceEveryType;
   }
 
-  DWORD GetBackupsSinceFullSource()
-  {
+  DWORD GetBackupsSinceFullSource() {
     return m_dwordBackupsSinceFullSource;
   }
 
-  FILETIME* GetTimeOfLastBackUpPtr()
-  {
+  FILETIME* GetTimeOfLastBackUpPtr() {
     return &m_stTimeOfLastBackup;
   }
 
-  void CalculateFullBackup( FILETIME* lp_stCurrentFileTime );
-  void UpdateValues( FILETIME* lp_stCurrentFileTime );
+  void CalculateFullBackup(FILETIME* lp_stCurrentFileTime);
+  void UpdateValues(FILETIME* lp_stCurrentFileTime);
 
-  BOOL DoFullBackup()
-  {
+  BOOL DoFullBackup() {
     return m_boolNextFullBackup;
   }
 
-  void SetTimeOfLastBackup( FILETIME* lp_stFileTime )
-  {
+  void SetTimeOfLastBackup(FILETIME* lp_stFileTime) {
     m_stTimeOfLastBackup = *lp_stFileTime;
   }
 
-  void SetBackupsSinceFullSource( DWORD l_dwordCount )
-  {
+  void SetBackupsSinceFullSource(DWORD l_dwordCount) {
     m_dwordBackupsSinceFullSource = l_dwordCount;
   }
 
-  virtual bool Save( picojson::object& entryObject );
-  virtual bool Load( picojson::object& entryObject );
+  virtual bool Save(picojson::object& entryObject);
+  virtual bool Load(picojson::object& entryObject);
 
-protected:
+ protected:
 
   BOOL m_boolOnlyNewAndModified;
   DWORD m_dwordCopyFullSourceEveryValue;

@@ -1,8 +1,10 @@
 // Document modified at : Saturday, May 15, 2010 1:33:18 AM , by user : Pavel Sokolov , from computer : CREA7OR
 #include "stdafx.h"
-#include <algorithm>
 
 #include "language.h"
+
+#include <algorithm>
+
 #include "CEFile.h"
 
 #ifdef _DEBUG
@@ -11,17 +13,15 @@
 static char THIS_FILE[] = __FILE__;
 #endif
 
-Language::Language( LPCWSTR lp_strPath )
-{
-  if ( lp_strPath != NULL )
-  {
+Language::Language(LPCWSTR lp_strPath) {
+  if (lp_strPath != NULL) {
     m_csLanguagePath = lp_strPath;
   }
   m_boolLoaded = FALSE;
 }
 
-Language::~Language()
-{}
+Language::~Language() {
+}
 
 BOOL Language::LoadLanguage() {
   if (m_boolLoaded) {
@@ -68,8 +68,7 @@ BOOL Language::LoadLanguage() {
   return TRUE;
 }
 
-BOOL Language::UnloadLanguage()
-{
+BOOL Language::UnloadLanguage() {
   BOOL result = FALSE;
   lines_.clear();
   line_index_.clear();
@@ -77,37 +76,30 @@ BOOL Language::UnloadLanguage()
   return result;
 }
 
-int Language::MakeArrayOfLines( std::vector<CString>* lp_csaLineArray, LPCWSTR lp_strText, DWORD l_dwordSizeInBytes )
-{
+int Language::MakeArrayOfLines(std::vector<CString>* lp_csaLineArray, LPCWSTR lp_strText, DWORD l_dwordSizeInBytes) {
   CString l_csLine;
   TCHAR l_tChar;
-  DWORD l_dwordSize = l_dwordSizeInBytes / sizeof( TCHAR );
-  for ( DWORD l_dwordTemp = 0; l_dwordTemp < l_dwordSize; l_dwordTemp++ )
-  {
-    l_tChar = lp_strText[ l_dwordTemp ];
-    if ( l_tChar > 31 )
-    {
+  DWORD l_dwordSize = l_dwordSizeInBytes / sizeof(TCHAR);
+  for (DWORD l_dwordTemp = 0; l_dwordTemp < l_dwordSize; l_dwordTemp++) {
+    l_tChar = lp_strText[l_dwordTemp];
+    if (l_tChar > 31) {
       l_csLine += l_tChar;
     }
-    if ( l_tChar == 10 )
-    {
-      if ( !l_csLine.IsEmpty())
-      {
-        lp_csaLineArray->push_back( l_csLine );
+    if (l_tChar == 10) {
+      if (!l_csLine.IsEmpty()) {
+        lp_csaLineArray->push_back(l_csLine);
         l_csLine.Empty();
       }
     }
   }
-  if ( l_csLine.IsEmpty() == FALSE )
-  {
-    lp_csaLineArray->push_back( l_csLine );
+  if (l_csLine.IsEmpty() == FALSE) {
+    lp_csaLineArray->push_back(l_csLine);
   }
-  return static_cast< int >( lp_csaLineArray->size());
+  return static_cast<int>(lp_csaLineArray->size());
 }
 
-int Language::GetLinesCount()
-{
-  return static_cast< int >( lines_.size());
+int Language::GetLinesCount() {
+  return static_cast<int>(lines_.size());
 }
 
 BOOL Language::GetString(const BYTE high, const BYTE low, CString* result) {
@@ -120,86 +112,64 @@ BOOL Language::GetString(const BYTE high, const BYTE low, CString* result) {
   return TRUE;
 }
 
-BYTE Language::GetArray( const BYTE l_byteHigh, CMenu* lp_cMenu, std::vector<CString>* lp_csResultArray )
-{
+BYTE Language::GetArray(const BYTE l_byteHigh, CMenu* lp_cMenu, std::vector<CString>* lp_csResultArray) {
   BYTE l_byteItemsAdded = 0;
-  UINT	l_uintMenuFlag;
+  UINT l_uintMenuFlag;
   ELanguageLine* lp_stLanguageLine;
-  if ( lp_csResultArray != NULL )
-  {
+  if (lp_csResultArray != NULL) {
     lp_csResultArray->clear();
   }
-  for ( size_t l_intIter = 0; l_intIter < lines_.size(); l_intIter++ )
-  {
+  for (size_t l_intIter = 0; l_intIter < lines_.size(); l_intIter++) {
     lp_stLanguageLine = &lines_[l_intIter];
-    if ( lp_stLanguageLine->m_byteHigh == l_byteHigh )
-    {
-      if ( lp_csResultArray != NULL )
-      {
-        lp_csResultArray->push_back( lp_stLanguageLine->m_csData );
-      }
-      else
-      {
+    if (lp_stLanguageLine->m_byteHigh == l_byteHigh) {
+      if (lp_csResultArray != NULL) {
+        lp_csResultArray->push_back(lp_stLanguageLine->m_csData);
+      } else {
         l_uintMenuFlag = MF_STRING;
-        if ( lp_stLanguageLine->m_csData.CompareNoCase( _T( "%" )) == 0 )
-        {
+        if (lp_stLanguageLine->m_csData.CompareNoCase(_T( "%" )) == 0) {
           l_uintMenuFlag = MF_SEPARATOR;
         }
-        if ( lp_stLanguageLine->m_byteLow != 0 )
-        {
-          lp_cMenu->AppendMenu( l_uintMenuFlag, lp_stLanguageLine->m_byteLow, lp_stLanguageLine->m_csData );
-        }
-        else
-        {
+        if (lp_stLanguageLine->m_byteLow != 0) {
+          lp_cMenu->AppendMenu(l_uintMenuFlag, lp_stLanguageLine->m_byteLow, lp_stLanguageLine->m_csData);
+        } else {
           l_byteItemsAdded--;
         }
       }
       l_byteItemsAdded++;
-    }
-    else if ( l_byteItemsAdded > 0 )
-    {
+    } else if (l_byteItemsAdded > 0) {
       break;
     }
   }
   return l_byteItemsAdded;
 }
 
-BOOL Language::HexTextToInt( LPCWSTR lp_strHexText, DWORD& l_dwordOutput, DWORD l_dwordDigits )
-{
+BOOL Language::HexTextToInt(LPCWSTR lp_strHexText, DWORD& l_dwordOutput, DWORD l_dwordDigits) {
   BOOL result = FALSE;
 
-  DWORD l_dwordTextLength = _tcslen( lp_strHexText );
-  if ( l_dwordTextLength > 0 )
-  {
+  DWORD l_dwordTextLength = _tcslen(lp_strHexText);
+  if (l_dwordTextLength > 0) {
 
     TCHAR l_tcharChar;
     l_dwordOutput = 0;
     DWORD l_dwordIndex;
     DWORD l_dwordMultiplier = 0x01;
 
-    if ( l_dwordDigits == 0 )
-    {
-      for ( l_dwordIndex = 0; l_dwordIndex < l_dwordTextLength; l_dwordIndex++ )
-      {
-        l_tcharChar = lp_strHexText[ l_dwordIndex ];
-        if (( l_tcharChar < 48 ) || ( l_tcharChar > 102 ) || (( l_tcharChar > 57 ) && ( l_tcharChar < 65 )) || (( l_tcharChar > 70 ) && ( l_tcharChar < 97 )))
-        {
+    if (l_dwordDigits == 0) {
+      for (l_dwordIndex = 0; l_dwordIndex < l_dwordTextLength; l_dwordIndex++) {
+        l_tcharChar = lp_strHexText[l_dwordIndex];
+        if ((l_tcharChar < 48) || (l_tcharChar > 102) || ((l_tcharChar > 57) && (l_tcharChar < 65)) ||
+            ((l_tcharChar > 70) && (l_tcharChar < 97))) {
           break;
-        }
-        else
-        {
+        } else {
           l_dwordDigits++;
         }
       }
-    }
-    else
-    {
+    } else {
       // to get the number of octo
       l_dwordDigits <<= 1;
     }
 
-    if ( l_dwordDigits > 0 )
-    {
+    if (l_dwordDigits > 0) {
       l_dwordDigits--;
       l_dwordDigits <<= 2;
       l_dwordMultiplier <<= l_dwordDigits;
@@ -207,58 +177,49 @@ BOOL Language::HexTextToInt( LPCWSTR lp_strHexText, DWORD& l_dwordOutput, DWORD 
 
       result = TRUE;
 
-      do
-      {
-        l_tcharChar = lp_strHexText[ l_dwordIndex ];
-        if (( l_tcharChar < 48 ) || ( l_tcharChar > 102 ) || (( l_tcharChar > 57 ) && ( l_tcharChar < 65 )) || (( l_tcharChar > 70 ) && ( l_tcharChar < 97 )))
-        {
+      do {
+        l_tcharChar = lp_strHexText[l_dwordIndex];
+        if ((l_tcharChar < 48) || (l_tcharChar > 102) || ((l_tcharChar > 57) && (l_tcharChar < 65)) ||
+            ((l_tcharChar > 70) && (l_tcharChar < 97))) {
           result = FALSE;
           break;
         }
 
         l_tcharChar -= 48;
-        if ( l_tcharChar > 9 )
-        {
-          l_tcharChar &= ( ~32 );
+        if (l_tcharChar > 9) {
+          l_tcharChar &= (~32);
           l_tcharChar -= 7;
         }
-        l_dwordOutput += ( l_tcharChar * l_dwordMultiplier );
+        l_dwordOutput += (l_tcharChar * l_dwordMultiplier);
         l_dwordMultiplier >>= 4;
         l_dwordIndex++;
-      } while ( l_dwordMultiplier > 0 );
+      } while (l_dwordMultiplier > 0);
     }
   }
 
   return result;
 }
 
-BOOL Language::ParseLine( LPCWSTR lp_strDataLine, BYTE& l_byteHigh, BYTE& l_byteLow )
-{
+BOOL Language::ParseLine(LPCWSTR lp_strDataLine, BYTE& l_byteHigh, BYTE& l_byteLow) {
   DWORD l_dwordData;
-  if ( _tcslen( lp_strDataLine ) < 7 )
-  {
+  if (_tcslen(lp_strDataLine) < 7) {
     return FALSE;
   }
-  if ( !HexTextToInt( lp_strDataLine, l_dwordData, 1 ))
-  {
+  if (!HexTextToInt(lp_strDataLine, l_dwordData, 1)) {
     return FALSE;
   }
-  l_byteHigh = LOBYTE( l_dwordData );
-  if ( !HexTextToInt(( lp_strDataLine + 3 ), l_dwordData, 1 ))
-  {
+  l_byteHigh = LOBYTE(l_dwordData);
+  if (!HexTextToInt((lp_strDataLine + 3), l_dwordData, 1)) {
     return FALSE;
   }
-  l_byteLow = LOBYTE( l_dwordData );
+  l_byteLow = LOBYTE(l_dwordData);
   return TRUE;
 }
 
-CString Language::GetName()
-{
+CString Language::GetName() {
   return m_csLanguageName;
 }
 
-void Language::GetName( CString* lp_csName )
-{
+void Language::GetName(CString* lp_csName) {
   *lp_csName = m_csLanguageName;
 }
-

@@ -14,22 +14,25 @@
 #define _WIN32_WINNT 0x0600
 
 #define _AFX_NO_MFC_CONTROLS_IN_DIALOGS
-#pragma warning( disable : 4097 )  // 7zip
-#pragma warning( disable : 4150 )  // CDirItem
-#pragma warning( disable : 4711 )  // automatic inline expansion
+#pragma warning(disable : 4097)  // 7zip
+#pragma warning(disable : 4150)  // CDirItem
+#pragma warning(disable : 4711)  // automatic inline expansion
 
 #define _CRT_SECURE_NO_WARNINGS
 
-#define VC_EXTRALEAN		// Exclude rarely-used stuff from Windows headers
+#define VC_EXTRALEAN  // Exclude rarely-used stuff from Windows headers
 
 #define NOMINMAX
 
-#include <afxwin.h>         // MFC core and standard components
-#include <afxext.h>         // MFC extensions
-#include <afxcmn.h>			// MFC support for Windows Common Controls
-#include <afxdtctl.h>		// MFC support for Internet Explorer 4 Common Controls
+// MFC initializes Windows declarations before extension and SDK headers.
+// clang-format off
+#include <afxwin.h>  // MFC core and standard components
+#include <afxcmn.h>    // MFC support for Windows Common Controls
+#include <afxdtctl.h>  // MFC support for Internet Explorer 4 Common Controls
+#include <afxext.h>    // MFC extensions
 #include <afxinet.h>
 #include <HtmlHelp.h>
+// clang-format on
 
 #include "Definitions.h"
 
@@ -39,40 +42,37 @@ typedef CWinThread* LPWINTHREAD;
 #define BOX AfxMessageBox
 
 
-
+#include "CEFile.h"
+#include "CEFileError.h"
 #include "CEGetFromDll.h"
 #include "CEHelper.h"
-#include "CEFileError.h"
-#include "CEFile.h"
-
 #include "core_object.h"
 
-#pragma message( "Linking Ws2_32.lib" )
-#pragma comment( lib, "Ws2_32.lib" )
+#pragma message("Linking Ws2_32.lib")
+#pragma comment(lib, "Ws2_32.lib")
 
-#pragma message( "Linking Wininet.lib" )
-#pragma comment( lib, "Wininet.lib" )
+#pragma message("Linking Wininet.lib")
+#pragma comment(lib, "Wininet.lib")
 
 // Controlls
-#include "resource.h"
-#include "CButtonST.h"
-#include "CEAdvButton.h"
-#include "CEListCtrl.h"
-#include "CEDialog.h"
-
-#include "CERichEditCtrl.h"
 #include <mmsystem.h>
 
-#include "string_utils.h"
+#include "CButtonST.h"
+#include "CEAdvButton.h"
+#include "CEDialog.h"
+#include "CEListCtrl.h"
+#include "CERichEditCtrl.h"
 #include "picojson_utils.h"
+#include "resource.h"
+#include "string_utils.h"
 
-#define MSG_NOTIFYICON ( WM_USER + 100 )
-#define MSG_SHOWWINDOW ( WM_USER + 101 )
-#define MSG_MESSAGE_DELETE_ENRTY ( WM_USER + 102 )
+#define MSG_NOTIFYICON (WM_USER + 100)
+#define MSG_SHOWWINDOW (WM_USER + 101)
+#define MSG_MESSAGE_DELETE_ENRTY (WM_USER + 102)
 
 extern std::unique_ptr<CoreObject> core_instance;
-inline LPCORE Core()
-{
+
+inline LPCORE Core() {
   return core_instance.get();
 };
 

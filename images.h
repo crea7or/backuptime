@@ -23,17 +23,17 @@
 #define ICON_DONE 18
 #define ICON_FAILED 19
 
-class Images
-{
-public:
+class Images {
+ public:
+
   Images();
   ~Images();
 
   CImageList* GetSmallImagesList();
   HICON GetIconMain() const;
-  HICON GetIconTray( const BOOL l_boolOn = TRUE ) const;
+  HICON GetIconTray(const BOOL l_boolOn = TRUE) const;
 
-protected:
+ protected:
 
   CImageList m_mfcSmallImageList;
 
@@ -41,7 +41,7 @@ protected:
   HICON m_hiTrayOn;
   HICON m_hiTrayOff;
 
-  HCURSOR	m_hcHand;
+  HCURSOR m_hcHand;
 };
 
 typedef Images* LPIMAGES;

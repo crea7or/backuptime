@@ -1,5 +1,6 @@
 // Document modified at : Thursday, May 13, 2010 9:18:29 PM , by user : Pavel Sokolov , from computer : CREA7OR
 #include "stdafx.h"
+
 #include "event.h"
 
 #ifdef _DEBUG
@@ -8,64 +9,54 @@ static char THIS_FILE[] = __FILE__;
 #define new DEBUG_NEW
 #endif
 
-Event::Event( TYPE_ENTRY entryType ) : Entry( entryType )
-{
-  Core()->GetLanguage()->GetString( 0x80, BYTE( entryType + 0 ), &alias );
-  Core()->GetLanguage()->GetString( 0x80, BYTE( entryType + 1 ), &description );
+Event::Event(TYPE_ENTRY entryType) : Entry(entryType) {
+  Core()->GetLanguage()->GetString(0x80, BYTE(entryType + 0), &alias);
+  Core()->GetLanguage()->GetString(0x80, BYTE(entryType + 1), &description);
 }
 
-Event::~Event()
-{}
+Event::~Event() {
+}
 
-BOOL Event::GetListDispInfo( LVITEM* listItemPtr )
-{
+BOOL Event::GetListDispInfo(LVITEM* listItemPtr) {
   BOOL result = FALSE;
-  if ( listItemPtr->mask & LVIF_TEXT )
-  {
-    switch ( listItemPtr->iSubItem )
-    {
-      case 0:		// Title
-        listItemPtr->pszText = LPWSTR( LPCWSTR( alias ));
+  if (listItemPtr->mask & LVIF_TEXT) {
+    switch (listItemPtr->iSubItem) {
+      case 0:  // Title
+        listItemPtr->pszText = LPWSTR(LPCWSTR(alias));
         break;
-      case 1:		// Descr
-        listItemPtr->pszText = LPWSTR( LPCWSTR( description ));
+      case 1:  // Descr
+        listItemPtr->pszText = LPWSTR(LPCWSTR(description));
         break;
     }
   }
   return result;
 }
 
-void Event::SetLastActivationTime( const CompactTime& time )
-{
+void Event::SetLastActivationTime(const CompactTime& time) {
   lastActivationTime = time;
 }
 
-CompactTime Event::GetLastActivationTime() const
-{
+CompactTime Event::GetLastActivationTime() const {
   return lastActivationTime;
 }
 
+bool Event::Save(picojson::object& entryObject) {
+  Entry::Save(entryObject);
 
-bool Event::Save( picojson::object& entryObject )
-{
-  Entry::Save( entryObject );
-
-  entryObject[ "last_activation_time" ] = picojson::value( ( int64_t )lastActivationTime.GetInMinutes());
+  entryObject["last_activation_time"] = picojson::value((int64_t)lastActivationTime.GetInMinutes());
 
   return true;
 }
 
-bool Event::Load( picojson::object& entryObject )
-{
-  Entry::Load( entryObject );
+bool Event::Load(picojson::object& entryObject) {
+  Entry::Load(entryObject);
 
-  lastActivationTime.SetFromMinutes( ( uint64_t )picojson::getInt64( entryObject, "last_activation_time", 0 ));
+  lastActivationTime.SetFromMinutes((uint64_t)picojson::getInt64(entryObject, "last_activation_time", 0));
 
   return true;
 }
 
-void Event::FillResult( EVENT_RESULT& triggerResult )
-{
+void Event::FillResult(EVENT_RESULT& triggerResult) {
   triggerResult.type = type;
   triggerResult.time = lastActivationTime;
   triggerResult.eventName = GetAlias();

@@ -2,20 +2,19 @@
 // CEUpdaterService.h: interface for the CEUpdaterService class.
 #pragma once
 
-class CEUpdaterService
-{
-public:
+class CEUpdaterService {
+ public:
+
   CEUpdaterService();
   virtual ~CEUpdaterService();
 
   void CheckForUpdates();
-  static DWORD WINAPI DownloadUpdateThread( LPVOID lp_voidParam );
+  static DWORD WINAPI DownloadUpdateThread(LPVOID lp_voidParam);
 
-protected:
+ protected:
 
   BOOL m_boolShutdownDownloadUpdateThread;
   HANDLE m_hDownloadUpdateThread;
-
 };
 
 typedef CEUpdaterService* LPUPDATERSERVICE;

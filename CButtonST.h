@@ -3,43 +3,52 @@
 
 #include "CEMemDC.h"
 
-class CButtonST : public CButton
-{
+class CButtonST : public CButton {
   // Construction
-public:
+
+ public:
+
   CButtonST();
   virtual ~CButtonST();
 
-public:
+ public:
 
   // Overrides
   // ClassWizard generated virtual function overrides
   //{{AFX_VIRTUAL( CButtonST )
-public:
-  virtual void DrawItem( LPDRAWITEMSTRUCT lpDrawItemStruct );
+
+ public:
+
+  virtual void DrawItem(LPDRAWITEMSTRUCT lpDrawItemStruct);
   //   virtual BOOL PreTranslateMessage( MSG* pMsg );
-protected:
+
+ protected:
+
   virtual void PreSubclassWindow();
-  virtual LRESULT DefWindowProc( UINT message, WPARAM wParam, LPARAM lParam );
+  virtual LRESULT DefWindowProc(UINT message, WPARAM wParam, LPARAM lParam);
   //}}AFX_VIRTUAL
 
   // Implementation
-public:
+
+ public:
 
   void DeleteIcon();
-  void SetIcon( int nIconInId );
+  void SetIcon(int nIconInId);
 
-protected:
+ protected:
+
   //{{AFX_MSG( CButtonST )
-  afx_msg void OnCaptureChanged( CWnd *pWnd );
-  afx_msg void OnKillFocus( CWnd* pNewWnd );
-  afx_msg void OnMouseMove( UINT nFlags, CPoint point );
+  afx_msg void OnCaptureChanged(CWnd* pWnd);
+  afx_msg void OnKillFocus(CWnd* pNewWnd);
+  afx_msg void OnMouseMove(UINT nFlags, CPoint point);
   //}}AFX_MSG
 
   DECLARE_MESSAGE_MAP()
-private:
-  void DrawTheIcon( CDC* pDC, CString* title, RECT* rcItem, CRect* captionRect, BOOL IsPressed, BOOL IsDisabled );
-  HICON CreateGrayscaleIcon( HICON hIcon );
+
+ private:
+
+  void DrawTheIcon(CDC* pDC, CString* title, RECT* rcItem, CRect* captionRect, BOOL IsPressed, BOOL IsDisabled);
+  HICON CreateGrayscaleIcon(HICON hIcon);
 
   BOOL m_MouseOnButton;
   BOOL m_boolIsDefault;
@@ -52,7 +61,6 @@ private:
   BYTE m_cyIcon;
   BYTE m_cxIcon;
 
-  COLORREF  m_crColorBg;
-  COLORREF  m_crColorFg;
-
+  COLORREF m_crColorBg;
+  COLORREF m_crColorFg;
 };

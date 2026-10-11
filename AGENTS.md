@@ -52,9 +52,14 @@ small functions and self-contained includes. Preserve MFC override names,
 Win32/COM ABI names, resources and third-party public interfaces. Rename identifiers
 in declaration/reference groups and compile after each group; avoid blanket regex
 renames. Keep vendor licenses and distinguish adapter changes from SDK changes.
+Run scripts/format.ps1 to apply formatting and scripts/format.ps1 -Check to check
+all tracked C/C++ files. MFC bootstrap includes and 7-Zip GUID instantiation have
+explicit include-order exceptions; sorting them freely breaks compilation.
 
 Record scope, status and validation in plans/. Commit after each completed plan
 using lowercase messages. Stage only intended files and run git diff --cached
 --check. Respect existing user edits. Validate both builds and formatting; focused
 tests should cover ownership, ordering and compatibility changes. State absent
 toolchains, Vista runtime and archive-DLL validation explicitly.
+scripts/test.ps1 runs focused Debug/Release regression groups and a representative
+lookup benchmark using application objects and disposable files under build/tests.

@@ -5,17 +5,13 @@
 
 #include "../Common/MyUnknown.h"
 #include "../Common/Types.h"
-
 #include "IDecl.h"
 
-#define INTERFACE_IProgress(x) \
+#define INTERFACE_IProgress(x)         \
   STDMETHOD(SetTotal)(UInt64 total) x; \
-  STDMETHOD(SetCompleted)(const UInt64 *completeValue) x; \
+  STDMETHOD(SetCompleted)(const UInt64* completeValue) x;
 
-DECL_INTERFACE(IProgress, 0, 5)
-{
-  INTERFACE_IProgress(PURE)
-};
+DECL_INTERFACE(IProgress, 0, 5){INTERFACE_IProgress(PURE)};
 
 /*
 // {23170F69-40C1-278A-0000-000000050002}

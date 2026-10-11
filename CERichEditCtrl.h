@@ -3,9 +3,8 @@
 
 #include "CERichEditMemoryStorage.h"
 
-class CERichEditCtrl : public CRichEditCtrl
-{
-public:
+class CERichEditCtrl : public CRichEditCtrl {
+ public:
 
   CERichEditCtrl();
   virtual ~CERichEditCtrl();
@@ -26,11 +25,11 @@ public:
   void SetProtected();
   void SetLink();
 
-  int  GetFontSize();
-  void SetFontSize( int nPointSize );
+  int GetFontSize();
+  void SetFontSize(int nPointSize);
   CString GetFontName();
-  void SetFontName( const CString strFontName );
-  void SetColour( COLORREF color );
+  void SetFontName(const CString strFontName);
+  void SetColour(COLORREF color);
 
   void PasteFromClipboard();
   void CopyToClipboard();
@@ -48,33 +47,35 @@ public:
   void SetJustify();
   void SetBullet();
 
-  void InsertHBITMAP( HBITMAP l_hBitmap );
+  void InsertHBITMAP(HBITMAP l_hBitmap);
 
 
   // Visual Appearance
-  void SetWordWrap( const bool bOn = true, const int iLineWidth = 0 );
+  void SetWordWrap(const bool bOn = true, const int iLineWidth = 0);
   // Formatting
-public:
 
-  virtual BOOL AutoURLDetect( BOOL in_fEnable );
+ public:
+
+  virtual BOOL AutoURLDetect(BOOL in_fEnable);
   void InitRichEdit();
   void FormatSelectionWithDefaultFont();
-  void PrintRTF( HDC hPrinterDC, LPCWSTR lp_strDocName );
-  BOOL RtfToTxt( LPBYTE& lp_byteBuffer, DWORD& l_dwordBufferSize );
+  void PrintRTF(HDC hPrinterDC, LPCWSTR lp_strDocName);
+  BOOL RtfToTxt(LPBYTE& lp_byteBuffer, DWORD& l_dwordBufferSize);
 
-private:
+ private:
 
   //{{AFX_VIRTUAL( CERichEditCtrl )
-public:
 
-  virtual BOOL Create( DWORD in_dwStyle, const RECT& in_rcRect, CWnd* in_pParentWnd, UINT in_nID );
-  virtual BOOL CreateEx( DWORD dwExStyle, DWORD dwStyle, const RECT& rect, CWnd* pParentWnd, UINT nID );
+ public:
+
+  virtual BOOL Create(DWORD in_dwStyle, const RECT& in_rcRect, CWnd* in_pParentWnd, UINT in_nID);
+  virtual BOOL CreateEx(DWORD dwExStyle, DWORD dwStyle, const RECT& rect, CWnd* pParentWnd, UINT nID);
 
   //}}AFX_VIRTUAL
 
-protected:
+ protected:
 
-  void ProcessRichLinkClick( NMHDR* pNMHDR, LRESULT* pResult );
+  void ProcessRichLinkClick(NMHDR* pNMHDR, LRESULT* pResult);
 
   //{{AFX_MSG( CERichEditCtrl )
   //}}AFX_MSG
@@ -82,17 +83,15 @@ protected:
   DECLARE_MESSAGE_MAP()
 };
 
-class _AFX_RICHEDITEX_STATE
-{
-public:
+class _AFX_RICHEDITEX_STATE {
+ public:
 
   _AFX_RICHEDITEX_STATE();
   virtual ~_AFX_RICHEDITEX_STATE();
 
-public:
+ public:
 
   HINSTANCE m_hInstRichEdit20;
-
 };
 
 BOOL PASCAL AfxInitRichEditEx();

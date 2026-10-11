@@ -21,32 +21,66 @@ void Check(bool condition, const char* message) {
 
 class TestEntry : public Entry {
  public:
-  explicit TestEntry(int value) : value(value) { ++live_count; }
-  ~TestEntry() override { --live_count; }
-  BOOL GetListDispInfo(LVITEM*) override { return FALSE; }
-  int GetImage() override { return 0; }
-  BOOL Edit(DWORD) override { return FALSE; }
+
+  explicit TestEntry(int value) : value(value) {
+    ++live_count;
+  }
+
+  ~TestEntry() override {
+    --live_count;
+  }
+
+  BOOL GetListDispInfo(LVITEM*) override {
+    return FALSE;
+  }
+
+  int GetImage() override {
+    return 0;
+  }
+
+  BOOL Edit(DWORD) override {
+    return FALSE;
+  }
+
   Entry* GetNewCopy() override {
-    if (fail_copy) { throw std::runtime_error("injected clone failure"); }
+    if (fail_copy) {
+      throw std::runtime_error("injected clone failure");
+    }
     return new TestEntry(value);
   }
+
   int value;
   bool fail_copy = false;
   static int live_count;
 };
+
 int TestEntry::live_count = 0;
 
 class TestContainer : public AbstractContainer {
  public:
-  Entry* GetNew(TYPE_ENTRY) override { return new TestEntry(0); }
-  void SetColumnsWidth(LPELISTCTRL, int) override {}
-  void EraseFirst() { entries.erase(entries.begin()); }
+
+  Entry* GetNew(TYPE_ENTRY) override {
+    return new TestEntry(0);
+  }
+
+  void SetColumnsWidth(LPELISTCTRL, int) override {
+  }
+
+  void EraseFirst() {
+    entries.erase(entries.begin());
+  }
 };
 
 class ThrowingAction : public ActionPause {
  public:
-  BOOL StartAction(const Job*) override { throw std::runtime_error("injected worker failure"); }
-  Entry* GetNewCopy() override { return new ThrowingAction; }
+
+  BOOL StartAction(const Job*) override {
+    throw std::runtime_error("injected worker failure");
+  }
+
+  Entry* GetNewCopy() override {
+    return new ThrowingAction;
+  }
 };
 
 void TestOwnership() {
@@ -64,7 +98,9 @@ void TestOwnership() {
     bool copy_failed = false;
     try {
       copy = source;
-    } catch (const std::runtime_error&) { copy_failed = true; }
+    } catch (const std::runtime_error&) {
+      copy_failed = true;
+    }
     Check(copy_failed, "clone failure not propagated");
     Check(copy.GetEntriesCount() == 2 && TestEntry::live_count == 4, "failed copy lost entries or leaked");
     source.GetFirstEntry();
@@ -88,7 +124,9 @@ void WriteLanguage(const wchar_t* path, const std::wstring& contents) {
 
 void TestLanguage() {
   const wchar_t* path = L"..\\..\\tests\\lookup.language";
-  WriteLanguage(path, L"\xFEFF" L"Test\r\n01 02: second\r\n01 01: first\r\n01 01: duplicate\r\n02 00: other\r\n");
+  WriteLanguage(path,
+                L"\xFEFF"
+                L"Test\r\n01 02: second\r\n01 01: first\r\n01 01: duplicate\r\n02 00: other\r\n");
   Language language(path);
   Check(language.LoadLanguage() != FALSE, "load language fixture");
   CString text;
@@ -98,7 +136,9 @@ void TestLanguage() {
   Check(language.GetArray(1, nullptr, &group) == 3 && group[0] == L"second" && group[1] == L"first", "menu/file order changed");
   language.UnloadLanguage();
   Check(!language.GetString(1, 1, &text), "unloaded index stayed live");
-  WriteLanguage(path, L"\xFEFF" L"Test\r\n01 01: replacement\r\n01 02: b\r\n01 03: c\r\n01 04: d\r\n");
+  WriteLanguage(path,
+                L"\xFEFF"
+                L"Test\r\n01 01: replacement\r\n01 02: b\r\n01 03: c\r\n01 04: d\r\n");
   Check(language.LoadLanguage() && language.GetString(1, 1, &text) && text == L"replacement", "reload index stayed stale");
   {
     std::ofstream output(path, std::ios::binary | std::ios::app);
@@ -162,7 +202,9 @@ void TestJobsAndMessages() {
   schedule.GetActions()->AddEntry(pause);
   {
     JobsContainer jobs;
-    for (int i = 0; i < 8; ++i) { jobs.StartNew(&schedule); }
+    for (int i = 0; i < 8; ++i) {
+      jobs.StartNew(&schedule);
+    }
     jobs.WaitForAll();
     jobs.FreeMemory();
     Check(jobs.GetSize() == 0, "completed jobs not reclaimed");
@@ -183,7 +225,9 @@ void TestJobsAndMessages() {
 
 void BenchmarkLookup() {
   const wchar_t* path = L"..\\..\\tests\\benchmark.language";
-  std::wstring contents = L"\xFEFF" L"Benchmark\r\n";
+  std::wstring contents =
+      L"\xFEFF"
+      L"Benchmark\r\n";
   std::vector<std::unique_ptr<std::pair<WORD, CString>>> reference;
   for (unsigned int i = 0; i < 1000; ++i) {
     wchar_t line[64];
@@ -202,7 +246,11 @@ void BenchmarkLookup() {
   for (int i = 0; i < repetitions; ++i) {
     WORD key = static_cast<WORD>(i % reference.size());
     for (const auto& entry : reference) {
-      if (entry->first == key) { CString result = entry->second; consumed += result.GetLength(); break; }
+      if (entry->first == key) {
+        CString result = entry->second;
+        consumed += result.GetLength();
+        break;
+      }
     }
   }
   auto linear = std::chrono::steady_clock::now() - start;
@@ -221,7 +269,9 @@ void BenchmarkLookup() {
 }  // namespace
 
 int main() {
-  if (!AfxWinInit(GetModuleHandle(nullptr), nullptr, GetCommandLine(), 0)) { return 1; }
+  if (!AfxWinInit(GetModuleHandle(nullptr), nullptr, GetCommandLine(), 0)) {
+    return 1;
+  }
   InitCommonControls();
   // Keep any MFC profile reads/writes inside the disposable fixture directory.
   free(const_cast<wchar_t*>(app.m_pszProfileName));
@@ -240,7 +290,9 @@ int main() {
     return 0;
   } catch (const std::exception& error) {
     std::cerr << error.what() << '\n';
-    if (Core() != nullptr) { DeleteCore(); }
+    if (Core() != nullptr) {
+      DeleteCore();
+    }
     return 1;
   }
 }

@@ -4,19 +4,19 @@
 #include "abstract_container.h"
 #include "schedule.h"
 
-class SchedulesContainer : public AbstractContainer
-{
-public:
+class SchedulesContainer : public AbstractContainer {
+ public:
+
   SchedulesContainer();
   virtual ~SchedulesContainer();
 
-  void Check( const EVENT_DATA& eventData );
+  void Check(const EVENT_DATA& eventData);
 
-  void AddListCtrlColumns( LPELISTCTRL listCtrlPtr, const BOOL twoColumns = TRUE );
-  virtual void SetColumnsWidth( LPELISTCTRL, int = 0 );
-  virtual LPENTRY GetNew( const TYPE_ENTRY );
+  void AddListCtrlColumns(LPELISTCTRL listCtrlPtr, const BOOL twoColumns = TRUE);
+  virtual void SetColumnsWidth(LPELISTCTRL, int = 0);
+  virtual LPENTRY GetNew(const TYPE_ENTRY);
 
-  BOOL IsActive( const LPELISTCTRL );
+  BOOL IsActive(const LPELISTCTRL);
 };
 
 typedef SchedulesContainer* LPSCHEDULESCONTAINER;

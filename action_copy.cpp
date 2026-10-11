@@ -1,6 +1,8 @@
 // Document modified at : Friday, October 25, 2013 5:41:01 AM , by user : Pavel Sokolov , from computer : XPDEVELOPMENT
 #include "stdafx.h"
+
 #include "action_copy.h"
+
 #include "action_copy_dialog.h"
 #include "items_container.h"
 
@@ -10,25 +12,22 @@ static char THIS_FILE[] = __FILE__;
 #define new DEBUG_NEW
 #endif
 
-ActionCopy::ActionCopy() : Action(TYPE_ACTION_COPY)
-{
+ActionCopy::ActionCopy() : Action(TYPE_ACTION_COPY) {
   mp_ceParentCopy = NULL;
   m_boolUnusedOption = FALSE;
 }
 
-ActionCopy::~ActionCopy()
-{
+ActionCopy::~ActionCopy() {
 }
 
-ActionCopy::ActionCopy(const ActionCopy &actionObject) // copy
+ActionCopy::ActionCopy(const ActionCopy& actionObject)  // copy
 {
   *this = actionObject;
 }
 
-ActionCopy& ActionCopy::operator=(const ActionCopy & actionObject)
-{
-  Entry::operator =(actionObject);
-  AdvancedFilter::operator =(actionObject);
+ActionCopy& ActionCopy::operator=(const ActionCopy& actionObject) {
+  Entry::operator=(actionObject);
+  AdvancedFilter::operator=(actionObject);
 
   m_ceSourceFolders = actionObject.m_ceSourceFolders;
   m_ceDestinationFolders = actionObject.m_ceDestinationFolders;
@@ -38,8 +37,7 @@ ActionCopy& ActionCopy::operator=(const ActionCopy & actionObject)
   return *this;
 }
 
-bool ActionCopy::Save(picojson::object& entryObject)
-{
+bool ActionCopy::Save(picojson::object& entryObject) {
   Action::Save(entryObject);
   AdvancedFilter::Save(entryObject);
 
@@ -49,8 +47,7 @@ bool ActionCopy::Save(picojson::object& entryObject)
   return true;
 }
 
-bool ActionCopy::Load(picojson::object& entryObject)
-{
+bool ActionCopy::Load(picojson::object& entryObject) {
   Action::Load(entryObject);
   AdvancedFilter::Load(entryObject);
 
@@ -60,15 +57,13 @@ bool ActionCopy::Load(picojson::object& entryObject)
   return true;
 }
 
-LPENTRY ActionCopy::GetNewCopy()
-{
+LPENTRY ActionCopy::GetNewCopy() {
   LPACTIONCOPY entryPtr = new ActionCopy;
   *entryPtr = *this;
   return entryPtr;
 }
 
-BOOL ActionCopy::StartAction(const Job*)
-{
+BOOL ActionCopy::StartAction(const Job*) {
   BOOL result = TRUE;
 
   // time of the last backup
@@ -90,25 +85,21 @@ BOOL ActionCopy::StartAction(const Job*)
 
   int l_intRootsCount = destinationItems.GetSize();
   int l_intCount = sourceItems.GetSize();
-  for (int l_intInd = 0; l_intInd < l_intRootsCount; l_intInd++)
-  {
+  for (int l_intInd = 0; l_intInd < l_intRootsCount; l_intInd++) {
     itemRootPtr = destinationItems.GetAt(l_intInd);
-    //if ( itemRootPtr->CreateLocaly( itemRootPtr->GetName()))
+    // if ( itemRootPtr->CreateLocaly( itemRootPtr->GetName()))
     //{
-    //if ( itemRootPtr->IsAccessible())
+    // if ( itemRootPtr->IsAccessible())
     //{
     m_dword64CopiedFiles = 0;
     m_dword64NotCopiedFiles = 0;
     m_dword64CopiedSize = 0;
 
-    for (int cnt = 0; cnt < l_intCount; cnt++)
-    {
-      if (!sourceItems.GetAt(cnt)->ActionCopy(itemRootPtr, this))
-      {
+    for (int cnt = 0; cnt < l_intCount; cnt++) {
+      if (!sourceItems.GetAt(cnt)->ActionCopy(itemRootPtr, this)) {
         // to prevent error reset with next success
         result = FALSE;
-        if (itemRootPtr->IsAccessible() == FALSE)
-        {
+        if (itemRootPtr->IsAccessible() == FALSE) {
           CString l_csName;
           Core()->GetLanguage()->GetString(0, 0x30, &l_csTemp);
           itemRootPtr->GetPath(&l_csName);
@@ -139,20 +130,17 @@ BOOL ActionCopy::StartAction(const Job*)
     //}
   }
 
-  if (result)
-  {
+  if (result) {
     UpdateValues(&l_stCurrentFileTime);
   }
 
   return result;
 }
 
-BOOL ActionCopy::Edit(DWORD)
-{
+BOOL ActionCopy::Edit(DWORD) {
   BOOL result = FALSE;
   ActionCopyDialog l_mfcDialog(this);
-  if (l_mfcDialog.DoModal() == IDOK)
-  {
+  if (l_mfcDialog.DoModal() == IDOK) {
     result = TRUE;
   }
   return result;

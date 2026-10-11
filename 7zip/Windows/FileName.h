@@ -12,14 +12,15 @@ namespace NName {
 const TCHAR kDirDelimiter = CHAR_PATH_SEPARATOR;
 const TCHAR kAnyStringWildcard = '*';
 
-void NormalizeDirPathPrefix(CSysString &dirPath); // ensures that it ended with '\\'
+void NormalizeDirPathPrefix(CSysString& dirPath);  // ensures that it ended with '\\'
 #ifndef _UNICODE
-void NormalizeDirPathPrefix(UString &dirPath); // ensures that it ended with '\\'
+void NormalizeDirPathPrefix(UString& dirPath);  // ensures that it ended with '\\'
 #endif
 
-void SplitNameToPureNameAndExtension(const UString &fullName,
-    UString &pureName, UString &extensionDelimiter, UString &extension);
+void SplitNameToPureNameAndExtension(const UString& fullName, UString& pureName, UString& extensionDelimiter, UString& extension);
 
-}}}
+}  // namespace NName
+}  // namespace NFile
+}  // namespace NWindows
 
 #endif
