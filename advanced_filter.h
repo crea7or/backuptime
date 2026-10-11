@@ -1,6 +1,9 @@
 // Document modified at : Wednesday, May 05, 2010 11:44:17 PM , by user : Pavel Sokolov , from computer : CREA7OR
 #pragma once
 
+#include <memory>
+#include <mutex>
+
 enum TYPE_FULL_BACKUPS_AFTER {
   enTYPE_BACKUPS_COUNT = 0,
   enTYPE_BACKUPS_MINUTES = 1,
@@ -41,13 +44,12 @@ class AdvancedFilter {
     return m_dwordCopyFullSourceEveryType;
   }
 
-  DWORD GetBackupsSinceFullSource() {
-    return m_dwordBackupsSinceFullSource;
-  }
+  DWORD GetBackupsSinceFullSource() const;
+  FILETIME GetTimeOfLastBackup() const;
 
-  FILETIME* GetTimeOfLastBackUpPtr() {
-    return &m_stTimeOfLastBackup;
-  }
+  // Ordinary copies own independent progress. Only job snapshots publish
+  // completion to the originating action, whose lifetime is not extended.
+  void BindJobProgress(const AdvancedFilter& source);
 
   void CalculateFullBackup(FILETIME* lp_stCurrentFileTime);
   void UpdateValues(FILETIME* lp_stCurrentFileTime);
@@ -56,13 +58,8 @@ class AdvancedFilter {
     return m_boolNextFullBackup;
   }
 
-  void SetTimeOfLastBackup(FILETIME* lp_stFileTime) {
-    m_stTimeOfLastBackup = *lp_stFileTime;
-  }
-
-  void SetBackupsSinceFullSource(DWORD l_dwordCount) {
-    m_dwordBackupsSinceFullSource = l_dwordCount;
-  }
+  void SetTimeOfLastBackup(FILETIME* file_time);
+  void SetBackupsSinceFullSource(DWORD count);
 
   virtual bool Save(picojson::object& entryObject);
   virtual bool Load(picojson::object& entryObject);
@@ -72,14 +69,27 @@ class AdvancedFilter {
   BOOL m_boolOnlyNewAndModified;
   DWORD m_dwordCopyFullSourceEveryValue;
   DWORD m_dwordCopyFullSourceEveryType;
-  DWORD m_dwordBackupsSinceFullSource;
-  FILETIME m_stTimeOfLastBackup;
 
   // local, precalculated value
   BOOL m_boolNextFullBackup;
 
 
-  AdvancedFilter* mp_ceAdvancedFilterParentCopy;
+ private:
+
+  struct ProgressValues {
+    FILETIME last_backup = {};
+    DWORD backups_since_full = 0;
+  };
+
+  struct ProgressState {
+    std::mutex mutex;
+    ProgressValues values;
+  };
+
+  ProgressValues ReadProgress() const;
+  void PublishCompletion(const std::shared_ptr<ProgressState>& state, const FILETIME& time);
+  std::shared_ptr<ProgressState> progress_;
+  std::weak_ptr<ProgressState> job_progress_target_;
 };
 
 typedef AdvancedFilter* LPADVANCEDFILTER;

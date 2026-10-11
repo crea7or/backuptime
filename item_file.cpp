@@ -37,7 +37,8 @@ BOOL ItemFile::ActionCopy(ItemRoot* itemRootPtr, LPACTIONCOPY lp_ceAction) {
 
   // only new or modified?
   if (lp_ceAction->GetOptionOnlyNewAndModified()) {
-    if (CompareFileTime(&m_ftLastWriteTime, lp_ceAction->GetTimeOfLastBackUpPtr()) < 0) {
+    const FILETIME last_backup = lp_ceAction->GetTimeOfLastBackup();
+    if (CompareFileTime(&m_ftLastWriteTime, &last_backup) < 0) {
       // file is not so new
       // maybe a full backup?
       copy_file = lp_ceAction->DoFullBackup();
@@ -163,7 +164,8 @@ BOOL ItemFile::ActionZip(const LP7ZIP lp_ce7ZipFile, LPACTION7ZIP lp_ceAction) {
 
   // only new or modified?
   if (lp_ceAction->GetOptionOnlyNewAndModified()) {
-    if (CompareFileTime(&m_ftLastWriteTime, lp_ceAction->GetTimeOfLastBackUpPtr()) < 0) {
+    const FILETIME last_backup = lp_ceAction->GetTimeOfLastBackup();
+    if (CompareFileTime(&m_ftLastWriteTime, &last_backup) < 0) {
       // file is not so new
       // maybe a full backup?
       l_boolZipFile = lp_ceAction->DoFullBackup();

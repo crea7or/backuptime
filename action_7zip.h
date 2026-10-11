@@ -46,7 +46,6 @@ class Action7zip : public Action, public AdvancedFilter {
   FoldersContainer m_ceSourceFolders;
   FoldersContainer m_ceDestinationFolders;
 
-  Action7zip* mp_ceParentCopy;
 
   DWORD64 m_dword64CopiedFiles;
   DWORD64 m_dword64NotCopiedFiles;

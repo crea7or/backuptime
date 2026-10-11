@@ -11,16 +11,13 @@ static char THIS_FILE[] = __FILE__;
 
 #define ADVANCED_FILTER_VERSION 0
 
-AdvancedFilter::AdvancedFilter() {
+AdvancedFilter::AdvancedFilter() : progress_(new ProgressState) {
   m_boolOnlyNewAndModified = FALSE;
 
   m_dwordCopyFullSourceEveryValue = 0;
   m_dwordCopyFullSourceEveryType = 0;
 
   // internals
-  m_stTimeOfLastBackup.dwHighDateTime = 0;
-  m_stTimeOfLastBackup.dwLowDateTime = 0;
-  m_dwordBackupsSinceFullSource = 0;
 
   // local, isn't storable
   m_boolNextFullBackup = FALSE;
@@ -35,25 +32,30 @@ AdvancedFilter::AdvancedFilter(const AdvancedFilter& actionObject)  // copy
 }
 
 AdvancedFilter& AdvancedFilter::operator=(const AdvancedFilter& actionObject) {
+  if (this == &actionObject) {
+    return *this;
+  }
+  std::shared_ptr<ProgressState> replacement(new ProgressState);
+  replacement->values = actionObject.ReadProgress();
   m_dwordCopyFullSourceEveryValue = actionObject.m_dwordCopyFullSourceEveryValue;
   m_dwordCopyFullSourceEveryType = actionObject.m_dwordCopyFullSourceEveryType;
 
-  m_dwordBackupsSinceFullSource = actionObject.m_dwordBackupsSinceFullSource;
   m_boolOnlyNewAndModified = actionObject.m_boolOnlyNewAndModified;
-  m_stTimeOfLastBackup = actionObject.m_stTimeOfLastBackup;
-
-  mp_ceAdvancedFilterParentCopy = LPADVANCEDFILTER(&actionObject);
+  m_boolNextFullBackup = FALSE;
+  progress_ = std::move(replacement);
+  job_progress_target_.reset();
 
   return *this;
 }
 
 bool AdvancedFilter::Save(picojson::object& entryObject) {
+  const ProgressValues progress = ReadProgress();
   entryObject["only_new_and_modified"] = picojson::value(m_boolOnlyNewAndModified ? true : false);
   entryObject["copy_full_source_every_value"] = picojson::value((int64_t)m_dwordCopyFullSourceEveryValue);
   entryObject["copy_full_source_every_type"] = picojson::value((int64_t)m_dwordCopyFullSourceEveryType);
-  entryObject["backups_since_full_source"] = picojson::value((int64_t)m_dwordBackupsSinceFullSource);
+  entryObject["backups_since_full_source"] = picojson::value((int64_t)progress.backups_since_full);
 
-  uint64_t fileTime = (uint64_t)m_stTimeOfLastBackup.dwHighDateTime << 32 || m_stTimeOfLastBackup.dwLowDateTime;
+  uint64_t fileTime = (uint64_t)progress.last_backup.dwHighDateTime << 32 || progress.last_backup.dwLowDateTime;
   entryObject["time_of_last_backup"] = picojson::value((int64_t)fileTime);
 
   return true;
@@ -63,23 +65,27 @@ bool AdvancedFilter::Load(picojson::object& entryObject) {
   m_boolOnlyNewAndModified = (BOOL)picojson::getBool(entryObject, "only_new_and_modified", false);
   m_dwordCopyFullSourceEveryValue = (DWORD)picojson::getInt64(entryObject, "copy_full_source_every_value", 0);
   m_dwordCopyFullSourceEveryType = (DWORD)picojson::getInt64(entryObject, "copy_full_source_every_type", 0);
-  m_dwordBackupsSinceFullSource = (DWORD)picojson::getInt64(entryObject, "backups_since_full_source", 0);
+  ProgressValues progress;
+  progress.backups_since_full = (DWORD)picojson::getInt64(entryObject, "backups_since_full_source", 0);
 
   uint64_t fileTime = (uint64_t)picojson::getInt64(entryObject, "time_of_last_backup", 0);
-  m_stTimeOfLastBackup.dwHighDateTime = (DWORD)(fileTime >> 32);
-  m_stTimeOfLastBackup.dwLowDateTime = (DWORD)(fileTime & 0xFFFFFFFF);
+  progress.last_backup.dwHighDateTime = (DWORD)(fileTime >> 32);
+  progress.last_backup.dwLowDateTime = (DWORD)(fileTime & 0xFFFFFFFF);
+  std::lock_guard<std::mutex> lock(progress_->mutex);
+  progress_->values = progress;
 
   return true;
 }
 
 void AdvancedFilter::CalculateFullBackup(FILETIME* lp_stCurrentFileTime) {
+  const ProgressValues progress = ReadProgress();
   DWORD l_dwordFullBackUpSeconds = 0;
   // precalculate time of next backup
   m_boolNextFullBackup = FALSE;
   if (m_dwordCopyFullSourceEveryValue != 0) {
     switch (m_dwordCopyFullSourceEveryType) {
       case enTYPE_BACKUPS_COUNT:
-        if (m_dwordBackupsSinceFullSource >= m_dwordCopyFullSourceEveryValue) {
+        if (progress.backups_since_full >= m_dwordCopyFullSourceEveryValue) {
           m_boolNextFullBackup = TRUE;
         }
         break;
@@ -96,7 +102,7 @@ void AdvancedFilter::CalculateFullBackup(FILETIME* lp_stCurrentFileTime) {
 
     if (l_dwordFullBackUpSeconds > 0) {
 
-      CTime l_mfcTimeOfNextBackup(m_stTimeOfLastBackup);
+      CTime l_mfcTimeOfNextBackup(progress.last_backup);
       CTimeSpan l_mfcTimeSpan(l_dwordFullBackUpSeconds);
       l_mfcTimeOfNextBackup = l_mfcTimeOfNextBackup + l_mfcTimeSpan;
       CTime l_mfcTimeNow(*lp_stCurrentFileTime);
@@ -109,22 +115,58 @@ void AdvancedFilter::CalculateFullBackup(FILETIME* lp_stCurrentFileTime) {
 }
 
 void AdvancedFilter::UpdateValues(FILETIME* lp_stCurrentFileTime) {
-  m_stTimeOfLastBackup = *lp_stCurrentFileTime;
+  PublishCompletion(progress_, *lp_stCurrentFileTime);
+  const std::shared_ptr<ProgressState> target = job_progress_target_.lock();
+  if (target) {
+    PublishCompletion(target, *lp_stCurrentFileTime);
+  }
+}
+
+void AdvancedFilter::PublishCompletion(const std::shared_ptr<ProgressState>& state, const FILETIME& time) {
+  std::lock_guard<std::mutex> lock(state->mutex);
+  ProgressValues& progress = state->values;
+  if (CompareFileTime(&time, &progress.last_backup) < 0) {
+    return;
+  }
+  progress.last_backup = time;
   if (m_dwordCopyFullSourceEveryValue != 0 && m_dwordCopyFullSourceEveryType == enTYPE_BACKUPS_COUNT) {
     // full backups enabled
-    if (m_dwordCopyFullSourceEveryValue == m_dwordBackupsSinceFullSource) {
-      m_dwordBackupsSinceFullSource = 0;
+    if (m_boolNextFullBackup) {
+      progress.backups_since_full = 0;
     } else {
-      m_dwordBackupsSinceFullSource++;
+      if (progress.backups_since_full != MAXDWORD) {
+        ++progress.backups_since_full;
+      }
     }
   } else {
     // full backups disabled
-    m_dwordBackupsSinceFullSource = 0;
+    progress.backups_since_full = 0;
   }
+}
 
-  // few variables (time & cnt ) should be saved to the real copyaction!!!!!!!!!!!!!!!
-  if (mp_ceAdvancedFilterParentCopy != NULL) {
-    mp_ceAdvancedFilterParentCopy->SetTimeOfLastBackup(&m_stTimeOfLastBackup);
-    mp_ceAdvancedFilterParentCopy->SetBackupsSinceFullSource(m_dwordBackupsSinceFullSource);
-  }
+AdvancedFilter::ProgressValues AdvancedFilter::ReadProgress() const {
+  std::lock_guard<std::mutex> lock(progress_->mutex);
+  return progress_->values;
+}
+
+FILETIME AdvancedFilter::GetTimeOfLastBackup() const {
+  return ReadProgress().last_backup;
+}
+
+DWORD AdvancedFilter::GetBackupsSinceFullSource() const {
+  return ReadProgress().backups_since_full;
+}
+
+void AdvancedFilter::SetTimeOfLastBackup(FILETIME* file_time) {
+  std::lock_guard<std::mutex> lock(progress_->mutex);
+  progress_->values.last_backup = *file_time;
+}
+
+void AdvancedFilter::SetBackupsSinceFullSource(DWORD count) {
+  std::lock_guard<std::mutex> lock(progress_->mutex);
+  progress_->values.backups_since_full = count;
+}
+
+void AdvancedFilter::BindJobProgress(const AdvancedFilter& source) {
+  job_progress_target_ = source.progress_;
 }

@@ -5,11 +5,13 @@
 #include <fstream>
 #include <iostream>
 #include <stdexcept>
+#include <thread>
 
 #include "CEFile.h"
 #include "CEHTTPReader.h"
 #include "CEHelper.h"
 #include "CERichEditMemoryStorage.h"
+#include "action_copy.h"
 #include "action_pause.h"
 #include "schedule.h"
 #include "size_utils.h"
@@ -267,6 +269,88 @@ void TestJobsAndMessages() {
   std::cout << "recursive message locking, log trim and worker shutdown passed\n";
 }
 
+class ProgressAction : public ActionCopy {
+ public:
+
+  BOOL StartAction(const Job*) override {
+    Sleep(50);
+    FILETIME now;
+    GetSystemTimeAsFileTime(&now);
+    CalculateFullBackup(&now);
+    UpdateValues(&now);
+    return TRUE;
+  }
+
+  Entry* GetNewCopy() override {
+    ProgressAction* copy = new ProgressAction;
+    copy->ActionCopy::operator=(*this);
+    return copy;
+  }
+};
+
+void TestBackupProgress() {
+  AdvancedFilter source;
+  source.SetOptionCopyFullSourceEveryValue(MAXDWORD);
+  source.SetOptionCopyFullSourceEveryType(enTYPE_BACKUPS_COUNT);
+  FILETIME time = {10, 1};
+  source.SetTimeOfLastBackup(&time);
+  AdvancedFilter independent(source);
+  independent = independent;
+  independent.UpdateValues(&time);
+  Check(source.GetBackupsSinceFullSource() == 0 && independent.GetBackupsSinceFullSource() == 1, "ordinary copy published progress");
+  Check(independent.GetTimeOfLastBackup().dwLowDateTime == 10, "copy/self-assignment lost progress");
+
+  AdvancedFilter older_job(source);
+  AdvancedFilter newer_job(source);
+  older_job.BindJobProgress(source);
+  newer_job.BindJobProgress(source);
+  FILETIME newer_time = {20, 1};
+  newer_job.UpdateValues(&newer_time);
+  older_job.UpdateValues(&time);
+  Check(source.GetTimeOfLastBackup().dwLowDateTime == 20 && source.GetBackupsSinceFullSource() == 1,
+        "older overlapping job rewound progress");
+
+  AdvancedFilter detached;
+  {
+    AdvancedFilter temporary;
+    detached = temporary;
+    detached.BindJobProgress(temporary);
+  }
+  detached.UpdateValues(&newer_time);
+  Check(detached.GetTimeOfLastBackup().dwLowDateTime == 20, "completion after source deletion lost local progress");
+
+  AdvancedFilter concurrent_job(source);
+  concurrent_job.BindJobProgress(source);
+  std::thread updater([&concurrent_job]() {
+    for (DWORD i = 21; i < 2021; ++i) {
+      FILETIME next = {i, 1};
+      concurrent_job.UpdateValues(&next);
+    }
+  });
+  for (int i = 0; i < 2000; ++i) {
+    picojson::object saved;
+    source.Save(saved);
+    AdvancedFilter snapshot(source);
+    Check(snapshot.GetTimeOfLastBackup().dwHighDateTime == 1, "concurrent progress snapshot corrupted");
+  }
+  updater.join();
+  Check(source.GetBackupsSinceFullSource() == 2001, "concurrent completion lost counts");
+
+  Schedule schedule;
+  ProgressAction* action = new ProgressAction;
+  action->SetOptionCopyFullSourceEveryValue(MAXDWORD);
+  action->SetOptionCopyFullSourceEveryType(enTYPE_BACKUPS_COUNT);
+  schedule.GetActions()->AddEntry(action);
+  JobsContainer jobs;
+  jobs.StartNew(&schedule);
+  jobs.WaitForAll();
+  Check(action->GetBackupsSinceFullSource() == 1, "Job did not bind originating progress");
+  jobs.StartNew(&schedule);
+  schedule.GetActions()->DeleteAll();
+  jobs.WaitForAll();
+  std::cout << "independent copies, deleted source, job binding and synchronized monotonic progress passed\n";
+}
+
 void TestWindowsUtilities() {
   Check(size_utils::CheckedSize<int>(0) == 0, "zero size conversion");
   const size_t maximum = static_cast<size_t>((std::numeric_limits<int>::max)());
@@ -374,6 +458,7 @@ int main() {
     TestLanguage();
     TestStreams();
     TestJobsAndMessages();
+    TestBackupProgress();
     TestWindowsUtilities();
     BenchmarkLookup();
     TestCoreShutdown();

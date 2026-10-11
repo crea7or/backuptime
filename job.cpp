@@ -24,6 +24,13 @@ Job::~Job() {
 
 void Job::SetSchedule(Schedule* schedulePtr) {
   m_ceActionsContainer = *schedulePtr->GetActions();
+  for (int i = 0; i < m_ceActionsContainer.GetEntriesCount(); ++i) {
+    AdvancedFilter* snapshot = dynamic_cast<AdvancedFilter*>(m_ceActionsContainer.GetEntry(i));
+    const AdvancedFilter* source = dynamic_cast<AdvancedFilter*>(schedulePtr->GetActions()->GetEntry(i));
+    if (snapshot && source) {
+      snapshot->BindJobProgress(*source);
+    }
+  }
   m_csName = schedulePtr->GetAlias();
   triggerResult = schedulePtr->GetEventResult();
 }

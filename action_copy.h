@@ -43,7 +43,6 @@ class ActionCopy : public Action, public AdvancedFilter {
 
  protected:
 
-  ActionCopy* mp_ceParentCopy;
 
   BOOL m_boolUnusedOption;
 

@@ -13,7 +13,6 @@ static char THIS_FILE[] = __FILE__;
 #endif
 
 ActionCopy::ActionCopy() : Action(TYPE_ACTION_COPY) {
-  mp_ceParentCopy = NULL;
   m_boolUnusedOption = FALSE;
 }
 
@@ -32,7 +31,6 @@ ActionCopy& ActionCopy::operator=(const ActionCopy& actionObject) {
   m_ceSourceFolders = actionObject.m_ceSourceFolders;
   m_ceDestinationFolders = actionObject.m_ceDestinationFolders;
 
-  mp_ceParentCopy = LPACTIONCOPY(&actionObject);
 
   return *this;
 }

@@ -14,7 +14,6 @@ static char THIS_FILE[] = __FILE__;
 #endif
 
 Action7zip::Action7zip() : Action(TYPE_ACTION_7ZIP) {
-  mp_ceParentCopy = NULL;
 }
 
 Action7zip::~Action7zip() {
@@ -31,7 +30,6 @@ Action7zip& Action7zip::operator=(const Action7zip& actionObject) {
 
   m_ceSourceFolders = actionObject.m_ceSourceFolders;
   m_ceDestinationFolders = actionObject.m_ceDestinationFolders;
-  mp_ceParentCopy = LPACTION7ZIP(&actionObject);
 
   return *this;
 }
