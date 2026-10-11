@@ -24,15 +24,25 @@ Job::~Job() {
 
 void Job::SetSchedule(Schedule* schedulePtr) {
   m_ceActionsContainer = *schedulePtr->GetActions();
+  triggerResult = schedulePtr->GetEventResult();
   for (int i = 0; i < m_ceActionsContainer.GetEntriesCount(); ++i) {
     AdvancedFilter* snapshot = dynamic_cast<AdvancedFilter*>(m_ceActionsContainer.GetEntry(i));
     const AdvancedFilter* source = dynamic_cast<AdvancedFilter*>(schedulePtr->GetActions()->GetEntry(i));
     if (snapshot && source) {
       snapshot->BindJobProgress(*source);
     }
+    Entry* action = m_ceActionsContainer.GetEntry(i);
+    if (ActionCopy* copy = dynamic_cast<ActionCopy*>(action)) {
+      copy->GetSourceFolders()->SetEventData(triggerResult);
+      copy->GetDestinationFolders()->SetEventData(triggerResult);
+    } else if (Action7zip* archive = dynamic_cast<Action7zip*>(action)) {
+      archive->GetSourceFolders()->SetEventData(triggerResult);
+      archive->GetDestinationFolders()->SetEventData(triggerResult);
+    } else if (ActionDelete* remove = dynamic_cast<ActionDelete*>(action)) {
+      remove->GetSourceFolders()->SetEventData(triggerResult);
+    }
   }
   m_csName = schedulePtr->GetAlias();
-  triggerResult = schedulePtr->GetEventResult();
 }
 
 const ActionsContainer* Job::GetActions() const {

@@ -17,7 +17,7 @@ class ItemFolder : public Item {
     return TRUE;
   }
 
-  void EnumLocalFolder(BOOL l_boolEnumerateSubFolders = TRUE);
+  BOOL EnumLocalFolder(BOOL l_boolEnumerateSubFolders = TRUE);
 
  protected:
 

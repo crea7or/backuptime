@@ -59,7 +59,10 @@ LPENTRY ActionDelete::GetNewCopy() {
 BOOL ActionDelete::StartAction(const Job*) {
   BOOL result = TRUE;
   ItemsContainer l_ceItemsContainerSrc;
-  l_ceItemsContainerSrc.AddFoldersContainer(GetSourceFolders());
+  if (!l_ceItemsContainerSrc.AddFoldersContainer(GetSourceFolders())) {
+    Core()->GetMessages()->AddMessage(L"Delete source could not be resolved or enumerated safely.", MICON_ERROR);
+    return FALSE;
+  }
   LPITEMROOT itemRootPtr;
   int l_intCount = l_ceItemsContainerSrc.GetSize();
   for (int cnt = 0; cnt < l_intCount; cnt++) {

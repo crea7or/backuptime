@@ -6,6 +6,35 @@
 #include "item_file.h"
 #include "item_folder.h"
 
+namespace {
+bool AbsolutePath(LPCWSTR path, std::wstring* result) {
+  if (!path || !*path) {
+    return false;
+  }
+  const DWORD required = GetFullPathName(path, 0, nullptr, nullptr);
+  if (!required || required > 32768) {
+    return false;
+  }
+  std::vector<wchar_t> buffer(required, L'\0');
+  const DWORD written = GetFullPathName(path, required, buffer.data(), nullptr);
+  if (!written || written >= required) {
+    return false;
+  }
+  result->assign(buffer.data(), written);
+  if (result->size() > 3 && result->back() == L'\\') {
+    result->pop_back();
+  }
+  // Device namespace paths are not ordinary backup folder names.
+  return result->compare(0, 4, L"\\\\?\\") != 0 && result->compare(0, 4, L"\\\\.\\") != 0;
+}
+
+std::wstring DirectoryKey(const std::wstring& path) {
+  std::wstring key(path);
+  CharLowerBuff(&key[0], static_cast<DWORD>(key.size()));
+  return key;
+}
+}  // namespace
+
 #ifdef _DEBUG
 #undef THIS_FILE
 static char THIS_FILE[] = __FILE__;
@@ -18,36 +47,131 @@ ItemRoot::ItemRoot(LPFOLDER lp_ceOwnerFolder) : ItemFolder(NULL) {
 }
 
 ItemRoot::~ItemRoot() {
+  for (const auto& directory : locked_directories_) {
+    CloseHandle(directory.second);
+  }
 }
 
-void ItemRoot::SetUp(LPFOLDER lp_ceFolder, BOOL l_boolEnumerate) {
-  mp_ceOwnerFolder = lp_ceFolder;
-  if (mp_ceOwnerFolder != NULL) {
-    SetName(mp_ceOwnerFolder->GetAlias());
-    if (mp_ceOwnerFolder->GetContent() == FALSE && CEFile::IsDriveName(GetName()) == FALSE && l_boolEnumerate == TRUE) {
-      WIN32_FIND_DATA l_stData;
-      if (CEFile::GetStatus(GetName(), &l_stData)) {
-        CString l_csNewFolder, l_csRootName;
-        LPITEMFOLDER itemPtrFolder;
-        int l_intSlashIndex;
-        l_intSlashIndex = m_csName.ReverseFind(0x005C);  //    \ <- symbol is 0x5C
-        if (l_intSlashIndex != -1) {
-          l_csNewFolder = m_csName.Right(m_csName.GetLength() - l_intSlashIndex - 1);
-          l_csRootName = m_csName.Left(l_intSlashIndex);
-          SetName(l_csRootName);
-          itemPtrFolder = new ItemFolder;
-          itemPtrFolder->SetFindData(&l_stData);
-          itemPtrFolder->SetParentFolder(this);
-          AddItem(itemPtrFolder);
-          itemPtrFolder->EnumLocalFolder(mp_ceOwnerFolder->GetSubFolders());
-        }
+BOOL ItemRoot::LockDirectory(LPCWSTR path) {
+  std::wstring absolute;
+  if (!AbsolutePath(path, &absolute)) {
+    return FALSE;
+  }
+  size_t end = 0;
+  if (absolute.size() >= 3 && absolute[1] == L':' && absolute[2] == L'\\') {
+    end = 3;
+  } else if (absolute.compare(0, 2, L"\\\\") == 0) {
+    const size_t server = absolute.find(L'\\', 2);
+    if (server == std::wstring::npos) {
+      return FALSE;
+    }
+    end = absolute.find(L'\\', server + 1);
+    if (end == std::wstring::npos) {
+      end = absolute.size();
+    }
+  } else {
+    return FALSE;
+  }
+  while (end <= absolute.size()) {
+    const std::wstring directory = absolute.substr(0, end);
+    const std::wstring key = DirectoryKey(directory);
+    if (locked_directories_.count(key) == 0) {
+      // Retain no-follow handles until execution completes. Deny directory write,
+      // rename and deletion so a validated ancestor cannot become a junction.
+      const HANDLE handle = CreateFile(directory.c_str(),
+                                       FILE_LIST_DIRECTORY | FILE_READ_ATTRIBUTES,
+                                       FILE_SHARE_READ,
+                                       nullptr,
+                                       OPEN_EXISTING,
+                                       FILE_FLAG_BACKUP_SEMANTICS | FILE_FLAG_OPEN_REPARSE_POINT,
+                                       nullptr);
+      if (handle == INVALID_HANDLE_VALUE) {
+        return FALSE;
       }
-    } else {
-      if (l_boolEnumerate) {
-        EnumLocalFolder(mp_ceOwnerFolder->GetSubFolders());
+      BY_HANDLE_FILE_INFORMATION info = {};
+      if (!GetFileInformationByHandle(handle, &info) || !(info.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) ||
+          (info.dwFileAttributes & FILE_ATTRIBUTE_REPARSE_POINT)) {
+        CloseHandle(handle);
+        return FALSE;
+      }
+      try {
+        locked_directories_.emplace(key, handle);
+      } catch (...) {
+        CloseHandle(handle);
+        throw;
       }
     }
+    if (end == absolute.size()) {
+      break;
+    }
+    size_t next = absolute.find(L'\\', end + (absolute[end] == L'\\' ? 1 : 0));
+    end = next == std::wstring::npos ? absolute.size() : next;
   }
+  return TRUE;
+}
+
+void ItemRoot::UnlockDirectory(LPCWSTR path) {
+  std::wstring absolute;
+  if (!AbsolutePath(path, &absolute)) {
+    return;
+  }
+  const auto found = locked_directories_.find(DirectoryKey(absolute));
+  if (found != locked_directories_.end()) {
+    CloseHandle(found->second);
+    locked_directories_.erase(found);
+  }
+}
+
+BOOL ItemRoot::SetUp(LPFOLDER folder, BOOL enumerate) {
+  RemoveAll();
+  for (const auto& directory : locked_directories_) {
+    CloseHandle(directory.second);
+  }
+  locked_directories_.clear();
+  ready_ = FALSE;
+  mp_ceOwnerFolder = folder;
+  std::wstring path;
+  if (!folder || !AbsolutePath(folder->GetAlias(), &path)) {
+    return FALSE;
+  }
+  SetName(path.c_str());
+  if (!enumerate) {
+    ready_ = TRUE;
+    return TRUE;
+  }
+  WIN32_FIND_DATA status = {};
+  if (!CEFile::GetStatus(path.c_str(), &status)) {
+    return FALSE;
+  }
+  if (status.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) {
+    if (!LockDirectory(path.c_str())) {
+      return FALSE;
+    }
+    if (!folder->GetContent() && !CEFile::IsDriveName(path.c_str())) {
+      const size_t slash = path.rfind(L'\\');
+      SetName(path.substr(0, slash + (slash == 2 ? 1 : 0)).c_str());
+      ItemFolder* child = new ItemFolder(this);
+      child->SetFindData(&status);
+      child->SetName(path.substr(slash + 1).c_str());
+      AddItem(child);
+      ready_ = child->EnumLocalFolder(folder->GetSubFolders());
+    } else {
+      ready_ = EnumLocalFolder(folder->GetSubFolders());
+    }
+  } else {
+    const size_t slash = path.rfind(L'\\');
+    const std::wstring parent = path.substr(0, slash + (slash == 2 ? 1 : 0));
+    if (!LockDirectory(parent.c_str())) {
+      return FALSE;
+    }
+    SetName(parent.c_str());
+    ItemFile* file = new ItemFile(this);
+    file->SetFindData(&status);
+    file->SetName(path.substr(slash + 1).c_str());
+    AddItem(file);
+    ready_ = TRUE;
+  }
+  return ready_;
 }
 
 DWORD64 ItemRoot::GetSize() {
@@ -71,11 +195,21 @@ DWORD64 ItemRoot::GetTypesCount(const TYPE_ITEM entryType) {
 }
 
 BOOL ItemRoot::RemoveItemsLocaly(const TYPE_ITEM entryType, BOOL l_boolRemoveReadOnly, ActionDelete* lp_ceActionDelete) {
+  if (!ready_) {
+    return FALSE;
+  }
   BOOL result = TRUE;
   size_t l_intCount = items_.size();
   while (l_intCount > 0) {
     l_intCount--;
     if (items_[l_intCount]->GetType() == entryType) {
+      if (entryType == TYPE_ITEM_FOLDER) {
+        CString path;
+        items_[l_intCount]->GetPath(&path);
+        // Parent handles remain held. Removing a replaced final junction removes
+        // the link itself; no further traversal occurs after releasing this leaf.
+        UnlockDirectory(path);
+      }
       if (!items_[l_intCount]->RemoveLocaly(l_boolRemoveReadOnly, lp_ceActionDelete)) {
         result = FALSE;
       }
@@ -113,6 +247,9 @@ BOOL ItemRoot::CreateLocaly(LPCWSTR folder_name_ptr) {
 }
 
 BOOL ItemRoot::ActionCopy(ItemRoot* itemRootPtr, LPACTIONCOPY lp_ceAction) {
+  if (!ready_) {
+    return FALSE;
+  }
   BOOL result = TRUE;
   size_t l_intCount = items_.size();
   for (size_t cnt = 0; cnt < l_intCount; cnt++) {
@@ -124,6 +261,9 @@ BOOL ItemRoot::ActionCopy(ItemRoot* itemRootPtr, LPACTIONCOPY lp_ceAction) {
 }
 
 BOOL ItemRoot::ActionZip(const LP7ZIP lp_ce7ZipFile, LPACTION7ZIP lp_ceAction) {
+  if (!ready_) {
+    return FALSE;
+  }
   BOOL result = TRUE;
   size_t l_intCount = items_.size();
   for (size_t cnt = 0; cnt < l_intCount; cnt++) {

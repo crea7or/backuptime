@@ -1,5 +1,7 @@
 #include "stdafx.h"
 
+#include <winioctl.h>
+
 #include <atomic>
 #include <chrono>
 #include <fstream>
@@ -11,9 +13,13 @@
 #include "CEHTTPReader.h"
 #include "CEHelper.h"
 #include "CERichEditMemoryStorage.h"
+#include "action_7zip.h"
 #include "action_copy.h"
+#include "action_delete.h"
 #include "action_pause.h"
 #include "event_time.h"
+#include "folder_custom.h"
+#include "items_container.h"
 #include "schedule.h"
 #include "size_utils.h"
 
@@ -641,6 +647,198 @@ void TestPersistence() {
   std::cout << "atomic persistence, blocked failed-load saves, transactional schema validation and recovery passed\n";
 }
 
+class ContextSchedule : public Schedule {
+ public:
+
+  void SetContext(const EVENT_RESULT& result) {
+    triggerResult = result;
+  }
+};
+
+FolderCustom* DeviceFolder(const wchar_t* suffix) {
+  FolderCustom* folder = new FolderCustom;
+  folder->SetCustomType(CUSTOM_FOLDER_TYPE::EVENT_RESULT);
+  folder->SetConfiguration(suffix);
+  return folder;
+}
+
+void TestCustomPaths() {
+  FolderCustom folder;
+  const std::wstring long_value(5000, L'x');
+  Check(SetEnvironmentVariable(L"BACKUPTIME_REGRESSION_PATH", long_value.c_str()), "environment fixture");
+  folder.SetCustomType(CUSTOM_FOLDER_TYPE::REGISTRY);
+  Check(folder.MakePreview(CUSTOM_FOLDER_TYPE::ENVIRONMENT, nullptr, L"%BACKUPTIME_REGRESSION_PATH%", 0) == long_value.c_str(),
+        "long environment expansion or preview mode failed");
+  folder.SetCustomType(CUSTOM_FOLDER_TYPE::REGISTRY);
+  folder.SetHkey(2);
+  picojson::object object;
+  folder.Save(object);
+  FolderCustom restored;
+  Check(restored.Load(object) && restored.GetHkey() == 2, "registry root loaded from wrong field");
+  const std::wstring key_name = L"Software\\BackUpTimeRegression\\" + std::to_wstring(GetCurrentProcessId());
+  HKEY key = nullptr;
+  Check(RegCreateKeyEx(HKEY_CURRENT_USER, key_name.c_str(), 0, nullptr, 0, KEY_SET_VALUE, nullptr, &key, nullptr) == ERROR_SUCCESS,
+        "registry fixture creation");
+  const wchar_t unterminated[] = {L'p', L'a', L't', L'h'};
+  const wchar_t expanded[] = L"%BACKUPTIME_REGRESSION_PATH%";
+  const DWORD number = 42;
+  Check(RegSetValueEx(key, L"plain", 0, REG_SZ, reinterpret_cast<const BYTE*>(unterminated), sizeof(unterminated)) == ERROR_SUCCESS &&
+            RegSetValueEx(key, L"expanded", 0, REG_EXPAND_SZ, reinterpret_cast<const BYTE*>(expanded), sizeof(expanded)) == ERROR_SUCCESS &&
+            RegSetValueEx(key, L"number", 0, REG_DWORD, reinterpret_cast<const BYTE*>(&number), sizeof(number)) == ERROR_SUCCESS,
+        "registry fixtures write");
+  RegCloseKey(key);
+  const CString plain = folder.MakePreview(CUSTOM_FOLDER_TYPE::REGISTRY, L"plain", key_name.c_str(), 0);
+  const CString large = folder.MakePreview(CUSTOM_FOLDER_TYPE::REGISTRY, L"expanded", key_name.c_str(), 0);
+  const CString rejected = folder.MakePreview(CUSTOM_FOLDER_TYPE::REGISTRY, L"number", key_name.c_str(), 0);
+  RegDeleteKey(HKEY_CURRENT_USER, key_name.c_str());
+  SetEnvironmentVariable(L"BACKUPTIME_REGRESSION_PATH", nullptr);
+  Check(plain == L"path" && large == long_value.c_str() && rejected.IsEmpty(), "registry size/type/termination handling");
+
+  ContextSchedule schedule;
+  EVENT_RESULT context;
+  context.type = TYPE_EVENT_DEVICE;
+  context.eventData = L"X:\\";
+  schedule.SetContext(context);
+  ActionCopy* copy = new ActionCopy;
+  copy->GetSourceFolders()->AddEntry(DeviceFolder(L"copy-source"));
+  copy->GetDestinationFolders()->AddEntry(DeviceFolder(L"copy-target"));
+  Action7zip* archive = new Action7zip;
+  archive->GetSourceFolders()->AddEntry(DeviceFolder(L"archive-source"));
+  archive->GetDestinationFolders()->AddEntry(DeviceFolder(L"archive-target"));
+  ActionDelete* remove = new ActionDelete;
+  remove->GetSourceFolders()->AddEntry(DeviceFolder(L"delete-source"));
+  schedule.GetActions()->AddEntry(copy);
+  schedule.GetActions()->AddEntry(archive);
+  schedule.GetActions()->AddEntry(remove);
+  Job job;
+  job.SetSchedule(&schedule);
+  schedule.GetActions()->DeleteAll();
+  ActionsContainer* actions = const_cast<ActionsContainer*>(job.GetActions());
+  copy = dynamic_cast<ActionCopy*>(actions->GetEntry(0));
+  archive = dynamic_cast<Action7zip*>(actions->GetEntry(1));
+  remove = dynamic_cast<ActionDelete*>(actions->GetEntry(2));
+  Check(CString(copy->GetSourceFolders()->GetEntry(0)->GetAlias()) == L"X:\\copy-source" &&
+            CString(copy->GetDestinationFolders()->GetEntry(0)->GetAlias()) == L"X:\\copy-target" &&
+            CString(archive->GetSourceFolders()->GetEntry(0)->GetAlias()) == L"X:\\archive-source" &&
+            CString(archive->GetDestinationFolders()->GetEntry(0)->GetAlias()) == L"X:\\archive-target" &&
+            CString(remove->GetSourceFolders()->GetEntry(0)->GetAlias()) == L"X:\\delete-source",
+        "job lost copied device context");
+  std::unique_ptr<FolderCustom> absent(DeviceFolder(L"payload"));
+  Check(CString(absent->GetAlias()).IsEmpty(), "missing device context resolved relative path");
+  ItemsContainer unresolved;
+  Check(!unresolved.AddFolder(absent.get(), FALSE), "unresolved device destination accepted");
+  ActionCopy missing_copy;
+  missing_copy.GetSourceFolders()->AddEntry(DeviceFolder(L"payload"));
+  missing_copy.GetDestinationFolders()->AddEntry(DeviceFolder(L"destination"));
+  Check(!missing_copy.StartAction(nullptr), "manual copy without device context succeeded");
+  Action7zip missing_archive;
+  missing_archive.GetSourceFolders()->AddEntry(DeviceFolder(L"payload"));
+  missing_archive.GetDestinationFolders()->AddEntry(DeviceFolder(L"destination"));
+  Check(!missing_archive.StartAction(nullptr), "manual archive without device context succeeded");
+  ActionDelete missing_delete;
+  missing_delete.GetSourceFolders()->AddEntry(DeviceFolder(L"payload"));
+  Check(!missing_delete.StartAction(nullptr), "manual delete without device context succeeded");
+  absent->SetEventData(context);
+  absent->SetConfiguration(L"..\\elsewhere");
+  Check(CString(absent->GetAlias()).IsEmpty(), "device suffix escaped root");
+  absent->SetConfiguration(L"C:\\elsewhere");
+  Check(CString(absent->GetAlias()).IsEmpty(), "device suffix redirected root");
+  Check(folder.MakePreview(CUSTOM_FOLDER_TYPE::EVENT_RESULT, nullptr, L"payload", 0) == L"EVENT_RESULT_DISK:\\payload",
+        "editor event preview placeholder missing");
+  std::cout << "long environment/registry paths, root round trip and independent job context passed\n";
+}
+
+void CreateJunction(const std::wstring& path, const std::wstring& target) {
+  const DWORD attributes = GetFileAttributes(path.c_str());
+  if (attributes != INVALID_FILE_ATTRIBUTES) {
+    Check((attributes & FILE_ATTRIBUTE_DIRECTORY) && (attributes & FILE_ATTRIBUTE_REPARSE_POINT), "existing fixture is not a junction");
+    Check(RemoveDirectory(path.c_str()), "old junction fixture cleanup");
+  }
+  Check(CreateDirectory(path.c_str(), nullptr) != FALSE, "junction directory fixture");
+
+  struct MountPoint {
+    DWORD tag;
+    WORD length;
+    WORD reserved;
+    WORD substitute_offset;
+    WORD substitute_length;
+    WORD print_offset;
+    WORD print_length;
+    wchar_t names[2048];
+  } data = {};
+
+  const std::wstring substitute = L"\\??\\" + target;
+  Check(substitute.size() + target.size() + 2 <= 2048, "junction fixture size");
+  data.tag = IO_REPARSE_TAG_MOUNT_POINT;
+  data.substitute_length = static_cast<WORD>(substitute.size() * sizeof(wchar_t));
+  data.print_offset = data.substitute_length + sizeof(wchar_t);
+  data.print_length = static_cast<WORD>(target.size() * sizeof(wchar_t));
+  data.length = 8 + data.print_offset + data.print_length + sizeof(wchar_t);
+  memcpy(data.names, substitute.c_str(), data.substitute_length);
+  memcpy(reinterpret_cast<BYTE*>(data.names) + data.print_offset, target.c_str(), data.print_length);
+  const HANDLE handle = CreateFile(
+      path.c_str(), GENERIC_WRITE, 0, nullptr, OPEN_EXISTING, FILE_FLAG_OPEN_REPARSE_POINT | FILE_FLAG_BACKUP_SEMANTICS, nullptr);
+  Check(handle != INVALID_HANDLE_VALUE, "open junction fixture");
+  DWORD returned = 0;
+  const BOOL success = DeviceIoControl(handle, FSCTL_SET_REPARSE_POINT, &data, data.length + 8, nullptr, 0, &returned, nullptr);
+  CloseHandle(handle);
+  Check(success != FALSE, "create junction fixture");
+}
+
+void TestSafeTraversal() {
+  const std::wstring base = FixtureDirectory(L"traversal");
+  const std::wstring source = base + L"\\source";
+  const std::wstring child = source + L"\\child";
+  const std::wstring external = base + L"\\external";
+  Check(CreateDirectory(source.c_str(), nullptr) || GetLastError() == ERROR_ALREADY_EXISTS, "source fixture");
+  Check(CreateDirectory(child.c_str(), nullptr) || GetLastError() == ERROR_ALREADY_EXISTS, "child fixture");
+  Check(CreateDirectory(external.c_str(), nullptr) || GetLastError() == ERROR_ALREADY_EXISTS, "external fixture");
+  WriteFixture(source + L"\\file.txt", "source");
+  WriteFixture(child + L"\\child.txt", "child");
+  WriteFixture(external + L"\\keep.txt", "outside selected tree");
+  const std::wstring cycle = source + L"\\cycle";
+  const std::wstring junction = source + L"\\external";
+  CreateJunction(cycle, source);
+  CreateJunction(junction, external);
+  FilesFolder folder(source.c_str());
+  folder.SetContent(TRUE);
+  {
+    ItemsContainer items;
+    Check(items.AddFolder(&folder) && items.GetTypesCount(TYPE_ITEM_FILE) == 2 && items.GetTypesCount(TYPE_ITEM_FOLDER) == 1,
+          "traversal followed junction cycle or external target");
+    Check(!MoveFileEx(child.c_str(), (source + L"\\renamed").c_str(), 0), "enumerated directory was replaceable");
+    const HANDLE writable = CreateFile(child.c_str(),
+                                       GENERIC_WRITE,
+                                       FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
+                                       nullptr,
+                                       OPEN_EXISTING,
+                                       FILE_FLAG_BACKUP_SEMANTICS | FILE_FLAG_OPEN_REPARSE_POINT,
+                                       nullptr);
+    if (writable != INVALID_HANDLE_VALUE) {
+      CloseHandle(writable);
+    }
+    Check(writable == INVALID_HANDLE_VALUE, "enumerated directory could be converted to a reparse point");
+  }
+  FilesFolder selected_link(junction.c_str());
+  ItemsContainer linked;
+  Check(!linked.AddFolder(&selected_link), "selected root junction accepted");
+  FilesFolder beneath_link((junction + L"\\keep.txt").c_str());
+  ItemsContainer beneath;
+  Check(!beneath.AddFolder(&beneath_link), "selected path through junction ancestor accepted");
+  ActionDelete remove;
+  FilesFolder* delete_folder = new FilesFolder(source.c_str());
+  delete_folder->SetContent(TRUE);
+  remove.GetSourceFolders()->AddEntry(delete_folder);
+  Check(remove.StartAction(nullptr), "safe regular-tree delete failed");
+  Check(ReadFixture(external + L"\\keep.txt") == "outside selected tree", "delete escaped selected tree");
+  Check(GetFileAttributes((source + L"\\file.txt").c_str()) == INVALID_FILE_ATTRIBUTES &&
+            GetFileAttributes(child.c_str()) == INVALID_FILE_ATTRIBUTES,
+        "regular descendants not deleted");
+  // Remove only the junction objects. Both targets are disposable test folders.
+  Check(RemoveDirectory(cycle.c_str()) && RemoveDirectory(junction.c_str()), "junction fixture cleanup");
+  std::cout << "junction cycles, external/root/ancestor links, directory mutation guards and bounded delete passed\n";
+}
+
 void TestWindowsUtilities() {
   Check(size_utils::CheckedSize<int>(0) == 0, "zero size conversion");
   const size_t maximum = static_cast<size_t>((std::numeric_limits<int>::max)());
@@ -744,6 +942,8 @@ int main() {
     NewCore();
     Check(Core()->GetLanguage()->GetLanguagesList() != FALSE, "language resources missing");
     Check(Core()->GetLanguage()->ActivateLanguage(L"English") != FALSE, "English language activation");
+    Core()->GetSystemSet()->LoadSettings();
+    Core()->GetSystemSet()->checkFoldersSize = FALSE;
     TestOwnership();
     TestLanguage();
     TestStreams();
@@ -752,6 +952,8 @@ int main() {
     TestCalendarAndEvents();
     TestFullBackupIntervals();
     TestPersistence();
+    TestCustomPaths();
+    TestSafeTraversal();
     TestWindowsUtilities();
     BenchmarkLookup();
     TestCoreShutdown();

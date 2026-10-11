@@ -71,7 +71,7 @@ bool FolderCustom::Load(picojson::object& entryObject) {
 
   customType = (CUSTOM_FOLDER_TYPE)picojson::getInt64(entryObject, "custom_type", 0);
   if (customType == CUSTOM_FOLDER_TYPE::REGISTRY) {
-    m_byteHkey = (BYTE)picojson::getInt64(entryObject, "custom_type", 0);
+    m_byteHkey = (BYTE)picojson::getInt64(entryObject, "hkey", 0);
   }
 
   return true;
@@ -103,9 +103,9 @@ LPCWSTR FolderCustom::GetAlias() {
 CString FolderCustom::MakePreview(
     CUSTOM_FOLDER_TYPE custom_type, LPCWSTR descriptionPtr, LPCWSTR configurationPtr, BYTE hkeyValue, EVENT_RESULT* eventResultPtr) {
   CString result;
-  wchar_t envValue[1024];
-  DWORD envValueSize = sizeof(envValue);
-  memset(envValue, 0, envValueSize);
+  if (!configurationPtr) {
+    return result;
+  }
 
   if (custom_type == CUSTOM_FOLDER_TYPE::REGISTRY) {
     HKEY hkeyRoot;
@@ -122,17 +122,61 @@ CString FolderCustom::MakePreview(
         break;
     };
     if (RegOpenKeyEx(hkeyRoot, configurationPtr, 0, KEY_QUERY_VALUE, &hkeyValueKey) == ERROR_SUCCESS) {
-      RegQueryValueEx(hkeyValueKey, descriptionPtr, NULL, NULL, LPBYTE(envValue), &envValueSize);
+      DWORD value_type = 0;
+      DWORD bytes = 0;
+      if (RegQueryValueEx(hkeyValueKey, descriptionPtr, nullptr, &value_type, nullptr, &bytes) == ERROR_SUCCESS &&
+          (value_type == REG_SZ || value_type == REG_EXPAND_SZ) && bytes % sizeof(wchar_t) == 0 && bytes <= 32768 * sizeof(wchar_t)) {
+        std::vector<wchar_t> value(bytes / sizeof(wchar_t) + 1, L'\0');
+        const DWORD capacity = bytes;
+        if (RegQueryValueEx(hkeyValueKey, descriptionPtr, nullptr, &value_type, reinterpret_cast<BYTE*>(value.data()), &bytes) ==
+                ERROR_SUCCESS &&
+            bytes <= capacity && bytes % sizeof(wchar_t) == 0 && (value_type == REG_SZ || value_type == REG_EXPAND_SZ)) {
+          result = value.data();
+          if (value_type == REG_EXPAND_SZ) {
+            result = MakePreview(CUSTOM_FOLDER_TYPE::ENVIRONMENT, nullptr, result, 0, nullptr);
+          }
+        }
+      }
       RegCloseKey(hkeyValueKey);
     }
-    result = envValue;
-  } else if (customType == CUSTOM_FOLDER_TYPE::ENVIRONMENT) {
-    ExpandEnvironmentStrings(configurationPtr, envValue, envValueSize);
-    result = envValue;
-  } else if (customType == CUSTOM_FOLDER_TYPE::EVENT_RESULT) {
+  } else if (custom_type == CUSTOM_FOLDER_TYPE::ENVIRONMENT) {
+    // nSize and the return value are character counts, including the terminator.
+    DWORD required = ExpandEnvironmentStrings(configurationPtr, nullptr, 0);
+    for (int attempt = 0; attempt < 3 && required != 0 && required <= 32768; ++attempt) {
+      std::vector<wchar_t> value(required, L'\0');
+      const DWORD written = ExpandEnvironmentStrings(configurationPtr, value.data(), required);
+      if (written != 0 && written <= required) {
+        result = value.data();
+        break;
+      }
+      required = written;
+    }
+  } else if (custom_type == CUSTOM_FOLDER_TYPE::EVENT_RESULT) {
     if (eventResultPtr == NULL) {
       result = L"EVENT_RESULT_DISK:\\";
     } else {
+      if (eventResultPtr->type != TYPE_EVENT_DEVICE || eventResultPtr->eventData.size() != 3 || eventResultPtr->eventData[1] != L':' ||
+          eventResultPtr->eventData[2] != L'\\' ||
+          !((eventResultPtr->eventData[0] >= L'A' && eventResultPtr->eventData[0] <= L'Z') ||
+            (eventResultPtr->eventData[0] >= L'a' && eventResultPtr->eventData[0] <= L'z'))) {
+        return CString();
+      }
+      // A device suffix cannot redirect the job to another root or escape it.
+      const std::wstring suffix(configurationPtr);
+      if (suffix.find(L':') != std::wstring::npos || (!suffix.empty() && (suffix[0] == L'\\' || suffix[0] == L'/'))) {
+        return CString();
+      }
+      size_t begin = 0;
+      while (begin <= suffix.size()) {
+        const size_t end = suffix.find_first_of(L"\\/", begin);
+        if (suffix.substr(begin, end == std::wstring::npos ? end : end - begin) == L"..") {
+          return CString();
+        }
+        if (end == std::wstring::npos) {
+          break;
+        }
+        begin = end + 1;
+      }
       result = eventResultPtr->eventData.c_str();
       CEHelper::CompleteSlash(&result);
     }

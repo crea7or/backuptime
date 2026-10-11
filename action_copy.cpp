@@ -91,8 +91,10 @@ BOOL ActionCopy::StartAction(const Job*) {
 
   ItemsContainer sourceItems;
   ItemsContainer destinationItems;
-  sourceItems.AddFoldersContainer(GetSourceFolders(), TRUE);
-  destinationItems.AddFoldersContainer(GetDestinationFolders(), FALSE);
+  if (!sourceItems.AddFoldersContainer(GetSourceFolders(), TRUE) || !destinationItems.AddFoldersContainer(GetDestinationFolders(), FALSE)) {
+    Core()->GetMessages()->AddMessage(L"Backup source or destination could not be resolved or enumerated safely.", MICON_ERROR);
+    return FALSE;
+  }
 
   CString l_csTemp, l_csMessage;
   LPITEMROOT itemRootPtr;

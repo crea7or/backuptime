@@ -54,10 +54,15 @@ BOOL ItemFolder::RemoveLocaly(BOOL l_boolRemoveReadOnly, LPACTIONDELETE /*lp_ceA
   return result;
 }
 
-void ItemFolder::EnumLocalFolder(BOOL l_boolEnumerateSubFolders) {
+BOOL ItemFolder::EnumLocalFolder(BOOL l_boolEnumerateSubFolders) {
+  BOOL result = TRUE;
   HANDLE l_hHandle;
   CString l_csRequest;
   GetPath(&l_csRequest);
+  LPITEMROOT root = dynamic_cast<LPITEMROOT>(GetRoot());
+  if (!root || !root->LockDirectory(l_csRequest)) {
+    return FALSE;
+  }
   CEHelper::CompleteSlash(&l_csRequest);
   l_csRequest += _T( "*.*" );
   WIN32_FIND_DATA l_stFindFileData;
@@ -69,11 +74,23 @@ void ItemFolder::EnumLocalFolder(BOOL l_boolEnumerateSubFolders) {
   LPFILTERSCONTAINER lp_ceFilters = itemRootPtr->GetFilters();
 
   l_hHandle = FindFirstFile(l_csRequest, &l_stFindFileData);
+  if (l_hHandle == INVALID_HANDLE_VALUE) {
+    return GetLastError() == ERROR_FILE_NOT_FOUND;
+  }
+
+  struct FindCloser {
+    HANDLE handle;
+
+    ~FindCloser() {
+      FindClose(handle);
+    }
+  } close_find = {l_hHandle};
+
   while (l_hHandle != INVALID_HANDLE_VALUE)  // First file find for enumeration
   {
     if (!CEFile::IsDots(l_stFindFileData.cFileName)) {
       if (l_stFindFileData.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) {
-        if (l_boolEnumerateSubFolders) {
+        if (l_boolEnumerateSubFolders && !(l_stFindFileData.dwFileAttributes & FILE_ATTRIBUTE_REPARSE_POINT)) {
           l_boolFilterPass = TRUE;
           if (lp_ceFilters != NULL) {
             if (lp_ceFilters->GetFlags()->GetFlag(enFILTERS_FOLDERS)) {
@@ -84,7 +101,9 @@ void ItemFolder::EnumLocalFolder(BOOL l_boolEnumerateSubFolders) {
             itemPtrFolder = new ItemFolder(this);
             itemPtrFolder->SetFindData(&l_stFindFileData);
             AddItem(itemPtrFolder);
-            itemPtrFolder->EnumLocalFolder();
+            if (!itemPtrFolder->EnumLocalFolder()) {
+              result = FALSE;
+            }
           }
         }
       } else {
@@ -100,10 +119,13 @@ void ItemFolder::EnumLocalFolder(BOOL l_boolEnumerateSubFolders) {
       }
     }
     if (!FindNextFile(l_hHandle, &l_stFindFileData)) {
+      if (GetLastError() != ERROR_NO_MORE_FILES) {
+        result = FALSE;
+      }
       break;
     }
   }
-  FindClose(l_hHandle);
+  return result;
 }
 
 BOOL ItemFolder::ActionCopy(ItemRoot* /*itemRootPtr*/, LPACTIONCOPY /*lp_ceAction*/) {

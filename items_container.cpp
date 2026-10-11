@@ -44,22 +44,28 @@ DWORD64 ItemsContainer::GetTypesCount(const TYPE_ITEM entryType) {
   return l_dword64Count;
 }
 
-void ItemsContainer::AddFoldersContainer(LPFOLDERSCONTAINER containerPtr, BOOL l_boolEnum) {
+BOOL ItemsContainer::AddFoldersContainer(LPFOLDERSCONTAINER containerPtr, BOOL l_boolEnum) {
+  BOOL result = containerPtr->GetEntriesCount() > 0;
   LPENTRY entryPtr;
   LPFOLDER lp_ceFolder;
   entryPtr = containerPtr->GetFirstEntry();
   while (entryPtr != NULL) {
     lp_ceFolder = dynamic_cast<LPFOLDER>(entryPtr);
     if (lp_ceFolder != NULL) {
-      AddFolder(lp_ceFolder, l_boolEnum);
+      if (!AddFolder(lp_ceFolder, l_boolEnum)) {
+        result = FALSE;
+      }
+    } else {
+      result = FALSE;
     }
     entryPtr = containerPtr->GetNextEntry();
   }
+  return result;
 }
 
-void ItemsContainer::AddFolder(LPFOLDER lp_ceFolder, BOOL l_boolEnum) {
+BOOL ItemsContainer::AddFolder(LPFOLDER lp_ceFolder, BOOL l_boolEnum) {
   std::unique_ptr<ItemRoot> item(new ItemRoot);
   ItemRoot* itemRootPtr = item.get();
   root_folders_.push_back(std::move(item));
-  itemRootPtr->SetUp(lp_ceFolder, l_boolEnum);
+  return itemRootPtr->SetUp(lp_ceFolder, l_boolEnum);
 }

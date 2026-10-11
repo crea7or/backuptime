@@ -43,8 +43,10 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts/test.ps1 -PlatformTo
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts/test.ps1 -PlatformToolset v143 -Configuration Release
 ```
 
-The suite links application objects and resources, uses a profile and data files
-under build/tests, copies disposable files and executes only short pause actions.
+The suite links application objects and resources and uses a profile and data files
+under build/tests. It copies/deletes disposable files, creates junction fixtures,
+tests worker shutdown and uses a temporary per-process HKCU registry key for
+custom-path checks. It never runs power actions or real backups.
 Release builds retain warnings-as-errors. Its lookup timings are
 a representative fixture comparison, not a production throughput guarantee.
 
@@ -59,3 +61,14 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts/format.ps1 -Check
 The formatter covers all tracked C/C++ files, including the bundled SDK. Binary
 resources, help, language data, XML projects and resource scripts have their own
 formats. Semantic naming/style changes are tracked separately in plan 05.
+
+Saved JSON is replaced only after a complete temporary write and flush. Invalid or
+unreadable saved data stops startup and is preserved for recovery; restore the
+affected messages.json or schedules.json in the user data folder and restart.
+
+Recursive actions exclude directory junctions, mounted folders and directory
+symbolic links. Selecting a directory reparse point, or a source path through one,
+fails safely. Directory handles remain held during execution to prevent an
+enumerated tree from being renamed or converted into a junction. Device-relative
+custom paths require a device event; running them manually without that context
+fails instead of using the current directory.

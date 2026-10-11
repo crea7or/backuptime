@@ -90,8 +90,10 @@ BOOL Action7zip::StartAction(const Job*) {
 
   ItemsContainer sourceItems;
   ItemsContainer destinationItems;
-  sourceItems.AddFoldersContainer(GetSourceFolders(), TRUE);
-  destinationItems.AddFoldersContainer(GetDestinationFolders(), FALSE);
+  if (!sourceItems.AddFoldersContainer(GetSourceFolders(), TRUE) || !destinationItems.AddFoldersContainer(GetDestinationFolders(), FALSE)) {
+    Core()->GetMessages()->AddMessage(L"Archive source or destination could not be resolved or enumerated safely.", MICON_ERROR);
+    return FALSE;
+  }
   CString l_csName;
   CTime l_mfcTime;
   l_mfcTime = CTime::GetCurrentTime();
