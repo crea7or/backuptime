@@ -12,5 +12,10 @@ void NewCore() {
 }
 
 void DeleteCore() {
+  // Workers use Core() to log and publish completion. unique_ptr::reset clears
+  // the observer before running the destructor, so join while it is still live.
+  if (core_instance) {
+    core_instance->GetJobs()->WaitForAll();
+  }
   core_instance.reset();
 }

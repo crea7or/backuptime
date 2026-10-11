@@ -1,5 +1,6 @@
 #include "stdafx.h"
 
+#include <atomic>
 #include <chrono>
 #include <fstream>
 #include <iostream>
@@ -85,6 +86,46 @@ class ThrowingAction : public ActionPause {
     return new ThrowingAction;
   }
 };
+
+std::atomic<bool> shutdown_action_started(false);
+std::atomic<bool> shutdown_action_finished(false);
+std::atomic<bool> shutdown_core_available(false);
+
+class ShutdownAction : public ActionPause {
+ public:
+
+  BOOL StartAction(const Job*) override {
+    shutdown_action_started = true;
+    Sleep(100);
+    shutdown_core_available = Core() != nullptr;
+    if (Core()) {
+      Core()->GetMessages()->AddMessage(L"shutdown completion");
+    }
+    shutdown_action_finished = true;
+    return TRUE;
+  }
+
+  Entry* GetNewCopy() override {
+    return new ShutdownAction;
+  }
+};
+
+void TestCoreShutdown() {
+  Schedule schedule;
+  schedule.SetAlias(L"core shutdown regression");
+  schedule.GetActions()->AddEntry(new ShutdownAction);
+  Core()->GetJobs()->StartNew(&schedule);
+  const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(5);
+  while (!shutdown_action_started && std::chrono::steady_clock::now() < deadline) {
+    Sleep(1);
+  }
+  Check(shutdown_action_started, "shutdown worker did not start");
+  DeleteCore();
+  Check(shutdown_action_finished && shutdown_core_available, "Core destroyed before worker completion");
+  Check(Core() == nullptr, "Core observer not cleared after shutdown");
+  DeleteCore();
+  std::cout << "Core remains available until active workers finish; repeated deletion passed\n";
+}
 
 void TestOwnership() {
   {
@@ -335,7 +376,7 @@ int main() {
     TestJobsAndMessages();
     TestWindowsUtilities();
     BenchmarkLookup();
-    DeleteCore();
+    TestCoreShutdown();
     std::cout << "all regression groups passed\n";
     return 0;
   } catch (const std::exception& error) {
