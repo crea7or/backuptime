@@ -1,6 +1,6 @@
 # Semantic Google C++ style migration
 
-Status: pending.
+Status: in progress; broad semantic naming audit pending.
 
 1. Audit naming, const correctness, override markers, conversion warnings,
    unnecessary macros, include dependencies and dead code in project-owned files.
@@ -22,5 +22,7 @@ Status: pending.
 Already completed by plan 03: standard owning/value containers, RAII locks,
 explicit pointer-sized conversions, atomic completion, checked stream transfers,
 exception-safe cloning and descriptive names for replacement storage fields.
-Plan 04 provides the mechanical formatting checkpoint. Remaining Hungarian names
-and implicit size-conversion warnings are not considered Google-style compliant.
+Plan 04 provides the mechanical formatting checkpoint. Plan 06 resolves warnings
+in the supported x64 build and migrates shell-copy/date/time temporary buffers.
+Remaining Hungarian names are not considered Google-style compliant. Completing
+plan 06 does not complete this repository-wide semantic migration.

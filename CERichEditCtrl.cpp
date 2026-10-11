@@ -2,6 +2,8 @@
 #include "stdafx.h"
 
 #include "CERichEditCtrl.h"
+
+#include "size_utils.h"
 // #include "CEImageDataObject.h"
 // #include "CEnBitmap.h"
 
@@ -782,7 +784,7 @@ BOOL CERichEditCtrl::RtfToTxt(LPBYTE& lp_byteBuffer, DWORD& l_dwordBufferSize) {
       }
     }
 
-    l_dwordBufferSize = lp_byteBufferLocal - lp_byteBuffer;
+    l_dwordBufferSize = size_utils::CheckedSize<DWORD>(static_cast<size_t>(lp_byteBufferLocal - lp_byteBuffer));
     if (l_dwordBufferSizeLocal > 0) {
       *lp_byteBufferLocal = 0;
     }

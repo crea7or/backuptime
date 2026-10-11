@@ -115,8 +115,8 @@ BOOL LanguagesContainer::GetCombobox(const BYTE l_byteHigh, CComboBox* lp_mfcCom
 
   result = mp_ceLanguage->GetArray(l_byteHigh, NULL, &l_csArr);
   if (result && l_csArr.size() > 0) {
-    int l_intSize = l_csArr.size();
-    for (int l_intInd = 0; l_intInd < l_intSize; l_intInd++) {
+    size_t l_intSize = l_csArr.size();
+    for (size_t l_intInd = 0; l_intInd < l_intSize; l_intInd++) {
       lp_mfcCombobox->AddString(l_csArr[l_intInd]);
     }
   }

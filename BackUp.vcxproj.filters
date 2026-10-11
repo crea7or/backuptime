@@ -539,6 +539,9 @@
     <ClInclude Include="picojson.h">
       <Filter>System Classes</Filter>
     </ClInclude>
+    <ClInclude Include="size_utils.h">
+      <Filter>System Classes</Filter>
+    </ClInclude>
     <ClInclude Include="string_utils.h">
       <Filter>System Classes</Filter>
     </ClInclude>

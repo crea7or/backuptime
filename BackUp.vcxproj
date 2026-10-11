@@ -364,6 +364,7 @@
     <ClInclude Include="picojson_utils.h" />
     <ClInclude Include="Resource.h" />
     <ClInclude Include="StdAfx.h" />
+    <ClInclude Include="size_utils.h" />
     <ClInclude Include="string_utils.h" />
     <ClInclude Include="system_utils.h" />
     <ClInclude Include="time_utils.h" />

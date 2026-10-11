@@ -3,6 +3,10 @@
 #include "stdafx.h"
 
 #include "CEHelper.h"
+
+#include <vector>
+
+#include "size_utils.h"
 // #include <Shlobj.h>
 
 #ifdef _DEBUG
@@ -18,17 +22,18 @@ CEHelper::~CEHelper() {
 }
 
 #ifdef _UNICODE
-CString CEHelper::ASCIItoUNICODE(LPCSTR lp_strASCII) {
-  CString l_csWide;
-
-  int l_intSize = MultiByteToWideChar(CP_ACP, NULL, lp_strASCII, strlen(lp_strASCII), NULL, NULL);
-
-  if (l_intSize > 0) {
-    l_intSize = MultiByteToWideChar(CP_ACP, NULL, lp_strASCII, strlen(lp_strASCII), l_csWide.GetBufferSetLength(l_intSize), l_intSize);
-    l_csWide.ReleaseBuffer();
+CString CEHelper::ASCIItoUNICODE(LPCSTR text) {
+  CString wide;
+  if (text == nullptr || *text == '\0') {
+    return wide;
   }
-
-  return l_csWide;
+  const int length = size_utils::CheckedSize<int>(strlen(text));
+  const int size = MultiByteToWideChar(CP_ACP, 0, text, length, nullptr, 0);
+  if (size > 0) {
+    const int converted = MultiByteToWideChar(CP_ACP, 0, text, length, wide.GetBufferSetLength(size), size);
+    wide.ReleaseBuffer(converted);
+  }
+  return wide;
 }
 
 LPSTR CEHelper::UNICODEtoASCII(CString* lp_csUnicode, UINT l_uCodePage) {
@@ -61,81 +66,66 @@ void CEHelper::GetTimeAndDateFormat(
   GetTimeDateFormat(lp_stSystemTime, lp_strFormatTime, lp_strFormatDate, lp_csResult, l_ctypeTimeDate, l_boolNoSec);
 }
 
-void CEHelper::GetTimeDateFormat(SYSTEMTIME* lp_stSystemTime,
-                                 LPCWSTR lp_strFormatTime,
-                                 LPCWSTR lp_strFormatDate,
-                                 CString* lp_csResult,
-                                 LCTYPE l_ctypeTimeDate,
-                                 BOOL l_boolNoSec) {
-  TCHAR* lp_tcharString;
-  TCHAR* lp_tcharDateTimeFormat = NULL;
-  int l_intBufferSize;
-  DWORD l_dwordTimeFlags = 0;
-  if (l_boolNoSec) {
-    l_dwordTimeFlags = TIME_NOSECONDS;
-  }
-
-  // Date gettings
-  if (lp_strFormatDate == NULL) {
-    int l_intSize;
-    l_intSize = GetLocaleInfo(LOCALE_USER_DEFAULT, l_ctypeTimeDate, NULL, 0);
-    if (l_intSize > 0) {
-      lp_tcharDateTimeFormat = (TCHAR*)malloc(l_intSize * sizeof(TCHAR));
-      GetLocaleInfo(LOCALE_USER_DEFAULT, l_ctypeTimeDate, lp_tcharDateTimeFormat, l_intSize);
-      lp_strFormatDate = lp_tcharDateTimeFormat;
+void CEHelper::GetTimeDateFormat(
+    SYSTEMTIME* system_time, LPCWSTR time_format, LPCWSTR date_format, CString* result, LCTYPE date_type, BOOL no_seconds) {
+  std::vector<wchar_t> date_pattern;
+  std::vector<wchar_t> time_pattern;
+  if (date_format == nullptr) {
+    const int size = GetLocaleInfo(LOCALE_USER_DEFAULT, date_type, nullptr, 0);
+    if (size > 0) {
+      date_pattern.resize(size);
+      if (GetLocaleInfo(LOCALE_USER_DEFAULT, date_type, date_pattern.data(), size) > 0) {
+        date_format = date_pattern.data();
+      }
     }
   }
-
-  if (lp_strFormatDate != NULL) {
-    l_intBufferSize = GetDateFormat(LOCALE_USER_DEFAULT, 0, lp_stSystemTime, lp_strFormatDate, NULL, 0);
-    if (l_intBufferSize > 0) {
-      lp_tcharString = (TCHAR*)malloc(l_intBufferSize * sizeof(TCHAR));
-      GetDateFormat(LOCALE_USER_DEFAULT, 0, lp_stSystemTime, lp_strFormatDate, lp_tcharString, l_intBufferSize);
-      *lp_csResult += lp_tcharString;
-      free(lp_tcharString);
+  if (date_format != nullptr) {
+    const int size = GetDateFormat(LOCALE_USER_DEFAULT, 0, system_time, date_format, nullptr, 0);
+    if (size > 0) {
+      std::vector<wchar_t> text(size);
+      if (GetDateFormat(LOCALE_USER_DEFAULT, 0, system_time, date_format, text.data(), size) > 0) {
+        *result += text.data();
+      }
     }
   }
-  if (lp_tcharDateTimeFormat != NULL) {
-    free(lp_tcharDateTimeFormat);
-    lp_tcharDateTimeFormat = NULL;
-  }
-  // Time gettings
-  if (lp_strFormatTime == NULL) {
-    int l_intSize;
-    l_intSize = GetLocaleInfo(LOCALE_USER_DEFAULT, LOCALE_SLONGDATE, NULL, 0);
-    if (l_intSize > 0) {
-      lp_tcharDateTimeFormat = (TCHAR*)malloc(l_intSize * sizeof(TCHAR));
-      GetLocaleInfo(LOCALE_USER_DEFAULT, LOCALE_STIMEFORMAT, lp_tcharDateTimeFormat, l_intSize);
-      lp_strFormatTime = lp_tcharDateTimeFormat;
+  if (time_format == nullptr) {
+    const int size = GetLocaleInfo(LOCALE_USER_DEFAULT, LOCALE_STIMEFORMAT, nullptr, 0);
+    if (size > 0) {
+      time_pattern.resize(size);
+      if (GetLocaleInfo(LOCALE_USER_DEFAULT, LOCALE_STIMEFORMAT, time_pattern.data(), size) > 0) {
+        time_format = time_pattern.data();
+      }
     }
   }
-  if (lp_strFormatTime != NULL) {
-    if (!lp_csResult->IsEmpty()) {
-      *lp_csResult += TCHAR(0x20);
+  if (time_format != nullptr) {
+    const DWORD flags = no_seconds ? TIME_NOSECONDS : 0;
+    const int size = GetTimeFormat(LOCALE_USER_DEFAULT, flags, system_time, time_format, nullptr, 0);
+    if (size > 0) {
+      std::vector<wchar_t> text(size);
+      if (GetTimeFormat(LOCALE_USER_DEFAULT, flags, system_time, time_format, text.data(), size) > 0) {
+        if (!result->IsEmpty()) {
+          *result += L' ';
+        }
+        *result += text.data();
+      }
     }
-    l_intBufferSize = GetTimeFormat(LOCALE_USER_DEFAULT, l_dwordTimeFlags, lp_stSystemTime, lp_strFormatTime, NULL, 0);
-    if (l_intBufferSize > 0) {
-      lp_tcharString = (TCHAR*)malloc(l_intBufferSize * sizeof(TCHAR));
-      GetTimeFormat(LOCALE_USER_DEFAULT, l_dwordTimeFlags, lp_stSystemTime, lp_strFormatTime, lp_tcharString, l_intBufferSize);
-      *lp_csResult += lp_tcharString;
-      free(lp_tcharString);
-    }
-  }
-  if (lp_tcharDateTimeFormat != NULL) {
-    free(lp_tcharDateTimeFormat);
-    lp_tcharDateTimeFormat = NULL;
   }
 }
 
 DWORD CEHelper::RecommendMemoryBufferSize() {
-  MEMORYSTATUS l_stMemStat;
-  GlobalMemoryStatus(&l_stMemStat);
-  DWORD l_dwordBufferSize = l_stMemStat.dwAvailPhys / 10;
-  if (l_dwordBufferSize < 16384) {
-    l_dwordBufferSize = 16384;
+  MEMORYSTATUSEX memory = {};
+  memory.dwLength = sizeof(memory);
+  if (!GlobalMemoryStatusEx(&memory)) {
+    return 16384;
   }
-
-  return l_dwordBufferSize;
+  const DWORD64 recommendation = memory.ullAvailPhys / 10;
+  if (recommendation < 16384) {
+    return 16384;
+  }
+  if (recommendation > MAXDWORD) {
+    return MAXDWORD;
+  }
+  return static_cast<DWORD>(recommendation);
 }
 
 LPBYTE CEHelper::AllocateBuffer(DWORD64 l_dword64ItemSize, LPDWORD lp_dwordBufferSize) {
@@ -154,7 +144,7 @@ void CEHelper::FreeBuffer(LPBYTE lp_byteBuffer) {
 
 int CEHelper::CountTheSymbols(LPCWSTR lp_strString, TCHAR l_charSymbol) {
   int l_intResult = 0;
-  int l_intSize = _tcslen(lp_strString);
+  int l_intSize = size_utils::CheckedSize<int>(_tcslen(lp_strString));
   if (l_intSize > 0) {
     for (int cnt = 0; cnt < l_intSize; cnt++) {
       if (lp_strString[cnt] == l_charSymbol) {
@@ -169,11 +159,13 @@ void CEHelper::PlayBeep() {
   Beep(1000, 500);
 }
 
-void CEHelper::WriteStringToRegistry(HKEY l_hRootKey, LPCWSTR lp_strSubKey, LPCWSTR lp_strValueName, LPCWSTR lp_strValue) {
-  HKEY l_hOpenKey = NULL;
-  RegOpenKeyEx(l_hRootKey, lp_strSubKey, 0, KEY_WRITE | KEY_SET_VALUE, &l_hOpenKey);
-  RegSetValueEx(l_hOpenKey, lp_strValueName, NULL, REG_SZ, LPBYTE(lp_strValue), _tcslen(lp_strValue) * sizeof(TCHAR));
-  RegCloseKey(l_hOpenKey);
+void CEHelper::WriteStringToRegistry(HKEY root_key, LPCWSTR subkey, LPCWSTR value_name, LPCWSTR value) {
+  const DWORD bytes = size_utils::CheckedSize<DWORD>((_tcslen(value) + 1) * sizeof(TCHAR));
+  HKEY key = nullptr;
+  if (RegOpenKeyEx(root_key, subkey, 0, KEY_WRITE | KEY_SET_VALUE, &key) == ERROR_SUCCESS) {
+    RegSetValueEx(key, value_name, 0, REG_SZ, reinterpret_cast<const BYTE*>(value), bytes);
+    RegCloseKey(key);
+  }
 }
 
 void CEHelper::DeleteStringFromRegistry(HKEY l_hRootKey, LPCWSTR lp_strSubKey, LPCWSTR lp_strValueName) {

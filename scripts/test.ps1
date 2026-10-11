@@ -1,7 +1,7 @@
 param([string]$PlatformToolset = 'v120', [ValidateSet('Debug', 'Release')][string]$Configuration = 'Debug')
 $ErrorActionPreference = 'Stop'
 $repoPath = Split-Path $PSScriptRoot -Parent
-& (Join-Path $PSScriptRoot 'build.ps1') -Configuration $Configuration -PlatformToolset $PlatformToolset -AllowLegacyWarnings
+& (Join-Path $PSScriptRoot 'build.ps1') -Configuration $Configuration -PlatformToolset $PlatformToolset
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 [xml]$project = Get-Content -Raw (Join-Path $repoPath 'BackUp.vcxproj')
 $namespaceManager = New-Object Xml.XmlNamespaceManager($project.NameTable)

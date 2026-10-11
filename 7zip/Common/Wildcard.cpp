@@ -354,10 +354,10 @@ void CCensor::AddItem(bool include, const UString& path, bool recursive) {
       numAbsParts = 1;
   UString prefix;
   for (int i = 0; i < numAbsParts; i++) {
-    const UString& front = pathParts.Front();
-    if (DoesNameContainWildCard(front))
+    const UString& part = pathParts.Front();
+    if (DoesNameContainWildCard(part))
       break;
-    prefix += front;
+    prefix += part;
     prefix += WCHAR_PATH_SEPARATOR;
     pathParts.Delete(0);
   }

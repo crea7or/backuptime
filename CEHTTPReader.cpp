@@ -20,7 +20,7 @@ DWORD CEHTTPReader::GetInternetFileIntoMemory(LPCWSTR url) {
   if (GetBufferSize() == 0) {
     return 0;
   }
-  std::fill(buffer_.begin(), buffer_.end(), 0);
+  std::fill(buffer_.begin(), buffer_.end(), BYTE(0));
   InternetHandle session(InternetOpen(GetUserAgent(), INTERNET_OPEN_TYPE_PRECONFIG, nullptr, nullptr, 0), InternetCloseHandle);
   if (!session) {
     return 0;

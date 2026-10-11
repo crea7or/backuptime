@@ -6,8 +6,11 @@
 
 #include <shlobj.h>
 
+#include <vector>
+
 #include "aclapi.h"
 #include "item.h"
+#include "size_utils.h"
 
 CEFile::CEFile() {
   m_hFile = INVALID_HANDLE_VALUE;
@@ -392,48 +395,22 @@ BOOL CEFile::CopyFolderAttributes(LPCWSTR lp_strFileFrom, LPCWSTR lp_strFileTo) 
   return result;
 }
 
-BOOL CEFile::ShellCopy(LPCWSTR lp_strFileFrom, LPCWSTR lp_strFileTo) {
-  BOOL result = FALSE;
-  if (lp_strFileFrom == NULL || lp_strFileTo == NULL) {
-    return result;
+BOOL CEFile::ShellCopy(LPCWSTR from, LPCWSTR to) {
+  if (from == nullptr || to == nullptr) {
+    return FALSE;
   }
-
-  int l_intSizeFrom = _tcslen(lp_strFileFrom);
-  LPWSTR lp_strFrom = (LPWSTR)malloc((l_intSizeFrom + 2) * sizeof(TCHAR));
-  if (lp_strFrom == NULL) {
-    return result;
-  }
-  memset(lp_strFrom, 0, (l_intSizeFrom + 2) * sizeof(TCHAR));
-  memcpy(lp_strFrom, lp_strFileFrom, l_intSizeFrom * sizeof(TCHAR));
-
-  int l_intSizeTo = _tcslen(lp_strFileTo);
-  LPWSTR lp_strTo = (LPWSTR)malloc((l_intSizeTo + 2) * sizeof(TCHAR));
-  if (lp_strTo == NULL) {
-    free(lp_strFrom);
-    return result;
-  }
-
-  memset(lp_strTo, 0, (l_intSizeTo + 2) * sizeof(TCHAR));
-  memcpy(lp_strTo, lp_strFileTo, l_intSizeTo * sizeof(TCHAR));
-
-  SHFILEOPSTRUCT l_stFileOp;
-  memset(&l_stFileOp, 0, sizeof(l_stFileOp));
-
-  l_stFileOp.hwnd = 0;
-  l_stFileOp.wFunc = FO_COPY;
-  l_stFileOp.pFrom = lp_strFrom;
-  l_stFileOp.pTo = lp_strTo;
-  l_stFileOp.fFlags = FOF_SILENT | FOF_NOCONFIRMATION | FOF_NOERRORUI | FOF_NOCONFIRMMKDIR;
-
-  int l_intResult = SHFileOperation(&l_stFileOp);
-  if (l_intResult == 0) {
-    result = TRUE;
-  }
-
-  free(lp_strFrom);
-  free(lp_strTo);
-
-  return result;
+  std::vector<wchar_t> source(from, from + _tcslen(from));
+  source.push_back(L'\0');
+  source.push_back(L'\0');
+  std::vector<wchar_t> destination(to, to + _tcslen(to));
+  destination.push_back(L'\0');
+  destination.push_back(L'\0');
+  SHFILEOPSTRUCT operation = {};
+  operation.wFunc = FO_COPY;
+  operation.pFrom = source.data();
+  operation.pTo = destination.data();
+  operation.fFlags = FOF_SILENT | FOF_NOCONFIRMATION | FOF_NOERRORUI | FOF_NOCONFIRMMKDIR;
+  return SHFileOperation(&operation) == 0 && !operation.fAnyOperationsAborted;
 }
 
 BOOL CEFile::IsAccessible(LPCWSTR lp_strFilename) {
@@ -552,7 +529,7 @@ int CEFile::GetFilesByMask(std::vector<CString>* lp_csaNames, LPCWSTR lp_strPath
     }
   }
   FindClose(l_hHandle);
-  return lp_csaNames->size();
+  return size_utils::CheckedSize<int>(lp_csaNames->size());
 }
 
 BOOL CEFile::GetCurrentFolder(CString* lp_csString) {
@@ -581,7 +558,7 @@ CString CEFile::GetCurrentFolder() {
 
 BOOL CEFile::IsDriveName(LPCWSTR lp_strName) {
   BOOL result = FALSE;
-  int l_intSize = _tcslen(lp_strName);
+  size_t l_intSize = _tcslen(lp_strName);
   if (l_intSize > 1 && l_intSize < 4) {
     if (lp_strName[1] == 0x3a) {
       result = TRUE;
@@ -655,10 +632,10 @@ BOOL CEFile::PickTheFile(CWnd* mfcWndPtr, CString* lp_csFolder, LPCWSTR lp_strMa
   l_stOpenFile.hwndOwner = mfcWndPtr->GetSafeHwnd();
   l_stOpenFile.lpstrFilter = lp_strMask;
   l_stOpenFile.lpstrFile = l_tcharFilePath;
-  l_stOpenFile.nMaxFile = sizeof(l_tcharFilePath);
+  l_stOpenFile.nMaxFile = _countof(l_tcharFilePath);
   l_stOpenFile.Flags = OFN_ENABLESIZING | OFN_FILEMUSTEXIST | OFN_PATHMUSTEXIST;
   if (GetOpenFileName(&l_stOpenFile)) {
-    DWORD l_dwordSizeFileName = _tcslen(l_tcharFilePath);
+    int l_dwordSizeFileName = size_utils::CheckedSize<int>(_tcslen(l_tcharFilePath));
     if (l_dwordSizeFileName > 0) {
       lp_csFolder->Empty();
       _tcscpy(lp_csFolder->GetBufferSetLength(l_dwordSizeFileName), l_tcharFilePath);

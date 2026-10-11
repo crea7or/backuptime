@@ -219,12 +219,12 @@ LPCWSTR AbstractContainer::GetEntrysNamesList() {
   return m_csEntrysNamesList;
 }
 
-bool AbstractContainer::Load(picojson::object& entryObject, const LPSTR name) {
+bool AbstractContainer::Load(picojson::object& container_object, const LPSTR name) {
   // true for empty array
   bool result = true;
 
-  auto filtersIter = entryObject.find(name);
-  if (filtersIter != entryObject.end() && filtersIter->second.is<picojson::array>()) {
+  auto filtersIter = container_object.find(name);
+  if (filtersIter != container_object.end() && filtersIter->second.is<picojson::array>()) {
     picojson::array& jsonArray = filtersIter->second.get<picojson::array>();
 
     LPENTRY entryPtr;
@@ -237,7 +237,7 @@ bool AbstractContainer::Load(picojson::object& entryObject, const LPSTR name) {
         // should contain numeric field type
         entryType = picojson::getInt64(entryObject, "type", -1);
         if (entryType != -1) {
-          entryPtr = entryPtr = GetNew(TYPE_ENTRY(entryType));
+          entryPtr = GetNew(TYPE_ENTRY(entryType));
           if (entryPtr != NULL) {
             // valid entry
             result = entryPtr->Load(entryObject);
@@ -257,7 +257,7 @@ bool AbstractContainer::Load(picojson::object& entryObject, const LPSTR name) {
   return result;
 }
 
-bool AbstractContainer::Save(picojson::object& entryObject, const LPSTR name) {
+bool AbstractContainer::Save(picojson::object& container_object, const LPSTR name) {
   bool result = FALSE;
 
   picojson::array jsonArray;
@@ -273,7 +273,7 @@ bool AbstractContainer::Save(picojson::object& entryObject, const LPSTR name) {
     } while (entryPtr = GetNextEntry(), (entryPtr != NULL && result == true));
   }
 
-  entryObject[name].set<picojson::value::array>(jsonArray);
+  container_object[name].set<picojson::value::array>(jsonArray);
 
   return result;
 }

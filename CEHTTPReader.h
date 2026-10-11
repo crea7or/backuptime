@@ -26,7 +26,7 @@ class CEHTTPReader {
   }
 
   void AllocateBuffer(DWORD l_dwordSize) {
-    buffer_.assign(static_cast<size_t>(l_dwordSize) + 1, 0);
+    buffer_.assign(static_cast<size_t>(l_dwordSize) + 1, BYTE(0));
   }
 
   LPBYTE GetBuffer() {

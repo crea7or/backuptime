@@ -1,6 +1,6 @@
 # BackUpTime
 
-A Unicode MFC backup scheduler for x64 Windows Vista and later. See [AGENTS.md](AGENTS.md)
+A Unicode MFC backup scheduler targeting x64 Windows Vista and later. See [AGENTS.md](AGENTS.md)
 for the source map and [plans](plans) for migration progress.
 
 Build with Visual Studio 2013 (v120), the Windows SDK and x64 MFC libraries:
@@ -18,7 +18,8 @@ invoke `MSBuild BackUp.sln /p:Configuration=Release /p:Platform=x64` directly.
 For local compilation on a host with only VS2022:
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build.ps1 -Configuration Debug -PlatformToolset v143 -AllowLegacyWarnings
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build.ps1 -Configuration Debug -PlatformToolset v143
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build.ps1 -Configuration Release -PlatformToolset v143
 ```
 
 That override checks compilation and AMD64/PE32+/subsystem 6.00 headers. It does
@@ -35,7 +36,7 @@ opening and extraction independently before packaging.
 Keep real backup data outside test fixtures. The application also supports delete
 and power actions; smoke tests must use disposable paths and harmless schedules.
 
-Run ownership, language, buffer, locking and worker regressions with:
+Run ownership, language, buffer, locking, worker and Windows utility regressions with:
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts/test.ps1 -PlatformToolset v143
@@ -43,7 +44,8 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts/test.ps1 -PlatformTo
 ```
 
 The suite links application objects and resources, uses a profile and data files
-under build/tests, and executes only short pause actions. Its lookup timings are
+under build/tests, copies disposable files and executes only short pause actions.
+Release builds retain warnings-as-errors. Its lookup timings are
 a representative fixture comparison, not a production throughput guarantee.
 
 Apply or check the Google-based C/C++ formatting configuration with clang-format

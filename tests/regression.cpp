@@ -5,10 +5,13 @@
 #include <iostream>
 #include <stdexcept>
 
+#include "CEFile.h"
 #include "CEHTTPReader.h"
+#include "CEHelper.h"
 #include "CERichEditMemoryStorage.h"
 #include "action_pause.h"
 #include "schedule.h"
+#include "size_utils.h"
 
 namespace {
 CWinApp app;
@@ -223,6 +226,52 @@ void TestJobsAndMessages() {
   std::cout << "recursive message locking, log trim and worker shutdown passed\n";
 }
 
+void TestWindowsUtilities() {
+  Check(size_utils::CheckedSize<int>(0) == 0, "zero size conversion");
+  const size_t maximum = static_cast<size_t>((std::numeric_limits<int>::max)());
+  Check(size_utils::CheckedSize<int>(maximum) == (std::numeric_limits<int>::max)(), "maximum int conversion");
+  bool rejected = false;
+  try {
+    size_utils::CheckedSize<int>(maximum + 1);
+  } catch (const std::overflow_error&) {
+    rejected = true;
+  }
+  Check(rejected, "overflowing int conversion accepted");
+  Check(size_utils::CheckedSize<DWORD>(MAXDWORD) == MAXDWORD, "maximum DWORD conversion");
+  rejected = false;
+  try {
+    size_utils::CheckedSize<DWORD>(static_cast<size_t>(MAXDWORD) + 1);
+  } catch (const std::overflow_error&) {
+    rejected = true;
+  }
+  Check(rejected, "overflowing DWORD conversion accepted");
+  SYSTEMTIME time = {};
+  time.wYear = 2026;
+  time.wMonth = 10;
+  time.wDay = 12;
+  time.wHour = 13;
+  time.wMinute = 14;
+  time.wSecond = 15;
+  CString text;
+  CEHelper::GetTimeDateFormat(&time, L"HH':'mm':'ss", L"yyyy'-'MM'-'dd", &text, LOCALE_SSHORTDATE, FALSE);
+  Check(text == L"2026-10-12 13:14:15", "explicit date/time formatting");
+  text.Empty();
+  CEHelper::GetTimeDateFormat(&time, nullptr, nullptr, &text, LOCALE_SSHORTDATE, TRUE);
+  Check(!text.IsEmpty(), "locale date/time formatting");
+  Check(CEHelper::ASCIItoUNICODE("sample") == L"sample", "ANSI conversion");
+  Check(CEHelper::ASCIItoUNICODE(nullptr).IsEmpty(), "null ANSI conversion");
+  {
+    std::ofstream source("../../tests/source copy.txt", std::ios::binary);
+    source << "shell copy fixture";
+    Check(source.good(), "shell fixture write");
+  }
+  Check(CEFile::ShellCopy(L"..\\..\\tests\\source copy.txt", L"..\\..\\tests\\destination copy.txt") != FALSE, "shell copy with spaces");
+  std::ifstream copied("../../tests/destination copy.txt", std::ios::binary);
+  std::string contents((std::istreambuf_iterator<char>(copied)), std::istreambuf_iterator<char>());
+  Check(contents == "shell copy fixture", "shell copied contents");
+  std::cout << "checked sizes, locale utilities and shell copy passed\n";
+}
+
 void BenchmarkLookup() {
   const wchar_t* path = L"..\\..\\tests\\benchmark.language";
   std::wstring contents =
@@ -284,6 +333,7 @@ int main() {
     TestLanguage();
     TestStreams();
     TestJobsAndMessages();
+    TestWindowsUtilities();
     BenchmarkLookup();
     DeleteCore();
     std::cout << "all regression groups passed\n";

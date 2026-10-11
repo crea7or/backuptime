@@ -45,7 +45,7 @@ void CERichEditMemoryStorage::ClearBuffer() {
 }
 
 void CERichEditMemoryStorage::AllocateBuffer(DWORD size) {
-  owned_buffer_.assign(size, 0);
+  owned_buffer_.assign(size, BYTE(0));
   mp_byteBuffer = nullptr;
   SetBufferSize(size);
   SetCopiedSize(0);

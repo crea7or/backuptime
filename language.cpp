@@ -146,7 +146,7 @@ BYTE Language::GetArray(const BYTE l_byteHigh, CMenu* lp_cMenu, std::vector<CStr
 BOOL Language::HexTextToInt(LPCWSTR lp_strHexText, DWORD& l_dwordOutput, DWORD l_dwordDigits) {
   BOOL result = FALSE;
 
-  DWORD l_dwordTextLength = _tcslen(lp_strHexText);
+  size_t l_dwordTextLength = _tcslen(lp_strHexText);
   if (l_dwordTextLength > 0) {
 
     TCHAR l_tcharChar;
