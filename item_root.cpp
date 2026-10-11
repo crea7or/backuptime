@@ -60,10 +60,10 @@ void ItemRoot::SetUp( LPFOLDER lp_ceFolder, BOOL l_boolEnumerate )
 DWORD64 ItemRoot::GetSize()
 {
   DWORD64 l_dword64Size = 0;
-  int l_intCount = m_caItems.GetSize();
-  for ( int cnt = 0; cnt < l_intCount; cnt++ )
+  size_t l_intCount = items_.size();
+  for ( size_t cnt = 0; cnt < l_intCount; cnt++ )
   {
-    l_dword64Size += m_caItems[ cnt ]->GetSize();
+    l_dword64Size += items_[ cnt ]->GetSize();
   }
   return l_dword64Size;
 }
@@ -71,10 +71,10 @@ DWORD64 ItemRoot::GetSize()
 DWORD64 ItemRoot::GetTypesCount( const TYPE_ITEM entryType )
 {
   DWORD64 l_dword64Count = 0;
-  int l_intCount = m_caItems.GetSize();
-  for ( int cnt = 0; cnt < l_intCount; cnt++ )
+  size_t l_intCount = items_.size();
+  for ( size_t cnt = 0; cnt < l_intCount; cnt++ )
   {
-    if ( m_caItems[ cnt ]->GetType() == entryType )
+    if ( items_[ cnt ]->GetType() == entryType )
     {
       l_dword64Count++;
     }
@@ -85,13 +85,13 @@ DWORD64 ItemRoot::GetTypesCount( const TYPE_ITEM entryType )
 BOOL ItemRoot::RemoveItemsLocaly( const TYPE_ITEM entryType, BOOL l_boolRemoveReadOnly, ActionDelete* lp_ceActionDelete )
 {
   BOOL result = TRUE;
-  int l_intCount = m_caItems.GetSize();
+  size_t l_intCount = items_.size();
   while ( l_intCount > 0 )
   {
     l_intCount--;
-    if ( m_caItems[ l_intCount ]->GetType() == entryType )
+    if ( items_[ l_intCount ]->GetType() == entryType )
     {
-      if ( !m_caItems[ l_intCount ]->RemoveLocaly( l_boolRemoveReadOnly, lp_ceActionDelete ))
+      if ( !items_[ l_intCount ]->RemoveLocaly( l_boolRemoveReadOnly, lp_ceActionDelete ))
       {
         result = FALSE;
       }
@@ -112,12 +112,12 @@ LPFILTERSCONTAINER ItemRoot::GetFilters()
 
 void ItemRoot::GetMostHighSize( DWORD64* lp_dword64size )
 {
-  int l_intCount = m_caItems.GetSize();
-  for ( int cnt = 0; cnt < l_intCount; cnt++ )
+  size_t l_intCount = items_.size();
+  for ( size_t cnt = 0; cnt < l_intCount; cnt++ )
   {
-    if ( m_caItems[ cnt ]->GetSize() > *lp_dword64size )
+    if ( items_[ cnt ]->GetSize() > *lp_dword64size )
     {
-      *lp_dword64size = m_caItems[ cnt ]->GetSize();
+      *lp_dword64size = items_[ cnt ]->GetSize();
     }
   }
 }
@@ -139,10 +139,10 @@ BOOL ItemRoot::CreateLocaly(LPCWSTR folder_name_ptr)
 BOOL ItemRoot::ActionCopy( ItemRoot* itemRootPtr, LPACTIONCOPY lp_ceAction )
 {
   BOOL result = TRUE;
-  int l_intCount = m_caItems.GetSize();
-  for ( int cnt = 0; cnt < l_intCount; cnt++ )
+  size_t l_intCount = items_.size();
+  for ( size_t cnt = 0; cnt < l_intCount; cnt++ )
   {
-    if ( !m_caItems[ cnt ]->ActionCopy( itemRootPtr, lp_ceAction ))
+    if ( !items_[ cnt ]->ActionCopy( itemRootPtr, lp_ceAction ))
     {
       result = FALSE;
     }
@@ -153,10 +153,10 @@ BOOL ItemRoot::ActionCopy( ItemRoot* itemRootPtr, LPACTIONCOPY lp_ceAction )
 BOOL ItemRoot::ActionZip( const LP7ZIP lp_ce7ZipFile, LPACTION7ZIP lp_ceAction )
 {
   BOOL result = TRUE;
-  int l_intCount = m_caItems.GetSize();
-  for ( int cnt = 0; cnt < l_intCount; cnt++ )
+  size_t l_intCount = items_.size();
+  for ( size_t cnt = 0; cnt < l_intCount; cnt++ )
   {
-    if ( !m_caItems[ cnt ]->ActionZip( lp_ce7ZipFile, lp_ceAction ))
+    if ( !items_[ cnt ]->ActionZip( lp_ce7ZipFile, lp_ceAction ))
     {
       result = FALSE;
     }

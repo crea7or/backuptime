@@ -1,6 +1,8 @@
 // Document modified at : Wednesday, March 25, 2009 12:33:10 AM , by user : Pavel Sokolov , from computer : CREA7OR
 #pragma once
 
+#include <mutex>
+
 #include "abstract_container.h"
 #include "message.h"
 
@@ -15,9 +17,9 @@ public:
   virtual void SetColumnsWidth( LPELISTCTRL, int = 0 );
   virtual LPENTRY GetNew( const TYPE_ENTRY );
 
-  CECriticalSection* GetCriticalSection()
+  std::recursive_mutex* GetCriticalSection()
   {
-    return &m_ceCriticalSection;
+    return &mutex_;
   }
 
   void CleanUp( const LPELISTCTRL );
@@ -37,7 +39,7 @@ protected:
 
   BOOL m_boolUpdated;
   int m_intLastIndex;
-  CECriticalSection m_ceCriticalSection;
+  std::recursive_mutex mutex_;
 
 };
 

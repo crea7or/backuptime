@@ -2,6 +2,11 @@
 // CEAbstractContainer.h: interface for the CEAbstractContainer class.
 #pragma once
 
+#include <limits>
+#include <memory>
+#include <stdexcept>
+#include <vector>
+
 #include "entry.h"
 #include "CEListCtrl.h"
 
@@ -16,27 +21,41 @@ public:
 
   LPENTRY GetFirstEntry()
   {
-    return entries.GetFirst();
+    entry_iterator_ = 0;
+    return GetNextEntry();
   };
 
   LPENTRY GetNextEntry()
   {
-    return entries.GetNext();
+    if (entry_iterator_ < entries.size()) {
+      return entries[entry_iterator_++].get();
+    }
+    return nullptr;
   };
 
   LPENTRY GetEntry( const int l_intIndex )
   {
-    return entries[ l_intIndex ];
+    return entries.at(l_intIndex).get();
   };
 
   void GetBackIterator()
   {
-    entries.GetBackIterator();
+    if (entry_iterator_ > 0) {
+      --entry_iterator_;
+    }
   };
 
   virtual int AddEntry( const LPENTRY entryPtr )
   {
-    return entries.Add( entryPtr );
+    std::unique_ptr<Entry> entry(entryPtr);
+    if (!entry) {
+      throw std::invalid_argument("An entry cannot be null");
+    }
+    if (entries.size() >= static_cast<size_t>(std::numeric_limits<int>::max())) {
+      throw std::length_error("Too many entries for the Windows list control");
+    }
+    entries.push_back(std::move(entry));
+    return static_cast<int>(entries.size() - 1);
   };
 
   BOOL DeleteEntry( const LPENTRY entryPtr );
@@ -66,12 +85,13 @@ public:
 
   int GetEntriesCount()
   {
-    return entries.GetSize();
+    return static_cast<int>(entries.size());
   };
 
   void DeleteAll()
   {
-    entries.SelfRemoveAll();
+    entries.clear();
+    entry_iterator_ = 0;
   };
 
   static BOOL IsSelectedReadOnly( const LPELISTCTRL );
@@ -82,7 +102,8 @@ protected:
 
   BOOL m_boolUserAccess;
   BOOL m_boolTwoColumns;
-  CEOArray < LPENTRY > entries;
+  std::vector<std::unique_ptr<Entry>> entries;
+  size_t entry_iterator_ = 0;
   CString m_csEntrysNamesList;
 
   int m_intEntry;

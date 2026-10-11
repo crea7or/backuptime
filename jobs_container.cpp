@@ -1,67 +1,86 @@
-// Document modified at : Saturday, August 17, 2002 05:11:56 PM , by user : Pavel Sokolov , from computer : CREA7OR
-// CEWorksContainer.cpp: implementation of the CEWorksContainer class.
 #include "stdafx.h"
+
+#include <algorithm>
+#include <limits>
+#include <stdexcept>
+
 #include "jobs_container.h"
 
-#ifdef _DEBUG
-#undef THIS_FILE
-static char THIS_FILE[] = __FILE__;
-#define new DEBUG_NEW
-#endif
+JobsContainer::JobsContainer() {}
 
-JobsContainer::JobsContainer()
-{}
-
-JobsContainer::~JobsContainer()
-{}
-
-int JobsContainer::GetSize()
-{
-  int l_intSize;
-  criticalSection.Enter();
-  l_intSize = jobsArray.GetSize();
-  criticalSection.Exit();
-  return l_intSize;
+JobsContainer::~JobsContainer() {
+  WaitForAll();
 }
 
-void JobsContainer::StartNew( const LPSCHEDULE schedulePtr )
-{
-  criticalSection.Enter();
-  LPJOB jobPtr = new Job;
-  //jobPtr->SetActions( lp_ceSchedule->GetActions());
-  //jobPtr->SetName( lp_ceSchedule->GetAlias());
-  jobPtr->SetSchedule( schedulePtr );
-  // set active before thread creation
-  jobPtr->SetActive( TRUE );
-  jobPtr->SetThreadClass( AfxBeginThread( StartTheThread, LPVOID( jobPtr )));
-  jobsArray.Add( jobPtr );
-  criticalSection.Exit();
+int JobsContainer::GetSize() {
+  std::lock_guard<std::recursive_mutex> lock(mutex_);
+  return static_cast<int>(jobs_.size());
 }
 
-void JobsContainer::FreeMemory()
-{
-  criticalSection.Enter();
-  LPJOB lp_ceWork;
-  for ( int l_intIndex = 0; l_intIndex < jobsArray.GetSize(); l_intIndex++ )
-  {
-    lp_ceWork = jobsArray[ l_intIndex ];
-    if ( !lp_ceWork->GetActive())
-    {
-      jobsArray.SelfRemoveAt( l_intIndex );
-      l_intIndex--;
+void JobsContainer::StartNew(const LPSCHEDULE schedule) {
+  std::lock_guard<std::recursive_mutex> lock(mutex_);
+  if (jobs_.size() >= static_cast<size_t>(std::numeric_limits<int>::max())) {
+    throw std::length_error("Too many active jobs");
+  }
+  std::unique_ptr<Job> job(new Job);
+  job->SetSchedule(schedule);
+  // Allocate before creating a suspended worker so failure cannot strand it.
+  if (jobs_.size() == jobs_.capacity()) {
+    jobs_.reserve(jobs_.size() + jobs_.size() / 2 + 1);
+  }
+  CWinThread* thread = AfxBeginThread(StartTheThread, job.get(), THREAD_PRIORITY_NORMAL, 0, CREATE_SUSPENDED);
+  if (thread == nullptr) {
+    Core()->GetMessages()->AddMessage(L"Cannot start backup worker", MICON_ERROR);
+    return;
+  }
+  thread->m_bAutoDelete = FALSE;
+  job->SetThreadClass(thread);
+  job->SetActive(TRUE);
+  jobs_.push_back(std::move(job));
+  thread->ResumeThread();
+}
+
+void JobsContainer::FreeMemory() {
+  std::lock_guard<std::recursive_mutex> lock(mutex_);
+  jobs_.erase(std::remove_if(jobs_.begin(), jobs_.end(), [](const std::unique_ptr<Job>& job) { return !job->GetActive(); }),
+              jobs_.end());
+  // Retain capacity for subsequent backup runs instead of shrinking every tick.
+}
+
+void JobsContainer::WaitForAll() {
+  // Shutdown runs after the UI stops publishing jobs. Workers need no container
+  // lock while completing actions and writing messages.
+  for (const auto& job : jobs_) {
+    CWinThread* thread = job->GetThreadClass();
+    if (thread != nullptr) {
+      WaitForSingleObject(thread->m_hThread, INFINITE);
     }
   }
-  jobsArray.FreeExtra();
-  criticalSection.Exit();
 }
 
-UINT JobsContainer::StartTheThread( LPVOID lp_voidWork )
-{
-  LPJOB lp_ceWork = reinterpret_cast< LPJOB >( lp_voidWork );
-  if ( lp_ceWork != NULL )
-  {
-    lp_ceWork->StartActions( );
+UINT JobsContainer::StartTheThread(LPVOID parameter) {
+  Job* job = static_cast<Job*>(parameter);
+  if (job == nullptr) {
+    return 0;
   }
-  lp_ceWork->SetActive( FALSE );
+  bool failed = false;
+  try {
+    job->StartActions();
+  } catch (CException* error) {
+    error->Delete();
+    failed = true;
+  } catch (...) {
+    failed = true;
+  }
+  if (failed) {
+    try {
+      Core()->GetMessages()->AddMessage(L"Backup worker failed", MICON_ERROR);
+    } catch (CException* error) {
+      error->Delete();
+    } catch (...) {
+      // Completion must remain observable even if reporting fails.
+    }
+  }
+  job->SetActive(FALSE);
   return 0;
 }

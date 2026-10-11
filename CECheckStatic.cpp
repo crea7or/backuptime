@@ -54,14 +54,14 @@ BOOL CECheckStatic::Init()
   {
     lp_ctrlWnd = GetParent()->GetNextDlgTabItem( lp_ctrlWnd, TRUE );
     l_intID = ::GetDlgCtrlID( lp_ctrlWnd->m_hWnd );
-    for ( int i = 0; i < m_caIDsList.GetSize(); i++ )
+    for ( size_t i = 0; i < m_caIDsList.size(); i++ )
     {
       if ( m_caIDsList[ i ] == l_intID )
       {
         return TRUE;
       }
     }
-    m_caIDsList.Add( l_intID );
+    m_caIDsList.push_back(l_intID);
   }
 }
 
@@ -72,12 +72,12 @@ BOOL CECheckStatic::GetCheck()
 
 void CECheckStatic::AddItem( int l_intID )
 {
-  m_caItemsList.Add( l_intID );
+  m_caItemsList.push_back(l_intID);
 }
 
 void CECheckStatic::ClearItems()
 {
-  m_caItemsList.RemoveAll();
+  m_caItemsList.clear();
 }
 
 BOOL CECheckStatic::OnCommand( WPARAM wParam, LPARAM lParam )
@@ -93,11 +93,11 @@ BOOL CECheckStatic::OnCommand( WPARAM wParam, LPARAM lParam )
 void CECheckStatic::SetCheck( BOOL l_boolCheck )
 {
   m_ctrlCheckBox.SetCheck( l_boolCheck );
-  int l_intArraySize;
-  int l_intCounter;
+  size_t l_intArraySize;
+  size_t l_intCounter;
   CWnd* lp_ctrlWnd;
   CRect l_cmRect;
-  l_intArraySize = m_caItemsList.GetSize();
+  l_intArraySize = m_caItemsList.size();
   if ( l_intArraySize > 0 )
   {
     for ( l_intCounter = 0; l_intCounter < l_intArraySize; l_intCounter++ )
@@ -107,7 +107,7 @@ void CECheckStatic::SetCheck( BOOL l_boolCheck )
   }
   else
   {
-    l_intArraySize = m_caIDsList.GetSize();
+    l_intArraySize = m_caIDsList.size();
     for ( l_intCounter = 0; l_intCounter < l_intArraySize; l_intCounter++ )
     {
       lp_ctrlWnd = GetParent()->GetDlgItem( m_caIDsList[ l_intCounter ] );

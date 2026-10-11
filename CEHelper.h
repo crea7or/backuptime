@@ -2,13 +2,15 @@
 // CEHelper.h: interface for the CEHelper class.
 #pragma once
 
+#include <vector>
+
 class CEHelper
 {
 public:
   CEHelper();
   ~CEHelper();
 
-  static void ArrayToCombo( CComboBox* lp_ctrlComboBox, CStringArray* lp_csaArray, CPtrArray* lp_ptrArray = NULL, LPCWSTR lp_strSelect = NULL );
+  static void ArrayToCombo( CComboBox* lp_ctrlComboBox, std::vector<CString>* lp_csaArray, std::vector<void*>* lp_ptrArray = NULL, LPCWSTR lp_strSelect = NULL );
   static void CompleteSlash( CString* lp_csString );
   static void RemoveSlash( CString* lp_csString );
   static void RemoveForwardSlash( CString* lp_csString );
@@ -40,6 +42,6 @@ public:
 
   // Debug
   static void PN( DWORD );
-  static void PrintArray( CStringArray* lp_csString );
+  static void PrintArray( std::vector<CString>* lp_csString );
 
 };

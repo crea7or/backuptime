@@ -1,6 +1,8 @@
 // Document modified at : Monday, April 29, 2002 03:41:48 AM , by user : Pavel Sokolov , from computer : CREA7OR
 #pragma once
 
+#include <vector>
+
 #include <afxtempl.h>
 
 class CECheckStatic : public CStatic
@@ -43,8 +45,8 @@ protected:
   CButton  m_ctrlCheckBox;
   CRect    m_rcStatic;
 
-  CArray < int, int > m_caItemsList;
-  CArray < int, int > m_caIDsList;
+  std::vector<int> m_caItemsList;
+  std::vector<int> m_caIDsList;
 
   DECLARE_MESSAGE_MAP()
 };

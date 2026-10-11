@@ -1,107 +1,64 @@
-// Document modified at : Thursday, April 20, 2017 3:45:38 AM , by user : Pavel , from computer : CREA7OR
-// CEHTTPReader.cpp: implementation of the CEHTTPReader class.
 #include "stdafx.h"
+
+#include <algorithm>
+#include <memory>
+
 #include "CEHTTPReader.h"
 
-
-#ifdef _DEBUG
-#undef THIS_FILE
-static char THIS_FILE[] = __FILE__;
-#define new DEBUG_NEW
-#endif
-
-CEHTTPReader::CEHTTPReader()
-{
-  CString l_csAgent = BACKUPTIME;
-  SetUserAgent( l_csAgent );
+namespace {
+using InternetHandle = std::unique_ptr<void, decltype(&InternetCloseHandle)>;
 }
 
-CEHTTPReader::~CEHTTPReader()
-{
-  m_ceBuffer.FreeBuffer();
+CEHTTPReader::CEHTTPReader() {
+  SetUserAgent(BACKUPTIME);
 }
 
-DWORD CEHTTPReader::GetInternetFileIntoMemory( LPCWSTR lp_strUrl )
-{
-  HINTERNET l_hInternetSession;
-  HINTERNET l_hURL;
-  DWORD l_dwordBytesRead = 0;
-  BOOL result;
+CEHTTPReader::~CEHTTPReader() {}
 
-  if ( m_ceBuffer.GetBufferSize() > 0 )
-  {
-    // Make internet connection.
-    l_hInternetSession = InternetOpen( GetUserAgent(), INTERNET_OPEN_TYPE_PRECONFIG, NULL, NULL, 0 );
-    if ( l_hInternetSession != NULL )
-    {
-      l_hURL = InternetOpenUrl( l_hInternetSession, lp_strUrl, NULL, 0, INTERNET_FLAG_DONT_CACHE, 0 );
-      // Make connection to desired page.
-      if ( l_hURL != NULL )
-      {
-        // Read page into memory buffer.
-        result = InternetReadFile( l_hURL, ( LPVOID )m_ceBuffer.GetBuffer(), m_ceBuffer.GetBufferSize(), &l_dwordBytesRead );
-        if ( result == FALSE )
-        {
-          l_dwordBytesRead = 0;
-        }
-      }
-      // Close down connections.
-      InternetCloseHandle( l_hURL );
-    }
-    // Close down connections.
-    InternetCloseHandle( l_hInternetSession );
+DWORD CEHTTPReader::GetInternetFileIntoMemory(LPCWSTR url) {
+  if (GetBufferSize() == 0) {
+    return 0;
   }
-  return l_dwordBytesRead;
-}
-
-DWORD CEHTTPReader::SaveInternetFileToDisk( LPCWSTR lp_strUrl, LPCWSTR lp_strPath )
-{
-  HINTERNET l_hInternetSession;
-  HINTERNET l_hURL;
-  DWORD l_dwordBytesRead = 0, l_dwordTotalRead = 0, l_dwordSaved;
-  BOOL result;
-
-  m_ceBuffer.AllocateBuffer( 8192 );
-
-  // Make internet connection.
-  l_hInternetSession = InternetOpen( GetUserAgent(), INTERNET_OPEN_TYPE_PRECONFIG, NULL, NULL, 0 );
-  if ( l_hInternetSession != NULL )
-  {
-    l_hURL = InternetOpenUrl( l_hInternetSession, lp_strUrl, NULL, 0, INTERNET_FLAG_DONT_CACHE, 0 );
-    // Make connection to desired page.
-    if ( l_hURL != NULL )
-    {
-      CEFile l_ceFile;
-      if ( l_ceFile.Open( lp_strPath, CEFile::eModeReadWrite | CEFile::eModeCreate | CEFile::eModeNoTruncate ))
-      {
-        l_ceFile.SetLength( 0 );
-        // Read page into memory buffer.
-        do
-        {
-          result = InternetReadFile( l_hURL, ( LPVOID )m_ceBuffer.GetBuffer(), m_ceBuffer.GetBufferSize(), &l_dwordBytesRead );
-          l_dwordTotalRead += l_dwordBytesRead;
-          if ( result == TRUE && l_dwordBytesRead != 0 )
-          {
-            l_ceFile.Write( m_ceBuffer.GetBuffer(), l_dwordBytesRead, &l_dwordSaved );
-          }
-        } while ( result == TRUE && l_dwordBytesRead != 0 );
-
-        if ( result == FALSE )
-        {
-          l_dwordTotalRead = 0;
-        }
-        l_ceFile.Close();
-      }
-    }
-    // Close down connections.
-    InternetCloseHandle( l_hURL );
+  std::fill(buffer_.begin(), buffer_.end(), 0);
+  InternetHandle session(InternetOpen(GetUserAgent(), INTERNET_OPEN_TYPE_PRECONFIG, nullptr, nullptr, 0), InternetCloseHandle);
+  if (!session) {
+    return 0;
   }
-
-  // Close down connections.
-  InternetCloseHandle( l_hInternetSession );
-
-  m_ceBuffer.FreeBuffer();
-
-  return l_dwordTotalRead;
+  InternetHandle connection(InternetOpenUrl(session.get(), url, nullptr, 0, INTERNET_FLAG_DONT_CACHE, 0), InternetCloseHandle);
+  DWORD bytes_read = 0;
+  if (!connection || !InternetReadFile(connection.get(), GetBuffer(), GetBufferSize(), &bytes_read)) {
+    return 0;
+  }
+  return bytes_read;
 }
 
+DWORD CEHTTPReader::SaveInternetFileToDisk(LPCWSTR url, LPCWSTR path) {
+  InternetHandle session(InternetOpen(GetUserAgent(), INTERNET_OPEN_TYPE_PRECONFIG, nullptr, nullptr, 0), InternetCloseHandle);
+  if (!session) {
+    return 0;
+  }
+  InternetHandle connection(InternetOpenUrl(session.get(), url, nullptr, 0, INTERNET_FLAG_DONT_CACHE, 0), InternetCloseHandle);
+  if (!connection) {
+    return 0;
+  }
+  CEFile file;
+  if (!file.Open(path, CEFile::eModeReadWrite | CEFile::eModeCreate | CEFile::eModeNoTruncate) || !file.SetLength(0)) {
+    return 0;
+  }
+  std::vector<BYTE> buffer(8192);
+  DWORD total = 0;
+  for (;;) {
+    DWORD bytes_read = 0;
+    if (!InternetReadFile(connection.get(), buffer.data(), static_cast<DWORD>(buffer.size()), &bytes_read)) {
+      return 0;
+    }
+    if (bytes_read == 0) {
+      return total;
+    }
+    DWORD written = 0;
+    if (total > MAXDWORD - bytes_read || !file.Write(buffer.data(), bytes_read, &written) || written != bytes_read) {
+      return 0;
+    }
+    total += bytes_read;
+  }
+}

@@ -2,7 +2,7 @@
 // CEHTTPReader.h: interface for the CEHTTPReader class.
 #pragma once
 
-#include "CEMemoryBuffer.h"
+#include <vector>
 
 class CEHTTPReader
 {
@@ -25,27 +25,27 @@ public:
 
   void FreeBuffer()
   {
-    m_ceBuffer.FreeBuffer();
+    buffer_.clear();
   }
 
   void AllocateBuffer( DWORD l_dwordSize )
   {
-    m_ceBuffer.AllocateBuffer( l_dwordSize );
+    buffer_.assign(static_cast<size_t>(l_dwordSize) + 1, 0);
   }
 
   LPBYTE GetBuffer()
   {
-    return m_ceBuffer.GetBuffer();
+    return GetBufferSize() == 0 ? nullptr : buffer_.data();
   }
 
   DWORD GetBufferSize()
   {
-    return m_ceBuffer.GetBufferSize();
+    return buffer_.empty() ? 0 : static_cast<DWORD>(buffer_.size() - 1);
   }
 
 protected:
 
-  CEMemoryBuffer m_ceBuffer;
+  std::vector<BYTE> buffer_;
   CString m_csUserAgent;
 
 };

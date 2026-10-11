@@ -18,10 +18,10 @@ ItemsContainer::~ItemsContainer()
 DWORD64 ItemsContainer::GetFilesSize()
 {
   DWORD64 l_dword64Size = 0;
-  int l_intCount = m_caRootFolders.GetSize();
+  int l_intCount = GetSize();
   for ( int cnt = 0; cnt < l_intCount; cnt++ )
   {
-    l_dword64Size += m_caRootFolders[ cnt ]->GetSize();
+    l_dword64Size += root_folders_[ cnt ]->GetSize();
   }
   return l_dword64Size;
 }
@@ -29,10 +29,10 @@ DWORD64 ItemsContainer::GetFilesSize()
 DWORD64 ItemsContainer::GetMostHighSize()
 {
   DWORD64 l_dword64Size = 0;
-  int l_intCount = m_caRootFolders.GetSize();
+  int l_intCount = GetSize();
   for ( int cnt = 0; cnt < l_intCount; cnt++ )
   {
-    m_caRootFolders[ cnt ]->GetMostHighSize( &l_dword64Size );
+    root_folders_[ cnt ]->GetMostHighSize( &l_dword64Size );
   }
   return l_dword64Size;
 }
@@ -40,10 +40,10 @@ DWORD64 ItemsContainer::GetMostHighSize()
 DWORD64 ItemsContainer::GetTypesCount( const TYPE_ITEM entryType )
 {
   DWORD64 l_dword64Count = 0;
-  int l_intCount = m_caRootFolders.GetSize();
+  int l_intCount = GetSize();
   for ( int cnt = 0; cnt < l_intCount; cnt++ )
   {
-    l_dword64Count += m_caRootFolders[ cnt ]->GetTypesCount( entryType );
+    l_dword64Count += root_folders_[ cnt ]->GetTypesCount( entryType );
   }
   return l_dword64Count;
 }
@@ -66,8 +66,9 @@ void ItemsContainer::AddFoldersContainer( LPFOLDERSCONTAINER containerPtr, BOOL 
 
 void ItemsContainer::AddFolder( LPFOLDER lp_ceFolder, BOOL l_boolEnum )
 {
-  LPITEMROOT itemRootPtr = new ItemRoot;
-  m_caRootFolders.Add( itemRootPtr );
+  std::unique_ptr<ItemRoot> item(new ItemRoot);
+  ItemRoot* itemRootPtr = item.get();
+  root_folders_.push_back(std::move(item));
   itemRootPtr->SetUp( lp_ceFolder, l_boolEnum );
 }
 

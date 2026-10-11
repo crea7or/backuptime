@@ -5,14 +5,14 @@
 
 #include "stdafx.h"
 
-LPCORE mp_ceCore;
+std::unique_ptr<CoreObject> core_instance;
 
 void NewCore()
 {
-  mp_ceCore = new CoreObject;
+  core_instance.reset(new CoreObject);
 }
 
 void DeleteCore()
 {
-  delete mp_ceCore;
+  core_instance.reset();
 }

@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup>
     <Filter Include="Source Files">
@@ -127,12 +127,6 @@
       <Filter>System Classes</Filter>
     </ClCompile>
     <ClCompile Include="CEHelper.cpp">
-      <Filter>System Classes</Filter>
-    </ClCompile>
-    <ClCompile Include="CEMemoryBuffer.cpp">
-      <Filter>System Classes</Filter>
-    </ClCompile>
-    <ClCompile Include="CEMMtimer.cpp">
       <Filter>System Classes</Filter>
     </ClCompile>
     <ClCompile Include="AboutDlg.cpp">
@@ -440,9 +434,6 @@
     <ClInclude Include="CHyperLink.h">
       <Filter>Controls Classes</Filter>
     </ClInclude>
-    <ClInclude Include="CECriticalSection.h">
-      <Filter>System Classes</Filter>
-    </ClInclude>
     <ClInclude Include="CEError.h">
       <Filter>System Classes</Filter>
     </ClInclude>
@@ -456,21 +447,6 @@
       <Filter>System Classes</Filter>
     </ClInclude>
     <ClInclude Include="CEHelper.h">
-      <Filter>System Classes</Filter>
-    </ClInclude>
-    <ClInclude Include="CEMemoryBuffer.h">
-      <Filter>System Classes</Filter>
-    </ClInclude>
-    <ClInclude Include="CEMMtimer.h">
-      <Filter>System Classes</Filter>
-    </ClInclude>
-    <ClInclude Include="CEOArray.h">
-      <Filter>System Classes</Filter>
-    </ClInclude>
-    <ClInclude Include="CEPtrArray.h">
-      <Filter>System Classes</Filter>
-    </ClInclude>
-    <ClInclude Include="CEPtrAutoArray.h">
       <Filter>System Classes</Filter>
     </ClInclude>
     <ClInclude Include="AboutDlg.h">

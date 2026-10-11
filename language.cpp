@@ -1,5 +1,7 @@
 // Document modified at : Saturday, May 15, 2010 1:33:18 AM , by user : Pavel Sokolov , from computer : CREA7OR
 #include "stdafx.h"
+#include <algorithm>
+
 #include "language.h"
 #include "CEFile.h"
 
@@ -21,79 +23,61 @@ Language::Language( LPCWSTR lp_strPath )
 Language::~Language()
 {}
 
-BOOL Language::LoadLanguage()
-{
-  while ( !m_boolLoaded )
-  {
-    DWORD l_dwordFileSize;
-    DWORD l_dwordReadSize;
-    LPBYTE	lp_byteLanguageFile;
-    LPBYTE	lp_byteLanguageBuffer;
-    CString l_csData;
-    ELanguageLine* lp_stLanguageLine;
-    CStringArray l_csaLines;
-    CEFile l_ceLngFile;
-
-    if ( !l_ceLngFile.Open( m_csLanguagePath, CEFile::eModeRead ))
-    {
-      break;
+BOOL Language::LoadLanguage() {
+  if (m_boolLoaded) {
+    return TRUE;
+  }
+  CEFile file;
+  if (!file.Open(m_csLanguagePath, CEFile::eModeRead)) {
+    return FALSE;
+  }
+  const DWORD64 size = file.GetLength();
+  if (size < 8 || size > 0xFFFFF || size % sizeof(wchar_t) != 0) {
+    return FALSE;
+  }
+  std::vector<wchar_t> buffer(static_cast<size_t>(size / sizeof(wchar_t)) + 1, 0);
+  DWORD bytes_read = 0;
+  if (!file.Read(buffer.data(), static_cast<DWORD>(size), &bytes_read) || bytes_read != size || buffer[0] != 0xFEFF) {
+    return FALSE;
+  }
+  std::vector<CString> text_lines;
+  if (MakeArrayOfLines(&text_lines, buffer.data() + 1, static_cast<DWORD>(size - sizeof(wchar_t))) <= 4) {
+    return FALSE;
+  }
+  m_csLanguageName = text_lines[0];
+  std::vector<ELanguageLine> parsed_lines;
+  parsed_lines.reserve(text_lines.size());
+  for (const CString& text : text_lines) {
+    ELanguageLine line;
+    if (ParseLine(text, line.m_byteHigh, line.m_byteLow)) {
+      line.m_csData = text.Mid(7);
+      parsed_lines.push_back(std::move(line));
     }
-    l_dwordFileSize = DWORD( l_ceLngFile.GetLength());
-    if (( l_dwordFileSize > 0xFFFFF ) || ( l_dwordFileSize < 8 ))
-    {
-      break;
-    }
-
-    lp_byteLanguageFile = LPBYTE( malloc( l_dwordFileSize + 1 ));
-    memset( lp_byteLanguageFile, 0, ( l_dwordFileSize + 1 ));
-
-    lp_byteLanguageBuffer = lp_byteLanguageFile;
-    if ( l_ceLngFile.Read( lp_byteLanguageFile, l_dwordFileSize, &l_dwordReadSize ))
-    {
-      if ( lp_byteLanguageFile[ 0 ] == 0xFF && lp_byteLanguageFile[ 1 ] == 0xFE )
-      {
-        lp_byteLanguageBuffer += 2;
-        l_dwordFileSize -= 2;
-
-        if ( MakeArrayOfLines( &l_csaLines, LPCWSTR( lp_byteLanguageBuffer ), l_dwordFileSize ) > 4 )
-        {
-          m_csLanguageName = l_csaLines.GetAt( 0 ); // First string is language name
-          for ( int l_intSize = 0; l_intSize < l_csaLines.GetSize(); l_intSize++ )
-          {
-            lp_stLanguageLine = new  ELanguageLine;
-            l_csData = l_csaLines.GetAt( l_intSize );
-            if ( ParseLine( l_csData, lp_stLanguageLine->m_byteHigh, lp_stLanguageLine->m_byteLow ))
-            {
-              lp_stLanguageLine->m_csData = l_csData.Mid( 7, ( l_csData.GetLength() - 7 ));
-              m_caLines.Add( lp_stLanguageLine );
-            }
-            else
-            {
-              delete lp_stLanguageLine;
-            }
-          }
-
-          m_boolLoaded = TRUE;
-        } // MakeArrayOfLines
-      } // not an unicode
-    }
-
-    free( lp_byteLanguageFile );
-
-  } // while
-  return m_boolLoaded;
+  }
+  std::vector<std::pair<WORD, size_t>> index;
+  index.reserve(parsed_lines.size());
+  for (size_t i = 0; i < parsed_lines.size(); ++i) {
+    const auto& line = parsed_lines[i];
+    index.push_back(std::make_pair(static_cast<WORD>((line.m_byteHigh << 8) | line.m_byteLow), i));
+  }
+  // The original index breaks duplicate-ID ties, keeping the first file entry.
+  std::sort(index.begin(), index.end());
+  lines_.swap(parsed_lines);
+  line_index_.swap(index);
+  m_boolLoaded = TRUE;
+  return TRUE;
 }
 
 BOOL Language::UnloadLanguage()
 {
   BOOL result = FALSE;
-  m_caLines.SelfRemoveAll();
-  m_caLines.FreeExtra();
+  lines_.clear();
+  line_index_.clear();
   m_boolLoaded = FALSE;
   return result;
 }
 
-int Language::MakeArrayOfLines( CStringArray* lp_csaLineArray, LPCWSTR lp_strText, DWORD l_dwordSizeInBytes )
+int Language::MakeArrayOfLines( std::vector<CString>* lp_csaLineArray, LPCWSTR lp_strText, DWORD l_dwordSizeInBytes )
 {
   CString l_csLine;
   TCHAR l_tChar;
@@ -109,55 +93,50 @@ int Language::MakeArrayOfLines( CStringArray* lp_csaLineArray, LPCWSTR lp_strTex
     {
       if ( !l_csLine.IsEmpty())
       {
-        lp_csaLineArray->Add( l_csLine );
+        lp_csaLineArray->push_back( l_csLine );
         l_csLine.Empty();
       }
     }
   }
   if ( l_csLine.IsEmpty() == FALSE )
   {
-    lp_csaLineArray->Add( l_csLine );
+    lp_csaLineArray->push_back( l_csLine );
   }
-  return static_cast< int >( lp_csaLineArray->GetSize());
+  return static_cast< int >( lp_csaLineArray->size());
 }
 
 int Language::GetLinesCount()
 {
-  return static_cast< int >( m_caLines.GetSize());
+  return static_cast< int >( lines_.size());
 }
 
-BOOL Language::GetString( const BYTE l_byteHigh, const BYTE l_byteLow, CString* lp_csResult )
-{
-  ELanguageLine* lp_stLanguageLine;
-  for ( int l_intIter = 0; l_intIter < m_caLines.GetSize(); l_intIter++ )
-  {
-    lp_stLanguageLine = m_caLines.GetAt( l_intIter );
-    if ( lp_stLanguageLine->m_byteHigh == l_byteHigh && lp_stLanguageLine->m_byteLow == l_byteLow )
-    {
-      *lp_csResult = LPCWSTR( lp_stLanguageLine->m_csData );
-      return TRUE;
-    }
+BOOL Language::GetString(const BYTE high, const BYTE low, CString* result) {
+  const WORD key = static_cast<WORD>((high << 8) | low);
+  const auto found = std::lower_bound(line_index_.begin(), line_index_.end(), std::make_pair(key, size_t(0)));
+  if (found == line_index_.end() || found->first != key) {
+    return FALSE;
   }
-  return FALSE;
+  *result = lines_[found->second].m_csData;
+  return TRUE;
 }
 
-BYTE Language::GetArray( const BYTE l_byteHigh, CMenu* lp_cMenu, CStringArray* lp_csResultArray )
+BYTE Language::GetArray( const BYTE l_byteHigh, CMenu* lp_cMenu, std::vector<CString>* lp_csResultArray )
 {
   BYTE l_byteItemsAdded = 0;
   UINT	l_uintMenuFlag;
   ELanguageLine* lp_stLanguageLine;
   if ( lp_csResultArray != NULL )
   {
-    lp_csResultArray->RemoveAll();
+    lp_csResultArray->clear();
   }
-  for ( int l_intIter = 0; l_intIter < m_caLines.GetSize(); l_intIter++ )
+  for ( size_t l_intIter = 0; l_intIter < lines_.size(); l_intIter++ )
   {
-    lp_stLanguageLine = m_caLines.GetAt( l_intIter );
+    lp_stLanguageLine = &lines_[l_intIter];
     if ( lp_stLanguageLine->m_byteHigh == l_byteHigh )
     {
       if ( lp_csResultArray != NULL )
       {
-        lp_csResultArray->Add( lp_stLanguageLine->m_csData );
+        lp_csResultArray->push_back( lp_stLanguageLine->m_csData );
       }
       else
       {

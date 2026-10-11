@@ -658,7 +658,7 @@ BOOL CEFile::RemoveFolder( LPCWSTR lpszFolderName )
   return result;
 }
 
-int CEFile::GetFilesByMask( CStringArray* lp_csaNames, LPCWSTR lp_strPath, BOOL l_boolFodlers )
+int CEFile::GetFilesByMask( std::vector<CString>* lp_csaNames, LPCWSTR lp_strPath, BOOL l_boolFodlers )
 {
   CString l_csCurrentDir;
   BOOL l_boolDir = FALSE;
@@ -681,7 +681,7 @@ int CEFile::GetFilesByMask( CStringArray* lp_csaNames, LPCWSTR lp_strPath, BOOL 
     {
       if ( _tcscmp( l_stFindFileData.cFileName, _T( "." )) != 0 && _tcscmp( l_stFindFileData.cFileName, _T( ".." )) != 0 )
       {
-        lp_csaNames->Add( l_stFindFileData.cFileName );
+        lp_csaNames->push_back( l_stFindFileData.cFileName );
       }
     }
     if ( !FindNextFile( l_hHandle, &l_stFindFileData ))
@@ -690,7 +690,7 @@ int CEFile::GetFilesByMask( CStringArray* lp_csaNames, LPCWSTR lp_strPath, BOOL 
     }
   }
   FindClose( l_hHandle );
-  return lp_csaNames->GetSize();
+  return lp_csaNames->size();
 }
 
 BOOL CEFile::GetCurrentFolder( CString* lp_csString )

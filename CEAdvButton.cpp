@@ -26,12 +26,12 @@ END_MESSAGE_MAP()
 
 void CEAdvButton::AddControlToList( const int l_intID )
 {
-  m_caIDs.Add( l_intID );
+  m_caIDs.push_back(l_intID);
 }
 
 void CEAdvButton::ClearList()
 {
-  m_caIDs.RemoveAll();
+  m_caIDs.clear();
 }
 
 void CEAdvButton::SetCheck( const int l_intCheck )
@@ -69,10 +69,10 @@ void CEAdvButton::EnableList( BOOL l_boolEnable )
       l_boolEnable = TRUE;
     }
   }
-  int l_intSize = m_caIDs.GetSize();
-  for ( int cnt = 0; cnt < l_intSize; cnt++ )
+  size_t l_intSize = m_caIDs.size();
+  for ( size_t cnt = 0; cnt < l_intSize; cnt++ )
   {
-    mfcWndPtr = GetParent()->GetDlgItem( m_caIDs.GetAt( cnt ));
+    mfcWndPtr = GetParent()->GetDlgItem( m_caIDs[cnt]);
     mfcWndPtr->EnableWindow( l_boolEnable );
     if ( m_boolMonitorAdvButtonsInside )
     {

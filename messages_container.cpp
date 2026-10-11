@@ -1,5 +1,6 @@
 // Document modified at : Wednesday, March 25, 2009 12:35:14 AM , by user : Pavel Sokolov , from computer : CREA7OR
 #include "stdafx.h"
+#include <algorithm>
 #include "messages_container.h"
 #include "message_dialog.h"
 
@@ -26,43 +27,41 @@ LPENTRY MessagesContainer::GetNew( const TYPE_ENTRY entryType )
 
 void MessagesContainer::CleanUp( const LPELISTCTRL lp_mfcList )
 {
-  m_ceCriticalSection.Enter();
+  std::lock_guard<std::recursive_mutex> lock(mutex_);
 
-  while ( Core()->GetSystemSet()->entriesInLog < entries.GetSize())
-  {
-    if ( entries.GetAt( 0 )->GetListItem() != -1 )
-    {
-      lp_mfcList->CtrlDeleteItem( entries.GetAt( 0 ));
-    }
-    entries.SelfRemoveAt( 0 );
-    if ( m_intLastIndex > 0 )
-    {
-      m_intLastIndex--;
+  const int limit = std::max(0, Core()->GetSystemSet()->entriesInLog);
+  const int removed = std::max(0, GetEntriesCount() - limit);
+  for (int i = 0; i < removed; ++i) {
+    if (entries[i]->GetListItem() != -1) {
+      lp_mfcList->CtrlDeleteItem(entries[i].get());
     }
   }
+  entries.erase(entries.begin(), entries.begin() + removed);
+  m_intLastIndex = std::max(0, m_intLastIndex - removed);
+  entry_iterator_ = entry_iterator_ > static_cast<size_t>(removed) ? entry_iterator_ - removed : 0;
 
-  m_ceCriticalSection.Exit();
+
 }
 
 void MessagesContainer::AutoAdd( const LPELISTCTRL lp_mfcList )
 {
-  m_ceCriticalSection.Enter();
+  std::lock_guard<std::recursive_mutex> lock(mutex_);
 
-  if (( IsUpdated()) && ( m_intLastIndex < entries.GetSize()))
+  if (( IsUpdated()) && ( m_intLastIndex < GetEntriesCount()))
   {
-    for ( int cnt = m_intLastIndex; cnt < entries.GetSize(); cnt++ )
+    for ( int cnt = m_intLastIndex; cnt < GetEntriesCount(); cnt++ )
     {
-      if ( entries.GetAt( cnt )->GetListItem() == -1 )
+      if ( entries[cnt].get()->GetListItem() == -1 )
       {
-        lp_mfcList->CtrlAddItem( entries.GetAt( cnt ));
+        lp_mfcList->CtrlAddItem( entries[cnt].get());
       }
     }
     lp_mfcList->MakeLastVisible();
     ResetUpdated();
-    m_intLastIndex = entries.GetSize();
+    m_intLastIndex = GetEntriesCount();
   }
 
-  m_ceCriticalSection.Exit();
+
 }
 
 void MessagesContainer::AddListCtrlColumns( CEListCtrl* listCtrlPtr, const BOOL /*twoColumns */ )
@@ -97,13 +96,13 @@ void MessagesContainer::SetColumnsWidth( LPELISTCTRL listCtrlPtr, int l_intWidth
 
 void MessagesContainer::AddMessage( LPCWSTR lp_strMessage, const TYPE_MESSAGE_ICON entryType )
 {
-  m_ceCriticalSection.Enter();
+  std::lock_guard<std::recursive_mutex> lock(mutex_);
 
   LPMESSAGE lp_ceMessage = new Message( lp_strMessage );
   lp_ceMessage->SetIcon( entryType );
   if ( IsUpdated() == FALSE )
   {
-    m_intLastIndex = entries.GetSize();
+    m_intLastIndex = GetEntriesCount();
   }
   AddEntry( lp_ceMessage );
 
@@ -123,5 +122,5 @@ void MessagesContainer::AddMessage( LPCWSTR lp_strMessage, const TYPE_MESSAGE_IC
   }
 
   m_boolUpdated = TRUE;
-  m_ceCriticalSection.Exit();
+
 }

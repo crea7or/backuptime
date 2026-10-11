@@ -2,6 +2,8 @@
 // CERichEditMemoryStorage.h: interface for the CERichEditMemoryStorage class.
 #pragma once
 
+#include <vector>
+
 class CERichEditMemoryStorage : public EDITSTREAM
 {
 public:
@@ -25,12 +27,13 @@ public:
 
   void SetBuffer( LPBYTE lp_byteBuffer )
   {
+    owned_buffer_.clear();
     mp_byteBuffer = lp_byteBuffer;
   }
 
   LPBYTE GetBuffer()
   {
-    return mp_byteBuffer;
+    return owned_buffer_.empty() ? mp_byteBuffer : owned_buffer_.data();
   }
 
   void SetBufferSize( DWORD l_dwordBufferSize )
@@ -58,6 +61,7 @@ protected:
   DWORD m_dwordCopied;
   DWORD m_dwordBufferSize;
   LPBYTE mp_byteBuffer;
+  std::vector<BYTE> owned_buffer_;
 };
 
 typedef CERichEditMemoryStorage* LPRICHEDITMEMORYSTORAGE;

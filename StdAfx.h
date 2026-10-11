@@ -38,13 +38,13 @@ typedef CString* LPSTRING;
 typedef CWinThread* LPWINTHREAD;
 #define BOX AfxMessageBox
 
-#include "CEPtrAutoArray.h"
-#include "CECriticalSection.h"
+
+
 #include "CEGetFromDll.h"
 #include "CEHelper.h"
 #include "CEFileError.h"
 #include "CEFile.h"
-#include "CEOArray.h"
+
 #include "core_object.h"
 
 #pragma message( "Linking Ws2_32.lib" )
@@ -61,7 +61,7 @@ typedef CWinThread* LPWINTHREAD;
 #include "CEDialog.h"
 
 #include "CERichEditCtrl.h"
-#include "CEMMtimer.h"
+#include <mmsystem.h>
 
 #include "string_utils.h"
 #include "picojson_utils.h"
@@ -70,10 +70,10 @@ typedef CWinThread* LPWINTHREAD;
 #define MSG_SHOWWINDOW ( WM_USER + 101 )
 #define MSG_MESSAGE_DELETE_ENRTY ( WM_USER + 102 )
 
-extern LPCORE mp_ceCore;
+extern std::unique_ptr<CoreObject> core_instance;
 inline LPCORE Core()
 {
-  return mp_ceCore;
+  return core_instance.get();
 };
 
 void NewCore();

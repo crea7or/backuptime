@@ -12,12 +12,16 @@ static char THIS_FILE[] = __FILE__;
 
 Job::Job()
 {
-  m_boolActive = FALSE;
-  mp_mfcWinThread = NULL;
+  active_ = false;
+
 }
 
 Job::~Job()
-{}
+{
+  if (thread_) {
+    WaitForSingleObject(thread_->m_hThread, INFINITE);
+  }
+}
 
 void Job::SetSchedule( Schedule* schedulePtr )
 {
@@ -33,12 +37,12 @@ const ActionsContainer* Job::GetActions() const
 
 void Job::SetActive( const BOOL l_boolActive )
 {
-  m_boolActive = l_boolActive;
+  active_.store(l_boolActive != FALSE);
 }
 
 BOOL Job::GetActive()
 {
-  return m_boolActive;
+  return active_.load() ? TRUE : FALSE;
 }
 
 LPCWSTR Job::GetScheduleName() const
@@ -53,12 +57,12 @@ void Job::StartActions()
 
 void Job::SetThreadClass( CWinThread* lp_mfcThread )
 {
-  mp_mfcWinThread = lp_mfcThread;
+  thread_.reset(lp_mfcThread);
 }
 
 CWinThread* Job::GetThreadClass()
 {
-  return mp_mfcWinThread;
+  return thread_.get();
 }
 
 EVENT_RESULT* Job::GetEventResult()

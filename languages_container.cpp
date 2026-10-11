@@ -21,41 +21,40 @@ BOOL LanguagesContainer::GetLanguagesList()
 {
   BOOL result = FALSE;
   CString l_csPath;
-  CStringArray l_csaLNGfilesArray;
+  std::vector<CString> l_csaLNGfilesArray;
   LPLANGUAGE lp_ceLanguage;
-  m_caLanguages.SelfRemoveAll();
+  mp_ceLanguage = nullptr;
+  languages_.clear();
   CEFile::GetFilesByMask( &l_csaLNGfilesArray, _T( "Languages\\*.language" ));
   CEFile l_ceLngFile;
-  for ( int l_intIter = 0; l_intIter < l_csaLNGfilesArray.GetSize(); l_intIter++ )
+  for ( int l_intIter = 0; l_intIter < l_csaLNGfilesArray.size(); l_intIter++ )
   {
     CEFile::GetCurrentFolder( &l_csPath );
     CEHelper::CompleteSlash( &l_csPath );
     l_csPath += _T( "Languages\\" );
-    l_csPath += l_csaLNGfilesArray.GetAt( l_intIter );
-    lp_ceLanguage = new Language( l_csPath );
+    l_csPath += l_csaLNGfilesArray[l_intIter];
+    std::unique_ptr<Language> language(new Language(l_csPath));
+    lp_ceLanguage = language.get();
     if ( lp_ceLanguage->LoadLanguage())
     {
-      m_caLanguages.Add( lp_ceLanguage );
+      languages_.push_back(std::move(language));
       lp_ceLanguage->UnloadLanguage();
       result = TRUE;
     }
-    else
-    {
-      delete lp_ceLanguage;
-    }
+
   }
   return result;
 }
 
-BOOL LanguagesContainer::GetNames( CStringArray* lp_csaNames )
+BOOL LanguagesContainer::GetNames( std::vector<CString>* lp_csaNames )
 {
   BOOL result = FALSE;
-  lp_csaNames->RemoveAll();
+  lp_csaNames->clear();
   LPLANGUAGE lp_ceLanguage;
-  for ( int l_intIter = 0; l_intIter < m_caLanguages.GetSize(); l_intIter++ )
+  for ( size_t l_intIter = 0; l_intIter < languages_.size(); l_intIter++ )
   {
-    lp_ceLanguage = m_caLanguages.GetAt( l_intIter );
-    lp_csaNames->Add( lp_ceLanguage->GetName());
+    lp_ceLanguage = languages_[l_intIter].get();
+    lp_csaNames->push_back( lp_ceLanguage->GetName());
     result = TRUE;
   }
   return result;
@@ -65,9 +64,9 @@ BOOL LanguagesContainer::ActivateLanguage( LPCWSTR l_strLanguageName )
 {
   BOOL result = FALSE;
   LPLANGUAGE lp_ceLanguage;
-  for ( int l_intIter = 0; l_intIter < m_caLanguages.GetSize(); l_intIter++ )
+  for ( size_t l_intIter = 0; l_intIter < languages_.size(); l_intIter++ )
   {
-    lp_ceLanguage = m_caLanguages.GetAt( l_intIter );
+    lp_ceLanguage = languages_[l_intIter].get();
     if ( lp_ceLanguage->GetName().CompareNoCase( l_strLanguageName ) == 0 )
     {
       mp_ceLanguage = lp_ceLanguage;
@@ -129,21 +128,21 @@ BOOL LanguagesContainer::GetString( const BYTE l_byteHigh, const BYTE l_byteLow,
 BOOL LanguagesContainer::GetCombobox( const BYTE l_byteHigh, CComboBox* lp_mfcCombobox )
 {
   BOOL result = FALSE;
-  CStringArray l_csArr;
+  std::vector<CString> l_csArr;
 
   result = mp_ceLanguage->GetArray( l_byteHigh, NULL, &l_csArr );
-  if ( result && l_csArr.GetSize() > 0 )
+  if ( result && l_csArr.size() > 0 )
   {
-    int l_intSize = l_csArr.GetSize();
+    int l_intSize = l_csArr.size();
     for ( int l_intInd = 0; l_intInd < l_intSize; l_intInd++ )
     {
-      lp_mfcCombobox->AddString( l_csArr.GetAt( l_intInd ));
+      lp_mfcCombobox->AddString( l_csArr[l_intInd]);
     }
   }
   return result;
 }
 
-BOOL  LanguagesContainer::GetArray( const BYTE l_byteHigh, CStringArray* lp_csResultArray )
+BOOL  LanguagesContainer::GetArray( const BYTE l_byteHigh, std::vector<CString>* lp_csResultArray )
 {
   return mp_ceLanguage->GetArray( l_byteHigh, NULL, lp_csResultArray );
 }

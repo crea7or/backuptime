@@ -1,6 +1,8 @@
 // Document modified at : Monday, March 22, 2010 2:48:34 AM , by user : Pavel Sokolov , from computer : CREA7OR
 #pragma once
 
+#include <vector>
+
 #include <afxtempl.h>
 
 class CEAdvButton : public CButton
@@ -50,7 +52,7 @@ protected:
   afx_msg BOOL OnClicked();
   //}}AFX_MSG
 
-  CArray < int, int > m_caIDs;
+  std::vector<int> m_caIDs;
 
   DECLARE_MESSAGE_MAP()
 };

@@ -3,6 +3,9 @@
 #include "stdafx.h"
 #include "CERichEditMemoryStorage.h"
 
+#include <algorithm>
+#include <stdexcept>
+
 #ifdef _DEBUG
 #undef THIS_FILE
 static char THIS_FILE[] = __FILE__;
@@ -32,78 +35,74 @@ CERichEditMemoryStorage::CERichEditMemoryStorage( LPBYTE lp_byteBuffer, DWORD l_
 CERichEditMemoryStorage::~CERichEditMemoryStorage()
 {}
 
-void CERichEditMemoryStorage::ClearValues()
-{
-  SetBuffer( NULL );
-  SetBufferSize( 0 );
-  SetCopiedSize( 0 );
-}
-
-void CERichEditMemoryStorage::ClearBuffer()
-{
-  if ( GetBuffer() != NULL )
-  {
-    free( GetBuffer());
-    SetBuffer( NULL );
-  }
-  SetBufferSize( 0 );
-}
-
-void CERichEditMemoryStorage::AllocateBuffer( DWORD l_dwordMessageTextSize )
-{
+void CERichEditMemoryStorage::ClearValues() {
   ClearBuffer();
-  SetBuffer( LPBYTE( malloc( l_dwordMessageTextSize )));
-  SetBufferSize( l_dwordMessageTextSize );
-  memset( GetBuffer(), 0, GetBufferSize());
+  SetCopiedSize(0);
 }
 
-void CERichEditMemoryStorage::AddBuffer( LPBYTE lp_byteBufferToAdd, DWORD l_dwordAddBufferSize )
-{
-  LPBYTE lp_bytePtr;
-  DWORD l_dwordOldBufferSize;
-  if ( GetBuffer() != NULL )
-  {
-    l_dwordOldBufferSize = GetBufferSize();
-    SetBuffer( LPBYTE( realloc( GetBuffer(), l_dwordAddBufferSize + GetBufferSize())));
-    SetBufferSize( GetBufferSize() + l_dwordAddBufferSize );
-
-    lp_bytePtr = GetBuffer() + l_dwordOldBufferSize;
-    memcpy( lp_bytePtr, lp_byteBufferToAdd, l_dwordAddBufferSize );
-  }
-  else
-  {
-    AllocateBuffer( l_dwordAddBufferSize );
-    memcpy( GetBuffer(), lp_byteBufferToAdd, l_dwordAddBufferSize );
-  }
+void CERichEditMemoryStorage::ClearBuffer() {
+  owned_buffer_.clear();
+  mp_byteBuffer = nullptr;
+  SetBufferSize(0);
+  SetCopiedSize(0);
 }
 
-DWORD CERichEditMemoryStorage::OutCallback( DWORD_PTR l_dwordCookie, LPBYTE lp_byteBuffer, LONG l_longBytes, LONG * lp_longWritten )
-{
-  CERichEditMemoryStorage* lp_ceMemoryStorage = reinterpret_cast< CERichEditMemoryStorage* >( l_dwordCookie );
-  lp_ceMemoryStorage->AddBuffer( lp_byteBuffer, l_longBytes );
-  *lp_longWritten = l_longBytes;
+void CERichEditMemoryStorage::AllocateBuffer(DWORD size) {
+  owned_buffer_.assign(size, 0);
+  mp_byteBuffer = nullptr;
+  SetBufferSize(size);
+  SetCopiedSize(0);
+}
+
+void CERichEditMemoryStorage::AddBuffer(LPBYTE buffer, DWORD size) {
+  if (GetBufferSize() > MAXDWORD - size) {
+    throw std::length_error("RichEdit stream exceeds the supported size");
+  }
+  if (size == 0) {
+    return;
+  }
+  if (mp_byteBuffer != nullptr && owned_buffer_.empty()) {
+    owned_buffer_.assign(mp_byteBuffer, mp_byteBuffer + GetBufferSize());
+    mp_byteBuffer = nullptr;
+  }
+  owned_buffer_.insert(owned_buffer_.end(), buffer, buffer + size);
+  SetBufferSize(static_cast<DWORD>(owned_buffer_.size()));
+}
+
+DWORD CALLBACK CERichEditMemoryStorage::OutCallback(DWORD_PTR cookie, LPBYTE buffer, LONG bytes, LONG* written) {
+  if (written == nullptr || bytes < 0 || (bytes > 0 && buffer == nullptr) || cookie == 0) {
+    return ERROR_INVALID_PARAMETER;
+  }
+  *written = 0;
+  auto* storage = reinterpret_cast<CERichEditMemoryStorage*>(cookie);
+  try {
+    storage->AddBuffer(buffer, static_cast<DWORD>(bytes));
+  } catch (const std::bad_alloc&) {
+    return ERROR_NOT_ENOUGH_MEMORY;
+  } catch (const std::length_error&) {
+    return ERROR_BUFFER_OVERFLOW;
+  }
+  *written = bytes;
   return 0;
 }
 
-DWORD CERichEditMemoryStorage::InCallback( DWORD_PTR l_dwordCookie, LPBYTE lp_byteBuffer, LONG l_longBytes, LONG * lp_longWritten )
-{
-  CERichEditMemoryStorage* lp_ceMemoryStorage = reinterpret_cast< CERichEditMemoryStorage* >( l_dwordCookie );
-  DWORD l_dwordCopied = lp_ceMemoryStorage->GetBufferSize() - lp_ceMemoryStorage->GetCopiedSize();
-  LPBYTE lp_byteFrom = lp_ceMemoryStorage->GetBuffer() + lp_ceMemoryStorage->GetCopiedSize();
-  if ( l_dwordCopied > DWORD( l_longBytes ))
-  {
-    l_dwordCopied = l_longBytes;
+DWORD CALLBACK CERichEditMemoryStorage::InCallback(DWORD_PTR cookie, LPBYTE buffer, LONG bytes, LONG* written) {
+  if (written == nullptr || bytes < 0 || (bytes > 0 && buffer == nullptr) || cookie == 0) {
+    return ERROR_INVALID_PARAMETER;
   }
-
-  if ( l_dwordCopied )
-  {
-    memcpy( lp_byteBuffer, lp_byteFrom, l_dwordCopied );
+  *written = 0;
+  auto* storage = reinterpret_cast<CERichEditMemoryStorage*>(cookie);
+  if (storage->GetCopiedSize() > storage->GetBufferSize()) {
+    return ERROR_INVALID_DATA;
   }
-
-  *lp_longWritten = l_dwordCopied;
-
-  l_dwordCopied += lp_ceMemoryStorage->GetCopiedSize();
-  lp_ceMemoryStorage->SetCopiedSize( l_dwordCopied );
-
+  DWORD copied = std::min(storage->GetBufferSize() - storage->GetCopiedSize(), static_cast<DWORD>(bytes));
+  if (copied > 0) {
+    if (storage->GetBuffer() == nullptr) {
+      return ERROR_INVALID_DATA;
+    }
+    memcpy(buffer, storage->GetBuffer() + storage->GetCopiedSize(), copied);
+  }
+  *written = static_cast<LONG>(copied);
+  storage->SetCopiedSize(storage->GetCopiedSize() + copied);
   return 0;
 }

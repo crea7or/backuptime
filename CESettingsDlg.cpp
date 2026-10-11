@@ -89,7 +89,7 @@ BOOL CESettingsDlg::OnInitDialog()
 
   Core()->GetLanguage()->OnInitWindow( this, gControls00C );
 
-  CStringArray l_csaLanguages;
+  std::vector<CString> l_csaLanguages;
   Core()->GetLanguage()->GetNames( &l_csaLanguages );
   CEHelper::ArrayToCombo( &m_mfcLanguageCtrl, &l_csaLanguages );
   m_mfcLanguageCtrl.SelectString( -1, Core()->GetInterfaceSet()->m_csLanguage );

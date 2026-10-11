@@ -1,6 +1,8 @@
 // Document modified at : Sunday, May 16, 2010 3:54:48 AM , by user : Pavel Sokolov , from computer : CREA7OR
 #include "stdafx.h"
 #include "actions_container.h"
+
+#include <chrono>
 #include "schedule.h"
 #include "job.h"
 
@@ -113,8 +115,10 @@ void ActionsContainer::MoveUpAction( const LPELISTCTRL listCtrlPtr )
   LPENTRY entryPtr = GetEntryFromList( listCtrlPtr );
   if ( entryPtr != NULL )
   {
-    if ( entries.MoveUp( entryPtr ) > 0 )
+    int index = SearchBy(entryPtr);
+    if (index > 0)
     {
+      std::swap(entries[index - 1], entries[index]);
       listCtrlPtr->CtrlMoveUpItem( entryPtr );
     }
   }
@@ -129,17 +133,17 @@ void ActionsContainer::StartActions( const Job* jobPtr )
   l_csString.Format( l_csTemp, jobPtr->GetScheduleName());
   Core()->GetMessages()->AddMessage( l_csString, MICON_INFO );
 
-  CEMMtimer l_ceTimer;
-  l_ceTimer.StartTimer();
-
-  m_dwordScheduleTime = l_ceTimer.GetTime();
+  const auto schedule_start = std::chrono::steady_clock::now();
+  const auto elapsed = [](std::chrono::steady_clock::time_point start) {
+    return static_cast<DWORD>(std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - start).count());
+  };
 
   actionPtr = dynamic_cast< LPACTION >( GetFirstEntry());
   TYPE_MESSAGE_ICON entryType = MICON_INFO;
   uint32_t errors = 0;
   while ( actionPtr != NULL )
   {
-    m_dwordActionTime = l_ceTimer.GetTime();
+    const auto action_start = std::chrono::steady_clock::now();
     if ( actionPtr->StartAction( jobPtr ))
     {
       entryType = MICON_DONE;
@@ -154,23 +158,23 @@ void ActionsContainer::StartActions( const Job* jobPtr )
     l_csString.Format( l_csTemp, jobPtr->GetScheduleName(), actionPtr->GetAlias());
     Core()->GetMessages()->AddMessage( l_csString, entryType );
 
-    m_dwordActionTime = l_ceTimer.GetTime() - m_dwordActionTime;
+    m_dwordActionTime = elapsed(action_start);
     Core()->GetLanguage()->GetString( 0x00, 0x2B, &l_csTemp );
     CEHelper::MakeTimeSizeString( &l_csTempT, m_dwordActionTime );
-    l_csString.Format( l_csTemp, actionPtr->GetAlias(), l_csTempT );
+    l_csString.Format( l_csTemp, actionPtr->GetAlias(), l_csTempT.GetString() );
     Core()->GetMessages()->AddMessage( l_csString, MICON_INFO );
 
     actionPtr = dynamic_cast< LPACTION >( GetNextEntry());
   };
 
-  m_dwordScheduleTime = l_ceTimer.GetTime() - m_dwordScheduleTime;
+  m_dwordScheduleTime = elapsed(schedule_start);
 
   Core()->GetLanguage()->GetString( 0x00, 0x2C, &l_csTemp );
   CEHelper::MakeTimeSizeString( &l_csTempT, m_dwordScheduleTime );
-  l_csString.Format( l_csTemp, jobPtr->GetScheduleName(), l_csTempT );
+  l_csString.Format( l_csTemp, jobPtr->GetScheduleName(), l_csTempT.GetString() );
   Core()->GetMessages()->AddMessage( l_csString, MICON_INFO );
 
-  l_ceTimer.StopTimer();
+
 
 
   Core()->GetLanguage()->GetString( 0x00, 0x11, &l_csTemp );

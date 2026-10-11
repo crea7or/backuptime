@@ -1,6 +1,9 @@
 // Document modified at : Wednesday, February 07, 2007 11:01:18 AM , by user : Pavel Sokolov , from computer : CREA7OR
 #pragma once
 
+#include <memory>
+#include <vector>
+
 #include "item_root.h"
 
 class ItemsContainer
@@ -17,17 +20,17 @@ public:
 
   LPITEMROOT GetAt( const int l_intIndex )
   {
-    return m_caRootFolders.GetAt( l_intIndex );
+    return root_folders_.at(l_intIndex).get();
   }
 
   int GetSize()
   {
-    return m_caRootFolders.GetSize();
+    return static_cast<int>(root_folders_.size());
   }
 
 protected:
 
-  CEOArray < LPITEMROOT > m_caRootFolders;
+  std::vector<std::unique_ptr<ItemRoot>> root_folders_;
 
 };
 

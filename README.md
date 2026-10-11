@@ -34,3 +34,14 @@ opening and extraction independently before packaging.
 
 Keep real backup data outside test fixtures. The application also supports delete
 and power actions; smoke tests must use disposable paths and harmless schedules.
+
+Run ownership, language, buffer, locking and worker regressions with:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/test.ps1 -PlatformToolset v143
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/test.ps1 -PlatformToolset v143 -Configuration Release
+```
+
+The suite links application objects and resources, uses a profile and data files
+under build/tests, and executes only short pause actions. Its lookup timings are
+a representative fixture comparison, not a production throughput guarantee.

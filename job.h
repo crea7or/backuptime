@@ -1,6 +1,9 @@
 // Document modified at : Tuesday, April 27, 2010 1:27:02 AM , by user : Pavel Sokolov , from computer : CREA7OR
 #pragma once
 
+#include <atomic>
+#include <memory>
+
 #include "event.h"
 #include "actions_container.h"
 
@@ -28,8 +31,8 @@ public:
 protected:
 
   EVENT_RESULT triggerResult;
-  BOOL m_boolActive;
-  CWinThread* mp_mfcWinThread;
+  std::atomic<bool> active_;
+  std::unique_ptr<CWinThread> thread_;
   CString m_csName;
   ActionsContainer m_ceActionsContainer;
 

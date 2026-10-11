@@ -108,7 +108,7 @@ BOOL FolderDialog::OnInitDialog()
   mp_ceFolder->GetFilters()->AddListCtrlColumns( &m_ctrlFiltersList, TRUE );
   mp_ceFolder->GetFilters()->AddItemsToListCtrl( &m_ctrlFiltersList );
 
-  CStringArray l_csaArray;
+  std::vector<CString> l_csaArray;
   Core()->GetLanguage()->GetArray( 0x87, &l_csaArray );
   CEHelper::ArrayToCombo( &m_mfcComboCtrl, &l_csaArray );
 

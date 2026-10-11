@@ -29,22 +29,22 @@ public:
 
   LPACTIONSCONTAINER GetActions()
   {
-    return mp_ceActions;
+    return actions_.get();
   };
 
   LPEVENTSCONTAINER GetEvents()
   {
-    return mp_ceEvents;
+    return events_.get();
   };
 
   LPSCHEDULESCONTAINER GetSchedules()
   {
-    return mp_ceSchedules;
+    return schedules_.get();
   };
 
   LPMESSAGESCONTAINER GetMessages()
   {
-    return mp_ceMessages;
+    return messages_.get();
   };
 
   BOOL SerializeContainer( LPCWSTR lp_strFilename, LPABSTRACTCONTAINER containerPtr, BOOL l_boolStore = TRUE );
@@ -99,10 +99,10 @@ protected:
   Images m_ceImages;
   LanguagesContainer m_ceLanguagesContainer;
 
-  LPSCHEDULESCONTAINER mp_ceSchedules;
-  LPACTIONSCONTAINER mp_ceActions;
-  LPEVENTSCONTAINER mp_ceEvents;
-  LPMESSAGESCONTAINER mp_ceMessages;
+  std::unique_ptr<SchedulesContainer> schedules_;
+  std::unique_ptr<ActionsContainer> actions_;
+  std::unique_ptr<EventsContainer> events_;
+  std::unique_ptr<MessagesContainer> messages_;
 
   JobsContainer jobsContainer;
 };

@@ -119,7 +119,7 @@ CWnd* CEResizeDialog::GetAddControl( UINT l_uintID, CRect* lp_mfcRect )
   mfcWndPtr = GetDlgItem( l_uintID );
   mfcWndPtr->GetWindowRect( *lp_mfcRect );
   ScreenToClient( *lp_mfcRect );
-  m_caWnds.Add( mfcWndPtr );
+  m_caWnds.push_back(mfcWndPtr);
   return mfcWndPtr;
 }
 
@@ -132,10 +132,10 @@ void CEResizeDialog::MoveSizeControl( UINT l_uintID, int l_intDx, int l_intDy, i
 
 void CEResizeDialog::InvalidateAllControls()
 {
-  int l_intSize = m_caWnds.GetSize();
-  for ( int l_intIndex = 0; l_intIndex < l_intSize; l_intIndex++ )
+  size_t l_intSize = m_caWnds.size();
+  for ( size_t l_intIndex = 0; l_intIndex < l_intSize; l_intIndex++ )
   {
-    m_caWnds.GetAt( l_intIndex )->Invalidate();
+    m_caWnds[l_intIndex]->Invalidate();
   }
 }
 

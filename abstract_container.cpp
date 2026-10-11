@@ -12,6 +12,7 @@ static char THIS_FILE[] = __FILE__;
 AbstractContainer::AbstractContainer()
 {
   m_boolUserAccess = TRUE;
+  m_boolTwoColumns = FALSE;
 }
 
 AbstractContainer::~AbstractContainer()
@@ -22,19 +23,19 @@ AbstractContainer::AbstractContainer( const AbstractContainer &l_ceAbstractConta
   *this = l_ceAbstractContainer;
 }
 
-AbstractContainer& AbstractContainer::operator=( const AbstractContainer& l_ceAbstractContainer )
-{
-  DeleteAll();
-  LPENTRY entryPtr;
-  LPABSTRACTCONTAINER containerPtr;
-  containerPtr = const_cast< LPABSTRACTCONTAINER >( &l_ceAbstractContainer );
-  entryPtr = containerPtr->GetFirstEntry();
-  while ( entryPtr != NULL )
-  {
-    AddEntry( entryPtr->GetNewCopy());
-    entryPtr = containerPtr->GetNextEntry();
-  };
-
+AbstractContainer& AbstractContainer::operator=(const AbstractContainer& other) {
+  if (this == &other) {
+    return *this;
+  }
+  std::vector<std::unique_ptr<Entry>> copies;
+  copies.reserve(other.entries.size());
+  for (const auto& entry : other.entries) {
+    copies.push_back(std::unique_ptr<Entry>(entry->GetNewCopy()));
+  }
+  entries.swap(copies);
+  entry_iterator_ = 0;
+  m_boolUserAccess = other.m_boolUserAccess;
+  m_boolTwoColumns = other.m_boolTwoColumns;
   return *this;
 }
 
@@ -55,11 +56,11 @@ void AbstractContainer::AddListCtrlColumns( LPELISTCTRL listCtrlPtr, const BOOL 
 void AbstractContainer::AddItemsToListCtrl( const LPELISTCTRL listCtrlPtr, const BOOL l_boolOnlyNew )
 {
   listCtrlPtr->CtrlSetContainer( this );
-  int l_intSize = entries.GetSize();
+  int l_intSize = GetEntriesCount();
   LPENTRY entryPtr;
   for ( int cnt = 0; cnt < l_intSize; cnt++ )
   {
-    entryPtr = entries[ cnt ];
+    entryPtr = entries[ cnt ].get();
     if ( l_boolOnlyNew )
     {
       if ( entryPtr->GetListItem() == -1 )
@@ -152,7 +153,7 @@ BOOL AbstractContainer::DeleteEntry( const LPENTRY entryPtr )
     Core()->GetLanguage()->GetString( 0x00, 0x02, &l_csText );
     l_csLogText.Format( l_csText, entryPtr->GetItemName(), entryPtr->GetAlias());
 
-    entries.SelfRemoveAt( cnt );
+    entries.erase(entries.begin() + cnt);
 
     Core()->GetMessages()->AddMessage( l_csLogText, MICON_INFO );
     l_boolReturn = TRUE;
@@ -186,10 +187,10 @@ BOOL AbstractContainer::DeleteEntryPlus( const LPELISTCTRL listCtrlPtr )
 int AbstractContainer::SearchBy( const LPENTRY entryPtr )
 {
   int l_intResult = -1;
-  int l_intSize = entries.GetSize();
+  int l_intSize = GetEntriesCount();
   for ( int cnt = 0; cnt < l_intSize; cnt++ )
   {
-    if ( entries[ cnt ] == entryPtr )
+    if ( entries[ cnt ].get() == entryPtr )
     {
       l_intResult = cnt;
       break;
@@ -200,7 +201,7 @@ int AbstractContainer::SearchBy( const LPENTRY entryPtr )
 
 int AbstractContainer::SearchBy( LPCWSTR lp_strAlias )
 {
-  int l_intSize = entries.GetSize();
+  int l_intSize = GetEntriesCount();
   for ( int cnt = 0; cnt < l_intSize; cnt++ )
   {
     if ( entries[ cnt ]->CompareAlias( lp_strAlias ))
@@ -214,10 +215,10 @@ int AbstractContainer::SearchBy( LPCWSTR lp_strAlias )
 LPENTRY AbstractContainer::GetByAlias( LPCWSTR lp_strAlias )
 {
   LPENTRY entryPtr;
-  int l_intSize = entries.GetSize();
+  int l_intSize = GetEntriesCount();
   for ( int cnt = 0; cnt < l_intSize; cnt++ )
   {
-    entryPtr = entries[ cnt ];
+    entryPtr = entries[ cnt ].get();
     if ( entryPtr->CompareAlias( lp_strAlias ))
     {
       return entryPtr;

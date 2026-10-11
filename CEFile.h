@@ -2,6 +2,8 @@
 // Document modified at : Monday, April 26, 2010 2:19:21 AM , by user : Pavel Sokolov , from computer : CREA7OR
 #pragma once
 
+#include <vector>
+
 #define INVALID_SET_FILE_POINTER ((DWORD)-1)
 
 #ifndef FILE_ATTRIBUTE_RECALL_ON_DATA_ACCESS
@@ -100,7 +102,7 @@ public:
 	static BOOL Rename( LPCWSTR lpszOldName,	LPCWSTR lpszNewName );
 	static BOOL GetCurrentFolder( CString* lp_csStrign );
 	static CString GetCurrentFolder();
-	static int GetFilesByMask( CStringArray* lp_csaNames , LPCWSTR lp_strPath , BOOL l_boolFolders = FALSE );
+	static int GetFilesByMask( std::vector<CString>* lp_csaNames , LPCWSTR lp_strPath , BOOL l_boolFolders = FALSE );
 	static BOOL Remove( LPCWSTR lp_strFileName );
 	static BOOL RemoveFolder( LPCWSTR lpszFolderName );
 	static BOOL GetStatus( LPCWSTR lp_strFileName , WIN32_FIND_DATA* lp_stStatus );

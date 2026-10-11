@@ -227,11 +227,9 @@
     <ClCompile Include="language.cpp" />
     <ClCompile Include="languages_container.cpp" />
     <ClCompile Include="CEListCtrl.cpp" />
-    <ClCompile Include="CEMemoryBuffer.cpp" />
     <ClCompile Include="message.cpp" />
     <ClCompile Include="message_dialog.cpp" />
     <ClCompile Include="messages_container.cpp" />
-    <ClCompile Include="CEMMtimer.cpp" />
     <ClCompile Include="CEResizeDialog.cpp" />
     <ClCompile Include="CERichEditCtrl.cpp" />
     <ClCompile Include="CERichEditMemoryStorage.cpp" />
@@ -305,7 +303,6 @@
     <ClInclude Include="CEAdvButton.h" />
     <ClInclude Include="CECheckStatic.h" />
     <ClInclude Include="core_object.h" />
-    <ClInclude Include="CECriticalSection.h" />
     <ClInclude Include="CEDialog.h" />
     <ClInclude Include="compact_time.h" />
     <ClInclude Include="entry.h" />
@@ -341,14 +338,9 @@
     <ClInclude Include="languages_container.h" />
     <ClInclude Include="CEListCtrl.h" />
     <ClInclude Include="CEMemDC.h" />
-    <ClInclude Include="CEMemoryBuffer.h" />
     <ClInclude Include="message.h" />
     <ClInclude Include="message_dialog.h" />
     <ClInclude Include="messages_container.h" />
-    <ClInclude Include="CEMMtimer.h" />
-    <ClInclude Include="CEOArray.h" />
-    <ClInclude Include="CEPtrArray.h" />
-    <ClInclude Include="CEPtrAutoArray.h" />
     <ClInclude Include="CEResizeDialog.h" />
     <ClInclude Include="CERichEditCtrl.h" />
     <ClInclude Include="CERichEditMemoryStorage.h" />

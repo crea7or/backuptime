@@ -448,13 +448,13 @@ void CBackUpDlg::OnTimer( UINT_PTR nIDEvent )
 
   if ( m_boolAccessMessages )
   {
-    Core()->GetMessages()->GetCriticalSection()->Enter();
+    std::lock_guard<std::recursive_mutex> lock(*Core()->GetMessages()->GetCriticalSection());
     if ( Core()->GetMessages()->IsUpdated())
     {
       Core()->GetMessages()->CleanUp( &m_mfcListCtrlLog );
       Core()->GetMessages()->AutoAdd( &m_mfcListCtrlLog );
     }
-    Core()->GetMessages()->GetCriticalSection()->Exit();
+
   }
 
   CEResizeDialog::OnTimer( nIDEvent );

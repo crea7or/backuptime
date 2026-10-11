@@ -1,6 +1,8 @@
 // Document modified at : Thursday, December 05, 2002 04:56:17 PM , by user : Pavel Sokolov , from computer : CREA7OR
 #pragma once
 
+#include <vector>
+
 class CEResizeDialog : public CEDialog
 {
   // Construction
@@ -44,10 +46,10 @@ protected:
   void InvalidateAllControls();
   void CleanWnds()
   {
-    m_caWnds.RemoveAll();
+    m_caWnds.clear();
   };
 
-  CArray < CWnd*, CWnd* > m_caWnds;
+  std::vector<CWnd*> m_caWnds;
 
   // Generated message map functions
   //{{AFX_MSG(CEResizeDialog)

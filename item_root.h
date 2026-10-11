@@ -1,6 +1,9 @@
 // Document modified at : Sunday, May 09, 2010 1:57:43 AM , by user : Pavel Sokolov , from computer : CREA7OR
 #pragma once
 
+#include <memory>
+#include <vector>
+
 #include "item_folder.h"
 
 class ItemRoot : public ItemFolder
@@ -30,16 +33,17 @@ protected:
 
   virtual BOOL AddItem( const LPITEM itemPtr )
   {
-    m_caItems.Add( itemPtr );
+    std::unique_ptr<Item> item(itemPtr);
+    items_.push_back(std::move(item));
     return TRUE;
   };
 
   void RemoveAll()
   {
-    m_caItems.SelfRemoveAll();
+    items_.clear();
   };
 
-  CEOArray < LPITEM > m_caItems;
+  std::vector<std::unique_ptr<Item>> items_;
   LPFOLDER mp_ceOwnerFolder;
 };
 

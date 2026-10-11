@@ -63,7 +63,7 @@ BOOL ActionPowerDialog::OnInitDialog()
 
   Core()->GetLanguage()->OnInitWindow( this, gControls019 );
 
-  CStringArray l_csaArray;
+  std::vector<CString> l_csaArray;
   Core()->GetLanguage()->GetArray( 0x88, &l_csaArray );
   CEHelper::ArrayToCombo( &m_mfcComboCtrl, &l_csaArray );
 

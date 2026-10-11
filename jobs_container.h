@@ -2,6 +2,10 @@
 // CEWorksContainer.h: interface for the CEWorksContainer class.
 #pragma once
 
+#include <memory>
+#include <mutex>
+#include <vector>
+
 #include "job.h"
 
 class JobsContainer
@@ -13,13 +17,14 @@ public:
   void StartNew( const LPSCHEDULE lp_ceSchedule );
   void FreeMemory();
   int GetSize();
+  void WaitForAll();
 
 protected:
 
   static UINT StartTheThread( LPVOID lp_voidWork );
 
-  CECriticalSection criticalSection;
-  CEOArray < LPJOB > jobsArray;
+  std::recursive_mutex mutex_;
+  std::vector<std::unique_ptr<Job>> jobs_;
 
 };
 

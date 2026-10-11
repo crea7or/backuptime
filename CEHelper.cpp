@@ -208,16 +208,16 @@ void CEHelper::DeleteStringFromRegistry( HKEY l_hRootKey, LPCWSTR lp_strSubKey, 
   RegCloseKey( l_hOpenKey );
 }
 
-void CEHelper::ArrayToCombo( CComboBox* lp_ctrlComboBox, CStringArray* lp_csaPaths, CPtrArray* lp_ptrArray, LPCWSTR lp_strSelect )
+void CEHelper::ArrayToCombo( CComboBox* lp_ctrlComboBox, std::vector<CString>* lp_csaPaths, std::vector<void*>* lp_ptrArray, LPCWSTR lp_strSelect )
 {
   int l_intAdded = 0;
   CString l_csIn, l_csOut;
-  for ( int cnt = 0; cnt < lp_csaPaths->GetSize(); cnt++ )
+  for ( int cnt = 0; cnt < lp_csaPaths->size(); cnt++ )
   {
-    l_intAdded = lp_ctrlComboBox->AddString( lp_csaPaths->GetAt( cnt ));
+    l_intAdded = lp_ctrlComboBox->AddString( (*lp_csaPaths)[cnt]);
     if ( lp_ptrArray != NULL )
     {
-      lp_ctrlComboBox->SetItemDataPtr( l_intAdded, lp_ptrArray->GetAt( cnt ));
+      lp_ctrlComboBox->SetItemDataPtr( l_intAdded, (*lp_ptrArray)[cnt]);
     }
   }
   if ( lp_strSelect != NULL )
@@ -424,12 +424,12 @@ void CEHelper::PN( DWORD l_dwordNumber )
   AfxMessageBox( l_csString );
 }
 
-void CEHelper::PrintArray( CStringArray* lp_csString )
+void CEHelper::PrintArray( std::vector<CString>* lp_csString )
 {
   CString l_csString;
-  for ( int cnt = 0; cnt < lp_csString->GetSize(); cnt++ )
+  for ( int cnt = 0; cnt < lp_csString->size(); cnt++ )
   {
-    l_csString += lp_csString->GetAt( cnt );
+    l_csString += (*lp_csString)[cnt];
     l_csString += _T( "\r\n" );
   }
   AfxMessageBox( l_csString );

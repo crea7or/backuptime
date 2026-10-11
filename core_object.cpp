@@ -16,18 +16,19 @@ static char THIS_FILE[] = __FILE__;
 
 CoreObject::CoreObject()
 {
-  mp_ceMessages = new MessagesContainer;
-  mp_ceActions = new ActionsContainer;
-  mp_ceEvents = new EventsContainer;
-  mp_ceSchedules = new SchedulesContainer;
+  messages_.reset(new MessagesContainer);
+  actions_.reset(new ActionsContainer);
+  events_.reset(new EventsContainer);
+  schedules_.reset(new SchedulesContainer);
 }
 
 CoreObject::~CoreObject()
 {
-  delete mp_ceSchedules;
-  delete mp_ceActions;
-  delete mp_ceMessages;
-  delete mp_ceEvents;
+  jobsContainer.WaitForAll();
+  schedules_.reset();
+  actions_.reset();
+  messages_.reset();
+  events_.reset();
 }
 
 BOOL CoreObject::SaveSettings()
@@ -56,10 +57,10 @@ BOOL CoreObject::Start()
   }
 
   CString l_csMessage;
-  CStringArray l_csaArray;
+  std::vector<CString> l_csaArray;
   m_ceLanguagesContainer.GetLanguagesList();
   m_ceLanguagesContainer.GetNames(&l_csaArray);
-  if (l_csaArray.GetSize() > 0)
+  if (l_csaArray.size() > 0)
   {
     if (GetLanguage()->ActivateLanguage(m_ceSettingsInterface.m_csLanguage))
     {
@@ -125,6 +126,10 @@ BOOL CoreObject::Start()
 
 BOOL CoreObject::SerializeContainer(LPCWSTR lp_strFilename, LPABSTRACTCONTAINER containerPtr, BOOL l_boolStore)
 {
+  std::unique_lock<std::recursive_mutex> message_lock(*GetMessages()->GetCriticalSection(), std::defer_lock);
+  if (containerPtr == GetMessages()) {
+    message_lock.lock();
+  }
   BOOL result = FALSE;
   CString l_csFilePath, l_csOldFilePath, l_csNewFilePath;
   l_csFilePath = Core()->GetRunTimeSet()->m_csUserDataFolder;

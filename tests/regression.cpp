@@ -1,0 +1,246 @@
+#include "stdafx.h"
+
+#include <chrono>
+#include <fstream>
+#include <iostream>
+#include <stdexcept>
+
+#include "CEHTTPReader.h"
+#include "CERichEditMemoryStorage.h"
+#include "action_pause.h"
+#include "schedule.h"
+
+namespace {
+CWinApp app;
+
+void Check(bool condition, const char* message) {
+  if (!condition) {
+    throw std::runtime_error(message);
+  }
+}
+
+class TestEntry : public Entry {
+ public:
+  explicit TestEntry(int value) : value(value) { ++live_count; }
+  ~TestEntry() override { --live_count; }
+  BOOL GetListDispInfo(LVITEM*) override { return FALSE; }
+  int GetImage() override { return 0; }
+  BOOL Edit(DWORD) override { return FALSE; }
+  Entry* GetNewCopy() override {
+    if (fail_copy) { throw std::runtime_error("injected clone failure"); }
+    return new TestEntry(value);
+  }
+  int value;
+  bool fail_copy = false;
+  static int live_count;
+};
+int TestEntry::live_count = 0;
+
+class TestContainer : public AbstractContainer {
+ public:
+  Entry* GetNew(TYPE_ENTRY) override { return new TestEntry(0); }
+  void SetColumnsWidth(LPELISTCTRL, int) override {}
+  void EraseFirst() { entries.erase(entries.begin()); }
+};
+
+class ThrowingAction : public ActionPause {
+ public:
+  BOOL StartAction(const Job*) override { throw std::runtime_error("injected worker failure"); }
+  Entry* GetNewCopy() override { return new ThrowingAction; }
+};
+
+void TestOwnership() {
+  {
+    TestContainer source;
+    source.AddEntry(new TestEntry(1));
+    source.AddEntry(new TestEntry(2));
+    Entry* first = source.GetFirstEntry();
+    TestContainer copy(source);
+    Check(copy.GetEntry(0) != first && TestEntry::live_count == 4, "deep-copy ownership");
+    Check(source.GetNextEntry() == source.GetEntry(1), "copy changed source iterator");
+    copy = copy;
+    Check(copy.GetEntriesCount() == 2 && TestEntry::live_count == 4, "self-assignment destroyed entries");
+    static_cast<TestEntry*>(source.GetEntry(1))->fail_copy = true;
+    bool copy_failed = false;
+    try {
+      copy = source;
+    } catch (const std::runtime_error&) { copy_failed = true; }
+    Check(copy_failed, "clone failure not propagated");
+    Check(copy.GetEntriesCount() == 2 && TestEntry::live_count == 4, "failed copy lost entries or leaked");
+    source.GetFirstEntry();
+    source.EraseFirst();
+    source.GetBackIterator();
+    Check(source.GetNextEntry() == source.GetEntry(0), "deleting first entry skipped successor");
+    Check(source.GetNextEntry() == nullptr, "iterator passed end");
+    Check(source.SearchBy(copy.GetEntry(0)) == -1, "observer from another owner matched");
+    copy.DeleteAll();
+    Check(copy.GetFirstEntry() == nullptr && TestEntry::live_count == 1, "clear ownership");
+  }
+  Check(TestEntry::live_count == 0, "container destructor leaked entries");
+  std::cout << "ownership, copying, exception cleanup and deletion iteration passed\n";
+}
+
+void WriteLanguage(const wchar_t* path, const std::wstring& contents) {
+  std::ofstream output(path, std::ios::binary);
+  output.write(reinterpret_cast<const char*>(contents.data()), static_cast<std::streamsize>(contents.size() * sizeof(wchar_t)));
+  Check(output.good(), "language fixture write");
+}
+
+void TestLanguage() {
+  const wchar_t* path = L"..\\..\\tests\\lookup.language";
+  WriteLanguage(path, L"\xFEFF" L"Test\r\n01 02: second\r\n01 01: first\r\n01 01: duplicate\r\n02 00: other\r\n");
+  Language language(path);
+  Check(language.LoadLanguage() != FALSE, "load language fixture");
+  CString text;
+  Check(language.GetString(1, 1, &text) && text == L"first", "first duplicate ID must win");
+  Check(!language.GetString(0xFF, 0xFF, &text), "missing ID lookup");
+  std::vector<CString> group;
+  Check(language.GetArray(1, nullptr, &group) == 3 && group[0] == L"second" && group[1] == L"first", "menu/file order changed");
+  language.UnloadLanguage();
+  Check(!language.GetString(1, 1, &text), "unloaded index stayed live");
+  WriteLanguage(path, L"\xFEFF" L"Test\r\n01 01: replacement\r\n01 02: b\r\n01 03: c\r\n01 04: d\r\n");
+  Check(language.LoadLanguage() && language.GetString(1, 1, &text) && text == L"replacement", "reload index stayed stale");
+  {
+    std::ofstream output(path, std::ios::binary | std::ios::app);
+    output.put('x');
+  }
+  language.UnloadLanguage();
+  Check(!language.LoadLanguage(), "odd UTF-16 file length accepted");
+  std::cout << "language duplicates, ordering, missing IDs, reload and truncation passed\n";
+}
+
+void TestStreams() {
+  BYTE input[] = {1, 2, 3, 4};
+  BYTE output[4] = {};
+  LONG written = 0;
+  CERichEditMemoryStorage reader(input, 4);
+  Check(reader.dwCookie == reinterpret_cast<DWORD_PTR>(&reader), "stream cookie lost high pointer bits");
+  Check(reader.pfnCallback(reader.dwCookie, output, 2, &written) == 0 && written == 2 && output[1] == 2, "partial stream read");
+  Check(reader.pfnCallback(reader.dwCookie, output + 2, 2, &written) == 0 && output[3] == 4, "second stream read");
+  Check(reader.pfnCallback(reader.dwCookie, output, 2, &written) == 0 && written == 0, "stream EOF");
+  Check(reader.pfnCallback(reader.dwCookie, output, -1, &written) == ERROR_INVALID_PARAMETER, "negative stream size");
+  reader.SetCopiedSize(5);
+  Check(reader.pfnCallback(reader.dwCookie, output, 1, &written) == ERROR_INVALID_DATA, "invalid read offset");
+  CERichEditMemoryStorage writer(nullptr, 0, CERichEditMemoryStorage::enModeStreamOut);
+  for (int i = 0; i < 100; ++i) {
+    Check(writer.pfnCallback(writer.dwCookie, input, 4, &written) == 0 && written == 4, "stream append");
+  }
+  Check(writer.GetBufferSize() == 400 && writer.GetBuffer()[399] == 4, "stream reallocation lost content");
+  writer.SetBufferSize(MAXDWORD);
+  Check(writer.pfnCallback(writer.dwCookie, input, 4, &written) == ERROR_BUFFER_OVERFLOW && written == 0, "stream overflow");
+  writer.ClearBuffer();
+  Check(writer.GetBufferSize() == 0 && writer.GetBuffer() == nullptr, "stream clear");
+  CEHTTPReader http;
+  http.AllocateBuffer(6);
+  Check(http.GetBufferSize() == 6 && http.GetBuffer()[6] == 0, "HTTP terminator reserve");
+  http.AllocateBuffer(12);
+  Check(http.GetBufferSize() == 12 && http.GetBuffer()[11] == 0, "HTTP reallocation");
+  http.FreeBuffer();
+  Check(http.GetBuffer() == nullptr && http.GetBufferSize() == 0, "HTTP clear");
+  std::cout << "x64 stream cookies, buffer lifetime, EOF and overflow passed\n";
+}
+
+void TestJobsAndMessages() {
+  Core()->GetSystemSet()->beepOnErrors = FALSE;
+  Core()->GetSystemSet()->entriesInLog = 2;
+  MessagesContainer messages;
+  messages.AddMessage(L"first");
+  messages.AddMessage(L"second");
+  messages.AddMessage(L"third");
+  {
+    std::lock_guard<std::recursive_mutex> lock(*messages.GetCriticalSection());
+    messages.CleanUp(nullptr);
+  }
+  Check(messages.GetEntriesCount() == 2 && CString(messages.GetEntry(0)->GetDescription()) == L"second", "log prefix trim");
+  Core()->GetSystemSet()->entriesInLog = -1;
+  messages.CleanUp(nullptr);
+  Check(messages.GetEntriesCount() == 0, "negative log limit");
+  Schedule schedule;
+  schedule.SetAlias(L"regression worker");
+  auto* pause = new ActionPause;
+  pause->SetPause(10);
+  schedule.GetActions()->AddEntry(pause);
+  {
+    JobsContainer jobs;
+    for (int i = 0; i < 8; ++i) { jobs.StartNew(&schedule); }
+    jobs.WaitForAll();
+    jobs.FreeMemory();
+    Check(jobs.GetSize() == 0, "completed jobs not reclaimed");
+    jobs.StartNew(&schedule);
+    // Destructor must join this worker before its copied actions are destroyed.
+  }
+  schedule.GetActions()->DeleteAll();
+  schedule.GetActions()->AddEntry(new ThrowingAction);
+  JobsContainer failed_jobs;
+  failed_jobs.StartNew(&schedule);
+  failed_jobs.WaitForAll();
+  failed_jobs.FreeMemory();
+  Check(failed_jobs.GetSize() == 0, "throwing worker remained active");
+  MessagesContainer* log = Core()->GetMessages();
+  Check(CString(log->GetEntry(log->GetEntriesCount() - 1)->GetDescription()) == L"Backup worker failed", "worker failure missing from log");
+  std::cout << "recursive message locking, log trim and worker shutdown passed\n";
+}
+
+void BenchmarkLookup() {
+  const wchar_t* path = L"..\\..\\tests\\benchmark.language";
+  std::wstring contents = L"\xFEFF" L"Benchmark\r\n";
+  std::vector<std::unique_ptr<std::pair<WORD, CString>>> reference;
+  for (unsigned int i = 0; i < 1000; ++i) {
+    wchar_t line[64];
+    swprintf_s(line, L"%02X %02X: item%u\r\n", i >> 8, i & 0xFF, i);
+    contents += line;
+    wchar_t text[32];
+    swprintf_s(text, L"item%u", i);
+    reference.push_back(std::unique_ptr<std::pair<WORD, CString>>(new std::pair<WORD, CString>(static_cast<WORD>(i), CString(text))));
+  }
+  WriteLanguage(path, contents);
+  Language language(path);
+  Check(language.LoadLanguage() != FALSE, "benchmark fixture");
+  const int repetitions = 100000;
+  volatile size_t consumed = 0;
+  auto start = std::chrono::steady_clock::now();
+  for (int i = 0; i < repetitions; ++i) {
+    WORD key = static_cast<WORD>(i % reference.size());
+    for (const auto& entry : reference) {
+      if (entry->first == key) { CString result = entry->second; consumed += result.GetLength(); break; }
+    }
+  }
+  auto linear = std::chrono::steady_clock::now() - start;
+  start = std::chrono::steady_clock::now();
+  for (int i = 0; i < repetitions; ++i) {
+    WORD key = static_cast<WORD>(i % reference.size());
+    CString result;
+    Check(language.GetString(static_cast<BYTE>(key >> 8), static_cast<BYTE>(key), &result) != FALSE, "benchmark lookup");
+    consumed += result.GetLength();
+  }
+  auto indexed = std::chrono::steady_clock::now() - start;
+  std::cout << "lookup benchmark (1000 entries, 100000 lookups): linear "
+            << std::chrono::duration_cast<std::chrono::milliseconds>(linear).count() << " ms, indexed "
+            << std::chrono::duration_cast<std::chrono::milliseconds>(indexed).count() << " ms\n";
+}
+}  // namespace
+
+int main() {
+  if (!AfxWinInit(GetModuleHandle(nullptr), nullptr, GetCommandLine(), 0)) { return 1; }
+  InitCommonControls();
+  // Keep any MFC profile reads/writes inside the disposable fixture directory.
+  free(const_cast<wchar_t*>(app.m_pszProfileName));
+  app.m_pszProfileName = _wcsdup(L"..\\..\\tests\\profile.ini");
+  try {
+    NewCore();
+    Check(Core()->GetLanguage()->GetLanguagesList() != FALSE, "language resources missing");
+    Check(Core()->GetLanguage()->ActivateLanguage(L"English") != FALSE, "English language activation");
+    TestOwnership();
+    TestLanguage();
+    TestStreams();
+    TestJobsAndMessages();
+    BenchmarkLookup();
+    DeleteCore();
+    std::cout << "all regression groups passed\n";
+    return 0;
+  } catch (const std::exception& error) {
+    std::cerr << error.what() << '\n';
+    if (Core() != nullptr) { DeleteCore(); }
+    return 1;
+  }
+}
