@@ -1,6 +1,3 @@
-// Document modified at : Saturday, March 20, 2010 4:17:06 AM , by user : Pavel Sokolov , from computer : CREA7OR
-// CEUpdaterService.cpp: implementation of the CEUpdaterService class.
-
 #include "stdafx.h"
 
 #include "CEUpdaterService.h"
@@ -8,88 +5,146 @@
 #include "CEHTTPReader.h"
 #include "CEUpdaterDlg.h"
 
-#ifdef _DEBUG
-#undef THIS_FILE
-static char THIS_FILE[] = __FILE__;
-#define new DEBUG_NEW
-#endif
-
-CEUpdaterService::CEUpdaterService() {
+CEUpdaterService::CEUpdaterService() : stop_event_(CreateEvent(nullptr, TRUE, FALSE, nullptr)) {
 }
 
 CEUpdaterService::~CEUpdaterService() {
+  Shutdown();
+  if (stop_event_) {
+    CloseHandle(stop_event_);
+  }
+}
+
+bool CEUpdaterService::WaitForStop(DWORD milliseconds) const {
+  return !stop_event_ || WaitForSingleObject(stop_event_, milliseconds) != WAIT_TIMEOUT;
+}
+
+bool CEUpdaterService::StartWorker() {
+  if (shutting_down_ || worker_ || !stop_event_) {
+    return false;
+  }
+  success_ = false;
+  CWinThread* thread = AfxBeginThread(WorkerThread, this, THREAD_PRIORITY_NORMAL, 0, CREATE_SUSPENDED);
+  if (!thread) {
+    return false;
+  }
+  thread->m_bAutoDelete = FALSE;
+  worker_.reset(thread);
+  thread->ResumeThread();
+  return true;
+}
+
+void CEUpdaterService::Shutdown() {
+  shutting_down_ = true;
+  if (stop_event_) {
+    SetEvent(stop_event_);
+  }
+  if (worker_) {
+    WaitForSingleObject(worker_->m_hThread, INFINITE);
+    worker_.reset();
+  }
 }
 
 void CEUpdaterService::CheckForUpdates() {
-  CTime l_mfcTime = CTime::GetCurrentTime();
-  DWORD l_dwordTime = DWORD(l_mfcTime.GetTime());  // 60*60*24*7
-  if (Core()->GetInterfaceSet()->checkForUpdates &&
-      ((l_dwordTime - Core()->GetSystemSet()->m_dwordCheckedTime) > (604800)))  //            60*60*24*7
-  {
-    Core()->GetSystemSet()->m_dwordCheckedTime = l_dwordTime;
-
-    DWORD l_dwordThreadId;
-    m_hDownloadUpdateThread = CreateThread(NULL, 0, DownloadUpdateThread, NULL, 0, &l_dwordThreadId);
-    if (m_hDownloadUpdateThread != INVALID_HANDLE_VALUE) {
-      CloseHandle(m_hDownloadUpdateThread);
+  const uint64_t now = static_cast<uint64_t>(CTime::GetCurrentTime().GetTime());
+  const DWORD checked_time = Core()->GetSystemSet()->m_dwordCheckedTime;
+  if (!shutting_down_ && !worker_ && Core()->GetInterfaceSet()->checkForUpdates && now >= checked_time && now - checked_time > 604800) {
+    current_build_ = Core()->GetSystemSet()->m_dwordAppBuild;
+    checked_build_ = Core()->GetSystemSet()->m_dwordCheckedBuild;
+    downloading_ = false;
+    if (StartWorker()) {
+      Core()->GetSystemSet()->m_dwordCheckedTime = static_cast<DWORD>(now);
     }
   }
 }
 
-DWORD CEUpdaterService::DownloadUpdateThread(LPVOID /*lp_voidParam*/) {
-  Sleep(5000);
-  CEHTTPReader l_ceHttpFile;
-  l_ceHttpFile.AllocateBuffer(6);
-  CString l_csBuildString, l_csDownloadPath, l_csUpdateName;
-  DWORD l_dwordBuildNumber;
-  DWORD l_dwordSize = l_ceHttpFile.GetInternetFileIntoMemory(BACKUPTIME_URL_BUILD_NUMBER);
-  if (l_dwordSize == 5) {
-    l_csBuildString = CEHelper::ASCIItoUNICODE(LPCSTR(l_ceHttpFile.GetBuffer()));
-    l_dwordBuildNumber = 0;
-    l_dwordBuildNumber += ((l_ceHttpFile.GetBuffer()[0] - 0x30) * 10000);
-    l_dwordBuildNumber += ((l_ceHttpFile.GetBuffer()[1] - 0x30) * 1000);
-    l_dwordBuildNumber += ((l_ceHttpFile.GetBuffer()[2] - 0x30) * 100);
-    l_dwordBuildNumber += ((l_ceHttpFile.GetBuffer()[3] - 0x30) * 10);
-    l_dwordBuildNumber += (l_ceHttpFile.GetBuffer()[4] - 0x30);
-    if (Core()->GetSystemSet()->m_dwordAppBuild < l_dwordBuildNumber && l_dwordBuildNumber > Core()->GetSystemSet()->m_dwordCheckedBuild) {
-      Core()->GetSystemSet()->m_dwordCheckedBuild = l_dwordBuildNumber;
+UINT CEUpdaterService::WorkerThread(LPVOID parameter) {
+  CEUpdaterService* service = static_cast<CEUpdaterService*>(parameter);
+  const HRESULT com = CoInitializeEx(nullptr, COINIT_MULTITHREADED);
+  if (FAILED(com)) {
+    return 0;
+  }
+  try {
+    service->RunWorker();
+  } catch (CException* error) {
+    error->Delete();
+    service->success_ = false;
+  } catch (...) {
+    service->success_ = false;
+  }
+  CoUninitialize();
+  return 0;
+}
 
-      l_ceHttpFile.AllocateBuffer(16384);
-      l_dwordSize = l_ceHttpFile.GetInternetFileIntoMemory(BACKUPTIME_URL_INFO_FILE);
+void CEUpdaterService::RunWorker() {
+  CEHTTPReader reader;
+  reader.SetCancellation([this]() {
+    return WaitForStop(0);
+  });
+  if (downloading_) {
+    const DWORD size = reader.SaveInternetFileToDisk(BACKUPTIME_URL_SETUP_FILE, download_path_);
+    success_ = size > 0 && !WaitForStop(0) && MoveFileEx(download_path_, update_path_, MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH);
+    if (!success_) {
+      DeleteFile(download_path_);
+    }
+    return;
+  }
+  if (WaitForStop(5000)) {
+    return;
+  }
+  reader.AllocateBuffer(5);
+  if (reader.GetInternetFileIntoMemory(BACKUPTIME_URL_BUILD_NUMBER) != 5 || !reader.LastReadSucceeded()) {
+    return;
+  }
+  build_number_ = 0;
+  for (DWORD i = 0; i < 5; ++i) {
+    const BYTE digit = reader.GetBuffer()[i];
+    if (digit < '0' || digit > '9') {
+      return;
+    }
+    build_number_ = build_number_ * 10 + (digit - '0');
+  }
+  if (build_number_ <= current_build_ || build_number_ <= checked_build_) {
+    return;
+  }
+  build_string_ = CEHelper::ASCIItoUNICODE(reinterpret_cast<LPCSTR>(reader.GetBuffer()));
+  reader.AllocateBuffer(16384);
+  const DWORD size = reader.GetInternetFileIntoMemory(BACKUPTIME_URL_INFO_FILE);
+  if (!size || !reader.LastReadSucceeded() || WaitForStop(0)) {
+    return;
+  }
+  message_.assign(reader.GetBuffer(), reader.GetBuffer() + size);
+  success_ = true;
+}
 
-      CEUpdaterDlg l_ceDlg;
-      l_ceDlg.SetMessage(l_ceHttpFile.GetBuffer(), l_ceHttpFile.GetBufferSize());
-      if (l_ceDlg.DoModal() == IDOK) {
-        l_csDownloadPath = Core()->GetSystemSet()->m_csUpdateSavePath;
-        CEHelper::CompleteSlash(&l_csDownloadPath);
-        l_csDownloadPath += _T( "backuptime-" );
-        l_csDownloadPath += l_csBuildString;
-        l_csDownloadPath += _T( ".exe" );
-        l_csUpdateName = l_csDownloadPath;
-        l_csDownloadPath += _T( ".download" );
-
-
-        CEHTTPReader download_reader;
-        if (download_reader.SaveInternetFileToDisk(BACKUPTIME_URL_SETUP_FILE, l_csDownloadPath) > 0) {
-          if (CEFile::IsExist(l_csUpdateName)) {
-            CEFile::Remove(l_csUpdateName);
-          }
-          CEFile::Rename(l_csDownloadPath, l_csUpdateName);
-
-          if (Core()->GetLanguage()->Question(0x06, l_csUpdateName)) {
-            TCHAR l_strDrive[_MAX_DRIVE];
-            TCHAR l_strDir[_MAX_DIR];
-
-            CString l_csDir;
-            _tsplitpath(l_csUpdateName, l_strDrive, l_strDir, NULL, NULL);
-            l_csDir = l_strDrive;
-            CEHelper::CompleteSlash(&l_csDir);
-            l_csDir += l_strDir;
-            ShellExecute(NULL, _T( "explore" ), l_csDir, NULL, NULL, SW_SHOW);
-          }
-        }
+void CEUpdaterService::Poll(CWnd* parent) {
+  if (shutting_down_ || !worker_ || WaitForSingleObject(worker_->m_hThread, 0) != WAIT_OBJECT_0) {
+    return;
+  }
+  worker_.reset();
+  if (!success_) {
+    return;
+  }
+  success_ = false;
+  if (downloading_) {
+    if (Core()->GetLanguage()->Question(0x06, update_path_)) {
+      const int slash = update_path_.ReverseFind(L'\\');
+      if (slash >= 0) {
+        ShellExecute(parent->GetSafeHwnd(), L"explore", update_path_.Left(slash), nullptr, nullptr, SW_SHOW);
       }
     }
+    return;
   }
-  return 0;
+  Core()->GetSystemSet()->m_dwordCheckedBuild = build_number_;
+  CEUpdaterDlg dialog(parent);
+  dialog.SetMessage(message_.data(), static_cast<DWORD>(message_.size()));
+  if (dialog.DoModal() != IDOK || shutting_down_) {
+    return;
+  }
+  update_path_ = Core()->GetSystemSet()->m_csUpdateSavePath;
+  CEHelper::CompleteSlash(&update_path_);
+  update_path_ += L"backuptime-" + build_string_ + L".exe";
+  download_path_ = update_path_ + L".download";
+  downloading_ = true;
+  StartWorker();
 }

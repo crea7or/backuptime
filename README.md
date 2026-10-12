@@ -80,3 +80,10 @@ so a later run can retry. Incremental copy skips a file only when the destinatio
 exists with the same size and write time; older files are still copied into new
 destinations. Copy preserves nested and empty directories. Archive regressions use
 a controlled writer at the final adapter boundary; they do not qualify a 7z.dll.
+
+Updater network work uses an owned MFC worker; dialogs run on the main UI thread.
+Exit cancels and joins the worker before destroying the window. Cancellation is
+checked between synchronous network calls, with connection/send/receive timeouts.
+Memory responses must fit the configured capacity and reach EOF; partial responses
+are discarded. Updater regressions use controlled workers/readers without live
+network requests or downloading installers.

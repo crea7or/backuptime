@@ -60,9 +60,13 @@ BOOL CBackUpApp::InitInstance() {
 
       if (Core()->Start()) {
         try {
-          CBackUpDlg dlg;
-          m_pMainWnd = &dlg;
-          dlg.DoModal();
+          {
+            CBackUpDlg dlg;
+            m_pMainWnd = &dlg;
+            dlg.DoModal();
+            m_pMainWnd = nullptr;
+          }
+          Core()->GetJobs()->WaitForAll();
           Core()->SaveSettings();
         } catch (...) {
           AfxMessageBox(L"Internal error");

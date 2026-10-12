@@ -13,6 +13,7 @@
 #include "CEHTTPReader.h"
 #include "CEHelper.h"
 #include "CERichEditMemoryStorage.h"
+#include "CEUpdaterService.h"
 #include "action_7zip.h"
 #include "action_copy.h"
 #include "action_delete.h"
@@ -888,6 +889,123 @@ class ControlledArchive : public Action7zip {
   }
 };
 
+class ControlledUpdater : public CEUpdaterService {
+ public:
+
+  std::atomic<bool> entered{false};
+  std::atomic<bool> finished{false};
+  bool fail = false;
+  bool complete = false;
+
+  bool Start() {
+    return StartWorker();
+  }
+
+  ~ControlledUpdater() override {
+    Shutdown();
+  }
+
+ protected:
+
+  void RunWorker() override {
+    Check(AfxGetThread() != nullptr, "updater worker lacks MFC thread state");
+    entered = true;
+    if (fail) {
+      throw std::runtime_error("controlled updater error");
+    }
+    if (!complete) {
+      WaitForStop(INFINITE);
+    }
+    finished = true;
+  }
+};
+
+void TestUpdaterAndHttp() {
+  CEHTTPReader reader;
+  const std::string text = "multiple network chunks";
+  reader.AllocateBuffer(static_cast<DWORD>(text.size()));
+  size_t offset = 0;
+  int calls = 0;
+  const auto chunks = [&](LPBYTE buffer, DWORD capacity, LPDWORD read) -> BOOL {
+    ++calls;
+    *read = static_cast<DWORD>(std::min<size_t>(3, std::min<size_t>(capacity, text.size() - offset)));
+    memcpy(buffer, text.data() + offset, *read);
+    offset += *read;
+    return TRUE;
+  };
+  Check(reader.ReadResponse(chunks) == text.size() && reader.LastReadSucceeded() && calls > 2 &&
+            std::string(reinterpret_cast<LPCSTR>(reader.GetBuffer())) == text && reader.GetBuffer()[text.size()] == 0,
+        "HTTP response truncated or unterminated");
+  reader.AllocateBuffer(4);
+  offset = 0;
+  Check(reader.ReadResponse(chunks) == 0 && !reader.LastReadSucceeded() && reader.GetBuffer()[0] == 0,
+        "oversized HTTP response accepted partial content");
+  Check(reader.ReadResponse([](LPBYTE, DWORD, LPDWORD read) {
+    *read = 0;
+    return TRUE;
+  }) == 0 && reader.LastReadSucceeded(),
+        "empty HTTP EOF failed");
+  calls = 0;
+  Check(reader.ReadResponse([&](LPBYTE buffer, DWORD, LPDWORD read) -> BOOL {
+    if (calls++ == 0) {
+      *buffer = 'x';
+      *read = 1;
+      return TRUE;
+    }
+    SetLastError(ERROR_CONNECTION_ABORTED);
+    return FALSE;
+  }) == 0 && !reader.LastReadSucceeded() &&
+            reader.GetBuffer()[0] == 0,
+        "interrupted HTTP response retained partial data");
+  Check(reader.ReadResponse([](LPBYTE, DWORD capacity, LPDWORD read) {
+    *read = capacity + 1;
+    return TRUE;
+  }) == 0 && !reader.LastReadSucceeded(),
+        "invalid HTTP read length accepted");
+  calls = 0;
+  reader.SetCancellation([&]() {
+    return calls > 0;
+  });
+  Check(reader.ReadResponse([&](LPBYTE buffer, DWORD, LPDWORD read) {
+    ++calls;
+    *buffer = 'x';
+    *read = 1;
+    return TRUE;
+  }) == 0 && !reader.LastReadSucceeded() &&
+            calls == 1 && reader.GetBuffer()[0] == 0,
+        "HTTP cancellation ignored");
+
+  for (int i = 0; i < 5; ++i) {
+    ControlledUpdater updater;
+    Check(updater.Start() && !updater.Start(), "duplicate updater worker accepted");
+    const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(3);
+    while (!updater.entered && std::chrono::steady_clock::now() < deadline) {
+      std::this_thread::yield();
+    }
+    Check(updater.entered, "updater worker did not start");
+    updater.Shutdown();
+    Check(updater.finished && !updater.Start(), "updater shutdown did not join or prevented restart incorrectly");
+    updater.Shutdown();
+  }
+  {
+    ControlledUpdater updater;
+    updater.fail = true;
+    Check(updater.Start(), "failed updater start");
+    updater.Shutdown();
+  }
+  {
+    ControlledUpdater updater;
+    updater.complete = true;
+    Check(updater.Start(), "completed updater start");
+    updater.Shutdown();
+    Check(updater.finished, "completed updater join failed");
+  }
+  CEUpdaterService idle;
+  idle.Shutdown();
+  idle.Poll(nullptr);
+  std::cout << "complete/empty/oversized/interrupted HTTP responses, cancellation and owned updater shutdown passed\n";
+}
+
 void TestArchiveIsolation() {
   const std::wstring base = FixtureDirectory(L"archive-isolation");
   const std::wstring source = base + L"\\source";
@@ -1225,6 +1343,7 @@ int main() {
     TestSafeTraversal();
     TestBackupResults();
     TestArchiveIsolation();
+    TestUpdaterAndHttp();
     TestWindowsUtilities();
     BenchmarkLookup();
     TestCoreShutdown();

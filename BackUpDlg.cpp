@@ -368,6 +368,7 @@ void CBackUpDlg::OnTimer(UINT_PTR nIDEvent) {
 
     // Core()->GetSchedules()->Check( &l_mfcTimeCheck );
     Core()->GetJobs()->FreeMemory();
+    m_ceUpdaterService.Poll(this);
 
     CString l_csTemp, l_csMessage;
     Core()->GetLanguage()->GetString(0x00, 0x0E, &l_csTemp);  // Status bar info
@@ -553,6 +554,7 @@ BOOL CBackUpDlg::OnExitDialog() {
   }
 
   KillTimer(m_intTimer);
+  m_ceUpdaterService.Shutdown();
 
   if (Core()->GetInterfaceSet()->systemTrayIcon) {
     Tray(NIM_DELETE, Core()->GetImages()->GetIconTray(FALSE), BACKUPTIME);

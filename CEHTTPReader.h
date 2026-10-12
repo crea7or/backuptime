@@ -2,6 +2,7 @@
 // CEHTTPReader.h: interface for the CEHTTPReader class.
 #pragma once
 
+#include <functional>
 #include <vector>
 
 class CEHTTPReader {
@@ -12,6 +13,17 @@ class CEHTTPReader {
 
   DWORD GetInternetFileIntoMemory(LPCWSTR lp_strUrl);
   DWORD SaveInternetFileToDisk(LPCWSTR lp_strUrl, LPCWSTR lp_strPath);
+
+  using ChunkReader = std::function<BOOL(LPBYTE, DWORD, LPDWORD)>;
+  DWORD ReadResponse(const ChunkReader& reader);
+
+  bool LastReadSucceeded() const {
+    return read_succeeded_;
+  }
+
+  void SetCancellation(const std::function<bool()>& cancelled) {
+    cancelled_ = cancelled;
+  }
 
   void SetUserAgent(LPCWSTR lp_strAgent) {
     m_csUserAgent = lp_strAgent;
@@ -41,6 +53,12 @@ class CEHTTPReader {
 
   std::vector<BYTE> buffer_;
   CString m_csUserAgent;
+  bool read_succeeded_ = false;
+  std::function<bool()> cancelled_;
+
+  bool IsCancelled() const {
+    return cancelled_ && cancelled_();
+  }
 };
 
 typedef CEHTTPReader* LPHTTPREADER;
