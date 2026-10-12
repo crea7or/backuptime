@@ -27,8 +27,6 @@ DEFINE_GUID(CLSID_CFormat7z, 0x23170F69, 0x40C1, 0x278A, 0x10, 0x00, 0x00, 0x01,
 
 using namespace NWindows;
 
-#define kDllName "7z.dll"
-
 typedef UINT32(WINAPI* CreateObjectFunc)(const GUID* clsID, const GUID* interfaceID, void** outObject);
 
 struct CDirItem {
@@ -319,19 +317,24 @@ BOOL CE7Zip::AddFileToArchive(LPCWSTR lp_wstrFileName, LPCWSTR lp_wstrFullPath) 
   return result;
 }
 
-BOOL CE7Zip::CloseArhive(LPCWSTR lp_wstrArchiveName) {
-  BOOL result = FALSE;
-
+BOOL CE7Zip::CloseArhive(LPCWSTR lp_wstrArchiveName, LPCWSTR library_path) {
   NWindows::NDLL::CLibrary lib;
-  if (!lib.Load(TEXT(kDllName))) {
+  if (!library_path || !lib.Load(library_path)) {
     // PrintError("Can not load 7-zip library");
-    return result;
+    return FALSE;
   }
 
   CreateObjectFunc createObjectFunc = (CreateObjectFunc)lib.GetProc("CreateObject");
-  if (createObjectFunc != 0) {
+  if (!createObjectFunc) {
     // PrintError("Can not get CreateObject");
-    result = TRUE;
+    return FALSE;
+  }
+
+  // Validate the interface before truncating an existing output. The library
+  // outlives the COM objects it creates.
+  CMyComPtr<IOutArchive> outArchive;
+  if (createObjectFunc(&CLSID_CFormat7z, &IID_IOutArchive, (void**)&outArchive) != S_OK || !outArchive) {
+    return FALSE;
   }
 
   COutFileStream* outFileStreamSpec = new COutFileStream;
@@ -339,12 +342,6 @@ BOOL CE7Zip::CloseArhive(LPCWSTR lp_wstrArchiveName) {
 
   if (!outFileStreamSpec->Create(lp_wstrArchiveName, true)) {
     //		PrintError("can't create archive file");
-    return FALSE;
-  }
-
-  CMyComPtr<IOutArchive> outArchive;
-  if (createObjectFunc(&CLSID_CFormat7z, &IID_IOutArchive, (void**)&outArchive) != S_OK) {
-    //		PrintError("Can not get class object");
     return FALSE;
   }
 
@@ -372,5 +369,5 @@ BOOL CE7Zip::CloseArhive(LPCWSTR lp_wstrArchiveName) {
     return FALSE;
   }
 
-  return result;
+  return TRUE;
 }

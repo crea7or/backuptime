@@ -114,10 +114,9 @@ BOOL Action7zip::StartAction(const Job*) {
   int dstCount = destinationItems.GetSize();
   int l_intSrcCount = sourceItems.GetSize();
 
-  CE7Zip archive7Zip;
-
   CString archivePath, l_csTemp, l_csError;
   for (int l_intInd = 0; l_intInd < dstCount; l_intInd++) {
+    CE7Zip archive7Zip;
     itemRootPtr = destinationItems.GetAt(l_intInd);
     if (itemRootPtr->CreateLocaly(itemRootPtr->GetName())) {
       if (itemRootPtr->IsAccessible()) {

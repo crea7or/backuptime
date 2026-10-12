@@ -13,7 +13,7 @@ class CE7Zip {
   ~CE7Zip();
 
   BOOL AddFileToArchive(LPCWSTR lp_wstrFileName, LPCWSTR lp_wstrFullPath);
-  BOOL CloseArhive(LPCWSTR lp_wstrArchiveName);
+  BOOL CloseArhive(LPCWSTR lp_wstrArchiveName, LPCWSTR library_path = L"7z.dll");
 
   int GetFileCount() const {
     return dirItems.Size();

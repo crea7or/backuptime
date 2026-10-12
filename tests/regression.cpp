@@ -872,12 +872,14 @@ class ControlledArchive : public Action7zip {
   bool succeed = true;
   int writes = 0;
   int queued_files = -1;
+  std::vector<int> destination_counts;
 
  protected:
 
   BOOL WriteArchive(CE7Zip* archive, LPCWSTR path) override {
     ++writes;
     queued_files = archive->GetFileCount();
+    destination_counts.push_back(queued_files);
     if (!succeed) {
       return FALSE;
     }
@@ -885,6 +887,36 @@ class ControlledArchive : public Action7zip {
     return TRUE;
   }
 };
+
+void TestArchiveIsolation() {
+  const std::wstring base = FixtureDirectory(L"archive-isolation");
+  const std::wstring source = base + L"\\source";
+  const std::wstring first = base + L"\\first";
+  const std::wstring second = base + L"\\second";
+  Check(CEFile::CreateFolder(source.c_str()), "archive isolation source");
+  WriteFixture(source + L"\\one.txt", "first file");
+  WriteFixture(source + L"\\two.txt", "second file");
+  ControlledArchive action;
+  action.SetInfo(L"isolated");
+  AddBackupFolder(action.GetSourceFolders(), source);
+  AddBackupFolder(action.GetDestinationFolders(), first);
+  AddBackupFolder(action.GetDestinationFolders(), second);
+  Check(action.StartAction(nullptr) && action.destination_counts == std::vector<int>({2, 2}), "archive source sets accumulated");
+  Check(action.StartAction(nullptr) && action.destination_counts == std::vector<int>({2, 2, 2, 2}), "archive state persisted across runs");
+
+  const std::wstring output = base + L"\\existing.7z";
+  const std::string original = "preserve existing archive";
+  WriteFixture(output, original);
+  CE7Zip archive;
+  Check(!archive.CloseArhive(output.c_str(), (base + L"\\absent.dll").c_str()), "missing archive library succeeded");
+  Check(ReadFixture(output) == original, "missing DLL changed existing archive");
+  wchar_t system_directory[MAX_PATH] = {};
+  Check(GetSystemDirectory(system_directory, MAX_PATH) > 0, "system DLL path");
+  const std::wstring without_export = std::wstring(system_directory) + L"\\kernel32.dll";
+  Check(!archive.CloseArhive(output.c_str(), without_export.c_str()), "missing CreateObject succeeded");
+  Check(ReadFixture(output) == original, "missing export changed existing archive");
+  std::cout << "isolated archive destinations/runs and missing DLL/export preservation passed\n";
+}
 
 void TestBackupResults() {
   const std::wstring base = FixtureDirectory(L"backup-results");
@@ -1192,6 +1224,7 @@ int main() {
     TestCustomPaths();
     TestSafeTraversal();
     TestBackupResults();
+    TestArchiveIsolation();
     TestWindowsUtilities();
     BenchmarkLookup();
     TestCoreShutdown();
