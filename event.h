@@ -11,6 +11,7 @@
 struct EVENT_DATA {
   EVENT_DATA() {
     type = TYPE_NULL;
+    message = 0;
   }
 
   TYPE_ENTRY type;

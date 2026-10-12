@@ -754,42 +754,31 @@ void CERichEditCtrl::PrintRTF(HDC hPrinterDC, LPCWSTR lp_strDocName) {
   EndDoc(hPrinterDC);
 }
 
-BOOL CERichEditCtrl::RtfToTxt(LPBYTE& lp_byteBuffer, DWORD& l_dwordBufferSize) {
-  BOOL result = FALSE;
-
-  LPBYTE lp_byteBufferLocal = NULL;
-  DWORD l_dwordDwordBufferUsed = 0, l_dwordBufferSizeLocal = 0;
-
-  l_dwordBufferSize = 0;
-  lp_byteBuffer = NULL;
-
-  l_dwordBufferSizeLocal = DWORD(GetTextLength());
-  if (l_dwordBufferSizeLocal > 0) {
-    l_dwordBufferSizeLocal++;
-
-    lp_byteBufferLocal = LPBYTE(malloc(l_dwordBufferSizeLocal));
-    memset(lp_byteBufferLocal, 0, l_dwordBufferSizeLocal);
-
-    lp_byteBuffer = lp_byteBufferLocal;
-    l_dwordBufferSize = l_dwordBufferSizeLocal;
-
-    int l_intLines = GetLineCount();
-
-    for (int l_intIndex = 0; l_intIndex < l_intLines; l_intIndex++) {
-      l_dwordDwordBufferUsed = GetLine(l_intIndex, LPWSTR(lp_byteBufferLocal), l_dwordBufferSizeLocal);
-      lp_byteBufferLocal += l_dwordDwordBufferUsed;
-      l_dwordBufferSizeLocal -= l_dwordDwordBufferUsed;
-      if (l_dwordBufferSizeLocal == 0) {
-        break;
-      }
-    }
-
-    l_dwordBufferSize = size_utils::CheckedSize<DWORD>(static_cast<size_t>(lp_byteBufferLocal - lp_byteBuffer));
-    if (l_dwordBufferSizeLocal > 0) {
-      *lp_byteBufferLocal = 0;
-    }
-    result = TRUE;
+BOOL CERichEditCtrl::RtfToTxt(LPBYTE& buffer, DWORD& bytes) {
+  buffer = nullptr;
+  bytes = 0;
+  if (!::IsWindow(GetSafeHwnd())) {
+    return FALSE;
   }
-
-  return result;
+  GETTEXTLENGTHEX length = {GTL_NUMCHARS | GTL_PRECISE | GTL_USECRLF, 1200};
+  const LRESULT characters = SendMessage(EM_GETTEXTLENGTHEX, reinterpret_cast<WPARAM>(&length));
+  if (characters < 0 || static_cast<uint64_t>(characters) >= MAXDWORD / sizeof(wchar_t)) {
+    return FALSE;
+  }
+  const DWORD capacity = static_cast<DWORD>((characters + 1) * sizeof(wchar_t));
+  wchar_t* text = static_cast<wchar_t*>(malloc(capacity));
+  if (!text) {
+    return FALSE;
+  }
+  text[0] = 0;
+  GETTEXTEX request = {capacity, GT_USECRLF, 1200, nullptr, nullptr};
+  const LRESULT copied = SendMessage(EM_GETTEXTEX, reinterpret_cast<WPARAM>(&request), reinterpret_cast<LPARAM>(text));
+  if (copied < 0 || copied > characters) {
+    free(text);
+    return FALSE;
+  }
+  text[copied] = 0;
+  bytes = static_cast<DWORD>(copied * sizeof(wchar_t));
+  buffer = reinterpret_cast<LPBYTE>(text);
+  return TRUE;
 }

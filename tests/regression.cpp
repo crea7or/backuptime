@@ -17,12 +17,16 @@
 #include "action_7zip.h"
 #include "action_copy.h"
 #include "action_delete.h"
+#include "action_execute.h"
 #include "action_pause.h"
+#include "action_power.h"
 #include "event_time.h"
+#include "event_time_dialog.h"
 #include "folder_custom.h"
 #include "item_file.h"
 #include "items_container.h"
 #include "schedule.h"
+#include "schedule_dialog.h"
 #include "size_utils.h"
 
 namespace {
@@ -920,6 +924,410 @@ class ControlledUpdater : public CEUpdaterService {
   }
 };
 
+class FailedStartJobs : public JobsContainer {
+ protected:
+
+  CWinThread* CreateWorker(Job*) override {
+    return nullptr;
+  }
+};
+
+class SubmittedSchedule : public Schedule {
+ public:
+
+  bool reject = false;
+  bool throw_start = false;
+
+ protected:
+
+  BOOL SubmitJob() override {
+    if (throw_start) {
+      throw std::runtime_error("controlled job submission failure");
+    }
+    if (reject) {
+      FailedStartJobs jobs;
+      return jobs.StartNew(this);
+    }
+    return Schedule::SubmitJob();
+  }
+};
+
+class SnapshotAction : public ActionPause {
+ public:
+
+  explicit SnapshotAction(const std::shared_ptr<std::atomic<int>>& completed) : completed_(completed) {
+  }
+
+  Entry* GetNewCopy() override {
+    return new SnapshotAction(completed_);
+  }
+
+  BOOL StartAction(const Job* job) override {
+    Sleep(10);
+    Check(job && CString(job->GetScheduleName()) == L"delete after trigger", "deleted schedule lost its snapshot");
+    ++*completed_;
+    return TRUE;
+  }
+
+ private:
+
+  std::shared_ptr<std::atomic<int>> completed_;
+};
+
+class EditedSchedule : public Schedule {
+ public:
+
+  INT_PTR editor_result = IDCANCEL;
+  bool original_unchanged = false;
+
+ protected:
+
+  INT_PTR RunEditor(Schedule* draft) override {
+    const CString old_alias(GetAlias());
+    const int old_actions = GetActions()->GetEntriesCount();
+    draft->SetAlias(L"edited schedule");
+    draft->SetDescription(L"edited description");
+    draft->SetActive(FALSE);
+    draft->SetDeleteAfterEvent(TRUE);
+    draft->GetActions()->DeleteAll();
+    draft->GetEvents()->DeleteAll();
+    draft->GetEvents()->AddEntry(new EventDevice);
+    original_unchanged = CString(GetAlias()) == old_alias && GetActions()->GetEntriesCount() == old_actions;
+    return editor_result;
+  }
+};
+
+class MockProcess : public ActionExecute {
+ public:
+
+  INT_PTR status = 0;
+
+ protected:
+
+  HINSTANCE LaunchProcess() override {
+    return reinterpret_cast<HINSTANCE>(status);
+  }
+};
+
+class MockPower : public ActionPower {
+ public:
+
+  bool prepare = true;
+  bool succeed = true;
+  UINT flags = 0;
+  DWORD reason = 0;
+  int exits = 0;
+  int hibernates = 0;
+  BOOL forced_hibernate = FALSE;
+
+ protected:
+
+  BOOL PreparePowerAction() override {
+    if (prepare) {
+      Core()->GetRunTimeSet()->m_boolSilentForShutdown = TRUE;
+    }
+    return prepare;
+  }
+
+  BOOL RequestExit(UINT requested, DWORD why) override {
+    flags = requested;
+    reason = why;
+    ++exits;
+    return succeed;
+  }
+
+  BOOL RequestHibernate(BOOL force) override {
+    forced_hibernate = force;
+    ++hibernates;
+    return succeed;
+  }
+};
+
+std::vector<BYTE> HiddenDialogTemplate(UINT id) {
+  const HRSRC resource = FindResource(AfxGetResourceHandle(), MAKEINTRESOURCE(id), RT_DIALOG);
+  Check(resource != nullptr, "dialog resource missing");
+  const DWORD size = SizeofResource(AfxGetResourceHandle(), resource);
+  const BYTE* data = static_cast<const BYTE*>(LockResource(LoadResource(AfxGetResourceHandle(), resource)));
+  Check(data && size > 16, "dialog resource truncated");
+  std::vector<BYTE> bytes(data, data + size);
+  // DIALOGEX places style at byte 12; ordinary DLGTEMPLATE starts with style.
+  const size_t style_offset = *reinterpret_cast<const WORD*>(data + 2) == 0xFFFF ? 12 : 0;
+  *reinterpret_cast<DWORD*>(bytes.data() + style_offset) &= ~DWORD(WS_VISIBLE);
+  return bytes;
+}
+
+class ValidationScheduleDialog : public ScheduleDialog {
+ public:
+
+  explicit ValidationScheduleDialog(Schedule* schedule) : ScheduleDialog(schedule) {
+  }
+
+  int rejected = 0;
+
+  void Apply() {
+    OnOK();
+  }
+
+ protected:
+
+  BOOL OnInitDialog() override {
+    return CDialog::OnInitDialog();
+  }
+
+  void DoDataExchange(CDataExchange* data) override {
+    if (data->m_bSaveAndValidate) {
+      ++rejected;
+      AfxThrowUserException();
+    }
+  }
+};
+
+class PeriodicDialog : public EventTimeDialog {
+ public:
+
+  explicit PeriodicDialog(EventTime* event) : EventTimeDialog(event) {
+  }
+
+  void Apply() {
+    OnOK();
+  }
+};
+
+void TestUiAndActions() {
+  DeviceEventDispatcher dispatcher([](const std::wstring&, std::wstring* name) {
+    *name = L"backup volume";
+    return true;
+  });
+  DEV_BROADCAST_VOLUME volume = {};
+  volume.dbcv_size = sizeof(volume);
+  volume.dbcv_devicetype = DBT_DEVTYP_VOLUME;
+  volume.dbcv_unitmask = (DWORD(1) << 4) | (DWORD(1) << 25);
+  const auto* header = reinterpret_cast<const DEV_BROADCAST_HDR*>(&volume);
+  auto arrivals = dispatcher.ReadNotification(DBT_DEVICEARRIVAL, header);
+  Check(arrivals.size() == 2 && arrivals[0].messageData == L"E:\\" && arrivals[1].messageData == L"Z:\\",
+        "multi-volume arrival lost drive");
+  auto removals = dispatcher.ReadNotification(DBT_DEVICEREMOVECOMPLETE, header);
+  Check(removals.size() == 2 && removals[0].messageDataName == L"backup volume" && removals[1].messageDataName == L"backup volume",
+        "device removal lost cached name");
+  int reads = 0;
+  DeviceEventDispatcher cached([&](const std::wstring&, std::wstring* name) {
+    ++reads;
+    *name = L"startup volume";
+    return true;
+  });
+  cached.Prime(DWORD(1) << 4);
+  auto initial_removal = cached.ReadNotification(DBT_DEVICEREMOVECOMPLETE, header);
+  Check(reads == 1 && initial_removal[0].messageDataName == L"startup volume" && initial_removal[1].messageDataName.empty(),
+        "removal queried a departed volume");
+  Check(dispatcher.ReadNotification(DBT_DEVICEARRIVAL, nullptr).empty(), "null device notification accepted");
+  volume.dbcv_size = sizeof(DEV_BROADCAST_HDR);
+  Check(dispatcher.ReadNotification(DBT_DEVICEARRIVAL, header).empty(), "truncated device notification accepted");
+  volume.dbcv_size = sizeof(volume);
+  volume.dbcv_unitmask = DWORD(1) << 31;
+  Check(dispatcher.ReadNotification(DBT_DEVICEARRIVAL, header).empty(), "invalid device drive mask accepted");
+  volume.dbcv_unitmask = 0;
+  Check(dispatcher.ReadNotification(DBT_DEVICEARRIVAL, header).empty(), "empty device drive mask accepted");
+  volume.dbcv_devicetype = DBT_DEVTYP_HANDLE;
+  Check(dispatcher.ReadNotification(DBT_DEVICEARRIVAL, header).empty(), "non-volume device notification accepted");
+
+  EventDevice device;
+  device.SetStateFilter(DEVICE_STATE::DISCONNECTED, TRUE);
+  device.SetDeviceName(L"backup*");
+  EVENT_RESULT event_result;
+  Check(device.Check(removals[0], event_result) && event_result.eventData == L"E:\\", "cached removal did not trigger name mask");
+  Check(!device.Check(arrivals[0], event_result) && event_result.eventData.empty(), "stale device result triggered wrong state");
+  EVENT_DATA invalid = removals[0];
+  invalid.messageData = L"..\\";
+  Check(!device.Check(invalid, event_result), "invalid device context triggered");
+  invalid = removals[0];
+  invalid.type = TYPE_EVENT_TIME;
+  Check(!device.Check(invalid, event_result), "wrong event type triggered device action");
+
+  EventTime periodic;
+  Check(periodic.ConfigurePeriodicity(TRUE, PERIODICITY::MINUTES, 3), "periodic configuration");
+  Check(periodic.ConfigurePeriodicity(FALSE, PERIODICITY::MINUTES, 0) && periodic.GetPeriodicity() == PERIODICITY::NO_PERIODICITY &&
+            periodic.GetPeriodicityValue() == 1,
+        "disabled periodicity retained old repeat");
+  Check(!periodic.ConfigurePeriodicity(TRUE, PERIODICITY::NO_PERIODICITY, 3) &&
+            !periodic.ConfigurePeriodicity(TRUE, PERIODICITY::MINUTES, 0) &&
+            !periodic.ConfigurePeriodicity(TRUE, PERIODICITY::DAYS, 65001) && periodic.GetPeriodicity() == PERIODICITY::NO_PERIODICITY,
+        "invalid periodic input mutated event");
+  Check(periodic.ConfigurePeriodicity(TRUE, PERIODICITY::HOURS, 7) && periodic.GetPeriodicityValue() == 7, "periodicity re-enable");
+
+  EditedSchedule editing;
+  editing.SetAlias(L"original schedule");
+  editing.GetActions()->AddEntry(new ActionPause);
+  editing.GetEvents()->AddEntry(new EventTime);
+  picojson::object before, after;
+  editing.Save(before);
+  Check(!editing.Edit() && editing.original_unchanged, "cancelled editor modified original while open");
+  editing.Save(after);
+  Check(picojson::value(before).serialize() == picojson::value(after).serialize(), "cancelled editor retained draft mutations");
+  editing.editor_result = IDOK;
+  Check(editing.Edit() && editing.original_unchanged && CString(editing.GetAlias()) == L"edited schedule" &&
+            CString(editing.GetDescription()) == L"edited description" && !editing.IsActive() && editing.IsDeleteAfterEvent() &&
+            editing.GetActions()->GetEntriesCount() == 0 && editing.GetEvents()->GetEntry(0)->GetType() == TYPE_EVENT_DEVICE,
+        "accepted editor did not publish its draft");
+
+  CWnd host;
+  std::cout << "periodic toggles and edit transaction passed\n";
+  Check(host.CreateEx(0, AfxRegisterWndClass(0), L"hidden regression host", WS_OVERLAPPED, CRect(0, 0, 400, 300), nullptr, 0),
+        "hidden UI fixture creation");
+  {
+    Schedule original;
+    original.SetAlias(L"validation schedule");
+    ValidationScheduleDialog dialog(&original);
+    auto resource = HiddenDialogTemplate(ScheduleDialog::IDD);
+    Check(dialog.CreateIndirect(reinterpret_cast<LPCDLGTEMPLATE>(resource.data()), &host), "hidden validation dialog");
+    Check(!dialog.IsWindowVisible(), "validation regression showed a dialog");
+    dialog.m_boolActive = FALSE;
+    dialog.Apply();
+    Check(dialog.rejected == 1 && original.IsActive() && ::IsWindow(dialog.GetSafeHwnd()), "dialog ignored failed validation");
+    dialog.DestroyWindow();
+  }
+  {
+    EventTime repeated;
+    Check(repeated.ConfigurePeriodicity(TRUE, PERIODICITY::MINUTES, 3), "dialog periodic fixture");
+    PeriodicDialog dialog(&repeated);
+    auto resource = HiddenDialogTemplate(EventTimeDialog::IDD);
+    Check(dialog.CreateIndirect(reinterpret_cast<LPCDLGTEMPLATE>(resource.data()), &host), "hidden periodic dialog");
+    Check(!dialog.IsWindowVisible(), "periodic regression showed a dialog");
+    dialog.m_ctrlPeriodicity.SetCheck(FALSE);
+    dialog.Apply();
+    Check(repeated.GetPeriodicity() == PERIODICITY::NO_PERIODICITY, "unchecked dialog periodicity retained repeat");
+    if (::IsWindow(dialog.GetSafeHwnd())) {
+      dialog.DestroyWindow();
+    }
+  }
+  CEListCtrl list;
+  Check(list.Create(WS_CHILD | LVS_REPORT, CRect(0, 0, 300, 100), &host, 100), "hidden schedule list fixture");
+  SchedulesContainer schedules;
+  auto completed = std::make_shared<std::atomic<int>>(0);
+  for (int i = 0; i < 3; ++i) {
+    auto* schedule = new SubmittedSchedule;
+    schedule->reject = i == 1;
+    schedule->SetAlias(L"delete after trigger");
+    schedule->SetDeleteAfterEvent(TRUE);
+    auto* trigger = new EventDevice;
+    trigger->SetLastActivationTime(CompactTime(0));
+    trigger->SetStateFilter(DEVICE_STATE::DISCONNECTED, TRUE);
+    schedule->GetEvents()->AddEntry(trigger);
+    schedule->GetActions()->AddEntry(new SnapshotAction(completed));
+    schedules.AddAndList(schedule, &list);
+  }
+  int detached = 0;
+  const auto detach = [&](Schedule* schedule) {
+    Check(schedules.SearchBy(schedule) >= 0 && list.CtrlDeleteItem(schedule), "schedule released before removing UI observer");
+    ++detached;
+  };
+  Check(schedules.Check(removals[0], detach) && detached == 2 && schedules.GetEntriesCount() == 1 && list.GetItemCount() == 1,
+        "accepted trigger deletion skipped neighbors or deleted rejected job");
+  auto* rejected = static_cast<SubmittedSchedule*>(schedules.GetEntry(0));
+  Check(!rejected->StartActions(), "rejected job reported accepted");
+  const uint64_t previous = static_cast<Event*>(rejected->GetEvents()->GetEntry(0))->GetLastActivationTime().data;
+  rejected->throw_start = true;
+  bool caught = false;
+  try {
+    schedules.Check(removals[0], detach);
+  } catch (const std::runtime_error&) {
+    caught = true;
+  }
+  Check(caught && schedules.GetEntriesCount() == 1 &&
+            static_cast<Event*>(rejected->GetEvents()->GetEntry(0))->GetLastActivationTime().data == previous,
+        "failed submission consumed trigger or schedule");
+  rejected->throw_start = false;
+  rejected->reject = false;
+  Check(schedules.Check(removals[0], detach) && schedules.GetEntriesCount() == 0 && list.GetItemCount() == 0 && detached == 3,
+        "accepted retry did not delete one-shot schedule");
+  Core()->GetJobs()->WaitForAll();
+  Core()->GetJobs()->FreeMemory();
+  Check(*completed == 3, "deleted schedules lost accepted workers");
+  auto* timed_schedule = new SubmittedSchedule;
+  timed_schedule->SetAlias(L"delete after trigger");
+  timed_schedule->SetDeleteAfterEvent(TRUE);
+  timed_schedule->reject = true;
+  EVENT_DATA tick;
+  tick.type = TYPE_EVENT_TIME;
+  auto* timed_event = new EventTime;
+  timed_event->SetActivationTime(tick.time);
+  timed_schedule->GetEvents()->AddEntry(timed_event);
+  timed_schedule->GetActions()->AddEntry(new SnapshotAction(completed));
+  schedules.AddAndList(timed_schedule, &list);
+  Check(!schedules.Check(tick, detach) && timed_event->GetLastActivationTime().IsEmpty() && CString(timed_schedule->GetInfo()).IsEmpty(),
+        "rejected worker consumed a time event or advanced schedule progress");
+  timed_schedule->reject = false;
+  Check(schedules.Check(tick, detach) && schedules.GetEntriesCount() == 0 && detached == 4,
+        "time event could not retry in the same minute after rejected submission");
+  Core()->GetJobs()->WaitForAll();
+  Core()->GetJobs()->FreeMemory();
+  Check(*completed == 4, "accepted time retry did not run");
+  FailedStartJobs failed_jobs;
+  Check(!failed_jobs.StartNew(nullptr) && failed_jobs.GetSize() == 0, "null job accepted");
+
+  MockProcess process;
+  std::cout << "accepted schedule deletion and retry passed\n";
+  process.SetInfo(L"mock program");
+  for (INT_PTR status : {INT_PTR(0), INT_PTR(2), INT_PTR(32)}) {
+    process.status = status;
+    Check(!process.StartAction(nullptr), "ShellExecute error succeeded");
+  }
+  process.status = 33;
+  Check(process.StartAction(nullptr), "ShellExecute success failed");
+  process.status = (INT_PTR(1) << 40) | 33;
+  Check(process.StartAction(nullptr), "x64 ShellExecute result truncated");
+
+  MockPower power;
+  for (UINT operation = 0; operation < 3; ++operation) {
+    power.SetOperation(operation);
+    power.SetForce(TRUE);
+    const UINT expected_flags = (operation == 0 ? EWX_SHUTDOWN : operation == 1 ? EWX_REBOOT : EWX_LOGOFF) | EWX_FORCE;
+    Check(power.StartAction(nullptr) && power.flags == expected_flags && power.reason != 0 && power.reason != EWX_FORCE,
+          "power force flag passed as shutdown reason");
+    power.SetForce(FALSE);
+    Check(power.StartAction(nullptr) && !(power.flags & EWX_FORCE), "power non-force action retained force");
+  }
+  power.succeed = false;
+  Check(!power.StartAction(nullptr) && !Core()->GetRunTimeSet()->m_boolSilentForShutdown, "power failure retained silent shutdown");
+  power.SetHibernate(TRUE);
+  power.SetForce(TRUE);
+  power.succeed = true;
+  Check(power.StartAction(nullptr) && power.hibernates == 1 && power.forced_hibernate, "hibernate request flags/result");
+  power.succeed = false;
+  Check(!power.StartAction(nullptr) && !Core()->GetRunTimeSet()->m_boolSilentForShutdown, "hibernate failure ignored");
+  power.prepare = false;
+  const int previous_calls = power.hibernates + power.exits;
+  Check(!power.StartAction(nullptr) && power.hibernates + power.exits == previous_calls, "failed power preparation executed operation");
+  power.prepare = true;
+  power.SetOperation(3);
+  Check(!power.StartAction(nullptr) && power.hibernates + power.exits == previous_calls, "invalid power operation executed");
+
+  CERichEditCtrl rich;
+  std::cout << "mocked process and power requests passed\n";
+  Check(rich.Create(WS_CHILD | ES_MULTILINE, CRect(0, 110, 300, 250), &host, 101), "hidden rich-edit fixture");
+  const std::wstring unicode = L"\u041f\u0440\u0438\u0432\u0435\u0442 \u4f60\u597d \xd83d\xde00\r\nsecond line\r\n";
+  rich.SetWindowText(unicode.c_str());
+  rich.SetSel(1, 3);
+  LPBYTE text = nullptr;
+  DWORD bytes = 0;
+  Check(rich.RtfToTxt(text, bytes) && bytes == unicode.size() * sizeof(wchar_t) &&
+            std::wstring(reinterpret_cast<LPCWSTR>(text), bytes / sizeof(wchar_t)) == unicode &&
+            reinterpret_cast<LPCWSTR>(text)[bytes / 2] == 0,
+        "rich-edit UTF-16/CRLF conversion corrupted text");
+  free(text);
+  LONG start = 0, end = 0;
+  rich.GetSel(start, end);
+  Check(start == 1 && end == 3, "rich-edit conversion changed selection");
+  rich.SetWindowText(L"");
+  Check(rich.RtfToTxt(text, bytes) && text && bytes == 0 && reinterpret_cast<LPCWSTR>(text)[0] == 0, "empty rich-edit conversion failed");
+  free(text);
+  rich.DestroyWindow();
+  Check(!rich.RtfToTxt(text, bytes) && !text && bytes == 0, "invalid rich-edit window converted text");
+  list.DestroyWindow();
+  host.DestroyWindow();
+  std::cout << "accepted trigger deletion, job retry, cancelled/committed edits, cached devices, periodic toggles, mocked actions and "
+               "Unicode text passed\n";
+}
+
 void TestUpdaterAndHttp() {
   CEHTTPReader reader;
   const std::string text = "multiple network chunks";
@@ -1318,6 +1726,7 @@ void BenchmarkLookup() {
 }  // namespace
 
 int main() {
+  std::cout << std::unitbuf;
   if (!AfxWinInit(GetModuleHandle(nullptr), nullptr, GetCommandLine(), 0)) {
     return 1;
   }
@@ -1344,6 +1753,7 @@ int main() {
     TestBackupResults();
     TestArchiveIsolation();
     TestUpdaterAndHttp();
+    TestUiAndActions();
     TestWindowsUtilities();
     BenchmarkLookup();
     TestCoreShutdown();

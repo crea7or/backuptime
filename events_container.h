@@ -12,7 +12,7 @@ class EventsContainer : public AbstractContainer {
   EventsContainer();
   virtual ~EventsContainer();
 
-  BOOL Check(const EVENT_DATA& eventData, EVENT_RESULT& triggerResult);
+  BOOL Check(const EVENT_DATA& eventData, EVENT_RESULT& triggerResult, Event** matched = nullptr, CompactTime* previous = nullptr);
 
   virtual void SetColumnsWidth(LPELISTCTRL, int = 0);
   void AddListCtrlColumns(CEListCtrl* listCtrlPtr, const BOOL twoColumns = TRUE);

@@ -1,6 +1,26 @@
 #pragma once
 
+#include <dbt.h>
+
+#include <functional>
+#include <map>
+
 #include "event.h"
+
+// UI-owned label cache. Removal notifications never query a departed volume.
+class DeviceEventDispatcher {
+ public:
+
+  using NameReader = std::function<bool(const std::wstring&, std::wstring*)>;
+  explicit DeviceEventDispatcher(const NameReader& reader = NameReader());
+  void Prime(DWORD drives);
+  std::vector<EVENT_DATA> ReadNotification(UINT message, const DEV_BROADCAST_HDR* header);
+
+ private:
+
+  NameReader reader_;
+  std::map<wchar_t, std::wstring> names_;
+};
 
 enum class DEVICE_STATE : uint8_t {
   NO_STATE = 0,

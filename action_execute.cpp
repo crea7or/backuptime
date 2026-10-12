@@ -54,10 +54,15 @@ LPENTRY ActionExecute::GetNewCopy() {
 }
 
 BOOL ActionExecute::StartAction(const Job*) {
-  BOOL result = FALSE;
-  ShellExecute(NULL, _T( "open" ), info, m_csArguments.c_str(), NULL, SW_SHOWNORMAL);
-  result = TRUE;
-  return result;
+  if (reinterpret_cast<INT_PTR>(LaunchProcess()) <= 32) {
+    Core()->GetMessages()->AddMessage(L"Process action could not start: " + info, MICON_ERROR);
+    return FALSE;
+  }
+  return TRUE;
+}
+
+HINSTANCE ActionExecute::LaunchProcess() {
+  return ShellExecute(nullptr, L"open", info, m_csArguments.c_str(), nullptr, SW_SHOWNORMAL);
 }
 
 BOOL ActionExecute::Edit(DWORD) {

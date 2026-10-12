@@ -14,12 +14,14 @@ class JobsContainer {
   JobsContainer();
   virtual ~JobsContainer();
 
-  void StartNew(Schedule* schedule);
+  BOOL StartNew(Schedule* schedule);
   void FreeMemory();
   int GetSize();
   void WaitForAll();
 
  protected:
+
+  virtual CWinThread* CreateWorker(Job* job);
 
   static UINT StartTheThread(LPVOID lp_voidWork);
 

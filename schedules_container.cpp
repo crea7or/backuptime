@@ -64,21 +64,23 @@ void SchedulesContainer::SetColumnsWidth(LPELISTCTRL listCtrlPtr, int l_intWidth
   listCtrlPtr->SetColumnWidth(3, l_intWidth - (l_intListCtrlSize * 3));
 }
 
-void SchedulesContainer::Check(const EVENT_DATA& eventData) {
-  LPSCHEDULE schedulePtr;
-  schedulePtr = dynamic_cast<LPSCHEDULE>(GetFirstEntry());
-  while (schedulePtr != NULL) {
-    if (schedulePtr->IsActive()) {
-      if (schedulePtr->Check(eventData)) {
-        if (schedulePtr->IsDeleteAfterEvent()) {
-          if (AfxGetMainWnd()->SendMessage(MSG_MESSAGE_DELETE_ENRTY, 0, LPARAM(schedulePtr)) == 1) {
-            GetBackIterator();
-          }
-        }
+BOOL SchedulesContainer::Check(const EVENT_DATA& eventData, const std::function<void(Schedule*)>& before_delete) {
+  BOOL changed = FALSE;
+  for (int index = 0; index < GetEntriesCount();) {
+    Schedule* schedule = static_cast<Schedule*>(GetEntry(index));
+    if (schedule->IsActive() && schedule->Check(eventData) && schedule->IsDeleteAfterEvent()) {
+      // Jobs own their action/event snapshots. Remove UI observers while the
+      // schedule is still alive, then release its container ownership.
+      if (before_delete) {
+        before_delete(schedule);
       }
+      DeleteEntry(schedule);
+      changed = TRUE;
+    } else {
+      ++index;
     }
-    schedulePtr = dynamic_cast<LPSCHEDULE>(GetNextEntry());
   }
+  return changed;
 }
 
 BOOL SchedulesContainer::IsActive(const LPELISTCTRL listCtrlPtr) {

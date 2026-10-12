@@ -110,7 +110,7 @@ BOOL EventTimeDialog::OnInitDialog() {
   m_ctrlPeriodicity.SetCheck(mp_ceEvent->GetPeriodicity() != PERIODICITY::NO_PERIODICITY);
   m_ctrlDaysOfWeek.SetCheck(mp_ceEvent->GetWeekDays() != WEEK_DAYS::NO_WEEK_FILTER);
 
-  int l_intCheckButton = 0;
+  int l_intCheckButton = IDC_06_RADIO_DAY;
   switch (mp_ceEvent->GetPeriodicity()) {
     case PERIODICITY::MONTHS:
       l_intCheckButton = IDC_06_RADIO_MONTH;
@@ -153,27 +153,30 @@ void EventTimeDialog::OnOK() {
     CEHelper::GetTDFormat(&l_mfcTime, &m_csDescription, TRUE);
   }
 
-  mp_ceEvent->SetAlias(m_csAlias);
-  mp_ceEvent->SetDescription(m_csDescription);
-
+  PERIODICITY period = PERIODICITY::NO_PERIODICITY;
+  uint32_t value = 1;
   if (m_ctrlPeriodicity.GetCheck()) {
     if (IsDlgButtonChecked(IDC_06_RADIO_YEAR) == BST_CHECKED) {
-      mp_ceEvent->SetPeriodicityValue(1);
-      mp_ceEvent->SetSelectedPeriodicity(PERIODICITY::YEARS);
+      period = PERIODICITY::YEARS;
     } else if (IsDlgButtonChecked(IDC_06_RADIO_MONTH) == BST_CHECKED) {
-      mp_ceEvent->SetPeriodicityValue(1);
-      mp_ceEvent->SetSelectedPeriodicity(PERIODICITY::MONTHS);
+      period = PERIODICITY::MONTHS;
     } else if (IsDlgButtonChecked(IDC_06_RADIO_DAY) == BST_CHECKED) {
-      mp_ceEvent->SetPeriodicityValue(m_intDaysCount);
-      mp_ceEvent->SetSelectedPeriodicity(PERIODICITY::DAYS);
+      value = m_intDaysCount;
+      period = PERIODICITY::DAYS;
     } else if (IsDlgButtonChecked(IDC_06_RADIO_HOUR) == BST_CHECKED) {
-      mp_ceEvent->SetPeriodicityValue(m_intHoursCount);
-      mp_ceEvent->SetSelectedPeriodicity(PERIODICITY::HOURS);
+      value = m_intHoursCount;
+      period = PERIODICITY::HOURS;
     } else if (IsDlgButtonChecked(IDC_06_RADIO_MINUTE) == BST_CHECKED) {
-      mp_ceEvent->SetPeriodicityValue(m_intMinutesCount);
-      mp_ceEvent->SetSelectedPeriodicity(PERIODICITY::MINUTES);
+      value = m_intMinutesCount;
+      period = PERIODICITY::MINUTES;
     }
   }
+
+  if (!mp_ceEvent->ConfigurePeriodicity(m_ctrlPeriodicity.GetCheck(), period, value)) {
+    return;
+  }
+  mp_ceEvent->SetAlias(m_csAlias);
+  mp_ceEvent->SetDescription(m_csDescription);
 
   mp_ceEvent->SetWeekDays(WEEK_DAYS::NO_WEEK_FILTER);
   if (m_ctrlDaysOfWeek.GetCheck()) {

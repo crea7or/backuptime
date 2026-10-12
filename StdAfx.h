@@ -68,7 +68,6 @@ typedef CWinThread* LPWINTHREAD;
 
 #define MSG_NOTIFYICON (WM_USER + 100)
 #define MSG_SHOWWINDOW (WM_USER + 101)
-#define MSG_MESSAGE_DELETE_ENRTY (WM_USER + 102)
 
 extern std::unique_ptr<CoreObject> core_instance;
 

@@ -18,7 +18,7 @@ class Schedule : public Entry {
   BOOL Edit(DWORD l_dwordValue = 0);
   BOOL Check(const EVENT_DATA& eventData);
 
-  void StartActions();
+  BOOL StartActions();
 
   LPACTIONSCONTAINER GetActions();
   LPEVENTSCONTAINER GetEvents();
@@ -37,6 +37,9 @@ class Schedule : public Entry {
   virtual bool Load(picojson::object& entryObject);
 
  protected:
+
+  virtual BOOL SubmitJob();
+  virtual INT_PTR RunEditor(Schedule* working_copy);
 
   EVENT_RESULT triggerResult;
   CompactTime lastActivationTime;

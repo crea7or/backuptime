@@ -38,6 +38,12 @@ types for pointers stored in LPARAM/DWORD_PTR. Windows transfer sizes remain DWO
 and require checked conversion from size_t. Keep locks scoped and account for
 reentrant callers and worker lifetime before changing synchronization.
 
+Updater workers use MFC/COM initialization, own their handles and stop/join before
+window destruction. Keep network workers independent of Core and UI; consume
+results on the main thread. One-shot schedule deletion requires accepted-job
+results and removal of UI observers before releasing model ownership. Schedule
+editors work on copies and publish only after successful validation and OK.
+
 User data lives in roaming AppData/CEZEO software/BackUpTime; registry profiles
 contain application settings. Preserve JSON keys, language IDs, action order and
 existing readable files. Do not run destructive backup/delete/power actions on

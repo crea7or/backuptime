@@ -106,7 +106,9 @@ BOOL ScheduleDialog::OnInitDialog() {
 }
 
 void ScheduleDialog::OnOK() {
-  UpdateData();
+  if (!UpdateData()) {
+    return;
+  }
   int l_intIndex, l_intCompare;
   if (!m_csAlias.IsEmpty()) {
     l_intIndex = Core()->GetSchedules()->SearchBy(m_csAlias);
@@ -193,8 +195,9 @@ void ScheduleDialog::OnButtonHelp() {
 }
 
 void ScheduleDialog::OnCheckActive() {
-  UpdateData();
-  mp_ceSchedule->SetActive(m_boolActive);
+  if (UpdateData()) {
+    mp_ceSchedule->SetActive(m_boolActive);
+  }
 }
 
 void ScheduleDialog::OnItemChangedActions(NMHDR* /*pNMHDR*/, LRESULT* pResult) {

@@ -72,14 +72,24 @@ void EventsContainer::SetColumnsWidth(LPELISTCTRL listCtrlPtr, int l_intWidth) {
   listCtrlPtr->SetColumnWidth(1, l_intWidth - listCtrlSize);
 }
 
-BOOL EventsContainer::Check(const EVENT_DATA& eventData, EVENT_RESULT& triggerResult) {
+BOOL EventsContainer::Check(const EVENT_DATA& eventData, EVENT_RESULT& triggerResult, Event** matched, CompactTime* previous) {
+  if (matched) {
+    *matched = nullptr;
+  }
   BOOL result = FALSE;
   LPEVENT eventPtr = dynamic_cast<LPEVENT>(GetFirstEntry());
   while (eventPtr != NULL) {
     if (eventPtr->GetType() == eventData.type) {
       triggerResult.Reset();
+      const CompactTime old_activation = eventPtr->GetLastActivationTime();
       result = eventPtr->Check(eventData, triggerResult);
       if (result) {
+        if (matched) {
+          *matched = eventPtr;
+        }
+        if (previous) {
+          *previous = old_activation;
+        }
         // event triggered
         break;
       }

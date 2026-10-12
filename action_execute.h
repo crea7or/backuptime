@@ -22,6 +22,8 @@ class ActionExecute : public Action {
 
  protected:
 
+  virtual HINSTANCE LaunchProcess();
+
   std::wstring m_csArguments;
 };
 

@@ -3,6 +3,8 @@
 
 #include "action_power.h"
 
+#include <reason.h>
+
 #include "action_power_dialog.h"
 
 #ifdef _DEBUG
@@ -53,23 +55,12 @@ LPENTRY ActionPower::GetNewCopy() {
 BOOL ActionPower::StartAction(const Job*) {
   BOOL result = FALSE;
 
-  Core()->SaveSettings();
-
-  Core()->GetRunTimeSet()->m_boolSilentForShutdown = TRUE;
+  if (GetOperation() > 2 || !PreparePowerAction()) {
+    return FALSE;
+  }
 
   if (IsHibernate()) {
-    CEGetFromDll l_ceDll(_T( "POWRPROF.DLL" ));
-    BOOL(PASCAL * lp_fnIsPwrHibernateAllowed)(VOID);
-    (FARPROC&)lp_fnIsPwrHibernateAllowed = l_ceDll.GetProcAddress("IsPwrHibernateAllowed");
-    if ((lp_fnIsPwrHibernateAllowed != NULL) && (lp_fnIsPwrHibernateAllowed() == TRUE)) {
-      l_ceDll.CloseDll();
-      l_ceDll.OpenDll(_T( "KERNEL32.DLL" ));
-      BOOL(PASCAL * lp_fnSetSystemPowerState)(BOOL, BOOL);
-      (FARPROC&)lp_fnSetSystemPowerState = l_ceDll.GetProcAddress("SetSystemPowerState");
-      if (lp_fnSetSystemPowerState != NULL) {
-        result = lp_fnSetSystemPowerState(FALSE, IsForce());
-      }
-    }
+    result = RequestHibernate(IsForce());
   } else {
     UINT l_uintFlag = EWX_SHUTDOWN;
     if (GetOperation() == 1) {
@@ -77,12 +68,41 @@ BOOL ActionPower::StartAction(const Job*) {
     } else if (GetOperation() == 2) {
       l_uintFlag = EWX_LOGOFF;
     }
-    result = ExitWindowsEx(l_uintFlag, IsForce() ? EWX_FORCE : 0);
+    if (IsForce()) {
+      l_uintFlag |= EWX_FORCE;
+    }
+    result = RequestExit(l_uintFlag, SHTDN_REASON_MAJOR_APPLICATION | SHTDN_REASON_MINOR_OTHER | SHTDN_REASON_FLAG_PLANNED);
   }
   if (!result) {
     Core()->GetRunTimeSet()->m_boolSilentForShutdown = FALSE;
   }
   return result;
+}
+
+BOOL ActionPower::PreparePowerAction() {
+  if (!Core()->SaveSettings()) {
+    return FALSE;
+  }
+  Core()->GetRunTimeSet()->m_boolSilentForShutdown = TRUE;
+  return TRUE;
+}
+
+BOOL ActionPower::RequestExit(UINT flags, DWORD reason) {
+  return ExitWindowsEx(flags, reason);
+}
+
+BOOL ActionPower::RequestHibernate(BOOL force) {
+  CEGetFromDll library(L"POWRPROF.DLL");
+  typedef BOOL(WINAPI * HibernateAllowed)();
+  const HibernateAllowed allowed = reinterpret_cast<HibernateAllowed>(library.GetProcAddress("IsPwrHibernateAllowed"));
+  if (!allowed || !allowed()) {
+    return FALSE;
+  }
+  library.CloseDll();
+  library.OpenDll(L"KERNEL32.DLL");
+  typedef BOOL(WINAPI * PowerState)(BOOL, BOOL);
+  const PowerState state = reinterpret_cast<PowerState>(library.GetProcAddress("SetSystemPowerState"));
+  return state ? state(FALSE, force) : FALSE;
 }
 
 BOOL ActionPower::Edit(DWORD) {

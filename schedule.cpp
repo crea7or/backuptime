@@ -12,6 +12,7 @@ static char THIS_FILE[] = __FILE__;
 #endif
 
 Schedule::Schedule() : Entry(TYPE_SCHEDULE) {
+  m_dwordTicks = 0;
   SetActive(TRUE);
   SetDeleteAfterEvent(FALSE);
 }
@@ -102,22 +103,42 @@ BOOL Schedule::GetListDispInfo(LVITEM* listItemPtr) {
 
 BOOL Schedule::Check(const EVENT_DATA& eventData) {
   triggerResult.Reset();
-  BOOL result = m_ceEvents.Check(eventData, triggerResult);
-  if (result) {
-    // start action if any event match
-    StartActions();
+  Event* matched = nullptr;
+  CompactTime previous;
+  if (!m_ceEvents.Check(eventData, triggerResult, &matched, &previous)) {
+    return FALSE;
   }
-  return result;
+  try {
+    if (StartActions()) {
+      return TRUE;
+    }
+  } catch (...) {
+    matched->SetLastActivationTime(previous);
+    triggerResult.Reset();
+    throw;
+  }
+  matched->SetLastActivationTime(previous);
+  triggerResult.Reset();
+  return FALSE;
 }
 
-void Schedule::StartActions() {
-  if (IsActive()) {
-    lastActivationTime = triggerResult.time;
-    SYSTEMTIME st(lastActivationTime.ToSystemTime());
-    info.Empty();
-    CEHelper::GetTimeDateFormat(&st, NULL, NULL, &info, LOCALE_SSHORTDATE, FALSE);
-    Core()->GetJobs()->StartNew(this);
+BOOL Schedule::StartActions() {
+  if (!IsActive()) {
+    return FALSE;
   }
+  SYSTEMTIME st(triggerResult.time.ToSystemTime());
+  CString activation_info;
+  CEHelper::GetTimeDateFormat(&st, nullptr, nullptr, &activation_info, LOCALE_SSHORTDATE, FALSE);
+  if (!SubmitJob()) {
+    return FALSE;
+  }
+  lastActivationTime = triggerResult.time;
+  info = activation_info;
+  return TRUE;
+}
+
+BOOL Schedule::SubmitJob() {
+  return Core()->GetJobs()->StartNew(this);
 }
 
 EVENT_RESULT Schedule::GetEventResult() const {
@@ -125,10 +146,15 @@ EVENT_RESULT Schedule::GetEventResult() const {
 }
 
 BOOL Schedule::Edit(DWORD) {
-  BOOL result = FALSE;
-  ScheduleDialog l_mfcDiaog(this);
-  if (l_mfcDiaog.DoModal() == IDOK) {
-    result = TRUE;
+  Schedule working_copy(*this);
+  if (RunEditor(&working_copy) == IDOK) {
+    *this = working_copy;
+    return TRUE;
   }
-  return result;
+  return FALSE;
+}
+
+INT_PTR Schedule::RunEditor(Schedule* working_copy) {
+  ScheduleDialog dialog(working_copy);
+  return dialog.DoModal();
 }

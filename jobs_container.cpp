@@ -18,7 +18,10 @@ int JobsContainer::GetSize() {
   return static_cast<int>(jobs_.size());
 }
 
-void JobsContainer::StartNew(Schedule* schedule) {
+BOOL JobsContainer::StartNew(Schedule* schedule) {
+  if (!schedule) {
+    return FALSE;
+  }
   std::lock_guard<std::recursive_mutex> lock(mutex_);
   if (jobs_.size() >= static_cast<size_t>(std::numeric_limits<int>::max())) {
     throw std::length_error("Too many active jobs");
@@ -29,16 +32,21 @@ void JobsContainer::StartNew(Schedule* schedule) {
   if (jobs_.size() == jobs_.capacity()) {
     jobs_.reserve(jobs_.size() + jobs_.size() / 2 + 1);
   }
-  CWinThread* thread = AfxBeginThread(StartTheThread, job.get(), THREAD_PRIORITY_NORMAL, 0, CREATE_SUSPENDED);
+  CWinThread* thread = CreateWorker(job.get());
   if (thread == nullptr) {
     Core()->GetMessages()->AddMessage(L"Cannot start backup worker", MICON_ERROR);
-    return;
+    return FALSE;
   }
   thread->m_bAutoDelete = FALSE;
   job->SetThreadClass(thread);
   job->SetActive(TRUE);
   jobs_.push_back(std::move(job));
   thread->ResumeThread();
+  return TRUE;
+}
+
+CWinThread* JobsContainer::CreateWorker(Job* job) {
+  return AfxBeginThread(StartTheThread, job, THREAD_PRIORITY_NORMAL, 0, CREATE_SUSPENDED);
 }
 
 void JobsContainer::FreeMemory() {

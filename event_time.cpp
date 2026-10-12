@@ -80,6 +80,20 @@ void EventTime::SetPeriodicityValue(uint32_t value) {
   periodicityValue = value;
 }
 
+BOOL EventTime::ConfigurePeriodicity(BOOL enabled, PERIODICITY period, uint32_t value) {
+  if (!enabled) {
+    periodicitySelected = PERIODICITY::NO_PERIODICITY;
+    periodicityValue = 1;
+    return TRUE;
+  }
+  if (period < PERIODICITY::YEARS || period > PERIODICITY::MINUTES || value == 0 || value > 65000) {
+    return FALSE;
+  }
+  periodicitySelected = period;
+  periodicityValue = (period == PERIODICITY::YEARS || period == PERIODICITY::MONTHS) ? 1 : value;
+  return TRUE;
+}
+
 void EventTime::SetActivationTime(const uint64_t eventTimeSeconds) {
   eventActivationTime.SetFromMinutes(eventTimeSeconds / 60);
 }

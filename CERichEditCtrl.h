@@ -60,6 +60,8 @@ class CERichEditCtrl : public CRichEditCtrl {
   void InitRichEdit();
   void FormatSelectionWithDefaultFont();
   void PrintRTF(HDC hPrinterDC, LPCWSTR lp_strDocName);
+  // UTF-16LE, CRLF paragraph separators, byte length excluding the wchar_t NUL.
+  // Success includes empty text. Caller owns the malloc buffer and calls free.
   BOOL RtfToTxt(LPBYTE& lp_byteBuffer, DWORD& l_dwordBufferSize);
 
  private:

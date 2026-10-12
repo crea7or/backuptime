@@ -6,6 +6,72 @@
 
 #include "event_device_dialog.h"
 
+DeviceEventDispatcher::DeviceEventDispatcher(const NameReader& reader) : reader_(reader) {
+  if (!reader_) {
+    reader_ = [](const std::wstring& path, std::wstring* name) {
+      wchar_t label[MAX_PATH] = {};
+      const UINT old_mode = SetErrorMode(GetErrorMode() | SEM_FAILCRITICALERRORS);
+      const BOOL read = GetVolumeInformation(path.c_str(), label, MAX_PATH, nullptr, nullptr, nullptr, nullptr, 0);
+      SetErrorMode(old_mode);
+      if (!read) {
+        return false;
+      }
+      *name = label;
+      return true;
+    };
+  }
+}
+
+void DeviceEventDispatcher::Prime(DWORD drives) {
+  for (unsigned int index = 0; index < 26; ++index) {
+    if (drives & (DWORD(1) << index)) {
+      const wchar_t letter = static_cast<wchar_t>(L'A' + index);
+      const std::wstring path = std::wstring(1, letter) + L":\\";
+      std::wstring name;
+      if (reader_(path, &name)) {
+        names_[letter] = name;
+      }
+    }
+  }
+}
+
+std::vector<EVENT_DATA> DeviceEventDispatcher::ReadNotification(UINT message, const DEV_BROADCAST_HDR* header) {
+  std::vector<EVENT_DATA> events;
+  if ((message != DBT_DEVICEARRIVAL && message != DBT_DEVICEREMOVECOMPLETE) || !header ||
+      header->dbch_size < sizeof(DEV_BROADCAST_VOLUME) || header->dbch_devicetype != DBT_DEVTYP_VOLUME) {
+    return events;
+  }
+  const DEV_BROADCAST_VOLUME* volume = reinterpret_cast<const DEV_BROADCAST_VOLUME*>(header);
+  if (volume->dbcv_unitmask & ~DWORD(0x03FFFFFF)) {
+    return events;
+  }
+  for (unsigned int index = 0; index < 26; ++index) {
+    if (!(volume->dbcv_unitmask & (DWORD(1) << index))) {
+      continue;
+    }
+    const wchar_t letter = static_cast<wchar_t>(L'A' + index);
+    EVENT_DATA data;
+    data.type = TYPE_EVENT_DEVICE;
+    data.message = message;
+    data.messageData = std::wstring(1, letter) + L":\\";
+    if (message == DBT_DEVICEARRIVAL) {
+      if (reader_(data.messageData, &data.messageDataName)) {
+        names_[letter] = data.messageDataName;
+      } else {
+        names_.erase(letter);
+      }
+    } else {
+      const auto cached = names_.find(letter);
+      if (cached != names_.end()) {
+        data.messageDataName = cached->second;
+        names_.erase(cached);
+      }
+    }
+    events.push_back(data);
+  }
+  return events;
+}
+
 #ifdef _DEBUG
 #undef THIS_FILE
 static char THIS_FILE[] = __FILE__;
@@ -70,7 +136,13 @@ void EventDevice::SetDeviceName(const CString& name) {
 }
 
 BOOL EventDevice::Check(const EVENT_DATA& eventData, EVENT_RESULT& triggerResult) {
+  triggerResult.Reset();
   BOOL result = FALSE;
+
+  if (eventData.type != TYPE_EVENT_DEVICE || eventData.messageData.size() != 3 || eventData.messageData[0] < L'A' ||
+      eventData.messageData[0] > L'Z' || eventData.messageData[1] != L':' || eventData.messageData[2] != L'\\') {
+    return FALSE;
+  }
 
   // valid only for these events
   if ((eventData.message == DBT_DEVICEARRIVAL && GetStateFilter(DEVICE_STATE::CONNECTED)) ||

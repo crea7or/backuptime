@@ -63,6 +63,7 @@ class EventTime : public Event {
   uint32_t GetPeriodicityValue() const;
   void SetSelectedPeriodicity(PERIODICITY period);
   void SetPeriodicityValue(uint32_t value);
+  BOOL ConfigurePeriodicity(BOOL enabled, PERIODICITY period, uint32_t value);
 
   virtual bool Save(picojson::object& entryObject);
   virtual bool Load(picojson::object& entryObject);

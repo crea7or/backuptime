@@ -60,6 +60,8 @@ class CBackUpDlg : public CEResizeDialog {
   CEListCtrl* GetCurrentListCtrl();
 
   CEUpdaterService m_ceUpdaterService;
+  DeviceEventDispatcher device_events_;
+  void DispatchEvent(const EVENT_DATA& data);
 
  protected:
 

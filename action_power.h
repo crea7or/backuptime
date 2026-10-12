@@ -43,6 +43,10 @@ class ActionPower : public Action {
 
  protected:
 
+  virtual BOOL PreparePowerAction();
+  virtual BOOL RequestExit(UINT flags, DWORD reason);
+  virtual BOOL RequestHibernate(BOOL force);
+
   BOOL m_boolHibernate;
   BOOL m_boolForce;
   UINT m_uintOperation;

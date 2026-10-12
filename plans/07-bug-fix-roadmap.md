@@ -36,14 +36,18 @@ never exercise power actions or destructive operations against user data.
 | B25 | P2 | Unix seconds truncate to 32 bits; pre-epoch conversion underflows | 10 |
 | B26 | P1 | Incremental copy omits older files in new destinations and ignores changed lengths | 13 |
 | B27 | P1 | Folder copy is a no-op, dropping nested and empty directories | 13 |
+| B28 | P2 | List control initialization dereferences an unavailable header | 16 |
 
 Compatibility: preserve persisted JSON keys and readable schedules. Source remains
 C++11/v120 and Windows Vista x64 compatible. Local v143 validation does not qualify
 Vista or the absent compatible x64 archive DLL. Original reproductions are in the
 ignored build/bug-audit results; durable regression coverage belongs in tests/.
 
-Implementation checkpoint: plans 08 through 13 are complete, with regression
-coverage and lowercase commits. Plans 14 through 16 remain pending P2 work. B25
-was discovered while implementing plan 10; B26 and B27 surfaced in plan 13's copy
-regressions. Archive DLL behavior, updater lifetime and UI/action correctness
-remain assigned to their P2 plans.
+Implementation checkpoint: plans 08 through 16 are complete, with regression
+coverage and lowercase commits. B25 was discovered while implementing plan 10;
+B26 and B27 surfaced in plan 13's copy regressions, and B28 in plan 16's hidden UI
+regressions. Archive output uses independent state per destination; updater workers
+are owned and joined; event/edit/action results are regression-covered. Real
+archive-DLL compression, live update workflows, physical device notifications,
+interactive UI/power actions and Vista/v120 remain qualification work. The broader
+semantic Google-style migration remains tracked separately in plan 05.

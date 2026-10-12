@@ -230,6 +230,9 @@ int CEListCtrl::GetColumnsCount() {
 
   int l_intColumns = 0;
   CHeaderCtrl* lp_mfcListHeader = GetHeaderCtrl();
+  if (!lp_mfcListHeader) {
+    return 0;
+  }
   l_intColumns = lp_mfcListHeader->GetItemCount();
   if (l_intColumns < 0) {
     l_intColumns = 0;

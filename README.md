@@ -46,7 +46,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts/test.ps1 -PlatformTo
 The suite links application objects and resources and uses a profile and data files
 under build/tests. It copies/deletes disposable files, creates junction fixtures,
 tests worker shutdown and uses a temporary per-process HKCU registry key for
-custom-path checks. It never runs power actions or real backups.
+custom-path checks. It never requests real power operations or runs real backups.
 Release builds retain warnings-as-errors. Its lookup timings are
 a representative fixture comparison, not a production throughput guarantee.
 
@@ -87,3 +87,13 @@ checked between synchronous network calls, with connection/send/receive timeouts
 Memory responses must fit the configured capacity and reach EOF; partial responses
 are discarded. Updater regressions use controlled workers/readers without live
 network requests or downloading installers.
+
+One-shot schedules are removed only after a worker accepts their job. Rejected
+submissions preserve their event state for retry, and accepted jobs retain their
+own snapshots. Cancelling a schedule editor discards its draft. Device-removal
+events use labels cached at startup or arrival; named filters require a known
+matching label. Disabling periodicity clears the repeat setting.
+
+Event/editor regressions use synthetic notifications and hidden controls/dialogs.
+Process and power APIs are mocked. Rich-edit plain text is UTF-16LE with CRLF
+paragraph separators; the returned length counts bytes and excludes its NUL.
