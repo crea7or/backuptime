@@ -321,6 +321,88 @@ bool ResolveGuarded(const std::wstring& path, ItemRoot* guards, std::wstring* ca
   }
 }
 
+bool ReadIdentity(const std::wstring& path, BY_HANDLE_FILE_INFORMATION* info) {
+  FileHandle file(CreateFile(path.c_str(),
+                             FILE_READ_ATTRIBUTES,
+                             FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
+                             nullptr,
+                             OPEN_EXISTING,
+                             FILE_FLAG_BACKUP_SEMANTICS | FILE_FLAG_OPEN_REPARSE_POINT,
+                             nullptr));
+  if (file.get() == INVALID_HANDLE_VALUE || !GetFileInformationByHandle(file.get(), info)) {
+    return false;
+  }
+  if ((info->dwFileAttributes & FILE_ATTRIBUTE_REPARSE_POINT) || !(info->nFileIndexHigh || info->nFileIndexLow)) {
+    SetLastError(ERROR_INVALID_DATA);
+    return false;
+  }
+  return true;
+}
+
+bool Parent(const std::wstring& path, std::wstring* parent) {
+  wchar_t root[MAX_PATH] = {};
+  wcscpy_s(root, path.c_str());
+  if (!PathStripToRoot(root)) {
+    return false;
+  }
+  std::wstring root_name(root);
+  while (root_name.size() > 3 && root_name.back() == L'\\') {
+    root_name.pop_back();
+  }
+  if (path.size() <= root_name.size()) {
+    return false;
+  }
+  const size_t slash = path.rfind(L'\\');
+  if (slash == std::wstring::npos) {
+    return false;
+  }
+  *parent = path.substr(0, slash == 2 ? 3 : slash);
+  return true;
+}
+
+bool DirectoryChain(const std::wstring& path, std::vector<BY_HANDLE_FILE_INFORMATION>* chain, bool* exists) {
+  std::wstring ancestor(path);
+  *exists = false;
+  bool found = false;
+  do {
+    BY_HANDLE_FILE_INFORMATION info = {};
+    if (ReadIdentity(ancestor, &info)) {
+      if (!(info.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY)) {
+        return false;
+      }
+      *exists = *exists || ancestor == path;
+      found = true;
+      chain->push_back(info);
+    } else if (found || (GetLastError() != ERROR_FILE_NOT_FOUND && GetLastError() != ERROR_PATH_NOT_FOUND)) {
+      return false;
+    }
+  } while (Parent(ancestor, &ancestor));
+  return found;
+}
+
+// Provider aliases need not have equal final path strings. Compare the actual
+// root against every existing ancestor on the opposite side as well.
+bool DisjointDirectories(const std::wstring& source, const std::wstring& target) {
+  std::vector<BY_HANDLE_FILE_INFORMATION> sources, targets;
+  bool source_exists = false, target_exists = false;
+  if (!DirectoryChain(source, &sources, &source_exists) || !source_exists || !DirectoryChain(target, &targets, &target_exists)) {
+    return false;
+  }
+  for (const auto& ancestor : targets) {
+    if (SameFile(sources.front(), ancestor)) {
+      return false;
+    }
+  }
+  if (target_exists) {
+    for (const auto& ancestor : sources) {
+      if (SameFile(targets.front(), ancestor)) {
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
 bool EnsureDirectory(const std::wstring& path, ItemRoot* guards) {
   std::vector<std::wstring> missing;
   std::wstring ancestor(path);
@@ -348,6 +430,7 @@ bool EnsureDirectory(const std::wstring& path, ItemRoot* guards) {
 
 struct Node {
   WIN32_FIND_DATA data;
+  BY_HANDLE_FILE_INFORMATION identity;
 
   bool directory() const {
     return (data.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) != 0;
@@ -356,6 +439,34 @@ struct Node {
 
 using Tree = std::map<std::wstring, Node, PathLess>;
 using Paths = std::set<std::wstring, PathLess>;
+
+bool Matches(const Node& expected, const BY_HANDLE_FILE_INFORMATION& actual) {
+  if (!SameFile(expected.identity, actual) || expected.data.dwFileAttributes != actual.dwFileAttributes) {
+    return false;
+  }
+  return expected.directory() ||
+         (expected.data.nFileSizeHigh == actual.nFileSizeHigh && expected.data.nFileSizeLow == actual.nFileSizeLow &&
+          CompareFileTime(&expected.data.ftLastWriteTime, &actual.ftLastWriteTime) == 0);
+}
+
+bool SameManifest(const Tree& first, const Tree& second) {
+  if (first.size() != second.size()) {
+    return false;
+  }
+  auto other = second.begin();
+  for (const auto& node : first) {
+    if (node.first != other->first || !Matches(node.second, other->second.identity)) {
+      return false;
+    }
+    ++other;
+  }
+  return true;
+}
+
+bool Absent(const std::wstring& path) {
+  return GetFileAttributes(path.c_str()) == INVALID_FILE_ATTRIBUTES &&
+         (GetLastError() == ERROR_FILE_NOT_FOUND || GetLastError() == ERROR_PATH_NOT_FOUND);
+}
 
 bool Protected(const std::wstring& relative, const Paths& exclusions) {
   std::wstring ancestor(relative);
@@ -428,7 +539,9 @@ bool Scan(const std::wstring& root, FilesFolder* settings, ItemRoot* guards, Tre
       if (data.dwFileAttributes & FILE_ATTRIBUTE_REPARSE_POINT) {
         return false;
       }
-      if (!tree->emplace(key, Node{data}).second) {
+      BY_HANDLE_FILE_INFORMATION identity = {};
+      if (!ReadIdentity(Join(root, key), &identity) || !Matches(Node{data, identity}, identity) ||
+          !tree->emplace(key, Node{data, identity}).second) {
         return false;
       }
       if (directory) {
@@ -474,21 +587,27 @@ bool RenameGuarded(HANDLE temporary, const std::wstring& target, ItemRoot* guard
   return renamed && relocked;
 }
 
-bool CopyRegular(
-    const std::wstring& source, const std::wstring& target, BOOL only_changed, BOOL read_only, ItemRoot* guards, const Observer& observe) {
+bool CopyRegular(const std::wstring& source,
+                 const std::wstring& target,
+                 const Node& expected,
+                 BOOL only_changed,
+                 BOOL read_only,
+                 ItemRoot* guards,
+                 const Observer& observe) {
   FileHandle input(
       CreateFile(source.c_str(), GENERIC_READ, FILE_SHARE_READ, nullptr, OPEN_EXISTING, FILE_FLAG_OPEN_REPARSE_POINT, nullptr));
   BY_HANDLE_FILE_INFORMATION info = {};
-  if (!GetFileInformationByHandle(input.get(), &info) ||
+  if (!GetFileInformationByHandle(input.get(), &info) || !Matches(expected, info) ||
       (info.dwFileAttributes & (FILE_ATTRIBUTE_DIRECTORY | FILE_ATTRIBUTE_REPARSE_POINT))) {
     return false;
   }
-  WIN32_FILE_ATTRIBUTE_DATA existing = {};
-  if (only_changed && GetFileAttributesEx(target.c_str(), GetFileExInfoStandard, &existing) &&
-      !(existing.dwFileAttributes & (FILE_ATTRIBUTE_DIRECTORY | FILE_ATTRIBUTE_REPARSE_POINT)) &&
-      existing.nFileSizeHigh == info.nFileSizeHigh && existing.nFileSizeLow == info.nFileSizeLow &&
-      CompareFileTime(&existing.ftLastWriteTime, &info.ftLastWriteTime) == 0) {
-    return true;
+  if (only_changed) {
+    BY_HANDLE_FILE_INFORMATION existing = {};
+    if (ReadIdentity(target, &existing) && existing.nNumberOfLinks == 1 && !(existing.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) &&
+        existing.nFileSizeHigh == info.nFileSizeHigh && existing.nFileSizeLow == info.nFileSizeLow &&
+        CompareFileTime(&existing.ftLastWriteTime, &info.ftLastWriteTime) == 0) {
+      return true;
+    }
   }
   const std::wstring parent = target.substr(0, target.rfind(L'\\'));
   GUID unique = {};
@@ -511,6 +630,9 @@ bool CopyRegular(
   if (output.get() == INVALID_HANDLE_VALUE) {
     return false;
   }
+  // All native reads are complete. Release the source's no-delete handle so an
+  // existing target hard link to this very file can be unlinked by replacement.
+  input.close();
   // A target is never opened for data writes. Replacement unlinks its old name,
   // so even an ordinary hard link to a source file cannot overwrite the source.
   FileHandle existing_target(CreateFile(target.c_str(),
@@ -551,7 +673,7 @@ bool Synchronize(
   std::wstring source_name, target_name;
   if (attributes == INVALID_FILE_ATTRIBUTES || !(attributes & FILE_ATTRIBUTE_DIRECTORY) ||
       !ResolveGuarded(source, &source_guards, &source_name) || !ResolveGuarded(target, &target_guards, &target_name) ||
-      Within(source_name, target_name) || Within(target_name, source_name)) {
+      !DisjointDirectories(source, target) || Within(source_name, target_name) || Within(target_name, source_name)) {
     return false;
   }
   Tree sources, targets;
@@ -585,6 +707,7 @@ bool Synchronize(
       }
     } else if (!CopyRegular(Join(source, node.first),
                             destination,
+                            node.second,
                             action->GetOptionOnlyNewAndModified(),
                             action->GetReplaceReadOnly(),
                             &target_guards,
@@ -596,6 +719,13 @@ bool Synchronize(
   if (!success || !action->GetDeleteExtra()) {
     return success;
   }
+  observe(Checkpoint::before_prune, target);
+  Tree current_sources;
+  Paths current_exclusions;
+  if (!DisjointDirectories(source, target) || !Scan(source, settings, &source_guards, &current_sources, &current_exclusions) ||
+      !SameManifest(sources, current_sources) || excluded_sources != current_exclusions) {
+    return false;
+  }
   for (auto node = targets.rbegin(); node != targets.rend(); ++node) {
     if (sources.count(node->first) || Protected(node->first, excluded_sources)) {
       continue;
@@ -604,10 +734,27 @@ bool Synchronize(
       continue;
     }
     const std::wstring path = Join(target, node->first);
+    observe(Checkpoint::before_delete, path);
+    // Never prune a name which now has a source counterpart. The rescan above
+    // also catches broader changes before the first destructive operation.
+    const std::wstring counterpart = Join(source, node->first);
+    if (!Absent(counterpart)) {
+      return false;
+    }
     if (node->second.directory()) {
       target_guards.UnlockDirectory(path.c_str());
-      if (!RemoveDirectory(path.c_str())) {
-        success = false;
+      observe(Checkpoint::directory_unlocked, path);
+      FileHandle directory(CreateFile(path.c_str(),
+                                      DELETE | FILE_LIST_DIRECTORY | FILE_READ_ATTRIBUTES,
+                                      FILE_SHARE_READ,
+                                      nullptr,
+                                      OPEN_EXISTING,
+                                      FILE_FLAG_BACKUP_SEMANTICS | FILE_FLAG_OPEN_REPARSE_POINT,
+                                      nullptr));
+      BY_HANDLE_FILE_INFORMATION identity = {};
+      if (!GetFileInformationByHandle(directory.get(), &identity) || !Matches(node->second, identity) || !Absent(counterpart) ||
+          !DeleteOpened(directory.get())) {
+        return false;
       }
     } else {
       FileHandle file(
@@ -620,8 +767,10 @@ bool Synchronize(
                      nullptr));
       ReadOnlyChange change(file.get());
       observe(Checkpoint::target_opened, path);
-      if (!change.Allow(action->GetReplaceReadOnly()) || !DeleteOpened(file.get())) {
-        success = false;
+      BY_HANDLE_FILE_INFORMATION identity = {};
+      if (!GetFileInformationByHandle(file.get(), &identity) || !Matches(node->second, identity) || !Absent(counterpart) ||
+          !change.Allow(action->GetReplaceReadOnly()) || !DeleteOpened(file.get())) {
+        return false;
       } else {
         change.Commit();
       }

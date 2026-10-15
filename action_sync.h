@@ -34,7 +34,7 @@ class ActionSync : public ActionCopy {
 
   bool HasSingleFolderPair() const;
 
-  enum class Checkpoint { temporary_name, temporary_copied, target_opened, before_prune, before_delete };
+  enum class Checkpoint { temporary_name, temporary_copied, target_opened, before_prune, before_delete, directory_unlocked };
 
  protected:
 

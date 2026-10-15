@@ -1446,6 +1446,94 @@ void TestSyncFileOwnership() {
   std::cout << "sync temporary/target substitution, exception cleanup, source attributes and alternate streams passed\n";
 }
 
+void TestSyncPruningSafety() {
+  const std::wstring base =
+      FixtureDirectory((L"sync-pruning-" + std::to_wstring(GetCurrentProcessId()) + L"-" + std::to_wstring(GetTickCount())).c_str());
+  const FILETIME baseline = BackupTime(132000000000000000ULL);
+  for (int scenario = 0; scenario < 11; ++scenario) {
+    const std::wstring source = base + L"\\" + std::to_wstring(scenario) + L"\\source";
+    const std::wstring target = base + L"\\" + std::to_wstring(scenario) + L"\\target";
+    Check(CEFile::CreateFolder(source.c_str()) && CEFile::CreateFolder(target.c_str()), "pruning fixture directories");
+    WriteFixture(source + L"\\a.txt", "source data");
+    if (scenario == 9) {
+      WriteFixture(source + L"\\z.txt", "not yet copied");
+    }
+    WriteFixture(target + L"\\m-extra.txt", "old target must survive");
+    if (scenario == 4 || scenario == 8) {
+      Check(CEFile::CreateFolder((target + L"\\z-extra").c_str()), "extra directory fixture");
+    } else {
+      WriteFixture(target + L"\\z-extra", "old extra");
+    }
+    ObservedSync sync;
+    AddBackupFolder(sync.GetSourceFolders(), source);
+    AddBackupFolder(sync.GetDestinationFolders(), target);
+    if (scenario == 10) {
+      auto* mask = new Filter;
+      mask->SetAlias(L"*.tmp");
+      static_cast<FilesFolder*>(sync.GetSourceFolders()->GetEntry(0))->GetFilters()->AddEntry(mask);
+    }
+    SeedBackupProgress(&sync, baseline);
+    bool visited = false;
+    sync.observe = [&](ActionSync::Checkpoint point, const std::wstring& path) {
+      if (visited) {
+        return;
+      }
+      if (point == ActionSync::Checkpoint::before_prune && (scenario == 0 || scenario == 1 || scenario == 6 || scenario == 10)) {
+        visited = true;
+        if (scenario == 0) {
+          WriteFixture(source + L"\\z-extra", "new source counterpart");
+        } else if (scenario == 1) {
+          WriteFixture(source + L"\\a.txt", "source changed after copying");
+        } else if (scenario == 6) {
+          Check(DeleteFile((source + L"\\a.txt").c_str()), "source replacement after copying");
+          WriteFixture(source + L"\\a.txt", "replacement source");
+        } else {
+          WriteFixture(source + L"\\excluded.tmp", "scope changed during copy");
+        }
+      } else if (point == ActionSync::Checkpoint::before_delete && path == target + L"\\z-extra" &&
+                 (scenario == 2 || scenario == 3 || scenario == 5)) {
+        visited = true;
+        if (scenario == 2) {
+          Check(DeleteFile(path.c_str()), "stale target removal");
+          WriteFixture(path, "replacement target must survive");
+        } else if (scenario == 3) {
+          WriteFixture(source + L"\\z-extra", "source arrived during pruning");
+        } else if (scenario == 5) {
+          WriteFixture(path, "target modified in place after enumeration");
+        }
+      } else if (point == ActionSync::Checkpoint::directory_unlocked && scenario == 4) {
+        visited = true;
+        Check(RemoveDirectory(path.c_str()) && CreateDirectory(path.c_str(), nullptr), "stale target directory replacement");
+      } else if ((point == ActionSync::Checkpoint::target_opened && scenario == 7 && path == target + L"\\z-extra") ||
+                 (point == ActionSync::Checkpoint::directory_unlocked && scenario == 8)) {
+        visited = true;
+        WriteFixture(source + L"\\z-extra", "counterpart arrived immediately before deletion");
+      } else if (point == ActionSync::Checkpoint::temporary_name && scenario == 9) {
+        visited = true;
+        WriteFixture(source + L"\\z.txt", "changed before opening the next source file");
+      }
+    };
+    Check(!sync.StartAction(nullptr) && visited, ("stale sync namespace was accepted: " + std::to_string(scenario)).c_str());
+    Check(ReadFixture(target + L"\\m-extra.txt") == "old target must survive" && CEFile::IsExist((target + L"\\z-extra").c_str()),
+          "stale manifest pruned target data");
+    CheckUnchangedProgress(&sync, baseline);
+    if (scenario == 2) {
+      Check(ReadFixture(target + L"\\z-extra") == "replacement target must survive", "pruning changed substituted target data");
+    }
+  }
+  std::cout << "sync source changes, late counterparts and stale target file/directory deletion passed\n";
+  const std::wstring source = base + L"\\hardlink-source", target = base + L"\\hardlink-target";
+  Check(CEFile::CreateFolder(source.c_str()) && CEFile::CreateFolder(target.c_str()), "equal metadata hardlink directories");
+  WriteFixture(source + L"\\same.txt", "source must remain independent");
+  Check(CreateHardLink((target + L"\\same.txt").c_str(), (source + L"\\same.txt").c_str(), nullptr), "same source/target hardlink fixture");
+  ActionSync sync;
+  AddBackupFolder(sync.GetSourceFolders(), source);
+  AddBackupFolder(sync.GetDestinationFolders(), target);
+  Check(sync.StartAction(nullptr), "equal-metadata target hardlink could not be replaced");
+  WriteFixture(target + L"\\same.txt", "subsequent target edit");
+  Check(ReadFixture(source + L"\\same.txt") == "source must remain independent", "unchanged fast path retained a source/target hardlink");
+}
+
 class SyncEditor : public ActionSync {
  public:
 
@@ -2137,6 +2225,7 @@ int main() {
     TestUiAndActions();
     TestFileSync();
     TestSyncFileOwnership();
+    TestSyncPruningSafety();
     TestWindowsUtilities();
     BenchmarkLookup();
     TestCoreShutdown();
