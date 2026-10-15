@@ -1,4 +1,4 @@
-param([string]$PlatformToolset = 'v120', [ValidateSet('Debug', 'Release')][string]$Configuration = 'Debug')
+param([string]$PlatformToolset = 'v143', [ValidateSet('Debug', 'Release')][string]$Configuration = 'Debug')
 $ErrorActionPreference = 'Stop'
 $repoPath = Split-Path $PSScriptRoot -Parent
 & (Join-Path $PSScriptRoot 'build.ps1') -Configuration $Configuration -PlatformToolset $PlatformToolset

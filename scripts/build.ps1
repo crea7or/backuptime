@@ -1,6 +1,6 @@
 param(
     [ValidateSet('Debug', 'Release')][string]$Configuration = 'Debug',
-    [string]$PlatformToolset = 'v120',
+    [string]$PlatformToolset = 'v143',
     [switch]$AllowLegacyWarnings
 )
 
@@ -22,7 +22,6 @@ $peOffset = [BitConverter]::ToInt32($binary, 0x3c)
 if ([BitConverter]::ToUInt16($binary, $peOffset + 4) -ne 0x8664) { throw 'Expected an AMD64 executable.' }
 $optionalOffset = $peOffset + 24
 if ([BitConverter]::ToUInt16($binary, $optionalOffset) -ne 0x20b) { throw 'Expected PE32+.' }
-if ([BitConverter]::ToUInt16($binary, $optionalOffset + 48) -ne 6 -or
-    [BitConverter]::ToUInt16($binary, $optionalOffset + 50) -ne 0) { throw 'Expected subsystem version 6.00.' }
-Write-Output "Validated AMD64 PE32+ subsystem 6.00: $binaryPath"
-if ($PlatformToolset -ne 'v120') { Write-Warning 'This compiler override does not qualify Windows Vista support.' }
+if ([BitConverter]::ToUInt16($binary, $optionalOffset + 48) -ne 10 -or
+    [BitConverter]::ToUInt16($binary, $optionalOffset + 50) -ne 0) { throw 'Expected subsystem version 10.00.' }
+Write-Output "Validated AMD64 PE32+ subsystem 10.00: $binaryPath"

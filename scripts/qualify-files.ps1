@@ -79,9 +79,9 @@ $report = [ordered]@{
     cache_control = 'none; initial is not cold; unchanged and prune are warm'
     durability = 'native staged copy includes flush; process-loss recovery is not power-loss qualification'
     memory_sampling_ms = 5; measurements = @($measurements.ToArray()); runs = @($results.ToArray()); failed_runs = $failures
-    unqualified = @('v120/Vista runtime', 'compatible real x64 7z.dll', 'SMB/removable/cloud providers',
+    unqualified = @('other Windows 10+ builds', 'compatible real x64 7z.dll', 'SMB/removable/cloud providers',
         'real EFS/ACL/sparse round trips', 'physical disk-full/disconnect', 'power loss', 'VSS writers',
-        'intermittent replacement root cause')
+        'identity of transient filesystem observers')
 }
 $report | ConvertTo-Json -Depth 7 | Set-Content -LiteralPath (Join-Path $outputPath 'report.json') -Encoding UTF8
 if ($measurements.Count) { $measurements.ToArray() | Export-Csv -LiteralPath (Join-Path $outputPath 'measurements.csv') -NoTypeInformation }

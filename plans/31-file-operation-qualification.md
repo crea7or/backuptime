@@ -3,6 +3,12 @@
 Status: P2 tooling/local fixture phase complete. External qualification and
 identification of the intermittent host actor remain open.
 
+Update: plan 34 reproduces the read-only Sync retry failure with a mapped reader
+on an owned temporary, fixes legacy cleanup/publication semantics using Windows
+10 APIs and records serial qualification. The x64 Windows 10+ baseline supersedes
+the historical Vista requirement below. No named external actor was identified;
+its identity is separate from the reproduced API/cleanup defect.
+
 Promote isolated audit fixtures into repeatable benchmarks: small/large files,
 flat/deep/wide trees, unchanged mirrors, actual pruning, alternate streams,
 peak memory/handles and cancellation. Separate cold/warm results, durable native

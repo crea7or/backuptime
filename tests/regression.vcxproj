@@ -11,7 +11,7 @@
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
   <PropertyGroup Label="Configuration">
     <ConfigurationType>Application</ConfigurationType>
-    <PlatformToolset>v120</PlatformToolset>
+    <PlatformToolset>v143</PlatformToolset>
     <UseOfMfc Condition="'$(Configuration)' == 'Debug'">Dynamic</UseOfMfc>
     <UseOfMfc Condition="'$(Configuration)' == 'Release'">Static</UseOfMfc>
     <CharacterSet>Unicode</CharacterSet>
@@ -37,7 +37,7 @@
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
-      <MinimumRequiredVersion>6.00</MinimumRequiredVersion>
+      <MinimumRequiredVersion>10.00</MinimumRequiredVersion>
       <TargetMachine>MachineX64</TargetMachine>
       <GenerateManifest>false</GenerateManifest>
       <AdditionalDependencies>$(ProjectDir)..\build\obj\x64\$(Configuration)\BackUp.res;Winmm.lib;htmlhelp.lib;Shlwapi.lib;%(AdditionalDependencies)</AdditionalDependencies>

@@ -168,9 +168,24 @@ bool SetAttributes(HANDLE file, DWORD attributes) {
   return SetFileInformationByHandle(file, FileBasicInfo, &basic, sizeof(basic)) != FALSE;
 }
 
-bool DeleteOpened(HANDLE file) {
+bool UnsupportedInformation(DWORD error) {
+  return error == ERROR_INVALID_PARAMETER || error == ERROR_NOT_SUPPORTED || error == ERROR_INVALID_FUNCTION ||
+         error == ERROR_CALL_NOT_IMPLEMENTED;
+}
+
+bool DeleteOpened(HANDLE file, FileInformationApi api) {
+  FILE_DISPOSITION_INFO_EX extended = {};
+  extended.Flags = FILE_DISPOSITION_FLAG_DELETE | FILE_DISPOSITION_FLAG_POSIX_SEMANTICS;
+  if (api(file, FileDispositionInfoEx, &extended, sizeof(extended)))
+    return true;
+  const DWORD error = GetLastError();
+  if (!UnsupportedInformation(error)) {
+    SetLastError(error);
+    return false;
+  }
+  // Owned temporary cleanup must still run when the enclosing job is cancelled.
   FILE_DISPOSITION_INFO disposition = {TRUE};
-  return SetFileInformationByHandle(file, FileDispositionInfo, &disposition, sizeof(disposition)) != FALSE;
+  return api(file, FileDispositionInfo, &disposition, sizeof(disposition)) != FALSE;
 }
 
 bool SameSnapshot(const BY_HANDLE_FILE_INFORMATION& expected, const BY_HANDLE_FILE_INFORMATION& actual) {
@@ -542,6 +557,26 @@ HANDLE FindFirst(LPCWSTR pattern, WIN32_FIND_DATA* data, bool fast, FindFirstApi
   return api(pattern, FindExInfoStandard, data, FindExSearchNameMatch, nullptr, 0);
 }
 
+bool RenameOutput(HANDLE file, FILE_RENAME_INFO* rename, DWORD size, FileInformationApi api) {
+  if (Cancelled())
+    return false;
+  rename->Flags = FILE_RENAME_FLAG_REPLACE_IF_EXISTS | FILE_RENAME_FLAG_POSIX_SEMANTICS;
+  if (api(file, FileRenameInfoEx, rename, size))
+    return true;
+  const DWORD error = GetLastError();
+  // Early Windows 10 builds and some providers do not implement this class.
+  // An access/sharing failure is real; never retry it with weaker semantics.
+  if (!UnsupportedInformation(error)) {
+    SetLastError(error);
+    return false;
+  }
+  if (Cancelled())
+    return false;
+  rename->Flags = 0;
+  rename->ReplaceIfExists = TRUE;
+  return api(file, FileRenameInfo, rename, size) != FALSE;
+}
+
 bool RenameGuarded(HANDLE temporary, const std::wstring& target, ItemRoot* guards, bool* committed, const Observer& observe) {
   std::wstring parent;
   if (!Parent(target, &parent)) {
@@ -564,11 +599,10 @@ bool RenameGuarded(HANDLE temporary, const std::wstring& target, ItemRoot* guard
   const size_t bytes = target.size() * sizeof(wchar_t);
   std::vector<BYTE> storage(sizeof(FILE_RENAME_INFO) + bytes, BYTE(0));
   FILE_RENAME_INFO* rename = reinterpret_cast<FILE_RENAME_INFO*>(storage.data());
-  rename->ReplaceIfExists = TRUE;
   rename->FileNameLength = static_cast<DWORD>(bytes);
   memcpy(rename->FileName, target.c_str(), bytes);
   guards->UnlockDirectory(parent.c_str());
-  const BOOL renamed = !Cancelled() && SetFileInformationByHandle(temporary, FileRenameInfo, rename, static_cast<DWORD>(storage.size()));
+  const BOOL renamed = RenameOutput(temporary, rename, static_cast<DWORD>(storage.size()));
   const DWORD rename_error = GetLastError();
   if (renamed) {
     // The previous target has already been replaced. Cleanup must retain this

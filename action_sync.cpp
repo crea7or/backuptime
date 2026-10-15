@@ -89,7 +89,7 @@ bool Scan(const std::wstring& root,
     pending.pop_back();
     const std::wstring path = relative.empty() ? root : Join(root, relative);
     if (!guards->LockDirectory(path.c_str())) {
-      return false;
+      return file_ops::Fail(L"sync_scan_guard", path);
     }
     WIN32_FIND_DATA data = {};
     const HANDLE find = file_ops::FindFirst(Join(path, L"*").c_str(), &data);
@@ -97,7 +97,7 @@ bool Scan(const std::wstring& root,
       if (GetLastError() == ERROR_FILE_NOT_FOUND) {
         continue;
       }
-      return false;
+      return file_ops::Fail(L"sync_scan_enumeration", path);
     }
 
     struct FindCloser {
@@ -140,15 +140,18 @@ bool Scan(const std::wstring& root,
       if (file_ops::Cancelled())
         return false;
       ++statistics->metadata_reads;
-      if (!ReadIdentity(Join(root, key), &identity) || data.dwFileAttributes != identity.dwFileAttributes ||
-          (!directory && (data.nFileSizeHigh != identity.nFileSizeHigh || data.nFileSizeLow != identity.nFileSizeLow ||
-                          CompareFileTime(&data.ftLastWriteTime, &identity.ftLastWriteTime) != 0))) {
-        return false;
-      }
+      if (!ReadIdentity(Join(root, key), &identity))
+        return file_ops::Fail(L"sync_scan_identity", Join(root, key));
+      if (data.dwFileAttributes != identity.dwFileAttributes)
+        return file_ops::Fail(L"sync_scan_attributes", Join(root, key), ERROR_FILE_INVALID);
+      if (!directory && (data.nFileSizeHigh != identity.nFileSizeHigh || data.nFileSizeLow != identity.nFileSizeLow))
+        return file_ops::Fail(L"sync_scan_size", Join(root, key), ERROR_FILE_INVALID);
+      if (!directory && CompareFileTime(&data.ftLastWriteTime, &identity.ftLastWriteTime) != 0)
+        return file_ops::Fail(L"sync_scan_time", Join(root, key), ERROR_FILE_INVALID);
       if (verify) {
         const auto found = tree->find(key);
         if (found == tree->end() || found->second.verified || !Matches(found->second, identity) || found->first != key) {
-          return false;
+          return file_ops::Fail(L"sync_verify_snapshot", Join(root, key), ERROR_FILE_INVALID);
         }
         found->second.verified = true;
         ++verified;
@@ -166,10 +169,10 @@ bool Scan(const std::wstring& root,
       }
     } while (FindNextFile(find, &data));
     if (GetLastError() != ERROR_NO_MORE_FILES) {
-      return false;
+      return file_ops::Fail(L"sync_scan_next", path);
     }
   }
-  return !verify || verified == tree->size();
+  return !verify || verified == tree->size() || file_ops::Fail(L"sync_verify_count", root, ERROR_FILE_INVALID);
 }
 
 bool Synchronize(ActionSync* action,
@@ -274,10 +277,14 @@ bool Synchronize(ActionSync* action,
                                       FILE_FLAG_BACKUP_SEMANTICS | FILE_FLAG_OPEN_REPARSE_POINT,
                                       nullptr));
       BY_HANDLE_FILE_INFORMATION identity = {};
-      if (!GetFileInformationByHandle(directory.get(), &identity) || !Matches(node->second, identity) || !Absent(counterpart) ||
-          file_ops::Cancelled() || !DeleteOpened(directory.get())) {
-        return false;
-      }
+      if (directory.get() == INVALID_HANDLE_VALUE || !GetFileInformationByHandle(directory.get(), &identity))
+        return file_ops::Fail(L"sync_prune_directory_open", path);
+      if (!Matches(node->second, identity))
+        return file_ops::Fail(L"sync_prune_directory_snapshot", path, ERROR_FILE_INVALID);
+      if (!Absent(counterpart))
+        return file_ops::Fail(L"sync_prune_counterpart", counterpart, ERROR_FILE_EXISTS);
+      if (file_ops::Cancelled() || !DeleteOpened(directory.get()))
+        return file_ops::Fail(L"sync_prune_directory_delete", path);
     } else {
       FileHandle file(
           CreateFile(path.c_str(),
@@ -290,12 +297,17 @@ bool Synchronize(ActionSync* action,
       ReadOnlyChange change(file.get());
       observe(Checkpoint::target_opened, path);
       BY_HANDLE_FILE_INFORMATION identity = {};
-      if (!GetFileInformationByHandle(file.get(), &identity) || !Matches(node->second, identity) || !Absent(counterpart) ||
-          !change.Allow(action->GetReplaceReadOnly()) || file_ops::Cancelled() || !DeleteOpened(file.get())) {
-        return false;
-      } else {
-        change.Commit();
-      }
+      if (file.get() == INVALID_HANDLE_VALUE || !GetFileInformationByHandle(file.get(), &identity))
+        return file_ops::Fail(L"sync_prune_file_open", path);
+      if (!Matches(node->second, identity))
+        return file_ops::Fail(L"sync_prune_file_snapshot", path, ERROR_FILE_INVALID);
+      if (!Absent(counterpart))
+        return file_ops::Fail(L"sync_prune_counterpart", counterpart, ERROR_FILE_EXISTS);
+      if (!change.Allow(action->GetReplaceReadOnly()))
+        return file_ops::Fail(L"sync_prune_readonly", path);
+      if (file_ops::Cancelled() || !DeleteOpened(file.get()))
+        return file_ops::Fail(L"sync_prune_file_delete", path);
+      change.Commit();
     }
   }
   return true;

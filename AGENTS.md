@@ -22,12 +22,12 @@ target-only deletion enabled by default; source data must never be overwritten.
 
 ## Build and compatibility
 
-BackUp.sln and BackUp.vcxproj are the supported build entry points. The migration
-targets x64 Windows Vista and later. Keep release source compatible with v120
-(Visual Studio 2013, MFC, C++11); do not adopt APIs requiring newer Windows or
-C++17 merely because the formatter parses C++17. Use static release MFC/CRT.
-Build Debug and Release with MSBuild, /p:Platform=x64. A PlatformToolset=v143
-override is useful for local checks, but VS2022 output does not qualify Vista.
+BackUp.sln and BackUp.vcxproj are the supported build entry points. The supported
+baseline is x64 Windows 10 and later, using Visual Studio 2022/v143 and a Windows
+10 SDK. Windows 10 APIs and newer standard-library facilities are permitted;
+gate APIs introduced after the baseline or fail safely on unsupported providers.
+Use static release MFC/CRT. Build Debug and Release with MSBuild, /p:Platform=x64.
+Historical Vista/v120 plans describe superseded requirements.
 The runtime archive DLL must be x64 and implement the bundled SDK's COM ABI;
 legacy Debug/Release 7z.dll binaries are x86 and must not be packaged.
 
@@ -67,6 +67,13 @@ side volumes fail closed. Reuse the action's destination guard for publication.
 Record committed ownership immediately after native rename, before observers or
 guard recovery can fail. A later failure retains published output and still
 stops subsequent actions and pruning; cleanup must never delete committed data.
+Publication uses FileRenameInfoEx with replace/POSIX flags so delete-shared
+readers retain their old bytes while the target name exposes the new file.
+Verified-handle cleanup/deletion uses FileDispositionInfoEx with delete/POSIX
+flags: a reader must not leave an owned temporary visible to the next Sync.
+Owned cleanup remains enabled when a job is cancelled. Neither extended API
+uses an ignore-readonly flag. Fallback is only for unsupported API/provider errors.
+Access denied, sharing violations and cancellation must not trigger a retry.
 Jobs admit at most four workers; file actions share one cancellable execution
 lease, including disjoint roots and aliases. A rejected admission remains owned
 by the schedule/event for retry. Preserve cancellation checks during traversal,
@@ -103,8 +110,8 @@ explicit include-order exceptions; sorting them freely breaks compilation.
 Record scope, status and validation in plans/. Commit after each completed plan
 using lowercase messages. Stage only intended files and run git diff --cached
 --check. Respect existing user edits. Validate both builds and formatting; focused
-tests should cover ownership, ordering and compatibility changes. State absent
-toolchains, Vista runtime and archive-DLL validation explicitly.
+tests should cover ownership, ordering and compatibility changes. State Windows
+runtime/provider and archive-DLL validation limits explicitly.
 scripts/test.ps1 runs focused Debug/Release regression groups and a representative
 lookup benchmark using application objects and disposable files under build/tests.
 scripts/qualify-files.ps1 runs serial stress, measured file workloads and isolated

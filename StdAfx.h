@@ -10,8 +10,8 @@
 #error BackUpTime requires a 64-bit Windows target.
 #endif
 
-#define WINVER 0x0600
-#define _WIN32_WINNT 0x0600
+#define WINVER 0x0A00
+#define _WIN32_WINNT 0x0A00
 
 #define _AFX_NO_MFC_CONTROLS_IN_DIALOGS
 #pragma warning(disable : 4097)  // 7zip

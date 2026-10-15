@@ -3340,6 +3340,283 @@ void TestExclusiveNativeCopy() {
   std::cout << "exclusive native copy, ordinary collisions and documented link-resolution/EFS policy cases passed\n";
 }
 
+DWORD rename_api_error = ERROR_SUCCESS, legacy_rename_error = ERROR_SUCCESS;
+int rename_api_calls = 0;
+Job* cancel_rename_job = nullptr;
+
+BOOL WINAPI FixtureRename(HANDLE, FILE_INFO_BY_HANDLE_CLASS kind, LPVOID data, DWORD size) {
+  auto* rename = static_cast<FILE_RENAME_INFO*>(data);
+  Check(size >= sizeof(FILE_RENAME_INFO) && rename->RootDirectory == nullptr, "rename API buffer contract");
+  ++rename_api_calls;
+  if (kind == FileRenameInfoEx) {
+    Check(rename_api_calls == 1 && rename->Flags == (FILE_RENAME_FLAG_REPLACE_IF_EXISTS | FILE_RENAME_FLAG_POSIX_SEMANTICS),
+          "modern rename flags changed source/read-only policy");
+    if (cancel_rename_job)
+      cancel_rename_job->RequestCancel();
+    SetLastError(rename_api_error);
+    return rename_api_error == ERROR_SUCCESS;
+  }
+  Check(kind == FileRenameInfo && rename_api_calls == 2 && rename->Flags == 1, "legacy fallback buffer was not reset");
+  SetLastError(legacy_rename_error);
+  return legacy_rename_error == ERROR_SUCCESS;
+}
+
+void TestRenameApiContracts() {
+  const DWORD errors[] = {ERROR_SUCCESS,
+                          ERROR_INVALID_PARAMETER,
+                          ERROR_NOT_SUPPORTED,
+                          ERROR_INVALID_FUNCTION,
+                          ERROR_CALL_NOT_IMPLEMENTED,
+                          ERROR_ACCESS_DENIED,
+                          ERROR_SHARING_VIOLATION,
+                          ERROR_CANCELLED,
+                          ERROR_DISK_FULL};
+  for (DWORD error : errors) {
+    FILE_RENAME_INFO rename = {};
+    rename_api_error = error;
+    legacy_rename_error = ERROR_SUCCESS;
+    rename_api_calls = 0;
+    const bool fallback = error == ERROR_INVALID_PARAMETER || error == ERROR_NOT_SUPPORTED || error == ERROR_INVALID_FUNCTION ||
+                          error == ERROR_CALL_NOT_IMPLEMENTED;
+    const bool result = file_ops::RenameOutput(INVALID_HANDLE_VALUE, &rename, sizeof(rename), FixtureRename);
+    Check(result == (error == ERROR_SUCCESS || fallback) && rename_api_calls == (fallback ? 2 : 1), "rename retried a real failure");
+    if (!result)
+      Check(GetLastError() == error, "rename lost original native error");
+    if (fallback) {
+      rename_api_calls = 0;
+      legacy_rename_error = ERROR_WRITE_FAULT;
+      Check(!file_ops::RenameOutput(INVALID_HANDLE_VALUE, &rename, sizeof(rename), FixtureRename) && rename_api_calls == 2 &&
+                GetLastError() == ERROR_WRITE_FAULT,
+            "rename fallback hid a legacy failure");
+    }
+  }
+  {
+    Job job;
+    file_ops::Operation operation(&job);
+    Check(static_cast<bool>(operation), "rename cancellation lease");
+    FILE_RENAME_INFO rename = {};
+    rename_api_error = ERROR_NOT_SUPPORTED;
+    rename_api_calls = 0;
+    cancel_rename_job = &job;
+    const bool result = file_ops::RenameOutput(INVALID_HANDLE_VALUE, &rename, sizeof(rename), FixtureRename);
+    cancel_rename_job = nullptr;
+    Check(!result && rename_api_calls == 1 && GetLastError() == ERROR_CANCELLED, "cancelled rename attempted legacy fallback");
+  }
+  std::cout << "modern rename flags, unsupported-only fallback, native errors and cancellation passed\n";
+}
+
+int disposition_calls = 0;
+DWORD disposition_error = ERROR_SUCCESS, legacy_disposition_error = ERROR_SUCCESS;
+
+BOOL WINAPI FixtureDisposition(HANDLE, FILE_INFO_BY_HANDLE_CLASS kind, LPVOID data, DWORD size) {
+  ++disposition_calls;
+  if (kind == FileDispositionInfoEx) {
+    const auto* disposition = static_cast<FILE_DISPOSITION_INFO_EX*>(data);
+    Check(disposition_calls == 1 && size == sizeof(*disposition) &&
+              disposition->Flags == (FILE_DISPOSITION_FLAG_DELETE | FILE_DISPOSITION_FLAG_POSIX_SEMANTICS),
+          "modern disposition bypassed read-only policy or changed flags");
+    SetLastError(disposition_error);
+    return disposition_error == ERROR_SUCCESS;
+  }
+  Check(kind == FileDispositionInfo && disposition_calls == 2 && size == sizeof(FILE_DISPOSITION_INFO) &&
+            static_cast<FILE_DISPOSITION_INFO*>(data)->DeleteFile,
+        "legacy disposition fallback contract");
+  SetLastError(legacy_disposition_error);
+  return legacy_disposition_error == ERROR_SUCCESS;
+}
+
+void TestDispositionApiContracts() {
+  const DWORD errors[] = {ERROR_SUCCESS,
+                          ERROR_INVALID_PARAMETER,
+                          ERROR_NOT_SUPPORTED,
+                          ERROR_INVALID_FUNCTION,
+                          ERROR_CALL_NOT_IMPLEMENTED,
+                          ERROR_ACCESS_DENIED,
+                          ERROR_SHARING_VIOLATION,
+                          ERROR_CANCELLED,
+                          ERROR_DISK_FULL};
+  for (DWORD error : errors) {
+    disposition_error = error;
+    legacy_disposition_error = ERROR_SUCCESS;
+    disposition_calls = 0;
+    const bool fallback = error == ERROR_INVALID_PARAMETER || error == ERROR_NOT_SUPPORTED || error == ERROR_INVALID_FUNCTION ||
+                          error == ERROR_CALL_NOT_IMPLEMENTED;
+    Check(file_ops::DeleteOpened(INVALID_HANDLE_VALUE, FixtureDisposition) == (error == ERROR_SUCCESS || fallback) &&
+              disposition_calls == (fallback ? 2 : 1),
+          "disposition retried an access/sharing failure");
+    if (error != ERROR_SUCCESS && !fallback)
+      Check(GetLastError() == error, "disposition lost native error");
+    if (fallback) {
+      disposition_calls = 0;
+      legacy_disposition_error = ERROR_WRITE_FAULT;
+      Check(!file_ops::DeleteOpened(INVALID_HANDLE_VALUE, FixtureDisposition) && disposition_calls == 2 &&
+                GetLastError() == ERROR_WRITE_FAULT,
+            "disposition fallback hid a native failure");
+    }
+  }
+  Job job;
+  file_ops::Operation operation(&job);
+  Check(static_cast<bool>(operation), "cleanup cancellation lease");
+  job.RequestCancel();
+  disposition_error = ERROR_NOT_SUPPORTED;
+  legacy_disposition_error = ERROR_SUCCESS;
+  disposition_calls = 0;
+  Check(file_ops::DeleteOpened(INVALID_HANDLE_VALUE, FixtureDisposition) && disposition_calls == 2,
+        "job cancellation prevented owned temporary cleanup");
+  std::cout << "POSIX disposition, unsupported-only fallback, preserved errors and cancellation cleanup passed\n";
+}
+
+class MappedReader {
+ public:
+
+  explicit MappedReader(const std::wstring& path)
+      : file_(CreateFile(path.c_str(),
+                         GENERIC_READ,
+                         FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
+                         nullptr,
+                         OPEN_EXISTING,
+                         FILE_FLAG_OPEN_REPARSE_POINT,
+                         nullptr)) {
+    Check(file_.get() != INVALID_HANDLE_VALUE, "delete-shared reader open");
+    mapping_ = CreateFileMapping(file_.get(), nullptr, PAGE_READONLY, 0, 0, nullptr);
+    Check(mapping_ != nullptr, "delete-shared reader mapping");
+    view_ = MapViewOfFile(mapping_, FILE_MAP_READ, 0, 0, 0);
+    if (!view_)
+      CloseHandle(mapping_);
+    Check(view_ != nullptr, "delete-shared reader view");
+  }
+
+  ~MappedReader() {
+    UnmapViewOfFile(view_);
+    CloseHandle(mapping_);
+  }
+
+  void CheckBytes(const char* contents) const {
+    Check(memcmp(view_, contents, strlen(contents)) == 0, "published replacement changed an existing reader's data");
+  }
+
+ private:
+
+  file_ops::FileHandle file_;
+  HANDLE mapping_ = nullptr;
+  const void* view_ = nullptr;
+};
+
+void TestSharedReaderPublication() {
+  const std::wstring base =
+      FixtureDirectory((L"shared-reader-" + std::to_wstring(GetCurrentProcessId()) + L"-" + std::to_wstring(GetTickCount())).c_str());
+  for (int kind = 0; kind < 4; ++kind) {
+    const std::wstring root = base + L"\\" + std::to_wstring(kind), from = root + L"\\source", to = root + L"\\target";
+    Check(CEFile::CreateFolder(from.c_str()) && CEFile::CreateFolder(to.c_str()), "shared-reader fixture folders");
+    const std::wstring input = from + L"\\file.txt", target = to + (kind == 2 ? L"\\schedules.json" : L"\\file.txt");
+    WriteFixture(input, "authoritative input");
+    WriteFixture(target, "previous reader bytes");
+    if (kind == 1)
+      Check(SetFileAttributes(target.c_str(), FILE_ATTRIBUTE_READONLY), "shared-reader readonly target");
+    MappedReader reader(target);
+    if (kind < 2) {
+      ActionCopy copy;
+      ActionSync sync;
+      sync.SetReplaceReadOnly(TRUE);
+      ActionCopy* action = kind == 0 ? &copy : static_cast<ActionCopy*>(&sync);
+      AddBackupFolder(action->GetSourceFolders(), from);
+      AddBackupFolder(action->GetDestinationFolders(), to);
+      Check(action->StartAction(nullptr) && ReadFixture(target) == "authoritative input", "shared reader blocked Copy/Sync publication");
+    } else if (kind == 2) {
+      FaultPersistence core;
+      core.GetRunTimeSet()->m_csUserDataFolder = to.c_str();
+      SchedulesContainer schedules;
+      Schedule* schedule = new Schedule;
+      schedule->SetAlias(L"reader-safe persistence");
+      schedules.AddEntry(schedule);
+      Check(core.SerializeContainer(L"schedules", &schedules, TRUE), "shared reader blocked persistence");
+      SchedulesContainer loaded;
+      Check(core.SerializeContainer(L"schedules", &loaded, FALSE) && loaded.GetEntriesCount() == 1, "shared-reader persistence reload");
+    } else {
+      FaultArchive archive;
+      ItemRoot guards;
+      Check(guards.LockDirectory(to.c_str()) && archive.AddFileToArchive(L"file.txt", input.c_str()), "shared-reader archive guard/source");
+      archive.SetDestinationGuard(&guards);
+      Check(archive.CloseArhive(target.c_str()) && ReadFixture(target) == "FAKE archive fixture",
+            "shared reader blocked archive publication");
+    }
+    reader.CheckBytes("previous reader bytes");
+    Check(ReadFixture(input) == "authoritative input", "shared-reader publication modified source");
+    CheckNoOwnedTemporaries(to);
+  }
+  std::cout << "delete-shared mapped readers retain old bytes during Copy/readonly Sync/JSON/archive publication passed\n";
+}
+
+void TestInterruptedCopyCleanup() {
+  const std::wstring base =
+      FixtureDirectory((L"reader-cleanup-" + std::to_wstring(GetCurrentProcessId()) + L"-" + std::to_wstring(GetTickCount())).c_str());
+  for (int fault = 0; fault < 3; ++fault) {
+    const std::wstring root = base + L"\\" + std::to_wstring(fault), from = root + L"\\source", to = root + L"\\target";
+    Check(CEFile::CreateFolder(from.c_str()) && CEFile::CreateFolder(to.c_str()), "interrupted reader fixture folders");
+    WriteFixture(from + L"\\file.txt", "authoritative input");
+    WriteFixture(to + L"\\file.txt", "old output");
+    WriteFixture(to + L"\\extra.txt", "must survive failed run");
+    if (fault == 0)
+      Check(SetFileAttributes((to + L"\\file.txt").c_str(), FILE_ATTRIBUTE_READONLY), "interrupted readonly target");
+    std::unique_ptr<MappedReader> reader;
+    std::wstring temporary;
+    ObservedSync sync;
+    AddBackupFolder(sync.GetSourceFolders(), from);
+    AddBackupFolder(sync.GetDestinationFolders(), to);
+    {
+      Job job;
+      sync.observe = [&](file_ops::Checkpoint point, const std::wstring& path) {
+        if (point == file_ops::Checkpoint::temporary_copied) {
+          temporary = path;
+          reader.reset(new MappedReader(path));
+          if (fault == 1)
+            job.RequestCancel();
+          if (fault == 2)
+            throw std::runtime_error("injected interruption with open temporary reader");
+        }
+      };
+      bool completed = false, threw = false;
+      try {
+        completed = sync.StartAction(&job) != FALSE;
+      } catch (const std::runtime_error&) {
+        threw = true;
+      }
+      Check(!completed && threw == (fault == 2), "interrupted copy with reader did not fail safely");
+    }
+    Check(reader && !temporary.empty() && GetFileAttributes(temporary.c_str()) == INVALID_FILE_ATTRIBUTES,
+          "failed copy left its temporary visible while a mapped reader was open");
+    CheckNoOwnedTemporaries(to);
+    reader->CheckBytes("authoritative input");
+    Check(ReadFixture(to + L"\\file.txt") == "old output" && ReadFixture(to + L"\\extra.txt") == "must survive failed run",
+          "interrupted copy changed old output or pruned extras");
+    sync.observe = file_ops::Observer();
+    sync.SetReplaceReadOnly(TRUE);
+    Check(sync.StartAction(nullptr) && ReadFixture(to + L"\\file.txt") == "authoritative input" &&
+              GetFileAttributes((to + L"\\extra.txt").c_str()) == INVALID_FILE_ATTRIBUTES,
+          "immediate Sync retry failed while an unlinked temporary reader remained open");
+    reader->CheckBytes("authoritative input");
+    Check(ReadFixture(from + L"\\file.txt") == "authoritative input", "reader cleanup/retry modified source");
+  }
+  {
+    const std::wstring target = base + L"\\staged.json";
+    std::unique_ptr<MappedReader> reader;
+    std::wstring temporary;
+    {
+      file_ops::StagedFile output;
+      Check(output.Create(target), "staged reader cleanup creation");
+      DWORD written = 0;
+      Check(WriteFile(output.get(), "staged payload", 14, &written, nullptr) && written == 14 && output.Flush(),
+            "staged reader cleanup data");
+      temporary = output.path();
+      reader.reset(new MappedReader(temporary));
+    }
+    Check(GetFileAttributes(temporary.c_str()) == INVALID_FILE_ATTRIBUTES && GetFileAttributes(target.c_str()) == INVALID_FILE_ATTRIBUTES,
+          "generated output cleanup retained a mapped temporary name");
+    reader->CheckBytes("staged payload");
+  }
+  std::cout << "readonly/cancelled/interrupted Sync retry and staged cleanup unlink temporaries while readers retain bytes passed\n";
+}
+
 void TestCommittedPublication() {
   const std::wstring base =
       FixtureDirectory((L"committed-output-" + std::to_wstring(GetCurrentProcessId()) + L"-" + std::to_wstring(GetTickCount())).c_str());
@@ -3983,7 +4260,8 @@ void TestFailureDiagnostics() {
   CloseHandle(lock);
   SetLastError(ERROR_SUCCESS);  // unrelated cleanup/reporting must not erase evidence
   const auto failure = file_ops::GetFailureDiagnostic();
-  Check(!published && failure.stage && wcscmp(failure.stage, L"native_rename") == 0 && failure.error == ERROR_ACCESS_DENIED &&
+  Check(!published && failure.stage && wcscmp(failure.stage, L"native_rename") == 0 &&
+            (failure.error == ERROR_ACCESS_DENIED || failure.error == ERROR_SHARING_VIOLATION) &&
             std::wstring(failure.path) == base + L"\\output" && ReadFixture(base + L"\\output") == "previous bytes",
         "file failure diagnostic lost native stage/error/path");
   file_ops::ResetFailureDiagnostic();
@@ -4007,21 +4285,16 @@ void TestFailureDiagnostics() {
     Check(WriteFile(replacement.get(), "new bytes", 9, &written, nullptr) && written == 9 && replacement.Flush(),
           "mapped replacement data");
     const bool mapped_publish = replacement.Publish(base + L"\\output", &guards, FALSE);
-    const auto mapped_failure = file_ops::GetFailureDiagnostic();
-    const HANDLE delete_probe = CreateFile(
-        (base + L"\\output").c_str(), DELETE, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, nullptr, OPEN_EXISTING, 0, nullptr);
-    const bool delete_access = delete_probe != INVALID_HANDLE_VALUE;
-    if (delete_access)
-      CloseHandle(delete_probe);
+    char old_bytes[32] = {};
+    DWORD read = 0;
+    const bool old_reader_valid = ReadFile(reader, old_bytes, sizeof(old_bytes), &read, nullptr) &&
+                                  std::string(old_bytes, read) == "previous bytes" && memcmp(view, "previous bytes", 14) == 0;
     UnmapViewOfFile(view);
     CloseHandle(mapping);
     CloseHandle(reader);
-    Check(!mapped_publish && mapped_failure.stage && wcscmp(mapped_failure.stage, L"native_rename") == 0 &&
-              mapped_failure.error == ERROR_ACCESS_DENIED && delete_access && ReadFixture(base + L"\\output") == "previous bytes",
-          "mapped target failure did not preserve output or diagnostic evidence");
-    Check(replacement.Publish(base + L"\\output", &guards, FALSE), "publication did not recover after the target view was released");
+    Check(mapped_publish && old_reader_valid, "delete-shared mapped reader blocked publication or lost its old bytes");
   }
-  Check(ReadFixture(base + L"\\output") == "new bytes", "recovered publication lost new output");
+  Check(ReadFixture(base + L"\\output") == "new bytes", "mapped-reader publication lost new output");
   file_ops::ResetFailureDiagnostic();
   std::cout << "native failure stage/error/path survive cleanup and reset passed\n";
 }
@@ -4090,11 +4363,19 @@ int main(int argc, char** argv) {
       const std::string mode(argv[1]);
       if (mode == "--file-benchmark")
         BenchmarkFileOperations();
+      else if (mode == "--sync-retry-regression")
+        TestInterruptedCopyCleanup();
+      else if (mode == "--shared-reader-regression")
+        TestSharedReaderPublication();
       else if (mode == "--crash-stage" && argc == 3)
         CrashBeforePublication(argv[2]);
       else if (mode == "--check-crash" && argc == 3)
         CheckCrashRecovery(argv[2]);
       else if (mode == "--file-stress") {
+        TestRenameApiContracts();
+        TestDispositionApiContracts();
+        TestSharedReaderPublication();
+        TestInterruptedCopyCleanup();
         TestCommittedPublication();
         TestExclusiveNativeCopy();
         TestOwnedPersistence();
@@ -4117,6 +4398,10 @@ int main(int argc, char** argv) {
       return 0;
     }
     TestOwnership();
+    TestRenameApiContracts();
+    TestDispositionApiContracts();
+    TestSharedReaderPublication();
+    TestInterruptedCopyCleanup();
     TestCommittedPublication();
     TestExclusiveNativeCopy();
     TestLanguage();
