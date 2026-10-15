@@ -4,6 +4,7 @@
 
 #include <algorithm>
 #include <cstddef>
+#include <functional>
 #include <map>
 #include <memory>
 #include <set>
@@ -21,13 +22,22 @@ class FileHandle {
   }
 
   ~FileHandle() {
+    const DWORD error = GetLastError();
     if (handle_ != INVALID_HANDLE_VALUE) {
       CloseHandle(handle_);
     }
+    SetLastError(error);
   }
 
   HANDLE get() const {
     return handle_;
+  }
+
+  void close() {
+    if (handle_ != INVALID_HANDLE_VALUE) {
+      CloseHandle(handle_);
+      handle_ = INVALID_HANDLE_VALUE;
+    }
   }
 
  private:
@@ -35,6 +45,192 @@ class FileHandle {
   HANDLE handle_;
   FileHandle(const FileHandle&) = delete;
   FileHandle& operator=(const FileHandle&) = delete;
+};
+
+using Checkpoint = ActionSync::Checkpoint;
+using Observer = std::function<void(Checkpoint, const std::wstring&)>;
+
+bool SameFile(const BY_HANDLE_FILE_INFORMATION& left, const BY_HANDLE_FILE_INFORMATION& right) {
+  return left.dwVolumeSerialNumber == right.dwVolumeSerialNumber && left.nFileIndexHigh == right.nFileIndexHigh &&
+         left.nFileIndexLow == right.nFileIndexLow;
+}
+
+bool SetAttributes(HANDLE file, DWORD attributes) {
+  FILE_BASIC_INFO basic = {};
+  basic.FileAttributes = attributes ? attributes : FILE_ATTRIBUTE_NORMAL;
+  return SetFileInformationByHandle(file, FileBasicInfo, &basic, sizeof(basic)) != FALSE;
+}
+
+bool DeleteOpened(HANDLE file) {
+  FILE_DISPOSITION_INFO disposition = {TRUE};
+  return SetFileInformationByHandle(file, FileDispositionInfo, &disposition, sizeof(disposition)) != FALSE;
+}
+
+// CopyFileEx creates the name exclusively and preserves native stream/metadata
+// behavior. Retain its stream handles for flushing; subsequently reopen only an
+// identity-checked, no-write/no-delete-sharing handle for publication/cleanup.
+class TemporaryCopy {
+ public:
+
+  explicit TemporaryCopy(const std::wstring& path) : path_(path) {
+  }
+
+  ~TemporaryCopy() {
+    const DWORD error = GetLastError();
+    CloseStreams();
+    if (!published_) {
+      FileHandle file(Open());
+      if (file.get() != INVALID_HANDLE_VALUE) {
+        SetAttributes(file.get(), FILE_ATTRIBUTE_NORMAL);
+        DeleteOpened(file.get());
+      }
+    }
+    SetLastError(error);
+  }
+
+  bool Copy(const std::wstring& source) {
+    const BOOL copied = CopyFileEx(
+        source.c_str(), path_.c_str(), Progress, this, nullptr, COPY_FILE_FAIL_IF_EXISTS | COPY_FILE_ALLOW_DECRYPTED_DESTINATION);
+    bool flushed = copied != FALSE && identified_;
+    for (HANDLE stream : streams_) {
+      if (!FlushFileBuffers(stream)) {
+        flushed = false;
+      }
+    }
+    CloseStreams();
+    return flushed;
+  }
+
+  HANDLE Open() const {
+    if (!identified_) {
+      return INVALID_HANDLE_VALUE;
+    }
+    const HANDLE file = CreateFile(path_.c_str(),
+                                   DELETE | FILE_READ_DATA | FILE_READ_ATTRIBUTES | FILE_WRITE_ATTRIBUTES,
+                                   FILE_SHARE_READ,
+                                   nullptr,
+                                   OPEN_EXISTING,
+                                   FILE_FLAG_OPEN_REPARSE_POINT,
+                                   nullptr);
+    BY_HANDLE_FILE_INFORMATION info = {};
+    if (!GetFileInformationByHandle(file, &info) || !SameFile(info, identity_) || info.nNumberOfLinks != 1 ||
+        (info.dwFileAttributes & (FILE_ATTRIBUTE_DIRECTORY | FILE_ATTRIBUTE_REPARSE_POINT))) {
+      if (file != INVALID_HANDLE_VALUE) {
+        CloseHandle(file);
+      }
+      return INVALID_HANDLE_VALUE;
+    }
+    return file;
+  }
+
+  void Publish() {
+    published_ = true;
+  }
+
+ private:
+
+  static DWORD CALLBACK
+  Progress(LARGE_INTEGER, LARGE_INTEGER, LARGE_INTEGER, LARGE_INTEGER, DWORD, DWORD reason, HANDLE, HANDLE destination, LPVOID context) {
+    TemporaryCopy* copy = static_cast<TemporaryCopy*>(context);
+    if (reason == CALLBACK_STREAM_SWITCH) {
+      HANDLE retained = INVALID_HANDLE_VALUE;
+      if (!DuplicateHandle(GetCurrentProcess(), destination, GetCurrentProcess(), &retained, 0, FALSE, DUPLICATE_SAME_ACCESS)) {
+        return PROGRESS_CANCEL;
+      }
+      // Do not allow C++ exceptions to escape a Win32 callback.
+      try {
+        copy->streams_.push_back(retained);
+      } catch (...) {
+        CloseHandle(retained);
+        return PROGRESS_CANCEL;
+      }
+      if (!copy->identified_) {
+        copy->identified_ = GetFileInformationByHandle(destination, &copy->identity_) != FALSE;
+        if (!copy->identified_) {
+          return PROGRESS_CANCEL;
+        }
+      }
+    }
+    return PROGRESS_CONTINUE;
+  }
+
+  void CloseStreams() {
+    for (HANDLE stream : streams_) {
+      CloseHandle(stream);
+    }
+    streams_.clear();
+  }
+
+  std::wstring path_;
+  BY_HANDLE_FILE_INFORMATION identity_ = {};
+  std::vector<HANDLE> streams_;
+  bool identified_ = false;
+  bool published_ = false;
+};
+
+class ReadOnlyChange {
+ public:
+
+  explicit ReadOnlyChange(HANDLE file) : file_(file) {
+  }
+
+  ~ReadOnlyChange() {
+    const DWORD error = GetLastError();
+    if (changed_) {
+      if (file_ != INVALID_HANDLE_VALUE) {
+        SetAttributes(file_, original_);
+      } else {
+        FileHandle file(CreateFile(path_.c_str(),
+                                   FILE_READ_ATTRIBUTES | FILE_WRITE_ATTRIBUTES,
+                                   FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
+                                   nullptr,
+                                   OPEN_EXISTING,
+                                   FILE_FLAG_OPEN_REPARSE_POINT,
+                                   nullptr));
+        BY_HANDLE_FILE_INFORMATION info = {};
+        if (GetFileInformationByHandle(file.get(), &info) && SameFile(info, identity_) &&
+            !(info.dwFileAttributes & (FILE_ATTRIBUTE_DIRECTORY | FILE_ATTRIBUTE_REPARSE_POINT)) && info.nNumberOfLinks == 1) {
+          SetAttributes(file.get(), original_);
+        }
+      }
+    }
+    SetLastError(error);
+  }
+
+  bool Allow(BOOL allow) {
+    BY_HANDLE_FILE_INFORMATION info = {};
+    if (!GetFileInformationByHandle(file_, &info) || (info.dwFileAttributes & (FILE_ATTRIBUTE_DIRECTORY | FILE_ATTRIBUTE_REPARSE_POINT))) {
+      return false;
+    }
+    if (!(info.dwFileAttributes & FILE_ATTRIBUTE_READONLY)) {
+      return true;
+    }
+    // Attribute changes affect every hard link, including names in the source.
+    if (!allow || info.nNumberOfLinks != 1) {
+      return false;
+    }
+    original_ = info.dwFileAttributes;
+    identity_ = info;
+    changed_ = SetAttributes(file_, original_ & ~FILE_ATTRIBUTE_READONLY);
+    return changed_;
+  }
+
+  void Commit() {
+    changed_ = false;
+  }
+
+  void BeforeClose(const std::wstring& path) {
+    path_ = path;
+    file_ = INVALID_HANDLE_VALUE;
+  }
+
+ private:
+
+  HANDLE file_;
+  DWORD original_ = 0;
+  bool changed_ = false;
+  std::wstring path_;
+  BY_HANDLE_FILE_INFORMATION identity_ = {};
 };
 
 struct PathLess {
@@ -246,35 +442,7 @@ bool Scan(const std::wstring& root, FilesFolder* settings, ItemRoot* guards, Tre
   return true;
 }
 
-bool AllowReadOnly(const std::wstring& path, BOOL allow, DWORD* original) {
-  *original = GetFileAttributes(path.c_str());
-  if (*original == INVALID_FILE_ATTRIBUTES) {
-    return GetLastError() == ERROR_FILE_NOT_FOUND || GetLastError() == ERROR_PATH_NOT_FOUND;
-  }
-  if (*original & (FILE_ATTRIBUTE_DIRECTORY | FILE_ATTRIBUTE_REPARSE_POINT)) {
-    return false;
-  }
-  if (!(*original & FILE_ATTRIBUTE_READONLY)) {
-    return true;
-  }
-  if (!allow) {
-    return false;
-  }
-  FileHandle file(CreateFile(path.c_str(),
-                             FILE_READ_ATTRIBUTES,
-                             FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
-                             nullptr,
-                             OPEN_EXISTING,
-                             FILE_FLAG_OPEN_REPARSE_POINT,
-                             nullptr));
-  BY_HANDLE_FILE_INFORMATION info = {};
-  // Clearing attributes on a hard link would change its other names, possibly
-  // in the source. Such read-only links require manual resolution.
-  return GetFileInformationByHandle(file.get(), &info) && info.nNumberOfLinks == 1 &&
-         SetFileAttributes(path.c_str(), *original & ~FILE_ATTRIBUTE_READONLY);
-}
-
-bool RenameGuarded(LPCWSTR temporary, const std::wstring& target, ItemRoot* guards) {
+bool RenameGuarded(HANDLE temporary, const std::wstring& target, ItemRoot* guards) {
   const std::wstring parent = target.substr(0, target.rfind(L'\\'));
   // Renaming a child requires opening its parent for write on Windows. Retain a
   // no-delete directory handle and a no-delete data handle to the temporary file
@@ -287,14 +455,7 @@ bool RenameGuarded(LPCWSTR temporary, const std::wstring& target, ItemRoot* guar
                                   OPEN_EXISTING,
                                   FILE_FLAG_BACKUP_SEMANTICS | FILE_FLAG_OPEN_REPARSE_POINT,
                                   nullptr));
-  FileHandle file(CreateFile(temporary,
-                             DELETE | FILE_READ_DATA,
-                             FILE_SHARE_READ | FILE_SHARE_WRITE,
-                             nullptr,
-                             OPEN_EXISTING,
-                             FILE_FLAG_OPEN_REPARSE_POINT,
-                             nullptr));
-  if (directory.get() == INVALID_HANDLE_VALUE || file.get() == INVALID_HANDLE_VALUE) {
+  if (directory.get() == INVALID_HANDLE_VALUE || temporary == INVALID_HANDLE_VALUE) {
     return false;
   }
   const size_t bytes = target.size() * sizeof(wchar_t);
@@ -304,12 +465,17 @@ bool RenameGuarded(LPCWSTR temporary, const std::wstring& target, ItemRoot* guar
   rename->FileNameLength = static_cast<DWORD>(bytes);
   memcpy(rename->FileName, target.c_str(), bytes);
   guards->UnlockDirectory(parent.c_str());
-  const BOOL renamed = SetFileInformationByHandle(file.get(), FileRenameInfo, rename, static_cast<DWORD>(storage.size()));
+  const BOOL renamed = SetFileInformationByHandle(temporary, FileRenameInfo, rename, static_cast<DWORD>(storage.size()));
+  const DWORD rename_error = GetLastError();
   const BOOL relocked = guards->LockDirectory(parent.c_str());
+  if (!renamed) {
+    SetLastError(rename_error);
+  }
   return renamed && relocked;
 }
 
-bool CopyRegular(const std::wstring& source, const std::wstring& target, BOOL only_changed, BOOL read_only, ItemRoot* guards) {
+bool CopyRegular(
+    const std::wstring& source, const std::wstring& target, BOOL only_changed, BOOL read_only, ItemRoot* guards, const Observer& observe) {
   FileHandle input(
       CreateFile(source.c_str(), GENERIC_READ, FILE_SHARE_READ, nullptr, OPEN_EXISTING, FILE_FLAG_OPEN_REPARSE_POINT, nullptr));
   BY_HANDLE_FILE_INFORMATION info = {};
@@ -324,39 +490,62 @@ bool CopyRegular(const std::wstring& source, const std::wstring& target, BOOL on
       CompareFileTime(&existing.ftLastWriteTime, &info.ftLastWriteTime) == 0) {
     return true;
   }
-  const size_t slash = target.rfind(L'\\');
-  wchar_t temporary[MAX_PATH] = {};
-  if (!GetTempFileName(target.substr(0, slash + 1).c_str(), L"bts", 0, temporary)) {
+  const std::wstring parent = target.substr(0, target.rfind(L'\\'));
+  GUID unique = {};
+  if (FAILED(CoCreateGuid(&unique))) {
     return false;
   }
-  bool success = CopyFileEx(source.c_str(), temporary, nullptr, nullptr, nullptr, COPY_FILE_ALLOW_DECRYPTED_DESTINATION) != FALSE;
-  const DWORD attributes = GetFileAttributes(temporary);
-  if (success) {
-    success = attributes != INVALID_FILE_ATTRIBUTES && SetFileAttributes(temporary, attributes & ~FILE_ATTRIBUTE_READONLY);
-    if (success) {
-      FileHandle output(CreateFile(temporary, GENERIC_WRITE, 0, nullptr, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr));
-      success = output.get() != INVALID_HANDLE_VALUE && FlushFileBuffers(output.get());
-    }
-    success = success && SetFileAttributes(temporary, attributes);
+  wchar_t suffix[32] = {};
+  swprintf_s(suffix, L"bts%08lx.tmp", unique.Data1);
+  const std::wstring temporary = Join(parent, suffix);
+  if (temporary.size() >= MAX_PATH) {
+    return false;
   }
-  DWORD original = INVALID_FILE_ATTRIBUTES;
-  if (success) {
-    success = AllowReadOnly(target, read_only, &original);
-    if (success) {
-      success = RenameGuarded(temporary, target, guards);
-    }
-    if (!success && original != INVALID_FILE_ATTRIBUTES) {
-      SetFileAttributes(target.c_str(), original);
-    }
+  observe(Checkpoint::temporary_name, temporary);
+  TemporaryCopy copy(temporary);
+  if (!copy.Copy(source)) {
+    return false;
   }
-  if (!success) {
-    SetFileAttributes(temporary, FILE_ATTRIBUTE_NORMAL);
-    DeleteFile(temporary);
+  observe(Checkpoint::temporary_copied, temporary);
+  FileHandle output(copy.Open());
+  if (output.get() == INVALID_HANDLE_VALUE) {
+    return false;
   }
-  return success;
+  // A target is never opened for data writes. Replacement unlinks its old name,
+  // so even an ordinary hard link to a source file cannot overwrite the source.
+  FileHandle existing_target(CreateFile(target.c_str(),
+                                        FILE_READ_ATTRIBUTES | (read_only ? FILE_WRITE_ATTRIBUTES : 0),
+                                        FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
+                                        nullptr,
+                                        OPEN_EXISTING,
+                                        FILE_FLAG_OPEN_REPARSE_POINT,
+                                        nullptr));
+  if (existing_target.get() == INVALID_HANDLE_VALUE) {
+    if (GetLastError() != ERROR_FILE_NOT_FOUND && GetLastError() != ERROR_PATH_NOT_FOUND) {
+      return false;
+    }
+    if (!RenameGuarded(output.get(), target, guards)) {
+      return false;
+    }
+  } else {
+    ReadOnlyChange change(existing_target.get());
+    observe(Checkpoint::target_opened, target);
+    if (!change.Allow(read_only)) {
+      return false;
+    }
+    change.BeforeClose(target);
+    existing_target.close();
+    if (!RenameGuarded(output.get(), target, guards)) {
+      return false;
+    }
+    change.Commit();
+  }
+  copy.Publish();
+  return true;
 }
 
-bool Synchronize(ActionSync* action, FilesFolder* settings, const std::wstring& source, const std::wstring& target) {
+bool Synchronize(
+    ActionSync* action, FilesFolder* settings, const std::wstring& source, const std::wstring& target, const Observer& observe) {
   ItemRoot source_guards, target_guards;
   const DWORD attributes = GetFileAttributes(source.c_str());
   std::wstring source_name, target_name;
@@ -398,7 +587,8 @@ bool Synchronize(ActionSync* action, FilesFolder* settings, const std::wstring& 
                             destination,
                             action->GetOptionOnlyNewAndModified(),
                             action->GetReplaceReadOnly(),
-                            &target_guards)) {
+                            &target_guards,
+                            observe)) {
       success = false;
     }
   }
@@ -420,12 +610,20 @@ bool Synchronize(ActionSync* action, FilesFolder* settings, const std::wstring& 
         success = false;
       }
     } else {
-      DWORD original = INVALID_FILE_ATTRIBUTES;
-      if (!AllowReadOnly(path, action->GetReplaceReadOnly(), &original) || !DeleteFile(path.c_str())) {
-        if (original != INVALID_FILE_ATTRIBUTES) {
-          SetFileAttributes(path.c_str(), original);
-        }
+      FileHandle file(
+          CreateFile(path.c_str(),
+                     DELETE | FILE_READ_DATA | FILE_READ_ATTRIBUTES | (action->GetReplaceReadOnly() ? FILE_WRITE_ATTRIBUTES : 0),
+                     FILE_SHARE_READ,
+                     nullptr,
+                     OPEN_EXISTING,
+                     FILE_FLAG_OPEN_REPARSE_POINT,
+                     nullptr));
+      ReadOnlyChange change(file.get());
+      observe(Checkpoint::target_opened, path);
+      if (!change.Allow(action->GetReplaceReadOnly()) || !DeleteOpened(file.get())) {
         success = false;
+      } else {
+        change.Commit();
       }
     }
   }
@@ -477,7 +675,9 @@ BOOL ActionSync::StartAction(const Job*) {
     FilesFolder* settings = dynamic_cast<FilesFolder*>(GetSourceFolders()->GetEntry(0));
     FilesFolder* destination = dynamic_cast<FilesFolder*>(GetDestinationFolders()->GetEntry(0));
     if (settings && destination && OrdinaryPath(settings->GetAlias(), &source) && OrdinaryPath(destination->GetAlias(), &target)) {
-      success = Synchronize(this, settings, source, target);
+      success = Synchronize(this, settings, source, target, [this](Checkpoint point, const std::wstring& path) {
+        OnCheckpoint(point, path);
+      });
     }
   }
   CString format, message;

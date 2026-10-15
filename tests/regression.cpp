@@ -5,6 +5,7 @@
 #include <atomic>
 #include <chrono>
 #include <fstream>
+#include <functional>
 #include <iostream>
 #include <stdexcept>
 #include <thread>
@@ -1330,6 +1331,121 @@ void TestUiAndActions() {
                "Unicode text passed\n";
 }
 
+class ObservedSync : public ActionSync {
+ public:
+
+  std::function<void(Checkpoint, const std::wstring&)> observe;
+
+ protected:
+
+  void OnCheckpoint(Checkpoint point, const std::wstring& path) override {
+    if (observe) {
+      observe(point, path);
+    }
+  }
+};
+
+void TestSyncFileOwnership() {
+  const std::wstring base =
+      FixtureDirectory((L"sync-ownership-" + std::to_wstring(GetCurrentProcessId()) + L"-" + std::to_wstring(GetTickCount())).c_str());
+  const FILETIME baseline = BackupTime(132000000000000000ULL);
+  for (int scenario = 0; scenario < 4; ++scenario) {
+    const std::wstring root = base + L"\\" + std::to_wstring(scenario);
+    const std::wstring source = root + L"\\source", target = root + L"\\target";
+    Check(CEFile::CreateFolder(source.c_str()) && CEFile::CreateFolder(target.c_str()), "ownership directories");
+    WriteFixture(source + L"\\a.txt", "copy this content");
+    WriteFixture(source + L"\\z.txt", "source peer must survive");
+    WriteFixture(target + L"\\a.txt", "previous target");
+    WriteFixture(target + L"\\extra.txt", "retain on failure");
+    ObservedSync sync;
+    AddBackupFolder(sync.GetSourceFolders(), source);
+    AddBackupFolder(sync.GetDestinationFolders(), target);
+    sync.SetOptionOnlyNewAndModified(FALSE);
+    sync.SetReplaceReadOnly(TRUE);
+    SeedBackupProgress(&sync, baseline);
+    bool visited = false;
+    std::wstring substituted;
+    sync.observe = [&](ActionSync::Checkpoint point, const std::wstring& path) {
+      if (visited) {
+        return;
+      }
+      if ((scenario == 0 && point == ActionSync::Checkpoint::temporary_name) ||
+          ((scenario == 1 || scenario == 3) && point == ActionSync::Checkpoint::temporary_copied)) {
+        visited = true;
+        substituted = path;
+        if (scenario == 3) {
+          throw std::runtime_error("injected sync interruption");
+        }
+        if (scenario == 1) {
+          Check(DeleteFile(path.c_str()), "replace completed temporary file");
+        }
+        // Strong directory guards already prevent hard-link insertion on NTFS.
+        // Ordinary file creation/deletion remains possible and must also be safe.
+        Check(!CreateHardLink(path.c_str(), (source + L"\\z.txt").c_str(), nullptr), "directory guard allowed hardlink insertion");
+        WriteFixture(path, "foreign temporary must survive");
+      } else if (scenario == 2 && point == ActionSync::Checkpoint::target_opened && path == target + L"\\a.txt") {
+        visited = true;
+        Check(DeleteFile(path.c_str()), "replace target after opening");
+        Check(SetFileAttributes((source + L"\\z.txt").c_str(), FILE_ATTRIBUTE_READONLY), "peer read-only fixture");
+        Check(!CreateHardLink(path.c_str(), (source + L"\\z.txt").c_str(), nullptr), "target guard allowed hardlink insertion");
+        WriteFixture(path, "foreign target must survive");
+        Check(SetFileAttributes(path.c_str(), FILE_ATTRIBUTE_READONLY), "foreign target attributes");
+      }
+    };
+    bool completed = false;
+    bool interrupted = false;
+    try {
+      completed = sync.StartAction(nullptr) != FALSE;
+    } catch (const std::runtime_error&) {
+      if (scenario != 3) {
+        throw;
+      }
+      interrupted = true;
+    }
+    Check(visited && !completed && interrupted == (scenario == 3),
+          ("substitution/interruption did not fail safely: " + std::to_string(scenario)).c_str());
+    Check(ReadFixture(source + L"\\a.txt") == "copy this content" && ReadFixture(source + L"\\z.txt") == "source peer must survive",
+          "sync mutated a source through a substituted name");
+    Check(ReadFixture(target + L"\\extra.txt") == "retain on failure", "unsafe copy pruned extras");
+    CheckUnchangedProgress(&sync, baseline);
+    if (scenario == 2) {
+      Check(GetFileAttributes((source + L"\\z.txt").c_str()) & FILE_ATTRIBUTE_READONLY,
+            "failure restoration changed substituted source attributes");
+      Check((GetFileAttributes((target + L"\\a.txt").c_str()) & FILE_ATTRIBUTE_READONLY) &&
+                ReadFixture(target + L"\\a.txt") == "foreign target must survive",
+            "failure restoration mutated a foreign target");
+      Check(SetFileAttributes((source + L"\\z.txt").c_str(), FILE_ATTRIBUTE_NORMAL), "restore fixture attributes");
+    } else {
+      Check(ReadFixture(target + L"\\a.txt") == "previous target", "unsafe temporary replaced target");
+      Check(scenario != 3 || !CEFile::IsExist(substituted.c_str()), "interrupted copy leaked owned temporary");
+      Check(scenario == 3 || ReadFixture(substituted) == "foreign temporary must survive", "sync modified an unowned temporary name");
+    }
+  }
+  const std::wstring source = base + L"\\streams-source", target = base + L"\\streams-target";
+  Check(CEFile::CreateFolder(source.c_str()), "stream source fixture");
+  WriteFixture(source + L"\\data.txt", "ordinary content");
+  WriteFixture(source + L"\\empty.txt", "");
+  WriteFixture(source + L"\\data.txt:details", "alternate content");
+  Check(SetFileAttributes((source + L"\\data.txt").c_str(), FILE_ATTRIBUTE_READONLY), "read-only source fixture");
+  ActionSync sync;
+  AddBackupFolder(sync.GetSourceFolders(), source);
+  AddBackupFolder(sync.GetDestinationFolders(), target);
+  Check(sync.StartAction(nullptr) && ReadFixture(target + L"\\data.txt:details") == "alternate content" &&
+            ReadFixture(target + L"\\empty.txt").empty() && (GetFileAttributes((target + L"\\data.txt").c_str()) & FILE_ATTRIBUTE_READONLY),
+        "owned native copy lost streams or read-only metadata");
+  sync.SetReplaceReadOnly(TRUE);
+  sync.SetOptionOnlyNewAndModified(FALSE);
+  const HANDLE locked =
+      CreateFile((target + L"\\data.txt").c_str(), GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE, nullptr, OPEN_EXISTING, 0, nullptr);
+  Check(locked != INVALID_HANDLE_VALUE, "read-only target lock fixture");
+  const BOOL replaced = sync.StartAction(nullptr);
+  CloseHandle(locked);
+  Check(!replaced && (GetFileAttributes((target + L"\\data.txt").c_str()) & FILE_ATTRIBUTE_READONLY) &&
+            ReadFixture(target + L"\\data.txt:details") == "alternate content",
+        "failed rename lost original attributes/streams");
+  std::cout << "sync temporary/target substitution, exception cleanup, source attributes and alternate streams passed\n";
+}
+
 class SyncEditor : public ActionSync {
  public:
 
@@ -2020,6 +2136,7 @@ int main() {
     TestUpdaterAndHttp();
     TestUiAndActions();
     TestFileSync();
+    TestSyncFileOwnership();
     TestWindowsUtilities();
     BenchmarkLookup();
     TestCoreShutdown();

@@ -1,5 +1,7 @@
 #pragma once
 
+#include <string>
+
 #include "action_copy.h"
 
 // A scheduled, one-way directory mirror. Inheriting copy's folder/progress model
@@ -32,9 +34,15 @@ class ActionSync : public ActionCopy {
 
   bool HasSingleFolderPair() const;
 
+  enum class Checkpoint { temporary_name, temporary_copied, target_opened, before_prune, before_delete };
+
  protected:
 
   virtual INT_PTR RunEditor(ActionSync* draft);
+
+  // Allows deterministic filesystem-change regressions at operation boundaries.
+  virtual void OnCheckpoint(Checkpoint, const std::wstring&) {
+  }
 
  private:
 
