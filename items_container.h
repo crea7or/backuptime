@@ -12,6 +12,7 @@ class ItemsContainer {
   ItemsContainer();
   virtual ~ItemsContainer();
 
+  BOOL ValidateDestinations(ItemsContainer* targets);
   DWORD64 GetFilesSize();
   DWORD64 GetTypesCount(const TYPE_ITEM entryType);
   DWORD64 GetMostHighSize();

@@ -100,6 +100,12 @@ BOOL Action7zip::StartAction(const Job*) {
     Core()->GetMessages()->AddMessage(L"Archive source or destination could not be resolved or enumerated safely.", MICON_ERROR);
     return FALSE;
   }
+  if (!sourceItems.ValidateDestinations(&destinationItems)) {
+    CString message;
+    Core()->GetLanguage()->GetString(0x00, 0x36, &message);
+    Core()->GetMessages()->AddMessage(message, MICON_ERROR);
+    return FALSE;
+  }
   CString l_csName;
   CTime l_mfcTime;
   l_mfcTime = CTime::GetCurrentTime();
@@ -129,6 +135,7 @@ BOOL Action7zip::StartAction(const Job*) {
         CEHelper::CompleteSlash(&archivePath);
         archivePath += l_csName;
         archive7Zip.SetArchiveName(archivePath);
+        archive7Zip.SetDestinationGuard(itemRootPtr);
 
         BOOL sources_ok = TRUE;
         for (int cnt = 0; cnt < l_intSrcCount; cnt++) {

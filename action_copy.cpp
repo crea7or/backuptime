@@ -6,45 +6,6 @@
 #include "action_copy_dialog.h"
 #include "items_container.h"
 
-namespace {
-bool PreflightCopy(ItemsContainer* sources, ItemsContainer* targets) {
-  for (int i = 0; i < sources->GetSize(); ++i) {
-    ItemRoot* source = sources->GetAt(i);
-    const std::wstring& selected = source->GetSelectedPath();
-    const DWORD attributes = GetFileAttributes(selected.c_str());
-    if (attributes == INVALID_FILE_ATTRIBUTES) {
-      return false;
-    }
-    for (int j = 0; j < targets->GetSize(); ++j) {
-      ItemRoot* target = targets->GetAt(j);
-      std::wstring destination, source_name, target_name;
-      if (!file_ops::OrdinaryPath(target->GetName(), &destination) || !file_ops::ResolveGuarded(destination, target, &target_name)) {
-        return false;
-      }
-      if (attributes & FILE_ATTRIBUTE_DIRECTORY) {
-        if (!file_ops::ResolveGuarded(selected, source, &source_name) || !file_ops::DisjointDirectories(selected, destination) ||
-            file_ops::Within(source_name, target_name) || file_ops::Within(target_name, source_name)) {
-          return false;
-        }
-      } else {
-        std::wstring parent;
-        BY_HANDLE_FILE_INFORMATION source_parent = {}, target_parent = {};
-        if (!file_ops::Parent(selected, &parent) || !file_ops::ResolveGuarded(parent, source, &source_name) ||
-            !file_ops::ReadIdentity(parent, &source_parent)) {
-          return false;
-        }
-        // A selected file maps to its own name in the target. Equal parent
-        // identities include aliases which would replace that source name.
-        if (source_name == target_name ||
-            (file_ops::ReadIdentity(destination, &target_parent) && file_ops::SameFile(source_parent, target_parent))) {
-          return false;
-        }
-      }
-    }
-  }
-  return true;
-}
-}  // namespace
 
 #ifdef _DEBUG
 #undef THIS_FILE
@@ -142,7 +103,7 @@ BOOL ActionCopy::StartAction(const Job*) {
     Core()->GetMessages()->AddMessage(L"Backup source or destination could not be resolved or enumerated safely.", MICON_ERROR);
     return FALSE;
   }
-  if (!PreflightCopy(&sourceItems, &destinationItems)) {
+  if (!sourceItems.ValidateDestinations(&destinationItems)) {
     CString message;
     Core()->GetLanguage()->GetString(0x00, 0x36, &message);
     Core()->GetMessages()->AddMessage(message, MICON_ERROR);

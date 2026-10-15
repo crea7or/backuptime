@@ -10,6 +10,8 @@
 #include <stdexcept>
 #include <thread>
 
+#include "7zip/7zip/Archive/IArchive.h"
+#include "7zip/Common/MyCom.h"
 #include "CEFile.h"
 #include "CEHTTPReader.h"
 #include "CEHelper.h"
@@ -2121,7 +2123,10 @@ void TestFileSync() {
         "same-time target edit");
   CloseHandle(time_file);
   sync.SetOptionOnlyNewAndModified(FALSE);
-  Check(sync.StartAction(nullptr) && ReadFixture(target + L"\\file.txt") == "changed source length", "force sync skipped equal metadata");
+  const BOOL forced = sync.StartAction(nullptr);
+  const DWORD force_error = GetLastError();
+  Check(forced != FALSE, ("force sync failed, win32 error " + std::to_string(force_error)).c_str());
+  Check(ReadFixture(target + L"\\file.txt") == "changed source length", "force sync skipped equal metadata");
   sync.SetOptionOnlyNewAndModified(TRUE);
   WriteFixture(source + L"\\file.txt", "locked destination replacement");
   const HANDLE target_lock =
@@ -2369,6 +2374,249 @@ void TestUpdaterAndHttp() {
   std::cout << "complete/empty/oversized/interrupted HTTP responses, cancellation and owned updater shutdown passed\n";
 }
 
+enum class ArchiveFault {
+  none,
+  short_write,
+  compression,
+  write_failure,
+  zero_write,
+  flush,
+  close,
+  missing_source,
+  replaced_source,
+  read_failure,
+  callback_failure,
+  side_volume,
+  invalid_seek,
+  exception,
+  publication,
+  foreign_temp,
+  readonly_target,
+  writable_hardlink,
+  source_alias
+};
+
+class FixtureCompressor : public IOutArchive, public CMyUnknownImp {
+ public:
+
+  MY_UNKNOWN_IMP1(IOutArchive)
+
+  explicit FixtureCompressor(ArchiveFault fault) : fault_(fault) {
+  }
+
+  STDMETHOD(GetFileTimeType)(UInt32* type) {
+    *type = NFileTimeType::kWindows;
+    return S_OK;
+  }
+
+  STDMETHOD(UpdateItems)(ISequentialOutStream* output, UInt32 count, IArchiveUpdateCallback* callback) {
+    const char bytes[] = "fake archive fixture";
+    UInt32 written = 0;
+    output->Write(bytes, sizeof(bytes) - 1, &written);
+    CMyComPtr<IOutStream> seekable;
+    if (output->QueryInterface(IID_IOutStream, reinterpret_cast<void**>(&seekable)) != S_OK) {
+      return E_FAIL;
+    }
+    seekable->Seek(0, FILE_BEGIN, nullptr);
+    output->Write("FAKE", 4, &written);
+    seekable->SetSize(sizeof(bytes) - 1);
+    for (UInt32 i = 0; i < count; ++i) {
+      CMyComPtr<ISequentialInStream> input;
+      if (callback->GetStream(i, &input) == S_OK && input) {
+        char buffer[64];
+        UInt32 read = 0;
+        input->Read(buffer, sizeof(buffer), &read);
+      }
+      callback->SetOperationResult(fault_ == ArchiveFault::callback_failure ? NArchive::NUpdate::NOperationResult::kError
+                                                                            : NArchive::NUpdate::NOperationResult::kOK);
+    }
+    if (fault_ == ArchiveFault::invalid_seek) {
+      seekable->Seek(-1, FILE_BEGIN, nullptr);
+    }
+    if (fault_ == ArchiveFault::side_volume) {
+      CMyComPtr<IArchiveUpdateCallback2> volumes;
+      if (callback->QueryInterface(IID_IArchiveUpdateCallback2, reinterpret_cast<void**>(&volumes)) != S_OK) {
+        return E_FAIL;
+      }
+      CMyComPtr<ISequentialOutStream> volume;
+      volumes->GetVolumeStream(0, &volume);
+      if (volume) {
+        return E_FAIL;
+      }
+    }
+    // Intentionally ignore stream/callback errors: adapter checks must remain
+    // sticky even when a compressor reports S_OK after encountering an error.
+    return fault_ == ArchiveFault::compression ? E_FAIL : S_OK;
+  }
+
+ private:
+
+  ArchiveFault fault_;
+};
+
+class FaultArchive : public CE7Zip {
+ public:
+
+  ArchiveFault fault = ArchiveFault::none;
+  std::wstring source, foreign;
+  int write_calls = 0;
+
+ protected:
+
+  HRESULT EncodeArchive(IOutStream* output, LPCWSTR) override {
+    if (fault == ArchiveFault::exception) {
+      UInt32 written = 0;
+      output->Write("partial", 7, &written);
+      throw std::runtime_error("injected adapter interruption");
+    }
+    if (fault == ArchiveFault::missing_source || fault == ArchiveFault::replaced_source) {
+      Check(DeleteFile(source.c_str()), "archive missing/replaced source fixture");
+      if (fault == ArchiveFault::replaced_source) {
+        WriteFixture(source, "replacement source must survive");
+      }
+    }
+    CMyComPtr<IOutArchive> compressor(new FixtureCompressor(fault));
+    return EncodeWithCompressor(output, compressor);
+  }
+
+  BOOL ReadInput(HANDLE file, void* data, DWORD size, DWORD* read) override {
+    if (fault == ArchiveFault::read_failure) {
+      *read = 0;
+      SetLastError(ERROR_READ_FAULT);
+      return FALSE;
+    }
+    return CE7Zip::ReadInput(file, data, size, read);
+  }
+
+  BOOL WriteOutput(HANDLE file, const void* data, DWORD size, DWORD* written) override {
+    ++write_calls;
+    if (fault == ArchiveFault::zero_write) {
+      *written = 0;
+      return TRUE;
+    }
+    if (fault == ArchiveFault::write_failure && write_calls > 1) {
+      *written = 0;
+      SetLastError(ERROR_DISK_FULL);
+      return FALSE;
+    }
+    return CE7Zip::WriteOutput(
+        file, data, fault == ArchiveFault::short_write || fault == ArchiveFault::write_failure ? std::min<DWORD>(3, size) : size, written);
+  }
+
+  BOOL FlushOutput(HANDLE file) override {
+    if (fault == ArchiveFault::flush) {
+      SetLastError(ERROR_WRITE_FAULT);
+      return FALSE;
+    }
+    return CE7Zip::FlushOutput(file);
+  }
+
+  BOOL CloseOutput(HANDLE file) override {
+    const BOOL closed = CE7Zip::CloseOutput(file);
+    return fault == ArchiveFault::close ? FALSE : closed;
+  }
+
+  void OnFileCheckpoint(file_ops::Checkpoint point, const std::wstring& path) override {
+    if (fault == ArchiveFault::foreign_temp && point == file_ops::Checkpoint::temporary_name) {
+      WriteFixture(path, "foreign temporary must survive");
+      foreign = path;
+    }
+  }
+};
+
+void TestAtomicArchivePublication() {
+  const std::wstring base =
+      FixtureDirectory((L"atomic-archive-" + std::to_wstring(GetCurrentProcessId()) + L"-" + std::to_wstring(GetTickCount())).c_str());
+  const ArchiveFault faults[] = {ArchiveFault::none,
+                                 ArchiveFault::short_write,
+                                 ArchiveFault::compression,
+                                 ArchiveFault::write_failure,
+                                 ArchiveFault::zero_write,
+                                 ArchiveFault::flush,
+                                 ArchiveFault::close,
+                                 ArchiveFault::missing_source,
+                                 ArchiveFault::replaced_source,
+                                 ArchiveFault::read_failure,
+                                 ArchiveFault::callback_failure,
+                                 ArchiveFault::side_volume,
+                                 ArchiveFault::invalid_seek,
+                                 ArchiveFault::exception,
+                                 ArchiveFault::publication,
+                                 ArchiveFault::foreign_temp,
+                                 ArchiveFault::readonly_target,
+                                 ArchiveFault::writable_hardlink,
+                                 ArchiveFault::source_alias};
+  for (int i = 0; i < static_cast<int>(_countof(faults)); ++i) {
+    const std::wstring root = base + L"\\" + std::to_wstring(i);
+    const std::wstring source = root + L"\\source\\input.txt";
+    const std::wstring output = faults[i] == ArchiveFault::source_alias ? source : root + L"\\output.7z";
+    Check(CEFile::CreateFolder((root + L"\\source").c_str()), "atomic archive root");
+    WriteFixture(source, "original input");
+    if (faults[i] != ArchiveFault::source_alias) {
+      WriteFixture(output, "last good archive");
+    }
+    const std::wstring original = root + L"\\outside-peer.txt";
+    if (faults[i] == ArchiveFault::writable_hardlink) {
+      Check(DeleteFile(output.c_str()), "archive hardlink output removal");
+      WriteFixture(original, "last good archive");
+      Check(CreateHardLink(output.c_str(), original.c_str(), nullptr), "archive hardlink fixture");
+    }
+    if (faults[i] == ArchiveFault::readonly_target) {
+      Check(SetFileAttributes(output.c_str(), FILE_ATTRIBUTE_READONLY | FILE_ATTRIBUTE_HIDDEN), "archive readonly target");
+    }
+    FaultArchive archive;
+    archive.fault = faults[i];
+    archive.source = source;
+    Check(archive.AddFileToArchive(L"input.txt", source.c_str()), "archive source snapshot");
+    FilesFolder folder(root.c_str());
+    ItemRoot guards;
+    Check(guards.SetUp(&folder, FALSE) && guards.CreateLocaly(nullptr), "archive caller destination guard");
+    archive.SetDestinationGuard(&guards);
+    const HANDLE locked = faults[i] == ArchiveFault::publication
+                              ? CreateFile(output.c_str(), GENERIC_READ, FILE_SHARE_READ, nullptr, OPEN_EXISTING, 0, nullptr)
+                              : INVALID_HANDLE_VALUE;
+    Check(faults[i] != ArchiveFault::publication || locked != INVALID_HANDLE_VALUE, "archive publication lock");
+    const BOOL published = archive.CloseArhive(output.c_str());
+    if (locked != INVALID_HANDLE_VALUE) {
+      CloseHandle(locked);
+    }
+    const bool success =
+        faults[i] == ArchiveFault::none || faults[i] == ArchiveFault::short_write || faults[i] == ArchiveFault::writable_hardlink;
+    Check((published != FALSE) == success, ("archive publication fault outcome: " + std::to_string(i)).c_str());
+    Check(ReadFixture(output) == (success                                   ? "FAKE archive fixture"
+                                  : faults[i] == ArchiveFault::source_alias ? "original input"
+                                                                            : "last good archive"),
+          "archive failure destroyed previous output");
+    if (faults[i] == ArchiveFault::writable_hardlink) {
+      Check(ReadFixture(original) == "last good archive", "archive replacement overwrote another hardlink name");
+    }
+    if (faults[i] == ArchiveFault::readonly_target) {
+      Check((GetFileAttributes(output.c_str()) & (FILE_ATTRIBUTE_READONLY | FILE_ATTRIBUTE_HIDDEN)) ==
+                (FILE_ATTRIBUTE_READONLY | FILE_ATTRIBUTE_HIDDEN),
+            "archive failure changed output attributes");
+    }
+    if (faults[i] != ArchiveFault::missing_source && faults[i] != ArchiveFault::replaced_source) {
+      Check(ReadFixture(source) == "original input", "archive publication modified source");
+    }
+    if (faults[i] == ArchiveFault::replaced_source) {
+      Check(ReadFixture(source) == "replacement source must survive", "archive modified a replaced source");
+    }
+    if (!archive.foreign.empty()) {
+      Check(ReadFixture(archive.foreign) == "foreign temporary must survive", "archive cleaned an unowned temporary");
+    } else {
+      WIN32_FIND_DATA found = {};
+      const HANDLE find = FindFirstFile((root + L"\\bts*.tmp").c_str(), &found);
+      if (find != INVALID_HANDLE_VALUE) {
+        FindClose(find);
+      }
+      Check(find == INVALID_HANDLE_VALUE, "archive left an owned temporary");
+    }
+  }
+  std::wstring parent;
+  Check(file_ops::Parent(L"C:\\output.7z", &parent) && parent == L"C:\\", "archive drive-root parent became drive-relative");
+  std::cout << "atomic archive publication, sticky compression/read/write errors, flush/close, source identity and cleanup passed\n";
+}
+
 void TestArchiveIsolation() {
   const std::wstring base = FixtureDirectory(L"archive-isolation");
   const std::wstring source = base + L"\\source";
@@ -2396,6 +2644,26 @@ void TestArchiveIsolation() {
   const std::wstring without_export = std::wstring(system_directory) + L"\\kernel32.dll";
   Check(!archive.CloseArhive(output.c_str(), without_export.c_str()), "missing CreateObject succeeded");
   Check(ReadFixture(output) == original, "missing export changed existing archive");
+  for (int scenario = 0; scenario < 4; ++scenario) {
+    ControlledArchive unsafe;
+    unsafe.SetInfo(L"unsafe");
+    AddBackupFolder(unsafe.GetSourceFolders(), source);
+    const std::wstring safe = base + L"\\preflight-" + std::to_wstring(GetCurrentProcessId()) + L"-" + std::to_wstring(scenario);
+    AddBackupFolder(unsafe.GetDestinationFolders(), safe);
+    std::wstring overlap = scenario == 0 ? source : scenario == 1 ? source + L"\\nested-output" : base;
+    if (scenario == 3) {
+      overlap = base + L"\\linked-output";
+      CreateJunction(overlap, second);
+    }
+    AddBackupFolder(unsafe.GetDestinationFolders(), overlap);
+    Check(!unsafe.StartAction(nullptr) && unsafe.destination_counts.empty() && !CEFile::IsExist(safe.c_str()),
+          "archive mutated a destination before rejecting overlap or junction");
+    Check(ReadFixture(source + L"\\one.txt") == "first file" && ReadFixture(source + L"\\two.txt") == "second file",
+          "archive destination preflight changed source bytes");
+    if (scenario == 3) {
+      Check(RemoveDirectory(overlap.c_str()), "archive junction fixture cleanup");
+    }
+  }
   std::cout << "isolated archive destinations/runs and missing DLL/export preservation passed\n";
 }
 
@@ -2584,7 +2852,8 @@ void TestBackupResults() {
   AddBackupFolder(multi_destination.GetDestinationFolders(), invalid_destination);
   AddBackupFolder(multi_destination.GetDestinationFolders(), base + L"\\archive-partial");
   SeedBackupProgress(&multi_destination, baseline);
-  Check(!multi_destination.StartAction(nullptr) && multi_destination.writes == 1, "archive destination failure reset by later success");
+  Check(!multi_destination.StartAction(nullptr) && multi_destination.writes == 0,
+        "archive preflight mutated a destination after invalid input");
   CheckUnchangedProgress(&multi_destination, baseline);
   std::cout << "missing/locked sources, metadata/enumeration/destination failures, partial results and progress integrity passed\n";
 }
@@ -2708,6 +2977,7 @@ int main() {
     TestBackupResults();
     TestActionFailureChain();
     TestArchiveIsolation();
+    TestAtomicArchivePublication();
     TestUpdaterAndHttp();
     TestUiAndActions();
     TestFileSync();

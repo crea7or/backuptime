@@ -57,6 +57,10 @@ schedule chain, including source deletion and power actions.
 Enumerated items retain no-follow identity/metadata snapshots. Delete verifies
 and pins each object, refuses read-only hard-link changes and stops on stale or
 failed input. Attribute restoration must apply to the same verified handle.
+Archive output is staged beside the destination and published only after checked
+compression, input/callback results, writes, flush and stream close. The adapter
+pins and verifies regular source files; source reparse points and unsupported
+side volumes fail closed. Reuse the action's destination guard for publication.
 
 User data lives in roaming AppData/CEZEO software/BackUpTime; registry profiles
 contain application settings. Preserve JSON keys, language IDs, action order and

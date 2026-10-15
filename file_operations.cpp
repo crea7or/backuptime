@@ -24,7 +24,11 @@ bool TemporaryName(const std::wstring& target, std::wstring* temporary) {
   }
   wchar_t suffix[32] = {};
   swprintf_s(suffix, L"bts%08lx.tmp", unique.Data1);
-  *temporary = Join(target.substr(0, target.rfind(L'\\')), suffix);
+  std::wstring parent;
+  if (!Parent(target, &parent)) {
+    return false;
+  }
+  *temporary = Join(parent, suffix);
   return temporary->size() < MAX_PATH;
 }
 
@@ -373,7 +377,10 @@ bool EnsureDirectory(const std::wstring& path, ItemRoot* guards) {
 }
 
 bool RenameGuarded(HANDLE temporary, const std::wstring& target, ItemRoot* guards) {
-  const std::wstring parent = target.substr(0, target.rfind(L'\\'));
+  std::wstring parent;
+  if (!Parent(target, &parent)) {
+    return false;
+  }
   // Renaming a child requires opening its parent for write on Windows. Retain a
   // no-delete directory handle and a no-delete data handle to the temporary file
   // while relaxing only this parent's write sharing. The directory cannot move,
