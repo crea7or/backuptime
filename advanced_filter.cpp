@@ -193,3 +193,17 @@ void AdvancedFilter::SetBackupsSinceFullSource(DWORD count) {
 void AdvancedFilter::BindJobProgress(const AdvancedFilter& source) {
   job_progress_target_ = source.progress_;
 }
+
+AdvancedFilter::ProgressBinding AdvancedFilter::CaptureProgress() const {
+  ProgressBinding binding;
+  binding.state_ = progress_;
+  binding.job_target_ = job_progress_target_;
+  return binding;
+}
+
+void AdvancedFilter::RestoreProgress(const ProgressBinding& binding) {
+  if (binding.state_) {
+    progress_ = binding.state_;
+    job_progress_target_ = binding.job_target_;
+  }
+}

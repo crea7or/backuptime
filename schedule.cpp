@@ -3,6 +3,10 @@
 
 #include "schedule.h"
 
+#include <utility>
+#include <vector>
+
+#include "advanced_filter.h"
 #include "schedule_dialog.h"
 
 #ifdef _DEBUG
@@ -147,8 +151,32 @@ EVENT_RESULT Schedule::GetEventResult() const {
 
 BOOL Schedule::Edit(DWORD) {
   Schedule working_copy(*this);
+  using Binding = AdvancedFilter::ProgressBinding;
+  std::vector<std::pair<Binding, Binding>> origins;
+  for (int i = 0; i < m_ceActions.GetEntriesCount(); ++i) {
+    AdvancedFilter* original = dynamic_cast<AdvancedFilter*>(m_ceActions.GetEntry(i));
+    AdvancedFilter* draft = dynamic_cast<AdvancedFilter*>(working_copy.GetActions()->GetEntry(i));
+    if (original && draft) {
+      origins.emplace_back(draft->CaptureProgress(), original->CaptureProgress());
+    }
+  }
   if (RunEditor(&working_copy) == IDOK) {
+    std::vector<std::pair<int, Binding>> survivors;
+    for (int i = 0; i < working_copy.GetActions()->GetEntriesCount(); ++i) {
+      AdvancedFilter* draft = dynamic_cast<AdvancedFilter*>(working_copy.GetActions()->GetEntry(i));
+      if (draft) {
+        for (const auto& origin : origins) {
+          if (draft->CaptureProgress() == origin.first) {
+            survivors.emplace_back(i, origin.second);
+            break;
+          }
+        }
+      }
+    }
     *this = working_copy;
+    for (const auto& survivor : survivors) {
+      dynamic_cast<AdvancedFilter*>(m_ceActions.GetEntry(survivor.first))->RestoreProgress(survivor.second);
+    }
     return TRUE;
   }
   return FALSE;

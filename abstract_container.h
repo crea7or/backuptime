@@ -35,6 +35,10 @@ class AbstractContainer {
     return entries.at(l_intIndex).get();
   };
 
+  const Entry* GetEntry(int index) const {
+    return entries.at(index).get();
+  }
+
   void GetBackIterator() {
     if (entry_iterator_ > 0) {
       --entry_iterator_;

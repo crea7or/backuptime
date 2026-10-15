@@ -10,6 +10,8 @@ class ActionSync : public ActionCopy {
  public:
 
   ActionSync();
+  ActionSync(const ActionSync& other);
+  ActionSync& operator=(const ActionSync& other) = default;
   LPENTRY GetNewCopy() override;
   BOOL StartAction(const Job*) override;
   BOOL Edit(DWORD = 0) override;

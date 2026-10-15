@@ -12,6 +12,8 @@ enum TYPE_FULL_BACKUPS_AFTER {
 };
 
 class AdvancedFilter {
+  struct ProgressState;
+
  public:
 
   AdvancedFilter();
@@ -50,6 +52,25 @@ class AdvancedFilter {
   // Ordinary copies own independent progress. Only job snapshots publish
   // completion to the originating action, whose lifetime is not extended.
   void BindJobProgress(const AdvancedFilter& source);
+
+  // Explicit editor-only binding: retain live progress across configuration
+  // replacement. Ordinary copies and job snapshots still have independent state.
+  class ProgressBinding {
+   public:
+
+    bool operator==(const ProgressBinding& other) const {
+      return state_ == other.state_;
+    }
+
+   private:
+
+    friend class AdvancedFilter;
+    std::shared_ptr<ProgressState> state_;
+    std::weak_ptr<ProgressState> job_target_;
+  };
+
+  ProgressBinding CaptureProgress() const;
+  void RestoreProgress(const ProgressBinding& binding);
 
   void CalculateFullBackup(FILETIME* lp_stCurrentFileTime);
   void UpdateValues(FILETIME* lp_stCurrentFileTime);

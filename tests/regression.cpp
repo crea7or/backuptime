@@ -1529,6 +1529,7 @@ void TestSyncPruningSafety() {
   ActionSync sync;
   AddBackupFolder(sync.GetSourceFolders(), source);
   AddBackupFolder(sync.GetDestinationFolders(), target);
+  SeedBackupProgress(&sync, baseline);
   Check(sync.StartAction(nullptr), "equal-metadata target hardlink could not be replaced");
   WriteFixture(target + L"\\same.txt", "subsequent target edit");
   Check(ReadFixture(source + L"\\same.txt") == "source must remain independent", "unchanged fast path retained a source/target hardlink");
@@ -1560,6 +1561,179 @@ class HiddenSyncDialog : public ActionSyncDialog {
   }
 };
 
+class ProgressSyncEditor : public ActionSync {
+ public:
+
+  INT_PTR result = IDOK;
+  std::function<void(ActionSync*)> edit;
+
+  LPENTRY GetNewCopy() override {
+    return new ProgressSyncEditor(*this);
+  }
+
+ protected:
+
+  INT_PTR RunEditor(ActionSync* draft) override {
+    edit(draft);
+    return result;
+  }
+};
+
+class ProgressScheduleEditor : public Schedule {
+ public:
+
+  INT_PTR result = IDOK;
+  std::function<void(Schedule*)> edit;
+
+ protected:
+
+  INT_PTR RunEditor(Schedule* draft) override {
+    edit(draft);
+    return result;
+  }
+};
+
+void TestSyncOptionsAndEditing() {
+  const std::wstring base =
+      FixtureDirectory((L"sync-options-" + std::to_wstring(GetCurrentProcessId()) + L"-" + std::to_wstring(GetTickCount())).c_str());
+  const std::wstring source = base + L"\\source", target = base + L"\\target";
+  const FILETIME baseline = BackupTime(132000000000000000ULL);
+  Check(CEFile::CreateFolder(source.c_str()) && CEFile::CreateFolder(target.c_str()), "sync option directories");
+  WriteFixture(source + L"\\same.txt", "alpha");
+  for (int scenario = 0; scenario < 4; ++scenario) {
+    WriteFixture(target + L"\\same.txt", "other");
+    WIN32_FILE_ATTRIBUTE_DATA metadata = {};
+    Check(GetFileAttributesEx((source + L"\\same.txt").c_str(), GetFileExInfoStandard, &metadata), "option source metadata");
+    const HANDLE file = CreateFile(
+        (target + L"\\same.txt").c_str(), FILE_WRITE_ATTRIBUTES, FILE_SHARE_READ | FILE_SHARE_WRITE, nullptr, OPEN_EXISTING, 0, nullptr);
+    Check(file != INVALID_HANDLE_VALUE && SetFileTime(file, nullptr, nullptr, &metadata.ftLastWriteTime), "equal time option fixture");
+    CloseHandle(file);
+    ActionSync sync;
+    AddBackupFolder(sync.GetSourceFolders(), source);
+    AddBackupFolder(sync.GetDestinationFolders(), target);
+    if (scenario != 0) {
+      SeedBackupProgress(&sync, baseline);
+    }
+    if (scenario == 1) {
+      sync.SetOptionCopyFullSourceEveryValue(2);
+    } else if (scenario == 2) {
+      sync.SetOptionCopyFullSourceEveryValue(1);
+      sync.SetOptionCopyFullSourceEveryType(enTYPE_BACKUPS_DAYS);
+    }
+    Check(sync.StartAction(nullptr) && ReadFixture(target + L"\\same.txt") == (scenario == 3 ? "other" : "alpha"),
+          "sync ignored full-copy decision or incremental metadata comparison");
+    Check(sync.GetBackupsSinceFullSource() == (scenario == 3 ? 3u : 0u), "sync full-copy progress count");
+  }
+
+  ProgressSyncEditor action;
+  AddBackupFolder(action.GetSourceFolders(), source);
+  AddBackupFolder(action.GetDestinationFolders(), target);
+  SeedBackupProgress(&action, baseline);
+  ActionSync worker(action);
+  worker.BindJobProgress(action);
+  FILETIME completed = BackupTime(BackupTicks(baseline) + 10000000);
+  FILETIME later = BackupTime(BackupTicks(completed) + 10000000);
+  action.edit = [&](ActionSync* draft) {
+    draft->SetAlias(L"accepted options");
+    draft->SetDeleteExtra(FALSE);
+    worker.UpdateValues(&completed);
+  };
+  Check(action.Edit() && BackupTicks(action.GetTimeOfLastBackup()) == BackupTicks(completed) && !action.GetDeleteExtra(),
+        "accepted sync edit rolled back completed job progress");
+  worker.UpdateValues(&later);
+  Check(BackupTicks(action.GetTimeOfLastBackup()) == BackupTicks(later), "accepted sync edit detached existing job publication");
+  action.result = IDCANCEL;
+  action.edit = [&](ActionSync* draft) {
+    draft->SetDeleteExtra(TRUE);
+  };
+  Check(!action.Edit() && !action.GetDeleteExtra() && BackupTicks(action.GetTimeOfLastBackup()) == BackupTicks(later),
+        "cancelled sync edit changed options/progress");
+  action.result = IDOK;
+  action.edit = [&](ActionSync* draft) {
+    draft->GetSourceFolders()->DeleteAll();
+    draft->GetSourceFolders()->AddEntry(new ActionPause);
+  };
+  Check(!action.Edit() && action.HasSingleFolderPair(), "invalid accepted editor draft replaced live sync");
+  ActionSync invalid;
+  invalid.GetSourceFolders()->AddEntry(new ActionPause);
+  AddBackupFolder(invalid.GetDestinationFolders(), target);
+  picojson::object object;
+  Check(!invalid.HasSingleFolderPair() && !invalid.Save(object) && !invalid.StartAction(nullptr), "non-folder sync source accepted");
+  invalid.GetSourceFolders()->DeleteAll();
+  AddBackupFolder(invalid.GetSourceFolders(), source);
+  invalid.GetDestinationFolders()->DeleteAll();
+  invalid.GetDestinationFolders()->AddEntry(new ActionPause);
+  Check(!invalid.HasSingleFolderPair() && !invalid.Save(object) && !invalid.StartAction(nullptr), "non-folder sync target accepted");
+
+  ProgressScheduleEditor schedule;
+  schedule.GetActions()->AddEntry(new ActionPause);
+  auto* original = new ProgressSyncEditor;
+  auto* removed = new ActionSync;
+  for (ActionSync* sync : {static_cast<ActionSync*>(original), removed}) {
+    AddBackupFolder(sync->GetSourceFolders(), source);
+    AddBackupFolder(sync->GetDestinationFolders(), target);
+    SeedBackupProgress(sync, baseline);
+    schedule.GetActions()->AddEntry(sync);
+  }
+  Job job;
+  job.SetSchedule(&schedule);
+  auto* job_actions = const_cast<ActionsContainer*>(job.GetActions());
+  auto* first_worker = dynamic_cast<ActionSync*>(job_actions->GetEntry(1));
+  auto* removed_worker = dynamic_cast<ActionSync*>(job_actions->GetEntry(2));
+  Check(first_worker && removed_worker, "editor progress job fixture");
+  original->edit = [&](ActionSync* draft) {
+    draft->SetAlias(L"nested edit");
+    draft->SetDeleteExtra(FALSE);
+    first_worker->UpdateValues(&completed);
+  };
+  schedule.edit = [&](Schedule* draft) {
+    auto* surviving = dynamic_cast<ProgressSyncEditor*>(draft->GetActions()->GetEntry(1));
+    Check(surviving && surviving->Edit(), "nested sync edit fixture");
+    CWnd host;
+    Check(host.CreateEx(0, AfxRegisterWndClass(0), L"hidden action ordering", WS_OVERLAPPED, CRect(0, 0, 500, 400), nullptr, 0),
+          "action ordering host");
+    CEListCtrl list;
+    Check(list.Create(WS_CHILD | LVS_REPORT, CRect(0, 0, 400, 300), &host, 1), "action ordering list");
+    draft->GetActions()->AddListCtrlColumns(&list);
+    draft->GetActions()->AddItemsToListCtrl(&list);
+    list.SetItemState(1, LVIS_SELECTED | LVIS_FOCUSED, LVIS_SELECTED | LVIS_FOCUSED);
+    draft->GetActions()->MoveUpAction(&list);
+    Check(draft->GetActions()->GetEntry(0) == surviving, "action reorder fixture");
+    list.DestroyWindow();
+    host.DestroyWindow();
+    draft->GetActions()->DeleteEntry(draft->GetActions()->GetEntry(1));
+    draft->GetActions()->DeleteEntry(draft->GetActions()->GetEntry(1));
+    draft->GetActions()->AddEntry(surviving->GetNewCopy());
+    draft->GetActions()->GetEntry(1)->SetAlias(L"new duplicate");
+  };
+  Check(schedule.Edit() && schedule.GetActions()->GetEntriesCount() == 2, "schedule progress editor commit");
+  auto* surviving = dynamic_cast<ActionSync*>(schedule.GetActions()->GetEntry(0));
+  auto* duplicate = dynamic_cast<ActionSync*>(schedule.GetActions()->GetEntry(1));
+  Check(surviving && duplicate && !surviving->GetDeleteExtra() && BackupTicks(surviving->GetTimeOfLastBackup()) == BackupTicks(completed) &&
+            BackupTicks(duplicate->GetTimeOfLastBackup()) == BackupTicks(baseline),
+        "schedule edit rolled back live progress or bound a new duplicate");
+  first_worker->UpdateValues(&later);
+  removed_worker->UpdateValues(&later);
+  Check(BackupTicks(surviving->GetTimeOfLastBackup()) == BackupTicks(later) &&
+            BackupTicks(duplicate->GetTimeOfLastBackup()) == BackupTicks(baseline),
+        "schedule edit detached surviving worker or redirected removed worker");
+  schedule.result = IDCANCEL;
+  FILETIME after_cancel = BackupTime(BackupTicks(later) + 10000000);
+  schedule.edit = [&](Schedule* draft) {
+    draft->GetActions()->DeleteAll();
+    first_worker->UpdateValues(&after_cancel);
+  };
+  Check(!schedule.Edit() && schedule.GetActions()->GetEntriesCount() == 2 &&
+            BackupTicks(surviving->GetTimeOfLastBackup()) == BackupTicks(after_cancel),
+        "cancelled schedule edit lost worker completion");
+  Schedule ordinary(schedule);
+  FILETIME latest = BackupTime(BackupTicks(after_cancel) + 10000000);
+  first_worker->UpdateValues(&latest);
+  Check(BackupTicks(dynamic_cast<ActionSync*>(ordinary.GetActions()->GetEntry(0))->GetTimeOfLastBackup()) == BackupTicks(after_cancel),
+        "ordinary schedule copy shares live progress");
+  std::cout << "sync full-copy options, folder domains and live job progress across nested/accepted/cancelled edits passed\n";
+}
+
 void TestFileSync() {
   const std::wstring base =
       FixtureDirectory((L"sync-" + std::to_wstring(GetCurrentProcessId()) + L"-" + std::to_wstring(GetTickCount())).c_str());
@@ -1572,6 +1746,9 @@ void TestFileSync() {
   AddBackupFolder(sync.GetSourceFolders(), source);
   AddBackupFolder(sync.GetDestinationFolders(), target);
   Check(sync.GetDeleteExtra() && sync.GetOptionOnlyNewAndModified() && sync.GetType() == TYPE_ACTION_SYNC, "sync defaults/type");
+  Check(CString(sync.GetItemName()) == L"Sync files", "sync deletion prompt identifies the wrong action type");
+  std::unique_ptr<Entry> named_copy(sync.GetNewCopy());
+  Check(CString(named_copy->GetItemName()) == L"Sync files", "sync deep copy lost its action type name");
   Check(sync.StartAction(nullptr) && ReadFixture(target + L"\\file.txt") == "authoritative source" &&
             ReadFixture(target + L"\\nested\\\u4f60\u597d.txt") == "unicode file" &&
             (GetFileAttributes((target + L"\\nested\\empty").c_str()) & FILE_ATTRIBUTE_DIRECTORY),
@@ -1790,6 +1967,9 @@ void TestFileSync() {
   Check(empty.StartAction(nullptr) && !CEFile::IsExist((empty_target + L"\\old.txt").c_str()), "configured empty source did not mirror");
   Check(Core()->GetLanguage()->ActivateLanguage(L"Russian"), "sync Russian localization");
   ActionSync localized;
+  Check(CString(localized.GetItemName()) == localized.GetAlias(), "sync localized action type name missing");
+  std::unique_ptr<Entry> localized_copy(localized.GetNewCopy());
+  Check(CString(localized_copy->GetItemName()) == localized.GetItemName(), "sync localized copy lost its action type name");
   Check(CString(localized.GetAlias()) ==
             L"\u0421\u0438\u043d\u0445\u0440\u043e\u043d\u0438\u0437\u0430\u0446\u0438\u044f \u0444\u0430\u0439\u043b\u043e\u0432",
         "sync Russian title missing");
@@ -2226,6 +2406,7 @@ int main() {
     TestFileSync();
     TestSyncFileOwnership();
     TestSyncPruningSafety();
+    TestSyncOptionsAndEditing();
     TestWindowsUtilities();
     BenchmarkLookup();
     TestCoreShutdown();

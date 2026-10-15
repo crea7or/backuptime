@@ -708,7 +708,7 @@ bool Synchronize(
     } else if (!CopyRegular(Join(source, node.first),
                             destination,
                             node.second,
-                            action->GetOptionOnlyNewAndModified(),
+                            !action->DoFullBackup(),
                             action->GetReplaceReadOnly(),
                             &target_guards,
                             observe)) {
@@ -784,11 +784,18 @@ ActionSync::ActionSync() {
   type = TYPE_ACTION_SYNC;
   Core()->GetLanguage()->GetString(0x80, 0x33, &alias);
   Core()->GetLanguage()->GetString(0x80, 0x34, &description);
+  itemName = alias;
   SetOptionOnlyNewAndModified(TRUE);
 }
 
+ActionSync::ActionSync(const ActionSync& other) : ActionSync() {
+  *this = other;
+}
+
 bool ActionSync::HasSingleFolderPair() const {
-  return m_ceSourceFolders.GetEntriesCount() == 1 && m_ceDestinationFolders.GetEntriesCount() == 1;
+  return m_ceSourceFolders.GetEntriesCount() == 1 && m_ceDestinationFolders.GetEntriesCount() == 1 &&
+         dynamic_cast<const FilesFolder*>(m_ceSourceFolders.GetEntry(0)) &&
+         dynamic_cast<const FilesFolder*>(m_ceDestinationFolders.GetEntry(0));
 }
 
 LPENTRY ActionSync::GetNewCopy() {
@@ -818,6 +825,7 @@ bool ActionSync::Load(picojson::object& object) {
 BOOL ActionSync::StartAction(const Job*) {
   FILETIME started;
   GetSystemTimeAsFileTime(&started);
+  CalculateFullBackup(&started);
   std::wstring source, target;
   bool success = false;
   if (HasSingleFolderPair()) {
@@ -834,18 +842,19 @@ BOOL ActionSync::StartAction(const Job*) {
   message.Format(format.GetString(), source.c_str(), target.c_str());
   Core()->GetMessages()->AddMessage(message, success ? MICON_DONE : MICON_ERROR);
   if (success) {
-    CalculateFullBackup(&started);
     UpdateValues(&started);
   }
   return success ? TRUE : FALSE;
 }
 
 BOOL ActionSync::Edit(DWORD) {
+  const ProgressBinding progress = CaptureProgress();
   ActionSync draft(*this);
-  if (RunEditor(&draft) != IDOK) {
+  if (RunEditor(&draft) != IDOK || !draft.HasSingleFolderPair()) {
     return FALSE;
   }
   *this = draft;
+  RestoreProgress(progress);
   return TRUE;
 }
 
