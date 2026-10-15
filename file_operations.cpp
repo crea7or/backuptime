@@ -234,9 +234,7 @@ class TemporaryCopy {
     return file;
   }
 
-  void Publish() {
-    published_ = true;
-  }
+  bool Publish(HANDLE output, const std::wstring& target, ItemRoot* guards, BOOL read_only);
 
  private:
 
@@ -543,7 +541,7 @@ HANDLE FindFirst(LPCWSTR pattern, WIN32_FIND_DATA* data, bool fast, FindFirstApi
   return api(pattern, FindExInfoStandard, data, FindExSearchNameMatch, nullptr, 0);
 }
 
-bool RenameGuarded(HANDLE temporary, const std::wstring& target, ItemRoot* guards) {
+bool RenameGuarded(HANDLE temporary, const std::wstring& target, ItemRoot* guards, bool* committed, const Observer& observe) {
   std::wstring parent;
   if (!Parent(target, &parent)) {
     return false;
@@ -571,6 +569,12 @@ bool RenameGuarded(HANDLE temporary, const std::wstring& target, ItemRoot* guard
   guards->UnlockDirectory(parent.c_str());
   const BOOL renamed = !Cancelled() && SetFileInformationByHandle(temporary, FileRenameInfo, rename, static_cast<DWORD>(storage.size()));
   const DWORD rename_error = GetLastError();
+  if (renamed) {
+    // The previous target has already been replaced. Cleanup must retain this
+    // file even if notification, cancellation or guard recovery now fails.
+    *committed = true;
+    Notify(observe, Checkpoint::output_published, target);
+  }
   const BOOL relocked = guards->LockDirectory(parent.c_str());
   if (!renamed)
     return Fail(L"native_rename", target, rename_error);
@@ -579,7 +583,8 @@ bool RenameGuarded(HANDLE temporary, const std::wstring& target, ItemRoot* guard
   return true;
 }
 
-bool PublishTemporary(HANDLE output, const std::wstring& target, ItemRoot* guards, BOOL read_only, const Observer& observe) {
+bool PublishTemporary(
+    HANDLE output, const std::wstring& target, ItemRoot* guards, BOOL read_only, const Observer& observe, bool* committed) {
   if (Cancelled())
     return false;
   FileHandle existing_target(CreateFile(target.c_str(),
@@ -593,7 +598,7 @@ bool PublishTemporary(HANDLE output, const std::wstring& target, ItemRoot* guard
     if (GetLastError() != ERROR_FILE_NOT_FOUND && GetLastError() != ERROR_PATH_NOT_FOUND) {
       return Fail(L"target_metadata_open", target);
     }
-    return RenameGuarded(output, target, guards);
+    return RenameGuarded(output, target, guards, committed, observe);
   }
   ReadOnlyChange change(existing_target.get());
   Notify(observe, Checkpoint::target_opened, target);
@@ -602,11 +607,14 @@ bool PublishTemporary(HANDLE output, const std::wstring& target, ItemRoot* guard
   }
   change.BeforeClose(target);
   existing_target.close();
-  if (!RenameGuarded(output, target, guards)) {
-    return false;
-  }
-  change.Commit();
-  return true;
+  const bool success = RenameGuarded(output, target, guards, committed, observe);
+  if (*committed)
+    change.Commit();
+  return success;
+}
+
+bool TemporaryCopy::Publish(HANDLE output, const std::wstring& target, ItemRoot* guards, BOOL read_only) {
+  return PublishTemporary(output, target, guards, read_only, observe_, &published_);
 }
 
 StagedFile::~StagedFile() {
@@ -643,11 +651,7 @@ bool StagedFile::Flush() {
 }
 
 bool StagedFile::Publish(const std::wstring& target, ItemRoot* guards, BOOL read_only, const Observer& observe) {
-  if (!PublishTemporary(file_, target, guards, read_only, observe)) {
-    return false;
-  }
-  published_ = true;
-  return true;
+  return PublishTemporary(file_, target, guards, read_only, observe, &published_);
 }
 
 bool CopyLink(HANDLE source,
@@ -760,11 +764,7 @@ bool CopyRegular(const std::wstring& source,
   input.close();
   // A target is never opened for data writes. Replacement unlinks its old name,
   // so even an ordinary hard link to a source file cannot overwrite the source.
-  if (!PublishTemporary(output.get(), target, guards, read_only, observe)) {
-    return false;
-  }
-  copy.Publish();
-  return true;
+  return copy.Publish(output.get(), target, guards, read_only);
 }
 
 }  // namespace file_ops

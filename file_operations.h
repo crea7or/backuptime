@@ -78,7 +78,8 @@ enum class Checkpoint {
   directory_unlocked,
   before_disposition,
   scan_entry,
-  copy_progress
+  copy_progress,
+  output_published
 };
 using Observer = std::function<void(Checkpoint, const std::wstring&)>;
 
@@ -210,7 +211,7 @@ bool DisjointDirectories(const std::wstring& source, const std::wstring& target)
 bool EnsureDirectory(const std::wstring& path, ItemRoot* guards);
 using FindFirstApi = HANDLE(WINAPI*)(LPCWSTR, FINDEX_INFO_LEVELS, LPVOID, FINDEX_SEARCH_OPS, LPVOID, DWORD);
 HANDLE FindFirst(LPCWSTR pattern, WIN32_FIND_DATA* data, bool fast = true, FindFirstApi api = FindFirstFileExW);
-bool RenameGuarded(HANDLE temporary, const std::wstring& target, ItemRoot* guards);
+bool RenameGuarded(HANDLE temporary, const std::wstring& target, ItemRoot* guards, bool* committed, const Observer& observe);
 bool CopyRegular(const std::wstring& source,
                  const std::wstring& target,
                  const BY_HANDLE_FILE_INFORMATION* expected,

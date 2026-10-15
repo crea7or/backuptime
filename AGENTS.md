@@ -61,6 +61,9 @@ Archive output is staged beside the destination and published only after checked
 compression, input/callback results, writes, flush and stream close. The adapter
 pins and verifies regular source files; source reparse points and unsupported
 side volumes fail closed. Reuse the action's destination guard for publication.
+Record committed ownership immediately after native rename, before observers or
+guard recovery can fail. A later failure retains published output and still
+stops subsequent actions and pruning; cleanup must never delete committed data.
 Jobs admit at most four workers; file actions share one cancellable execution
 lease, including disjoint roots and aliases. A rejected admission remains owned
 by the schedule/event for retry. Preserve cancellation checks during traversal,

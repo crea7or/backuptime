@@ -668,6 +668,7 @@ class FaultPersistence : public CoreObject {
   PersistenceFault fault = PersistenceFault::none;
   int calls = 0;
   std::wstring foreign;
+  file_ops::Observer observe;
 
  protected:
 
@@ -704,6 +705,8 @@ class FaultPersistence : public CoreObject {
     if (point == file_ops::Checkpoint::temporary_copied) {
       Check(!DeleteFile(path.c_str()), "owned persistence temporary was replaceable");
     }
+    if (observe)
+      observe(point, path);
   }
 };
 
@@ -2998,6 +3001,7 @@ class FaultArchive : public CE7Zip {
   ArchiveFault fault = ArchiveFault::none;
   std::wstring source, foreign;
   int write_calls = 0;
+  file_ops::Observer observe;
 
  protected:
 
@@ -3059,6 +3063,8 @@ class FaultArchive : public CE7Zip {
       WriteFixture(path, "foreign temporary must survive");
       foreign = path;
     }
+    if (observe)
+      observe(point, path);
   }
 };
 
@@ -3153,6 +3159,157 @@ void TestAtomicArchivePublication() {
   std::wstring parent;
   Check(file_ops::Parent(L"C:\\output.7z", &parent) && parent == L"C:\\", "archive drive-root parent became drive-relative");
   std::cout << "atomic archive publication, sticky compression/read/write errors, flush/close, source identity and cleanup passed\n";
+}
+
+void CheckNoOwnedTemporaries(const std::wstring& directory) {
+  WIN32_FIND_DATA found = {};
+  const HANDLE find = FindFirstFile((directory + L"\\bts*.tmp").c_str(), &found);
+  if (find != INVALID_HANDLE_VALUE)
+    FindClose(find);
+  Check(find == INVALID_HANDLE_VALUE, "publication left an owned temporary name");
+}
+
+void TestCommittedPublication() {
+  const std::wstring base =
+      FixtureDirectory((L"committed-output-" + std::to_wstring(GetCurrentProcessId()) + L"-" + std::to_wstring(GetTickCount())).c_str());
+  const size_t initial_guards = file_ops::GetResourceUsage().directory_handles;
+  // Successful publication, failed re-locking, cancellation/exception after
+  // commit, and cancellation before commit, with and without an old target.
+  for (int scenario = 0; scenario < 10; ++scenario) {
+    const int fault = scenario % 5;
+    const bool existed = scenario >= 5;
+    const std::wstring directory = base + L"\\" + std::to_wstring(scenario);
+    Check(CEFile::CreateFolder(directory.c_str()), "committed output directory");
+    const std::wstring target = directory + L"\\output.json";
+    if (existed) {
+      WriteFixture(target, "old output");
+      Check(SetFileAttributes(target.c_str(), FILE_ATTRIBUTE_READONLY | FILE_ATTRIBUTE_HIDDEN), "old output attributes");
+    }
+    bool success = false, threw = false;
+    {
+      Job job;
+      file_ops::Operation operation(&job);
+      Check(static_cast<bool>(operation), "committed output lease");
+      ItemRoot guards;
+      Check(guards.LockDirectory(directory.c_str()), "committed output guard");
+      file_ops::StagedFile output;
+      Check(output.Create(target), "committed output creation");
+      const char contents[] = "new output";
+      DWORD written = 0;
+      Check(WriteFile(output.get(), contents, sizeof(contents) - 1, &written, nullptr) && written == sizeof(contents) - 1 && output.Flush(),
+            "committed output write");
+      std::unique_ptr<file_ops::DirectoryBudget> budget;
+      const file_ops::Observer observe = [&](file_ops::Checkpoint point, const std::wstring&) {
+        if (point != file_ops::Checkpoint::output_published)
+          return;
+        if (fault == 1)
+          budget.reset(new file_ops::DirectoryBudget(0));
+        if (fault == 2)
+          job.RequestCancel();
+        if (fault == 3)
+          throw std::runtime_error("injected post-commit exception");
+      };
+      if (fault == 4)
+        job.RequestCancel();
+      try {
+        success = output.Publish(target, &guards, TRUE, observe);
+      } catch (const std::runtime_error&) {
+        threw = true;
+      }
+      Check(success == (fault == 0) && threw == (fault == 3), "committed output failure classification");
+      if (fault == 1 || fault == 2) {
+        const auto failure = file_ops::GetFailureDiagnostic();
+        Check(failure.stage && wcscmp(failure.stage, L"rename_parent_relock") == 0 &&
+                  failure.error == static_cast<DWORD>(fault == 1 ? ERROR_NOT_ENOUGH_QUOTA : ERROR_CANCELLED),
+              "committed output lost re-lock diagnostic");
+      }
+    }
+    if (fault == 4 && !existed) {
+      Check(GetFileAttributes(target.c_str()) == INVALID_FILE_ATTRIBUTES, "pre-commit cancellation created a target");
+    } else {
+      Check(ReadFixture(target) == (fault == 4 ? "old output" : "new output"), "cleanup deleted or changed committed output");
+      if (fault == 4)
+        Check((GetFileAttributes(target.c_str()) & (FILE_ATTRIBUTE_READONLY | FILE_ATTRIBUTE_HIDDEN)) ==
+                  (FILE_ATTRIBUTE_READONLY | FILE_ATTRIBUTE_HIDDEN),
+              "pre-commit failure changed previous attributes");
+    }
+    CheckNoOwnedTemporaries(directory);
+  }
+
+  const std::wstring persistence = base + L"\\persistence";
+  Check(CEFile::CreateFolder(persistence.c_str()), "post-commit persistence directory");
+  WriteFixture(persistence + L"\\schedules.json", "old configuration");
+  {
+    FaultPersistence core;
+    core.GetRunTimeSet()->m_csUserDataFolder = persistence.c_str();
+    std::unique_ptr<file_ops::DirectoryBudget> budget;
+    core.observe = [&](file_ops::Checkpoint point, const std::wstring&) {
+      if (point == file_ops::Checkpoint::output_published)
+        budget.reset(new file_ops::DirectoryBudget(0));
+    };
+    SchedulesContainer schedules;
+    Schedule* schedule = new Schedule;
+    schedule->SetAlias(L"committed configuration");
+    schedules.AddEntry(schedule);
+    Check(!core.SerializeContainer(L"schedules", &schedules, TRUE), "post-commit persistence failure reported success");
+    budget.reset();
+    SchedulesContainer loaded;
+    Check(core.SerializeContainer(L"schedules", &loaded, FALSE) && loaded.GetEntriesCount() == 1 &&
+              CString(loaded.GetEntry(0)->GetAlias()) == L"committed configuration",
+          "post-commit persistence cleanup lost the configuration");
+  }
+  CheckNoOwnedTemporaries(persistence);
+
+  const std::wstring archive_root = base + L"\\archive";
+  Check(CEFile::CreateFolder(archive_root.c_str()), "post-commit archive directory");
+  const std::wstring source = archive_root + L"\\source.txt", target = archive_root + L"\\output.7z";
+  WriteFixture(source, "original input");
+  WriteFixture(target, "old archive");
+  {
+    FaultArchive archive;
+    Check(archive.AddFileToArchive(L"source.txt", source.c_str()), "post-commit archive source");
+    ItemRoot guards;
+    Check(guards.LockDirectory(archive_root.c_str()), "post-commit archive guard");
+    archive.SetDestinationGuard(&guards);
+    std::unique_ptr<file_ops::DirectoryBudget> budget;
+    archive.observe = [&](file_ops::Checkpoint point, const std::wstring&) {
+      if (point == file_ops::Checkpoint::output_published)
+        budget.reset(new file_ops::DirectoryBudget(0));
+    };
+    Check(!archive.CloseArhive(target.c_str()), "post-commit archive failure reported success");
+  }
+  Check(ReadFixture(target) == "FAKE archive fixture" && ReadFixture(source) == "original input", "post-commit archive cleanup lost data");
+  CheckNoOwnedTemporaries(archive_root);
+
+  for (int sync = 0; sync < 2; ++sync) {
+    const std::wstring root = base + (sync ? L"\\sync" : L"\\copy");
+    const std::wstring from = root + L"\\source", to = root + L"\\target";
+    Check(CEFile::CreateFolder(from.c_str()) && CEFile::CreateFolder(to.c_str()), "post-commit action folders");
+    WriteFixture(from + L"\\file.txt", "authoritative input");
+    WriteFixture(to + L"\\file.txt", "old backup");
+    WriteFixture(to + L"\\extra.txt", "must not prune after failure");
+    std::unique_ptr<file_ops::DirectoryBudget> budget;
+    const file_ops::Observer observe = [&](file_ops::Checkpoint point, const std::wstring&) {
+      if (point == file_ops::Checkpoint::output_published)
+        budget.reset(new file_ops::DirectoryBudget(0));
+    };
+    ObservedCopy copy;
+    ObservedSync mirror;
+    ActionCopy* action = sync ? static_cast<ActionCopy*>(&mirror) : &copy;
+    copy.observe = observe;
+    mirror.observe = observe;
+    AddBackupFolder(action->GetSourceFolders(), from);
+    AddBackupFolder(action->GetDestinationFolders(), to);
+    Check(!action->StartAction(nullptr), "post-commit action failure reported success");
+    budget.reset();
+    Check(ReadFixture(to + L"\\file.txt") == "authoritative input" && ReadFixture(from + L"\\file.txt") == "authoritative input" &&
+              ReadFixture(to + L"\\extra.txt") == "must not prune after failure",
+          "post-commit action changed source, lost output or continued pruning");
+    CheckNoOwnedTemporaries(to);
+  }
+  const auto usage = file_ops::GetResourceUsage();
+  Check(usage.directory_handles == initial_guards && usage.copy_stream_handles == 0, "post-commit failure leaked guards or copy streams");
+  std::cout << "committed output survives re-lock failure, cancellation and exceptions; persistence/archive/Copy/Sync fail safely passed\n";
 }
 
 void TestArchiveIsolation() {
@@ -3758,6 +3915,7 @@ int main(int argc, char** argv) {
       else if (mode == "--check-crash" && argc == 3)
         CheckCrashRecovery(argv[2]);
       else if (mode == "--file-stress") {
+        TestCommittedPublication();
         TestOwnedPersistence();
         TestAtomicArchivePublication();
         TestFileSync();
@@ -3778,6 +3936,7 @@ int main(int argc, char** argv) {
       return 0;
     }
     TestOwnership();
+    TestCommittedPublication();
     TestLanguage();
     TestStreams();
     TestJobsAndMessages();
