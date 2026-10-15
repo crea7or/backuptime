@@ -37,6 +37,17 @@ class ActionSync : public ActionCopy {
 
   bool HasSingleFolderPair() const;
 
+  struct ScanStatistics {
+    size_t record_bytes = 0;
+    size_t retained_records = 0;
+    size_t verified_records = 0;
+    size_t metadata_reads = 0;
+  };
+
+  const ScanStatistics& GetScanStatistics() const {
+    return statistics_;
+  }
+
   using Checkpoint = file_ops::Checkpoint;
 
  protected:
@@ -51,4 +62,5 @@ class ActionSync : public ActionCopy {
 
   BOOL delete_extra_ = TRUE;
   BOOL replace_read_only_ = FALSE;
+  ScanStatistics statistics_;
 };

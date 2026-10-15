@@ -32,11 +32,11 @@ using Checkpoint = ActionSync::Checkpoint;
 using Observer = file_ops::Observer;
 
 struct Node {
-  WIN32_FIND_DATA data;
   BY_HANDLE_FILE_INFORMATION identity;
+  bool verified = false;
 
   bool directory() const {
-    return (data.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) != 0;
+    return (identity.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) != 0;
   }
 };
 
@@ -44,26 +44,7 @@ using Tree = std::map<std::wstring, Node, PathLess>;
 using Paths = std::set<std::wstring, PathLess>;
 
 bool Matches(const Node& expected, const BY_HANDLE_FILE_INFORMATION& actual) {
-  if (!SameFile(expected.identity, actual) || expected.data.dwFileAttributes != actual.dwFileAttributes) {
-    return false;
-  }
-  return expected.directory() ||
-         (expected.data.nFileSizeHigh == actual.nFileSizeHigh && expected.data.nFileSizeLow == actual.nFileSizeLow &&
-          CompareFileTime(&expected.data.ftLastWriteTime, &actual.ftLastWriteTime) == 0);
-}
-
-bool SameManifest(const Tree& first, const Tree& second) {
-  if (first.size() != second.size()) {
-    return false;
-  }
-  auto other = second.begin();
-  for (const auto& node : first) {
-    if (node.first != other->first || !Matches(node.second, other->second.identity)) {
-      return false;
-    }
-    ++other;
-  }
-  return true;
+  return file_ops::SameSnapshot(expected.identity, actual);
 }
 
 bool Absent(const std::wstring& path) {
@@ -91,7 +72,14 @@ bool ContainsExcluded(const std::wstring& directory, const Paths& exclusions) {
   return found != exclusions.end() && Within(*found, directory);
 }
 
-bool Scan(const std::wstring& root, FilesFolder* settings, ItemRoot* guards, Tree* tree, Paths* exclusions) {
+bool Scan(const std::wstring& root,
+          FilesFolder* settings,
+          ItemRoot* guards,
+          Tree* tree,
+          Paths* exclusions,
+          ActionSync::ScanStatistics* statistics,
+          bool verify = false) {
+  size_t verified = 0;
   std::vector<std::wstring> pending(1, L"");
   while (!pending.empty()) {
     const std::wstring relative = pending.back();
@@ -143,9 +131,27 @@ bool Scan(const std::wstring& root, FilesFolder* settings, ItemRoot* guards, Tre
         return false;
       }
       BY_HANDLE_FILE_INFORMATION identity = {};
-      if (!ReadIdentity(Join(root, key), &identity) || !Matches(Node{data, identity}, identity) ||
-          !tree->emplace(key, Node{data, identity}).second) {
+      ++statistics->metadata_reads;
+      if (!ReadIdentity(Join(root, key), &identity) || data.dwFileAttributes != identity.dwFileAttributes ||
+          (!directory && (data.nFileSizeHigh != identity.nFileSizeHigh || data.nFileSizeLow != identity.nFileSizeLow ||
+                          CompareFileTime(&data.ftLastWriteTime, &identity.ftLastWriteTime) != 0))) {
         return false;
+      }
+      if (verify) {
+        const auto found = tree->find(key);
+        if (found == tree->end() || found->second.verified || !Matches(found->second, identity) || found->first != key) {
+          return false;
+        }
+        found->second.verified = true;
+        ++verified;
+        ++statistics->verified_records;
+      } else {
+        Node node;
+        node.identity = identity;
+        if (!tree->emplace(key, node).second) {
+          return false;
+        }
+        ++statistics->retained_records;
       }
       if (directory) {
         pending.push_back(key);
@@ -155,11 +161,16 @@ bool Scan(const std::wstring& root, FilesFolder* settings, ItemRoot* guards, Tre
       return false;
     }
   }
-  return true;
+  return !verify || verified == tree->size();
 }
 
-bool Synchronize(
-    ActionSync* action, FilesFolder* settings, const std::wstring& source, const std::wstring& target, const Observer& observe) {
+bool Synchronize(ActionSync* action,
+                 FilesFolder* settings,
+                 const std::wstring& source,
+                 const std::wstring& target,
+                 const Observer& observe,
+                 ActionSync::ScanStatistics* statistics) {
+  statistics->record_bytes = sizeof(Node);
   ItemRoot source_guards, target_guards;
   const DWORD attributes = GetFileAttributes(source.c_str());
   std::wstring source_name, target_name;
@@ -170,12 +181,12 @@ bool Synchronize(
   }
   Tree sources, targets;
   Paths excluded_sources, excluded_targets;
-  if (!Scan(source, settings, &source_guards, &sources, &excluded_sources)) {
+  if (!Scan(source, settings, &source_guards, &sources, &excluded_sources, statistics)) {
     return false;
   }
   const DWORD target_attributes = GetFileAttributes(target.c_str());
   if (target_attributes != INVALID_FILE_ATTRIBUTES) {
-    if (!Scan(target, settings, &target_guards, &targets, &excluded_targets)) {
+    if (!Scan(target, settings, &target_guards, &targets, &excluded_targets, statistics)) {
       return false;
     }
   } else if (GetLastError() != ERROR_FILE_NOT_FOUND && GetLastError() != ERROR_PATH_NOT_FOUND) {
@@ -211,20 +222,22 @@ bool Synchronize(
   if (!success || !action->GetDeleteExtra()) {
     return success;
   }
+  std::vector<Tree::const_reverse_iterator> candidates;
+  for (auto node = targets.crbegin(); node != targets.crend(); ++node) {
+    if (!sources.count(node->first) && !Protected(node->first, excluded_sources) && !ContainsExcluded(node->first, excluded_sources) &&
+        !ContainsExcluded(node->first, excluded_targets)) {
+      candidates.push_back(node);
+    }
+  }
   observe(Checkpoint::before_prune, target);
-  Tree current_sources;
   Paths current_exclusions;
-  if (!DisjointDirectories(source, target) || !Scan(source, settings, &source_guards, &current_sources, &current_exclusions) ||
-      !SameManifest(sources, current_sources) || excluded_sources != current_exclusions) {
+  // Verify even when no target-only names exist: copying must never publish a
+  // successful mirror of a source which changed during that same operation.
+  if (!DisjointDirectories(source, target) || !Scan(source, settings, &source_guards, &sources, &current_exclusions, statistics, true) ||
+      excluded_sources != current_exclusions) {
     return false;
   }
-  for (auto node = targets.rbegin(); node != targets.rend(); ++node) {
-    if (sources.count(node->first) || Protected(node->first, excluded_sources)) {
-      continue;
-    }
-    if (ContainsExcluded(node->first, excluded_sources) || ContainsExcluded(node->first, excluded_targets)) {
-      continue;
-    }
+  for (const auto& node : candidates) {
     const std::wstring path = Join(target, node->first);
     observe(Checkpoint::before_delete, path);
     // Never prune a name which now has a source counterpart. The rescan above
@@ -320,13 +333,20 @@ BOOL ActionSync::StartAction(const Job*) {
   CalculateFullBackup(&started);
   std::wstring source, target;
   bool success = false;
+  statistics_ = ScanStatistics();
   if (HasSingleFolderPair()) {
     FilesFolder* settings = dynamic_cast<FilesFolder*>(GetSourceFolders()->GetEntry(0));
     FilesFolder* destination = dynamic_cast<FilesFolder*>(GetDestinationFolders()->GetEntry(0));
     if (settings && destination && OrdinaryPath(settings->GetAlias(), &source) && OrdinaryPath(destination->GetAlias(), &target)) {
-      success = Synchronize(this, settings, source, target, [this](Checkpoint point, const std::wstring& path) {
-        OnCheckpoint(point, path);
-      });
+      success = Synchronize(
+          this,
+          settings,
+          source,
+          target,
+          [this](Checkpoint point, const std::wstring& path) {
+            OnCheckpoint(point, path);
+          },
+          &statistics_);
     }
   }
   CString format, message;

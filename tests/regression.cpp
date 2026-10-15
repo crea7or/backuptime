@@ -1745,6 +1745,87 @@ class ObservedSync : public ActionSync {
   }
 };
 
+void TestCompactManifest() {
+  const std::wstring base = FixtureDirectory((L"compact-manifest-" + std::to_wstring(GetCurrentProcessId())).c_str());
+  const std::wstring source = base + L"\\source", target = base + L"\\target";
+  Check(CEFile::CreateFolder(source.c_str()), "compact manifest source");
+  for (int i = 0; i < 160; ++i)
+    WriteFixture(source + L"\\file-" + std::to_wstring(i), "fixture");
+  ObservedSync sync;
+  AddBackupFolder(sync.GetSourceFolders(), source);
+  AddBackupFolder(sync.GetDestinationFolders(), target);
+  const auto start = std::chrono::steady_clock::now();
+  Check(sync.StartAction(nullptr), "compact manifest first copy");
+  const auto copied = std::chrono::steady_clock::now();
+  Check(sync.StartAction(nullptr), "compact manifest unchanged copy");
+  const auto unchanged = std::chrono::steady_clock::now();
+  const auto stats = sync.GetScanStatistics();
+  Check(stats.record_bytes < sizeof(WIN32_FIND_DATA) && stats.retained_records == 320 && stats.verified_records == 160 &&
+            stats.metadata_reads == 480,
+        "manifest retained a third tree or lost scan verification");
+  std::cout << "manifest record bytes: previous " << sizeof(WIN32_FIND_DATA) + sizeof(BY_HANDLE_FILE_INFORMATION) << ", compact "
+            << stats.record_bytes << "; 160-file copy " << std::chrono::duration_cast<std::chrono::milliseconds>(copied - start).count()
+            << " ms, unchanged " << std::chrono::duration_cast<std::chrono::milliseconds>(unchanged - copied).count() << " ms\n";
+  sync.observe = [&](ActionSync::Checkpoint point, const std::wstring&) {
+    if (point == ActionSync::Checkpoint::before_prune)
+      WriteFixture(source + L"\\file-159", "changed source after copy");
+  };
+  const FILETIME before = sync.GetTimeOfLastBackup();
+  Check(!sync.StartAction(nullptr) && BackupTicks(before) == BackupTicks(sync.GetTimeOfLastBackup()),
+        "candidate-free mirror skipped source revalidation");
+
+  const std::wstring sizes = base + L"\\sizes";
+  Check(CEFile::CreateFolder(sizes.c_str()), "large size fixture directory");
+  const HANDLE file = CreateFile((sizes + L"\\large.bin").c_str(), GENERIC_WRITE, 0, nullptr, CREATE_ALWAYS, 0, nullptr);
+  Check(file != INVALID_HANDLE_VALUE, "large sparse file fixture");
+  DWORD returned = 0;
+  LARGE_INTEGER length;
+  length.QuadPart = (5ULL << 30) + 17;
+  const BOOL sized = DeviceIoControl(file, FSCTL_SET_SPARSE, nullptr, 0, nullptr, 0, &returned, nullptr) &&
+                     SetFilePointerEx(file, length, nullptr, FILE_BEGIN) && SetEndOfFile(file);
+  CloseHandle(file);
+  Check(sized, "large sparse file size");
+  WriteFixture(sizes + L"\\small.bin", "abc");
+  FilesFolder folder(sizes.c_str());
+  ItemsContainer items;
+  Check(items.AddFolder(&folder, TRUE) && items.GetFilesSize() == static_cast<DWORD64>(length.QuadPart) + 3 &&
+            items.GetMostHighSize() == static_cast<DWORD64>(length.QuadPart),
+        "enumerated file sizes lost or truncated");
+  std::cout << "compact manifests, candidate-free revalidation and 64-bit file-size estimates passed\n";
+}
+
+void BenchmarkManifestContainers() {
+  std::vector<std::wstring> keys;
+  for (int i = 0; i < 4000; ++i)
+    keys.push_back(L"nested\\file-" + std::to_wstring(i));
+  file_ops::PathLess less;
+  const auto start = std::chrono::steady_clock::now();
+  std::map<std::wstring, BY_HANDLE_FILE_INFORMATION, file_ops::PathLess> ordered;
+  for (auto i = keys.rbegin(); i != keys.rend(); ++i)
+    ordered.emplace(*i, BY_HANDLE_FILE_INFORMATION());
+  const auto mapped = std::chrono::steady_clock::now();
+  std::vector<std::wstring> sorted(keys);
+  std::sort(sorted.begin(), sorted.end(), less);
+  const auto contiguous = std::chrono::steady_clock::now();
+  volatile size_t consumed = 0;
+  for (int pass = 0; pass < 8; ++pass)
+    for (const auto& key : keys)
+      consumed += ordered.count(key);
+  const auto map_lookup = std::chrono::steady_clock::now();
+  for (int pass = 0; pass < 8; ++pass)
+    for (const auto& key : keys) {
+      auto found = std::lower_bound(sorted.begin(), sorted.end(), key, less);
+      consumed += found != sorted.end() && !less(key, *found);
+    }
+  const auto vector_lookup = std::chrono::steady_clock::now();
+  Check(consumed == 64000, "manifest container benchmark correctness");
+  std::cout << "manifest map/sorted-vector (4000 keys): build "
+            << std::chrono::duration_cast<std::chrono::microseconds>(mapped - start).count() << "/"
+            << std::chrono::duration_cast<std::chrono::microseconds>(contiguous - mapped).count() << " us, lookup "
+            << std::chrono::duration_cast<std::chrono::microseconds>(map_lookup - contiguous).count() << "/"
+            << std::chrono::duration_cast<std::chrono::microseconds>(vector_lookup - map_lookup).count() << " us\n";
+}
+
 void TestSyncFileOwnership() {
   const std::wstring base =
       FixtureDirectory((L"sync-ownership-" + std::to_wstring(GetCurrentProcessId()) + L"-" + std::to_wstring(GetTickCount())).c_str());
@@ -3076,6 +3157,8 @@ int main() {
     TestFileSync();
     TestNativeCopySafety();
     TestDeleteIdentitySafety();
+    TestCompactManifest();
+    BenchmarkManifestContainers();
     TestSyncFileOwnership();
     TestSyncPruningSafety();
     TestSyncOptionsAndEditing();

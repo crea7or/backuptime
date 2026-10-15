@@ -12,9 +12,21 @@ class ItemFile : public Item {
   ItemFile(ItemFolder* lp_ceParentItemFolder = NULL);
   virtual ~ItemFile();
 
+  DWORD64 GetSize() override {
+    return size_;
+  }
+
+  void SetSize(DWORD64 value) override {
+    size_ = value;
+  }
+
   virtual BOOL RemoveLocaly(BOOL l_boolRemoveReadOnly, LPACTIONDELETE lp_ceActionDelete);
   virtual BOOL ActionCopy(ItemRoot* itemRootPtr, LPACTIONCOPY lp_ceAction);
   virtual BOOL ActionZip(const LP7ZIP lp_ce7ZipFile, LPACTION7ZIP lp_ceAction);
+
+ private:
+
+  DWORD64 size_ = 0;
 };
 
 typedef ItemFile* LPITEMFILE;
