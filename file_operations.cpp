@@ -5,12 +5,69 @@
 #include <winioctl.h>
 
 #include <algorithm>
+#include <chrono>
+#include <condition_variable>
 #include <cstddef>
+#include <mutex>
 #include <vector>
 
 #include "item_root.h"
+#include "job.h"
 
 namespace file_ops {
+namespace {
+std::mutex operation_mutex;
+std::condition_variable operation_changed;
+bool operation_active = false;
+// MSVC TLS preserves the v120 source baseline (standard thread_local is newer).
+__declspec(thread) const Job* current_job = nullptr;
+__declspec(thread) unsigned int operation_depth = 0;
+}  // namespace
+
+bool Cancelled() {
+  if (current_job && current_job->IsCancelled()) {
+    SetLastError(ERROR_CANCELLED);
+    return true;
+  }
+  return false;
+}
+
+std::function<bool()> CancellationProbe() {
+  const Job* job = current_job;
+  return [job] {
+    if (job && job->IsCancelled()) {
+      SetLastError(ERROR_CANCELLED);
+      return true;
+    }
+    return false;
+  };
+}
+
+Operation::Operation(const Job* job) : previous_(current_job) {
+  current_job = job ? job : previous_;
+  if (operation_depth) {
+    ++operation_depth;
+    acquired_ = true;
+    return;
+  }
+  std::unique_lock<std::mutex> lock(operation_mutex);
+  while (operation_active && !Cancelled())
+    operation_changed.wait_for(lock, std::chrono::milliseconds(25));
+  if (!Cancelled()) {
+    operation_active = acquired_ = true;
+    ++operation_depth;
+  }
+}
+
+Operation::~Operation() {
+  if (acquired_ && --operation_depth == 0) {
+    std::lock_guard<std::mutex> lock(operation_mutex);
+    operation_active = false;
+    operation_changed.notify_all();
+  }
+  current_job = previous_;
+}
+
 void Notify(const Observer& observe, Checkpoint point, const std::wstring& path) {
   if (observe) {
     observe(point, path);
@@ -63,7 +120,7 @@ bool SameSnapshot(const BY_HANDLE_FILE_INFORMATION& expected, const BY_HANDLE_FI
 class TemporaryCopy {
  public:
 
-  explicit TemporaryCopy(const std::wstring& path) : path_(path) {
+  TemporaryCopy(const std::wstring& path, const Observer& observe) : path_(path), observe_(observe) {
   }
 
   ~TemporaryCopy() {
@@ -123,6 +180,8 @@ class TemporaryCopy {
   static DWORD CALLBACK
   Progress(LARGE_INTEGER, LARGE_INTEGER, LARGE_INTEGER, LARGE_INTEGER, DWORD, DWORD reason, HANDLE, HANDLE destination, LPVOID context) {
     TemporaryCopy* copy = static_cast<TemporaryCopy*>(context);
+    if (Cancelled())
+      return PROGRESS_CANCEL;
     if (reason == CALLBACK_STREAM_SWITCH) {
       HANDLE retained = INVALID_HANDLE_VALUE;
       if (!DuplicateHandle(GetCurrentProcess(), destination, GetCurrentProcess(), &retained, 0, FALSE, DUPLICATE_SAME_ACCESS)) {
@@ -142,7 +201,12 @@ class TemporaryCopy {
         }
       }
     }
-    return PROGRESS_CONTINUE;
+    try {
+      Notify(copy->observe_, Checkpoint::copy_progress, copy->path_);
+    } catch (...) {
+      return PROGRESS_CANCEL;
+    }
+    return Cancelled() ? PROGRESS_CANCEL : PROGRESS_CONTINUE;
   }
 
   void CloseStreams() {
@@ -153,6 +217,7 @@ class TemporaryCopy {
   }
 
   std::wstring path_;
+  Observer observe_;
   BY_HANDLE_FILE_INFORMATION identity_ = {};
   std::vector<HANDLE> streams_;
   bool identified_ = false;
@@ -259,6 +324,8 @@ bool ReadIdentity(const std::wstring& path, BY_HANDLE_FILE_INFORMATION* info, bo
 }
 
 bool DeleteSnapshot(const std::wstring& path, const BY_HANDLE_FILE_INFORMATION& expected, BOOL read_only, const Observer& observe) {
+  if (Cancelled())
+    return false;
   FileHandle file(CreateFile(path.c_str(),
                              DELETE | FILE_READ_DATA | FILE_READ_ATTRIBUTES | (read_only ? FILE_WRITE_ATTRIBUTES : 0),
                              FILE_SHARE_READ,
@@ -280,7 +347,7 @@ bool DeleteSnapshot(const std::wstring& path, const BY_HANDLE_FILE_INFORMATION& 
     return false;
   }
   Notify(observe, Checkpoint::before_disposition, path);
-  if (!DeleteOpened(file.get())) {
+  if (Cancelled() || !DeleteOpened(file.get())) {
     return false;
   }
   change.Commit();
@@ -355,6 +422,8 @@ bool EnsureDirectory(const std::wstring& path, ItemRoot* guards) {
   std::vector<std::wstring> missing;
   std::wstring ancestor(path);
   while (GetFileAttributes(ancestor.c_str()) == INVALID_FILE_ATTRIBUTES) {
+    if (Cancelled())
+      return false;
     if (GetLastError() != ERROR_FILE_NOT_FOUND && GetLastError() != ERROR_PATH_NOT_FOUND) {
       return false;
     }
@@ -369,6 +438,8 @@ bool EnsureDirectory(const std::wstring& path, ItemRoot* guards) {
     return false;
   }
   for (auto i = missing.rbegin(); i != missing.rend(); ++i) {
+    if (Cancelled())
+      return false;
     if ((!CreateDirectory(i->c_str(), nullptr) && GetLastError() != ERROR_ALREADY_EXISTS) || !guards->LockDirectory(i->c_str())) {
       return false;
     }
@@ -402,7 +473,7 @@ bool RenameGuarded(HANDLE temporary, const std::wstring& target, ItemRoot* guard
   rename->FileNameLength = static_cast<DWORD>(bytes);
   memcpy(rename->FileName, target.c_str(), bytes);
   guards->UnlockDirectory(parent.c_str());
-  const BOOL renamed = SetFileInformationByHandle(temporary, FileRenameInfo, rename, static_cast<DWORD>(storage.size()));
+  const BOOL renamed = !Cancelled() && SetFileInformationByHandle(temporary, FileRenameInfo, rename, static_cast<DWORD>(storage.size()));
   const DWORD rename_error = GetLastError();
   const BOOL relocked = guards->LockDirectory(parent.c_str());
   if (!renamed) {
@@ -412,6 +483,8 @@ bool RenameGuarded(HANDLE temporary, const std::wstring& target, ItemRoot* guard
 }
 
 bool PublishTemporary(HANDLE output, const std::wstring& target, ItemRoot* guards, BOOL read_only, const Observer& observe) {
+  if (Cancelled())
+    return false;
   FileHandle existing_target(CreateFile(target.c_str(),
                                         FILE_READ_ATTRIBUTES | (read_only ? FILE_WRITE_ATTRIBUTES : 0),
                                         FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
@@ -427,7 +500,7 @@ bool PublishTemporary(HANDLE output, const std::wstring& target, ItemRoot* guard
   }
   ReadOnlyChange change(existing_target.get());
   Notify(observe, Checkpoint::target_opened, target);
-  if (!change.Allow(read_only)) {
+  if (Cancelled() || !change.Allow(read_only)) {
     return false;
   }
   change.BeforeClose(target);
@@ -452,10 +525,12 @@ StagedFile::~StagedFile() {
 }
 
 bool StagedFile::Create(const std::wstring& target, const Observer& observe) {
-  if (file_ != INVALID_HANDLE_VALUE || !TemporaryName(target, &path_)) {
+  if (Cancelled() || file_ != INVALID_HANDLE_VALUE || !TemporaryName(target, &path_)) {
     return false;
   }
   Notify(observe, Checkpoint::temporary_name, path_);
+  if (Cancelled())
+    return false;
   file_ = CreateFile(path_.c_str(),
                      GENERIC_READ | GENERIC_WRITE | DELETE,
                      FILE_SHARE_READ,
@@ -532,8 +607,8 @@ bool CopyRegular(const std::wstring& source,
     return false;
   }
   Notify(observe, Checkpoint::temporary_name, temporary);
-  TemporaryCopy copy(temporary);
-  if (!copy.Copy(source)) {
+  TemporaryCopy copy(temporary, observe);
+  if (Cancelled() || !copy.Copy(source)) {
     return false;
   }
   Notify(observe, Checkpoint::temporary_copied, temporary);

@@ -23,6 +23,13 @@ BOOL JobsContainer::StartNew(Schedule* schedule) {
     return FALSE;
   }
   std::lock_guard<std::recursive_mutex> lock(mutex_);
+  const size_t active = static_cast<size_t>(std::count_if(jobs_.begin(), jobs_.end(), [](const std::unique_ptr<Job>& job) {
+    return job->GetActive() != FALSE;
+  }));
+  // A rejected job was never accepted: its schedule/event retains retry ownership.
+  if (active >= WorkerLimit()) {
+    return FALSE;
+  }
   if (jobs_.size() >= static_cast<size_t>(std::numeric_limits<int>::max())) {
     throw std::length_error("Too many active jobs");
   }
@@ -69,6 +76,12 @@ void JobsContainer::WaitForAll() {
       WaitForSingleObject(thread->m_hThread, INFINITE);
     }
   }
+}
+
+void JobsContainer::CancelAll() {
+  std::lock_guard<std::recursive_mutex> lock(mutex_);
+  for (const auto& job : jobs_)
+    job->RequestCancel();
 }
 
 UINT JobsContainer::StartTheThread(LPVOID parameter) {

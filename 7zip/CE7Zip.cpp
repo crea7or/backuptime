@@ -313,11 +313,11 @@ class CArchiveUpdateCallback : public IArchiveUpdateCallback2, public ICryptoGet
 };
 
 STDMETHODIMP CArchiveUpdateCallback::SetTotal(UInt64 /* size */) {
-  return S_OK;
+  return Owner->Cancelled() ? E_ABORT : S_OK;
 }
 
 STDMETHODIMP CArchiveUpdateCallback::SetCompleted(const UInt64* /* completeValue */) {
-  return S_OK;
+  return Owner->Cancelled() ? E_ABORT : S_OK;
 }
 
 STDMETHODIMP CArchiveUpdateCallback::EnumProperties(IEnumSTATPROPSTG** /* enumerator */) {
@@ -490,6 +490,7 @@ BOOL CE7Zip::AddFileToArchive(LPCWSTR name, LPCWSTR path) {
 }
 
 BOOL CE7Zip::CloseArhive(LPCWSTR path, LPCWSTR library_path) {
+  cancelled_ = file_ops::CancellationProbe();
   std::wstring target, parent, canonical;
   ItemRoot local_guards;
   ItemRoot* guards = destination_guards_ ? destination_guards_ : &local_guards;
@@ -566,11 +567,11 @@ HRESULT CE7Zip::EncodeWithCompressor(IOutStream* output, IOutArchive* compressor
 }
 
 BOOL CE7Zip::ReadInput(HANDLE file, void* data, DWORD size, DWORD* read) {
-  return ReadFile(file, data, size, read, nullptr);
+  return !Cancelled() && ReadFile(file, data, size, read, nullptr);
 }
 
 BOOL CE7Zip::WriteOutput(HANDLE file, const void* data, DWORD size, DWORD* written) {
-  return WriteFile(file, data, size, written, nullptr);
+  return !Cancelled() && WriteFile(file, data, size, written, nullptr);
 }
 
 BOOL CE7Zip::FlushOutput(HANDLE file) {

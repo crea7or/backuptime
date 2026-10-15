@@ -10,6 +10,7 @@ struct IOutStream;
 struct IOutArchive;
 class ArchiveInputStream;
 class ArchiveOutputStream;
+class CArchiveUpdateCallback;
 
 class CE7Zip {
  public:
@@ -52,10 +53,16 @@ class CE7Zip {
 
   friend class ArchiveInputStream;
   friend class ArchiveOutputStream;
+  friend class CArchiveUpdateCallback;
+
+  bool Cancelled() const {
+    return cancelled_ && cancelled_();
+  }
 
   CString m_csName;
   CObjectVector<CDirItem> dirItems;
   ItemRoot* destination_guards_ = nullptr;  // Observer owned by the active action.
+  std::function<bool()> cancelled_;
 };
 
 typedef CE7Zip* LP7ZIP;

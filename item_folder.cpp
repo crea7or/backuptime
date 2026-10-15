@@ -92,6 +92,8 @@ BOOL ItemFolder::EnumLocalFolder(BOOL l_boolEnumerateSubFolders) {
 
   while (l_hHandle != INVALID_HANDLE_VALUE)  // First file find for enumeration
   {
+    if (file_ops::Cancelled())
+      return FALSE;
     if (!CEFile::IsDots(l_stFindFileData.cFileName)) {
       if (l_stFindFileData.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) {
         if (l_boolEnumerateSubFolders && !(l_stFindFileData.dwFileAttributes & FILE_ATTRIBUTE_REPARSE_POINT)) {

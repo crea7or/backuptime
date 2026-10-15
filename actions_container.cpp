@@ -129,6 +129,12 @@ void ActionsContainer::StartActions(const Job* jobPtr) {
   TYPE_MESSAGE_ICON entryType = MICON_INFO;
   uint32_t errors = 0;
   while (actionPtr != NULL) {
+    if (jobPtr->IsCancelled()) {
+      errors++;
+      Core()->GetLanguage()->GetString(0x00, 0x37, &l_csString);
+      Core()->GetMessages()->AddMessage(l_csString, MICON_WARNING);
+      break;
+    }
     const auto action_start = std::chrono::steady_clock::now();
     const BOOL succeeded = actionPtr->StartAction(jobPtr);
     if (succeeded) {

@@ -82,7 +82,10 @@ LPENTRY Action7zip::GetNewCopy() {
   return entryPtr;
 }
 
-BOOL Action7zip::StartAction(const Job*) {
+BOOL Action7zip::StartAction(const Job* job) {
+  file_ops::Operation operation(job);
+  if (!operation)
+    return FALSE;
   BOOL result = TRUE;
 
   // time of the last backup
@@ -189,6 +192,7 @@ BOOL Action7zip::StartAction(const Job*) {
     }
   }
 
+  result = result && !file_ops::Cancelled();
   if (result) {
     UpdateValues(&l_stCurrentFileTime);
   }

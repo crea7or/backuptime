@@ -6,8 +6,32 @@
 #include <string>
 
 class ItemRoot;
+class Job;
 
 namespace file_ops {
+bool Cancelled();
+std::function<bool()> CancellationProbe();
+
+// One active file action across jobs, including aliases and shared ancestors.
+// Keep this conservative until provider benchmarks justify finer concurrency.
+class Operation {
+ public:
+
+  explicit Operation(const Job* job);
+  ~Operation();
+
+  explicit operator bool() const {
+    return acquired_ && !Cancelled();
+  }
+
+ private:
+
+  Operation(const Operation&) = delete;
+  Operation& operator=(const Operation&) = delete;
+  const Job* previous_;
+  bool acquired_ = false;
+};
+
 enum class Checkpoint {
   temporary_name,
   temporary_copied,
@@ -15,7 +39,9 @@ enum class Checkpoint {
   before_prune,
   before_delete,
   directory_unlocked,
-  before_disposition
+  before_disposition,
+  scan_entry,
+  copy_progress
 };
 using Observer = std::function<void(Checkpoint, const std::wstring&)>;
 

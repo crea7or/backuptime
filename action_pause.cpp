@@ -52,10 +52,16 @@ LPENTRY ActionPause::GetNewCopy() {
   return entryPtr;
 }
 
-BOOL ActionPause::StartAction(const Job*) {
-  BOOL result = TRUE;
-  Sleep(m_dwordMilliseconds);
-  return result;
+BOOL ActionPause::StartAction(const Job* job) {
+  DWORD remaining = m_dwordMilliseconds;
+  while (remaining) {
+    if (job && job->IsCancelled())
+      return FALSE;
+    const DWORD interval = std::min<DWORD>(remaining, 50);
+    Sleep(interval);
+    remaining -= interval;
+  }
+  return !job || !job->IsCancelled();
 }
 
 BOOL ActionPause::Edit(DWORD) {

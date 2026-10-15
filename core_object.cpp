@@ -91,6 +91,7 @@ CoreObject::CoreObject() {
 }
 
 CoreObject::~CoreObject() {
+  jobsContainer.CancelAll();
   jobsContainer.WaitForAll();
   schedules_.reset();
   actions_.reset();

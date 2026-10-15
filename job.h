@@ -17,6 +17,14 @@ class Job {
 
   void StartActions();
 
+  void RequestCancel() {
+    cancelled_.store(true);
+  }
+
+  bool IsCancelled() const {
+    return cancelled_.load();
+  }
+
   void SetThreadClass(CWinThread* lp_mfcThread);
   CWinThread* GetThreadClass();
   LPCWSTR GetScheduleName() const;
@@ -32,6 +40,7 @@ class Job {
 
   EVENT_RESULT triggerResult;
   std::atomic<bool> active_;
+  std::atomic<bool> cancelled_{false};
   std::unique_ptr<CWinThread> thread_;
   CString m_csName;
   ActionsContainer m_ceActionsContainer;

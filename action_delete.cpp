@@ -56,7 +56,10 @@ LPENTRY ActionDelete::GetNewCopy() {
   return entryPtr;
 }
 
-BOOL ActionDelete::StartAction(const Job*) {
+BOOL ActionDelete::StartAction(const Job* job) {
+  file_ops::Operation operation(job);
+  if (!operation)
+    return FALSE;
   BOOL result = TRUE;
   ItemsContainer l_ceItemsContainerSrc;
   if (!l_ceItemsContainerSrc.AddFoldersContainer(GetSourceFolders())) {
@@ -94,7 +97,7 @@ BOOL ActionDelete::StartAction(const Job*) {
       }
     }
   }
-  return result;
+  return result && !file_ops::Cancelled();
 }
 
 BOOL ActionDelete::Edit(DWORD) {

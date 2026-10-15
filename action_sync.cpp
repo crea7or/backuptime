@@ -78,10 +78,13 @@ bool Scan(const std::wstring& root,
           Tree* tree,
           Paths* exclusions,
           ActionSync::ScanStatistics* statistics,
+          const Observer& observe,
           bool verify = false) {
   size_t verified = 0;
   std::vector<std::wstring> pending(1, L"");
   while (!pending.empty()) {
+    if (file_ops::Cancelled())
+      return false;
     const std::wstring relative = pending.back();
     pending.pop_back();
     const std::wstring path = relative.empty() ? root : Join(root, relative);
@@ -106,6 +109,8 @@ bool Scan(const std::wstring& root,
     } closer = {find};
 
     do {
+      if (file_ops::Cancelled())
+        return false;
       if (CEFile::IsDots(data.cFileName)) {
         continue;
       }
@@ -131,6 +136,9 @@ bool Scan(const std::wstring& root,
         return false;
       }
       BY_HANDLE_FILE_INFORMATION identity = {};
+      observe(Checkpoint::scan_entry, Join(root, key));
+      if (file_ops::Cancelled())
+        return false;
       ++statistics->metadata_reads;
       if (!ReadIdentity(Join(root, key), &identity) || data.dwFileAttributes != identity.dwFileAttributes ||
           (!directory && (data.nFileSizeHigh != identity.nFileSizeHigh || data.nFileSizeLow != identity.nFileSizeLow ||
@@ -181,12 +189,12 @@ bool Synchronize(ActionSync* action,
   }
   Tree sources, targets;
   Paths excluded_sources, excluded_targets;
-  if (!Scan(source, settings, &source_guards, &sources, &excluded_sources, statistics)) {
+  if (!Scan(source, settings, &source_guards, &sources, &excluded_sources, statistics, observe)) {
     return false;
   }
   const DWORD target_attributes = GetFileAttributes(target.c_str());
   if (target_attributes != INVALID_FILE_ATTRIBUTES) {
-    if (!Scan(target, settings, &target_guards, &targets, &excluded_targets, statistics)) {
+    if (!Scan(target, settings, &target_guards, &targets, &excluded_targets, statistics, observe)) {
       return false;
     }
   } else if (GetLastError() != ERROR_FILE_NOT_FOUND && GetLastError() != ERROR_PATH_NOT_FOUND) {
@@ -233,13 +241,18 @@ bool Synchronize(ActionSync* action,
   Paths current_exclusions;
   // Verify even when no target-only names exist: copying must never publish a
   // successful mirror of a source which changed during that same operation.
-  if (!DisjointDirectories(source, target) || !Scan(source, settings, &source_guards, &sources, &current_exclusions, statistics, true) ||
+  if (!DisjointDirectories(source, target) ||
+      !Scan(source, settings, &source_guards, &sources, &current_exclusions, statistics, observe, true) ||
       excluded_sources != current_exclusions) {
     return false;
   }
   for (const auto& node : candidates) {
+    if (file_ops::Cancelled())
+      return false;
     const std::wstring path = Join(target, node->first);
     observe(Checkpoint::before_delete, path);
+    if (file_ops::Cancelled())
+      return false;
     // Never prune a name which now has a source counterpart. The rescan above
     // also catches broader changes before the first destructive operation.
     const std::wstring counterpart = Join(source, node->first);
@@ -258,7 +271,7 @@ bool Synchronize(ActionSync* action,
                                       nullptr));
       BY_HANDLE_FILE_INFORMATION identity = {};
       if (!GetFileInformationByHandle(directory.get(), &identity) || !Matches(node->second, identity) || !Absent(counterpart) ||
-          !DeleteOpened(directory.get())) {
+          file_ops::Cancelled() || !DeleteOpened(directory.get())) {
         return false;
       }
     } else {
@@ -274,7 +287,7 @@ bool Synchronize(ActionSync* action,
       observe(Checkpoint::target_opened, path);
       BY_HANDLE_FILE_INFORMATION identity = {};
       if (!GetFileInformationByHandle(file.get(), &identity) || !Matches(node->second, identity) || !Absent(counterpart) ||
-          !change.Allow(action->GetReplaceReadOnly()) || !DeleteOpened(file.get())) {
+          !change.Allow(action->GetReplaceReadOnly()) || file_ops::Cancelled() || !DeleteOpened(file.get())) {
         return false;
       } else {
         change.Commit();
@@ -327,7 +340,10 @@ bool ActionSync::Load(picojson::object& object) {
   return true;
 }
 
-BOOL ActionSync::StartAction(const Job*) {
+BOOL ActionSync::StartAction(const Job* job) {
+  file_ops::Operation operation(job);
+  if (!operation)
+    return FALSE;
   FILETIME started;
   GetSystemTimeAsFileTime(&started);
   CalculateFullBackup(&started);
@@ -349,6 +365,7 @@ BOOL ActionSync::StartAction(const Job*) {
           &statistics_);
     }
   }
+  success = success && !file_ops::Cancelled();
   CString format, message;
   Core()->GetLanguage()->GetString(0x40, success ? 0x11 : 0x10, &format);
   message.Format(format.GetString(), source.c_str(), target.c_str());

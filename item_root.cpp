@@ -74,6 +74,8 @@ BOOL ItemRoot::LockDirectory(LPCWSTR path) {
     return FALSE;
   }
   while (end <= absolute.size()) {
+    if (file_ops::Cancelled())
+      return FALSE;
     const std::wstring directory = absolute.substr(0, end);
     const std::wstring key = DirectoryKey(directory);
     if (locked_directories_.count(key) == 0) {
@@ -264,6 +266,8 @@ BOOL ItemRoot::ActionCopy(ItemRoot* itemRootPtr, LPACTIONCOPY lp_ceAction) {
   BOOL result = TRUE;
   size_t l_intCount = items_.size();
   for (size_t cnt = 0; cnt < l_intCount; cnt++) {
+    if (file_ops::Cancelled())
+      return FALSE;
     if (!items_[cnt]->ActionCopy(itemRootPtr, lp_ceAction)) {
       result = FALSE;
     }
@@ -278,6 +282,8 @@ BOOL ItemRoot::ActionZip(const LP7ZIP lp_ce7ZipFile, LPACTION7ZIP lp_ceAction) {
   BOOL result = TRUE;
   size_t l_intCount = items_.size();
   for (size_t cnt = 0; cnt < l_intCount; cnt++) {
+    if (file_ops::Cancelled())
+      return FALSE;
     if (!items_[cnt]->ActionZip(lp_ce7ZipFile, lp_ceAction)) {
       result = FALSE;
     }

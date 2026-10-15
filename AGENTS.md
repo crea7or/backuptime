@@ -61,6 +61,11 @@ Archive output is staged beside the destination and published only after checked
 compression, input/callback results, writes, flush and stream close. The adapter
 pins and verifies regular source files; source reparse points and unsupported
 side volumes fail closed. Reuse the action's destination guard for publication.
+Jobs admit at most four workers; file actions share one cancellable execution
+lease, including disjoint roots and aliases. A rejected admission remains owned
+by the schedule/event for retry. Preserve cancellation checks during traversal,
+transfer and immediately before publication/deletion; cancelled runs never
+advance backup progress. Core cancels and joins workers before releasing services.
 
 User data lives in roaming AppData/CEZEO software/BackUpTime; registry profiles
 contain application settings. Preserve JSON keys, language IDs, action order and

@@ -85,7 +85,10 @@ LPENTRY ActionCopy::GetNewCopy() {
   return entryPtr;
 }
 
-BOOL ActionCopy::StartAction(const Job*) {
+BOOL ActionCopy::StartAction(const Job* job) {
+  file_ops::Operation operation(job);
+  if (!operation)
+    return FALSE;
   BOOL result = TRUE;
 
   // time of the last backup
@@ -149,6 +152,7 @@ BOOL ActionCopy::StartAction(const Job*) {
     Core()->GetMessages()->AddMessage(l_csMessage, MICON_INFO);
   }
 
+  result = result && !file_ops::Cancelled();
   if (result) {
     UpdateValues(&l_stCurrentFileTime);
   }

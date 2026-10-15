@@ -18,6 +18,11 @@ class JobsContainer {
   void FreeMemory();
   int GetSize();
   void WaitForAll();
+  void CancelAll();
+
+  static size_t WorkerLimit() {
+    return 4;
+  }
 
  protected:
 

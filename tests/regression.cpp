@@ -1745,6 +1745,114 @@ class ObservedSync : public ActionSync {
   }
 };
 
+void TestBoundedAndCancelledOperations() {
+  Job waiting;
+  std::atomic<bool> attempted(false), returned(false), accepted(false);
+  std::thread waiter;
+  bool cancelled_while_queued = false;
+  {
+    file_ops::Operation held(nullptr);
+    Check(static_cast<bool>(held), "initial file-operation lease");
+    waiter = std::thread([&] {
+      attempted = true;
+      file_ops::Operation queued(&waiting);
+      accepted = static_cast<bool>(queued);
+      returned = true;
+    });
+    while (!attempted)
+      std::this_thread::yield();
+    waiting.RequestCancel();
+    const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(2);
+    while (!returned && std::chrono::steady_clock::now() < deadline)
+      std::this_thread::yield();
+    cancelled_while_queued = returned;
+  }
+  waiter.join();
+  Check(cancelled_while_queued && !accepted, "waiting operation ignored cancellation or acquired occupied lease");
+  {
+    Job archive_job;
+    file_ops::Operation operation(&archive_job);
+    const auto probe = file_ops::CancellationProbe();
+    archive_job.RequestCancel();
+    bool cancelled = false;
+    std::thread compressor([&] {
+      cancelled = probe();
+    });
+    compressor.join();
+    Check(cancelled, "compressor thread lost captured cancellation context");
+  }
+  {
+    file_ops::Operation retry(nullptr);
+    Check(static_cast<bool>(retry), "cancelled lease blocked a later operation");
+  }
+  Schedule schedule;
+  auto* pause = new ActionPause;
+  pause->SetPause(10000);
+  schedule.GetActions()->AddEntry(pause);
+  JobsContainer jobs;
+  for (size_t i = 0; i < JobsContainer::WorkerLimit(); ++i)
+    Check(jobs.StartNew(&schedule), "bounded worker admission");
+  Check(!jobs.StartNew(&schedule) && jobs.GetSize() == static_cast<int>(JobsContainer::WorkerLimit()), "worker budget exceeded");
+  jobs.CancelAll();
+  jobs.WaitForAll();
+  jobs.FreeMemory();
+  Check(jobs.GetSize() == 0, "cancelled jobs retained queue ownership");
+  pause->SetPause(0);
+  Check(jobs.StartNew(&schedule), "worker admission did not recover");
+  jobs.WaitForAll();
+
+  const std::wstring base = FixtureDirectory((L"cancelled-files-" + std::to_wstring(GetCurrentProcessId())).c_str());
+  const file_ops::Checkpoint checkpoints[] = {file_ops::Checkpoint::scan_entry,
+                                              file_ops::Checkpoint::temporary_name,
+                                              file_ops::Checkpoint::copy_progress,
+                                              file_ops::Checkpoint::temporary_copied,
+                                              file_ops::Checkpoint::before_prune,
+                                              file_ops::Checkpoint::before_delete,
+                                              file_ops::Checkpoint::directory_unlocked};
+  for (size_t i = 0; i < _countof(checkpoints); ++i) {
+    const std::wstring root = base + L"\\" + std::to_wstring(i), source = root + L"\\source", target = root + L"\\target";
+    Check(CEFile::CreateFolder(source.c_str()) && CEFile::CreateFolder(target.c_str()), "cancel fixture directories");
+    WriteFixture(source + L"\\data.txt", "new source data");
+    WriteFixture(target + L"\\data.txt", "old backup");
+    Check(CreateDirectory((target + L"\\obsolete").c_str(), nullptr) || GetLastError() == ERROR_ALREADY_EXISTS,
+          "cancel deletion directory");
+    ObservedSync sync;
+    Job job;
+    AddBackupFolder(sync.GetSourceFolders(), source);
+    AddBackupFolder(sync.GetDestinationFolders(), target);
+    sync.observe = [&](file_ops::Checkpoint point, const std::wstring&) {
+      if (point == checkpoints[i])
+        job.RequestCancel();
+    };
+    const FILETIME progress = sync.GetTimeOfLastBackup();
+    Check(!sync.StartAction(&job) && job.IsCancelled() && BackupTicks(progress) == BackupTicks(sync.GetTimeOfLastBackup()) &&
+              CEFile::IsExist((target + L"\\obsolete").c_str()) && ReadFixture(source + L"\\data.txt") == "new source data",
+          "cancelled mirror advanced progress or pruned target");
+    if (i < 4)
+      Check(ReadFixture(target + L"\\data.txt") == "old backup", "cancelled copy published incomplete output");
+    sync.observe = nullptr;
+    Check(sync.StartAction(nullptr) && ReadFixture(target + L"\\data.txt") == "new source data" &&
+              !CEFile::IsExist((target + L"\\obsolete").c_str()),
+          "cancelled mirror could not be retried");
+  }
+  const std::wstring deletion = base + L"\\delete";
+  Check(CEFile::CreateFolder(deletion.c_str()), "cancelled Delete fixture");
+  WriteFixture(deletion + L"\\keep.txt", "source must survive");
+  Check(SetFileAttributes((deletion + L"\\keep.txt").c_str(), FILE_ATTRIBUTE_READONLY | FILE_ATTRIBUTE_HIDDEN), "cancelled attributes");
+  ObservedDelete remove;
+  Job removing;
+  AddBackupFolder(remove.GetSourceFolders(), deletion);
+  remove.observe = [&](file_ops::Checkpoint point, const std::wstring&) {
+    if (point == file_ops::Checkpoint::before_disposition)
+      removing.RequestCancel();
+  };
+  Check(!remove.StartAction(&removing) && ReadFixture(deletion + L"\\keep.txt") == "source must survive" &&
+            (GetFileAttributes((deletion + L"\\keep.txt").c_str()) & (FILE_ATTRIBUTE_READONLY | FILE_ATTRIBUTE_HIDDEN)) ==
+                (FILE_ATTRIBUTE_READONLY | FILE_ATTRIBUTE_HIDDEN),
+        "cancelled Delete changed source or lost attributes");
+  std::cout << "bounded worker admission, cancelled leases/scans/copies/pruning, ownership and retry passed\n";
+}
+
 void TestCompactManifest() {
   const std::wstring base = FixtureDirectory((L"compact-manifest-" + std::to_wstring(GetCurrentProcessId())).c_str());
   const std::wstring source = base + L"\\source", target = base + L"\\target";
@@ -3157,6 +3265,7 @@ int main() {
     TestFileSync();
     TestNativeCopySafety();
     TestDeleteIdentitySafety();
+    TestBoundedAndCancelledOperations();
     TestCompactManifest();
     BenchmarkManifestContainers();
     TestSyncFileOwnership();
