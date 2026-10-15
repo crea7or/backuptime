@@ -20,6 +20,11 @@ class Item {
   virtual ~Item();
 
   void SetFindData(WIN32_FIND_DATA* lp_stFindFileData);
+  bool CaptureSnapshot(const WIN32_FIND_DATA& expected);
+
+  const BY_HANDLE_FILE_INFORMATION* GetSnapshot() const {
+    return snapshot_valid_ ? &snapshot_ : nullptr;
+  }
 
   virtual DWORD64 GetSize() {
     return 0;
@@ -95,6 +100,8 @@ class Item {
   CString m_csName;
   CString m_csPath;
   TYPE_ITEM m_enType;
+  BY_HANDLE_FILE_INFORMATION snapshot_ = {};
+  bool snapshot_valid_ = false;
 };
 
 typedef Item* LPITEM;

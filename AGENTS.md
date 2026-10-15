@@ -54,6 +54,9 @@ progress and worker-event binding; its execution logic is in action_sync.cpp.
 Copy shares the staged native file operations and guards destination ancestors;
 validate all source/target pairs before writes. Failed actions stop the remaining
 schedule chain, including source deletion and power actions.
+Enumerated items retain no-follow identity/metadata snapshots. Delete verifies
+and pins each object, refuses read-only hard-link changes and stops on stale or
+failed input. Attribute restoration must apply to the same verified handle.
 
 User data lives in roaming AppData/CEZEO software/BackUpTime; registry profiles
 contain application settings. Preserve JSON keys, language IDs, action order and

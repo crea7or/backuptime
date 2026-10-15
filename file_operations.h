@@ -8,7 +8,15 @@
 class ItemRoot;
 
 namespace file_ops {
-enum class Checkpoint { temporary_name, temporary_copied, target_opened, before_prune, before_delete, directory_unlocked };
+enum class Checkpoint {
+  temporary_name,
+  temporary_copied,
+  target_opened,
+  before_prune,
+  before_delete,
+  directory_unlocked,
+  before_disposition
+};
 using Observer = std::function<void(Checkpoint, const std::wstring&)>;
 
 bool SameFile(const BY_HANDLE_FILE_INFORMATION& left, const BY_HANDLE_FILE_INFORMATION& right);
@@ -77,16 +85,21 @@ class ReadOnlyChange {
     SetLastError(error);
   }
 
-  bool Allow(BOOL allow) {
+  bool Allow(BOOL allow, bool deletion = false) {
     BY_HANDLE_FILE_INFORMATION info = {};
-    if (!GetFileInformationByHandle(file_, &info) || (info.dwFileAttributes & (FILE_ATTRIBUTE_DIRECTORY | FILE_ATTRIBUTE_REPARSE_POINT))) {
+    if (!GetFileInformationByHandle(file_, &info)) {
+      return false;
+    }
+    if (!deletion && (info.dwFileAttributes & (FILE_ATTRIBUTE_DIRECTORY | FILE_ATTRIBUTE_REPARSE_POINT))) {
+      SetLastError(ERROR_INVALID_DATA);
       return false;
     }
     if (!(info.dwFileAttributes & FILE_ATTRIBUTE_READONLY)) {
       return true;
     }
     // Attribute changes affect every hard link, including names in the source.
-    if (!allow || info.nNumberOfLinks != 1) {
+    if (!allow || (!(info.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) && info.nNumberOfLinks != 1)) {
+      SetLastError(ERROR_ACCESS_DENIED);
       return false;
     }
     original_ = info.dwFileAttributes;
@@ -124,7 +137,11 @@ bool Within(const std::wstring& path, const std::wstring& parent);
 std::wstring Join(const std::wstring& directory, const std::wstring& relative);
 bool OrdinaryPath(LPCWSTR value, std::wstring* path);
 bool ResolveGuarded(const std::wstring& path, ItemRoot* guards, std::wstring* canonical);
-bool ReadIdentity(const std::wstring& path, BY_HANDLE_FILE_INFORMATION* info);
+bool ReadIdentity(const std::wstring& path, BY_HANDLE_FILE_INFORMATION* info, bool allow_reparse = false);
+bool DeleteSnapshot(const std::wstring& path,
+                    const BY_HANDLE_FILE_INFORMATION& expected,
+                    BOOL read_only,
+                    const Observer& observe = Observer());
 bool Parent(const std::wstring& path, std::wstring* parent);
 bool DisjointDirectories(const std::wstring& source, const std::wstring& target);
 bool EnsureDirectory(const std::wstring& path, ItemRoot* guards);

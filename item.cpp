@@ -4,6 +4,7 @@
 #include "item.h"
 
 #include "Item_root.h"
+#include "file_operations.h"
 #include "item_folder.h"
 
 #ifdef _DEBUG
@@ -26,6 +27,16 @@ void Item::SetFindData(WIN32_FIND_DATA* lp_stFindFileData) {
   SetAttributes(lp_stFindFileData->dwFileAttributes);
   SetLastWriteTime(lp_stFindFileData->ftLastWriteTime);
   SetSize(CEHelper::MakeDword64(lp_stFindFileData->nFileSizeLow, lp_stFindFileData->nFileSizeHigh));
+}
+
+bool Item::CaptureSnapshot(const WIN32_FIND_DATA& expected) {
+  CString path;
+  GetPath(&path);
+  snapshot_valid_ = file_ops::ReadIdentity(path.GetString(), &snapshot_, true) && snapshot_.dwFileAttributes == expected.dwFileAttributes &&
+                    ((expected.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) ||
+                     (snapshot_.nFileSizeHigh == expected.nFileSizeHigh && snapshot_.nFileSizeLow == expected.nFileSizeLow &&
+                      CompareFileTime(&snapshot_.ftLastWriteTime, &expected.ftLastWriteTime) == 0));
+  return snapshot_valid_;
 }
 
 void Item::GetPath(LPSTRING lp_csString) {

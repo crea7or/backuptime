@@ -37,21 +37,18 @@ ItemFolder* ItemFolder::GetRoot() {
   }
 }
 
-BOOL ItemFolder::RemoveLocaly(BOOL l_boolRemoveReadOnly, LPACTIONDELETE /*lp_ceActionDelete*/) {
-  BOOL result = FALSE;
-  CString l_csRequest;
-  GetPath(&l_csRequest);
-
-  DWORD l_dwordAttr;
-  if (l_boolRemoveReadOnly) {
-    l_dwordAttr = CEFile::GetFileAttributes(l_csRequest);
-    if ((l_dwordAttr & FILE_ATTRIBUTE_READONLY) > 0) {
-      l_dwordAttr ^= FILE_ATTRIBUTE_READONLY;
-      CEFile::SetFileAttributes(l_csRequest, l_dwordAttr);
-    }
+BOOL ItemFolder::RemoveLocaly(BOOL read_only, LPACTIONDELETE action) {
+  CString path;
+  GetPath(&path);
+  const BY_HANDLE_FILE_INFORMATION* snapshot = GetSnapshot();
+  const BOOL result =
+      snapshot &&
+      file_ops::DeleteSnapshot(path.GetString(), *snapshot, read_only, [action](file_ops::Checkpoint point, const std::wstring& name) {
+        action->OnFileCheckpoint(point, name);
+      });
+  if (!result) {
+    CEFileError error(path);
   }
-
-  result = CEFile::RemoveFolder(l_csRequest);
   return result;
 }
 
@@ -63,6 +60,12 @@ BOOL ItemFolder::EnumLocalFolder(BOOL l_boolEnumerateSubFolders) {
   LPITEMROOT root = dynamic_cast<LPITEMROOT>(GetRoot());
   if (!root || !root->LockDirectory(l_csRequest)) {
     return FALSE;
+  }
+  if (GetSnapshot()) {
+    BY_HANDLE_FILE_INFORMATION actual = {};
+    if (!file_ops::ReadIdentity(l_csRequest.GetString(), &actual) || !file_ops::SameSnapshot(*GetSnapshot(), actual)) {
+      return FALSE;
+    }
   }
   CEHelper::CompleteSlash(&l_csRequest);
   l_csRequest += _T( "*.*" );
@@ -102,7 +105,7 @@ BOOL ItemFolder::EnumLocalFolder(BOOL l_boolEnumerateSubFolders) {
             itemPtrFolder = new ItemFolder(this);
             itemPtrFolder->SetFindData(&l_stFindFileData);
             AddItem(itemPtrFolder);
-            if (!itemPtrFolder->EnumLocalFolder()) {
+            if (!itemPtrFolder->CaptureSnapshot(l_stFindFileData) || !itemPtrFolder->EnumLocalFolder()) {
               result = FALSE;
             }
           }
@@ -116,6 +119,9 @@ BOOL ItemFolder::EnumLocalFolder(BOOL l_boolEnumerateSubFolders) {
           itemPtrFile = new ItemFile(this);
           itemPtrFile->SetFindData(&l_stFindFileData);
           AddItem(itemPtrFile);
+          if (!itemPtrFile->CaptureSnapshot(l_stFindFileData)) {
+            result = FALSE;
+          }
         }
       }
     }

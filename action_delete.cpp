@@ -84,9 +84,13 @@ BOOL ActionDelete::StartAction(const Job*) {
     l_csMessage += _T( " " ) + l_csSize;
     Core()->GetMessages()->AddMessage(l_csMessage, MICON_INFO);
 
+    if (!result) {
+      return FALSE;
+    }
+
     if (m_boolDeleteFolders) {
       if (!itemRootPtr->RemoveItemsLocaly(TYPE_ITEM_FOLDER, m_boolDeleteReadOnly, this)) {
-        result = FALSE;
+        return FALSE;
       }
     }
   }

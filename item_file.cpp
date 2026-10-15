@@ -114,28 +114,23 @@ BOOL ItemFile::ActionZip(const LP7ZIP lp_ce7ZipFile, LPACTION7ZIP lp_ceAction) {
 }
 
 BOOL ItemFile::RemoveLocaly(BOOL l_boolRemoveReadOnly, LPACTIONDELETE lp_ceActionDelete) {
-  BOOL result;
-  CString l_csFullFileName;
-  GetPath(&l_csFullFileName);
-  DWORD l_dwordAttr;
-  if (l_boolRemoveReadOnly) {
-    l_dwordAttr = CEFile::GetFileAttributes(l_csFullFileName);
-    if ((l_dwordAttr & FILE_ATTRIBUTE_READONLY) > 0) {
-      l_dwordAttr ^= FILE_ATTRIBUTE_READONLY;
-      CEFile::SetFileAttributes(l_csFullFileName, l_dwordAttr);
-    }
-  }
-
-  DWORD64 l_dword64Size = 0;
-  CEFile::GetLength(l_csFullFileName, &l_dword64Size);
-  result = CEFile::Remove(l_csFullFileName);
-
+  CString path;
+  GetPath(&path);
+  const BY_HANDLE_FILE_INFORMATION* snapshot = GetSnapshot();
+  const DWORD64 l_dword64Size = snapshot ? (DWORD64(snapshot->nFileSizeHigh) << 32) | snapshot->nFileSizeLow : 0;
+  const BOOL result =
+      snapshot &&
+      file_ops::DeleteSnapshot(
+          path.GetString(), *snapshot, l_boolRemoveReadOnly, [lp_ceActionDelete](file_ops::Checkpoint point, const std::wstring& name) {
+            lp_ceActionDelete->OnFileCheckpoint(point, name);
+          });
   // stats
   if (result) {
     lp_ceActionDelete->CountFileCopied();
     lp_ceActionDelete->AddCopiedSize(l_dword64Size);
   } else {
     lp_ceActionDelete->CountFileNotCopied();
+    CEFileError error(path);
   }
   // stats
 

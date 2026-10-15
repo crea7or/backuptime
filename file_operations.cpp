@@ -35,7 +35,9 @@ bool SameFile(const BY_HANDLE_FILE_INFORMATION& left, const BY_HANDLE_FILE_INFOR
 
 bool SetAttributes(HANDLE file, DWORD attributes) {
   FILE_BASIC_INFO basic = {};
-  basic.FileAttributes = attributes ? attributes : FILE_ATTRIBUTE_NORMAL;
+  const DWORD writable = attributes & ~(FILE_ATTRIBUTE_DIRECTORY | FILE_ATTRIBUTE_REPARSE_POINT | FILE_ATTRIBUTE_SPARSE_FILE |
+                                        FILE_ATTRIBUTE_COMPRESSED | FILE_ATTRIBUTE_ENCRYPTED);
+  basic.FileAttributes = writable ? writable : FILE_ATTRIBUTE_NORMAL;
   return SetFileInformationByHandle(file, FileBasicInfo, &basic, sizeof(basic)) != FALSE;
 }
 
@@ -234,7 +236,7 @@ bool ResolveGuarded(const std::wstring& path, ItemRoot* guards, std::wstring* ca
   }
 }
 
-bool ReadIdentity(const std::wstring& path, BY_HANDLE_FILE_INFORMATION* info) {
+bool ReadIdentity(const std::wstring& path, BY_HANDLE_FILE_INFORMATION* info, bool allow_reparse) {
   FileHandle file(CreateFile(path.c_str(),
                              FILE_READ_ATTRIBUTES,
                              FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
@@ -245,10 +247,39 @@ bool ReadIdentity(const std::wstring& path, BY_HANDLE_FILE_INFORMATION* info) {
   if (file.get() == INVALID_HANDLE_VALUE || !GetFileInformationByHandle(file.get(), info)) {
     return false;
   }
-  if ((info->dwFileAttributes & FILE_ATTRIBUTE_REPARSE_POINT) || !(info->nFileIndexHigh || info->nFileIndexLow)) {
+  if ((!allow_reparse && (info->dwFileAttributes & FILE_ATTRIBUTE_REPARSE_POINT)) || !(info->nFileIndexHigh || info->nFileIndexLow)) {
     SetLastError(ERROR_INVALID_DATA);
     return false;
   }
+  return true;
+}
+
+bool DeleteSnapshot(const std::wstring& path, const BY_HANDLE_FILE_INFORMATION& expected, BOOL read_only, const Observer& observe) {
+  FileHandle file(CreateFile(path.c_str(),
+                             DELETE | FILE_READ_DATA | FILE_READ_ATTRIBUTES | (read_only ? FILE_WRITE_ATTRIBUTES : 0),
+                             FILE_SHARE_READ,
+                             nullptr,
+                             OPEN_EXISTING,
+                             FILE_FLAG_BACKUP_SEMANTICS | FILE_FLAG_OPEN_REPARSE_POINT,
+                             nullptr));
+  BY_HANDLE_FILE_INFORMATION actual = {};
+  if (file.get() == INVALID_HANDLE_VALUE || !GetFileInformationByHandle(file.get(), &actual)) {
+    return false;
+  }
+  if (!SameSnapshot(expected, actual)) {
+    SetLastError(ERROR_FILE_INVALID);
+    return false;
+  }
+  ReadOnlyChange change(file.get());
+  Notify(observe, Checkpoint::target_opened, path);
+  if (!change.Allow(read_only, true)) {
+    return false;
+  }
+  Notify(observe, Checkpoint::before_disposition, path);
+  if (!DeleteOpened(file.get())) {
+    return false;
+  }
+  change.Commit();
   return true;
 }
 

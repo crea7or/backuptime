@@ -2,6 +2,7 @@
 #pragma once
 
 #include "action.h"
+#include "file_operations.h"
 
 class ActionDelete : public Action {
  public:
@@ -48,6 +49,9 @@ class ActionDelete : public Action {
 
   virtual bool Save(picojson::object& entryObject);
   virtual bool Load(picojson::object& entryObject);
+
+  virtual void OnFileCheckpoint(file_ops::Checkpoint, const std::wstring&) {
+  }
 
  protected:
 

@@ -157,7 +157,7 @@ BOOL ItemRoot::SetUp(LPFOLDER folder, BOOL enumerate) {
       child->SetFindData(&status);
       child->SetName(path.substr(slash + 1).c_str());
       AddItem(child);
-      ready_ = child->EnumLocalFolder(folder->GetSubFolders());
+      ready_ = child->CaptureSnapshot(status) && child->EnumLocalFolder(folder->GetSubFolders());
     } else {
       ready_ = EnumLocalFolder(folder->GetSubFolders());
     }
@@ -172,7 +172,7 @@ BOOL ItemRoot::SetUp(LPFOLDER folder, BOOL enumerate) {
     file->SetFindData(&status);
     file->SetName(path.substr(slash + 1).c_str());
     AddItem(file);
-    ready_ = TRUE;
+    ready_ = file->CaptureSnapshot(status);
   }
   return ready_;
 }
@@ -206,15 +206,17 @@ BOOL ItemRoot::RemoveItemsLocaly(const TYPE_ITEM entryType, BOOL l_boolRemoveRea
   while (l_intCount > 0) {
     l_intCount--;
     if (items_[l_intCount]->GetType() == entryType) {
+      CString path;
+      items_[l_intCount]->GetPath(&path);
+      lp_ceActionDelete->OnFileCheckpoint(file_ops::Checkpoint::before_delete, path.GetString());
       if (entryType == TYPE_ITEM_FOLDER) {
-        CString path;
-        items_[l_intCount]->GetPath(&path);
         // Parent handles remain held. Removing a replaced final junction removes
         // the link itself; no further traversal occurs after releasing this leaf.
         UnlockDirectory(path);
+        lp_ceActionDelete->OnFileCheckpoint(file_ops::Checkpoint::directory_unlocked, path.GetString());
       }
       if (!items_[l_intCount]->RemoveLocaly(l_boolRemoveReadOnly, lp_ceActionDelete)) {
-        result = FALSE;
+        return FALSE;
       }
     }
   };

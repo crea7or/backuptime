@@ -1405,6 +1405,116 @@ void TestUiAndActions() {
                "Unicode text passed\n";
 }
 
+class ObservedDelete : public ActionDelete {
+ public:
+
+  std::function<void(file_ops::Checkpoint, const std::wstring&)> observe;
+
+  void OnFileCheckpoint(file_ops::Checkpoint point, const std::wstring& path) override {
+    if (observe) {
+      observe(point, path);
+    }
+  }
+};
+
+void TestDeleteIdentitySafety() {
+  const std::wstring base =
+      FixtureDirectory((L"safe-delete-" + std::to_wstring(GetCurrentProcessId()) + L"-" + std::to_wstring(GetTickCount())).c_str());
+  for (int scenario = 0; scenario < 7; ++scenario) {
+    const std::wstring root = base + L"\\" + std::to_wstring(scenario);
+    Check(CEFile::CreateFolder(root.c_str()), "safe delete directory");
+    const std::wstring selected = root + L"\\z-candidate";
+    if (scenario == 2) {
+      Check(CreateDirectory(selected.c_str(), nullptr), "safe delete child directory");
+    } else {
+      WriteFixture(selected, "original candidate");
+    }
+    WriteFixture(root + L"\\a-retain.txt", "stop after failure");
+    if (scenario == 3 || scenario == 4 || scenario == 5 || scenario == 6) {
+      Check(SetFileAttributes(selected.c_str(), FILE_ATTRIBUTE_READONLY | FILE_ATTRIBUTE_HIDDEN), "safe delete readonly fixture");
+    }
+    std::wstring peer = base + L"\\peer.txt";
+    if (scenario == 3) {
+      Check(CreateHardLink(peer.c_str(), selected.c_str(), nullptr), "delete peer fixture");
+    }
+    ObservedDelete remove;
+    AddBackupFolder(remove.GetSourceFolders(), root);
+    bool visited = false;
+    remove.observe = [&](file_ops::Checkpoint point, const std::wstring& path) {
+      if (visited || path != selected) {
+        return;
+      }
+      if (point == file_ops::Checkpoint::before_delete && (scenario == 0 || scenario == 1)) {
+        visited = true;
+        if (scenario == 0) {
+          Check(DeleteFile(path.c_str()), "delete replacement fixture");
+        }
+        WriteFixture(path, "new file after enumeration must survive");
+      } else if (point == file_ops::Checkpoint::directory_unlocked && scenario == 2) {
+        visited = true;
+        Check(RemoveDirectory(path.c_str()) && CreateDirectory(path.c_str(), nullptr), "delete directory replacement fixture");
+      } else if (point == file_ops::Checkpoint::before_disposition && (scenario == 5 || scenario == 6)) {
+        visited = true;
+        if (scenario == 6) {
+          throw std::runtime_error("injected delete interruption");
+        }
+        // Metadata-only operations can still change this pinned file's flags.
+        // Force disposition to fail after the app cleared read-only.
+        Check(SetFileAttributes(path.c_str(), FILE_ATTRIBUTE_READONLY), "force disposition failure");
+      }
+    };
+    const HANDLE locked =
+        scenario == 4 ? CreateFile(selected.c_str(), GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE, nullptr, OPEN_EXISTING, 0, nullptr)
+                      : INVALID_HANDLE_VALUE;
+    Check(scenario != 4 || locked != INVALID_HANDLE_VALUE, "safe delete lock");
+    bool succeeded = false, interrupted = false;
+    try {
+      succeeded = remove.StartAction(nullptr) != FALSE;
+    } catch (const std::runtime_error&) {
+      if (scenario != 6) {
+        throw;
+      }
+      interrupted = true;
+    }
+    if (locked != INVALID_HANDLE_VALUE) {
+      CloseHandle(locked);
+    }
+    Check(!succeeded && interrupted == (scenario == 6) && CEFile::IsExist(selected.c_str()),
+          ("unsafe deletion accepted: " + std::to_string(scenario)).c_str());
+    if (scenario != 2) {
+      Check(ReadFixture(root + L"\\a-retain.txt") == "stop after failure", "delete continued after stale/failed file");
+    }
+    if (scenario >= 3) {
+      Check((GetFileAttributes(selected.c_str()) & (FILE_ATTRIBUTE_READONLY | FILE_ATTRIBUTE_HIDDEN)) ==
+                (FILE_ATTRIBUTE_READONLY | FILE_ATTRIBUTE_HIDDEN),
+            "failed delete lost original attributes");
+    }
+    if (scenario == 3) {
+      Check(ReadFixture(peer) == "original candidate" && (GetFileAttributes(peer.c_str()) & FILE_ATTRIBUTE_READONLY),
+            "delete changed a hardlink peer");
+    }
+  }
+  const std::wstring good = base + L"\\good";
+  Check(CEFile::CreateFolder((good + L"\\empty").c_str()), "successful readonly delete directories");
+  WriteFixture(good + L"\\file.txt", "delete this");
+  WriteFixture(base + L"\\writable-peer.txt", "keep this peer");
+  Check(CreateHardLink((good + L"\\writable-link.txt").c_str(), (base + L"\\writable-peer.txt").c_str(), nullptr),
+        "writable delete hardlink");
+  Check(SetFileAttributes((good + L"\\file.txt").c_str(), FILE_ATTRIBUTE_READONLY) &&
+            SetFileAttributes((good + L"\\empty").c_str(), FILE_ATTRIBUTE_READONLY),
+        "successful readonly flags");
+  ActionDelete remove;
+  AddBackupFolder(remove.GetSourceFolders(), good);
+  remove.SetOptionDeleteReadOnly(FALSE);
+  Check(!remove.StartAction(nullptr) && (GetFileAttributes((good + L"\\file.txt").c_str()) & FILE_ATTRIBUTE_READONLY),
+        "disabled readonly deletion changed protected file");
+  remove.SetOptionDeleteReadOnly(TRUE);
+  Check(remove.StartAction(nullptr) && !CEFile::IsExist((good + L"\\file.txt").c_str()) && !CEFile::IsExist((good + L"\\empty").c_str()),
+        "successful readonly deletion failed");
+  Check(ReadFixture(base + L"\\writable-peer.txt") == "keep this peer", "writable hardlink deletion changed its peer");
+  std::cout << "Delete stale files/directories, hardlinks, failed/exception attributes and successful readonly removal passed\n";
+}
+
 class ObservedCopy : public ActionCopy {
  public:
 
@@ -2602,6 +2712,7 @@ int main() {
     TestUiAndActions();
     TestFileSync();
     TestNativeCopySafety();
+    TestDeleteIdentitySafety();
     TestSyncFileOwnership();
     TestSyncPruningSafety();
     TestSyncOptionsAndEditing();
