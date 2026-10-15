@@ -130,7 +130,8 @@ void ActionsContainer::StartActions(const Job* jobPtr) {
   uint32_t errors = 0;
   while (actionPtr != NULL) {
     const auto action_start = std::chrono::steady_clock::now();
-    if (actionPtr->StartAction(jobPtr)) {
+    const BOOL succeeded = actionPtr->StartAction(jobPtr);
+    if (succeeded) {
       entryType = MICON_DONE;
       Core()->GetLanguage()->GetString(0x00, 0x14, &l_csTemp);
     } else {
@@ -147,6 +148,11 @@ void ActionsContainer::StartActions(const Job* jobPtr) {
     l_csString.Format(l_csTemp, actionPtr->GetAlias(), l_csTempT.GetString());
     Core()->GetMessages()->AddMessage(l_csString, MICON_INFO);
 
+    if (!succeeded) {
+      Core()->GetLanguage()->GetString(0x00, 0x35, &l_csString);
+      Core()->GetMessages()->AddMessage(l_csString, MICON_WARNING);
+      break;
+    }
     actionPtr = dynamic_cast<LPACTION>(GetNextEntry());
   };
 

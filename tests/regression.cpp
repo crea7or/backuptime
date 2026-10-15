@@ -874,6 +874,72 @@ void CheckUnchangedProgress(AdvancedFilter* filter, const FILETIME& time) {
         "failed backup advanced time/count/full progress");
 }
 
+class CountingResultAction : public ActionPause {
+ public:
+
+  CountingResultAction(std::shared_ptr<int> calls, BOOL result) : calls_(calls), result_(result) {
+  }
+
+  LPENTRY GetNewCopy() override {
+    return new CountingResultAction(*this);
+  }
+
+  BOOL StartAction(const Job*) override {
+    ++*calls_;
+    return result_;
+  }
+
+ private:
+
+  std::shared_ptr<int> calls_;
+  BOOL result_;
+};
+
+void TestActionFailureChain() {
+  const std::wstring base =
+      FixtureDirectory((L"failure-chain-" + std::to_wstring(GetCurrentProcessId()) + L"-" + std::to_wstring(GetTickCount())).c_str());
+  for (int scenario = 0; scenario < 3; ++scenario) {
+    const std::wstring source = base + L"\\" + std::to_wstring(scenario) + L"\\source";
+    const std::wstring target = base + L"\\" + std::to_wstring(scenario) + L"\\target";
+    Check(CEFile::CreateFolder(source.c_str()) && CEFile::CreateFolder(target.c_str()), "failure chain roots");
+    WriteFixture(source + L"\\payload.txt", "new source data");
+    WriteFixture(target + L"\\payload.txt", "old backup");
+    ContextSchedule schedule;
+    auto* copy = new ActionCopy;
+    AddBackupFolder(copy->GetSourceFolders(), scenario == 1 ? source + L"\\missing" : source);
+    AddBackupFolder(copy->GetDestinationFolders(), target);
+    auto* remove = new ActionDelete;
+    AddBackupFolder(remove->GetSourceFolders(), source);
+    schedule.GetActions()->AddEntry(copy);
+    schedule.GetActions()->AddEntry(remove);
+    Job job;
+    job.SetSchedule(&schedule);
+    const HANDLE locked =
+        scenario == 0 ? CreateFile((target + L"\\payload.txt").c_str(), GENERIC_READ, FILE_SHARE_READ, nullptr, OPEN_EXISTING, 0, nullptr)
+                      : INVALID_HANDLE_VALUE;
+    Check(scenario != 0 || locked != INVALID_HANDLE_VALUE, "failure chain target lock");
+    job.StartActions();
+    if (locked != INVALID_HANDLE_VALUE) {
+      CloseHandle(locked);
+    }
+    Check(
+        scenario == 2 ? !CEFile::IsExist((source + L"\\payload.txt").c_str()) : ReadFixture(source + L"\\payload.txt") == "new source data",
+        "failed copy permitted source deletion");
+    Check(ReadFixture(target + L"\\payload.txt") == (scenario == 2 ? "new source data" : "old backup"), "failure-chain destination result");
+  }
+  for (BOOL succeed : {FALSE, TRUE}) {
+    ContextSchedule schedule;
+    auto first = std::make_shared<int>(0), second = std::make_shared<int>(0);
+    schedule.GetActions()->AddEntry(new CountingResultAction(first, succeed));
+    schedule.GetActions()->AddEntry(new CountingResultAction(second, TRUE));
+    Job job;
+    job.SetSchedule(&schedule);
+    job.StartActions();
+    Check(*first == 1 && *second == (succeed ? 1 : 0), "action-chain failure did not stop later actions");
+  }
+  std::cout << "failed backup suppresses later deletion/actions; successful copy-delete chains still run\n";
+}
+
 class ControlledArchive : public Action7zip {
  public:
 
@@ -2400,6 +2466,7 @@ int main() {
     TestCustomPaths();
     TestSafeTraversal();
     TestBackupResults();
+    TestActionFailureChain();
     TestArchiveIsolation();
     TestUpdaterAndHttp();
     TestUiAndActions();
