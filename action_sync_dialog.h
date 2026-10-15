@@ -35,4 +35,6 @@ class ActionSyncDialog : public ActionDialog {
   BOOL only_changed_;
   BOOL delete_extra_;
   BOOL read_only_;
+  BOOL verify_;
+  BOOL allow_decrypted_;
 };

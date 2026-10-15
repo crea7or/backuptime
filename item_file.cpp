@@ -34,14 +34,16 @@ BOOL ItemFile::ActionCopy(ItemRoot* destination, LPACTIONCOPY action) {
                       file_ops::CopyRegular(
                           source_path.GetString(),
                           target_path.GetString(),
-                          nullptr,
+                          GetSnapshot(),
                           action->GetOptionOnlyNewAndModified() && !action->DoFullBackup(),
                           TRUE,
                           destination,
                           [action](file_ops::Checkpoint point, const std::wstring& path) {
                             action->OnFileCheckpoint(point, path);
                           },
-                          true);
+                          true,
+                          action->GetVerifyContents() != FALSE,
+                          action->GetAllowDecryptedDestination() != FALSE);
   if (result) {
     action->CountFileCopied();
     action->AddCopiedSize((uint64_t(source.nFileSizeHigh) << 32) | source.nFileSizeLow);

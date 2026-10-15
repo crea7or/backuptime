@@ -207,7 +207,9 @@ bool CopyRegular(const std::wstring& source,
                  BOOL read_only,
                  ItemRoot* guards,
                  const Observer& observe,
-                 bool preserve_links = false);
+                 bool preserve_links = false,
+                 bool verify_contents = false,
+                 bool allow_decrypted = true);
 
 // Exclusive, retained output handle for generated files and no-follow links.
 class StagedFile {

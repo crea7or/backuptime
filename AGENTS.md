@@ -70,6 +70,11 @@ Retain at most one duplicate native copy stream after flushing/closing completed
 streams. Directory guards use a per-thread ledger with a 16384-handle ceiling;
 reserve before opening/creating, release with the handle and fail on exhaustion.
 Never drop required guards to continue a transfer after hitting a resource limit.
+Copy/Sync optionally verify contents before skipping equal size/time files;
+named streams force a complete native recopy in verification mode. New actions
+disallow unencrypted EFS fallback; legacy loads retain their previous setting.
+Keep these policies through cloning/JSON/editors. Plan 30 records fidelity limits
+and the pending VSS design; current backups do not coordinate application writers.
 
 User data lives in roaming AppData/CEZEO software/BackUpTime; registry profiles
 contain application settings. Preserve JSON keys, language IDs, action order and

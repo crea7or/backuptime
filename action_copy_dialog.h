@@ -21,6 +21,8 @@ class ActionCopyDialog : public ActionDialog {
   CEListCtrl m_ctrlListSource;
   CEListCtrl m_ctrlListDestination;
   BOOL m_boolOnlyNewModified;
+  BOOL verify_;
+  BOOL allow_decrypted_;
   DWORD m_dwordFullEveryValue;
   //}}AFX_DATA
 

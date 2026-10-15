@@ -183,9 +183,9 @@ class TemporaryCopy {
     SetLastError(error);
   }
 
-  bool Copy(const std::wstring& source) {
-    const BOOL copied = CopyFileEx(
-        source.c_str(), path_.c_str(), Progress, this, nullptr, COPY_FILE_FAIL_IF_EXISTS | COPY_FILE_ALLOW_DECRYPTED_DESTINATION);
+  bool Copy(const std::wstring& source, bool allow_decrypted) {
+    const DWORD flags = COPY_FILE_FAIL_IF_EXISTS | (allow_decrypted ? COPY_FILE_ALLOW_DECRYPTED_DESTINATION : 0);
+    const BOOL copied = CopyFileEx(source.c_str(), path_.c_str(), Progress, this, nullptr, flags);
     const bool flushed = CloseStreams(true);
     return copied != FALSE && identified_ && flushed;
   }
@@ -643,6 +643,42 @@ bool CopyLink(HANDLE source,
   return output.Publish(target, guards, read_only, observe);
 }
 
+// A verified skip must also account for named streams. If either file has
+// streams (or a provider cannot enumerate them), recopy the complete file with
+// CopyFileEx instead of declaring equal from only its primary data stream.
+bool OnlyPrimaryStream(const std::wstring& path) {
+  WIN32_FIND_STREAM_DATA data = {};
+  const HANDLE find = FindFirstStreamW(path.c_str(), FindStreamInfoStandard, &data, 0);
+  if (find == INVALID_HANDLE_VALUE)
+    return false;
+  const bool primary = wcscmp(data.cStreamName, L"::$DATA") == 0;
+  const BOOL another = FindNextStreamW(find, &data);
+  const DWORD error = GetLastError();
+  FindClose(find);
+  return primary && !another && error == ERROR_HANDLE_EOF;
+}
+
+bool EqualContents(HANDLE source, const std::wstring& source_path, const std::wstring& target, const BY_HANDLE_FILE_INFORMATION& expected) {
+  FileHandle file(CreateFile(target.c_str(), GENERIC_READ, FILE_SHARE_READ, nullptr, OPEN_EXISTING, FILE_FLAG_OPEN_REPARSE_POINT, nullptr));
+  BY_HANDLE_FILE_INFORMATION actual = {};
+  if (file.get() == INVALID_HANDLE_VALUE || !GetFileInformationByHandle(file.get(), &actual) || !SameSnapshot(expected, actual) ||
+      actual.nNumberOfLinks != 1 || (actual.dwFileAttributes & (FILE_ATTRIBUTE_DIRECTORY | FILE_ATTRIBUTE_REPARSE_POINT)) ||
+      !OnlyPrimaryStream(source_path) || !OnlyPrimaryStream(target))
+    return false;
+  std::vector<BYTE> left(64 * 1024), right(left.size());
+  for (;;) {
+    if (Cancelled())
+      return false;
+    DWORD read_left = 0, read_right = 0;
+    if (!ReadFile(source, left.data(), static_cast<DWORD>(left.size()), &read_left, nullptr) ||
+        !ReadFile(file.get(), right.data(), static_cast<DWORD>(right.size()), &read_right, nullptr) || read_left != read_right ||
+        memcmp(left.data(), right.data(), read_left) != 0)
+      return false;
+    if (!read_left)
+      return true;
+  }
+}
+
 bool CopyRegular(const std::wstring& source,
                  const std::wstring& target,
                  const BY_HANDLE_FILE_INFORMATION* expected,
@@ -650,7 +686,9 @@ bool CopyRegular(const std::wstring& source,
                  BOOL read_only,
                  ItemRoot* guards,
                  const Observer& observe,
-                 bool preserve_links) {
+                 bool preserve_links,
+                 bool verify_contents,
+                 bool allow_decrypted) {
   FileHandle input(
       CreateFile(source.c_str(), GENERIC_READ, FILE_SHARE_READ, nullptr, OPEN_EXISTING, FILE_FLAG_OPEN_REPARSE_POINT, nullptr));
   BY_HANDLE_FILE_INFORMATION info = {};
@@ -665,7 +703,8 @@ bool CopyRegular(const std::wstring& source,
     BY_HANDLE_FILE_INFORMATION existing = {};
     if (ReadIdentity(target, &existing) && existing.nNumberOfLinks == 1 && !(existing.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) &&
         existing.nFileSizeHigh == info.nFileSizeHigh && existing.nFileSizeLow == info.nFileSizeLow &&
-        CompareFileTime(&existing.ftLastWriteTime, &info.ftLastWriteTime) == 0) {
+        CompareFileTime(&existing.ftLastWriteTime, &info.ftLastWriteTime) == 0 &&
+        (!verify_contents || EqualContents(input.get(), source, target, existing))) {
       return true;
     }
   }
@@ -675,7 +714,7 @@ bool CopyRegular(const std::wstring& source,
   }
   Notify(observe, Checkpoint::temporary_name, temporary);
   TemporaryCopy copy(temporary, observe);
-  if (Cancelled() || !copy.Copy(source)) {
+  if (Cancelled() || !copy.Copy(source, allow_decrypted)) {
     return false;
   }
   Notify(observe, Checkpoint::temporary_copied, temporary);

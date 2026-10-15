@@ -43,8 +43,8 @@ BOOL CEResizeDialog::OnInitDialog() {
     if (mp_stWindowSettings->m_byteValid > 0) {
       MoveWindow(mp_stWindowSettings->m_intXpos,
                  mp_stWindowSettings->m_intYpos,
-                 mp_stWindowSettings->m_intXwidth,
-                 mp_stWindowSettings->m_intYheight,
+                 std::max(m_intMinWidth, mp_stWindowSettings->m_intXwidth),
+                 std::max(m_intMinHeight, mp_stWindowSettings->m_intYheight),
                  FALSE);
     }
   }

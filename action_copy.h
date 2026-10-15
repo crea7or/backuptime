@@ -45,6 +45,22 @@ class ActionCopy : public Action, public AdvancedFilter {
   virtual void OnFileCheckpoint(file_ops::Checkpoint, const std::wstring&) {
   }
 
+  BOOL GetVerifyContents() const {
+    return verify_contents_;
+  }
+
+  void SetVerifyContents(BOOL value) {
+    verify_contents_ = value;
+  }
+
+  BOOL GetAllowDecryptedDestination() const {
+    return allow_decrypted_;
+  }
+
+  void SetAllowDecryptedDestination(BOOL value) {
+    allow_decrypted_ = value;
+  }
+
  protected:
 
 
@@ -56,6 +72,8 @@ class ActionCopy : public Action, public AdvancedFilter {
 
   FoldersContainer m_ceSourceFolders;
   FoldersContainer m_ceDestinationFolders;
+  BOOL verify_contents_ = FALSE;
+  BOOL allow_decrypted_ = FALSE;
 };
 
 typedef ActionCopy* LPACTIONCOPY;

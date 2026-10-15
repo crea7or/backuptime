@@ -39,6 +39,8 @@ DWORD controls[] = {0x4000, IDC_10_STATIC_00,
                     0x4005, IDC_40_READ_ONLY,
                     0x4006, IDC_40_EXPLANATION,
                     0x4007, IDC_10_BUTTON_HELP,
+                    0x4008, IDC_COPY_VERIFY,
+                    0x4009, IDC_COPY_ALLOW_DECRYPTED,
                     0};
 }  // namespace
 
@@ -47,7 +49,9 @@ ActionSyncDialog::ActionSyncDialog(ActionSync* action, CWnd* parent)
       action_(action),
       only_changed_(action->GetOptionOnlyNewAndModified()),
       delete_extra_(action->GetDeleteExtra()),
-      read_only_(action->GetReplaceReadOnly()) {
+      read_only_(action->GetReplaceReadOnly()),
+      verify_(action->GetVerifyContents()),
+      allow_decrypted_(action->GetAllowDecryptedDestination()) {
   SetWindowSettingsStructure(&Core()->GetWindowsSet()->sync_editor);
 }
 
@@ -58,6 +62,8 @@ void ActionSyncDialog::DoDataExchange(CDataExchange* data) {
   DDX_Check(data, IDC_10_CHECK_ONLY_NEW_MODIFIED, only_changed_);
   DDX_Check(data, IDC_40_DELETE_EXTRA, delete_extra_);
   DDX_Check(data, IDC_40_READ_ONLY, read_only_);
+  DDX_Check(data, IDC_COPY_VERIFY, verify_);
+  DDX_Check(data, IDC_COPY_ALLOW_DECRYPTED, allow_decrypted_);
 }
 
 BEGIN_MESSAGE_MAP(ActionSyncDialog, ActionDialog)
@@ -172,6 +178,8 @@ void ActionSyncDialog::OnOK() {
   action_->SetOptionOnlyNewAndModified(only_changed_);
   action_->SetDeleteExtra(delete_extra_);
   action_->SetReplaceReadOnly(read_only_);
+  action_->SetVerifyContents(verify_);
+  action_->SetAllowDecryptedDestination(allow_decrypted_);
   ActionDialog::OnOK();
 }
 

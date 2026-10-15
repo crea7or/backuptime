@@ -222,7 +222,10 @@ bool Synchronize(ActionSync* action,
                                       !action->DoFullBackup(),
                                       action->GetReplaceReadOnly(),
                                       &target_guards,
-                                      observe)) {
+                                      observe,
+                                      false,
+                                      action->GetVerifyContents() != FALSE,
+                                      action->GetAllowDecryptedDestination() != FALSE)) {
       success = false;
     }
   }

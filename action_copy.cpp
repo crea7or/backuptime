@@ -32,6 +32,8 @@ ActionCopy& ActionCopy::operator=(const ActionCopy& actionObject) {
   Entry::operator=(actionObject);
   AdvancedFilter::operator=(actionObject);
   m_boolUnusedOption = actionObject.m_boolUnusedOption;
+  verify_contents_ = actionObject.verify_contents_;
+  allow_decrypted_ = actionObject.allow_decrypted_;
   m_dword64CopiedFiles = 0;
   m_dword64NotCopiedFiles = 0;
   m_dword64CopiedSize = 0;
@@ -57,11 +59,15 @@ bool ActionCopy::Save(picojson::object& entryObject) {
   if (!m_ceDestinationFolders.Save(entryObject, "destination_folders")) {
     return false;
   }
+  entryObject["copy_verify_contents"] = picojson::value(verify_contents_ != FALSE);
+  entryObject["copy_allow_decrypted_destination"] = picojson::value(allow_decrypted_ != FALSE);
 
   return true;
 }
 
 bool ActionCopy::Load(picojson::object& entryObject) {
+  if (!picojson::ValidateEntryFields(entryObject))
+    return false;
   if (!Action::Load(entryObject)) {
     return false;
   }
@@ -75,6 +81,9 @@ bool ActionCopy::Load(picojson::object& entryObject) {
   if (!m_ceDestinationFolders.Load(entryObject, "destination_folders")) {
     return false;
   }
+  verify_contents_ = picojson::getBool(entryObject, "copy_verify_contents", false);
+  // Preserve the historical behavior only when loading an older saved action.
+  allow_decrypted_ = picojson::getBool(entryObject, "copy_allow_decrypted_destination", true);
 
   return true;
 }

@@ -19,6 +19,7 @@
 #include "CEUpdaterService.h"
 #include "action_7zip.h"
 #include "action_copy.h"
+#include "action_copy_dialog.h"
 #include "action_delete.h"
 #include "action_execute.h"
 #include "action_pause.h"
@@ -2690,6 +2691,134 @@ void TestFileSync() {
   std::cout << "one-way sync mirrors, scope/options, atomic hardlink safety, failures, JSON/jobs and hidden editor passed\n";
 }
 
+class HiddenCopyFidelityDialog : public ActionCopyDialog {
+ public:
+
+  explicit HiddenCopyFidelityDialog(ActionCopy* action) : ActionCopyDialog(action) {
+  }
+
+  void Apply() {
+    OnOK();
+  }
+};
+
+void MatchWriteTime(const std::wstring& source, const std::wstring& target) {
+  BY_HANDLE_FILE_INFORMATION info = {};
+  Check(file_ops::ReadIdentity(source, &info), "verification source time");
+  const HANDLE file = CreateFile(target.c_str(), FILE_WRITE_ATTRIBUTES, FILE_SHARE_READ, nullptr, OPEN_EXISTING, 0, nullptr);
+  const BOOL set = file != INVALID_HANDLE_VALUE && SetFileTime(file, nullptr, nullptr, &info.ftLastWriteTime);
+  if (file != INVALID_HANDLE_VALUE)
+    CloseHandle(file);
+  Check(set, "verification same-time fixture");
+}
+
+void TestFileFidelityOptions() {
+  ActionCopy defaults;
+  Check(!defaults.GetVerifyContents() && !defaults.GetAllowDecryptedDestination(), "new copy encryption defaults");
+  picojson::object saved;
+  Check(defaults.Save(saved), "fidelity defaults save");
+  saved.erase("copy_verify_contents");
+  saved.erase("copy_allow_decrypted_destination");
+  ActionCopy legacy;
+  Check(legacy.Load(saved) && !legacy.GetVerifyContents() && legacy.GetAllowDecryptedDestination(), "legacy copy behavior changed");
+  saved["copy_verify_contents"] = picojson::value("yes");
+  Check(!legacy.Load(saved), "invalid verification setting accepted");
+
+  const std::wstring base = FixtureDirectory((L"fidelity-" + std::to_wstring(GetCurrentProcessId())).c_str());
+  const std::wstring source = base + L"\\source", target = base + L"\\target";
+  Check(CEFile::CreateFolder(source.c_str()), "fidelity source root");
+  WriteFixture(source + L"\\data.bin", std::string(200000, 's'));
+  ActionSync sync;
+  AddBackupFolder(sync.GetSourceFolders(), source);
+  AddBackupFolder(sync.GetDestinationFolders(), target);
+  Check(sync.StartAction(nullptr), "fidelity initial copy");
+  WriteFixture(target + L"\\data.bin", std::string(200000, 'x'));
+  MatchWriteTime(source + L"\\data.bin", target + L"\\data.bin");
+  Check(sync.StartAction(nullptr) && ReadFixture(target + L"\\data.bin") == std::string(200000, 'x'),
+        "metadata-only incremental behavior changed");
+  sync.SetVerifyContents(TRUE);
+  Check(sync.StartAction(nullptr) && ReadFixture(target + L"\\data.bin") == std::string(200000, 's'),
+        "content verification missed same-size/time target changes");
+  int staged = 0;
+  ObservedSync unchanged;
+  unchanged.ActionSync::operator=(sync);
+  unchanged.observe = [&](file_ops::Checkpoint point, const std::wstring&) {
+    if (point == file_ops::Checkpoint::temporary_name)
+      ++staged;
+  };
+  Check(unchanged.StartAction(nullptr) && staged == 0, "equal verified file was unnecessarily recopied");
+  WriteFixture(source + L"\\data.bin:metadata", "source stream");
+  WriteFixture(target + L"\\data.bin:metadata", "tampered stream");
+  WriteFixture(target + L"\\data.bin:extra", "target only stream");
+  MatchWriteTime(source + L"\\data.bin", target + L"\\data.bin");
+  Check(sync.StartAction(nullptr) && ReadFixture(target + L"\\data.bin:metadata") == "source stream",
+        "verified copy ignored named stream changes");
+  const HANDLE extra =
+      CreateFile((target + L"\\data.bin:extra").c_str(), GENERIC_READ, FILE_SHARE_READ, nullptr, OPEN_EXISTING, 0, nullptr);
+  const DWORD extra_error = GetLastError();
+  if (extra != INVALID_HANDLE_VALUE)
+    CloseHandle(extra);
+  Check(extra == INVALID_HANDLE_VALUE && extra_error == ERROR_FILE_NOT_FOUND, "verified copy retained a target-only stream");
+  sync.SetAllowDecryptedDestination(TRUE);
+  Check(sync.Save(saved), "fidelity options save");
+  ActionSync restored;
+  Check(restored.Load(saved) && restored.GetVerifyContents() && restored.GetAllowDecryptedDestination(), "fidelity option round trip");
+  std::unique_ptr<Entry> cloned(sync.GetNewCopy());
+  auto* copied = dynamic_cast<ActionSync*>(cloned.get());
+  Check(copied && copied->GetVerifyContents() && copied->GetAllowDecryptedDestination(), "job/editor copy lost fidelity options");
+
+  // A changed source after enumeration cannot silently replace an old backup.
+  FilesFolder source_folder(source.c_str()), target_folder(target.c_str());
+  ItemRoot enumerated, destination;
+  Check(enumerated.SetUp(&source_folder, TRUE) && destination.SetUp(&target_folder, FALSE) && destination.CreateLocaly(nullptr),
+        "fidelity source snapshot");
+  WriteFixture(source + L"\\data.bin", "changed after enumeration");
+  ActionCopy copy;
+  Check(!enumerated.ActionCopy(&destination, &copy) && ReadFixture(target + L"\\data.bin") == std::string(200000, 's'),
+        "copy ignored captured source snapshot");
+
+  CWnd host;
+  Check(host.CreateEx(0, AfxRegisterWndClass(0), L"hidden fidelity host", WS_OVERLAPPED, CRect(0, 0, 600, 600), nullptr, 0),
+        "fidelity host");
+  const auto old_window = Core()->GetWindowsSet()->m_stActionCopyEditor;
+  Core()->GetWindowsSet()->m_stActionCopyEditor.m_byteValid = 1;
+  Core()->GetWindowsSet()->m_stActionCopyEditor.m_intXwidth = 1;
+  Core()->GetWindowsSet()->m_stActionCopyEditor.m_intYheight = 1;
+  HiddenCopyFidelityDialog dialog(&copy);
+  auto resource = HiddenDialogTemplate(ActionCopyDialog::IDD);
+  Check(dialog.CreateIndirect(reinterpret_cast<LPCDLGTEMPLATE>(resource.data()), &host), "copy fidelity editor");
+  CRect verify_rect, interval_rect, client_rect;
+  dialog.GetDlgItem(IDC_COPY_VERIFY)->GetWindowRect(&verify_rect);
+  dialog.GetDlgItem(IDC_10_COMBO_FULL_TYPE)->GetWindowRect(&interval_rect);
+  dialog.ScreenToClient(&verify_rect);
+  dialog.ScreenToClient(&interval_rect);
+  dialog.GetClientRect(&client_rect);
+  Check(verify_rect.top >= interval_rect.bottom && verify_rect.bottom <= client_rect.bottom,
+        "restoring an old editor size overlapped or clipped fidelity controls");
+  dialog.SetDlgItemText(IDC_EDIT_ALIAS, L"fidelity copy");
+  dialog.CheckDlgButton(IDC_COPY_VERIFY, BST_CHECKED);
+  dialog.CheckDlgButton(IDC_COPY_ALLOW_DECRYPTED, BST_CHECKED);
+  dialog.Apply();
+  Check(copy.GetVerifyContents() && copy.GetAllowDecryptedDestination(), "copy editor lost fidelity options");
+  if (::IsWindow(dialog.GetSafeHwnd()))
+    dialog.DestroyWindow();
+  Core()->GetWindowsSet()->m_stActionCopyEditor = old_window;
+  HiddenSyncDialog sync_dialog(&sync);
+  auto sync_resource = HiddenDialogTemplate(ActionSyncDialog::IDD);
+  Check(sync_dialog.CreateIndirect(reinterpret_cast<LPCDLGTEMPLATE>(sync_resource.data()), &host), "sync fidelity editor");
+  Check(sync_dialog.IsDlgButtonChecked(IDC_COPY_VERIFY) == BST_CHECKED &&
+            sync_dialog.IsDlgButtonChecked(IDC_COPY_ALLOW_DECRYPTED) == BST_CHECKED,
+        "sync editor did not load fidelity options");
+  sync_dialog.CheckDlgButton(IDC_COPY_VERIFY, BST_UNCHECKED);
+  sync_dialog.CheckDlgButton(IDC_COPY_ALLOW_DECRYPTED, BST_UNCHECKED);
+  sync_dialog.Apply();
+  Check(!sync.GetVerifyContents() && !sync.GetAllowDecryptedDestination(), "sync editor lost fidelity options");
+  if (::IsWindow(sync_dialog.GetSafeHwnd()))
+    sync_dialog.DestroyWindow();
+  host.DestroyWindow();
+  std::cout << "content verification, named streams, encryption policy persistence, source snapshots and editors passed\n";
+}
+
 void TestUpdaterAndHttp() {
   CEHTTPReader reader;
   const std::string text = "multiple network chunks";
@@ -3381,6 +3510,7 @@ int main() {
     TestActionFailureChain();
     TestArchiveIsolation();
     TestAtomicArchivePublication();
+    TestFileFidelityOptions();
     TestUpdaterAndHttp();
     TestUiAndActions();
     TestFileSync();

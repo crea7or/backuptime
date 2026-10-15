@@ -46,6 +46,10 @@ DWORD gControls010[] = {0x1000,
                         //	0x1004, IDC_10_CHECK_KEEP_ONLY_LAST,
                         //	0x1005, IDC_10_STATIC_05,
                         //	0x1006, IDC_10_CHECK_COPY_ACCESS_RIGHTS,
+                        0x4008,
+                        IDC_COPY_VERIFY,
+                        0x4009,
+                        IDC_COPY_ALLOW_DECRYPTED,
                         0};
 
 DWORD gToolTips010[] = {0xA000,
@@ -79,6 +83,8 @@ ActionCopyDialog::ActionCopyDialog(LPACTIONCOPY lp_ceFolder, CWnd* pParent /*=NU
   mp_ceAction = lp_ceFolder;
 
   m_boolOnlyNewModified = mp_ceAction->GetOptionOnlyNewAndModified();
+  verify_ = mp_ceAction->GetVerifyContents();
+  allow_decrypted_ = mp_ceAction->GetAllowDecryptedDestination();
   m_dwordFullEveryValue = mp_ceAction->GetOptionCopyFullSourceEveryValue();
 }
 
@@ -91,6 +97,8 @@ void ActionCopyDialog::DoDataExchange(CDataExchange* pDX) {
   DDX_Control(pDX, IDC_10_LIST_SOURCE, m_ctrlListSource);
   DDX_Control(pDX, IDC_10_LIST_DESTINATION, m_ctrlListDestination);
   DDX_Check(pDX, IDC_10_CHECK_ONLY_NEW_MODIFIED, m_boolOnlyNewModified);
+  DDX_Check(pDX, IDC_COPY_VERIFY, verify_);
+  DDX_Check(pDX, IDC_COPY_ALLOW_DECRYPTED, allow_decrypted_);
   DDX_Text(pDX, IDC_10_EDIT_FULL_VALUE, m_dwordFullEveryValue);
   DDV_MinMaxDWord(pDX, m_dwordFullEveryValue, 0, 1048576);
   //}}AFX_DATA_MAP
@@ -178,6 +186,8 @@ void ActionCopyDialog::SourceFolderEdit() {
 void ActionCopyDialog::OnOK() {
   if (CheckAndSaveAlias()) {
     mp_ceAction->SetOptionOnlyNewAndModified(m_boolOnlyNewModified);
+    mp_ceAction->SetVerifyContents(verify_);
+    mp_ceAction->SetAllowDecryptedDestination(allow_decrypted_);
     mp_ceAction->SetOptionCopyFullSourceEveryType(m_ctrlComboBoxFullType.GetCurSel());
     mp_ceAction->SetOptionCopyFullSourceEveryValue(m_dwordFullEveryValue);
 
@@ -284,6 +294,8 @@ void ActionCopyDialog::ReCalculateLayout() {
 
   //	MoveSizeTop( IDC_10_CHECK_COPY_ALL, l_intDy );
   MoveSizeTop(IDC_10_CHECK_ONLY_NEW_MODIFIED, l_intDy);
+  MoveSizeTopWidth(IDC_COPY_VERIFY, l_intDy, l_intDx);
+  MoveSizeTopWidth(IDC_COPY_ALLOW_DECRYPTED, l_intDy, l_intDx);
   MoveSizeTop(IDC_10_STATIC_04, l_intDy);
   MoveSizeTop(IDC_10_EDIT_FULL_VALUE, l_intDy);
   MoveSizeTop(IDC_10_COMBO_FULL_TYPE, l_intDy);
