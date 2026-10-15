@@ -7,6 +7,7 @@
 #include "event_device.h"
 #include "event_system.h"
 #include "event_time.h"
+#include "item_root.h"
 #include "resource.h"
 
 namespace {
@@ -26,6 +27,12 @@ class FileHandle {
     return handle_;
   }
 
+  HANDLE Release() {
+    const HANDLE handle = handle_;
+    handle_ = INVALID_HANDLE_VALUE;
+    return handle;
+  }
+
   bool Close() {
     if (handle_ == INVALID_HANDLE_VALUE) {
       return true;
@@ -39,34 +46,6 @@ class FileHandle {
 
   HANDLE handle_;
 };
-
-bool WriteJsonFile(const CString& path, const std::string& contents) {
-  if (contents.size() > kMaximumJsonBytes) {
-    return false;
-  }
-  const int slash = path.ReverseFind(L'\\');
-  if (slash < 0) {
-    return false;
-  }
-  wchar_t temporary[MAX_PATH];
-  if (!GetTempFileName(path.Left(slash + 1), L"bkt", 0, temporary)) {
-    return false;
-  }
-  FileHandle file(CreateFile(temporary, GENERIC_WRITE, 0, nullptr, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr));
-  DWORD written = 0;
-  bool success = file.get() != INVALID_HANDLE_VALUE &&
-                 WriteFile(file.get(), contents.data(), static_cast<DWORD>(contents.size()), &written, nullptr) &&
-                 written == contents.size() && FlushFileBuffers(file.get());
-  success = file.Close() && success;
-  if (success) {
-    // Same-directory rename: never truncate the destination or fall back to copy.
-    success = MoveFileEx(temporary, path, MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH) != FALSE;
-  }
-  if (!success) {
-    DeleteFile(temporary);
-  }
-  return success;
-}
 
 bool HasSafeJsonDepth(const std::string& text) {
   unsigned int depth = 0;
@@ -206,6 +185,55 @@ BOOL CoreObject::Start() {
   }
 
   return result;
+}
+
+bool CoreObject::WriteJsonFile(const CString& path, const std::string& contents) {
+  std::wstring target, parent, canonical;
+  ItemRoot guards;
+  if (contents.size() > kMaximumJsonBytes || !file_ops::OrdinaryPath(path, &target) || !file_ops::Parent(target, &parent) ||
+      !file_ops::ResolveGuarded(parent, &guards, &canonical) || !file_ops::EnsureDirectory(parent, &guards)) {
+    return false;
+  }
+  const file_ops::Observer observe = [this](file_ops::Checkpoint point, const std::wstring& name) {
+    OnPersistenceCheckpoint(point, name);
+  };
+  file_ops::StagedFile staged;
+  if (!staged.Create(target, observe)) {
+    return false;
+  }
+  HANDLE duplicate = INVALID_HANDLE_VALUE;
+  if (!DuplicateHandle(GetCurrentProcess(), staged.get(), GetCurrentProcess(), &duplicate, 0, FALSE, DUPLICATE_SAME_ACCESS)) {
+    return false;
+  }
+  FileHandle output(duplicate);
+  size_t offset = 0;
+  while (offset < contents.size()) {
+    DWORD written = 0;
+    const DWORD remaining = static_cast<DWORD>(contents.size() - offset);
+    if (!WritePersistence(output.get(), contents.data() + offset, remaining, &written) || !written || written > remaining) {
+      return false;
+    }
+    offset += written;
+  }
+  const BOOL flushed = FlushPersistence(output.get());
+  const BOOL closed = ClosePersistence(output.Release());
+  if (!flushed || !closed) {
+    return false;
+  }
+  OnPersistenceCheckpoint(file_ops::Checkpoint::temporary_copied, staged.path());
+  return staged.Publish(target, &guards, FALSE, observe);
+}
+
+BOOL CoreObject::WritePersistence(HANDLE file, const void* data, DWORD size, DWORD* written) {
+  return WriteFile(file, data, size, written, nullptr);
+}
+
+BOOL CoreObject::FlushPersistence(HANDLE file) {
+  return FlushFileBuffers(file);
+}
+
+BOOL CoreObject::ClosePersistence(HANDLE file) {
+  return CloseHandle(file);
 }
 
 BOOL CoreObject::SerializeContainer(LPCWSTR filename, LPABSTRACTCONTAINER container, BOOL store) {

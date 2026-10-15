@@ -641,7 +641,7 @@ void TestPersistence() {
   DeleteFile(path.c_str());
   Check(Core()->SerializeContainer(L"schedules", &loaded, FALSE), "missing first-run file treated as corruption");
   WIN32_FIND_DATA found;
-  const HANDLE temporary = FindFirstFile((directory + L"\\bkt*.tmp").c_str(), &found);
+  const HANDLE temporary = FindFirstFile((directory + L"\\bts*.tmp").c_str(), &found);
   if (temporary != INVALID_HANDLE_VALUE) {
     FindClose(temporary);
   }
@@ -656,6 +656,98 @@ void TestPersistence() {
   app.m_pszProfileName = old_profile;
   Check(!failed_profile, "profile write failure ignored");
   std::cout << "atomic persistence, blocked failed-load saves, transactional schema validation and recovery passed\n";
+}
+
+enum class PersistenceFault { none, short_write, write, zero, oversized, flush, close, exception, foreign_name, locked_target };
+
+class FaultPersistence : public CoreObject {
+ public:
+
+  PersistenceFault fault = PersistenceFault::none;
+  int calls = 0;
+  std::wstring foreign;
+
+ protected:
+
+  BOOL WritePersistence(HANDLE file, const void* data, DWORD size, DWORD* written) override {
+    if (fault == PersistenceFault::exception) {
+      throw std::runtime_error("interrupted persistence");
+    }
+    if (fault == PersistenceFault::zero || fault == PersistenceFault::oversized) {
+      *written = fault == PersistenceFault::zero ? 0 : size + 1;
+      return TRUE;
+    }
+    if (fault == PersistenceFault::write && calls++ > 0) {
+      SetLastError(ERROR_DISK_FULL);
+      return FALSE;
+    }
+    return CoreObject::WritePersistence(
+        file, data, fault == PersistenceFault::short_write || fault == PersistenceFault::write ? std::min<DWORD>(7, size) : size, written);
+  }
+
+  BOOL FlushPersistence(HANDLE file) override {
+    return fault == PersistenceFault::flush ? FALSE : CoreObject::FlushPersistence(file);
+  }
+
+  BOOL ClosePersistence(HANDLE file) override {
+    const BOOL closed = CoreObject::ClosePersistence(file);
+    return fault == PersistenceFault::close ? FALSE : closed;
+  }
+
+  void OnPersistenceCheckpoint(file_ops::Checkpoint point, const std::wstring& path) override {
+    if (point == file_ops::Checkpoint::temporary_name && fault == PersistenceFault::foreign_name) {
+      WriteFixture(path, "foreign file");
+      foreign = path;
+    }
+    if (point == file_ops::Checkpoint::temporary_copied) {
+      Check(!DeleteFile(path.c_str()), "owned persistence temporary was replaceable");
+    }
+  }
+};
+
+void TestOwnedPersistence() {
+  const std::wstring base = FixtureDirectory((L"owned-persistence-" + std::to_wstring(GetCurrentProcessId())).c_str());
+  for (int scenario = 0; scenario < 10; ++scenario) {
+    const std::wstring directory = base + L"\\" + std::to_wstring(scenario);
+    Check(CEFile::CreateFolder(directory.c_str()), "owned persistence folder");
+    const std::wstring path = directory + L"\\schedules.json";
+    const std::string old = "{\"schedules\":[]}";
+    WriteFixture(path, old);
+    FaultPersistence core;
+    core.fault = static_cast<PersistenceFault>(scenario);
+    core.GetRunTimeSet()->m_csUserDataFolder = directory.c_str();
+    SchedulesContainer schedules;
+    Schedule* schedule = new Schedule;
+    schedule->SetAlias(L"new configuration");
+    schedules.AddEntry(schedule);
+    const HANDLE locked = core.fault == PersistenceFault::locked_target
+                              ? CreateFile(path.c_str(), GENERIC_READ, FILE_SHARE_READ, nullptr, OPEN_EXISTING, 0, nullptr)
+                              : INVALID_HANDLE_VALUE;
+    Check(core.fault != PersistenceFault::locked_target || locked != INVALID_HANDLE_VALUE, "persistence target lock");
+    const BOOL saved = core.SerializeContainer(L"schedules", &schedules, TRUE);
+    if (locked != INVALID_HANDLE_VALUE)
+      CloseHandle(locked);
+    const bool success = core.fault == PersistenceFault::none || core.fault == PersistenceFault::short_write;
+    Check((saved != FALSE) == success, ("owned persistence scenario " + std::to_string(scenario)).c_str());
+    if (!success)
+      Check(ReadFixture(path) == old, "failed persistence damaged last configuration");
+    if (!core.foreign.empty()) {
+      Check(ReadFixture(core.foreign) == "foreign file", "persistence removed foreign temporary");
+      Check(DeleteFile(core.foreign.c_str()), "foreign fixture cleanup");
+    }
+    WIN32_FIND_DATA found = {};
+    const HANDLE find = FindFirstFile((directory + L"\\bts*.tmp").c_str(), &found);
+    if (find != INVALID_HANDLE_VALUE)
+      FindClose(find);
+    Check(find == INVALID_HANDLE_VALUE, "persistence leaked owned temporary");
+    core.fault = PersistenceFault::none;
+    Check(core.SerializeContainer(L"schedules", &schedules, TRUE), "persistence recovery save");
+    SchedulesContainer loaded;
+    Check(core.SerializeContainer(L"schedules", &loaded, FALSE) && loaded.GetEntriesCount() == 1 &&
+              CString(loaded.GetEntry(0)->GetAlias()) == L"new configuration",
+          "owned persistence round trip");
+  }
+  std::cout << "owned persistence temporaries, partial writes, errors, interruption, publication and recovery passed\n";
 }
 
 class ContextSchedule : public Schedule {
@@ -2972,6 +3064,7 @@ int main() {
     TestCalendarAndEvents();
     TestFullBackupIntervals();
     TestPersistence();
+    TestOwnedPersistence();
     TestCustomPaths();
     TestSafeTraversal();
     TestBackupResults();

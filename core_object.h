@@ -11,6 +11,7 @@
 #include "CESettingsSystem.h"
 #include "CESettingsWindows.h"
 #include "actions_container.h"
+#include "file_operations.h"
 #include "images.h"
 #include "jobs_container.h"
 #include "languages_container.h"
@@ -21,7 +22,7 @@ class CoreObject {
  public:
 
   CoreObject();
-  ~CoreObject();
+  virtual ~CoreObject();
 
   BOOL Start();
   BOOL SaveSettings();
@@ -81,6 +82,14 @@ class CoreObject {
   };
 
  protected:
+
+  bool WriteJsonFile(const CString& path, const std::string& contents);
+  virtual BOOL WritePersistence(HANDLE file, const void* data, DWORD size, DWORD* written);
+  virtual BOOL FlushPersistence(HANDLE file);
+  virtual BOOL ClosePersistence(HANDLE file);
+
+  virtual void OnPersistenceCheckpoint(file_ops::Checkpoint, const std::wstring&) {
+  }
 
   CESettingsWindows m_ceSettingsWindows;
   CESettingsRunTime m_ceSettingsRunTime;
