@@ -3,6 +3,7 @@
 
 #include "item_root.h"
 
+#include "file_operations.h"
 #include "item_file.h"
 #include "item_folder.h"
 
@@ -129,11 +130,13 @@ BOOL ItemRoot::SetUp(LPFOLDER folder, BOOL enumerate) {
   }
   locked_directories_.clear();
   ready_ = FALSE;
+  selected_path_.clear();
   mp_ceOwnerFolder = folder;
   std::wstring path;
   if (!folder || !AbsolutePath(folder->GetAlias(), &path)) {
     return FALSE;
   }
+  selected_path_ = path;
   SetName(path.c_str());
   if (!enumerate) {
     ready_ = TRUE;
@@ -244,10 +247,10 @@ BOOL ItemRoot::CreateLocaly(LPCWSTR folder_name_ptr) {
     folder_name_ptr = m_csName.GetString();
   }
   if (!CEFile::IsDriveName(folder_name_ptr)) {
-    result = ItemFolder::CreateLocaly(folder_name_ptr);
+    result = file_ops::EnsureDirectory(folder_name_ptr, this) ? TRUE : FALSE;
   } else {
     const DWORD attributes = ::GetFileAttributes(folder_name_ptr);
-    result = attributes != INVALID_FILE_ATTRIBUTES && (attributes & FILE_ATTRIBUTE_DIRECTORY);
+    result = attributes != INVALID_FILE_ATTRIBUTES && (attributes & FILE_ATTRIBUTE_DIRECTORY) && LockDirectory(folder_name_ptr);
   }
   return result;
 }

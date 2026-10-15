@@ -3,6 +3,7 @@
 
 #include "item_folder.h"
 
+#include "file_operations.h"
 #include "item_file.h"
 #include "item_root.h"
 
@@ -131,7 +132,7 @@ BOOL ItemFolder::EnumLocalFolder(BOOL l_boolEnumerateSubFolders) {
 BOOL ItemFolder::ActionCopy(ItemRoot* destination, LPACTIONCOPY /*action*/) {
   CString path;
   GetPathByRoot(&path, destination);
-  return CreateLocaly(path);
+  return file_ops::EnsureDirectory(path.GetString(), destination) ? TRUE : FALSE;
 }
 
 BOOL ItemFolder::CreateLocaly(LPCWSTR folder_name_ptr) {

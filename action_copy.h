@@ -3,6 +3,7 @@
 
 #include "action.h"
 #include "advanced_filter.h"
+#include "file_operations.h"
 
 class ActionCopy : public Action, public AdvancedFilter {
  public:
@@ -39,6 +40,9 @@ class ActionCopy : public Action, public AdvancedFilter {
 
   void AddCopiedSize(DWORD64 l_dword64Size) {
     m_dword64CopiedSize += l_dword64Size;
+  }
+
+  virtual void OnFileCheckpoint(file_ops::Checkpoint, const std::wstring&) {
   }
 
  protected:

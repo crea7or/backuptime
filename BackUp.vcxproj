@@ -174,6 +174,7 @@
     <ClCompile Include="action_7zip_dialog.cpp" />
     <ClCompile Include="action_copy.cpp" />
     <ClCompile Include="action_sync.cpp" />
+    <ClCompile Include="file_operations.cpp" />
     <ClCompile Include="action_sync_dialog.cpp" />
     <ClCompile Include="action_copy_dialog.cpp" />
     <ClCompile Include="action_delete.cpp" />
@@ -286,6 +287,7 @@
     <ClInclude Include="action_7zip_dialog.h" />
     <ClInclude Include="action_copy.h" />
     <ClInclude Include="action_sync.h" />
+    <ClInclude Include="file_operations.h" />
     <ClInclude Include="action_sync_dialog.h" />
     <ClInclude Include="action_copy_dialog.h" />
     <ClInclude Include="action_delete.h" />

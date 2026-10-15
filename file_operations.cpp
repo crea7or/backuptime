@@ -1,0 +1,518 @@
+#include "stdafx.h"
+
+#include "file_operations.h"
+
+#include <winioctl.h>
+
+#include <algorithm>
+#include <cstddef>
+#include <vector>
+
+#include "item_root.h"
+
+namespace file_ops {
+void Notify(const Observer& observe, Checkpoint point, const std::wstring& path) {
+  if (observe) {
+    observe(point, path);
+  }
+}
+
+bool TemporaryName(const std::wstring& target, std::wstring* temporary) {
+  GUID unique = {};
+  if (FAILED(CoCreateGuid(&unique))) {
+    return false;
+  }
+  wchar_t suffix[32] = {};
+  swprintf_s(suffix, L"bts%08lx.tmp", unique.Data1);
+  *temporary = Join(target.substr(0, target.rfind(L'\\')), suffix);
+  return temporary->size() < MAX_PATH;
+}
+
+bool SameFile(const BY_HANDLE_FILE_INFORMATION& left, const BY_HANDLE_FILE_INFORMATION& right) {
+  return left.dwVolumeSerialNumber == right.dwVolumeSerialNumber && left.nFileIndexHigh == right.nFileIndexHigh &&
+         left.nFileIndexLow == right.nFileIndexLow;
+}
+
+bool SetAttributes(HANDLE file, DWORD attributes) {
+  FILE_BASIC_INFO basic = {};
+  basic.FileAttributes = attributes ? attributes : FILE_ATTRIBUTE_NORMAL;
+  return SetFileInformationByHandle(file, FileBasicInfo, &basic, sizeof(basic)) != FALSE;
+}
+
+bool DeleteOpened(HANDLE file) {
+  FILE_DISPOSITION_INFO disposition = {TRUE};
+  return SetFileInformationByHandle(file, FileDispositionInfo, &disposition, sizeof(disposition)) != FALSE;
+}
+
+bool SameSnapshot(const BY_HANDLE_FILE_INFORMATION& expected, const BY_HANDLE_FILE_INFORMATION& actual) {
+  return SameFile(expected, actual) && expected.dwFileAttributes == actual.dwFileAttributes &&
+         ((expected.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) ||
+          (expected.nFileSizeHigh == actual.nFileSizeHigh && expected.nFileSizeLow == actual.nFileSizeLow &&
+           CompareFileTime(&expected.ftLastWriteTime, &actual.ftLastWriteTime) == 0));
+}
+
+// CopyFileEx creates the name exclusively and preserves native stream/metadata
+// behavior. Retain its stream handles for flushing; subsequently reopen only an
+// identity-checked, no-write/no-delete-sharing handle for publication/cleanup.
+class TemporaryCopy {
+ public:
+
+  explicit TemporaryCopy(const std::wstring& path) : path_(path) {
+  }
+
+  ~TemporaryCopy() {
+    const DWORD error = GetLastError();
+    CloseStreams();
+    if (!published_) {
+      FileHandle file(Open());
+      if (file.get() != INVALID_HANDLE_VALUE) {
+        SetAttributes(file.get(), FILE_ATTRIBUTE_NORMAL);
+        DeleteOpened(file.get());
+      }
+    }
+    SetLastError(error);
+  }
+
+  bool Copy(const std::wstring& source) {
+    const BOOL copied = CopyFileEx(
+        source.c_str(), path_.c_str(), Progress, this, nullptr, COPY_FILE_FAIL_IF_EXISTS | COPY_FILE_ALLOW_DECRYPTED_DESTINATION);
+    bool flushed = copied != FALSE && identified_;
+    for (HANDLE stream : streams_) {
+      if (!FlushFileBuffers(stream)) {
+        flushed = false;
+      }
+    }
+    CloseStreams();
+    return flushed;
+  }
+
+  HANDLE Open() const {
+    if (!identified_) {
+      return INVALID_HANDLE_VALUE;
+    }
+    const HANDLE file = CreateFile(path_.c_str(),
+                                   DELETE | FILE_READ_DATA | FILE_READ_ATTRIBUTES | FILE_WRITE_ATTRIBUTES,
+                                   FILE_SHARE_READ,
+                                   nullptr,
+                                   OPEN_EXISTING,
+                                   FILE_FLAG_OPEN_REPARSE_POINT,
+                                   nullptr);
+    BY_HANDLE_FILE_INFORMATION info = {};
+    if (!GetFileInformationByHandle(file, &info) || !SameFile(info, identity_) || info.nNumberOfLinks != 1 ||
+        (info.dwFileAttributes & (FILE_ATTRIBUTE_DIRECTORY | FILE_ATTRIBUTE_REPARSE_POINT))) {
+      if (file != INVALID_HANDLE_VALUE) {
+        CloseHandle(file);
+      }
+      return INVALID_HANDLE_VALUE;
+    }
+    return file;
+  }
+
+  void Publish() {
+    published_ = true;
+  }
+
+ private:
+
+  static DWORD CALLBACK
+  Progress(LARGE_INTEGER, LARGE_INTEGER, LARGE_INTEGER, LARGE_INTEGER, DWORD, DWORD reason, HANDLE, HANDLE destination, LPVOID context) {
+    TemporaryCopy* copy = static_cast<TemporaryCopy*>(context);
+    if (reason == CALLBACK_STREAM_SWITCH) {
+      HANDLE retained = INVALID_HANDLE_VALUE;
+      if (!DuplicateHandle(GetCurrentProcess(), destination, GetCurrentProcess(), &retained, 0, FALSE, DUPLICATE_SAME_ACCESS)) {
+        return PROGRESS_CANCEL;
+      }
+      // Do not allow C++ exceptions to escape a Win32 callback.
+      try {
+        copy->streams_.push_back(retained);
+      } catch (...) {
+        CloseHandle(retained);
+        return PROGRESS_CANCEL;
+      }
+      if (!copy->identified_) {
+        copy->identified_ = GetFileInformationByHandle(destination, &copy->identity_) != FALSE;
+        if (!copy->identified_) {
+          return PROGRESS_CANCEL;
+        }
+      }
+    }
+    return PROGRESS_CONTINUE;
+  }
+
+  void CloseStreams() {
+    for (HANDLE stream : streams_) {
+      CloseHandle(stream);
+    }
+    streams_.clear();
+  }
+
+  std::wstring path_;
+  BY_HANDLE_FILE_INFORMATION identity_ = {};
+  std::vector<HANDLE> streams_;
+  bool identified_ = false;
+  bool published_ = false;
+};
+
+bool Within(const std::wstring& path, const std::wstring& parent) {
+  return path.size() >= parent.size() &&
+         CompareStringOrdinal(path.c_str(), static_cast<int>(parent.size()), parent.c_str(), static_cast<int>(parent.size()), TRUE) ==
+             CSTR_EQUAL &&
+         (path.size() == parent.size() || parent.back() == L'\\' || path[parent.size()] == L'\\');
+}
+
+std::wstring Join(const std::wstring& directory, const std::wstring& relative) {
+  return directory + (directory.back() == L'\\' ? L"" : L"\\") + relative;
+}
+
+bool OrdinaryPath(LPCWSTR value, std::wstring* path) {
+  if (!value || !*value || PathIsRelative(value)) {
+    return false;
+  }
+  std::wstring input(value);
+  std::replace(input.begin(), input.end(), L'/', L'\\');
+  if (!(input.size() >= 3 && input[1] == L':' && input[2] == L'\\') && input.compare(0, 2, L"\\\\") != 0) {
+    return false;
+  }
+  if (input.compare(0, 4, L"\\\\?\\") == 0 || input.compare(0, 4, L"\\\\.\\") == 0 || input.find_first_of(L"*?", 0) != std::wstring::npos ||
+      input.find(L':', 2) != std::wstring::npos) {
+    return false;
+  }
+  wchar_t buffer[MAX_PATH] = {};
+  const DWORD size = GetFullPathName(input.c_str(), MAX_PATH, buffer, nullptr);
+  if (!size || size >= MAX_PATH) {
+    return false;
+  }
+  path->assign(buffer, size);
+  while (path->size() > 3 && path->back() == L'\\') {
+    path->pop_back();
+  }
+  for (size_t i = 0; i < path->size(); ++i) {
+    if (((*path)[i] == L'.' || (*path)[i] == L' ') && (i + 1 == path->size() || (*path)[i + 1] == L'\\')) {
+      return false;
+    }
+  }
+  return true;
+}
+
+// Resolve the nearest existing ancestor through a handle, including SUBST and
+// short-name aliases, before creating a missing destination. Lock every ancestor.
+bool ResolveGuarded(const std::wstring& path, ItemRoot* guards, std::wstring* canonical) {
+  std::wstring ancestor(path);
+  for (;;) {
+    const DWORD attributes = GetFileAttributes(ancestor.c_str());
+    if (attributes != INVALID_FILE_ATTRIBUTES) {
+      if (!(attributes & FILE_ATTRIBUTE_DIRECTORY) || !guards->LockDirectory(ancestor.c_str())) {
+        return false;
+      }
+      FileHandle handle(CreateFile(ancestor.c_str(),
+                                   FILE_READ_ATTRIBUTES,
+                                   FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
+                                   nullptr,
+                                   OPEN_EXISTING,
+                                   FILE_FLAG_BACKUP_SEMANTICS | FILE_FLAG_OPEN_REPARSE_POINT,
+                                   nullptr));
+      wchar_t final_path[32768] = {};
+      const DWORD size = GetFinalPathNameByHandle(handle.get(), final_path, 32768, VOLUME_NAME_NT);
+      if (!size || size >= 32768) {
+        return false;
+      }
+      canonical->assign(final_path, size);
+      *canonical += path.substr(ancestor.size());
+      while (canonical->size() > 1 && canonical->back() == L'\\') {
+        canonical->pop_back();
+      }
+      return true;
+    }
+    if (GetLastError() != ERROR_FILE_NOT_FOUND && GetLastError() != ERROR_PATH_NOT_FOUND) {
+      return false;
+    }
+    const size_t slash = ancestor.rfind(L'\\');
+    if (slash == std::wstring::npos || slash < 2 || ancestor.size() <= 3) {
+      return false;
+    }
+    ancestor.resize(slash == 2 ? 3 : slash);
+  }
+}
+
+bool ReadIdentity(const std::wstring& path, BY_HANDLE_FILE_INFORMATION* info) {
+  FileHandle file(CreateFile(path.c_str(),
+                             FILE_READ_ATTRIBUTES,
+                             FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
+                             nullptr,
+                             OPEN_EXISTING,
+                             FILE_FLAG_BACKUP_SEMANTICS | FILE_FLAG_OPEN_REPARSE_POINT,
+                             nullptr));
+  if (file.get() == INVALID_HANDLE_VALUE || !GetFileInformationByHandle(file.get(), info)) {
+    return false;
+  }
+  if ((info->dwFileAttributes & FILE_ATTRIBUTE_REPARSE_POINT) || !(info->nFileIndexHigh || info->nFileIndexLow)) {
+    SetLastError(ERROR_INVALID_DATA);
+    return false;
+  }
+  return true;
+}
+
+bool Parent(const std::wstring& path, std::wstring* parent) {
+  wchar_t root[MAX_PATH] = {};
+  wcscpy_s(root, path.c_str());
+  if (!PathStripToRoot(root)) {
+    return false;
+  }
+  std::wstring root_name(root);
+  while (root_name.size() > 3 && root_name.back() == L'\\') {
+    root_name.pop_back();
+  }
+  if (path.size() <= root_name.size()) {
+    return false;
+  }
+  const size_t slash = path.rfind(L'\\');
+  if (slash == std::wstring::npos) {
+    return false;
+  }
+  *parent = path.substr(0, slash == 2 ? 3 : slash);
+  return true;
+}
+
+bool DirectoryChain(const std::wstring& path, std::vector<BY_HANDLE_FILE_INFORMATION>* chain, bool* exists) {
+  std::wstring ancestor(path);
+  *exists = false;
+  bool found = false;
+  do {
+    BY_HANDLE_FILE_INFORMATION info = {};
+    if (ReadIdentity(ancestor, &info)) {
+      if (!(info.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY)) {
+        return false;
+      }
+      *exists = *exists || ancestor == path;
+      found = true;
+      chain->push_back(info);
+    } else if (found || (GetLastError() != ERROR_FILE_NOT_FOUND && GetLastError() != ERROR_PATH_NOT_FOUND)) {
+      return false;
+    }
+  } while (Parent(ancestor, &ancestor));
+  return found;
+}
+
+// Provider aliases need not have equal final path strings. Compare the actual
+// root against every existing ancestor on the opposite side as well.
+bool DisjointDirectories(const std::wstring& source, const std::wstring& target) {
+  std::vector<BY_HANDLE_FILE_INFORMATION> sources, targets;
+  bool source_exists = false, target_exists = false;
+  if (!DirectoryChain(source, &sources, &source_exists) || !source_exists || !DirectoryChain(target, &targets, &target_exists)) {
+    return false;
+  }
+  for (const auto& ancestor : targets) {
+    if (SameFile(sources.front(), ancestor)) {
+      return false;
+    }
+  }
+  if (target_exists) {
+    for (const auto& ancestor : sources) {
+      if (SameFile(targets.front(), ancestor)) {
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
+bool EnsureDirectory(const std::wstring& path, ItemRoot* guards) {
+  std::vector<std::wstring> missing;
+  std::wstring ancestor(path);
+  while (GetFileAttributes(ancestor.c_str()) == INVALID_FILE_ATTRIBUTES) {
+    if (GetLastError() != ERROR_FILE_NOT_FOUND && GetLastError() != ERROR_PATH_NOT_FOUND) {
+      return false;
+    }
+    missing.push_back(ancestor);
+    const size_t slash = ancestor.rfind(L'\\');
+    if (slash == std::wstring::npos || ancestor.size() <= 3) {
+      return false;
+    }
+    ancestor.resize(slash == 2 ? 3 : slash);
+  }
+  if (!guards->LockDirectory(ancestor.c_str())) {
+    return false;
+  }
+  for (auto i = missing.rbegin(); i != missing.rend(); ++i) {
+    if ((!CreateDirectory(i->c_str(), nullptr) && GetLastError() != ERROR_ALREADY_EXISTS) || !guards->LockDirectory(i->c_str())) {
+      return false;
+    }
+  }
+  return guards->LockDirectory(path.c_str()) != FALSE;
+}
+
+bool RenameGuarded(HANDLE temporary, const std::wstring& target, ItemRoot* guards) {
+  const std::wstring parent = target.substr(0, target.rfind(L'\\'));
+  // Renaming a child requires opening its parent for write on Windows. Retain a
+  // no-delete directory handle and a no-delete data handle to the temporary file
+  // while relaxing only this parent's write sharing. The directory cannot move,
+  // and the pinned child keeps it nonempty so it cannot become a reparse point.
+  FileHandle directory(CreateFile(parent.c_str(),
+                                  FILE_LIST_DIRECTORY | FILE_READ_ATTRIBUTES,
+                                  FILE_SHARE_READ | FILE_SHARE_WRITE,
+                                  nullptr,
+                                  OPEN_EXISTING,
+                                  FILE_FLAG_BACKUP_SEMANTICS | FILE_FLAG_OPEN_REPARSE_POINT,
+                                  nullptr));
+  if (directory.get() == INVALID_HANDLE_VALUE || temporary == INVALID_HANDLE_VALUE) {
+    return false;
+  }
+  const size_t bytes = target.size() * sizeof(wchar_t);
+  std::vector<BYTE> storage(sizeof(FILE_RENAME_INFO) + bytes, BYTE(0));
+  FILE_RENAME_INFO* rename = reinterpret_cast<FILE_RENAME_INFO*>(storage.data());
+  rename->ReplaceIfExists = TRUE;
+  rename->FileNameLength = static_cast<DWORD>(bytes);
+  memcpy(rename->FileName, target.c_str(), bytes);
+  guards->UnlockDirectory(parent.c_str());
+  const BOOL renamed = SetFileInformationByHandle(temporary, FileRenameInfo, rename, static_cast<DWORD>(storage.size()));
+  const DWORD rename_error = GetLastError();
+  const BOOL relocked = guards->LockDirectory(parent.c_str());
+  if (!renamed) {
+    SetLastError(rename_error);
+  }
+  return renamed && relocked;
+}
+
+bool PublishTemporary(HANDLE output, const std::wstring& target, ItemRoot* guards, BOOL read_only, const Observer& observe) {
+  FileHandle existing_target(CreateFile(target.c_str(),
+                                        FILE_READ_ATTRIBUTES | (read_only ? FILE_WRITE_ATTRIBUTES : 0),
+                                        FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
+                                        nullptr,
+                                        OPEN_EXISTING,
+                                        FILE_FLAG_OPEN_REPARSE_POINT,
+                                        nullptr));
+  if (existing_target.get() == INVALID_HANDLE_VALUE) {
+    if (GetLastError() != ERROR_FILE_NOT_FOUND && GetLastError() != ERROR_PATH_NOT_FOUND) {
+      return false;
+    }
+    return RenameGuarded(output, target, guards);
+  }
+  ReadOnlyChange change(existing_target.get());
+  Notify(observe, Checkpoint::target_opened, target);
+  if (!change.Allow(read_only)) {
+    return false;
+  }
+  change.BeforeClose(target);
+  existing_target.close();
+  if (!RenameGuarded(output, target, guards)) {
+    return false;
+  }
+  change.Commit();
+  return true;
+}
+
+StagedFile::~StagedFile() {
+  const DWORD error = GetLastError();
+  if (file_ != INVALID_HANDLE_VALUE) {
+    if (!published_) {
+      SetAttributes(file_, FILE_ATTRIBUTE_NORMAL);
+      DeleteOpened(file_);
+    }
+    CloseHandle(file_);
+  }
+  SetLastError(error);
+}
+
+bool StagedFile::Create(const std::wstring& target, const Observer& observe) {
+  if (file_ != INVALID_HANDLE_VALUE || !TemporaryName(target, &path_)) {
+    return false;
+  }
+  Notify(observe, Checkpoint::temporary_name, path_);
+  file_ = CreateFile(path_.c_str(),
+                     GENERIC_READ | GENERIC_WRITE | DELETE,
+                     FILE_SHARE_READ,
+                     nullptr,
+                     CREATE_NEW,
+                     FILE_ATTRIBUTE_NORMAL | FILE_FLAG_OPEN_REPARSE_POINT,
+                     nullptr);
+  return file_ != INVALID_HANDLE_VALUE;
+}
+
+bool StagedFile::Flush() {
+  return FlushFileBuffers(file_) != FALSE;
+}
+
+bool StagedFile::Publish(const std::wstring& target, ItemRoot* guards, BOOL read_only, const Observer& observe) {
+  if (!PublishTemporary(file_, target, guards, read_only, observe)) {
+    return false;
+  }
+  published_ = true;
+  return true;
+}
+
+bool CopyLink(HANDLE source,
+              const BY_HANDLE_FILE_INFORMATION& info,
+              const std::wstring& target,
+              BOOL read_only,
+              ItemRoot* guards,
+              const Observer& observe) {
+  std::vector<BYTE> reparse(MAXIMUM_REPARSE_DATA_BUFFER_SIZE, BYTE(0));
+  DWORD size = 0;
+  if (!DeviceIoControl(source, FSCTL_GET_REPARSE_POINT, nullptr, 0, reparse.data(), static_cast<DWORD>(reparse.size()), &size, nullptr) ||
+      size < 8 || *reinterpret_cast<const DWORD*>(reparse.data()) != IO_REPARSE_TAG_SYMLINK) {
+    return false;
+  }
+  StagedFile output;
+  if (!output.Create(target, observe) ||
+      !DeviceIoControl(output.get(), FSCTL_SET_REPARSE_POINT, reparse.data(), size, nullptr, 0, &size, nullptr) ||
+      !SetFileTime(output.get(), &info.ftCreationTime, &info.ftLastAccessTime, &info.ftLastWriteTime) ||
+      !SetAttributes(output.get(), info.dwFileAttributes & ~FILE_ATTRIBUTE_REPARSE_POINT) || !output.Flush()) {
+    return false;
+  }
+  Notify(observe, Checkpoint::temporary_copied, output.path());
+  return output.Publish(target, guards, read_only, observe);
+}
+
+bool CopyRegular(const std::wstring& source,
+                 const std::wstring& target,
+                 const BY_HANDLE_FILE_INFORMATION* expected,
+                 BOOL only_changed,
+                 BOOL read_only,
+                 ItemRoot* guards,
+                 const Observer& observe,
+                 bool preserve_links) {
+  FileHandle input(
+      CreateFile(source.c_str(), GENERIC_READ, FILE_SHARE_READ, nullptr, OPEN_EXISTING, FILE_FLAG_OPEN_REPARSE_POINT, nullptr));
+  BY_HANDLE_FILE_INFORMATION info = {};
+  if (!GetFileInformationByHandle(input.get(), &info) || (expected && !SameSnapshot(*expected, info)) ||
+      (info.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY)) {
+    return false;
+  }
+  if (info.dwFileAttributes & FILE_ATTRIBUTE_REPARSE_POINT) {
+    return preserve_links && CopyLink(input.get(), info, target, read_only, guards, observe);
+  }
+  if (only_changed) {
+    BY_HANDLE_FILE_INFORMATION existing = {};
+    if (ReadIdentity(target, &existing) && existing.nNumberOfLinks == 1 && !(existing.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) &&
+        existing.nFileSizeHigh == info.nFileSizeHigh && existing.nFileSizeLow == info.nFileSizeLow &&
+        CompareFileTime(&existing.ftLastWriteTime, &info.ftLastWriteTime) == 0) {
+      return true;
+    }
+  }
+  std::wstring temporary;
+  if (!TemporaryName(target, &temporary)) {
+    return false;
+  }
+  Notify(observe, Checkpoint::temporary_name, temporary);
+  TemporaryCopy copy(temporary);
+  if (!copy.Copy(source)) {
+    return false;
+  }
+  Notify(observe, Checkpoint::temporary_copied, temporary);
+  FileHandle output(copy.Open());
+  if (output.get() == INVALID_HANDLE_VALUE) {
+    return false;
+  }
+  // All native reads are complete. Release the source's no-delete handle so an
+  // existing target hard link to this very file can be unlinked by replacement.
+  input.close();
+  // A target is never opened for data writes. Replacement unlinks its old name,
+  // so even an ordinary hard link to a source file cannot overwrite the source.
+  if (!PublishTemporary(output.get(), target, guards, read_only, observe)) {
+    return false;
+  }
+  copy.Publish();
+  return true;
+}
+
+}  // namespace file_ops

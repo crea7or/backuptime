@@ -922,9 +922,17 @@ void TestActionFailureChain() {
     if (locked != INVALID_HANDLE_VALUE) {
       CloseHandle(locked);
     }
+    if (scenario == 2) {
+      // Windows can keep a successful deletion pending while a scanner holds a
+      // share-delete handle opened during the preceding native copy.
+      const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(2);
+      while (CEFile::IsExist((source + L"\\payload.txt").c_str()) && std::chrono::steady_clock::now() < deadline) {
+        std::this_thread::yield();
+      }
+    }
     Check(
         scenario == 2 ? !CEFile::IsExist((source + L"\\payload.txt").c_str()) : ReadFixture(source + L"\\payload.txt") == "new source data",
-        "failed copy permitted source deletion");
+        ("failure-chain source preservation/deletion: " + std::to_string(scenario)).c_str());
     Check(ReadFixture(target + L"\\payload.txt") == (scenario == 2 ? "new source data" : "old backup"), "failure-chain destination result");
   }
   for (BOOL succeed : {FALSE, TRUE}) {
@@ -1395,6 +1403,128 @@ void TestUiAndActions() {
   host.DestroyWindow();
   std::cout << "accepted trigger deletion, job retry, cancelled/committed edits, cached devices, periodic toggles, mocked actions and "
                "Unicode text passed\n";
+}
+
+class ObservedCopy : public ActionCopy {
+ public:
+
+  std::function<void(file_ops::Checkpoint, const std::wstring&)> observe;
+
+  void OnFileCheckpoint(file_ops::Checkpoint point, const std::wstring& path) override {
+    if (observe) {
+      observe(point, path);
+    }
+  }
+};
+
+void TestNativeCopySafety() {
+  const std::wstring base =
+      FixtureDirectory((L"native-copy-" + std::to_wstring(GetCurrentProcessId()) + L"-" + std::to_wstring(GetTickCount())).c_str());
+  const std::wstring source = base + L"\\source", target = base + L"\\target";
+  Check(CEFile::CreateFolder(source.c_str()) && CEFile::CreateFolder(target.c_str()), "native copy directories");
+  WriteFixture(source + L"\\payload.txt", "authoritative payload");
+  WriteFixture(source + L"\\peer.txt", "protected source peer");
+  WriteFixture(source + L"\\payload.txt:details", "alternate stream");
+  Check(CreateHardLink((target + L"\\payload.txt").c_str(), (source + L"\\peer.txt").c_str(), nullptr), "copy hardlink fixture");
+  Check(SetFileAttributes((source + L"\\peer.txt").c_str(), FILE_ATTRIBUTE_READONLY | FILE_ATTRIBUTE_HIDDEN), "copy peer attributes");
+  ActionCopy copy;
+  AddBackupFolder(copy.GetSourceFolders(), source);
+  AddBackupFolder(copy.GetDestinationFolders(), target);
+  const FILETIME baseline = BackupTime(132000000000000000ULL);
+  SeedBackupProgress(&copy, baseline);
+  Check(!copy.StartAction(nullptr) && ReadFixture(source + L"\\peer.txt") == "protected source peer" &&
+            (GetFileAttributes((source + L"\\peer.txt").c_str()) & (FILE_ATTRIBUTE_READONLY | FILE_ATTRIBUTE_HIDDEN)) ==
+                (FILE_ATTRIBUTE_READONLY | FILE_ATTRIBUTE_HIDDEN),
+        "native copy changed a read-only source hardlink peer");
+  CheckUnchangedProgress(&copy, baseline);
+  Check(SetFileAttributes((source + L"\\peer.txt").c_str(), FILE_ATTRIBUTE_HIDDEN), "writable peer fixture");
+  Check(copy.StartAction(nullptr) && ReadFixture(target + L"\\payload.txt") == "authoritative payload" &&
+            ReadFixture(source + L"\\peer.txt") == "protected source peer" &&
+            (GetFileAttributes((source + L"\\peer.txt").c_str()) & FILE_ATTRIBUTE_HIDDEN) &&
+            ReadFixture(target + L"\\payload.txt:details") == "alternate stream",
+        "native replacement changed source or lost metadata/streams");
+  Check(DeleteFile((target + L"\\payload.txt").c_str()) &&
+            CreateHardLink((target + L"\\payload.txt").c_str(), (source + L"\\payload.txt").c_str(), nullptr),
+        "equal metadata copy link");
+  Check(copy.StartAction(nullptr), "incremental copy could not break source/target hardlink");
+  WriteFixture(target + L"\\payload.txt", "target edit");
+  Check(ReadFixture(source + L"\\payload.txt") == "authoritative payload", "incremental copy retained source/target hardlink");
+
+  ObservedCopy substituted;
+  AddBackupFolder(substituted.GetSourceFolders(), source + L"\\payload.txt");
+  AddBackupFolder(substituted.GetDestinationFolders(), target);
+  std::wstring foreign;
+  substituted.observe = [&](file_ops::Checkpoint point, const std::wstring& path) {
+    if (point == file_ops::Checkpoint::temporary_copied) {
+      Check(DeleteFile(path.c_str()), "copy temporary substitution");
+      WriteFixture(path, "foreign temporary");
+      foreign = path;
+    }
+  };
+  Check(!substituted.StartAction(nullptr) && !foreign.empty() && ReadFixture(foreign) == "foreign temporary" &&
+            ReadFixture(target + L"\\payload.txt") == "target edit",
+        "copy published/cleaned a substituted temporary");
+  substituted.observe = file_ops::Observer();
+  const HANDLE locked = CreateFile((target + L"\\payload.txt").c_str(), GENERIC_READ, FILE_SHARE_READ, nullptr, OPEN_EXISTING, 0, nullptr);
+  Check(locked != INVALID_HANDLE_VALUE, "native copy locked target");
+  const BOOL replaced = substituted.StartAction(nullptr);
+  CloseHandle(locked);
+  Check(!replaced && ReadFixture(target + L"\\payload.txt") == "target edit", "failed native replacement damaged old output");
+
+  const std::wstring external = base + L"\\external";
+  Check(CEFile::CreateFolder(external.c_str()), "copy external directory");
+  WriteFixture(external + L"\\keep.txt", "external unchanged");
+  const std::wstring junction = base + L"\\junction";
+  CreateJunction(junction, external);
+  ActionCopy unsafe;
+  AddBackupFolder(unsafe.GetSourceFolders(), source);
+  AddBackupFolder(unsafe.GetDestinationFolders(), base + L"\\must-not-create");
+  AddBackupFolder(unsafe.GetDestinationFolders(), junction);
+  Check(!unsafe.StartAction(nullptr) && !CEFile::IsExist((base + L"\\must-not-create").c_str()) &&
+            !CEFile::IsExist((external + L"\\payload.txt").c_str()),
+        "copy preflight followed a destination junction or mutated another target");
+  Check(CEFile::CreateFolder((source + L"\\child").c_str()), "child source directory");
+  WriteFixture(source + L"\\child\\keep.txt", "child payload");
+  CreateJunction(target + L"\\child", external);
+  Check(!copy.StartAction(nullptr) && ReadFixture(external + L"\\keep.txt") == "external unchanged",
+        "copy followed destination child junction");
+  Check(RemoveDirectory((target + L"\\child").c_str()) && RemoveDirectory(junction.c_str()), "copy junction cleanup");
+
+  for (const std::wstring& destination : {source, source + L"\\mirror", base}) {
+    ActionCopy overlap;
+    AddBackupFolder(overlap.GetSourceFolders(), source);
+    AddBackupFolder(overlap.GetDestinationFolders(), destination);
+    Check(!overlap.StartAction(nullptr), "copy accepted equal or overlapping roots");
+  }
+  Check(!CEFile::IsExist((source + L"\\mirror").c_str()), "overlap preflight created target inside source");
+  ActionCopy selected;
+  AddBackupFolder(selected.GetSourceFolders(), source + L"\\payload.txt");
+  AddBackupFolder(selected.GetDestinationFolders(), source + L"\\selected-backup");
+  Check(selected.StartAction(nullptr) && ReadFixture(source + L"\\selected-backup\\payload.txt") == "authoritative payload",
+        "safe selected-file copy to a child directory was rejected");
+  ActionCopy alias;
+  AddBackupFolder(alias.GetSourceFolders(), source + L"\\payload.txt");
+  AddBackupFolder(alias.GetDestinationFolders(), source);
+  Check(!alias.StartAction(nullptr), "selected file could replace its own source name");
+  const std::wstring link = base + L"\\file-link";
+  if (CreateSymbolicLink(link.c_str(), (external + L"\\keep.txt").c_str(), 0)) {
+    ActionCopy link_copy;
+    AddBackupFolder(link_copy.GetSourceFolders(), link);
+    AddBackupFolder(link_copy.GetDestinationFolders(), base + L"\\link-output");
+    const BOOL copied_link = link_copy.StartAction(nullptr);
+    Check(ReadFixture(external + L"\\keep.txt") == "external unchanged", "file link copy modified its referent");
+    if (copied_link) {
+      Check(GetFileAttributes((base + L"\\link-output\\file-link").c_str()) & FILE_ATTRIBUTE_REPARSE_POINT,
+            "file link copy followed the referent");
+    } else {
+      Check(!CEFile::IsExist((base + L"\\link-output\\file-link").c_str()), "failed link copy left an output");
+    }
+    Check(DeleteFile(link.c_str()), "file link fixture cleanup");
+    std::cout << "file symbolic-link copy result: " << copied_link << " (privilege/provider dependent)\n";
+  } else {
+    std::cout << "file symbolic-link fixture unavailable on this host\n";
+  }
+  std::cout << "native Copy hardlinks, staged failures, streams, guarded targets, overlaps and selected-file mapping passed\n";
 }
 
 class ObservedSync : public ActionSync {
@@ -2471,6 +2601,7 @@ int main() {
     TestUpdaterAndHttp();
     TestUiAndActions();
     TestFileSync();
+    TestNativeCopySafety();
     TestSyncFileOwnership();
     TestSyncPruningSafety();
     TestSyncOptionsAndEditing();

@@ -3,6 +3,7 @@
 #include <string>
 
 #include "action_copy.h"
+#include "file_operations.h"
 
 // A scheduled, one-way directory mirror. Inheriting copy's folder/progress model
 // also preserves the established worker event binding and deep-copy behavior.
@@ -36,7 +37,7 @@ class ActionSync : public ActionCopy {
 
   bool HasSingleFolderPair() const;
 
-  enum class Checkpoint { temporary_name, temporary_copied, target_opened, before_prune, before_delete, directory_unlocked };
+  using Checkpoint = file_ops::Checkpoint;
 
  protected:
 

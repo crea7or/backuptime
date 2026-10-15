@@ -25,6 +25,10 @@ class ItemRoot : public ItemFolder {
     return ready_;
   }
 
+  const std::wstring& GetSelectedPath() const {
+    return selected_path_;
+  }
+
   BOOL LockDirectory(LPCWSTR path);
   void UnlockDirectory(LPCWSTR path);
   virtual BOOL CreateLocaly(LPCWSTR lp_strFolderName);
@@ -52,6 +56,7 @@ class ItemRoot : public ItemFolder {
   std::vector<std::unique_ptr<Item>> items_;
   LPFOLDER mp_ceOwnerFolder;
   BOOL ready_ = FALSE;
+  std::wstring selected_path_;
   std::map<std::wstring, HANDLE> locked_directories_;
 };
 
