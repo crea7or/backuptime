@@ -22,7 +22,51 @@ bool operation_active = false;
 // MSVC TLS preserves the v120 source baseline (standard thread_local is newer).
 __declspec(thread) const Job* current_job = nullptr;
 __declspec(thread) unsigned int operation_depth = 0;
+__declspec(thread) size_t directory_limit = 16384;
+__declspec(thread) size_t directory_count = 0;
+__declspec(thread) size_t directory_peak = 0;
+__declspec(thread) size_t copy_stream_count = 0;
+__declspec(thread) size_t copy_stream_peak = 0;
+__declspec(thread) bool directory_exceeded = false;
 }  // namespace
+
+ResourceUsage GetResourceUsage() {
+  ResourceUsage result = {directory_count, directory_peak, copy_stream_count, copy_stream_peak, directory_exceeded};
+  return result;
+}
+
+DirectoryBudget::DirectoryBudget(size_t limit) : previous_(directory_limit) {
+  directory_limit = limit;
+}
+
+DirectoryBudget::~DirectoryBudget() {
+  directory_limit = previous_;
+}
+
+bool DirectoryBudgetAvailable() {
+  if (directory_count < directory_limit)
+    return true;
+  if (!directory_exceeded && Core()) {
+    CString message;
+    Core()->GetLanguage()->GetString(0x00, 0x38, &message);
+    Core()->GetMessages()->AddMessage(message, MICON_ERROR);
+  }
+  directory_exceeded = true;
+  SetLastError(ERROR_NOT_ENOUGH_QUOTA);
+  return false;
+}
+
+bool ReserveDirectory() {
+  if (!DirectoryBudgetAvailable())
+    return false;
+  directory_peak = std::max(directory_peak, ++directory_count);
+  return true;
+}
+
+void ReleaseDirectory() {
+  if (directory_count)
+    --directory_count;
+}
 
 bool Cancelled() {
   if (current_job && current_job->IsCancelled()) {
@@ -50,6 +94,9 @@ Operation::Operation(const Job* job) : previous_(current_job) {
     acquired_ = true;
     return;
   }
+  directory_peak = directory_count;
+  copy_stream_peak = copy_stream_count;
+  directory_exceeded = false;
   std::unique_lock<std::mutex> lock(operation_mutex);
   while (operation_active && !Cancelled())
     operation_changed.wait_for(lock, std::chrono::milliseconds(25));
@@ -139,14 +186,8 @@ class TemporaryCopy {
   bool Copy(const std::wstring& source) {
     const BOOL copied = CopyFileEx(
         source.c_str(), path_.c_str(), Progress, this, nullptr, COPY_FILE_FAIL_IF_EXISTS | COPY_FILE_ALLOW_DECRYPTED_DESTINATION);
-    bool flushed = copied != FALSE && identified_;
-    for (HANDLE stream : streams_) {
-      if (!FlushFileBuffers(stream)) {
-        flushed = false;
-      }
-    }
-    CloseStreams();
-    return flushed;
+    const bool flushed = CloseStreams(true);
+    return copied != FALSE && identified_ && flushed;
   }
 
   HANDLE Open() const {
@@ -183,6 +224,8 @@ class TemporaryCopy {
     if (Cancelled())
       return PROGRESS_CANCEL;
     if (reason == CALLBACK_STREAM_SWITCH) {
+      if (!copy->CloseStreams(true))
+        return PROGRESS_CANCEL;
       HANDLE retained = INVALID_HANDLE_VALUE;
       if (!DuplicateHandle(GetCurrentProcess(), destination, GetCurrentProcess(), &retained, 0, FALSE, DUPLICATE_SAME_ACCESS)) {
         return PROGRESS_CANCEL;
@@ -190,6 +233,7 @@ class TemporaryCopy {
       // Do not allow C++ exceptions to escape a Win32 callback.
       try {
         copy->streams_.push_back(retained);
+        copy_stream_peak = std::max(copy_stream_peak, ++copy_stream_count);
       } catch (...) {
         CloseHandle(retained);
         return PROGRESS_CANCEL;
@@ -209,11 +253,17 @@ class TemporaryCopy {
     return Cancelled() ? PROGRESS_CANCEL : PROGRESS_CONTINUE;
   }
 
-  void CloseStreams() {
+  bool CloseStreams(bool flush = false) {
+    bool success = true;
     for (HANDLE stream : streams_) {
-      CloseHandle(stream);
+      if (flush && !FlushFileBuffers(stream))
+        success = false;
+      if (!CloseHandle(stream))
+        success = false;
+      --copy_stream_count;
     }
     streams_.clear();
+    return success;
   }
 
   std::wstring path_;
@@ -438,7 +488,7 @@ bool EnsureDirectory(const std::wstring& path, ItemRoot* guards) {
     return false;
   }
   for (auto i = missing.rbegin(); i != missing.rend(); ++i) {
-    if (Cancelled())
+    if (Cancelled() || !DirectoryBudgetAvailable())
       return false;
     if ((!CreateDirectory(i->c_str(), nullptr) && GetLastError() != ERROR_ALREADY_EXISTS) || !guards->LockDirectory(i->c_str())) {
       return false;

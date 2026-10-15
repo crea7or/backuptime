@@ -1853,6 +1853,56 @@ void TestBoundedAndCancelledOperations() {
   std::cout << "bounded worker admission, cancelled leases/scans/copies/pruning, ownership and retry passed\n";
 }
 
+void TestFileResourceBudgets() {
+  const std::wstring base = FixtureDirectory((L"resource-budget-" + std::to_wstring(GetCurrentProcessId())).c_str());
+  const std::wstring source = base + L"\\source", target = base + L"\\target";
+  Check(CEFile::CreateFolder(source.c_str()) && CEFile::CreateFolder(target.c_str()), "resource fixture roots");
+  WriteFixture(source + L"\\file.txt", "stream source");
+  WriteFixture(target + L"\\retain.txt", "retain on resource failure");
+  for (int i = 0; i < 32; ++i)
+    Check(CreateDirectory((source + L"\\dir-" + std::to_wstring(i)).c_str(), nullptr) || GetLastError() == ERROR_ALREADY_EXISTS,
+          "resource directory fixture");
+  ActionSync sync;
+  AddBackupFolder(sync.GetSourceFolders(), source);
+  AddBackupFolder(sync.GetDestinationFolders(), target);
+  {
+    file_ops::DirectoryBudget budget(12);
+    const FILETIME progress = sync.GetTimeOfLastBackup();
+    Check(!sync.StartAction(nullptr) && ReadFixture(target + L"\\retain.txt") == "retain on resource failure" &&
+              !CEFile::IsExist((target + L"\\file.txt").c_str()) && BackupTicks(progress) == BackupTicks(sync.GetTimeOfLastBackup()),
+          "guard exhaustion mutated backup or advanced progress");
+    const auto usage = file_ops::GetResourceUsage();
+    Check(usage.directory_limit_exceeded && usage.directory_handles == 0 && usage.peak_directory_handles <= 12,
+          "directory guard budget leaked or was exceeded");
+  }
+  Check(sync.StartAction(nullptr), "directory budget failure did not recover");
+  for (int i = 0; i < 24; ++i)
+    WriteFixture(source + L"\\file.txt:stream-" + std::to_wstring(i), std::to_string(i));
+  WriteFixture(source + L"\\file.txt:empty", "");
+  Check(SetFileAttributes((source + L"\\file.txt").c_str(), FILE_ATTRIBUTE_READONLY | FILE_ATTRIBUTE_HIDDEN), "readonly stream source");
+  ObservedCopy copy;
+  AddBackupFolder(copy.GetSourceFolders(), source);
+  const std::wstring copied = base + L"\\copied";
+  AddBackupFolder(copy.GetDestinationFolders(), copied);
+  Check(copy.StartAction(nullptr), "bounded stream copy failed");
+  const auto usage = file_ops::GetResourceUsage();
+  Check(usage.directory_handles == 0 && usage.copy_stream_handles == 0 && usage.peak_copy_stream_handles == 1,
+        "copy retained completed alternate stream handles");
+  for (int i = 0; i < 24; ++i)
+    Check(ReadFixture(copied + L"\\file.txt:stream-" + std::to_wstring(i)) == std::to_string(i), "bounded stream copy lost data");
+  Check(ReadFixture(copied + L"\\file.txt:empty").empty(), "empty alternate stream lost");
+  Check(SetFileAttributes((copied + L"\\file.txt").c_str(), FILE_ATTRIBUTE_NORMAL), "resource failure target attributes");
+  WriteFixture(copied + L"\\file.txt", "previous backup");
+  copy.observe = [](file_ops::Checkpoint point, const std::wstring&) {
+    if (point == file_ops::Checkpoint::copy_progress)
+      throw std::bad_alloc();
+  };
+  Check(!copy.StartAction(nullptr) && ReadFixture(copied + L"\\file.txt") == "previous backup" &&
+            file_ops::GetResourceUsage().copy_stream_handles == 0 && file_ops::GetResourceUsage().directory_handles == 0,
+        "stream allocation failure damaged old output or leaked handles");
+  std::cout << "guard budget failure/recovery and 25 alternate streams with one retained stream handle passed\n";
+}
+
 void TestCompactManifest() {
   const std::wstring base = FixtureDirectory((L"compact-manifest-" + std::to_wstring(GetCurrentProcessId())).c_str());
   const std::wstring source = base + L"\\source", target = base + L"\\target";
@@ -3266,6 +3316,7 @@ int main() {
     TestNativeCopySafety();
     TestDeleteIdentitySafety();
     TestBoundedAndCancelledOperations();
+    TestFileResourceBudgets();
     TestCompactManifest();
     BenchmarkManifestContainers();
     TestSyncFileOwnership();

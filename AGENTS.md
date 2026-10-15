@@ -66,6 +66,10 @@ lease, including disjoint roots and aliases. A rejected admission remains owned
 by the schedule/event for retry. Preserve cancellation checks during traversal,
 transfer and immediately before publication/deletion; cancelled runs never
 advance backup progress. Core cancels and joins workers before releasing services.
+Retain at most one duplicate native copy stream after flushing/closing completed
+streams. Directory guards use a per-thread ledger with a 16384-handle ceiling;
+reserve before opening/creating, release with the handle and fail on exhaustion.
+Never drop required guards to continue a transfer after hitting a resource limit.
 
 User data lives in roaming AppData/CEZEO software/BackUpTime; registry profiles
 contain application settings. Preserve JSON keys, language IDs, action order and

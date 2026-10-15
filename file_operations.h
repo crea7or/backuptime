@@ -12,6 +12,32 @@ namespace file_ops {
 bool Cancelled();
 std::function<bool()> CancellationProbe();
 
+struct ResourceUsage {
+  size_t directory_handles;
+  size_t peak_directory_handles;
+  size_t copy_stream_handles;
+  size_t peak_copy_stream_handles;
+  bool directory_limit_exceeded;
+};
+
+ResourceUsage GetResourceUsage();
+bool ReserveDirectory();
+void ReleaseDirectory();
+bool DirectoryBudgetAvailable();
+
+class DirectoryBudget {
+ public:
+
+  explicit DirectoryBudget(size_t limit);
+  ~DirectoryBudget();
+
+ private:
+
+  DirectoryBudget(const DirectoryBudget&) = delete;
+  DirectoryBudget& operator=(const DirectoryBudget&) = delete;
+  size_t previous_;
+};
+
 // One active file action across jobs, including aliases and shared ancestors.
 // Keep this conservative until provider benchmarks justify finer concurrency.
 class Operation {

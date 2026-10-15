@@ -50,6 +50,7 @@ ItemRoot::ItemRoot(LPFOLDER lp_ceOwnerFolder) : ItemFolder(NULL) {
 ItemRoot::~ItemRoot() {
   for (const auto& directory : locked_directories_) {
     CloseHandle(directory.second);
+    file_ops::ReleaseDirectory();
   }
 }
 
@@ -81,6 +82,8 @@ BOOL ItemRoot::LockDirectory(LPCWSTR path) {
     if (locked_directories_.count(key) == 0) {
       // Retain no-follow handles until execution completes. Deny directory write,
       // rename and deletion so a validated ancestor cannot become a junction.
+      if (!file_ops::ReserveDirectory())
+        return FALSE;
       const HANDLE handle = CreateFile(directory.c_str(),
                                        FILE_LIST_DIRECTORY | FILE_READ_ATTRIBUTES,
                                        FILE_SHARE_READ,
@@ -89,18 +92,21 @@ BOOL ItemRoot::LockDirectory(LPCWSTR path) {
                                        FILE_FLAG_BACKUP_SEMANTICS | FILE_FLAG_OPEN_REPARSE_POINT,
                                        nullptr);
       if (handle == INVALID_HANDLE_VALUE) {
+        file_ops::ReleaseDirectory();
         return FALSE;
       }
       BY_HANDLE_FILE_INFORMATION info = {};
       if (!GetFileInformationByHandle(handle, &info) || !(info.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) ||
           (info.dwFileAttributes & FILE_ATTRIBUTE_REPARSE_POINT)) {
         CloseHandle(handle);
+        file_ops::ReleaseDirectory();
         return FALSE;
       }
       try {
         locked_directories_.emplace(key, handle);
       } catch (...) {
         CloseHandle(handle);
+        file_ops::ReleaseDirectory();
         throw;
       }
     }
@@ -121,6 +127,7 @@ void ItemRoot::UnlockDirectory(LPCWSTR path) {
   const auto found = locked_directories_.find(DirectoryKey(absolute));
   if (found != locked_directories_.end()) {
     CloseHandle(found->second);
+    file_ops::ReleaseDirectory();
     locked_directories_.erase(found);
   }
 }
@@ -129,6 +136,7 @@ BOOL ItemRoot::SetUp(LPFOLDER folder, BOOL enumerate) {
   RemoveAll();
   for (const auto& directory : locked_directories_) {
     CloseHandle(directory.second);
+    file_ops::ReleaseDirectory();
   }
   locked_directories_.clear();
   ready_ = FALSE;
