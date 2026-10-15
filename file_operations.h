@@ -197,6 +197,8 @@ bool DeleteSnapshot(const std::wstring& path,
 bool Parent(const std::wstring& path, std::wstring* parent);
 bool DisjointDirectories(const std::wstring& source, const std::wstring& target);
 bool EnsureDirectory(const std::wstring& path, ItemRoot* guards);
+using FindFirstApi = HANDLE(WINAPI*)(LPCWSTR, FINDEX_INFO_LEVELS, LPVOID, FINDEX_SEARCH_OPS, LPVOID, DWORD);
+HANDLE FindFirst(LPCWSTR pattern, WIN32_FIND_DATA* data, bool fast = true, FindFirstApi api = FindFirstFileExW);
 bool RenameGuarded(HANDLE temporary, const std::wstring& target, ItemRoot* guards);
 bool CopyRegular(const std::wstring& source,
                  const std::wstring& target,

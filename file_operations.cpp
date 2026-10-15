@@ -497,6 +497,23 @@ bool EnsureDirectory(const std::wstring& path, ItemRoot* guards) {
   return guards->LockDirectory(path.c_str()) != FALSE;
 }
 
+HANDLE FindFirst(LPCWSTR pattern, WIN32_FIND_DATA* data, bool fast, FindFirstApi api) {
+  const auto unsupported = [](DWORD error) {
+    return error == ERROR_INVALID_PARAMETER || error == ERROR_NOT_SUPPORTED || error == ERROR_INVALID_FUNCTION ||
+           error == ERROR_CALL_NOT_IMPLEMENTED;
+  };
+  if (fast) {
+    HANDLE found = api(pattern, FindExInfoBasic, data, FindExSearchNameMatch, nullptr, FIND_FIRST_EX_LARGE_FETCH);
+    if (found != INVALID_HANDLE_VALUE || !unsupported(GetLastError()))
+      return found;
+    found = api(pattern, FindExInfoBasic, data, FindExSearchNameMatch, nullptr, 0);
+    if (found != INVALID_HANDLE_VALUE || !unsupported(GetLastError()))
+      return found;
+  }
+  // Vista and providers lacking the optional levels/flags keep ordinary semantics.
+  return api(pattern, FindExInfoStandard, data, FindExSearchNameMatch, nullptr, 0);
+}
+
 bool RenameGuarded(HANDLE temporary, const std::wstring& target, ItemRoot* guards) {
   std::wstring parent;
   if (!Parent(target, &parent)) {

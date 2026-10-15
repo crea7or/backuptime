@@ -1903,6 +1903,77 @@ void TestFileResourceBudgets() {
   std::cout << "guard budget failure/recovery and 25 alternate streams with one retained stream handle passed\n";
 }
 
+int enumeration_calls = 0;
+DWORD enumeration_failure = ERROR_INVALID_PARAMETER;
+
+HANDLE WINAPI
+FallbackEnumeration(LPCWSTR pattern, FINDEX_INFO_LEVELS level, LPVOID data, FINDEX_SEARCH_OPS search, LPVOID filter, DWORD flags) {
+  ++enumeration_calls;
+  if (level != FindExInfoStandard || flags) {
+    SetLastError(enumeration_failure);
+    return INVALID_HANDLE_VALUE;
+  }
+  return FindFirstFileExW(pattern, level, data, search, filter, flags);
+}
+
+std::set<std::wstring, file_ops::PathLess> EnumerateFixture(const std::wstring& pattern, bool fast) {
+  std::set<std::wstring, file_ops::PathLess> names;
+  WIN32_FIND_DATA data = {};
+  const HANDLE find = file_ops::FindFirst(pattern.c_str(), &data, fast);
+  if (find == INVALID_HANDLE_VALUE) {
+    Check(GetLastError() == ERROR_FILE_NOT_FOUND, "enumeration fixture failed");
+    return names;
+  }
+  do {
+    if (!CEFile::IsDots(data.cFileName))
+      names.insert(data.cFileName);
+  } while (FindNextFile(find, &data));
+  const DWORD error = GetLastError();
+  FindClose(find);
+  Check(error == ERROR_NO_MORE_FILES, "enumeration error mistaken for EOF");
+  return names;
+}
+
+void TestFastEnumeration() {
+  const std::wstring base = FixtureDirectory((L"enumeration-" + std::to_wstring(GetCurrentProcessId())).c_str());
+  for (int i = 0; i < 96; ++i)
+    WriteFixture(base + L"\\long file name-" + std::to_wstring(i) + L".txt", "fixture");
+  WriteFixture(base + L"\\\u4f60\u597d-\u0414\u0430\u043d\u043d\u044b\u0435.txt", "unicode");
+  WriteFixture(base + L"\\CASE.bin", "case insensitive lookup");
+  const auto standard = EnumerateFixture(base + L"\\*", false);
+  Check(standard == EnumerateFixture(base + L"\\*", true) && standard.size() == 98, "fast enumeration changed names/scope");
+  Check(EnumerateFixture(base + L"\\*.txt", true).size() == 97 && EnumerateFixture(base + L"\\case.BIN", true).size() == 1 &&
+            EnumerateFixture(base + L"\\missing-*", true).empty(),
+        "fast enumeration mask/case/empty semantics");
+  WIN32_FIND_DATA data = {};
+  const DWORD failures[] = {ERROR_INVALID_PARAMETER, ERROR_NOT_SUPPORTED, ERROR_CALL_NOT_IMPLEMENTED, ERROR_INVALID_FUNCTION};
+  for (DWORD failure : failures) {
+    enumeration_calls = 0;
+    enumeration_failure = failure;
+    const HANDLE find = file_ops::FindFirst((base + L"\\*").c_str(), &data, true, FallbackEnumeration);
+    Check(find != INVALID_HANDLE_VALUE && enumeration_calls == 3, "unsupported enumeration did not fall back to Vista level");
+    FindClose(find);
+  }
+  enumeration_calls = 0;
+  enumeration_failure = ERROR_ACCESS_DENIED;
+  Check(file_ops::FindFirst((base + L"\\*").c_str(), &data, true, FallbackEnumeration) == INVALID_HANDLE_VALUE &&
+            GetLastError() == ERROR_ACCESS_DENIED && enumeration_calls == 1,
+        "enumeration hid an access failure");
+  const auto start = std::chrono::steady_clock::now();
+  const auto first = EnumerateFixture(base + L"\\*", true);
+  const auto observed = std::chrono::steady_clock::now();
+  for (int i = 0; i < 64; ++i)
+    Check(EnumerateFixture(base + L"\\*", false) == first, "standard enumeration benchmark scope");
+  const auto ordinary = std::chrono::steady_clock::now();
+  for (int i = 0; i < 64; ++i)
+    Check(EnumerateFixture(base + L"\\*", true) == first, "fast enumeration benchmark scope");
+  const auto fast = std::chrono::steady_clock::now();
+  std::cout << "enumeration 98 entries: observed " << std::chrono::duration_cast<std::chrono::microseconds>(observed - start).count()
+            << " us; 64 warm standard/fast passes " << std::chrono::duration_cast<std::chrono::microseconds>(ordinary - observed).count()
+            << "/" << std::chrono::duration_cast<std::chrono::microseconds>(fast - ordinary).count() << " us\n";
+  std::cout << "fast enumeration masks, Unicode/case, unsupported flags/levels and access errors passed\n";
+}
+
 void TestCompactManifest() {
   const std::wstring base = FixtureDirectory((L"compact-manifest-" + std::to_wstring(GetCurrentProcessId())).c_str());
   const std::wstring source = base + L"\\source", target = base + L"\\target";
@@ -3317,6 +3388,7 @@ int main() {
     TestDeleteIdentitySafety();
     TestBoundedAndCancelledOperations();
     TestFileResourceBudgets();
+    TestFastEnumeration();
     TestCompactManifest();
     BenchmarkManifestContainers();
     TestSyncFileOwnership();

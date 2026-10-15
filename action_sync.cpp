@@ -92,7 +92,7 @@ bool Scan(const std::wstring& root,
       return false;
     }
     WIN32_FIND_DATA data = {};
-    const HANDLE find = FindFirstFile(Join(path, L"*").c_str(), &data);
+    const HANDLE find = file_ops::FindFirst(Join(path, L"*").c_str(), &data);
     if (find == INVALID_HANDLE_VALUE) {
       if (GetLastError() == ERROR_FILE_NOT_FOUND) {
         continue;

@@ -77,7 +77,7 @@ BOOL ItemFolder::EnumLocalFolder(BOOL l_boolEnumerateSubFolders) {
   LPITEMROOT itemRootPtr = dynamic_cast<LPITEMROOT>(GetRoot());
   LPFILTERSCONTAINER lp_ceFilters = itemRootPtr->GetFilters();
 
-  l_hHandle = FindFirstFile(l_csRequest, &l_stFindFileData);
+  l_hHandle = file_ops::FindFirst(l_csRequest, &l_stFindFileData);
   if (l_hHandle == INVALID_HANDLE_VALUE) {
     return GetLastError() == ERROR_FILE_NOT_FOUND;
   }
