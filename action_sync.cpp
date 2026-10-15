@@ -209,7 +209,6 @@ bool Synchronize(ActionSync* action,
   if (!EnsureDirectory(target, &target_guards)) {
     return false;
   }
-  bool success = true;
   for (const auto& node : sources) {
     const std::wstring destination = Join(target, node.first);
     if (node.second.directory()) {
@@ -226,12 +225,14 @@ bool Synchronize(ActionSync* action,
                                       false,
                                       action->GetVerifyContents() != FALSE,
                                       action->GetAllowDecryptedDestination() != FALSE)) {
-      success = false;
+      // A publication failure can include lost parent guards after commit.
+      // Stop immediately instead of copying another file with incomplete guards.
+      return false;
     }
   }
   // Incomplete copies must not cause destructive pruning of the old target.
-  if (!success || !action->GetDeleteExtra()) {
-    return success;
+  if (!action->GetDeleteExtra()) {
+    return true;
   }
   std::vector<Tree::const_reverse_iterator> candidates;
   for (auto node = targets.crbegin(); node != targets.crend(); ++node) {
@@ -297,7 +298,7 @@ bool Synchronize(ActionSync* action,
       }
     }
   }
-  return success;
+  return true;
 }
 }  // namespace
 

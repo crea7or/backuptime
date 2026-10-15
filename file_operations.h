@@ -212,6 +212,7 @@ bool EnsureDirectory(const std::wstring& path, ItemRoot* guards);
 using FindFirstApi = HANDLE(WINAPI*)(LPCWSTR, FINDEX_INFO_LEVELS, LPVOID, FINDEX_SEARCH_OPS, LPVOID, DWORD);
 HANDLE FindFirst(LPCWSTR pattern, WIN32_FIND_DATA* data, bool fast = true, FindFirstApi api = FindFirstFileExW);
 bool RenameGuarded(HANDLE temporary, const std::wstring& target, ItemRoot* guards, bool* committed, const Observer& observe);
+using CopyFileApi = BOOL(WINAPI*)(LPCWSTR, LPCWSTR, LPPROGRESS_ROUTINE, LPVOID, LPBOOL, DWORD);
 bool CopyRegular(const std::wstring& source,
                  const std::wstring& target,
                  const BY_HANDLE_FILE_INFORMATION* expected,
@@ -221,7 +222,8 @@ bool CopyRegular(const std::wstring& source,
                  const Observer& observe,
                  bool preserve_links = false,
                  bool verify_contents = false,
-                 bool allow_decrypted = true);
+                 bool allow_decrypted = true,
+                 CopyFileApi api = CopyFileExW);
 
 // Exclusive, retained output handle for generated files and no-follow links.
 class StagedFile {

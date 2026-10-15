@@ -202,9 +202,10 @@ class TemporaryCopy {
     SetLastError(error);
   }
 
-  bool Copy(const std::wstring& source, bool allow_decrypted) {
-    const DWORD flags = COPY_FILE_FAIL_IF_EXISTS | (allow_decrypted ? COPY_FILE_ALLOW_DECRYPTED_DESTINATION : 0);
-    const BOOL copied = CopyFileEx(source.c_str(), path_.c_str(), Progress, this, nullptr, flags);
+  bool Copy(const std::wstring& source, bool allow_decrypted, CopyFileApi api) {
+    // FAIL_IF_EXISTS alone follows an existing dangling destination symlink.
+    const DWORD flags = COPY_FILE_FAIL_IF_EXISTS | COPY_FILE_COPY_SYMLINK | (allow_decrypted ? COPY_FILE_ALLOW_DECRYPTED_DESTINATION : 0);
+    const BOOL copied = api(source.c_str(), path_.c_str(), Progress, this, nullptr, flags);
     const DWORD copy_error = GetLastError();
     const bool flushed = CloseStreams(true);
     if (!copied)
@@ -722,7 +723,8 @@ bool CopyRegular(const std::wstring& source,
                  const Observer& observe,
                  bool preserve_links,
                  bool verify_contents,
-                 bool allow_decrypted) {
+                 bool allow_decrypted,
+                 CopyFileApi api) {
   FileHandle input(
       CreateFile(source.c_str(), GENERIC_READ, FILE_SHARE_READ, nullptr, OPEN_EXISTING, FILE_FLAG_OPEN_REPARSE_POINT, nullptr));
   BY_HANDLE_FILE_INFORMATION info = {};
@@ -751,7 +753,7 @@ bool CopyRegular(const std::wstring& source,
   }
   Notify(observe, Checkpoint::temporary_name, temporary);
   TemporaryCopy copy(temporary, observe);
-  if (Cancelled() || !copy.Copy(source, allow_decrypted)) {
+  if (Cancelled() || !copy.Copy(source, allow_decrypted, api)) {
     return Fail(L"native_copy_or_flush", target);
   }
   Notify(observe, Checkpoint::temporary_copied, temporary);

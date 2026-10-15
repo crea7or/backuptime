@@ -3169,6 +3169,177 @@ void CheckNoOwnedTemporaries(const std::wstring& directory) {
   Check(find == INVALID_HANDLE_VALUE, "publication left an owned temporary name");
 }
 
+// Model only CopyFileEx's documented destination-link resolution. A foreign
+// regular file stands in for the link object so this runs without link privilege;
+// real native copying, callbacks and the production flag selection still run.
+class CopyLinkCollision {
+ public:
+
+  explicit CopyLinkCollision(const std::wstring& referent) : referent(referent) {
+    Check(active == nullptr, "nested copy API collision fixture");
+    active = this;
+  }
+
+  ~CopyLinkCollision() {
+    active = nullptr;
+  }
+
+  static BOOL WINAPI Copy(LPCWSTR source, LPCWSTR destination, LPPROGRESS_ROUTINE progress, LPVOID context, LPBOOL cancel, DWORD flags) {
+    active->called = true;
+    active->flags = flags;
+    return CopyFileExW(source, flags & COPY_FILE_COPY_SYMLINK ? destination : active->referent.c_str(), progress, context, cancel, flags);
+  }
+
+  std::wstring referent;
+  DWORD flags = 0;
+  bool called = false;
+
+ private:
+
+  static CopyLinkCollision* active;
+};
+
+CopyLinkCollision* CopyLinkCollision::active = nullptr;
+
+void TestExclusiveNativeCopy() {
+  const std::wstring base =
+      FixtureDirectory((L"exclusive-copy-" + std::to_wstring(GetCurrentProcessId()) + L"-" + std::to_wstring(GetTickCount())).c_str());
+  const std::wstring source_root = base + L"\\source", target_root = base + L"\\target";
+  Check(CEFile::CreateFolder(source_root.c_str()) && CEFile::CreateFolder(target_root.c_str()), "exclusive copy folders");
+  const std::wstring source = source_root + L"\\payload.txt";
+  WriteFixture(source, "authoritative payload");
+  for (int scenario = 0; scenario < 4; ++scenario) {
+    const bool existed = scenario >= 2, allow_decrypted = scenario % 2 != 0;
+    // Redirecting a dangling temporary into the source tree must not create it.
+    const std::wstring referent = source_root + L"\\unrequested-" + std::to_wstring(scenario);
+    const std::wstring target = target_root + L"\\output-" + std::to_wstring(scenario);
+    WriteFixture(target, "last backup");
+    if (existed)
+      WriteFixture(referent, "outside target must survive");
+    std::wstring foreign;
+    {
+      file_ops::Operation operation(nullptr);
+      Check(static_cast<bool>(operation), "exclusive copy operation");
+      ItemRoot guards;
+      Check(guards.LockDirectory(source_root.c_str()) && guards.LockDirectory(target_root.c_str()), "exclusive copy guards");
+      const file_ops::Observer observe = [&](file_ops::Checkpoint point, const std::wstring& path) {
+        if (point == file_ops::Checkpoint::temporary_name) {
+          foreign = path;
+          WriteFixture(path, "foreign name must survive");
+        }
+      };
+      CopyLinkCollision collision(referent);
+      Check(!file_ops::CopyRegular(
+                source, target, nullptr, FALSE, FALSE, &guards, observe, false, false, allow_decrypted, CopyLinkCollision::Copy),
+            "foreign temporary collision unexpectedly succeeded");
+      Check(collision.called && ((collision.flags & COPY_FILE_ALLOW_DECRYPTED_DESTINATION) != 0) == allow_decrypted &&
+                !(collision.flags & COPY_FILE_OPEN_SOURCE_FOR_WRITE),
+            "exclusive copy changed EFS policy or requested source writes");
+      const auto failure = file_ops::GetFailureDiagnostic();
+      Check(failure.stage && wcscmp(failure.stage, L"native_copy_or_flush") == 0 &&
+                (failure.error == ERROR_FILE_EXISTS || failure.error == ERROR_ALREADY_EXISTS),
+            "temporary collision lost the native error");
+    }
+    Check(!foreign.empty() && ReadFixture(foreign) == "foreign name must survive" && ReadFixture(target) == "last backup" &&
+              ReadFixture(source) == "authoritative payload",
+          "temporary collision changed source, previous backup or foreign name");
+    if (existed)
+      Check(ReadFixture(referent) == "outside target must survive", "copy changed a foreign referent");
+    else
+      Check(GetFileAttributes(referent.c_str()) == INVALID_FILE_ATTRIBUTES, "copy created a dangling temporary's source-side referent");
+    Check(DeleteFile(foreign.c_str()), "foreign collision fixture cleanup");
+  }
+
+  {
+    ItemRoot guards;
+    Check(guards.LockDirectory(source_root.c_str()) && guards.LockDirectory(target_root.c_str()), "ordinary exclusive copy guards");
+    const std::wstring target = target_root + L"\\ordinary.txt";
+    Check(file_ops::CopyRegular(source, target, nullptr, FALSE, FALSE, &guards, file_ops::Observer(), false, false, false) &&
+              ReadFixture(target) == "authoritative payload",
+          "exclusive copy flags rejected an ordinary file");
+    std::wstring foreign;
+    const file_ops::Observer observe = [&](file_ops::Checkpoint point, const std::wstring& path) {
+      if (point == file_ops::Checkpoint::temporary_name) {
+        foreign = path;
+        WriteFixture(path, "ordinary collision must survive");
+      }
+    };
+    Check(!file_ops::CopyRegular(source, target, nullptr, FALSE, FALSE, &guards, observe) &&
+              ReadFixture(foreign) == "ordinary collision must survive" && ReadFixture(target) == "authoritative payload",
+          "native ordinary collision damaged an existing name");
+    Check(DeleteFile(foreign.c_str()), "ordinary collision cleanup");
+  }
+
+  const std::wstring sync_source = base + L"\\sync-source", sync_target = base + L"\\sync-target";
+  Check(CEFile::CreateFolder(sync_source.c_str()) && CEFile::CreateFolder(sync_target.c_str()), "collision sync folders");
+  WriteFixture(sync_source + L"\\a.txt", "new first input");
+  WriteFixture(sync_source + L"\\z.txt", "new later input");
+  WriteFixture(sync_target + L"\\a.txt", "old first backup");
+  WriteFixture(sync_target + L"\\z.txt", "old later backup");
+  WriteFixture(sync_target + L"\\extra.txt", "do not prune");
+  ObservedSync sync;
+  AddBackupFolder(sync.GetSourceFolders(), sync_source);
+  AddBackupFolder(sync.GetDestinationFolders(), sync_target);
+  int attempts = 0;
+  std::wstring collision_name;
+  sync.observe = [&](file_ops::Checkpoint point, const std::wstring& path) {
+    if (point == file_ops::Checkpoint::temporary_name) {
+      ++attempts;
+      if (collision_name.empty()) {
+        collision_name = path;
+        WriteFixture(path, "foreign sync name");
+      }
+    }
+  };
+  Check(!sync.StartAction(nullptr) && attempts == 1 && ReadFixture(sync_target + L"\\a.txt") == "old first backup" &&
+            ReadFixture(sync_target + L"\\z.txt") == "old later backup" && ReadFixture(sync_target + L"\\extra.txt") == "do not prune" &&
+            ReadFixture(sync_source + L"\\a.txt") == "new first input" && ReadFixture(sync_source + L"\\z.txt") == "new later input" &&
+            ReadFixture(collision_name) == "foreign sync name",
+        "sync continued copying/pruning after a temporary collision");
+  Check(DeleteFile(collision_name.c_str()), "sync collision cleanup");
+  CheckNoOwnedTemporaries(sync_target);
+
+  const std::wstring probe = base + L"\\privilege-probe";
+  if (CreateSymbolicLink(probe.c_str(), source.c_str(), 0)) {
+    Check(DeleteFile(probe.c_str()), "symbolic-link privilege probe cleanup");
+    for (int existed = 0; existed < 2; ++existed) {
+      const std::wstring referent = source_root + L"\\native-referent-" + std::to_wstring(existed);
+      const std::wstring target = target_root + L"\\native-output-" + std::to_wstring(existed);
+      if (existed)
+        WriteFixture(referent, "native referent must survive");
+      WriteFixture(target, "last native backup");
+      std::wstring link;
+      {
+        ItemRoot guards;
+        Check(guards.LockDirectory(source_root.c_str()) && guards.LockDirectory(target_root.c_str()), "native collision guards");
+        const file_ops::Observer observe = [&](file_ops::Checkpoint point, const std::wstring& path) {
+          if (point == file_ops::Checkpoint::temporary_name) {
+            Check(CreateSymbolicLink(path.c_str(), referent.c_str(), 0) != FALSE, "native temporary link creation");
+            link = path;
+          }
+        };
+        Check(!file_ops::CopyRegular(source, target, nullptr, FALSE, FALSE, &guards, observe), "native temporary link collision succeeded");
+      }
+      BY_HANDLE_FILE_INFORMATION info = {};
+      Check(!link.empty() && file_ops::ReadIdentity(link, &info, true) && (info.dwFileAttributes & FILE_ATTRIBUTE_REPARSE_POINT),
+            "native collision removed or replaced the foreign link");
+      Check(ReadFixture(target) == "last native backup" && ReadFixture(source) == "authoritative payload", "native collision changed data");
+      if (existed)
+        Check(ReadFixture(referent) == "native referent must survive", "native collision changed its referent");
+      else
+        Check(GetFileAttributes(referent.c_str()) == INVALID_FILE_ATTRIBUTES, "native collision created its missing referent");
+      Check(DeleteFile(link.c_str()), "native collision link cleanup");
+    }
+    std::cout << "native existing and dangling temporary symbolic-link collisions passed\n";
+  } else {
+    const DWORD error = GetLastError();
+    Check(error == ERROR_PRIVILEGE_NOT_HELD, "unexpected symbolic-link fixture error");
+    std::cout << "native temporary symbolic-link cases skipped: privilege unavailable (win32 " << error << ")\n";
+  }
+  CheckNoOwnedTemporaries(target_root);
+  std::cout << "exclusive native copy, ordinary collisions and documented link-resolution/EFS policy cases passed\n";
+}
+
 void TestCommittedPublication() {
   const std::wstring base =
       FixtureDirectory((L"committed-output-" + std::to_wstring(GetCurrentProcessId()) + L"-" + std::to_wstring(GetTickCount())).c_str());
@@ -3286,12 +3457,17 @@ void TestCommittedPublication() {
     const std::wstring from = root + L"\\source", to = root + L"\\target";
     Check(CEFile::CreateFolder(from.c_str()) && CEFile::CreateFolder(to.c_str()), "post-commit action folders");
     WriteFixture(from + L"\\file.txt", "authoritative input");
+    WriteFixture(from + L"\\z.txt", "later authoritative input");
     WriteFixture(to + L"\\file.txt", "old backup");
+    WriteFixture(to + L"\\z.txt", "later old backup");
     WriteFixture(to + L"\\extra.txt", "must not prune after failure");
     std::unique_ptr<file_ops::DirectoryBudget> budget;
-    const file_ops::Observer observe = [&](file_ops::Checkpoint point, const std::wstring&) {
-      if (point == file_ops::Checkpoint::output_published)
+    std::wstring committed;
+    const file_ops::Observer observe = [&](file_ops::Checkpoint point, const std::wstring& path) {
+      if (point == file_ops::Checkpoint::output_published && committed.empty()) {
+        committed = path;
         budget.reset(new file_ops::DirectoryBudget(0));
+      }
     };
     ObservedCopy copy;
     ObservedSync mirror;
@@ -3302,9 +3478,13 @@ void TestCommittedPublication() {
     AddBackupFolder(action->GetDestinationFolders(), to);
     Check(!action->StartAction(nullptr), "post-commit action failure reported success");
     budget.reset();
-    Check(ReadFixture(to + L"\\file.txt") == "authoritative input" && ReadFixture(from + L"\\file.txt") == "authoritative input" &&
+    Check(!committed.empty() &&
+              ReadFixture(to + L"\\file.txt") == (committed == to + L"\\file.txt" ? "authoritative input" : "old backup") &&
+              ReadFixture(from + L"\\file.txt") == "authoritative input" &&
+              ReadFixture(to + L"\\z.txt") == (committed == to + L"\\z.txt" ? "later authoritative input" : "later old backup") &&
+              ReadFixture(from + L"\\z.txt") == "later authoritative input" &&
               ReadFixture(to + L"\\extra.txt") == "must not prune after failure",
-          "post-commit action changed source, lost output or continued pruning");
+          "post-commit action changed source, lost output or continued copying/pruning");
     CheckNoOwnedTemporaries(to);
   }
   const auto usage = file_ops::GetResourceUsage();
@@ -3916,6 +4096,7 @@ int main(int argc, char** argv) {
         CheckCrashRecovery(argv[2]);
       else if (mode == "--file-stress") {
         TestCommittedPublication();
+        TestExclusiveNativeCopy();
         TestOwnedPersistence();
         TestAtomicArchivePublication();
         TestFileSync();
@@ -3937,6 +4118,7 @@ int main(int argc, char** argv) {
     }
     TestOwnership();
     TestCommittedPublication();
+    TestExclusiveNativeCopy();
     TestLanguage();
     TestStreams();
     TestJobsAndMessages();

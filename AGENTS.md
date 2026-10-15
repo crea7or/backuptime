@@ -51,6 +51,9 @@ Sync uses source filters for copy/deletion scope, preflights both trees, rejects
 overlapping roots/managed links, replaces files via temporary copies and prunes
 extras only after successful copying. It derives from ActionCopy to reuse folder,
 progress and worker-event binding; its execution logic is in action_sync.cpp.
+Sync stops on the first copy failure, including committed output whose parent
+guard could not be restored. Native temporary copies combine FAIL_IF_EXISTS and
+COPY_SYMLINK so existing dangling links cannot redirect creation into the source.
 Copy shares the staged native file operations and guards destination ancestors;
 validate all source/target pairs before writes. Failed actions stop the remaining
 schedule chain, including source deletion and power actions.
