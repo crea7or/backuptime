@@ -97,3 +97,19 @@ matching label. Disabling periodicity clears the repeat setting.
 Event/editor regressions use synthetic notifications and hidden controls/dialogs.
 Process and power APIs are mocked. Rich-edit plain text is UTF-16LE with CRLF
 paragraph separators; the returned length counts bytes and excludes its NUL.
+
+Sync files is a scheduled one-way mirror from exactly one source directory to
+exactly one target directory. Source contents are copied directly into the target;
+target changes never propagate to source. Target-only deletion is on by default
+and can be disabled. Source Settings provides subfolder and existing filter options;
+excluded paths and nonrecursive subtrees are preserved during deletion too.
+The editor supports normal/custom folders and dynamic targets, modified-only
+copying (size/write-time comparison), and optional read-only target replacement.
+Clear modified-only copying to copy every eligible file regardless of metadata.
+
+Sync rejects overlapping/aliased roots, managed links and file/directory type
+conflicts before copying. Files use flushed temporary replacements; target hard
+links cannot write back into source-side peers. Failed copies suppress extra-item
+deletion and retain successful-run progress. A run is not a transaction across all
+files; completed changes remain after a later failure. See
+[Sync files help](HtmlHelp/html/action-sync.html) and [plan 17](plans/17-one-way-file-sync.md).

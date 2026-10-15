@@ -15,6 +15,7 @@ CESettingsWindows::CESettingsWindows() : CESettings(_T( "Windows Settings" )) {
   memset(&m_stAddEntrys, 0, sizeof(WINDOW_SETTINGS));
   memset(&m_stSchedulerEditor, 0, sizeof(WINDOW_SETTINGS));
   memset(&m_stActionCopyEditor, 0, sizeof(WINDOW_SETTINGS));
+  memset(&sync_editor, 0, sizeof(WINDOW_SETTINGS));
   memset(&m_stActionDeleteEditor, 0, sizeof(WINDOW_SETTINGS));
   memset(&m_stFolderEditor, 0, sizeof(WINDOW_SETTINGS));
   memset(&m_stFolderDynamicEditor, 0, sizeof(WINDOW_SETTINGS));
@@ -29,6 +30,8 @@ CESettingsWindows::~CESettingsWindows() {
 
 BOOL CESettingsWindows::SaveSettings() {
   BOOL result = TRUE;
+  result = AfxGetApp()->WriteProfileBinary(m_csSection, L"sync_editor", reinterpret_cast<LPBYTE>(&sync_editor), sizeof(WINDOW_SETTINGS)) &&
+           result;
   result = AfxGetApp()->WriteProfileBinary(m_csSection, _T( "m_stMainWindow" ), LPBYTE(&m_stMainWindow), sizeof(WINDOW_SETTINGS)) && result;
   result = AfxGetApp()->WriteProfileBinary(m_csSection, _T( "m_stAddEntrys" ), LPBYTE(&m_stAddEntrys), sizeof(WINDOW_SETTINGS)) && result;
   result =
@@ -60,6 +63,7 @@ BOOL CESettingsWindows::SaveSettings() {
 }
 
 BOOL CESettingsWindows::LoadSettings() {
+  CEHelper::GetProfileBinary(m_csSection, L"sync_editor", reinterpret_cast<LPBYTE>(&sync_editor), sizeof(WINDOW_SETTINGS));
   CEHelper::GetProfileBinary(m_csSection, _T( "m_stMainWindow" ), LPBYTE(&m_stMainWindow), sizeof(WINDOW_SETTINGS));
   CEHelper::GetProfileBinary(m_csSection, _T( "m_stAddEntrys" ), LPBYTE(&m_stAddEntrys), sizeof(WINDOW_SETTINGS));
   CEHelper::GetProfileBinary(m_csSection, _T( "m_stSchedulerEditor" ), LPBYTE(&m_stSchedulerEditor), sizeof(WINDOW_SETTINGS));

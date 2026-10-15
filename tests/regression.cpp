@@ -20,6 +20,8 @@
 #include "action_execute.h"
 #include "action_pause.h"
 #include "action_power.h"
+#include "action_sync.h"
+#include "action_sync_dialog.h"
 #include "event_time.h"
 #include "event_time_dialog.h"
 #include "folder_custom.h"
@@ -1328,6 +1330,269 @@ void TestUiAndActions() {
                "Unicode text passed\n";
 }
 
+class SyncEditor : public ActionSync {
+ public:
+
+  INT_PTR result = IDCANCEL;
+
+ protected:
+
+  INT_PTR RunEditor(ActionSync* draft) override {
+    draft->SetDeleteExtra(FALSE);
+    draft->SetAlias(L"edited sync");
+    draft->GetSourceFolders()->GetEntry(0)->SetAlias(L"C:\\draft only");
+    return result;
+  }
+};
+
+class HiddenSyncDialog : public ActionSyncDialog {
+ public:
+
+  explicit HiddenSyncDialog(ActionSync* action) : ActionSyncDialog(action) {
+  }
+
+  void Apply() {
+    OnOK();
+  }
+};
+
+void TestFileSync() {
+  const std::wstring base =
+      FixtureDirectory((L"sync-" + std::to_wstring(GetCurrentProcessId()) + L"-" + std::to_wstring(GetTickCount())).c_str());
+  const std::wstring source = base + L"\\source";
+  const std::wstring target = base + L"\\target";
+  Check(CEFile::CreateFolder((source + L"\\nested\\empty").c_str()), "sync source directories");
+  WriteFixture(source + L"\\file.txt", "authoritative source");
+  WriteFixture(source + L"\\nested\\\u4f60\u597d.txt", "unicode file");
+  ActionSync sync;
+  AddBackupFolder(sync.GetSourceFolders(), source);
+  AddBackupFolder(sync.GetDestinationFolders(), target);
+  Check(sync.GetDeleteExtra() && sync.GetOptionOnlyNewAndModified() && sync.GetType() == TYPE_ACTION_SYNC, "sync defaults/type");
+  Check(sync.StartAction(nullptr) && ReadFixture(target + L"\\file.txt") == "authoritative source" &&
+            ReadFixture(target + L"\\nested\\\u4f60\u597d.txt") == "unicode file" &&
+            (GetFileAttributes((target + L"\\nested\\empty").c_str()) & FILE_ATTRIBUTE_DIRECTORY),
+        "first sync failed");
+  WIN32_FILE_ATTRIBUTE_DATA before = {}, after = {};
+  GetFileAttributesEx((target + L"\\file.txt").c_str(), GetFileExInfoStandard, &before);
+  Check(sync.StartAction(nullptr), "repeat sync failed");
+  GetFileAttributesEx((target + L"\\file.txt").c_str(), GetFileExInfoStandard, &after);
+  Check(CompareFileTime(&before.ftLastWriteTime, &after.ftLastWriteTime) == 0, "unchanged sync rewrote time");
+  WriteFixture(target + L"\\file.txt", "target edit must never propagate");
+  WriteFixture(target + L"\\extra.txt", "extra");
+  Check(CEFile::CreateFolder((target + L"\\obsolete\\empty").c_str()), "sync extra directory fixture");
+  WriteFixture(target + L"\\obsolete\\old.txt", "old");
+  Check(sync.StartAction(nullptr) && ReadFixture(source + L"\\file.txt") == "authoritative source" &&
+            ReadFixture(target + L"\\file.txt") == "authoritative source" && !CEFile::IsExist((target + L"\\extra.txt").c_str()) &&
+            !CEFile::IsExist((target + L"\\obsolete").c_str()),
+        "mirror did not restore target/prune extras");
+  Check(DeleteFile((source + L"\\nested\\\u4f60\u597d.txt").c_str()), "sync deletion fixture");
+  WriteFixture(source + L"\\file.txt", "source update");
+  Check(sync.StartAction(nullptr) && ReadFixture(target + L"\\file.txt") == "source update" &&
+            !CEFile::IsExist((target + L"\\nested\\\u4f60\u597d.txt").c_str()),
+        "source update/deletion did not mirror");
+  sync.SetDeleteExtra(FALSE);
+  WriteFixture(target + L"\\retain.txt", "retain");
+  Check(sync.StartAction(nullptr) && ReadFixture(target + L"\\retain.txt") == "retain", "disabled deletion removed target-only file");
+  sync.SetDeleteExtra(TRUE);
+
+  // Read-only and locked source failures must retain the old target and progress
+  // and suppress pruning, even when other copies succeeded in the same run.
+  WriteFixture(source + L"\\file.txt", "changed source length");
+  Check(SetFileAttributes((target + L"\\file.txt").c_str(), FILE_ATTRIBUTE_READONLY), "readonly sync target");
+  const FILETIME progress = sync.GetTimeOfLastBackup();
+  Check(!sync.StartAction(nullptr) && BackupTicks(sync.GetTimeOfLastBackup()) == BackupTicks(progress) &&
+            ReadFixture(target + L"\\retain.txt") == "retain",
+        "readonly failure advanced sync/pruned extras");
+  sync.SetReplaceReadOnly(TRUE);
+  Check(sync.StartAction(nullptr) && ReadFixture(target + L"\\file.txt") == "changed source length", "readonly replacement option failed");
+  WriteFixture(target + L"\\readonly-extra.txt", "remove readonly");
+  Check(SetFileAttributes((target + L"\\readonly-extra.txt").c_str(), FILE_ATTRIBUTE_READONLY), "readonly extra fixture");
+  Check(sync.StartAction(nullptr) && !CEFile::IsExist((target + L"\\readonly-extra.txt").c_str()), "readonly deletion option failed");
+  WriteFixture(source + L"\\locked.txt", "locked source");
+  WriteFixture(target + L"\\keep-on-failure.txt", "old target retained");
+  const HANDLE locked = CreateFile((source + L"\\locked.txt").c_str(), GENERIC_READ, 0, nullptr, OPEN_EXISTING, 0, nullptr);
+  Check(locked != INVALID_HANDLE_VALUE, "locked sync source fixture");
+  const BOOL copied = sync.StartAction(nullptr);
+  CloseHandle(locked);
+  Check(!copied && CEFile::IsExist((target + L"\\keep-on-failure.txt").c_str()), "incomplete sync pruned target");
+  Check(sync.StartAction(nullptr), "sync retry failed");
+
+  // Replacing a target hard link must unlink that name, never write into its
+  // source-side peer through the link.
+  WriteFixture(source + L"\\peer.txt", "source peer must stay");
+  Check(DeleteFile((target + L"\\file.txt").c_str()) &&
+            CreateHardLink((target + L"\\file.txt").c_str(), (source + L"\\peer.txt").c_str(), nullptr),
+        "sync hardlink fixture");
+  Check(sync.StartAction(nullptr) && ReadFixture(source + L"\\peer.txt") == "source peer must stay" &&
+            ReadFixture(target + L"\\file.txt") == "changed source length",
+        "target hard link modified source");
+  WriteFixture(target + L"\\file.txt", std::string(ReadFixture(source + L"\\file.txt").size(), 'x'));
+  WIN32_FIND_DATA source_status = {};
+  Check(CEFile::GetStatus((source + L"\\file.txt").c_str(), &source_status), "force sync metadata");
+  const HANDLE time_file = CreateFile((target + L"\\file.txt").c_str(), FILE_WRITE_ATTRIBUTES, 0, nullptr, OPEN_EXISTING, 0, nullptr);
+  Check(time_file != INVALID_HANDLE_VALUE && SetFileTime(time_file, nullptr, nullptr, &source_status.ftLastWriteTime),
+        "same-time target edit");
+  CloseHandle(time_file);
+  sync.SetOptionOnlyNewAndModified(FALSE);
+  Check(sync.StartAction(nullptr) && ReadFixture(target + L"\\file.txt") == "changed source length", "force sync skipped equal metadata");
+  sync.SetOptionOnlyNewAndModified(TRUE);
+  WriteFixture(source + L"\\file.txt", "locked destination replacement");
+  const HANDLE target_lock =
+      CreateFile((target + L"\\file.txt").c_str(), GENERIC_READ, FILE_SHARE_READ, nullptr, OPEN_EXISTING, 0, nullptr);
+  Check(target_lock != INVALID_HANDLE_VALUE, "locked destination fixture");
+  const BOOL replaced_locked = sync.StartAction(nullptr);
+  CloseHandle(target_lock);
+  Check(!replaced_locked && ReadFixture(target + L"\\file.txt") == "changed source length", "failed replacement damaged original target");
+  WriteFixture(source + L"\\file.txt", "changed source length");
+
+  auto* settings = static_cast<FilesFolder*>(sync.GetSourceFolders()->GetEntry(0));
+  auto* mask = new Filter;
+  mask->SetAlias(L"*.tmp");
+  settings->GetFilters()->AddEntry(mask);
+  WriteFixture(source + L"\\excluded.tmp", "source excluded");
+  WriteFixture(target + L"\\excluded.tmp", "target excluded");
+  Check(CEFile::CreateFolder((target + L"\\preserve").c_str()), "excluded child parent");
+  WriteFixture(target + L"\\preserve\\excluded.tmp", "excluded target only");
+  WriteFixture(target + L"\\preserve\\delete.txt", "eligible target only");
+  Check(sync.StartAction(nullptr) && ReadFixture(target + L"\\excluded.tmp") == "target excluded" &&
+            ReadFixture(target + L"\\preserve\\excluded.tmp") == "excluded target only" &&
+            !CEFile::IsExist((target + L"\\preserve\\delete.txt").c_str()),
+        "sync filters lost excluded files or failed scoped deletion");
+  settings->SetSubFolders(FALSE);
+  WriteFixture(source + L"\\nested\\scoped.txt", "outside scope");
+  WriteFixture(target + L"\\nested\\target-only.txt", "outside target scope");
+  Check(sync.StartAction(nullptr) && !CEFile::IsExist((target + L"\\nested\\scoped.txt").c_str()) &&
+            ReadFixture(target + L"\\nested\\target-only.txt") == "outside target scope",
+        "nonrecursive sync touched subtrees");
+  settings->SetSubFolders(TRUE);
+
+  std::unique_ptr<Entry> clone(sync.GetNewCopy());
+  auto* copy = dynamic_cast<ActionSync*>(clone.get());
+  Check(copy && copy->GetDeleteExtra() && copy->GetReplaceReadOnly(), "sync copy lost options");
+  copy->GetSourceFolders()->GetEntry(0)->SetAlias(L"C:\\independent");
+  Check(CString(sync.GetSourceFolders()->GetEntry(0)->GetAlias()) == source.c_str(), "sync folders shallow copied");
+  ActionsContainer actions, loaded;
+  std::unique_ptr<Entry> factory(actions.GetNew(TYPE_ACTION_SYNC));
+  Check(dynamic_cast<ActionSync*>(factory.get()) != nullptr, "sync factory registration");
+  actions.AddEntry(sync.GetNewCopy());
+  picojson::object object;
+  Check(actions.Save(object, "actions") && loaded.Load(object, "actions") && loaded.GetEntry(0)->GetType() == TYPE_ACTION_SYNC,
+        "sync JSON round trip");
+  ActionSync invalid;
+  Check(!invalid.StartAction(nullptr) && !invalid.Save(object), "unconfigured sync accepted");
+  picojson::object valid;
+  Check(sync.Save(valid), "sync fixture save");
+  picojson::object malformed(valid);
+  malformed["sync_delete_extra"] = picojson::value("not a boolean");
+  Check(!invalid.Load(malformed), "malformed sync options accepted");
+  malformed = valid;
+  malformed["source_folders"].get<picojson::array>().push_back(malformed["source_folders"].get<picojson::array>()[0]);
+  Check(!invalid.Load(malformed), "multiple sync sources loaded");
+  AddBackupFolder(sync.GetSourceFolders(), source);
+  Check(!sync.StartAction(nullptr) && !sync.Save(object), "multiple sync sources executed/saved");
+  sync.GetSourceFolders()->DeleteEntry(sync.GetSourceFolders()->GetEntry(1));
+  AddBackupFolder(sync.GetDestinationFolders(), target);
+  Check(!sync.StartAction(nullptr), "multiple sync targets accepted");
+  sync.GetDestinationFolders()->DeleteEntry(sync.GetDestinationFolders()->GetEntry(1));
+
+  auto* target_folder = sync.GetDestinationFolders()->GetEntry(0);
+  target_folder->SetAlias(source.c_str());
+  Check(!sync.StartAction(nullptr), "equal sync roots accepted");
+  target_folder->SetAlias((source + L"\\overlap").c_str());
+  Check(!sync.StartAction(nullptr) && !CEFile::IsExist((source + L"\\overlap").c_str()), "nested target was created inside source");
+  target_folder->SetAlias(base.c_str());
+  Check(!sync.StartAction(nullptr) && ReadFixture(source + L"\\file.txt") == "changed source length", "source-inside-target accepted");
+  wchar_t short_path[MAX_PATH] = {};
+  if (GetShortPathName(source.c_str(), short_path, MAX_PATH)) {
+    target_folder->SetAlias(short_path);
+    Check(!sync.StartAction(nullptr), "aliased roots accepted");
+  }
+  target_folder->SetAlias(target.c_str());
+  settings->SetAlias((base + L"\\missing").c_str());
+  Check(!sync.StartAction(nullptr) && CEFile::IsExist((target + L"\\file.txt").c_str()), "missing source erased target");
+  settings->SetAlias((source + L"\\file.txt").c_str());
+  Check(!sync.StartAction(nullptr), "sync accepted a source file");
+  settings->SetAlias(source.c_str());
+  target_folder->SetAlias((source + L"\\file.txt").c_str());
+  Check(!sync.StartAction(nullptr), "sync accepted a target file");
+  target_folder->SetAlias(target.c_str());
+  settings->SetAlias(L"C:relative-source");
+  Check(!sync.StartAction(nullptr), "drive-relative sync path accepted");
+  settings->SetAlias(source.c_str());
+
+  const std::wstring external = base + L"\\external";
+  Check(CEFile::CreateFolder(external.c_str()), "sync external fixture");
+  WriteFixture(external + L"\\keep.txt", "external unchanged");
+  CreateJunction(source + L"\\link", external);
+  Check(!sync.StartAction(nullptr) && ReadFixture(external + L"\\keep.txt") == "external unchanged", "sync followed source junction");
+  settings->GetFilters()->GetFlags()->SetFlag(enFILTERS_FOLDERS, TRUE);
+  settings->GetFilters()->GetFlags()->SetFlag(enFILTERS_SYMLINK, TRUE);
+  Check(sync.StartAction(nullptr), "excluded source junction failed sync");
+  Check(RemoveDirectory((source + L"\\link").c_str()), "remove source junction fixture");
+  settings->GetFilters()->GetFlags()->SetFlags(0);
+  CreateJunction(target + L"\\link", external);
+  Check(!sync.StartAction(nullptr) && ReadFixture(external + L"\\keep.txt") == "external unchanged", "sync followed target junction");
+  Check(RemoveDirectory((target + L"\\link").c_str()), "remove target junction fixture");
+  Check(CEFile::CreateFolder((target + L"\\file.txt-conflict").c_str()), "sync type conflict fixture");
+  WriteFixture(source + L"\\file.txt-conflict", "file instead of folder");
+  Check(!sync.StartAction(nullptr), "file/directory conflict silently accepted");
+  Check(DeleteFile((source + L"\\file.txt-conflict").c_str()), "sync conflict cleanup");
+
+  ContextSchedule schedule;
+  auto* event_sync = new ActionSync;
+  event_sync->GetSourceFolders()->AddEntry(DeviceFolder(source.substr(3).c_str()));
+  event_sync->GetDestinationFolders()->AddEntry(DeviceFolder((base + L"\\job-target").substr(3).c_str()));
+  schedule.GetActions()->AddEntry(event_sync);
+  EVENT_RESULT context;
+  context.type = TYPE_EVENT_DEVICE;
+  context.eventData = source.substr(0, 3);
+  schedule.SetContext(context);
+  Job job;
+  job.SetSchedule(&schedule);
+  schedule.GetActions()->DeleteAll();
+  auto* job_sync = dynamic_cast<ActionSync*>(const_cast<ActionsContainer*>(job.GetActions())->GetEntry(0));
+  Check(job_sync && job_sync->StartAction(&job) && ReadFixture(base + L"\\job-target\\file.txt") == "changed source length",
+        "sync job lost event paths or referenced deleted source action");
+
+  SyncEditor editor;
+  AddBackupFolder(editor.GetSourceFolders(), source);
+  AddBackupFolder(editor.GetDestinationFolders(), target);
+  Check(!editor.Edit() && editor.GetDeleteExtra() && CString(editor.GetSourceFolders()->GetEntry(0)->GetAlias()) == source.c_str(),
+        "sync cancel retained draft");
+  editor.result = IDOK;
+  Check(editor.Edit() && !editor.GetDeleteExtra() && CString(editor.GetAlias()) == L"edited sync",
+        "sync editor did not publish accepted draft");
+  CWnd host;
+  Check(host.CreateEx(0, AfxRegisterWndClass(0), L"hidden sync host", WS_OVERLAPPED, CRect(0, 0, 500, 400), nullptr, 0),
+        "sync hidden host");
+  HiddenSyncDialog dialog(&sync);
+  auto resource = HiddenDialogTemplate(ActionSyncDialog::IDD);
+  Check(dialog.CreateIndirect(reinterpret_cast<LPCDLGTEMPLATE>(resource.data()), &host) && !dialog.IsWindowVisible(), "sync hidden editor");
+  dialog.SetDlgItemText(IDC_EDIT_ALIAS, L"accepted sync");
+  dialog.CheckDlgButton(IDC_40_DELETE_EXTRA, BST_UNCHECKED);
+  dialog.Apply();
+  Check(!sync.GetDeleteExtra() && CString(sync.GetAlias()) == L"accepted sync", "sync editor did not save options");
+  if (::IsWindow(dialog.GetSafeHwnd())) {
+    dialog.DestroyWindow();
+  }
+  host.DestroyWindow();
+  const std::wstring empty_source = base + L"\\empty-source";
+  const std::wstring empty_target = base + L"\\empty-target";
+  Check(CEFile::CreateFolder(empty_source.c_str()) && CEFile::CreateFolder(empty_target.c_str()), "empty mirror fixtures");
+  WriteFixture(empty_target + L"\\old.txt", "remove when source empty");
+  ActionSync empty;
+  AddBackupFolder(empty.GetSourceFolders(), empty_source);
+  AddBackupFolder(empty.GetDestinationFolders(), empty_target);
+  Check(empty.StartAction(nullptr) && !CEFile::IsExist((empty_target + L"\\old.txt").c_str()), "configured empty source did not mirror");
+  Check(Core()->GetLanguage()->ActivateLanguage(L"Russian"), "sync Russian localization");
+  ActionSync localized;
+  Check(CString(localized.GetAlias()) ==
+            L"\u0421\u0438\u043d\u0445\u0440\u043e\u043d\u0438\u0437\u0430\u0446\u0438\u044f \u0444\u0430\u0439\u043b\u043e\u0432",
+        "sync Russian title missing");
+  Check(Core()->GetLanguage()->ActivateLanguage(L"English"), "restore English after sync localization");
+  std::cout << "one-way sync mirrors, scope/options, atomic hardlink safety, failures, JSON/jobs and hidden editor passed\n";
+}
+
 void TestUpdaterAndHttp() {
   CEHTTPReader reader;
   const std::string text = "multiple network chunks";
@@ -1754,6 +2019,7 @@ int main() {
     TestArchiveIsolation();
     TestUpdaterAndHttp();
     TestUiAndActions();
+    TestFileSync();
     TestWindowsUtilities();
     BenchmarkLookup();
     TestCoreShutdown();

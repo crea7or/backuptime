@@ -12,6 +12,8 @@ bool ValidateEntryFields(const picojson::object& object) {
                                "active",
                                "delete_after_event",
                                "only_new_and_modified",
+                               "sync_delete_extra",
+                               "sync_replace_read_only",
                                "content_only",
                                "sub_folders",
                                "delete_folders",

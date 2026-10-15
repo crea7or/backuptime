@@ -77,7 +77,7 @@ class AbstractContainer {
     return m_boolUserAccess;
   };
 
-  int GetEntriesCount() {
+  int GetEntriesCount() const {
     return static_cast<int>(entries.size());
   };
 

@@ -3,6 +3,8 @@
 BackUpTime is a Unicode MFC Windows desktop backup scheduler. The main dialog
 provides schedules, actions, events, messages and settings; worker threads execute
 copy, 7-Zip archive, delete, process, pause, sound, message and power actions.
+Sync files adds a one-way, single-source/single-target directory mirror with
+target-only deletion enabled by default; source data must never be overwritten.
 
 ## Source map
 
@@ -43,6 +45,11 @@ window destruction. Keep network workers independent of Core and UI; consume
 results on the main thread. One-shot schedule deletion requires accepted-job
 results and removal of UI observers before releasing model ownership. Schedule
 editors work on copies and publish only after successful validation and OK.
+
+Sync uses source filters for copy/deletion scope, preflights both trees, rejects
+overlapping roots/managed links, replaces files via temporary copies and prunes
+extras only after successful copying. It derives from ActionCopy to reuse folder,
+progress and worker-event binding; its execution logic is in action_sync.cpp.
 
 User data lives in roaming AppData/CEZEO software/BackUpTime; registry profiles
 contain application settings. Preserve JSON keys, language IDs, action order and

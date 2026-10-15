@@ -309,6 +309,12 @@
     <ClCompile Include="action_copy.cpp">
       <Filter>Core Classes\Actions</Filter>
     </ClCompile>
+    <ClCompile Include="action_sync.cpp">
+      <Filter>Core Classes\Actions</Filter>
+    </ClCompile>
+    <ClCompile Include="action_sync_dialog.cpp">
+      <Filter>Core Classes\Actions\Actions Dialogs</Filter>
+    </ClCompile>
     <ClCompile Include="action_delete.cpp">
       <Filter>Core Classes\Actions</Filter>
     </ClCompile>
@@ -634,6 +640,12 @@
     </ClInclude>
     <ClInclude Include="action_copy.h">
       <Filter>Core Classes\Actions</Filter>
+    </ClInclude>
+    <ClInclude Include="action_sync.h">
+      <Filter>Core Classes\Actions</Filter>
+    </ClInclude>
+    <ClInclude Include="action_sync_dialog.h">
+      <Filter>Core Classes\Actions\Actions Dialogs</Filter>
     </ClInclude>
     <ClInclude Include="action_delete.h">
       <Filter>Core Classes\Actions</Filter>

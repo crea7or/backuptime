@@ -27,6 +27,7 @@ class CESettingsWindows : public CESettings {
   WINDOW_SETTINGS m_stAddEntrys;
   WINDOW_SETTINGS m_stSchedulerEditor;
   WINDOW_SETTINGS m_stActionCopyEditor;
+  WINDOW_SETTINGS sync_editor;
   WINDOW_SETTINGS m_stAction7ZipEditor;
   WINDOW_SETTINGS m_stActionDeleteEditor;
   WINDOW_SETTINGS m_stFolderEditor;

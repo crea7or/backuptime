@@ -10,6 +10,7 @@
 #include "action_play_sound.h"
 #include "action_power.h"
 #include "action_show_message.h"
+#include "action_sync.h"
 
 class Job;
 class Schedule;
