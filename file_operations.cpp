@@ -28,7 +28,25 @@ __declspec(thread) size_t directory_peak = 0;
 __declspec(thread) size_t copy_stream_count = 0;
 __declspec(thread) size_t copy_stream_peak = 0;
 __declspec(thread) bool directory_exceeded = false;
+__declspec(thread) FailureDiagnostic last_failure = {};
 }  // namespace
+
+void ResetFailureDiagnostic() {
+  last_failure = FailureDiagnostic();
+}
+
+FailureDiagnostic GetFailureDiagnostic() {
+  return last_failure;
+}
+
+bool Fail(LPCWSTR stage, const std::wstring& path, DWORD error) {
+  last_failure.stage = stage;
+  last_failure.error = error ? error : ERROR_INVALID_DATA;
+  wcsncpy_s(last_failure.path, path.c_str(), _TRUNCATE);
+  last_failure.path_attributes = GetFileAttributes(path.c_str());
+  SetLastError(last_failure.error);
+  return false;
+}
 
 ResourceUsage GetResourceUsage() {
   ResourceUsage result = {directory_count, directory_peak, copy_stream_count, copy_stream_peak, directory_exceeded};
@@ -94,6 +112,7 @@ Operation::Operation(const Job* job) : previous_(current_job) {
     acquired_ = true;
     return;
   }
+  ResetFailureDiagnostic();
   directory_peak = directory_count;
   copy_stream_peak = copy_stream_count;
   directory_exceeded = false;
@@ -186,7 +205,10 @@ class TemporaryCopy {
   bool Copy(const std::wstring& source, bool allow_decrypted) {
     const DWORD flags = COPY_FILE_FAIL_IF_EXISTS | (allow_decrypted ? COPY_FILE_ALLOW_DECRYPTED_DESTINATION : 0);
     const BOOL copied = CopyFileEx(source.c_str(), path_.c_str(), Progress, this, nullptr, flags);
+    const DWORD copy_error = GetLastError();
     const bool flushed = CloseStreams(true);
+    if (!copied)
+      SetLastError(copy_error);
     return copied != FALSE && identified_ && flushed;
   }
 
@@ -255,14 +277,21 @@ class TemporaryCopy {
 
   bool CloseStreams(bool flush = false) {
     bool success = true;
+    DWORD error = 0;
     for (HANDLE stream : streams_) {
-      if (flush && !FlushFileBuffers(stream))
+      if (flush && !FlushFileBuffers(stream)) {
+        error = GetLastError();
         success = false;
-      if (!CloseHandle(stream))
+      }
+      if (!CloseHandle(stream)) {
+        error = GetLastError();
         success = false;
+      }
       --copy_stream_count;
     }
     streams_.clear();
+    if (!success)
+      SetLastError(error ? error : ERROR_WRITE_FAULT);
     return success;
   }
 
@@ -531,7 +560,7 @@ bool RenameGuarded(HANDLE temporary, const std::wstring& target, ItemRoot* guard
                                   FILE_FLAG_BACKUP_SEMANTICS | FILE_FLAG_OPEN_REPARSE_POINT,
                                   nullptr));
   if (directory.get() == INVALID_HANDLE_VALUE || temporary == INVALID_HANDLE_VALUE) {
-    return false;
+    return Fail(L"rename_parent_open", target);
   }
   const size_t bytes = target.size() * sizeof(wchar_t);
   std::vector<BYTE> storage(sizeof(FILE_RENAME_INFO) + bytes, BYTE(0));
@@ -543,10 +572,11 @@ bool RenameGuarded(HANDLE temporary, const std::wstring& target, ItemRoot* guard
   const BOOL renamed = !Cancelled() && SetFileInformationByHandle(temporary, FileRenameInfo, rename, static_cast<DWORD>(storage.size()));
   const DWORD rename_error = GetLastError();
   const BOOL relocked = guards->LockDirectory(parent.c_str());
-  if (!renamed) {
-    SetLastError(rename_error);
-  }
-  return renamed && relocked;
+  if (!renamed)
+    return Fail(L"native_rename", target, rename_error);
+  if (!relocked)
+    return Fail(L"rename_parent_relock", target);
+  return true;
 }
 
 bool PublishTemporary(HANDLE output, const std::wstring& target, ItemRoot* guards, BOOL read_only, const Observer& observe) {
@@ -561,14 +591,14 @@ bool PublishTemporary(HANDLE output, const std::wstring& target, ItemRoot* guard
                                         nullptr));
   if (existing_target.get() == INVALID_HANDLE_VALUE) {
     if (GetLastError() != ERROR_FILE_NOT_FOUND && GetLastError() != ERROR_PATH_NOT_FOUND) {
-      return false;
+      return Fail(L"target_metadata_open", target);
     }
     return RenameGuarded(output, target, guards);
   }
   ReadOnlyChange change(existing_target.get());
   Notify(observe, Checkpoint::target_opened, target);
   if (Cancelled() || !change.Allow(read_only)) {
-    return false;
+    return Fail(L"target_policy", target);
   }
   change.BeforeClose(target);
   existing_target.close();
@@ -692,9 +722,12 @@ bool CopyRegular(const std::wstring& source,
   FileHandle input(
       CreateFile(source.c_str(), GENERIC_READ, FILE_SHARE_READ, nullptr, OPEN_EXISTING, FILE_FLAG_OPEN_REPARSE_POINT, nullptr));
   BY_HANDLE_FILE_INFORMATION info = {};
-  if (!GetFileInformationByHandle(input.get(), &info) || (expected && !SameSnapshot(*expected, info)) ||
-      (info.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY)) {
-    return false;
+  if (input.get() == INVALID_HANDLE_VALUE)
+    return Fail(L"source_open", source);
+  if (!GetFileInformationByHandle(input.get(), &info))
+    return Fail(L"source_metadata", source);
+  if ((expected && !SameSnapshot(*expected, info)) || (info.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY)) {
+    return Fail(L"source_snapshot", source, ERROR_FILE_INVALID);
   }
   if (info.dwFileAttributes & FILE_ATTRIBUTE_REPARSE_POINT) {
     return preserve_links && CopyLink(input.get(), info, target, read_only, guards, observe);
@@ -715,12 +748,12 @@ bool CopyRegular(const std::wstring& source,
   Notify(observe, Checkpoint::temporary_name, temporary);
   TemporaryCopy copy(temporary, observe);
   if (Cancelled() || !copy.Copy(source, allow_decrypted)) {
-    return false;
+    return Fail(L"native_copy_or_flush", target);
   }
   Notify(observe, Checkpoint::temporary_copied, temporary);
   FileHandle output(copy.Open());
   if (output.get() == INVALID_HANDLE_VALUE) {
-    return false;
+    return Fail(L"temporary_identity_open", target);
   }
   // All native reads are complete. Release the source's no-delete handle so an
   // existing target hard link to this very file can be unlinked by replacement.

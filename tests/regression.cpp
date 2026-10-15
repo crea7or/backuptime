@@ -1,5 +1,6 @@
 #include "stdafx.h"
 
+#include <psapi.h>
 #include <winioctl.h>
 
 #include <atomic>
@@ -707,7 +708,8 @@ class FaultPersistence : public CoreObject {
 };
 
 void TestOwnedPersistence() {
-  const std::wstring base = FixtureDirectory((L"owned-persistence-" + std::to_wstring(GetCurrentProcessId())).c_str());
+  const std::wstring base =
+      FixtureDirectory((L"owned-persistence-" + std::to_wstring(GetCurrentProcessId()) + L"-" + std::to_wstring(GetTickCount())).c_str());
   for (int scenario = 0; scenario < 10; ++scenario) {
     const std::wstring directory = base + L"\\" + std::to_wstring(scenario);
     Check(CEFile::CreateFolder(directory.c_str()), "owned persistence folder");
@@ -1802,7 +1804,8 @@ void TestBoundedAndCancelledOperations() {
   Check(jobs.StartNew(&schedule), "worker admission did not recover");
   jobs.WaitForAll();
 
-  const std::wstring base = FixtureDirectory((L"cancelled-files-" + std::to_wstring(GetCurrentProcessId())).c_str());
+  const std::wstring base =
+      FixtureDirectory((L"cancelled-files-" + std::to_wstring(GetCurrentProcessId()) + L"-" + std::to_wstring(GetTickCount())).c_str());
   const file_ops::Checkpoint checkpoints[] = {file_ops::Checkpoint::scan_entry,
                                               file_ops::Checkpoint::temporary_name,
                                               file_ops::Checkpoint::copy_progress,
@@ -1855,7 +1858,8 @@ void TestBoundedAndCancelledOperations() {
 }
 
 void TestFileResourceBudgets() {
-  const std::wstring base = FixtureDirectory((L"resource-budget-" + std::to_wstring(GetCurrentProcessId())).c_str());
+  const std::wstring base =
+      FixtureDirectory((L"resource-budget-" + std::to_wstring(GetCurrentProcessId()) + L"-" + std::to_wstring(GetTickCount())).c_str());
   const std::wstring source = base + L"\\source", target = base + L"\\target";
   Check(CEFile::CreateFolder(source.c_str()) && CEFile::CreateFolder(target.c_str()), "resource fixture roots");
   WriteFixture(source + L"\\file.txt", "stream source");
@@ -1936,7 +1940,8 @@ std::set<std::wstring, file_ops::PathLess> EnumerateFixture(const std::wstring& 
 }
 
 void TestFastEnumeration() {
-  const std::wstring base = FixtureDirectory((L"enumeration-" + std::to_wstring(GetCurrentProcessId())).c_str());
+  const std::wstring base =
+      FixtureDirectory((L"enumeration-" + std::to_wstring(GetCurrentProcessId()) + L"-" + std::to_wstring(GetTickCount())).c_str());
   for (int i = 0; i < 96; ++i)
     WriteFixture(base + L"\\long file name-" + std::to_wstring(i) + L".txt", "fixture");
   WriteFixture(base + L"\\\u4f60\u597d-\u0414\u0430\u043d\u043d\u044b\u0435.txt", "unicode");
@@ -1976,7 +1981,8 @@ void TestFastEnumeration() {
 }
 
 void TestCompactManifest() {
-  const std::wstring base = FixtureDirectory((L"compact-manifest-" + std::to_wstring(GetCurrentProcessId())).c_str());
+  const std::wstring base =
+      FixtureDirectory((L"compact-manifest-" + std::to_wstring(GetCurrentProcessId()) + L"-" + std::to_wstring(GetTickCount())).c_str());
   const std::wstring source = base + L"\\source", target = base + L"\\target";
   Check(CEFile::CreateFolder(source.c_str()), "compact manifest source");
   for (int i = 0; i < 160; ++i)
@@ -2724,7 +2730,8 @@ void TestFileFidelityOptions() {
   saved["copy_verify_contents"] = picojson::value("yes");
   Check(!legacy.Load(saved), "invalid verification setting accepted");
 
-  const std::wstring base = FixtureDirectory((L"fidelity-" + std::to_wstring(GetCurrentProcessId())).c_str());
+  const std::wstring base =
+      FixtureDirectory((L"fidelity-" + std::to_wstring(GetCurrentProcessId()) + L"-" + std::to_wstring(GetTickCount())).c_str());
   const std::wstring source = base + L"\\source", target = base + L"\\target";
   Check(CEFile::CreateFolder(source.c_str()), "fidelity source root");
   WriteFixture(source + L"\\data.bin", std::string(200000, 's'));
@@ -3435,6 +3442,253 @@ void TestWindowsUtilities() {
   std::cout << "checked sizes, locale utilities and shell copy passed\n";
 }
 
+class MemorySampler {
+ public:
+
+  MemorySampler() {
+    library_ = LoadLibraryW(L"psapi.dll");
+    query_ = library_ ? reinterpret_cast<Query>(GetProcAddress(library_, "GetProcessMemoryInfo")) : nullptr;
+    if (!query_) {
+      if (library_)
+        FreeLibrary(library_);
+      throw std::runtime_error("memory sampler unavailable");
+    }
+    Sample();
+    try {
+      worker_ = std::thread([this] {
+        while (!done_) {
+          Sample();
+          Sleep(5);
+        }
+      });
+    } catch (...) {
+      FreeLibrary(library_);
+      throw;
+    }
+  }
+
+  ~MemorySampler() {
+    Stop();
+    FreeLibrary(library_);
+  }
+
+  void Stop() {
+    done_ = true;
+    if (worker_.joinable()) {
+      worker_.join();
+      Sample();
+    }
+  }
+
+  size_t private_bytes = 0, working_set = 0;
+  DWORD handles = 0;
+
+ private:
+
+  using Query = BOOL(WINAPI*)(HANDLE, PPROCESS_MEMORY_COUNTERS, DWORD);
+
+  void Sample() {
+    PROCESS_MEMORY_COUNTERS_EX info = {};
+    info.cb = sizeof(info);
+    if (query_(GetCurrentProcess(), reinterpret_cast<PROCESS_MEMORY_COUNTERS*>(&info), sizeof(info))) {
+      private_bytes = std::max(private_bytes, static_cast<size_t>(info.PrivateUsage));
+      working_set = std::max(working_set, static_cast<size_t>(info.WorkingSetSize));
+    }
+    DWORD current = 0;
+    if (GetProcessHandleCount(GetCurrentProcess(), &current))
+      handles = std::max(handles, current);
+  }
+
+  HMODULE library_ = nullptr;
+  Query query_ = nullptr;
+  std::atomic<bool> done_{false};
+  std::thread worker_;
+};
+
+void BenchmarkFileOperations() {
+  const std::wstring base =
+      FixtureDirectory((L"filebench-" + std::to_wstring(GetCurrentProcessId()) + L"-" + std::to_wstring(GetTickCount())).c_str());
+  const char* layouts[] = {"flat", "deep", "wide", "large", "streams"};
+  for (int layout = 0; layout < 5; ++layout) {
+    const std::wstring root = base + L"\\" + std::to_wstring(layout), source = root + L"\\source", target = root + L"\\target";
+    Check(CEFile::CreateFolder(source.c_str()), "benchmark root");
+    if (layout == 0) {
+      for (int i = 0; i < 128; ++i)
+        WriteFixture(source + L"\\file-" + std::to_wstring(i), std::string(1024, 'f'));
+    } else if (layout == 1) {
+      std::wstring folder(source);
+      for (int i = 0; i < 16; ++i) {
+        folder += L"\\d";
+        Check(CEFile::CreateFolder(folder.c_str()), "deep benchmark");
+        WriteFixture(folder + L"\\file", std::string(1024, 'd'));
+      }
+    } else if (layout == 2) {
+      for (int i = 0; i < 32; ++i) {
+        const std::wstring folder = source + L"\\dir-" + std::to_wstring(i);
+        Check(CEFile::CreateFolder(folder.c_str()), "wide benchmark");
+        WriteFixture(folder + L"\\a", std::string(1024, 'w'));
+        WriteFixture(folder + L"\\b", std::string(1024, 'w'));
+      }
+    } else if (layout == 3) {
+      const std::string block(4 * 1024 * 1024, 'l');
+      for (int i = 0; i < 4; ++i)
+        WriteFixture(source + L"\\large-" + std::to_wstring(i), block);
+    } else {
+      WriteFixture(source + L"\\file", std::string(1024, 's'));
+      for (int i = 0; i < 8; ++i)
+        WriteFixture(source + L"\\file:stream-" + std::to_wstring(i), std::string(1024, 's'));
+    }
+    ActionSync sync;
+    AddBackupFolder(sync.GetSourceFolders(), source);
+    AddBackupFolder(sync.GetDestinationFolders(), target);
+    const char* phases[] = {"initial", "unchanged", "prune"};
+    for (int phase = 0; phase < 3; ++phase) {
+      if (phase == 2) {
+        for (int i = 0; i < 16; ++i)
+          WriteFixture(target + L"\\extra-" + std::to_wstring(i), "delete fixture");
+      }
+      MemorySampler memory;
+      const auto start = std::chrono::steady_clock::now();
+      const BOOL succeeded = sync.StartAction(nullptr);
+      const auto elapsed = std::chrono::steady_clock::now() - start;
+      memory.Stop();
+      Check(succeeded, "file operation benchmark failed");
+      if (phase == 2)
+        for (int i = 0; i < 16; ++i)
+          Check(!CEFile::IsExist((target + L"\\extra-" + std::to_wstring(i)).c_str()), "benchmark did not perform pruning");
+      const auto scans = sync.GetScanStatistics();
+      const auto resources = file_ops::GetResourceUsage();
+      std::cout << "filebench," << layouts[layout] << ',' << phases[phase] << ','
+                << std::chrono::duration_cast<std::chrono::microseconds>(elapsed).count() << ',' << scans.retained_records << ','
+                << scans.metadata_reads << ',' << scans.record_bytes << ',' << resources.peak_directory_handles << ','
+                << resources.peak_copy_stream_handles << ',' << memory.handles << ',' << memory.private_bytes << ',' << memory.working_set
+                << '\n';
+    }
+  }
+  const std::wstring cancel_target = base + L"\\cancelled";
+  Check(CEFile::CreateFolder(cancel_target.c_str()), "cancellation benchmark target");
+  WriteFixture(cancel_target + L"\\large-0", "old backup");
+  WriteFixture(cancel_target + L"\\retain", "retain on cancellation");
+  ObservedSync cancelled;
+  AddBackupFolder(cancelled.GetSourceFolders(), base + L"\\3\\source");
+  AddBackupFolder(cancelled.GetDestinationFolders(), cancel_target);
+  Job job;
+  int callbacks = 0;
+  cancelled.observe = [&](file_ops::Checkpoint point, const std::wstring&) {
+    if (point == file_ops::Checkpoint::copy_progress && ++callbacks >= 2)
+      job.RequestCancel();
+  };
+  MemorySampler memory;
+  const auto start = std::chrono::steady_clock::now();
+  const BOOL copied = cancelled.StartAction(&job);
+  const auto elapsed = std::chrono::steady_clock::now() - start;
+  memory.Stop();
+  Check(!copied && job.IsCancelled() && ReadFixture(cancel_target + L"\\large-0") == "old backup" &&
+            ReadFixture(cancel_target + L"\\retain") == "retain on cancellation",
+        "cancellation benchmark published or pruned output");
+  const auto scans = cancelled.GetScanStatistics();
+  const auto resources = file_ops::GetResourceUsage();
+  std::cout << "filebench,cancellation,during-copy," << std::chrono::duration_cast<std::chrono::microseconds>(elapsed).count() << ','
+            << scans.retained_records << ',' << scans.metadata_reads << ',' << scans.record_bytes << ',' << resources.peak_directory_handles
+            << ',' << resources.peak_copy_stream_handles << ',' << memory.handles << ',' << memory.private_bytes << ','
+            << memory.working_set << '\n';
+}
+
+std::wstring CrashDirectory(const char* id) {
+  Check(id && *id && strlen(id) <= 64, "invalid crash fixture id");
+  const std::string value(id);
+  Check(value.find_first_not_of("abcdefghijklmnopqrstuvwxyz0123456789-") == std::string::npos, "unsafe crash fixture id");
+  return FixtureDirectory((L"crash-" + std::wstring(value.begin(), value.end())).c_str());
+}
+
+void CrashBeforePublication(const char* id) {
+  const std::wstring directory = CrashDirectory(id), path = directory + L"\\schedules.json";
+  WriteFixture(path, "{\"schedules\":[]}");
+  file_ops::StagedFile staged;
+  Check(staged.Create(path), "crash owned output");
+  DWORD written = 0;
+  Check(WriteFile(staged.get(), "partial", 7, &written, nullptr) && written == 7 && staged.Flush(), "crash partial write");
+  // This mode runs only in a disposable child process. Simulate abrupt process
+  // loss without unwinding: a complete old JSON and an unpublished temp remain.
+  Check(TerminateProcess(GetCurrentProcess(), 77), "crash fixture termination failed");
+}
+
+void CheckCrashRecovery(const char* id) {
+  const std::wstring directory = CrashDirectory(id), path = directory + L"\\schedules.json";
+  Check(ReadFixture(path) == "{\"schedules\":[]}", "process crash damaged published JSON");
+  WIN32_FIND_DATA found = {};
+  const HANDLE find = FindFirstFile((directory + L"\\bts*.tmp").c_str(), &found);
+  Check(find != INVALID_HANDLE_VALUE, "crash fixture missing unpublished output");
+  const std::wstring abandoned = directory + L"\\" + found.cFileName;
+  FindClose(find);
+  Check(ReadFixture(abandoned) == "partial", "crash temporary contents changed");
+  FaultPersistence core;
+  core.GetRunTimeSet()->m_csUserDataFolder = directory.c_str();
+  SchedulesContainer schedules;
+  Check(core.SerializeContainer(L"schedules", &schedules, FALSE) && core.SerializeContainer(L"schedules", &schedules, TRUE) &&
+            ReadFixture(abandoned) == "partial",
+        "crash recovery swept unowned temporaries or could not save");
+  std::cout << "abrupt child-process loss preserved published JSON; recovery preserved abandoned temporary passed\n";
+}
+
+void TestFailureDiagnostics() {
+  const std::wstring base =
+      FixtureDirectory((L"diagnostics-" + std::to_wstring(GetCurrentProcessId()) + L"-" + std::to_wstring(GetTickCount())).c_str());
+  WriteFixture(base + L"\\output", "previous bytes");
+  ItemRoot guards;
+  std::wstring canonical;
+  Check(file_ops::ResolveGuarded(base, &guards, &canonical), "diagnostic parent guard");
+  const HANDLE lock = CreateFile((base + L"\\output").c_str(), GENERIC_READ, FILE_SHARE_READ, nullptr, OPEN_EXISTING, 0, nullptr);
+  Check(lock != INVALID_HANDLE_VALUE, "diagnostic target lock");
+  file_ops::StagedFile staged;
+  Check(staged.Create(base + L"\\output"), "diagnostic owned output");
+  const bool published = staged.Publish(base + L"\\output", &guards, FALSE);
+  CloseHandle(lock);
+  SetLastError(ERROR_SUCCESS);  // unrelated cleanup/reporting must not erase evidence
+  const auto failure = file_ops::GetFailureDiagnostic();
+  Check(!published && failure.stage && wcscmp(failure.stage, L"native_rename") == 0 && failure.error == ERROR_ACCESS_DENIED &&
+            std::wstring(failure.path) == base + L"\\output" && ReadFixture(base + L"\\output") == "previous bytes",
+        "file failure diagnostic lost native stage/error/path");
+  file_ops::ResetFailureDiagnostic();
+  Check(!file_ops::GetFailureDiagnostic().stage, "file failure diagnostic did not reset");
+  const HANDLE reader = CreateFile((base + L"\\output").c_str(),
+                                   GENERIC_READ,
+                                   FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
+                                   nullptr,
+                                   OPEN_EXISTING,
+                                   0,
+                                   nullptr);
+  Check(reader != INVALID_HANDLE_VALUE, "mapped target fixture");
+  const HANDLE mapping = CreateFileMapping(reader, nullptr, PAGE_READONLY, 0, 0, nullptr);
+  Check(mapping != nullptr, "mapped target section");
+  const void* view = MapViewOfFile(mapping, FILE_MAP_READ, 0, 0, 0);
+  Check(view != nullptr, "mapped target view");
+  {
+    file_ops::StagedFile replacement;
+    Check(replacement.Create(base + L"\\output"), "mapped replacement output");
+    DWORD written = 0;
+    Check(WriteFile(replacement.get(), "new bytes", 9, &written, nullptr) && written == 9 && replacement.Flush(),
+          "mapped replacement data");
+    const bool mapped_publish = replacement.Publish(base + L"\\output", &guards, FALSE);
+    const auto mapped_failure = file_ops::GetFailureDiagnostic();
+    const HANDLE delete_probe = CreateFile(
+        (base + L"\\output").c_str(), DELETE, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, nullptr, OPEN_EXISTING, 0, nullptr);
+    const bool delete_access = delete_probe != INVALID_HANDLE_VALUE;
+    if (delete_access)
+      CloseHandle(delete_probe);
+    UnmapViewOfFile(view);
+    CloseHandle(mapping);
+    CloseHandle(reader);
+    Check(!mapped_publish && mapped_failure.stage && wcscmp(mapped_failure.stage, L"native_rename") == 0 &&
+              mapped_failure.error == ERROR_ACCESS_DENIED && delete_access && ReadFixture(base + L"\\output") == "previous bytes",
+          "mapped target failure did not preserve output or diagnostic evidence");
+    Check(replacement.Publish(base + L"\\output", &guards, FALSE), "publication did not recover after the target view was released");
+  }
+  Check(ReadFixture(base + L"\\output") == "new bytes", "recovered publication lost new output");
+  file_ops::ResetFailureDiagnostic();
+  std::cout << "native failure stage/error/path survive cleanup and reset passed\n";
+}
+
 void BenchmarkLookup() {
   const wchar_t* path = L"..\\..\\tests\\benchmark.language";
   std::wstring contents =
@@ -3480,7 +3734,7 @@ void BenchmarkLookup() {
 }
 }  // namespace
 
-int main() {
+int main(int argc, char** argv) {
   std::cout << std::unitbuf;
   if (!AfxWinInit(GetModuleHandle(nullptr), nullptr, GetCommandLine(), 0)) {
     return 1;
@@ -3495,6 +3749,34 @@ int main() {
     Check(Core()->GetLanguage()->ActivateLanguage(L"English") != FALSE, "English language activation");
     Core()->GetSystemSet()->LoadSettings();
     Core()->GetSystemSet()->checkFoldersSize = FALSE;
+    if (argc > 1) {
+      const std::string mode(argv[1]);
+      if (mode == "--file-benchmark")
+        BenchmarkFileOperations();
+      else if (mode == "--crash-stage" && argc == 3)
+        CrashBeforePublication(argv[2]);
+      else if (mode == "--check-crash" && argc == 3)
+        CheckCrashRecovery(argv[2]);
+      else if (mode == "--file-stress") {
+        TestOwnedPersistence();
+        TestAtomicArchivePublication();
+        TestFileSync();
+        TestNativeCopySafety();
+        TestDeleteIdentitySafety();
+        TestBoundedAndCancelledOperations();
+        TestFileResourceBudgets();
+        TestCompactManifest();
+        TestFastEnumeration();
+        TestSyncFileOwnership();
+        TestSyncPruningSafety();
+        TestFileFidelityOptions();
+        TestFailureDiagnostics();
+      } else
+        throw std::runtime_error("unknown regression mode");
+      DeleteCore();
+      std::cout << "requested regression mode passed\n";
+      return 0;
+    }
     TestOwnership();
     TestLanguage();
     TestStreams();
@@ -3517,6 +3799,7 @@ int main() {
     TestNativeCopySafety();
     TestDeleteIdentitySafety();
     TestBoundedAndCancelledOperations();
+    TestFailureDiagnostics();
     TestFileResourceBudgets();
     TestFastEnumeration();
     TestCompactManifest();
@@ -3531,6 +3814,11 @@ int main() {
     return 0;
   } catch (const std::exception& error) {
     std::cerr << error.what() << '\n';
+    const auto failure = file_ops::GetFailureDiagnostic();
+    if (failure.stage) {
+      std::wcerr << L"last observed file failure (may be injected): " << failure.stage << L", win32 " << failure.error << L", attributes "
+                 << failure.path_attributes << L", path " << failure.path << L'\n';
+    }
     if (Core() != nullptr) {
       DeleteCore();
     }

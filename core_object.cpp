@@ -189,6 +189,7 @@ BOOL CoreObject::Start() {
 }
 
 bool CoreObject::WriteJsonFile(const CString& path, const std::string& contents) {
+  file_ops::ResetFailureDiagnostic();
   std::wstring target, parent, canonical;
   ItemRoot guards;
   if (contents.size() > kMaximumJsonBytes || !file_ops::OrdinaryPath(path, &target) || !file_ops::Parent(target, &parent) ||
@@ -212,14 +213,15 @@ bool CoreObject::WriteJsonFile(const CString& path, const std::string& contents)
     DWORD written = 0;
     const DWORD remaining = static_cast<DWORD>(contents.size() - offset);
     if (!WritePersistence(output.get(), contents.data() + offset, remaining, &written) || !written || written > remaining) {
-      return false;
+      return file_ops::Fail(L"persistence_write", target);
     }
     offset += written;
   }
   const BOOL flushed = FlushPersistence(output.get());
+  const DWORD flush_error = GetLastError();
   const BOOL closed = ClosePersistence(output.Release());
   if (!flushed || !closed) {
-    return false;
+    return file_ops::Fail(flushed ? L"persistence_close" : L"persistence_flush", target, flushed ? GetLastError() : flush_error);
   }
   OnPersistenceCheckpoint(file_ops::Checkpoint::temporary_copied, staged.path());
   return staged.Publish(target, &guards, FALSE, observe);

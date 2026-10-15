@@ -12,6 +12,17 @@ namespace file_ops {
 bool Cancelled();
 std::function<bool()> CancellationProbe();
 
+struct FailureDiagnostic {
+  LPCWSTR stage;
+  DWORD error;
+  DWORD path_attributes;
+  wchar_t path[MAX_PATH];
+};
+
+void ResetFailureDiagnostic();
+FailureDiagnostic GetFailureDiagnostic();
+bool Fail(LPCWSTR stage, const std::wstring& path, DWORD error = GetLastError());
+
 struct ResourceUsage {
   size_t directory_handles;
   size_t peak_directory_handles;

@@ -101,3 +101,8 @@ tests should cover ownership, ordering and compatibility changes. State absent
 toolchains, Vista runtime and archive-DLL validation explicitly.
 scripts/test.ps1 runs focused Debug/Release regression groups and a representative
 lookup benchmark using application objects and disposable files under build/tests.
+scripts/qualify-files.ps1 runs serial stress, measured file workloads and isolated
+child-process crash/recovery; JSON/CSV and failed logs go under build/qualification.
+Keep requested toolsets, sampled resource peaks, warm-cache data and real runtime/
+provider qualification distinct. Preserve native failure diagnostics across cleanup;
+never hide host contention by adding blind retries or weakening directory guards.
