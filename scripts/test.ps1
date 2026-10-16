@@ -7,7 +7,8 @@ param(
     [switch]$FoldersOnly,
     [switch]$ServicesOnly,
     [switch]$EditorsOnly,
-    [switch]$ApplicationOnly
+    [switch]$ApplicationOnly,
+    [switch]$ServiceBoundariesOnly
 )
 $ErrorActionPreference = 'Stop'
 $focusedSuites = @()
@@ -18,6 +19,7 @@ if ($FoldersOnly) { $focusedSuites += '--folders' }
 if ($ServicesOnly) { $focusedSuites += '--services' }
 if ($EditorsOnly) { $focusedSuites += '--editors' }
 if ($ApplicationOnly) { $focusedSuites += '--application' }
+if ($ServiceBoundariesOnly) { $focusedSuites += '--service-boundaries' }
 if ($focusedSuites.Count -gt 1) {
     throw 'Choose only one focused-only switch.'
 }
@@ -26,6 +28,12 @@ $repoPath = Split-Path $PSScriptRoot -Parent
 & (Join-Path $PSScriptRoot 'check-resources.ps1')
 & (Join-Path $PSScriptRoot 'build.ps1') -Configuration $Configuration -PlatformToolset $PlatformToolset
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+if ($ServiceBoundariesOnly -or $focusedSuites.Count -eq 0) {
+    & (Join-Path $PSScriptRoot 'test-service-boundaries.ps1') -Configuration $Configuration -SkipBuild
+    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+    & (Join-Path $PSScriptRoot 'test-service-qualification.ps1') -Configuration $Configuration
+}
+if ($ServiceBoundariesOnly) { exit 0 }
 [xml]$project = Get-Content -Raw (Join-Path $repoPath 'BackUp.vcxproj')
 $namespaceManager = New-Object Xml.XmlNamespaceManager($project.NameTable)
 $namespaceManager.AddNamespace('m', 'http://schemas.microsoft.com/developer/msbuild/2003')

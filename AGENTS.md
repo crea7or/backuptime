@@ -19,6 +19,8 @@ target-only deletion enabled by default; source data must never be overwritten.
 - 7zip/CE7Zip.*: application adapter; other 7zip files are bundled SDK code.
 - picojson.h: bundled JSON library; picojson_utils.*: application adapters.
 - HtmlHelp/: English/Russian help sources. plans/: migration and validation notes.
+- contracts/ and service/: plan 47 headless ownership, identity and feasibility
+  groundwork. The live app remains on its existing execution path until cutover.
 
 ## Build and compatibility
 
@@ -148,3 +150,14 @@ child-process crash/recovery; JSON/CSV and failed logs go under build/qualificat
 Keep requested toolsets, sampled resource peaks, warm-cache data and real runtime/
 provider qualification distinct. Preserve native failure diagnostics across cleanup;
 never hide host contention by adding blind retries or weakening directory guards.
+
+BackUp.Contracts and BackUp.ServiceFoundation build without the root MFC PCH; their
+local stdafx.h files are deliberately headless. tests/service/main.cpp runs with
+no global Core or resources. scripts/test.ps1 -ServiceBoundariesOnly runs its native
+token/pipe and pure ownership/revision/enrollment/lifecycle checks; full runs also
+include it. CallerIdentity is trusted token-derived input and must never be read
+from UI JSON. User isolation is not active in the legacy UI until the service
+cutover phases are implemented. scripts/qualify-service.ps1 records read-only
+capability/provenance reports and leaves real multi-account/logged-off/SCM/task
+qualification pending under plan 49. Do not install services/tasks or create
+accounts on the development host to make a qualification report green.

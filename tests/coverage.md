@@ -1,5 +1,13 @@
 # Application feature coverage inventory
 
+Plan 47 service groundwork is tested separately by tests/service/main.cpp and the
+headless BackUp.Contracts/BackUp.ServiceFoundation projects. Coverage includes
+ownership/revisions/strict identity metadata, enrollment/lifecycle policies and
+native current/restricted tokens, pipe ACLs/authentication/impersonation. The
+qualification harness tests report provenance and rejects missing VM evidence.
+These foundations are not wired into the legacy UI yet; real multi-account and
+logged-off service/task qualification is pending in plan 49.
+
 This is a source/help/resource audit, not a measured line-coverage percentage.
 Assertions cover application decisions; external effects remain separate runtime
 qualification. Active feature groups and executable evidence:

@@ -1,0 +1,95 @@
+# UI/service extraction inventory and phase 1 contracts
+
+The running application is still the legacy single-process scheduler. The new
+headless projects establish tested boundaries; they do not yet protect or migrate
+the old UI's schedules. Plan 47 and phase plans 48-57 govern the transition.
+
+## Coupling inventory
+
+| Current owner | Coupling to extract | Target boundary |
+| --- | --- | --- |
+| CoreObject | Models/jobs/persistence mixed with Images, LanguagesContainer and UI/profile settings; global Core lifetime | Service coordinator, engine runtime interfaces, separate UI composition root |
+| Entry and model constructors | Localized names through Core; Edit/GetImage/GetListDispInfo and listItemIndex in domain base | Pure models and IDs; localized UI presenters/editors/observers |
+| AbstractContainer and specialized containers | Ownership/JSON mixed with lists, selection, modal edits and column layout | Domain ownership/storage plus UI adapters |
+| CBackUpDlg::OnTimer/DispatchEvent/OnDeviceChange | UI drives schedule matching, job reclamation, device label cache, saving and tray/update coordination | Service event loop/device provider; UI snapshot client |
+| Schedule::SubmitJob/Edit; Job; JobsContainer | Global Core admission; MFC worker ownership; progress bindings; editor drafts | Durable coordinator, immutable owner-bound jobs, explicit worker and editor adapters |
+| ActionsContainer::StartActions | Localized outcome logs, elapsed timing and global Core logging | Structured engine events with owner/job/action IDs; UI localization |
+| Copy/Sync/Delete/ItemsContainer | Core options/logs mixed with guarded native operations and process-local execution lease | Explicit execution context and cross-process lease grants; retain native handle/path guards |
+| Action7zip and 7zip/CE7Zip adapter | Global diagnostics/runtime and COM/native archive boundaries | Headless checked archive adapter; preserve vendor SDK ABI/licenses |
+| Execute/Sound/Message/Power | Shell/desktop/audio/modal actions and ambient privileges | Owner worker or bounded authenticated owner-session action; separate admin power policy |
+| CESettingsSystem/Interface/Windows/RunTime | AfxGetApp registry profiles, language/fonts, AppData and HKCU, shutdown privilege | UI preferences; protected service store; owner runtime resolver |
+| CEFileError and helper error paths | Modal/localized errors in shared native helpers | Structured native failures retained across cleanup |
+| CEUpdaterService/CEHTTPReader | Existing updater worker, not SCM execution service | Keep independent UI/updater boundary; elevated installer later |
+
+Do not remove these dependencies by globally replacing Core or merely linking MFC
+into a service host. Move declaration/reference groups with builds between them.
+Phase 2 moves UI behavior off models; phase 3 moves execution dependencies. Keep
+native guard/cancellation/publication tests running throughout both phases.
+
+## Foundation implementation
+
+BackUp.Contracts builds ownership/revision/enrollment policies with only standard
+C++ and the existing JSON library. BackUp.ServiceFoundation owns the Win32 token,
+pipe security and read-only platform adapters. Each has a local stdafx bootstrap;
+neither includes the root MFC PCH. The standalone service_boundary executable
+links these libraries without application objects/resources or global Core.
+
+Metadata v1 is a separate object with exactly schedule_id (canonical lowercase
+UUID), owner_sid (canonical decimal SID text), and positive signed-64-bit revision.
+Legacy records lacking ownership are rejected by this contract; explicit import
+will bind the authenticated importing owner in phase 8. Existing action JSON and
+runtime persistence are untouched. Revision checks reject concurrent edits and
+overflow; ordinary creation derives the owner from trusted token identity. An
+administrator must use the explicit create-for-owner path to select another SID.
+Update cannot transfer ownership even for an administrator.
+
+CallerIdentity is trusted in-memory server input, not a serialized request type.
+Windows token readers derive its SID and enabled/elevated administrator status;
+invalid tokens/pipes never fall back to the process identity. Metadata rejects
+is_admin/caller_sid and other unknown fields. Unknown operations fail closed.
+Pipe authentication rejects existing thread impersonation and restores its own
+impersonation before publishing identity. Restoration failure terminates rather
+than returning an incorrectly impersonated thread to a server loop.
+
+Pipe DACLs explicitly grant System/Administrators/broker full rights and the
+enrolled client only data/attribute/synchronization rights, excluding creation of
+pipe instances. The native fixture uses exclusive first-instance creation and
+remote-client rejection. Full server PID verification, framing, paging, connection
+limits and per-request authorization remain phase 5 work, not a claim about the
+phase 1 probe. No persistent named pipe endpoint is installed by tests.
+
+Enrollment policies distinguish password, S4U and interactive execution. A task
+must be validated and its worker SID match its owner. Password enrollment requires
+credentials and batch-logon rights; S4U cannot satisfy network/EFS needs;
+interactive enrollment cannot claim unattended readiness. These flags represent
+trusted adapter observations, not credentials or proof supplied by a UI. Phase 6
+will read actual task definitions/worker tokens; synthetic readiness is not Windows
+account qualification.
+
+The coordinator lifecycle contract permits admission only while running and
+requires joined workers plus flushed state before reporting stopped. This pure
+state model is not an installed SCM service. The read-only platform probe queries
+SCM connectivity, Task Scheduler COM connectivity and volume-notification API
+registration/unregistration; it neither changes machine configuration nor proves
+boot/logoff behavior.
+
+## Validation and remaining qualification
+
+Run scripts/test.ps1 -ServiceBoundariesOnly, or scripts/test-service-boundaries.ps1
+for the standalone suite. Default full regression runs include this suite before
+the MFC/native suites. scripts/qualify-service.ps1 writes a unique report under
+build/qualification with the executable hash, actual caller SID/elevation and
+native API status. -RequireQualified deliberately fails until the separate VM
+gates have actual evidence. Reports contain no credentials.
+
+Plan 49 describes collecting current-token probes under two ordinary owners and
+both administrator contexts, then qualifying the service-SID broker, task ACLs,
+logged-off owner execution, network/EFS/profile/device behavior and SCM lifetime.
+The user selected harness preparation with that qualification pending. A current
+account plus restricted-token test is useful regression evidence, not two actual
+accounts or a logged-off service launch.
+
+API references: [token membership](https://learn.microsoft.com/en-us/windows/win32/api/securitybaseapi/nf-securitybaseapi-checktokenmembership),
+[pipe impersonation](https://learn.microsoft.com/en-us/windows/win32/api/namedpipeapi/nf-namedpipeapi-impersonatenamedpipeclient),
+[logon modes](https://learn.microsoft.com/en-us/windows/win32/api/taskschd/ne-taskschd-task_logon_type),
+[SCM lifecycle](https://learn.microsoft.com/en-us/windows/win32/services/service-control-handler-function).

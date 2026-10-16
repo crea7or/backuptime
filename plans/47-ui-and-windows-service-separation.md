@@ -1,7 +1,9 @@
 # Plan 47: UI and Windows service separation
 
-Status: planning complete; ready for phased implementation. No architectural
-implementation is included in this planning change.
+Status: implementation started with phase 1. Plans 48 and 49 split its engineering
+work from isolated Windows qualification; plans 50-57 cover phases 2-9. The user
+selected harness preparation with VM qualification pending. Phase 1 is not fully
+qualified until plan 49 is completed.
 
 ## Confirmed requirements
 
@@ -224,6 +226,10 @@ replace-and-restart belongs to an explicit elevated installer, not a service pip
 command accepting an arbitrary executable path. Package an actual x64 archive DLL.
 
 ## Phases and acceptance gates
+
+Implementation tracking: phase 1 engineering is plan 48 and isolated qualification
+is plan 49. Phase 2 through phase 9 map to plans 50 through 57 respectively. All
+plans are separate files in this folder; their status records actual progress.
 
 | Phase | Implementation scope | Required evidence before lowercase commit |
 | --- | --- | --- |
