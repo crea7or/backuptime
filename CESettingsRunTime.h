@@ -26,6 +26,7 @@ class CESettingsRunTime : public CESettings {
   CString m_csMyDocumentsPath;
   BOOL m_boolPrivelegiesForShutdown;
   BOOL m_boolSilentForShutdown;
+  bool client_only = false;
   // BOOL m_boolWindows8andLater;
 
  protected:

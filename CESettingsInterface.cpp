@@ -31,14 +31,18 @@ BOOL CESettingsInterface::SaveSettings() {
 
 BOOL CESettingsInterface::SetStartupRegistration(BOOL enabled) {
   if (enabled) {
-    return CEHelper::WriteStringToRegistry(HKEY_LOCAL_MACHINE,
+    return CEHelper::WriteStringToRegistry(StartupRegistryRoot(),
                                            _T( "Software\\Microsoft\\Windows\\CurrentVersion\\Run" ),
                                            _T( "BackUpTime" ),
                                            _T( "\"" ) + Core()->GetRunTimeSet()->m_csAppPath + _T( "BackUp.exe\"" ));
   } else {
     return CEHelper::DeleteStringFromRegistry(
-        HKEY_LOCAL_MACHINE, _T( "Software\\Microsoft\\Windows\\CurrentVersion\\Run" ), _T( "BackUpTime" ));
+        StartupRegistryRoot(), _T( "Software\\Microsoft\\Windows\\CurrentVersion\\Run" ), _T( "BackUpTime" ));
   }
+}
+
+HKEY CESettingsInterface::StartupRegistryRoot() const {
+  return Core() && Core()->ClientOnly() ? HKEY_CURRENT_USER : HKEY_LOCAL_MACHINE;
 }
 
 BOOL CESettingsInterface::LoadSettings() {

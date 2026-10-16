@@ -101,6 +101,8 @@ CoreObject::~CoreObject() {
 
 BOOL CoreObject::SaveSettings() {
   BOOL result = SaveProfileSettings();
+  if (client_only_)
+    return result;
   result = SerializeContainer(L"messages", GetMessages(), TRUE) && result;
   result = SerializeContainer(L"schedules", GetSchedules(), TRUE) && result;
   if (!result) {
@@ -124,6 +126,7 @@ void CoreObject::StartupError(LPCWSTR message) {
 }
 
 BOOL CoreObject::Start() {
+  m_ceSettingsRunTime.client_only = client_only_;
   BOOL result = FALSE;
   // Settings loading
   m_ceSettingsInterface.LoadSettings();
@@ -172,7 +175,7 @@ BOOL CoreObject::Start() {
   GetActions()->AddEntry(lp_ceAction);
   lp_ceAction = new ActionDelete;
   GetActions()->AddEntry(lp_ceAction);
-  if (GetRunTimeSet()->m_boolPrivelegiesForShutdown) {
+  if (client_only_ || GetRunTimeSet()->m_boolPrivelegiesForShutdown) {
     lp_ceAction = new ActionPower;
     GetActions()->AddEntry(lp_ceAction);
   }
@@ -188,6 +191,8 @@ BOOL CoreObject::Start() {
   // GetEvents()->AddEntry( lp_ceEvent );
 
   // Items loading
+  if (client_only_)
+    return result;
   const BOOL messages_loaded = SerializeContainer(L"messages", GetMessages(), FALSE);
   const BOOL schedules_loaded = SerializeContainer(L"schedules", GetSchedules(), FALSE);
   if (!messages_loaded || !schedules_loaded) {

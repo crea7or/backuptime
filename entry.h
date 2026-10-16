@@ -63,6 +63,8 @@ class Entry {
 
   int GetListItem();
   void SetListItem(const int l_intListItem);
+  // Editor-only origin, never persisted as part of legacy action JSON.
+  std::string service_action_id;
   BOOL CompareAlias(LPCWSTR);
   virtual LPCWSTR GetAlias();
   void SetAlias(LPCWSTR);

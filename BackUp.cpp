@@ -58,6 +58,7 @@ BOOL CBackUpApp::InitInstance() {
     if (SUCCEEDED(hr) && AfxInitRichEditEx()) {
       // Create core component
       NewCore();
+      Core()->SetClientOnly();
 
       if (Core()->Start()) {
         try {
@@ -67,7 +68,6 @@ BOOL CBackUpApp::InitInstance() {
             dlg.DoModal();
             m_pMainWnd = nullptr;
           }
-          Core()->GetJobs()->WaitForAll();
           Core()->SaveSettings();
         } catch (...) {
           AfxMessageBox(L"Internal error");

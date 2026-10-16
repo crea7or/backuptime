@@ -149,3 +149,24 @@ publish only accepted deep drafts. Copy/Archive tests retain concurrent and late
 worker progress; existing Sync/schedule cases cover their own editor boundaries.
 Direct folder copies reset list observers, assignment preserves live observers,
 and uncalculated folder/Delete statistics begin at zero.
+
+## Phase 7 service client
+
+- `tests/service_client_tests.cpp` (`-ClientOnly` / `--client`): hidden dialog
+  schedules/jobs/history, administrator owner columns/filter, own-only views,
+  Unicode revision-checked drafts/action origins, failed/conflicting saves, editor
+  cancel, explicit discard, lost-reply replay, live job presentation, disconnect,
+  identity downgrade, closing/reopening during accepted work, modal identity
+  invalidation, explicit copy/run-all/cancel/delete, ambiguous and unread run-all
+  ordering, resized columns, validated owner names and Russian Unicode. Fake service
+  only; production-window settings/tray/update hooks are isolated.
+- `tests/ipc/main.cpp`: actual dispatcher/store client snapshots, repeated snapshot
+  release, foreign data rejection, exact ambiguous mutation replay, revision
+  conflict, identity/access/filter changes, response mismatch, expiry and cancellable
+  background I/O. No installed service; synthetic owners and disposable fixtures.
+- `tests/host/main.cpp`: pinned worker live reporting, invalid action index and
+  same-owner substitute rejection, validated task display-name publication and stale
+  name removal after validation failure. No task installation or native action effects.
+- `tests/application_tests.cpp`: service-client startup preserves even unreadable
+  legacy JSON, saves only preferences, retains editor catalog and skips shutdown
+  privilege adjustment. Native account/SCM/session/provider qualification pending.

@@ -1,0 +1,588 @@
+#include "stdafx.h"
+
+#include "service_view.h"
+
+#include <set>
+
+#include "../BackUpDlg.h"
+
+namespace backup {
+namespace ui {
+namespace {
+using Object = picojson::object;
+using Value = picojson::value;
+using Command = contracts::Command;
+using Status = contracts::Status;
+constexpr UINT kOwnerFilter = 5900, kRetry = 5901, kResume = 5902, kDiscard = 5903;
+
+CString Wide(const std::string& value) {
+  return StringUtils::FromUtf8(value).c_str();
+}
+
+std::string String(const Object& value, const char* name) {
+  return picojson::getString(value, name, "");
+}
+
+void Columns(CEListCtrl& list, std::initializer_list<CString> names) {
+  list.CtrlSetContainer(nullptr);
+  while (list.DeleteColumn(0)) {}
+  list.SetExtendedStyle(LVS_EX_FULLROWSELECT | LVS_EX_DOUBLEBUFFER | LVS_EX_GRIDLINES);
+  int index = 0;
+  for (const auto& name : names)
+    list.InsertColumn(index++, name, LVCFMT_LEFT, 150);
+}
+
+void Row(CEListCtrl& list, std::initializer_list<CString> fields) {
+  int column = 0, row = list.GetItemCount();
+  for (const auto& text : fields) {
+    if (!column)
+      list.InsertItem(row, text);
+    else
+      list.SetItemText(row, column, text);
+    ++column;
+  }
+}
+
+int Selected(const CEListCtrl& list) {
+  return list.GetNextItem(-1, LVNI_SELECTED);
+}
+
+CString Number(int64_t value) {
+  return std::to_wstring(value).c_str();
+}
+}  // namespace
+
+ServiceView::ServiceView(CBackUpDlg& window, client::Exchange exchange, std::function<BOOL(Schedule&)> editor,
+                         std::function<bool(const CString&)> question)
+    : window_(window), session_(std::move(exchange)),
+      editor_(editor ? std::move(editor) : [](Schedule& draft) { return draft.Edit(); }),
+      question_(question ? std::move(question) : [](const CString& text) { return Core()->GetLanguage()->Question(text) != FALSE; }) {
+}
+
+ServiceView::~ServiceView() {
+  Stop();
+}
+
+CString ServiceView::Text(BYTE id) const {
+  CString value;
+  Core()->GetLanguage()->GetString(0x55, id, &value);
+  return value;
+}
+
+CString ServiceView::OwnerName(const std::string& sid) const {
+  const auto found = view_.snapshot.owners.find(sid);
+  if (found != view_.snapshot.owners.end() && found->second.is<Object>()) {
+    const auto name = String(found->second.get<Object>(), "display_name");
+    if (!name.empty())
+      return Wide(name) + L" (" + Wide(sid) + L")";
+  }
+  return Wide(sid);
+}
+
+void ServiceView::Initialize() {
+  const CString names[] = {Text(0), Text(1), Text(2)};
+  for (int i = 0; i < 3; ++i) {
+    TCITEM item = {};
+    item.mask = TCIF_TEXT;
+    item.pszText = const_cast<LPWSTR>(names[i].GetString());
+    window_.m_mfcTabCtrl.SetItem(i, &item);
+  }
+  for (UINT id : {UINT(IDC_03_TAB_MAIN), UINT(IDC_03_LIST_SCHEDULES), UINT(IDC_03_LIST_ACTIONS), UINT(IDC_03_LIST_LOG)}) {
+    CRect rectangle;
+    window_.GetDlgItem(id)->GetWindowRect(rectangle);
+    window_.ScreenToClient(rectangle);
+    CRect spacing(0, 0, 0, 18);
+    window_.MapDialogRect(spacing);
+    rectangle.top += spacing.bottom;
+    window_.GetDlgItem(id)->MoveWindow(rectangle);
+  }
+  auto rectangle = [&](int left, int right) {
+    CRect value(left, 30, right, 44);
+    window_.MapDialogRect(value);
+    return value;
+  };
+  CRect owner_rectangle = rectangle(6, 152);
+  owner_rectangle.bottom += 200;
+  owners_.Create(WS_CHILD | WS_TABSTOP | CBS_DROPDOWNLIST | WS_VSCROLL, owner_rectangle, &window_, kOwnerFilter);
+  retry_.Create(Text(0x0B), WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_PUSHBUTTON, rectangle(158, 213), &window_, kRetry);
+  resume_.Create(Text(0x0C), WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_PUSHBUTTON, rectangle(215, 278), &window_, kResume);
+  discard_.Create(Text(0x0D), WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_PUSHBUTTON, rectangle(280, 340), &window_, kDiscard);
+  for (CWnd* control : std::initializer_list<CWnd*>{&owners_, &retry_, &resume_, &discard_})
+    control->SetFont(window_.GetFont());
+  owners_.SetDroppedWidth(340);
+  notice_ = Text(9);
+  Render();
+  session_.Refresh();
+  refresh_at_ = GetTickCount64() + 2500;
+}
+
+void ServiceView::ClearRows() {
+  window_.m_mfcListCtrlSchedules.DeleteAllItems();
+  window_.m_mfcListCtrlActions.DeleteAllItems();
+  window_.m_mfcListCtrlLog.DeleteAllItems();
+}
+
+void ServiceView::Render() {
+  rendering_ = true;
+  // Preserve selection by stable ID while repainting fresh immutable values.
+  std::string schedule_id, job_id;
+  int selected = Selected(window_.m_mfcListCtrlSchedules);
+  if (selected >= 0)
+    schedule_id = StringUtils::ToUtf8(window_.m_mfcListCtrlSchedules.GetItemText(selected, 0));
+  selected = Selected(window_.m_mfcListCtrlActions);
+  if (selected >= 0)
+    job_id = StringUtils::ToUtf8(window_.m_mfcListCtrlActions.GetItemText(selected, 0));
+  ClearRows();
+  const bool admin = view_.snapshot.connected && view_.snapshot.caller.elevated_administrator;
+  if (column_language_ != Text(0) || window_.m_mfcListCtrlSchedules.GetColumnsCount() != (admin ? 5 : 4)) {
+    column_language_ = Text(0);
+    Columns(window_.m_mfcListCtrlSchedules, {Text(0x06), Text(0x16), Text(5), Text(0x18)});
+    Columns(window_.m_mfcListCtrlActions, {Text(6), Text(0x16), Text(5), Text(7), Text(8)});
+    Columns(window_.m_mfcListCtrlLog, {Text(0x17), Text(6), Text(7)});
+    if (admin) {
+      window_.m_mfcListCtrlSchedules.InsertColumn(4, Text(3), LVCFMT_LEFT, 190);
+      window_.m_mfcListCtrlActions.InsertColumn(5, Text(3), LVCFMT_LEFT, 190);
+      window_.m_mfcListCtrlLog.InsertColumn(3, Text(3), LVCFMT_LEFT, 190);
+    }
+  }
+  if (view_.snapshot.connected && view_.snapshot.owner_filter == filter_) {
+    for (const auto& schedule : view_.snapshot.schedules) {
+      CString readiness;
+      const auto facts = view_.snapshot.owners.find(schedule.identity().owner_sid);
+      if (facts != view_.snapshot.owners.end())
+        readiness = Number(picojson::getInt64(facts->second.get<Object>(), "error", 0));
+      Row(window_.m_mfcListCtrlSchedules,
+          {Wide(schedule.identity().schedule_id),
+           Wide(String(schedule.definition().fields(), "alias")),
+           Text(picojson::getBool(schedule.definition().fields(), "active", false) ? 0x19 : 0x1A),
+           readiness});
+      const int row = window_.m_mfcListCtrlSchedules.GetItemCount() - 1;
+      if (admin)
+        window_.m_mfcListCtrlSchedules.SetItemText(row, 4, OwnerName(schedule.identity().owner_sid));
+      if (schedule_id == schedule.identity().schedule_id)
+        window_.m_mfcListCtrlSchedules.SetItemState(row, LVIS_SELECTED, LVIS_SELECTED);
+    }
+    for (const auto& value : view_.snapshot.jobs) {
+      const auto& job = value.get<Object>();
+      const auto& schedule = job.at("schedule").get<Object>();
+      domain::OwnedSchedule owned;
+      domain::OwnedSchedule::Load(schedule, &owned);
+      CString details;
+      const auto live = job.find("live");
+      if (live != job.end() && live->second.is<Object>()) {
+        const auto& progress = live->second.get<Object>();
+        details = Number(picojson::getInt64(progress, "index", 0)) + L": " + Wide(String(progress, "source")) + L" -> " +
+                  Wide(String(progress, "target"));
+      }
+      if (!job.at("actions").get<picojson::array>().empty()) {
+        const auto& action = job.at("actions").get<picojson::array>().back().get<Object>();
+        details = Wide(String(action, "stage")) + L": " + Wide(String(action, "path"));
+      }
+      Row(window_.m_mfcListCtrlActions,
+          {Wide(String(job, "id")),
+           Wide(String(owned.definition().fields(), "alias")),
+           Text(static_cast<BYTE>(0x20 + picojson::getInt64(job, "status", 0))),
+           Number(picojson::getInt64(job, "error", 0)),
+           details});
+      const int row = window_.m_mfcListCtrlActions.GetItemCount() - 1;
+      if (admin)
+        window_.m_mfcListCtrlActions.SetItemText(row, 5, OwnerName(owned.identity().owner_sid));
+      if (job_id == String(job, "id"))
+        window_.m_mfcListCtrlActions.SetItemState(row, LVIS_SELECTED, LVIS_SELECTED);
+    }
+    for (const auto& value : view_.snapshot.logs) {
+      const auto& log = value.get<Object>();
+      Row(window_.m_mfcListCtrlLog,
+          {Wide(String(log, "kind")), Wide(String(log, "subject_id")), Number(picojson::getInt64(log, "error", 0))});
+      if (admin)
+        window_.m_mfcListCtrlLog.SetItemText(window_.m_mfcListCtrlLog.GetItemCount() - 1, 3, OwnerName(String(log, "owner_sid")));
+    }
+  }
+  if (!admin) {
+    owners_.ShowWindow(SW_HIDE);
+    owners_.ResetContent();
+    filters_.clear();
+  } else {
+    // A filtered snapshot may contain only one owner; retain no foreign cache across identity changes.
+    std::set<std::string> owners;
+    if (!filter_.empty())
+      owners.insert(filters_.begin(), filters_.end());
+    owners.erase("");
+    for (const auto& pair : view_.snapshot.owners)
+      owners.insert(pair.first);
+    filters_ = {""};
+    owners_.ResetContent();
+    owners_.AddString(Text(4));
+    for (const auto& sid : owners) {
+      filters_.push_back(sid);
+      owners_.AddString(OwnerName(sid));
+    }
+    int index = 0;
+    for (size_t i = 0; i < filters_.size(); ++i)
+      if (filters_[i] == filter_)
+        index = static_cast<int>(i);
+    owners_.SetCurSel(index);
+    owners_.ShowWindow(SW_SHOW);
+  }
+  rendering_ = false;
+  UpdateControls();
+}
+
+void ServiceView::Tick() {
+  if (stopped_)
+    return;
+  auto current = session_.State();
+  if (current.serial != serial_) {
+    current = session_.Read();
+    serial_ = current.serial;
+    if (generation_ && generation_ != current.identity_generation) {
+      draft_.reset();
+      origin_.reset();
+      submitting_draft_ = false;
+      run_all_.clear();
+      run_all_in_flight_ = false;
+      filter_.clear();
+      filters_.clear();
+      notice_ = Text(0x15);
+    }
+    generation_ = current.identity_generation;
+    if (current.completion != completion_) {
+      completion_ = current.completion;
+      if (current.pending)
+        notice_ = Text(0x12);
+      else if (current.status == Status::ok) {
+        notice_ = Text(0x0F);
+        if (submitting_draft_) {
+          draft_.reset();
+          origin_.reset();
+          submitting_draft_ = false;
+          conflict_ = false;
+        }
+      } else {
+        conflict_ = current.status == Status::conflict;
+        notice_ = Text(conflict_ ? 0x10 : (current.status == Status::request_expired ? 0x13 : 0x11));
+        submitting_draft_ = false;
+      }
+      refresh_at_ = 0;
+      if (!run_all_.empty() && run_all_in_flight_) {
+        run_all_in_flight_ = false;
+        if (current.pending || current.status != Status::ok)
+          run_all_.clear();
+        else
+          run_all_.pop_front();
+      }
+    }
+    if (current.snapshot.connected && notice_ == Text(9))
+      notice_.Empty();
+    view_ = std::move(current);
+    if (!view_.snapshot.connected)
+      filters_.clear();
+    Render();
+  }
+  if (!current.busy && !run_all_.empty() && !current.pending && !run_all_in_flight_) {
+    run_all_in_flight_ = session_.Submit(Command::run, {{"id", Value(run_all_.front())}});
+    if (!run_all_in_flight_)
+      run_all_.clear();
+  } else if (!current.busy && GetTickCount64() >= refresh_at_) {
+    if (session_.Refresh(filter_))
+      refresh_at_ = GetTickCount64() + 2500;
+  }
+  UpdateControls();
+}
+
+const domain::OwnedSchedule* ServiceView::SelectedSchedule() const {
+  const int row = Selected(window_.m_mfcListCtrlSchedules);
+  if (!view_.snapshot.connected || row < 0 || static_cast<size_t>(row) >= view_.snapshot.schedules.size() ||
+      view_.snapshot.owner_filter != filter_)
+    return nullptr;
+  return &view_.snapshot.schedules[row];
+}
+
+const Object* ServiceView::SelectedJob() const {
+  const int row = Selected(window_.m_mfcListCtrlActions);
+  if (!view_.snapshot.connected || row < 0 || static_cast<size_t>(row) >= view_.snapshot.jobs.size() ||
+      view_.snapshot.owner_filter != filter_)
+    return nullptr;
+  return &view_.snapshot.jobs[row].get<Object>();
+}
+
+void ServiceView::UpdateControls() {
+  const auto state = session_.State();
+  const bool enabled = state.snapshot.connected && !state.busy && !state.pending && run_all_.empty() &&
+                       state.snapshot.owner_filter == filter_ && state.identity_generation == generation_;
+  const int tab = window_.m_mfcTabCtrl.GetCurSel();
+  window_.GetDlgItem(IDC_03_BUTTON_NEW)->EnableWindow(enabled && tab == 0 && !draft_);
+  window_.GetDlgItem(IDC_03_BUTTON_EDIT)->EnableWindow(enabled && tab == 0 && SelectedSchedule() && !draft_);
+  window_.GetDlgItem(IDC_03_BUTTON_DELETE)->EnableWindow(enabled && tab == 0 && SelectedSchedule());
+  window_.GetDlgItem(IDC_03_BUTTON_RUNNOW)->SetWindowText(tab == 1 ? Text(0x1B) : Text(0x1C));
+  const auto* job = SelectedJob();
+  const auto* selected_schedule = SelectedSchedule();
+  window_.GetDlgItem(IDC_03_BUTTON_RUNNOW)
+      ->EnableWindow(
+          enabled &&
+          ((tab == 0 && selected_schedule && picojson::getBool(selected_schedule->definition().fields(), "active", true)) ||
+           (tab == 1 && job && picojson::getInt64(*job, "status", 4) == 0 && !picojson::getBool(*job, "cancel_requested", false))));
+  retry_.EnableWindow(!state.busy && state.pending);
+  resume_.EnableWindow(!state.busy && !state.pending && draft_ != nullptr);
+  discard_.EnableWindow(!state.busy && !state.pending && draft_ != nullptr);
+  owners_.EnableWindow(!state.busy && !state.pending && !draft_);
+  CString status = !state.snapshot.connected ? Text(9) : Text(0x0A);
+  if (!notice_.IsEmpty())
+    status += L" " + notice_;
+  if (state.error)
+    status += L" (" + Number(state.error) + L")";
+  window_.SetDlgItemText(IDC_03_STATIC_STATUS, status);
+}
+
+void ServiceView::Selection() {
+  if (!rendering_)
+    UpdateControls();
+}
+
+void ServiceView::New() {
+  if (window_.m_mfcTabCtrl.GetCurSel() != 0)
+    return;
+  if (draft_ || !view_.snapshot.connected || session_.State().busy || session_.State().pending)
+    return;
+  origin_.reset();
+  draft_ = std::make_unique<Schedule>();
+  draft_->SetActive(FALSE);
+  if (EditDraft())
+    SaveDraft();
+  else {
+    draft_.reset();
+    origin_.reset();
+  }
+  UpdateControls();
+}
+
+void ServiceView::Edit() {
+  if (window_.m_mfcTabCtrl.GetCurSel() != 0)
+    return;
+  const auto* schedule = SelectedSchedule();
+  if (!schedule || draft_ || session_.State().busy || session_.State().pending)
+    return;
+  origin_ = *schedule;
+  draft_ = std::make_unique<Schedule>();
+  auto json = schedule->definition().Save();
+  if (!draft_->Load(json)) {
+    draft_.reset();
+    origin_.reset();
+    return;
+  }
+  for (size_t i = 0; i < schedule->action_ids().size(); ++i)
+    draft_->GetActions()->GetEntry(static_cast<int>(i))->service_action_id = schedule->action_ids()[i];
+  if (EditDraft())
+    SaveDraft();
+  else {
+    draft_.reset();
+    origin_.reset();
+  }
+  UpdateControls();
+}
+
+bool ServiceView::EditDraft() {
+  if (!draft_)
+    return false;
+  const auto generation = generation_;
+  Schedule local(*draft_);
+  const bool accepted = editor_(local) != FALSE;
+  // Modal editors pump timers: identity changes may have discarded the stored
+  // draft while this independently owned local copy remained open.
+  if (!accepted || generation != generation_ || !draft_)
+    return false;
+  *draft_ = local;
+  return true;
+}
+
+void ServiceView::SaveDraft() {
+  Object definition{{"type", Value(static_cast<int64_t>(domain::Kind::schedule))}};
+  domain::Definition checked;
+  if (!draft_ || !draft_->Save(definition) || !domain::Definition::Load(definition, &checked)) {
+    notice_ = Text(0x11);
+    return;
+  }
+  Object body{{"definition", Value(definition)}};
+  Command command = Command::create;
+  if (origin_) {
+    command = Command::update;
+    body["id"] = Value(origin_->identity().schedule_id);
+    body["expected_revision"] = Value(static_cast<int64_t>(origin_->identity().revision));
+    picojson::array ids;
+    std::set<std::string> origins;
+    for (int i = 0; i < draft_->GetActions()->GetEntriesCount(); ++i) {
+      const auto id = draft_->GetActions()->GetEntry(i)->service_action_id;
+      const bool valid = std::find(origin_->action_ids().begin(), origin_->action_ids().end(), id) != origin_->action_ids().end() &&
+                         origins.insert(id).second;
+      ids.emplace_back(valid ? id : "");
+    }
+    body["action_ids"] = Value(ids);
+  }
+  submitting_draft_ = session_.Submit(command, std::move(body));
+  notice_ = Text(submitting_draft_ ? 0x0E : 0x11);
+}
+
+void ServiceView::Remove() {
+  if (window_.m_mfcTabCtrl.GetCurSel() != 0)
+    return;
+  const auto* selected = SelectedSchedule();
+  if (!selected)
+    return;
+  const auto schedule = *selected;
+  const auto generation = generation_;
+  if (!question_(Text(0x1D)) || generation != generation_)
+    return;
+  session_.Submit(
+      Command::remove,
+      {{"id", Value(schedule.identity().schedule_id)}, {"expected_revision", Value(static_cast<int64_t>(schedule.identity().revision))}});
+}
+
+void ServiceView::Run() {
+  if (window_.m_mfcTabCtrl.GetCurSel() == 0) {
+    if (const auto* schedule = SelectedSchedule())
+      session_.Submit(Command::run, {{"id", Value(schedule->identity().schedule_id)}});
+  } else if (window_.m_mfcTabCtrl.GetCurSel() == 1) {
+    if (const auto* job = SelectedJob())
+      session_.Submit(Command::cancel, {{"id", job->at("id")}});
+  }
+}
+
+void ServiceView::Copy() {
+  if (window_.m_mfcTabCtrl.GetCurSel() != 0)
+    return;
+  const auto* selected = SelectedSchedule();
+  if (!selected || draft_ || Busy() || session_.State().pending)
+    return;
+  auto definition = selected->definition().Save();
+  draft_ = std::make_unique<Schedule>();
+  origin_.reset();
+  if (!draft_->Load(definition)) {
+    draft_.reset();
+    return;
+  }
+  CString prefix;
+  Core()->GetLanguage()->GetString(0, 0x27, &prefix);
+  draft_->SetAlias(prefix + L" " + draft_->GetAlias());
+  if (EditDraft())
+    SaveDraft();
+  else
+    draft_.reset();
+  UpdateControls();
+}
+
+void ServiceView::RunAll() {
+  if (!view_.snapshot.connected || draft_ || Busy() || session_.State().pending || !run_all_.empty())
+    return;
+  for (const auto& schedule : view_.snapshot.schedules)
+    if (picojson::getBool(schedule.definition().fields(), "active", true))
+      run_all_.push_back(schedule.identity().schedule_id);
+  Tick();
+}
+
+void ServiceView::ContextMenu() {
+  CMenu menu;
+  menu.CreatePopupMenu();
+  const int tab = window_.m_mfcTabCtrl.GetCurSel();
+  const auto state = session_.State();
+  if (!state.snapshot.connected || state.busy || state.pending || !run_all_.empty())
+    return;
+  if (tab == 0) {
+    const bool selected = SelectedSchedule() != nullptr;
+    menu.AppendMenu(MF_STRING | (draft_ ? MF_GRAYED : 0), 1, Text(0x25));
+    menu.AppendMenu(MF_STRING | (!selected || draft_ ? MF_GRAYED : 0), 2, Text(0x26));
+    menu.AppendMenu(MF_STRING | (!selected || draft_ ? MF_GRAYED : 0), 3, Text(0x27));
+    menu.AppendMenu(MF_STRING | (!selected ? MF_GRAYED : 0), 4, Text(0x28));
+    menu.AppendMenu(MF_STRING | (!selected ? MF_GRAYED : 0), 5, Text(0x1C));
+    menu.AppendMenu(MF_STRING | (draft_ ? MF_GRAYED : 0), 6, Text(0x29));
+  } else if (tab == 1 && SelectedJob())
+    menu.AppendMenu(MF_STRING, 7, Text(0x1B));
+  else
+    return;
+  const auto generation = generation_;
+  POINT point;
+  GetCursorPos(&point);
+  const auto command = menu.TrackPopupMenu(TPM_RETURNCMD | TPM_LEFTALIGN, point.x, point.y, &window_);
+  if (generation != generation_)
+    return;
+  switch (command) {
+    case 1:
+      New();
+      break;
+    case 2:
+      Copy();
+      break;
+    case 3:
+      Edit();
+      break;
+    case 4:
+      Remove();
+      break;
+    case 5:
+      Run();
+      break;
+    case 6:
+      RunAll();
+      break;
+    case 7:
+      Run();
+      break;
+  }
+}
+
+void ServiceView::Retry() {
+  session_.Retry();
+  UpdateControls();
+}
+
+void ServiceView::Resume() {
+  if (!draft_ || session_.State().busy || session_.State().pending)
+    return;
+  if (conflict_ && origin_) {
+    const auto found = std::find_if(view_.snapshot.schedules.begin(), view_.snapshot.schedules.end(), [&](const auto& schedule) {
+      return schedule.identity().schedule_id == origin_->identity().schedule_id &&
+             schedule.identity().owner_sid == origin_->identity().owner_sid;
+    });
+    if (found == view_.snapshot.schedules.end())
+      return;
+    const auto reconciled = *found;
+    const auto generation = generation_;
+    if (!question_(Text(0x1E)) || generation != generation_ || !draft_)
+      return;
+    origin_ = reconciled;
+    conflict_ = false;
+  }
+  if (EditDraft())
+    SaveDraft();
+  UpdateControls();
+}
+
+void ServiceView::Discard() {
+  if (!session_.State().busy && !session_.State().pending && draft_ && question_(Text(0x14))) {
+    draft_.reset();
+    origin_.reset();
+    conflict_ = false;
+    notice_.Empty();
+  }
+  UpdateControls();
+}
+
+void ServiceView::FilterChanged() {
+  if (rendering_ || draft_ || session_.State().busy || session_.State().pending)
+    return;
+  const int index = owners_.GetCurSel();
+  if (index < 0 || static_cast<size_t>(index) >= filters_.size())
+    return;
+  filter_ = filters_[index];
+  ClearRows();
+  refresh_at_ = 0;
+  Tick();
+}
+
+void ServiceView::Stop() {
+  if (!stopped_) {
+    stopped_ = true;
+    session_.Stop();
+  }
+}
+}  // namespace ui
+}  // namespace backup

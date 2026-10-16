@@ -9,9 +9,9 @@ Phase 6 builds three x64 Windows 10+ executables and BackUp.ServiceRuntime:
 | BackUp.Session.exe | One active interactive owner session; bounded message/sound presentation |
 | BackUp.ServiceRuntime | Task/ACL/token policy, owner capabilities, session routing, native platform/runtime and testable lifecycle |
 
-The existing BackUp.exe remains the desktop scheduler. This phase does not
-install services/tasks, collect credentials, migrate AppData, enable startup or
-cut over the UI. Task provisioning and packaging belong to the explicit installer/
+Phase 7 turns BackUp.exe into the [MFC service client](service-client.md). The
+host phase does not install services/tasks, collect credentials, migrate AppData
+or enable startup. Task provisioning and packaging belong to the explicit installer/
 enrollment phase; plan 49 and release qualification remain pending. Do not run the
 old and new schedulers together on live configuration.
 
@@ -143,9 +143,9 @@ execution remains unchanged until cutover. Process actions, power, audio and
 presentation backends are mocked in regression tests.
 
 Terminal results preserve per-action native diagnostics and successful backup
-progress through the coordinator. Per-file UI log/progress presentation remains
-part of the phase 7 client/reporting work; phase 6 does not claim a migrated
-message-list experience.
+progress through the coordinator. Phase 7 adds bounded latest-report heartbeats,
+authorized job-page presentation and owner-scoped history in the MFC client; it
+does not archive every per-file success.
 
 ## Owner-session actions
 

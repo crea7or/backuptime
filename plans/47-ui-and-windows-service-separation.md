@@ -44,6 +44,14 @@ SID/WTS/provider qualification is still required. UI client/report presentation,
 installer/enrollment provisioning and migration/cutover remain plans 55-57. The
 parent architecture is still in progress, not fully runtime qualified.
 
+Phase 7 engineering (plan 55) replaces production UI-local scheduling with an
+asynchronous authorized service client. It preserves legacy JSON for explicit
+migration, retains revision-checked editor drafts and adds owner-scoped jobs/
+history/filter/live-report presentation. Closing the UI does not affect service
+work. No service/task/account was installed. Plan 49 remains pending; installer/
+enrollment/migration/cutover and release qualification remain plans 56-57. The
+parent architecture remains in progress.
+
 ## Confirmed requirements
 
 - Keep the x64 Windows 10+/VS 2022 v143 baseline and existing backup safety rules.

@@ -31,6 +31,7 @@ Entry& Entry::operator=(const Entry& l_ceListEntry) {
   alias = l_ceListEntry.alias;
   type = l_ceListEntry.type;
   description = l_ceListEntry.description;
+  service_action_id = l_ceListEntry.service_action_id;
   return *this;
 }
 

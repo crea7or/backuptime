@@ -170,6 +170,24 @@ void TestStartup(const std::wstring& root) {
   save.profile_ok = TRUE;
   Require(save.SaveSettings(), "settings save recovery");
   Scenario();
+  Startup client;
+  client.SetClientOnly();
+  client.root = Directory(root + L"\\service-client");
+  const auto legacy_schedules = client.root + L"\\schedules.json", legacy_messages = client.root + L"\\messages.json";
+  test_support::Write(legacy_schedules, "legacy data preserved");
+  test_support::Write(legacy_messages, "legacy history preserved");
+  Require(client.Start() && client.ClientOnly() && client.GetSchedules()->GetEntriesCount() == 0 &&
+              client.GetActions()->GetEntriesCount() == 9 && client.SaveSettings() && client.profile_calls == 1 &&
+              test_support::Read(legacy_schedules) == "legacy data preserved" &&
+              test_support::Read(legacy_messages) == "legacy history preserved",
+          "service client startup/save touched legacy data or hid policy-gated power editor");
+  Scenario();
+  Runtime client_runtime;
+  client_runtime.root = root;
+  client_runtime.client_only = true;
+  Require(client_runtime.LoadSettings() && client_runtime.privilege_calls == 0 && !client_runtime.m_boolPrivelegiesForShutdown,
+          "service client enabled local shutdown privilege");
+  Scenario();
   const auto original = CEFile::GetCurrentFolder();
 
   struct DirectoryRestore {

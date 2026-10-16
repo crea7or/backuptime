@@ -342,9 +342,13 @@ void TestPolicies() {
         "s4u never supplies network/efs/file readiness");
   Platform platform;
   sv::OwnerBroker broker(platform, worker_path);
+  platform.facts.display_name = "fixture\\alice";
   Check(broker.Ready(alice.sid), "ready enrolled owner");
+  Check(broker.OwnerStatus(alice.sid).at("display_name").get<std::string>() == "fixture\\alice",
+        "validated task principal supplies owner display name");
   platform.facts.least_privilege = false;
   Check(!broker.Ready(alice.sid) && GetLastError() == ERROR_ACCESS_DENIED, "unsafe task readiness is explicit");
+  Check(!broker.OwnerStatus(alice.sid).count("display_name"), "invalid task cannot retain cached principal presentation");
   platform.facts = Facts();
   platform.inspect = false;
   Check(!broker.Ready(alice.sid) && GetLastError() == ERROR_LOGON_FAILURE, "credential/task lookup fails without fallback");
@@ -429,6 +433,24 @@ void TestWorkerProtocol() {
   Check(response.status == Status::ok && response.body.count("job") && response.body.count("lease"), "bound snapshot delivered");
   sv::JobRecord received;
   Check(sv::DecodeJob(response.body.at("job"), &received) && received.job_id == job.job_id, "job envelope retains immutable identity");
+  auto heartbeat = Binding(ticket);
+  heartbeat["progress"] = Value(Object{{"index", Value(int64_t{0})},
+                                       {"code", Value(int64_t{0})},
+                                       {"error", Value(int64_t{0})},
+                                       {"source", Value(std::string("owned-source"))},
+                                       {"target", Value(std::string("owned-target"))},
+                                       {"stage", Value(std::string("copy"))}});
+  Check(Send(broker, peer.value, Command::subscribe, heartbeat).status == Status::ok &&
+            broker.Progress(job.job_id).at("source").get<std::string>() == "owned-source",
+        "pinned worker heartbeat publishes bounded live report");
+  auto bad_heartbeat = heartbeat;
+  bad_heartbeat["progress"].get<Object>()["index"] = Value(int64_t{1});
+  Check(Send(broker, peer.value, Command::subscribe, bad_heartbeat).status == Status::invalid &&
+            broker.Progress(job.job_id).at("index").get<int64_t>() == 0,
+        "invalid live action index preserves prior report");
+  Peer unrelated;
+  Check(Send(broker, unrelated.value, Command::subscribe, heartbeat).status == Status::not_found,
+        "same-owner substitute cannot publish progress");
   Peer substitute;
   Check(Send(broker, substitute.value, Command::get_job, Binding(ticket)).status == Status::not_found,
         "same owner cannot replace pinned worker PID");

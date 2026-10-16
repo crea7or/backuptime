@@ -19,6 +19,10 @@ class IpcDispatcher {
     owner_status_ = std::move(status);
   }
 
+  void SetJobProgress(std::function<picojson::object(const std::string&)> progress) {
+    job_progress_ = std::move(progress);
+  }
+
   contracts::Response Handle(const contracts::CallerIdentity& caller, const std::string& bytes);
 
  private:
@@ -44,6 +48,7 @@ class IpcDispatcher {
   contracts::Response Subscribe(const contracts::CallerIdentity& caller, const contracts::Request& request, const std::string& owner);
   void Expire();
   std::function<picojson::object(const std::string&)> owner_status_;
+  std::function<picojson::object(const std::string&)> job_progress_;
   Coordinator& coordinator_;
   std::function<uint64_t()> milliseconds_;
   std::map<std::string, Snapshot> snapshots_;

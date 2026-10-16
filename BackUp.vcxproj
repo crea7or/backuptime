@@ -56,6 +56,7 @@
   </PropertyGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
     <ClCompile>
+      <LanguageStandard>stdcpp17</LanguageStandard>
       <RuntimeLibrary>MultiThreadedDebugDLL</RuntimeLibrary>
       <InlineFunctionExpansion>Default</InlineFunctionExpansion>
       <FunctionLevelLinking>true</FunctionLevelLinking>
@@ -97,12 +98,13 @@
       <TargetMachine>MachineX64</TargetMachine>
       <GenerateManifest>false</GenerateManifest>
       <OutputFile>$(ProjectDir)build\x64\Debug\BackUp.exe</OutputFile>
-      <AdditionalDependencies>Winmm.lib;htmlhelp.lib;Shlwapi.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>Bcrypt.lib;Winmm.lib;htmlhelp.lib;Shlwapi.lib;%(AdditionalDependencies)</AdditionalDependencies>
       <EntryPointSymbol>wWinMainCRTStartup</EntryPointSymbol>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
     <ClCompile>
+      <LanguageStandard>stdcpp17</LanguageStandard>
       <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
       <InlineFunctionExpansion>Default</InlineFunctionExpansion>
       <StringPooling>true</StringPooling>
@@ -145,7 +147,7 @@
       <GenerateManifest>false</GenerateManifest>
       <IgnoreAllDefaultLibraries>false</IgnoreAllDefaultLibraries>
       <OutputFile>$(ProjectDir)build\x64\Release\BackUp.exe</OutputFile>
-      <AdditionalDependencies>Winmm.lib;htmlhelp.lib;Shlwapi.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>Bcrypt.lib;Winmm.lib;htmlhelp.lib;Shlwapi.lib;%(AdditionalDependencies)</AdditionalDependencies>
       <EntryPointSymbol>wWinMainCRTStartup</EntryPointSymbol>
     </Link>
   </ItemDefinitionGroup>
@@ -184,6 +186,7 @@
     <ClCompile Include="compact_time.cpp" />
     <ClCompile Include="entry.cpp" />
     <ClCompile Include="ui\model_adapters.cpp" />
+    <ClCompile Include="ui\service_view.cpp" />
     <ClCompile Include="ui\native_adapters.cpp" />
     <ClCompile Include="ui\native_reporting.cpp" />
     <ClCompile Include="ui\native_action_backends.cpp" />
@@ -420,6 +423,7 @@
   </ItemGroup>
   <ItemGroup><ProjectReference Include="BackUp.Domain.vcxproj"><Project>{B8852548-0EAE-4CE6-A8D9-59FF153C1145}</Project></ProjectReference></ItemGroup>
   <ItemGroup><ProjectReference Include="BackUp.Engine.vcxproj"><Project>{0522D77E-C9F5-41A0-9443-D19E3FEEA4B9}</Project></ProjectReference></ItemGroup>
+  <ItemGroup><ProjectReference Include="BackUp.Ipc.vcxproj"><Project>{A964C326-BA6B-4E35-A689-CE2516718734}</Project></ProjectReference></ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
   </ImportGroup>

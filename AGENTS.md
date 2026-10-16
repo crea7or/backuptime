@@ -225,7 +225,7 @@ tokens/synthetic owners under build/tests. They do not qualify account ACLs,
 SCM/logoff/native notification transport or actual owner-worker enrollment.
 
 BackUp.Ipc/service/ipc_* provides phase 5 authenticated local pipes and dispatch.
-The desktop is not a client until plan 55. Start/Stop/Poll and IpcDispatcher run
+The production desktop is a service client from plan 55. Start/Stop/Poll and IpcDispatcher run
 on the coordinator thread; pipe workers only authenticate and enqueue values.
 Stop pipe workers before releasing dispatcher/coordinator. Authenticate every
 frame, revert before dispatch, and verify/pin the SCM server process before any
@@ -276,10 +276,27 @@ intents before native invocation. Recheck deadline, worker lifetime and stop aft
 commit; uncertain/replayed power never runs again automatically.
 
 Readiness queries use owner-scoped cached metadata, not UI-triggered task lookups.
-Terminal results/progress are checked before publication; per-file UI feeds remain
-phase 7. scripts/test-host.ps1 independently builds/runs eleven host groups;
+Terminal results/progress are checked before publication; phase 7 adds bounded per-file UI feeds. scripts/test-host.ps1 independently builds/runs eleven host groups;
 -HostOnly selects them via test.ps1 and full runs include them. Keep task/process/
 power/audio/modal backends mocked. Native file fixtures/crash children remain in
 build/tests. Actual SCM/task/account/credential/profile/WTS/provider/archive-DLL
 qualification stays pending in plan 49; never install anything on this host to
 make those gates pass.
+
+BackUp.exe starts with CoreObject::SetClientOnly before startup. Client mode loads
+UI preferences/catalogs only, preserves legacy schedules/messages JSON, does not
+enable shutdown privilege and refuses local job admission. Do not add a scheduler
+fallback on disconnect. client/service_client (built in BackUp.Ipc) owns bounded
+authenticated exchanges on one cancellable thread; ui/service_view uses immutable
+DTOs and zero list item data, never Entry observer pointers. Identity/access changes
+discard all owner filters, pending commands and drafts. Modal editors must own
+independent copies across timer-driven identity changes. Failed/conflicting saves
+retain drafts; only checked service acceptance releases them. Ambiguous mutations
+keep the exact request ID/body/epoch for explicit retry, never automatic reissuance.
+Release completed captured snapshots using their actor/command/filter-bound cursors
+so recurring refresh does not exhaust the capture budget. Live worker reports are
+bounded, verified, owner-authorized presentation values; they never authorize work
+or advance persisted backup progress. tests/service_client_tests.cpp uses hidden
+dialogs/fake service; -ClientOnly / --client selects it. Full IPC tests also cover
+real-dispatcher client replay/snapshot/isolation; task/SCM/account qualification
+remains pending in plan 49. See docs/service-client.md.

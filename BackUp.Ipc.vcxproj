@@ -12,6 +12,7 @@
   <ItemGroup>
     <ClCompile Include="service\ipc_dispatcher.cpp" />
     <ClCompile Include="service\ipc_pipe.cpp" />
+    <ClCompile Include="client\service_client.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="service\ipc_dispatcher.h" />

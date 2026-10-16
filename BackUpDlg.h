@@ -4,6 +4,7 @@
 
 #include "CEResizeDialog.h"
 #include "CEUpdaterService.h"
+#include "ui/service_view.h"
 
 class CBackUpDlg : public CEResizeDialog {
   // Construction
@@ -11,6 +12,7 @@ class CBackUpDlg : public CEResizeDialog {
  public:
 
   CBackUpDlg(CWnd* pParent = NULL);  // standard constructor
+  ~CBackUpDlg() override;
 
   // Dialog Data
   //{{AFX_DATA(CBackUpDlg)
@@ -41,7 +43,8 @@ class CBackUpDlg : public CEResizeDialog {
  protected:
 
   virtual void DoDataExchange(CDataExchange* pDX);  // DDX/DDV support
-                                                    //}}AFX_VIRTUAL
+  BOOL OnCommand(WPARAM wParam, LPARAM lParam) override;
+  //}}AFX_VIRTUAL
 
  public:
 
@@ -74,6 +77,8 @@ class CBackUpDlg : public CEResizeDialog {
   virtual void UpdateTray(DWORD command, HICON icon, LPCWSTR text);
   virtual HWND ShellTrayWindow();
   void RunAllSchedules();
+  std::unique_ptr<backup::ui::ServiceView> service_view_;
+  virtual backup::client::Exchange ServiceExchange();
 
  protected:
 

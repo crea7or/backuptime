@@ -126,6 +126,7 @@ struct OwnerBroker::Control {
   bool started = false, cancelled = false, reported = false, finished = false;
   uint64_t launched = 0;
   engine::JobResult result;
+  Object progress;
   std::map<size_t, ExternalState> external;
 };
 
@@ -133,6 +134,14 @@ struct OwnerBroker::Session {
   PipePeer peer;
   uint64_t seen = 0;
 };
+
+Object OwnerBroker::Progress(const std::string& job) const {
+  for (const auto& ticket : tickets_)
+    if (auto control = ticket.second.lock())
+      if (control->job.job_id == job && !control->finished)
+        return control->progress;
+  return {};
+}
 
 class OwnerBroker::OwnerWorker : public Worker {
  public:
@@ -204,6 +213,7 @@ picojson::object OwnerBroker::OwnerStatus(const std::string& owner) const {
 bool OwnerBroker::Ready(const std::string& owner) {
   TaskFacts facts;
   bool ready = false;
+  bool validated = false;
   DWORD error = ERROR_SUCCESS;
   SetLastError(ERROR_SUCCESS);
   try {
@@ -211,16 +221,21 @@ bool OwnerBroker::Ready(const std::string& owner) {
       error = GetLastError() ? GetLastError() : ERROR_NOT_FOUND;
     else if (!ValidTask(facts, owner, worker_))
       error = ERROR_ACCESS_DENIED;
-    else if (!EligibleTask(facts, nullptr))
-      error = facts.logon == contracts::LogonMode::interactive ? ERROR_NO_SUCH_LOGON_SESSION : ERROR_NOT_SUPPORTED;
-    else
-      ready = true;
+    else {
+      validated = true;
+      if (!EligibleTask(facts, nullptr))
+        error = facts.logon == contracts::LogonMode::interactive ? ERROR_NO_SUCH_LOGON_SESSION : ERROR_NOT_SUPPORTED;
+      else
+        ready = true;
+    }
   } catch (...) {
     error = GetLastError() ? GetLastError() : ERROR_GEN_FAILURE;
   }
   if (!statuses_.count(owner) && statuses_.size() >= 1024)
     statuses_.erase(statuses_.begin());
   statuses_[owner] = {{"ready", Value(ready)}, {"error", Value(static_cast<int64_t>(error))}, {"checked", Value(true)}};
+  if (validated && !facts.display_name.empty() && facts.display_name.size() <= 512)
+    statuses_[owner]["display_name"] = Value(facts.display_name);
   SetLastError(error);
   return ready;
 }
@@ -385,7 +400,23 @@ contracts::Response OwnerBroker::WorkerRequest(const PipePeer& peer, const contr
       response.body = {{"job", EncodeJob(job)}, {"lease", Value(Utf8(control->lease))}, {"job_schema", Value(int64_t{3})}};
       break;
     case Command::subscribe:
-      Keys(request.body, {"role", "ticket"});
+      if (request.body.count("progress")) {
+        Keys(request.body, {"role", "ticket", "progress"});
+        const auto& progress = As<Object>(request.body.at("progress"));
+        if (control->reported)
+          throw Status::conflict;
+        if (!progress.empty()) {
+          Keys(progress, {"index", "code", "error", "source", "target", "stage"});
+          const auto index = As<int64_t>(progress.at("index")), code = As<int64_t>(progress.at("code")),
+                     error = As<int64_t>(progress.at("error"));
+          if (index < 0 || static_cast<uint64_t>(index) >= job.snapshot.action_ids().size() || code < 0 ||
+              code > static_cast<int64_t>(engine::EventCode::worker_failed) || error < 0 || error > MAXDWORD ||
+              Text(progress, "source").size() > 16384 || Text(progress, "target").size() > 16384 || Text(progress, "stage").size() > 1024)
+            throw Status::invalid;
+          control->progress = progress;
+        }
+      } else
+        Keys(request.body, {"role", "ticket"});
       response.body = {{"cancelled", Value(control->cancelled)}};
       break;
     case Command::run:

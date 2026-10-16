@@ -21,6 +21,8 @@ int JobsContainer::GetSize() {
 }
 
 BOOL JobsContainer::StartNew(Schedule* schedule) {
+  if (Core() && Core()->ClientOnly())
+    return FALSE;
   if (Core())
     backup::ui::ConfigureNativeReports(Core()->GetSystemSet()->includeCopiedFilesInLog != FALSE);
   if (!schedule) {

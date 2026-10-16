@@ -103,6 +103,9 @@ class NativeHost {
     store_ = std::make_unique<CoordinatorStore>(config_.root);
     coordinator_ = std::make_unique<Coordinator>(*store_, *broker_, clock_, provider_);
     dispatcher_ = std::make_unique<IpcDispatcher>(*coordinator_);
+    dispatcher_->SetJobProgress([&](const std::string& job) {
+      return broker_->Progress(job);
+    });
     dispatcher_->SetOwnerStatus([&](const std::string& owner) {
       if (!config_.tasks.count(owner))
         return picojson::object{

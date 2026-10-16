@@ -11,6 +11,7 @@
 #include <stdexcept>
 #include <thread>
 
+#include "../../client/service_client.h"
 #include "../../service/ipc_pipe.h"
 #include "../../service/windows_identity.h"
 
@@ -1080,6 +1081,144 @@ void TestCrashReplay() {
   }
   std::cout << "ipc child-process death after commit before reply passed\n";
 }
+
+void TestServiceClientModel() {
+  Fixture fixture;
+  Harness h(fixture.root);
+  const auto own = h.Add(alice), foreign = h.Add(bob);
+  ct::CallerIdentity actor = alice;
+  std::atomic_bool cancelled{false};
+  bool lose_reply = false, corrupt_owner = false, mismatch = false, expire = false;
+  std::vector<std::string> mutations;
+  h.dispatcher.SetOwnerStatus([](const std::string&) {
+    return Object{{"ready", Value(true)}, {"checked", Value(true)}, {"error", Value(int64_t{0})}};
+  });
+  h.dispatcher.SetJobProgress([](const std::string& id) {
+    return Object{{"source", Value(id)}};
+  });
+  const auto exchange = [&](const ct::Request& request, ct::Response* response, const std::atomic_bool&, DWORD* error) {
+    if (ct::IsMutation(request.command))
+      mutations.push_back(ct::Serialize(request));
+    *response = h.Send(actor, request);
+    if (ct::IsMutation(request.command) && lose_reply) {
+      lose_reply = false;
+      *error = ERROR_BROKEN_PIPE;
+      return false;
+    }
+    if (ct::IsMutation(request.command) && expire) {
+      expire = false;
+      response->status = Status::request_expired;
+      response->body.clear();
+    }
+    if (request.command == Command::list && !request.body.count("release") && corrupt_owner) {
+      corrupt_owner = false;
+      auto rows = response->body.at("items").get<Array>();
+      rows[0] = Value(h.coordinator.Schedules(bob)[0].Save());
+      response->body["items"] = Value(rows);
+    }
+    if (mismatch) {
+      mismatch = false;
+      response->request_id = sv::NewId();
+    }
+    return true;
+  };
+  backup::client::Model model(exchange);
+  for (int i = 0; i < 20; ++i)
+    Check(model.Refresh("", cancelled) && model.snapshot().schedules.size() == 1 &&
+              model.snapshot().schedules[0].identity().schedule_id == own,
+          "client repeated refresh releases bounded snapshots and remains own-only");
+  Check(model.snapshot().owners.size() == 1 && model.identity_generation() == 1, "client owner readiness isolation");
+  lose_reply = true;
+  Check(!model.Mutate(Command::run, {{"id", Value(own)}}, cancelled) && model.pending() && !model.snapshot().connected &&
+            model.snapshot().schedules.empty() && Disk(fixture.root).pending.size() == 1,
+        "ambiguous run clears cached rows and preserves request");
+  Check(!model.Mutate(Command::run, {{"id", Value(own)}}, cancelled) && mutations.size() == 1, "pending request blocks new effects");
+  Check(model.Retry(cancelled) && !model.pending() && mutations.size() == 2 && mutations[0] == mutations[1] &&
+            Disk(fixture.root).pending.size() == 1,
+        "explicit retry preserves exact id body epoch and no duplicate run");
+  Check(h.coordinator.Pump() && h.host.controls.size() == 1 && model.Refresh("", cancelled) && model.snapshot().jobs.size() == 1,
+        "client reconstructs accepted jobs after reconnect");
+  Check(model.snapshot().jobs[0].get<Object>().at("live").get<Object>().at("source").get<std::string>() ==
+            model.snapshot().jobs[0].get<Object>().at("id").get<std::string>(),
+        "authorized job pages capture current progress callback");
+  const auto mutation_count = mutations.size();
+  Check(!model.Mutate(Command::create, {{"definition", Value(std::string(ct::kMaximumFrame, 'x'))}}, cancelled) && !model.pending() &&
+            mutations.size() == mutation_count,
+        "oversized local mutation is rejected before transport without ambiguous pending state");
+  {
+    backup::client::Model reopened(exchange);
+    Check(reopened.Refresh("", cancelled) && reopened.snapshot().jobs.size() == 1 && !h.host.controls[0]->cancelled,
+          "closing and reopening client does not cancel accepted work");
+  }
+  auto schedule = model.snapshot().schedules[0];
+  Array ids;
+  for (const auto& id : schedule.action_ids())
+    ids.emplace_back(id);
+  auto changed = schedule.definition();
+  Check(changed.SetField("alias", Value(std::string("concurrent"))), "concurrent definition");
+  Object update{
+      {"id", Value(own)}, {"expected_revision", Value(int64_t{1})}, {"definition", Value(changed.Save())}, {"action_ids", Value(ids)}};
+  Check(h.Call(alice, Command::update, update).status == Status::ok, "second editor changes revision");
+  Check(!model.Mutate(Command::update, update, cancelled) && model.status() == Status::conflict && !model.pending(),
+        "stale draft cannot overwrite service revision");
+  Check(model.Refresh("", cancelled) && model.snapshot().schedules[0].identity().revision == 2,
+        "conflict refresh sees authoritative version");
+  corrupt_owner = true;
+  Check(!model.Refresh("", cancelled) && model.snapshot().schedules.empty() && !model.snapshot().connected,
+        "foreign schedule in otherwise valid page invalidates entire client cache");
+  Check(model.Refresh("", cancelled), "recover after corrupt page");
+  const auto initial = h.Call(alice, Command::list);
+  const auto cursor = Text(initial.body, "cursor");
+  const Object release{{"cursor", Value(cursor)}, {"release", Value(true)}};
+  Check(h.Call(bob, Command::list, release).status == Status::cursor_expired &&
+            h.Call(alice, Command::jobs, release).status == Status::cursor_expired,
+        "snapshot release is actor and command bound");
+  Check(
+      h.Call(alice, Command::list, release).status == Status::ok && h.Call(alice, Command::list, release).status == Status::cursor_expired,
+      "explicit release frees captured snapshot");
+  lose_reply = true;
+  Check(!model.Mutate(Command::run, {{"id", Value(own)}}, cancelled) && model.pending(), "identity change pending fixture");
+  const auto sent = mutations.size();
+  actor = admin;
+  Check(!model.Retry(cancelled) && !model.pending() && model.identity_generation() == 2 && mutations.size() == sent,
+        "identity or elevation change discards pending command without replay");
+  Check(model.Refresh("", cancelled) && model.snapshot().schedules.size() == 2 && model.snapshot().owners.size() == 2,
+        "administrator receives all owners");
+  Check(model.Refresh(bob.sid, cancelled) && model.snapshot().schedules.size() == 1 &&
+            model.snapshot().schedules[0].identity().schedule_id == foreign && model.snapshot().jobs.empty(),
+        "server owner filter applies to every client view");
+  actor = alice;
+  Check(!model.Refresh(bob.sid, cancelled) && model.snapshot().jobs.empty() && model.snapshot().owners.empty(),
+        "downgrade cannot retain foreign filters or counts");
+  Check(model.Refresh("", cancelled), "ordinary reconnect");
+  mismatch = true;
+  Check(!model.Refresh("", cancelled) && !model.snapshot().connected, "mismatched response id clears visible data");
+  Check(model.Refresh("", cancelled), "refresh before expiry");
+  expire = true;
+  Check(!model.Mutate(Command::run, {{"id", Value(own)}}, cancelled) && model.status() == Status::request_expired && !model.pending(),
+        "expired receipt never regenerates an execution request");
+  cancelled.store(true);
+  Check(!model.Refresh("", cancelled) && model.snapshot().schedules.empty(), "cancelled client refresh publishes no stale rows");
+  std::atomic_bool entered{false}, detached{false};
+  const auto ui_thread = std::this_thread::get_id();
+  backup::client::Session session([&](const ct::Request&, ct::Response*, const std::atomic_bool& stop, DWORD* error) {
+    detached.store(std::this_thread::get_id() != ui_thread);
+    entered.store(true);
+    while (!stop.load())
+      std::this_thread::sleep_for(std::chrono::milliseconds(1));
+    *error = ERROR_CANCELLED;
+    return false;
+  });
+  Check(session.Refresh(), "asynchronous client starts refresh");
+  const auto until = GetTickCount64() + 3000;
+  while (!entered.load() && GetTickCount64() < until)
+    std::this_thread::sleep_for(std::chrono::milliseconds(1));
+  Check(entered.load() && detached.load() && session.Read().busy && !session.Refresh(), "single background transport keeps UI nonblocking");
+  session.Stop();
+  Check(!session.Read().busy && !session.Read().snapshot.connected && !h.host.controls[0]->cancelled,
+        "stop joins only client I/O and preserves service work");
+  std::cout << "service client snapshots ownership explicit replay revision conflicts and detach passed\n";
+}
 }  // namespace
 
 int wmain(int argc, wchar_t** argv) {
@@ -1100,7 +1239,8 @@ int wmain(int argc, wchar_t** argv) {
     TestSlowAndFragmentedPipe();
     TestBackpressureAndTrust();
     TestCrashReplay();
-    std::cout << "ipc passed " << checks << " checks across 9 groups; current-token pipes/synthetic owners, VM qualification pending\n";
+    TestServiceClientModel();
+    std::cout << "ipc passed " << checks << " checks across 10 groups; current-token pipes/synthetic owners, VM qualification pending\n";
     return 0;
   } catch (const std::exception& error) {
     std::cerr << "ipc regression: " << error.what() << " (win32 " << GetLastError() << ")\n";

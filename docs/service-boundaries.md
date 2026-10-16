@@ -255,3 +255,17 @@ without installation. Protected task/credential provisioning, real restricted-SI
 permissions, SCM/logoff/account/provider behavior and the x64 archive DLL still
 need plan 49/later qualification. The desktop remains on its existing scheduler;
 UI/client/report presentation and migration/cutover are subsequent phases.
+
+## Phase 7 desktop client
+
+BackUp.exe now starts with client-only Core settings/catalogs; legacy schedules
+and messages remain untouched for explicit migration. No UI timer/device/local-job
+admission or disconnect fallback executes backups. client/service_client owns
+a cancellable IPC thread and checked DTO snapshots; ui/service_view owns local
+revision-checked drafts, administrator owner columns/filter and service job/history
+presentation. Snapshot release bounds recurring refresh; pinned owner heartbeats
+provide sampled live reports without changing durable execution authority. Closing
+the UI joins only client I/O. UI startup preferences use HKCU and do not configure
+service startup. See [MFC service client](service-client.md). Installation, migration
+and plan 49 qualification remain pending. Historical phase descriptions above
+record their earlier extraction boundaries.

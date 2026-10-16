@@ -185,6 +185,8 @@ bool WindowsOwnerPlatform::Inspect(const std::string& owner, TaskFacts* output) 
   Require(principal->get_LogonType(&logon));
   TaskFacts facts;
   facts.owner_sid = AccountSid(user.str());
+  if (!contracts::IsOwnerSid(Utf8(user.str())))
+    facts.display_name = Utf8(user.str());
   facts.least_privilege = level == TASK_RUNLEVEL_LUA && group.str().empty();
   if (logon == TASK_LOGON_PASSWORD)
     facts.logon = contracts::LogonMode::password;

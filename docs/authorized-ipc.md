@@ -192,4 +192,13 @@ pages; each query remains scoped to the authenticated view and uses cached task
 facts. Its native component host uses schema 3 state and a separate private owner
 endpoint. See [Service host and owner execution](service-host.md). Public clients
 still require SCM RUNNING; private owner/session clients may drain the same
-verified process in STOP_PENDING. Service installation and UI cutover are pending.
+verified process in STOP_PENDING. The phase 7 [MFC client](service-client.md) consumes this API. Service/task
+installation, legacy migration and VM qualification remain pending.
+
+Phase 7 adds optional `release: true` to list/jobs/logs/export reads. It requires
+the existing cursor and identical actor/access mode, command and owner/ID filters,
+without offset/limit. Success returns `{ "released": true }`; the cursor then
+expires. This explicit operation frees captured-page budget; existing completed
+pages retain their original repeat/expiry behavior until release. Jobs/get_job
+may include an optional bounded `live` report from the authenticated owner worker.
+It is captured consistently with each job snapshot and never bypasses ownership.

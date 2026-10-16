@@ -13,6 +13,7 @@ param(
     [switch]$EngineOnly,
     [switch]$CoordinatorOnly,
     [switch]$IpcOnly,
+    [switch]$ClientOnly,
     [switch]$HostOnly
 )
 $ErrorActionPreference = 'Stop'
@@ -30,6 +31,7 @@ if ($EngineOnly) { $focusedSuites += '--engine' }
 if ($CoordinatorOnly) { $focusedSuites += '--coordinator' }
 if ($IpcOnly) { $focusedSuites += '--ipc' }
 if ($HostOnly) { $focusedSuites += '--host' }
+if ($ClientOnly) { $focusedSuites += '--client' }
 if ($focusedSuites.Count -gt 1) {
     throw 'Choose only one focused-only switch.'
 }

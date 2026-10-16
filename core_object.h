@@ -27,6 +27,14 @@ class CoreObject {
   BOOL Start();
   BOOL SaveSettings();
 
+  void SetClientOnly(bool enabled = true) {
+    client_only_ = enabled;
+  }
+
+  bool ClientOnly() const {
+    return client_only_;
+  }
+
   LPLANGUAGESCONTAINER GetLanguage() {
     return &m_ceLanguagesContainer;
   };
@@ -111,6 +119,7 @@ class CoreObject {
   JobsContainer jobsContainer;
   std::mutex persistence_mutex_;
   std::set<std::wstring> failed_load_paths_;
+  bool client_only_ = false;
 };
 
 typedef CoreObject* LPCORE;

@@ -77,7 +77,7 @@ BOOL CESettingsRunTime::LoadSettings() {
 
   m_hSystemTrayWnd = ::FindWindow(_T( "Shell_TrayWnd" ), _T( "" ));
 
-  m_boolPrivelegiesForShutdown = EnableShutdownPrivilege();
+  m_boolPrivelegiesForShutdown = client_only ? FALSE : EnableShutdownPrivilege();
   return result;
 }
 

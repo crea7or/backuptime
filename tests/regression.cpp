@@ -40,6 +40,7 @@
 #include "schedule.h"
 #include "schedule_dialog.h"
 #include "scheduling_tests.h"
+#include "service_client_tests.h"
 #include "service_tests.h"
 #include "size_utils.h"
 #include "test_support.h"
@@ -4406,6 +4407,8 @@ int main(int argc, char** argv) {
         RunServiceTests();
       else if (mode == "--editors")
         RunEditorTests();
+      else if (mode == "--client")
+        RunServiceClientTests();
       else if (mode == "--application")
         RunApplicationTests();
       else if (mode == "--sync-retry-regression")
@@ -4450,6 +4453,7 @@ int main(int argc, char** argv) {
     RunServiceTests();
     RunEditorTests();
     RunApplicationTests();
+    RunServiceClientTests();
     TestRenameApiContracts();
     TestDispositionApiContracts();
     TestSharedReaderPublication();

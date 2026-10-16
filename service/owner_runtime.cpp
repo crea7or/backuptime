@@ -34,6 +34,18 @@ OwnerRuntime::OwnerRuntime(std::wstring archive, std::string ticket, OwnerExchan
 void OwnerRuntime::Emit(const engine::Report& report) {
   if (report.code == engine::EventCode::action_started)
     action_.store(report.action_index);
+  std::lock_guard<std::mutex> lock(progress_mutex_);
+  progress_ = {{"index", Value(static_cast<int64_t>(report.action_index))},
+               {"code", Value(static_cast<int64_t>(report.code))},
+               {"error", Value(static_cast<int64_t>(report.error))},
+               {"source", Value(Utf8(report.source.substr(0, 4096)))},
+               {"target", Value(Utf8(report.target.substr(0, 4096)))},
+               {"stage", Value(Utf8(report.stage.substr(0, 256)))}};
+}
+
+Object OwnerRuntime::Progress() {
+  std::lock_guard<std::mutex> lock(progress_mutex_);
+  return progress_;
 }
 
 bool OwnerRuntime::ResolveFolder(const domain::Definition& folder, const engine::EventContext& event, std::wstring* path) {
@@ -177,6 +189,7 @@ int RunOwner(const std::string& ticket,
   auto runtime = factory();
   if (!runtime)
     return fail_before_start(ERROR_INVALID_PARAMETER);
+  auto* reporting = dynamic_cast<OwnerRuntime*>(runtime.get());
   auto worker = MakeEngineWorker(record, lease_path, std::move(runtime));
   const DWORD final_check = permitted();
   if (final_check)
@@ -187,7 +200,10 @@ int RunOwner(const std::string& ticket,
   // request has its own pinned connection and owns its response.
   while (!worker->Finished()) {
     contracts::Response poll;
-    if (!Call(exchange, Command::subscribe, binding, &poll) || poll.body.size() != 1 || !poll.body.count("cancelled") ||
+    auto heartbeat = binding;
+    if (reporting)
+      heartbeat["progress"] = Value(reporting->Progress());
+    if (!Call(exchange, Command::subscribe, std::move(heartbeat), &poll) || poll.body.size() != 1 || !poll.body.count("cancelled") ||
         !poll.body.at("cancelled").is<bool>() || poll.body.at("cancelled").get<bool>())
       worker->Cancel();
     std::this_thread::sleep_for(milliseconds(25));

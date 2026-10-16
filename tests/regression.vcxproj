@@ -23,6 +23,7 @@
   </PropertyGroup>
   <ItemDefinitionGroup>
     <ClCompile>
+      <LanguageStandard>stdcpp17</LanguageStandard>
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
       <PreprocessorDefinitions Condition="'$(Configuration)' == 'Debug'">VCNEW;_DEBUG;_WINDOWS;UNICODE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <PreprocessorDefinitions Condition="'$(Configuration)' == 'Release'">VCNEW;NDEBUG;_WINDOWS;UNICODE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
@@ -40,7 +41,7 @@
       <MinimumRequiredVersion>10.00</MinimumRequiredVersion>
       <TargetMachine>MachineX64</TargetMachine>
       <GenerateManifest>false</GenerateManifest>
-      <AdditionalDependencies>$(ProjectDir)..\build\obj\x64\$(Configuration)\BackUp.res;Winmm.lib;htmlhelp.lib;Shlwapi.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>$(ProjectDir)..\build\obj\x64\$(Configuration)\BackUp.res;Bcrypt.lib;Winmm.lib;htmlhelp.lib;Shlwapi.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
@@ -53,8 +54,10 @@
     <ClCompile Include="service_tests.cpp" />
     <ClCompile Include="editor_tests.cpp" />
     <ClCompile Include="application_tests.cpp" />
+    <ClCompile Include="service_client_tests.cpp" />
   </ItemGroup>
   <Import Project="$(ProjectDir)..\build\test-objects-$(Configuration).props" />
   <ItemGroup><ProjectReference Include="..\BackUp.Engine.vcxproj"><Project>{0522D77E-C9F5-41A0-9443-D19E3FEEA4B9}</Project></ProjectReference></ItemGroup>
+  <ItemGroup><ProjectReference Include="..\BackUp.Ipc.vcxproj"><Project>{A964C326-BA6B-4E35-A689-CE2516718734}</Project></ProjectReference></ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
 </Project>

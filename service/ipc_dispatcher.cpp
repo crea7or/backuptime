@@ -262,6 +262,8 @@ Response IpcDispatcher::Read(const contracts::CallerIdentity& caller, const Requ
       for (const auto& job : coordinator_.Jobs(caller))
         if (job.job_id == id) {
           response.body = JobValue(job).get<Object>();
+          if (job_progress_)
+            response.body["live"] = Value(job_progress_(job.job_id));
           return response;
         }
     }
@@ -271,12 +273,23 @@ Response IpcDispatcher::Read(const contracts::CallerIdentity& caller, const Requ
     Fields(body, {}, {"cursor", "limit", "owner_sid"});
     return Subscribe(caller, request, Owner(body, caller));
   }
-  Fields(body, {}, {"cursor", "offset", "limit", "owner_sid", "id"});
+  Fields(body, {}, {"cursor", "offset", "limit", "owner_sid", "id", "release"});
   const auto owner = Owner(body, caller), id = Id(body, "id", true), cursor = Id(body, "cursor", true);
   const auto offset = static_cast<size_t>(Number(body, "offset", 0, 0, INT64_MAX));
   const bool exporting = command == Command::export_configuration;
   const auto limit = static_cast<size_t>(Number(body, "limit", exporting ? 65536 : 16, 1, exporting ? 65536 : 64));
   const auto filter = owner + "|" + id;
+  if (body.count("release")) {
+    if (!As<bool>(body.at("release")) || cursor.empty() || body.count("offset") || body.count("limit"))
+      throw std::invalid_argument("release snapshot");
+    const auto found = snapshots_.find(cursor);
+    if (found == snapshots_.end() || !SameCaller(found->second.caller, caller) || found->second.command != command ||
+        found->second.filter != filter)
+      throw Status::cursor_expired;
+    snapshots_.erase(found);
+    response.body = {{"released", Value(true)}};
+    return response;
+  }
   std::string token = cursor;
   if (cursor.empty()) {
     if (offset)
@@ -303,6 +316,8 @@ Response IpcDispatcher::Read(const contracts::CallerIdentity& caller, const Requ
         if ((owner.empty() || owner == job.snapshot.identity().owner_sid) &&
             (id.empty() || id == job.snapshot.identity().schedule_id || id == job.job_id)) {
           snapshot.rows.push_back(JobValue(job));
+          if (job_progress_)
+            snapshot.rows.back().get<Object>()["live"] = Value(job_progress_(job.job_id));
           remember_owner(job.snapshot.identity().owner_sid);
         }
     } else if (command == Command::logs) {

@@ -8,6 +8,7 @@ enum class PeerRole { worker, session };
 
 struct TaskFacts {
   std::string owner_sid;
+  std::string display_name;  // Presentation only, from the validated principal.
   contracts::LogonMode logon = contracts::LogonMode::password;
   bool enabled = false, demand = false, least_privilege = false, protected_task = false, signed_in = false;
   bool parallel = false, conditions_clear = false, unlimited = false;
@@ -57,6 +58,7 @@ class OwnerBroker : public WorkerHost {
   ~OwnerBroker();
   bool Ready(const std::string& owner) override;
   picojson::object OwnerStatus(const std::string& owner) const;
+  picojson::object Progress(const std::string& job) const;
   std::unique_ptr<Worker> Prepare(const JobRecord& job, const std::wstring& lease) override;
   std::unique_ptr<Worker> Recover(const JobRecord& job, const std::wstring& lease) override;
   contracts::Response Handle(const PipePeer& peer, const std::string& bytes);

@@ -126,6 +126,8 @@ BOOL AbstractContainer::AddNewCopy(const LPENTRY entryPtr, const LPELISTCTRL lis
   BOOL result = FALSE;
   CString l_csText;
   LPENTRY lp_ceNewEntry = entryPtr->GetNewCopy();
+  if (lp_ceNewEntry)
+    lp_ceNewEntry->service_action_id.clear();
   if (lp_ceNewEntry != NULL) {
     Core()->GetLanguage()->GetString(0x00, 0x27, &l_csText);
     l_csText += _T( " " );

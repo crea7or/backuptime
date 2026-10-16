@@ -25,4 +25,5 @@ class CESettingsInterface : public CESettings {
  protected:
 
   virtual BOOL SetStartupRegistration(BOOL enabled);
+  HKEY StartupRegistryRoot() const;
 };

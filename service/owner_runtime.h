@@ -12,6 +12,7 @@ class OwnerRuntime : public engine::WindowsRuntime {
 
   OwnerRuntime(std::wstring archive, std::string ticket, OwnerExchange exchange, ProcessExecutor process = {});
   void Emit(const engine::Report& report) override;
+  picojson::object Progress();
   bool ResolveFolder(const domain::Definition& folder, const engine::EventContext& event, std::wstring* path) override;
   bool ExternalAction(const domain::Definition& action, const engine::Cancellation& cancellation) override;
 
@@ -21,6 +22,8 @@ class OwnerRuntime : public engine::WindowsRuntime {
   OwnerExchange exchange_;
   ProcessExecutor process_;
   std::atomic<size_t> action_{0};
+  std::mutex progress_mutex_;
+  picojson::object progress_;
 };
 
 bool ExecuteOwnerProcess(const domain::Definition& action, const engine::Cancellation& cancellation);
