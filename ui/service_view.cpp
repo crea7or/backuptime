@@ -13,7 +13,6 @@ using Object = picojson::object;
 using Value = picojson::value;
 using Command = contracts::Command;
 using Status = contracts::Status;
-constexpr UINT kOwnerFilter = 5900, kRetry = 5901, kResume = 5902, kDiscard = 5903;
 
 CString Wide(const std::string& value) {
   return StringUtils::FromUtf8(value).c_str();
@@ -103,10 +102,10 @@ void ServiceView::Initialize() {
   };
   CRect owner_rectangle = rectangle(6, 152);
   owner_rectangle.bottom += 200;
-  owners_.Create(WS_CHILD | WS_TABSTOP | CBS_DROPDOWNLIST | WS_VSCROLL, owner_rectangle, &window_, kOwnerFilter);
-  retry_.Create(Text(0x0B), WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_PUSHBUTTON, rectangle(158, 213), &window_, kRetry);
-  resume_.Create(Text(0x0C), WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_PUSHBUTTON, rectangle(215, 278), &window_, kResume);
-  discard_.Create(Text(0x0D), WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_PUSHBUTTON, rectangle(280, 340), &window_, kDiscard);
+  owners_.Create(WS_CHILD | WS_TABSTOP | CBS_DROPDOWNLIST | WS_VSCROLL, owner_rectangle, &window_, IDC_SERVICE_OWNER_FILTER);
+  retry_.Create(Text(0x0B), WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_PUSHBUTTON, rectangle(158, 213), &window_, IDC_SERVICE_RETRY_REQUEST);
+  resume_.Create(Text(0x0C), WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_PUSHBUTTON, rectangle(215, 278), &window_, IDC_SERVICE_RESUME_DRAFT);
+  discard_.Create(Text(0x0D), WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_PUSHBUTTON, rectangle(280, 340), &window_, IDC_SERVICE_DISCARD_DRAFT);
   for (CWnd* control : std::initializer_list<CWnd*>{&owners_, &retry_, &resume_, &discard_})
     control->SetFont(window_.GetFont());
   owners_.SetDroppedWidth(340);
@@ -488,14 +487,14 @@ void ServiceView::ContextMenu() {
     return;
   if (tab == 0) {
     const bool selected = SelectedSchedule() != nullptr;
-    menu.AppendMenu(MF_STRING | (draft_ ? MF_GRAYED : 0), 1, Text(0x25));
-    menu.AppendMenu(MF_STRING | (!selected || draft_ ? MF_GRAYED : 0), 2, Text(0x26));
-    menu.AppendMenu(MF_STRING | (!selected || draft_ ? MF_GRAYED : 0), 3, Text(0x27));
-    menu.AppendMenu(MF_STRING | (!selected ? MF_GRAYED : 0), 4, Text(0x28));
-    menu.AppendMenu(MF_STRING | (!selected ? MF_GRAYED : 0), 5, Text(0x1C));
-    menu.AppendMenu(MF_STRING | (draft_ ? MF_GRAYED : 0), 6, Text(0x29));
+    menu.AppendMenu(MF_STRING | (draft_ ? MF_GRAYED : 0), ID_SERVICE_NEW_SCHEDULE, Text(0x25));
+    menu.AppendMenu(MF_STRING | (!selected || draft_ ? MF_GRAYED : 0), ID_SERVICE_COPY_SCHEDULE, Text(0x26));
+    menu.AppendMenu(MF_STRING | (!selected || draft_ ? MF_GRAYED : 0), ID_SERVICE_EDIT_SCHEDULE, Text(0x27));
+    menu.AppendMenu(MF_STRING | (!selected ? MF_GRAYED : 0), ID_SERVICE_DELETE_SCHEDULE, Text(0x28));
+    menu.AppendMenu(MF_STRING | (!selected ? MF_GRAYED : 0), ID_SERVICE_RUN_SCHEDULE, Text(0x1C));
+    menu.AppendMenu(MF_STRING | (draft_ ? MF_GRAYED : 0), ID_SERVICE_RUN_VISIBLE_SCHEDULES, Text(0x29));
   } else if (tab == 1 && SelectedJob())
-    menu.AppendMenu(MF_STRING, 7, Text(0x1B));
+    menu.AppendMenu(MF_STRING, ID_SERVICE_CANCEL_JOB, Text(0x1B));
   else
     return;
   const auto generation = generation_;
@@ -505,25 +504,25 @@ void ServiceView::ContextMenu() {
   if (generation != generation_)
     return;
   switch (command) {
-    case 1:
+    case ID_SERVICE_NEW_SCHEDULE:
       New();
       break;
-    case 2:
+    case ID_SERVICE_COPY_SCHEDULE:
       Copy();
       break;
-    case 3:
+    case ID_SERVICE_EDIT_SCHEDULE:
       Edit();
       break;
-    case 4:
+    case ID_SERVICE_DELETE_SCHEDULE:
       Remove();
       break;
-    case 5:
+    case ID_SERVICE_RUN_SCHEDULE:
       Run();
       break;
-    case 6:
+    case ID_SERVICE_RUN_VISIBLE_SCHEDULES:
       RunAll();
       break;
-    case 7:
+    case ID_SERVICE_CANCEL_JOB:
       Run();
       break;
   }

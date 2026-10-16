@@ -1398,7 +1398,7 @@ void TestUiAndActions() {
     }
   }
   CEListCtrl list;
-  Check(list.Create(WS_CHILD | LVS_REPORT, CRect(0, 0, 300, 100), &host, 100), "hidden schedule list fixture");
+  Check(list.Create(WS_CHILD | LVS_REPORT, CRect(0, 0, 300, 100), &host, IDC_TEST_SCHEDULE_LIST), "hidden schedule list fixture");
   SchedulesContainer schedules;
   auto completed = std::make_shared<std::atomic<int>>(0);
   for (int i = 0; i < 3; ++i) {
@@ -1501,7 +1501,7 @@ void TestUiAndActions() {
 
   CERichEditCtrl rich;
   std::cout << "mocked process and power requests passed\n";
-  Check(rich.Create(WS_CHILD | ES_MULTILINE, CRect(0, 110, 300, 250), &host, 101), "hidden rich-edit fixture");
+  Check(rich.Create(WS_CHILD | ES_MULTILINE, CRect(0, 110, 300, 250), &host, IDC_TEST_RICH_EDIT), "hidden rich-edit fixture");
   const std::wstring unicode = L"\u041f\u0440\u0438\u0432\u0435\u0442 \u4f60\u597d \xd83d\xde00\r\nsecond line\r\n";
   rich.SetWindowText(unicode.c_str());
   rich.SetSel(1, 3);
@@ -2434,7 +2434,7 @@ void TestSyncOptionsAndEditing() {
     Check(host.CreateEx(0, AfxRegisterWndClass(0), L"hidden action ordering", WS_OVERLAPPED, CRect(0, 0, 500, 400), nullptr, 0),
           "action ordering host");
     CEListCtrl list;
-    Check(list.Create(WS_CHILD | LVS_REPORT, CRect(0, 0, 400, 300), &host, 1), "action ordering list");
+    Check(list.Create(WS_CHILD | LVS_REPORT, CRect(0, 0, 400, 300), &host, IDC_TEST_ACTION_ORDER_LIST), "action ordering list");
     draft->GetActions()->AddListCtrlColumns(&list);
     draft->GetActions()->AddItemsToListCtrl(&list);
     list.SetItemState(1, LVIS_SELECTED | LVIS_FOCUSED, LVIS_SELECTED | LVIS_FOCUSED);

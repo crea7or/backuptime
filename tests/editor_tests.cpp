@@ -439,8 +439,8 @@ void TestDependentControls() {
           "dependency host");
   CButton dependent;
   CEAdvButton checkbox;
-  Require(dependent.Create(L"dependent", WS_CHILD | BS_PUSHBUTTON, CRect(0, 0, 100, 30), &host, 1) &&
-              checkbox.Create(L"enable", WS_CHILD | BS_AUTOCHECKBOX, CRect(0, 30, 100, 60), &host, 2),
+  Require(dependent.Create(L"dependent", WS_CHILD | BS_PUSHBUTTON, CRect(0, 0, 100, 30), &host, IDC_TEST_DEPENDENT_BUTTON) &&
+              checkbox.Create(L"enable", WS_CHILD | BS_AUTOCHECKBOX, CRect(0, 30, 100, 60), &host, IDC_TEST_ENABLE_CHECKBOX),
           "dependency controls");
   checkbox.AddControlToList(1);
   checkbox.SetCheck(FALSE);

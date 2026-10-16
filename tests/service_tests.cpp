@@ -232,7 +232,7 @@ void TestMessages() {
   Require(host.CreateEx(0, AfxRegisterWndClass(0), L"hidden message tests", WS_OVERLAPPED, CRect(0, 0, 500, 300), nullptr, 0),
           "message host");
   CEListCtrl list;
-  Require(list.Create(WS_CHILD | LVS_REPORT, CRect(0, 0, 400, 200), &host, 1), "message list");
+  Require(list.Create(WS_CHILD | LVS_REPORT, CRect(0, 0, 400, 200), &host, IDC_TEST_MESSAGE_LIST), "message list");
   messages.AddListCtrlColumns(&list);
   messages.AddMessage(L"first");
   messages.AddMessage(L"second");
@@ -298,7 +298,7 @@ void TestLanguagePresentation() {
   Require(host.CreateEx(0, AfxRegisterWndClass(0), L"hidden language tests", WS_OVERLAPPED, CRect(0, 0, 200, 200), nullptr, 0),
           "language host");
   CComboBox combo;
-  Require(combo.Create(WS_CHILD | CBS_DROPDOWNLIST, CRect(0, 0, 150, 100), &host, 2), "language combo");
+  Require(combo.Create(WS_CHILD | CBS_DROPDOWNLIST, CRect(0, 0, 150, 100), &host, IDC_TEST_LANGUAGE_COMBO), "language combo");
   std::vector<CString> values;
   Require(languages.GetArray(0x89, &values) && languages.GetCombobox(0x89, &combo) && combo.GetCount() == static_cast<int>(values.size()),
           "localized combo order/count");

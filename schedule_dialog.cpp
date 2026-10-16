@@ -249,29 +249,29 @@ void ScheduleDialog::OnRclickListActions(NMHDR* /*pNMHDR*/, LRESULT* pResult) {
   if (Core()->GetLanguage()->GetMenu(0xF2, &l_mfcMenu)) {
     CString l_csText;
     if (entryPtr == NULL) {
-      l_mfcMenu.EnableMenuItem(2, MF_GRAYED);
-      l_mfcMenu.EnableMenuItem(3, MF_GRAYED);
-      l_mfcMenu.EnableMenuItem(5, MF_GRAYED);
-      l_mfcMenu.EnableMenuItem(7, MF_GRAYED);
+      l_mfcMenu.EnableMenuItem(ID_ACTION_COPY, MF_GRAYED);
+      l_mfcMenu.EnableMenuItem(ID_ACTION_EDIT, MF_GRAYED);
+      l_mfcMenu.EnableMenuItem(ID_ACTION_MOVE_UP, MF_GRAYED);
+      l_mfcMenu.EnableMenuItem(ID_ACTION_DELETE, MF_GRAYED);
     }
     SetForegroundWindow();
     int l_intSelected = TrackPopupMenuEx(
         l_mfcMenu.GetSafeHmenu(), TPM_LEFTALIGN | TPM_TOPALIGN | TPM_RETURNCMD, l_stPoint.x, l_stPoint.y, GetSafeHwnd(), NULL);
     if (l_intSelected) {
       switch (l_intSelected) {
-        case 1:
+        case ID_ACTION_ADD:
           ActionAdd();
           break;
-        case 2:
+        case ID_ACTION_COPY:
           mp_ceSchedule->GetActions()->AddNewCopy(entryPtr, &m_ctrlListActions);
           break;
-        case 3:
+        case ID_ACTION_EDIT:
           ActionSetup();
           break;
-        case 5:
+        case ID_ACTION_MOVE_UP:
           ActionMove();
           break;
-        case 7:
+        case ID_ACTION_DELETE:
           ActionDelete();
           break;
       }

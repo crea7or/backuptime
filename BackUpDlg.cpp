@@ -92,20 +92,20 @@ backup::client::Exchange CBackUpDlg::ServiceExchange() {
 BOOL CBackUpDlg::OnCommand(WPARAM wParam, LPARAM lParam) {
   if (service_view_) {
     const auto id = LOWORD(wParam), code = HIWORD(wParam);
-    if (id == 5900 && code == CBN_SELCHANGE) {
+    if (id == IDC_SERVICE_OWNER_FILTER && code == CBN_SELCHANGE) {
       service_view_->FilterChanged();
       return TRUE;
     }
     if (code == BN_CLICKED) {
-      if (id == 5901) {
+      if (id == IDC_SERVICE_RETRY_REQUEST) {
         service_view_->Retry();
         return TRUE;
       }
-      if (id == 5902) {
+      if (id == IDC_SERVICE_RESUME_DRAFT) {
         service_view_->Resume();
         return TRUE;
       }
-      if (id == 5903) {
+      if (id == IDC_SERVICE_DISCARD_DRAFT) {
         service_view_->Discard();
         return TRUE;
       }
@@ -192,7 +192,7 @@ BOOL CBackUpDlg::OnInitDialog() {
     service_view_ = std::make_unique<backup::ui::ServiceView>(*this, ServiceExchange());
     service_view_->Initialize();
     ChangeTab(0);
-    m_intTimer = SetTimer(0, 250, nullptr);
+    m_intTimer = SetTimer(IDT_MAIN_REFRESH, 250, nullptr);
     Core()->GetLanguage()->OnInitWindow(this, gControls003);
     m_boolTrayIconType = FALSE;
     if (Core()->GetInterfaceSet()->systemTrayIcon)
@@ -212,7 +212,7 @@ BOOL CBackUpDlg::OnInitDialog() {
 
   ChangeTab(0);
 
-  m_intTimer = SetTimer(0, 900, NULL);
+  m_intTimer = SetTimer(IDT_MAIN_REFRESH, 900, NULL);
 
   Core()->GetLanguage()->PrintActiveLanguage();
   Core()->GetLanguage()->GetString(0x00, 0x0B, &l_csString);  // startup
@@ -313,16 +313,16 @@ CEListCtrl* CBackUpDlg::GetCurrentListCtrl() {
 
 void CBackUpDlg::TrayRightClick() {
   switch (Core()->GetLanguage()->ShowMenu(0xF0, this)) {
-    case 1:
+    case ID_TRAY_ABOUT:
       ShowAboutBox();
       break;
-    case 3:
+    case ID_TRAY_SHOW_WINDOW:
       ShowAppWindow();
       break;
-    case 4:
+    case ID_TRAY_RESET_POSITION:
       WndResetPosition();
       break;
-    case 6:
+    case ID_TRAY_EXIT:
       OnCancel();
       break;
   }
@@ -697,33 +697,33 @@ void CBackUpDlg::OnRclickList(NMHDR* /*pNMHDR*/, LRESULT* pResult) {
     case 0: {
       if (Core()->GetLanguage()->GetMenu(0xF1, &l_mfcMenu)) {
         if (entryPtr == NULL) {
-          l_mfcMenu.EnableMenuItem(2, MF_GRAYED);
-          l_mfcMenu.EnableMenuItem(3, MF_GRAYED);
-          l_mfcMenu.EnableMenuItem(5, MF_GRAYED);
-          l_mfcMenu.EnableMenuItem(8, MF_GRAYED);
+          l_mfcMenu.EnableMenuItem(ID_SCHEDULE_COPY, MF_GRAYED);
+          l_mfcMenu.EnableMenuItem(ID_SCHEDULE_EDIT, MF_GRAYED);
+          l_mfcMenu.EnableMenuItem(ID_SCHEDULE_RUN, MF_GRAYED);
+          l_mfcMenu.EnableMenuItem(ID_SCHEDULE_DELETE, MF_GRAYED);
         }
         SetForegroundWindow();
         int menu_selected = TrackPopupMenuEx(
             l_mfcMenu.GetSafeHmenu(), TPM_LEFTALIGN | TPM_TOPALIGN | TPM_RETURNCMD, l_stPoint.x, l_stPoint.y, GetSafeHwnd(), NULL);
         if (menu_selected) {
           switch (menu_selected) {
-            case 1:
+            case ID_SCHEDULE_NEW:
               OnButtonNew();
               break;
-            case 2:
+            case ID_SCHEDULE_COPY:
               Core()->GetSchedules()->AddNewCopy(entryPtr, GetCurrentListCtrl());
               SaveApplicationSettings();
               break;
-            case 3:
+            case ID_SCHEDULE_EDIT:
               OnButtonEdit();
               break;
-            case 5:
+            case ID_SCHEDULE_RUN:
               OnButtonRunnow();
               break;
-            case 6:
+            case ID_SCHEDULE_RUN_ALL:
               RunAllSchedules();
               break;
-            case 8:
+            case ID_SCHEDULE_DELETE:
               OnButtonDelete();
               break;
           }

@@ -59,13 +59,13 @@ void FoldersContainer::ContextMenu(const LPELISTCTRL listCtrlPtr, CWnd* mfcWndPt
   if (Core()->GetLanguage()->GetMenu(0xF3, &mfcMenu)) {
     CString l_csText;
     if (lp_ceFolder == NULL) {
-      mfcMenu.EnableMenuItem(4, MF_GRAYED);
-      mfcMenu.EnableMenuItem(6, MF_GRAYED);
-      mfcMenu.EnableMenuItem(7, MF_GRAYED);
-      mfcMenu.EnableMenuItem(9, MF_GRAYED);
+      mfcMenu.EnableMenuItem(ID_FOLDER_COPY, MF_GRAYED);
+      mfcMenu.EnableMenuItem(ID_FOLDER_EDIT, MF_GRAYED);
+      mfcMenu.EnableMenuItem(ID_FOLDER_EDIT_SPECIFIC, MF_GRAYED);
+      mfcMenu.EnableMenuItem(ID_FOLDER_DELETE, MF_GRAYED);
     } else {
       if (lp_ceFolder->GetType() == TYPE_FOLDER) {
-        mfcMenu.EnableMenuItem(7, MF_GRAYED);
+        mfcMenu.EnableMenuItem(ID_FOLDER_EDIT_SPECIFIC, MF_GRAYED);
       }
     }
     mfcWndPtr->SetForegroundWindow();
@@ -73,25 +73,25 @@ void FoldersContainer::ContextMenu(const LPELISTCTRL listCtrlPtr, CWnd* mfcWndPt
         mfcMenu.GetSafeHmenu(), TPM_LEFTALIGN | TPM_TOPALIGN | TPM_RETURNCMD, l_stPoint.x, l_stPoint.y, mfcWndPtr->GetSafeHwnd(), NULL);
     if (l_intSelected) {
       switch (l_intSelected) {
-        case 1:
+        case ID_FOLDER_ADD:
           AddNew(TYPE_FOLDER, 0, listCtrlPtr);
           break;
-        case 2:
+        case ID_FOLDER_ADD_CUSTOM:
           AddNew(TYPE_FOLDER_CUSTOM, 1, listCtrlPtr);
           break;
-        case 3:
+        case ID_FOLDER_ADD_DYNAMIC:
           AddNew(TYPE_FOLDER_DYNAMIC, 1, listCtrlPtr);
           break;
-        case 4:
+        case ID_FOLDER_COPY:
           AddNewCopy(lp_ceFolder, listCtrlPtr);
           break;
-        case 6:
+        case ID_FOLDER_EDIT:
           EditEntry(listCtrlPtr, 0);
           break;
-        case 7:
+        case ID_FOLDER_EDIT_SPECIFIC:
           EditEntry(listCtrlPtr, 1);
           break;
-        case 9:
+        case ID_FOLDER_DELETE:
           DeleteEntryPlus(listCtrlPtr);
           break;
       }

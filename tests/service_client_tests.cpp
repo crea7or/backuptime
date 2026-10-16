@@ -305,7 +305,7 @@ void TestViewsAndDrafts() {
     return view.Current().snapshot.connected;
   });
   Check(window.m_mfcListCtrlSchedules.GetItemCount() == 1 && window.m_mfcListCtrlLog.GetItemCount() == 1 &&
-            window.m_mfcListCtrlSchedules.GetColumnsCount() == 4 && !window.GetDlgItem(5900)->IsWindowVisible(),
+            window.m_mfcListCtrlSchedules.GetColumnsCount() == 4 && !window.GetDlgItem(IDC_SERVICE_OWNER_FILTER)->IsWindowVisible(),
         "ordinary hidden views own-only without owner controls");
   window.m_mfcListCtrlSchedules.SetColumnWidth(1, 222);
   Refresh(view);
@@ -393,7 +393,7 @@ void TestViewsAndDrafts() {
             window.m_mfcListCtrlSchedules.GetItemText(1, 4).Find(StringUtils::FromUtf8(bob.sid).c_str()) >= 0 &&
             window.m_mfcListCtrlSchedules.GetItemText(1, 4).Find(L"fixture-account") >= 0,
         "administrator owner columns span schedules jobs history");
-  auto* combo = static_cast<CComboBox*>(window.GetDlgItem(5900));
+  auto* combo = static_cast<CComboBox*>(window.GetDlgItem(IDC_SERVICE_OWNER_FILTER));
   Check(combo->GetCount() == 3, "administrator owner filter choices");
   combo->SetCurSel(2);
   view.FilterChanged();

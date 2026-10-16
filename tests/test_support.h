@@ -12,6 +12,14 @@
 
 #include "CEFile.h"
 
+#define IDC_TEST_DEPENDENT_BUTTON 1
+#define IDC_TEST_ENABLE_CHECKBOX 2
+#define IDC_TEST_SCHEDULE_LIST 100
+#define IDC_TEST_RICH_EDIT 101
+#define IDC_TEST_ACTION_ORDER_LIST 1
+#define IDC_TEST_MESSAGE_LIST 1
+#define IDC_TEST_LANGUAGE_COMBO 2
+
 namespace test_support {
 inline void Require(bool condition, const char* message) {
   if (!condition)
