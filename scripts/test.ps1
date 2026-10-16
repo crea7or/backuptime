@@ -6,7 +6,8 @@ param(
     [switch]$SchedulingOnly,
     [switch]$FoldersOnly,
     [switch]$ServicesOnly,
-    [switch]$EditorsOnly
+    [switch]$EditorsOnly,
+    [switch]$ApplicationOnly
 )
 $ErrorActionPreference = 'Stop'
 $focusedSuites = @()
@@ -16,10 +17,12 @@ if ($SchedulingOnly) { $focusedSuites += '--scheduling' }
 if ($FoldersOnly) { $focusedSuites += '--folders' }
 if ($ServicesOnly) { $focusedSuites += '--services' }
 if ($EditorsOnly) { $focusedSuites += '--editors' }
+if ($ApplicationOnly) { $focusedSuites += '--application' }
 if ($focusedSuites.Count -gt 1) {
     throw 'Choose only one focused-only switch.'
 }
 $repoPath = Split-Path $PSScriptRoot -Parent
+& (Join-Path $PSScriptRoot 'check-resources.ps1')
 & (Join-Path $PSScriptRoot 'build.ps1') -Configuration $Configuration -PlatformToolset $PlatformToolset
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 [xml]$project = Get-Content -Raw (Join-Path $repoPath 'BackUp.vcxproj')

@@ -83,6 +83,10 @@ class CoreObject {
 
  protected:
 
+  virtual BOOL LoadRuntimeSettings();
+  virtual BOOL SaveProfileSettings();
+  virtual void StartupError(LPCWSTR message);
+
   bool WriteJsonFile(const CString& path, const std::string& contents);
   virtual BOOL WritePersistence(HANDLE file, const void* data, DWORD size, DWORD* written);
   virtual BOOL FlushPersistence(HANDLE file);

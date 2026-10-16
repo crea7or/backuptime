@@ -62,6 +62,18 @@ class CBackUpDlg : public CEResizeDialog {
   CEUpdaterService m_ceUpdaterService;
   DeviceEventDispatcher device_events_;
   void DispatchEvent(const EVENT_DATA& data);
+  virtual BOOL SaveApplicationSettings();
+  virtual EVENT_DATA ReadTimerEvent();
+  virtual void PollUpdater();
+  virtual void StopUpdater();
+  virtual int JobCount();
+  virtual BOOL ConfirmBusyExit();
+  virtual void MinimizeAppWindow();
+  virtual void ShowAppWindow();
+  virtual void OpenHelpPage(LPCWSTR path);
+  virtual void UpdateTray(DWORD command, HICON icon, LPCWSTR text);
+  virtual HWND ShellTrayWindow();
+  void RunAllSchedules();
 
  protected:
 

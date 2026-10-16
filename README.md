@@ -105,6 +105,13 @@ features to tests and distinguishes external qualification boundaries.
 validation rejection, field acceptance/cancellation and dependent controls. Power
 capabilities are controlled; no picker, help process or action is launched.
 
+`scripts/test.ps1 -ApplicationOnly` (`--application`) covers isolated startup,
+runtime folders, single-instance admission, main-window commands/dispatch/tray
+state, update prompt/download writing and About presentation. Host shell/network,
+autorun and privilege effects are substituted. `scripts/check-resources.ps1`
+checks all application help references and both help-project manifests; it runs
+before every regression build. Compiled CHM rendering still needs qualification.
+
 Apply or check the Google-based C/C++ formatting configuration with clang-format
 19 or newer:
 

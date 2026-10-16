@@ -77,6 +77,16 @@ DWORD CEHTTPReader::SaveInternetFileToDisk(LPCWSTR url, LPCWSTR path) {
   if (!connection) {
     return 0;
   }
+  return SaveResponseToDisk(
+      [&](LPBYTE buffer, DWORD size, LPDWORD read) {
+        return InternetReadFile(connection.get(), buffer, size, read);
+      },
+      path);
+}
+
+DWORD CEHTTPReader::SaveResponseToDisk(const ChunkReader& reader, LPCWSTR path) {
+  if (!reader || IsCancelled())
+    return 0;
   // Raw file I/O keeps this worker path independent of Core and UI error dialogs.
   const HANDLE file = CreateFile(path, GENERIC_WRITE, 0, nullptr, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
   if (file == INVALID_HANDLE_VALUE) {
@@ -87,7 +97,7 @@ DWORD CEHTTPReader::SaveInternetFileToDisk(LPCWSTR url, LPCWSTR path) {
   DWORD total = 0;
   for (;;) {
     DWORD bytes_read = 0;
-    if (IsCancelled() || !InternetReadFile(connection.get(), buffer.data(), static_cast<DWORD>(buffer.size()), &bytes_read)) {
+    if (IsCancelled() || !reader(buffer.data(), static_cast<DWORD>(buffer.size()), &bytes_read) || bytes_read > buffer.size()) {
       return 0;
     }
     if (bytes_read == 0) {

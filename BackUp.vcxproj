@@ -282,6 +282,7 @@
     <ClInclude Include="BackUpDlg.h" />
     <ClInclude Include="CButtonST.h" />
     <ClInclude Include="abstract_container.h" />
+    <ClInclude Include="application_instance.h" />
     <ClInclude Include="action.h" />
     <ClInclude Include="action_7zip.h" />
     <ClInclude Include="action_7zip_dialog.h" />

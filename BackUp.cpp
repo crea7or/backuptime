@@ -6,6 +6,7 @@
 
 #include "AboutDlg.h"
 #include "BackUpDlg.h"
+#include "application_instance.h"
 
 #ifdef _DEBUG
 #define new DEBUG_NEW
@@ -37,8 +38,8 @@ BOOL CBackUpApp::InitInstance() {
 #endif
 #endif
 
-  HANDLE l_hQuit = CreateMutex(NULL, TRUE, L"CEZEO software BackUpTime Application");
-  if (::GetLastError() != ERROR_ALREADY_EXISTS) {
+  ApplicationInstance instance(L"CEZEO software BackUpTime Application");
+  if (instance.IsOwner()) {
     // Change App Name! ###
     const wchar_t newAppName[] = L"BackUpTime";
     LPCWSTR oldNameApp = m_pszAppName;
@@ -83,10 +84,6 @@ BOOL CBackUpApp::InitInstance() {
     // Restore App Name ! ###
     m_pszAppName = oldNameApp;
     // End Restore App Name ! ###
-    if (l_hQuit != NULL) {
-      ReleaseMutex(l_hQuit);
-      CloseHandle(l_hQuit);
-    }
   }
   return FALSE;
 }

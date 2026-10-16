@@ -100,15 +100,27 @@ CoreObject::~CoreObject() {
 }
 
 BOOL CoreObject::SaveSettings() {
-  BOOL result = m_ceSettingsInterface.SaveSettings();
-  result = m_ceSettingsSystem.SaveSettings() && result;
-  result = m_ceSettingsWindows.SaveSettings() && result;
+  BOOL result = SaveProfileSettings();
   result = SerializeContainer(L"messages", GetMessages(), TRUE) && result;
   result = SerializeContainer(L"schedules", GetSchedules(), TRUE) && result;
   if (!result) {
     GetMessages()->AddMessage(L"Some settings could not be saved. Check the user data folder and profile permissions.", MICON_ERROR);
   }
   return result;
+}
+
+BOOL CoreObject::SaveProfileSettings() {
+  BOOL result = m_ceSettingsInterface.SaveSettings();
+  result = m_ceSettingsSystem.SaveSettings() && result;
+  return m_ceSettingsWindows.SaveSettings() && result;
+}
+
+BOOL CoreObject::LoadRuntimeSettings() {
+  return m_ceSettingsRunTime.LoadSettings();
+}
+
+void CoreObject::StartupError(LPCWSTR message) {
+  AfxMessageBox(message);
 }
 
 BOOL CoreObject::Start() {
@@ -118,7 +130,7 @@ BOOL CoreObject::Start() {
   m_ceSettingsSystem.LoadSettings();
   m_ceSettingsWindows.LoadSettings();
 
-  if (!m_ceSettingsRunTime.LoadSettings()) {
+  if (!LoadRuntimeSettings()) {
     return FALSE;
   }
 
@@ -133,12 +145,12 @@ BOOL CoreObject::Start() {
       if (GetLanguage()->ActivateLanguage(l_csaArray[0])) {
         result = TRUE;
       } else {
-        AfxMessageBox(_T("Can not activate language"));
+        StartupError(_T("Can not activate language"));
         return FALSE;
       }
     }
   } else {
-    AfxMessageBox(_T("No Languages found"));
+    StartupError(_T("No Languages found"));
     return FALSE;
   }
 
@@ -160,7 +172,7 @@ BOOL CoreObject::Start() {
   GetActions()->AddEntry(lp_ceAction);
   lp_ceAction = new ActionDelete;
   GetActions()->AddEntry(lp_ceAction);
-  if (Core()->GetRunTimeSet()->m_boolPrivelegiesForShutdown) {
+  if (GetRunTimeSet()->m_boolPrivelegiesForShutdown) {
     lp_ceAction = new ActionPower;
     GetActions()->AddEntry(lp_ceAction);
   }
@@ -179,7 +191,7 @@ BOOL CoreObject::Start() {
   const BOOL messages_loaded = SerializeContainer(L"messages", GetMessages(), FALSE);
   const BOOL schedules_loaded = SerializeContainer(L"schedules", GetSchedules(), FALSE);
   if (!messages_loaded || !schedules_loaded) {
-    AfxMessageBox(
+    StartupError(
         L"Saved data could not be loaded. The original files have been preserved. "
         L"Restore messages.json or schedules.json from a backup in the user data folder, then restart BackUpTime.");
     return FALSE;

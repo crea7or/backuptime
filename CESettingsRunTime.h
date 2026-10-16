@@ -30,6 +30,9 @@ class CESettingsRunTime : public CESettings {
 
  protected:
 
+  virtual HRESULT ReadKnownFolder(int folder, CString* path);
+  virtual BOOL EnableShutdownPrivilege();
+
   BOOL CreateFoldersDebug();
   BOOL CreateFoldersRetail();
 };

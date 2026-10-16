@@ -46,6 +46,7 @@ class CEUpdaterDlg : public CDialog {
   CString m_csFileName;
   LPBYTE mp_byteMessage;
   DWORD m_dwordMessageSize;
+  virtual void ExplainDownload();
 
   // Generated message map functions
   //{{AFX_MSG(CEUpdaterDlg)

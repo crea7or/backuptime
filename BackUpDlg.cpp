@@ -174,13 +174,13 @@ BOOL CBackUpDlg::OnInitDialog() {
 
   if (Core()->GetInterfaceSet()->systemTrayIcon) {
     m_boolTrayIconType = FALSE;
-    Tray(NIM_ADD, Core()->GetImages()->GetIconTray(m_boolTrayIconType), BACKUPTIME);
+    UpdateTray(NIM_ADD, Core()->GetImages()->GetIconTray(m_boolTrayIconType), BACKUPTIME);
   }
 
   if (Core()->GetInterfaceSet()->runMinimized) {
-    WndMinimize();
+    MinimizeAppWindow();
   } else {
-    WndShow();
+    ShowAppWindow();
   }
 
   Core()->GetLanguage()->OnInitWindow(this, gControls003);
@@ -266,7 +266,7 @@ void CBackUpDlg::TrayRightClick() {
       ShowAboutBox();
       break;
     case 3:
-      WndShow();
+      ShowAppWindow();
       break;
     case 4:
       WndResetPosition();
@@ -291,7 +291,7 @@ void CBackUpDlg::ChangeListSelection() {
 void CBackUpDlg::OnButtonNew() {
   if (m_mfcTabCtrl.GetCurSel() == 0) {
     Core()->GetSchedules()->AddNew(TYPE_SCHEDULE, 0, GetCurrentListCtrl());
-    Core()->SaveSettings();
+    SaveApplicationSettings();
   };
 }
 
@@ -303,7 +303,7 @@ void CBackUpDlg::OnButtonEdit() {
   switch (m_mfcTabCtrl.GetCurSel()) {
     case 0:
       Core()->GetSchedules()->EditEntry(GetCurrentListCtrl());
-      Core()->SaveSettings();
+      SaveApplicationSettings();
       break;
     case 2:
       Core()->GetMessages()->EditEntry(GetCurrentListCtrl());
@@ -314,7 +314,7 @@ void CBackUpDlg::OnButtonEdit() {
 void CBackUpDlg::OnButtonDelete() {
   if (m_mfcTabCtrl.GetCurSel() == 0) {
     Core()->GetSchedules()->DeleteEntryPlus(GetCurrentListCtrl());
-    Core()->SaveSettings();
+    SaveApplicationSettings();
   };
 }
 
@@ -362,38 +362,44 @@ void CBackUpDlg::OnTimer(UINT_PTR nIDEvent) {
   if (m_boolAllowTimer) {
     m_boolAllowTimer = FALSE;
 
-    EVENT_DATA data;
-    data.type = TYPE_EVENT_TIME;
-    // data.time contains current time
+    struct RestoreTimer {
+      BOOL& allowed;
+
+      ~RestoreTimer() {
+        allowed = TRUE;
+      }
+    } restore_timer{m_boolAllowTimer};
+
+    const EVENT_DATA data = ReadTimerEvent();
     DispatchEvent(data);
 
     // Core()->GetSchedules()->Check( &l_mfcTimeCheck );
     Core()->GetJobs()->FreeMemory();
-    m_ceUpdaterService.Poll(this);
+    PollUpdater();
 
     CString l_csTemp, l_csMessage;
     Core()->GetLanguage()->GetString(0x00, 0x0E, &l_csTemp);  // Status bar info
-    l_csMessage.Format(l_csTemp, Core()->GetSchedules()->GetEntriesCount(), Core()->GetActiveWorksCount());
+    l_csMessage.Format(l_csTemp, Core()->GetSchedules()->GetEntriesCount(), JobCount());
     l_csMessage = _T( " " ) + l_csMessage;
     SetDlgItemText(IDC_03_STATIC_STATUS, l_csMessage);
 
     if (Core()->GetInterfaceSet()->systemTrayIcon) {
-      HWND l_hWndTray = ::FindWindow(_T( "Shell_TrayWnd" ), _T( "" ));
+      HWND l_hWndTray = ShellTrayWindow();
       if (Core()->GetRunTimeSet()->m_hSystemTrayWnd != l_hWndTray) {
         m_boolTrayIconType = FALSE;
         systemTrayIcon = FALSE;
-        Tray(NIM_ADD, Core()->GetImages()->GetIconTray(m_boolTrayIconType), BACKUPTIME);
+        UpdateTray(NIM_ADD, Core()->GetImages()->GetIconTray(m_boolTrayIconType), BACKUPTIME);
         Core()->GetRunTimeSet()->m_hSystemTrayWnd = l_hWndTray;
       }
-      if (Core()->GetActiveWorksCount() > 0) {
+      if (JobCount() > 0) {
         if (!m_boolTrayIconType) {
           m_boolTrayIconType = TRUE;
-          Tray(NIM_MODIFY, Core()->GetImages()->GetIconTray(m_boolTrayIconType), BACKUPTIME);
+          UpdateTray(NIM_MODIFY, Core()->GetImages()->GetIconTray(m_boolTrayIconType), BACKUPTIME);
         }
       } else {
         if (m_boolTrayIconType) {
           m_boolTrayIconType = FALSE;
-          Tray(NIM_MODIFY, Core()->GetImages()->GetIconTray(m_boolTrayIconType), BACKUPTIME);
+          UpdateTray(NIM_MODIFY, Core()->GetImages()->GetIconTray(m_boolTrayIconType), BACKUPTIME);
         }
       }
     }
@@ -424,7 +430,7 @@ void CBackUpDlg::OnButtonRunnow() {
     l_csMessage.Format(l_csText, lp_ceSchedule->GetAlias());
     Core()->GetMessages()->AddMessage(l_csMessage, MICON_WARNING);
     lp_ceSchedule->StartActions();
-    Core()->SaveSettings();
+    SaveApplicationSettings();
   }
 }
 
@@ -435,28 +441,61 @@ void CBackUpDlg::OnButtonSetting() {
     if (l_boolTray != Core()->GetInterfaceSet()->systemTrayIcon) {
       if (Core()->GetInterfaceSet()->systemTrayIcon) {
         m_boolTrayIconType = FALSE;
-        Tray(NIM_ADD, Core()->GetImages()->GetIconTray(m_boolTrayIconType), BACKUPTIME);
+        UpdateTray(NIM_ADD, Core()->GetImages()->GetIconTray(m_boolTrayIconType), BACKUPTIME);
       } else {
-        Tray(NIM_DELETE, Core()->GetImages()->GetIconTray(m_boolTrayIconType), BACKUPTIME);
+        UpdateTray(NIM_DELETE, Core()->GetImages()->GetIconTray(m_boolTrayIconType), BACKUPTIME);
       }
     }
-    Core()->SaveSettings();
+    SaveApplicationSettings();
   }
 }
 
 void CBackUpDlg::OnButtonHelp() {
-  ShellExecute(GetDesktopWindow()->m_hWnd,
-               _T( "open" ),
-               _T( "HH.EXE" ),
-               _T( "ms-its:backuptime.chm::/html/main-window.html" ),
-               NULL,
-               SW_SHOWDEFAULT);
+  OpenHelpPage(L"ms-its:backuptime.chm::/html/main-window.html");
+}
+
+BOOL CBackUpDlg::SaveApplicationSettings() {
+  return Core()->SaveSettings();
+}
+
+EVENT_DATA CBackUpDlg::ReadTimerEvent() {
+  EVENT_DATA data;
+  data.type = TYPE_EVENT_TIME;
+  return data;
+}
+
+void CBackUpDlg::PollUpdater() {
+  m_ceUpdaterService.Poll(this);
+}
+
+void CBackUpDlg::StopUpdater() {
+  m_ceUpdaterService.Shutdown();
+}
+
+int CBackUpDlg::JobCount() {
+  return Core()->GetActiveWorksCount();
+}
+
+BOOL CBackUpDlg::ConfirmBusyExit() {
+  return Core()->GetLanguage()->Question(BYTE(0x02));
+}
+
+void CBackUpDlg::MinimizeAppWindow() {
+  WndMinimize();
+}
+
+void CBackUpDlg::ShowAppWindow() {
+  WndShow();
+}
+
+void CBackUpDlg::OpenHelpPage(LPCWSTR path) {
+  ShellExecute(GetDesktopWindow()->m_hWnd, L"open", L"HH.EXE", path, nullptr, SW_SHOWDEFAULT);
 }
 
 BOOL CBackUpDlg::PreTranslateMessage(MSG* pMsg) {
   if (pMsg->message == WM_KEYDOWN) {
     if (pMsg->wParam == VK_ESCAPE) {
-      WndMinimize();
+      MinimizeAppWindow();
       return TRUE;
     }
     if (pMsg->wParam == VK_TAB) {
@@ -464,7 +503,7 @@ BOOL CBackUpDlg::PreTranslateMessage(MSG* pMsg) {
     }
   }
   if (pMsg->message == MSG_SHOWWINDOW) {
-    WndShow();
+    ShowAppWindow();
     return TRUE;
   }
   return CEResizeDialog::PreTranslateMessage(pMsg);
@@ -475,7 +514,7 @@ void CBackUpDlg::DispatchEvent(const EVENT_DATA& data) {
         m_mfcListCtrlSchedules.CtrlDeleteItem(schedule);
       })) {
     ChangeListSelection();
-    Core()->SaveSettings();
+    SaveApplicationSettings();
   }
 }
 
@@ -505,9 +544,9 @@ void CBackUpDlg::OnCancel() {
 
 BOOL CBackUpDlg::OnExitDialog() {
   m_boolAllowTimer = FALSE;
-  if (Core()->GetActiveWorksCount() > 0) {
+  if (JobCount() > 0) {
     if (!Core()->GetRunTimeSet()->m_boolSilentForShutdown) {
-      if (!Core()->GetLanguage()->Question(BYTE(0x02))) {
+      if (!ConfirmBusyExit()) {
         m_boolAllowTimer = TRUE;
         return FALSE;
       }
@@ -515,16 +554,16 @@ BOOL CBackUpDlg::OnExitDialog() {
   }
 
   KillTimer(m_intTimer);
-  m_ceUpdaterService.Shutdown();
+  StopUpdater();
 
   if (Core()->GetInterfaceSet()->systemTrayIcon) {
-    Tray(NIM_DELETE, Core()->GetImages()->GetIconTray(FALSE), BACKUPTIME);
+    UpdateTray(NIM_DELETE, Core()->GetImages()->GetIconTray(FALSE), BACKUPTIME);
   }
 
   CString l_csText;
   Core()->GetLanguage()->GetString(0x00, 0x0C, &l_csText);
   Core()->GetMessages()->AddMessage(l_csText, MICON_INFO);
-  Core()->SaveSettings();
+  SaveApplicationSettings();
 
   return TRUE;
 }
@@ -554,7 +593,6 @@ void CBackUpDlg::OnRclickList(NMHDR* /*pNMHDR*/, LRESULT* pResult) {
   switch (selected_item) {
     case 0: {
       if (Core()->GetLanguage()->GetMenu(0xF1, &l_mfcMenu)) {
-        CString l_csText;
         if (entryPtr == NULL) {
           l_mfcMenu.EnableMenuItem(2, MF_GRAYED);
           l_mfcMenu.EnableMenuItem(3, MF_GRAYED);
@@ -571,7 +609,7 @@ void CBackUpDlg::OnRclickList(NMHDR* /*pNMHDR*/, LRESULT* pResult) {
               break;
             case 2:
               Core()->GetSchedules()->AddNewCopy(entryPtr, GetCurrentListCtrl());
-              Core()->SaveSettings();
+              SaveApplicationSettings();
               break;
             case 3:
               OnButtonEdit();
@@ -579,18 +617,9 @@ void CBackUpDlg::OnRclickList(NMHDR* /*pNMHDR*/, LRESULT* pResult) {
             case 5:
               OnButtonRunnow();
               break;
-            case 6: {
-              CString l_csMessage;
-              LPSCHEDULE lp_ceSchedule = dynamic_cast<LPSCHEDULE>(Core()->GetSchedules()->GetFirstEntry());
-              while (lp_ceSchedule != NULL) {
-                Core()->GetLanguage()->GetString(0x00, 0x0D, &l_csText);
-                l_csMessage.Format(l_csText, lp_ceSchedule->GetAlias());
-                Core()->GetMessages()->AddMessage(l_csMessage, MICON_WARNING);
-                lp_ceSchedule->StartActions();
-                lp_ceSchedule = dynamic_cast<LPSCHEDULE>(Core()->GetSchedules()->GetNextEntry());
-              }
-              Core()->SaveSettings();
-            } break;
+            case 6:
+              RunAllSchedules();
+              break;
             case 8:
               OnButtonDelete();
               break;
@@ -607,4 +636,25 @@ void CBackUpDlg::OnRclickList(NMHDR* /*pNMHDR*/, LRESULT* pResult) {
   };
 
   *pResult = 0;
+}
+
+void CBackUpDlg::UpdateTray(DWORD command, HICON icon, LPCWSTR text) {
+  Tray(command, icon, text);
+}
+
+HWND CBackUpDlg::ShellTrayWindow() {
+  return ::FindWindow(L"Shell_TrayWnd", L"");
+}
+
+void CBackUpDlg::RunAllSchedules() {
+  auto* schedule = dynamic_cast<Schedule*>(Core()->GetSchedules()->GetFirstEntry());
+  while (schedule) {
+    CString format, message;
+    Core()->GetLanguage()->GetString(0, 0x0D, &format);
+    message.Format(format, schedule->GetAlias());
+    Core()->GetMessages()->AddMessage(message, MICON_WARNING);
+    schedule->StartActions();
+    schedule = dynamic_cast<Schedule*>(Core()->GetSchedules()->GetNextEntry());
+  }
+  SaveApplicationSettings();
 }

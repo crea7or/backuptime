@@ -16,6 +16,9 @@ default="BackUpTime","Table of Contents-ru.hhc","Index.hhk","html-ru\index.html"
 
 
 [FILES]
+html-ru\action-power.html
+html-ru\event-device-editor.html
+html-ru\action-7zip.html
 html-ru\index.html
 html-ru\event-time-editor.html
 html-ru\toolbar.html

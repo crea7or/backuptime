@@ -13,6 +13,7 @@ static char THIS_FILE[] = __FILE__;
 #endif
 
 CESettingsRunTime::CESettingsRunTime() : CESettings(_T( "RunTime Settings" )) {
+  m_hSystemTrayWnd = nullptr;
   m_boolPrivelegiesForShutdown = TRUE;
   m_boolSilentForShutdown = FALSE;
   // m_boolWindows8andLater = FALSE;
@@ -32,7 +33,7 @@ BOOL CESettingsRunTime::LoadSettings() {
   GetCurrentDirectory(l_dwordSize, m_csAppPath.GetBufferSetLength(l_dwordSize));
   m_csAppPath.ReleaseBuffer();
   CEHelper::CompleteSlash(&m_csAppPath);
-  m_csExePath = m_csAppPath + _T( "BackUpTime.exe" );
+  m_csExePath = m_csAppPath + _T( "BackUp.exe" );
 
   /*
   DWORD dwVersion = GetVersion();
@@ -76,7 +77,12 @@ BOOL CESettingsRunTime::LoadSettings() {
 
   m_hSystemTrayWnd = ::FindWindow(_T( "Shell_TrayWnd" ), _T( "" ));
 
-  m_boolPrivelegiesForShutdown = FALSE;
+  m_boolPrivelegiesForShutdown = EnableShutdownPrivilege();
+  return result;
+}
+
+BOOL CESettingsRunTime::EnableShutdownPrivilege() {
+  BOOL enabled = FALSE;
   HANDLE hToken;
   TOKEN_PRIVILEGES tkp;
   // Get a token for this process.
@@ -89,12 +95,12 @@ BOOL CESettingsRunTime::LoadSettings() {
       AdjustTokenPrivileges(hToken, FALSE, &tkp, 0, (PTOKEN_PRIVILEGES)NULL, 0);
       // Cannot test the return value of AdjustTokenPrivileges.
       if (GetLastError() == ERROR_SUCCESS) {
-        m_boolPrivelegiesForShutdown = TRUE;
+        enabled = TRUE;
       }
     }
+    CloseHandle(hToken);
   }
-
-  return result;
+  return enabled;
 }
 
 BOOL CESettingsRunTime::CreateFoldersDebug() {
@@ -126,16 +132,12 @@ BOOL CESettingsRunTime::CreateFoldersRetail() {
 
   CString l_csAppData, l_csFolder;
 
-  HRESULT l_hResult =
-      SHGetFolderPath(NULL, CSIDL_APPDATA | CSIDL_FLAG_CREATE, NULL, SHGFP_TYPE_CURRENT, l_csAppData.GetBufferSetLength(_MAX_PATH));
-  l_csAppData.ReleaseBuffer();
+  HRESULT l_hResult = ReadKnownFolder(CSIDL_APPDATA | CSIDL_FLAG_CREATE, &l_csAppData);
   if (l_hResult != S_OK) {
     l_csAppData.Empty();
   }
 
-  l_hResult = SHGetFolderPath(
-      NULL, CSIDL_PERSONAL | CSIDL_FLAG_CREATE, NULL, SHGFP_TYPE_CURRENT, m_csMyDocumentsPath.GetBufferSetLength(_MAX_PATH));
-  m_csMyDocumentsPath.ReleaseBuffer();
+  l_hResult = ReadKnownFolder(CSIDL_PERSONAL | CSIDL_FLAG_CREATE, &m_csMyDocumentsPath);
   if (l_hResult != S_OK) {
     m_csMyDocumentsPath.Empty();
   }
@@ -158,5 +160,11 @@ BOOL CESettingsRunTime::CreateFoldersRetail() {
       }
     }
   }
+  return result;
+}
+
+HRESULT CESettingsRunTime::ReadKnownFolder(int folder, CString* path) {
+  const HRESULT result = SHGetFolderPath(nullptr, folder, nullptr, SHGFP_TYPE_CURRENT, path->GetBufferSetLength(_MAX_PATH));
+  path->ReleaseBuffer();
   return result;
 }

@@ -28,6 +28,7 @@
 #include "action_sync.h"
 #include "action_sync_dialog.h"
 #include "action_tests.h"
+#include "application_tests.h"
 #include "editor_tests.h"
 #include "event_tests.h"
 #include "event_time.h"
@@ -4381,6 +4382,8 @@ int main(int argc, char** argv) {
         RunServiceTests();
       else if (mode == "--editors")
         RunEditorTests();
+      else if (mode == "--application")
+        RunApplicationTests();
       else if (mode == "--sync-retry-regression")
         TestInterruptedCopyCleanup();
       else if (mode == "--shared-reader-regression")
@@ -4422,6 +4425,7 @@ int main(int argc, char** argv) {
     RunFolderTests();
     RunServiceTests();
     RunEditorTests();
+    RunApplicationTests();
     TestRenameApiContracts();
     TestDispositionApiContracts();
     TestSharedReaderPublication();

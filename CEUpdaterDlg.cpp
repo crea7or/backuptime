@@ -25,6 +25,8 @@ DWORD gToolTips03F[] = {
     0};
 
 CEUpdaterDlg::CEUpdaterDlg(CWnd* pParent /*=NULL*/) : CDialog(CEUpdaterDlg::IDD, pParent) {
+  mp_byteMessage = nullptr;
+  m_dwordMessageSize = 0;
   //{{AFX_DATA_INIT(CEUpdaterDlg)
   //}}AFX_DATA_INIT
   m_csPath = Core()->GetSystemSet()->m_csUpdateSavePath;
@@ -76,9 +78,10 @@ BOOL CEUpdaterDlg::OnInitDialog() {
 }
 
 void CEUpdaterDlg::OnCancel() {
-  UpdateData();
-  Core()->GetSystemSet()->m_csUpdateSavePath = m_csPath;
-  Core()->GetInterfaceSet()->checkForUpdates = checkForUpdates;
+  if (UpdateData()) {
+    Core()->GetSystemSet()->m_csUpdateSavePath = m_csPath;
+    Core()->GetInterfaceSet()->checkForUpdates = checkForUpdates;
+  }
   CDialog::OnCancel();
 }
 
@@ -95,11 +98,15 @@ void CEUpdaterDlg::OnButtonBrowse() {
 }
 
 void CEUpdaterDlg::OnOK() {
-  Core()->GetLanguage()->Warning(0x29, MB_ICONINFORMATION);
-
-  UpdateData();
+  if (!UpdateData())
+    return;
+  ExplainDownload();
   Core()->GetSystemSet()->m_csUpdateSavePath = m_csPath;
   Core()->GetInterfaceSet()->checkForUpdates = checkForUpdates;
 
   CDialog::OnOK();
+}
+
+void CEUpdaterDlg::ExplainDownload() {
+  Core()->GetLanguage()->Warning(0x29, MB_ICONINFORMATION);
 }

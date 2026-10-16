@@ -206,8 +206,12 @@ void Action7zipDialog::DestinationDelete() {
 }
 
 void Action7zipDialog::OnButtonHelp() {
-  ShellExecute(
-      GetDesktopWindow()->m_hWnd, _T( "open" ), _T( "HH.EXE" ), _T( "ms-its:backuptime.chm::/html/action-zip.html" ), NULL, SW_SHOWDEFAULT);
+  ShellExecute(GetDesktopWindow()->m_hWnd,
+               _T( "open" ),
+               _T( "HH.EXE" ),
+               _T( "ms-its:backuptime.chm::/html/action-7zip.html" ),
+               NULL,
+               SW_SHOWDEFAULT);
 }
 
 void Action7zipDialog::DestinationAddDynamic() {

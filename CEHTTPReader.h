@@ -16,6 +16,7 @@ class CEHTTPReader {
 
   using ChunkReader = std::function<BOOL(LPBYTE, DWORD, LPDWORD)>;
   DWORD ReadResponse(const ChunkReader& reader);
+  DWORD SaveResponseToDisk(const ChunkReader& reader, LPCWSTR path);
 
   bool LastReadSucceeded() const {
     return read_succeeded_;

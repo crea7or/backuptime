@@ -106,7 +106,7 @@ void EventDeviceDialog::OnButtonHelp() {
   ShellExecute(GetDesktopWindow()->m_hWnd,
                _T( "open" ),
                _T( "HH.EXE" ),
-               _T( "ms-its:backuptime.chm::/html/event-time-editor.html" ),
+               _T( "ms-its:backuptime.chm::/html/event-device-editor.html" ),
                NULL,
                SW_SHOWDEFAULT);
 }

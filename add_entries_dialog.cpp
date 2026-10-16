@@ -112,6 +112,10 @@ void AddEntriesDialog::OnDblClickList(NMHDR* /*pNMHDR*/, LRESULT* pResult) {
 }
 
 void AddEntriesDialog::OnButtonHelp() {
-  ShellExecute(
-      GetDesktopWindow()->m_hWnd, _T( "open" ), _T( "HH.EXE" ), _T( "ms-its:backuptime.chm::/html/add-entrys.html" ), NULL, SW_SHOWDEFAULT);
+  ShellExecute(GetDesktopWindow()->m_hWnd,
+               _T( "open" ),
+               _T( "HH.EXE" ),
+               _T( "ms-its:backuptime.chm::/html/add-actions.html" ),
+               NULL,
+               SW_SHOWDEFAULT);
 }

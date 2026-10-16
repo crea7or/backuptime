@@ -139,6 +139,10 @@ adding coverage for active application features.
 tests/editor_tests.cpp uses hidden dialog resources and injected DDX failures;
 -EditorsOnly / --editors runs it independently. Keep native pickers/help/actions
 out of this suite and preserve editor drafts until successful validation and OK.
+tests/application_tests.cpp covers startup/runtime/main-window coordination and
+update/About presentation (-ApplicationOnly / --application). Isolate host paths,
+network, tray, shell, privilege and autorun effects. scripts/check-resources.ps1
+checks help references and English/Russian project membership before test builds.
 scripts/qualify-files.ps1 runs serial stress, measured file workloads and isolated
 child-process crash/recovery; JSON/CSV and failed logs go under build/qualification.
 Keep requested toolsets, sampled resource peaks, warm-cache data and real runtime/
