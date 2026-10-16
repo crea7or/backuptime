@@ -200,12 +200,18 @@ BOOL Action7zip::StartAction(const Job* job) {
 }
 
 BOOL Action7zip::Edit(DWORD) {
-  BOOL result = FALSE;
-  Action7zipDialog l_mfcDialog(this);
-  if (l_mfcDialog.DoModal() == IDOK) {
-    result = TRUE;
-  }
-  return result;
+  const ProgressBinding progress = CaptureProgress();
+  Action7zip draft(*this);
+  if (RunArchiveEditor(&draft) != IDOK)
+    return FALSE;
+  *this = draft;
+  RestoreProgress(progress);
+  return TRUE;
+}
+
+INT_PTR Action7zip::RunArchiveEditor(Action7zip* draft) {
+  Action7zipDialog dialog(draft);
+  return dialog.DoModal();
 }
 
 BOOL Action7zip::WriteArchive(CE7Zip* archive, LPCWSTR path) {

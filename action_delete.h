@@ -55,6 +55,7 @@ class ActionDelete : public Action {
 
  protected:
 
+  virtual INT_PTR RunDeleteEditor(ActionDelete* draft);
   DWORD64 m_dword64CopiedFiles;
   DWORD64 m_dword64NotCopiedFiles;
   DWORD64 m_dword64CopiedSize;

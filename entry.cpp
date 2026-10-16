@@ -86,7 +86,8 @@ void Entry::SetListItem(const int l_intListItem) {
   listItemIndex = l_intListItem;
 }
 
-Entry::Entry(const Entry& l_ceListEntry)  // copy
+Entry::Entry(const Entry& l_ceListEntry)
+    : listItemIndex(-1)  // copy
 {
   *this = l_ceListEntry;
 }

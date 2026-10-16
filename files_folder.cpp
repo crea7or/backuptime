@@ -8,6 +8,9 @@
 #include "items_container.h"
 
 FilesFolder::FilesFolder(LPCWSTR lp_strName) : Entry(TYPE_FOLDER) {
+  m_dword64Size = 0;
+  m_dword64Folders = 0;
+  m_dword64Files = 0;
   SetContent(FALSE);
   SetSubFolders(TRUE);
   if (lp_strName != NULL) {

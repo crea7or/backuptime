@@ -45,6 +45,7 @@ class Action7zip : public Action, public AdvancedFilter {
 
  protected:
 
+  virtual INT_PTR RunArchiveEditor(Action7zip* draft);
   // Override the final writer for controlled adapter tests without loading a DLL.
   virtual BOOL WriteArchive(CE7Zip* archive, LPCWSTR path);
 

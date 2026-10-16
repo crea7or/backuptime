@@ -63,6 +63,7 @@ class ActionCopy : public Action, public AdvancedFilter {
 
  protected:
 
+  virtual INT_PTR RunCopyEditor(ActionCopy* draft);
 
   BOOL m_boolUnusedOption;
 

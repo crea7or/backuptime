@@ -306,7 +306,26 @@ class MeasuredFolder : public FilesFolder {
   DWORD64 Files() const {
     return m_dword64Files;
   }
+
+  DWORD64 Folders() const {
+    return m_dword64Folders;
+  }
 };
+
+void TestConstruction() {
+  Scenario();
+  MeasuredFolder original;
+  Require(original.Bytes() == 0 && original.Files() == 0 && original.Folders() == 0, "uncalculated folder statistics are not initialized");
+  original.SetListItem(42);
+  MeasuredFolder copied(original);
+  Require(copied.GetListItem() == -1 && copied.Bytes() == 0 && copied.Files() == 0 && copied.Folders() == 0,
+          "direct folder copy inherited an observer or lost initialized statistics");
+  Scenario();
+  MeasuredFolder assigned;
+  assigned.SetListItem(7);
+  assigned = original;
+  Require(assigned.GetListItem() == 7, "assignment replaced destination's live UI observer");
+}
 
 void TestSizeCalculation() {
   Scenario();
@@ -375,6 +394,7 @@ void RunFolderTests() {
   TestMatching();
   TestDynamic();
   TestCustom();
+  TestConstruction();
   TestSizeCalculation();
   TestBackupPolicy();
   std::cout << "folders/filters: " << scenarios

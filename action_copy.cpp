@@ -170,10 +170,16 @@ BOOL ActionCopy::StartAction(const Job* job) {
 }
 
 BOOL ActionCopy::Edit(DWORD) {
-  BOOL result = FALSE;
-  ActionCopyDialog l_mfcDialog(this);
-  if (l_mfcDialog.DoModal() == IDOK) {
-    result = TRUE;
-  }
-  return result;
+  const ProgressBinding progress = CaptureProgress();
+  ActionCopy draft(*this);
+  if (RunCopyEditor(&draft) != IDOK)
+    return FALSE;
+  *this = draft;
+  RestoreProgress(progress);
+  return TRUE;
+}
+
+INT_PTR ActionCopy::RunCopyEditor(ActionCopy* draft) {
+  ActionCopyDialog dialog(draft);
+  return dialog.DoModal();
 }

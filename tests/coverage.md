@@ -51,3 +51,10 @@ preserves existing output. Native disk-full/flush faults are not injected here.
 The help checker scans literal routes in top-level C++ files and checks bilingual
 topic existence/project membership. It does not compile CHMs, render HTML, resolve
 redirect targets or discover dynamically constructed URLs.
+
+Nested Copy/Archive/Delete Edit entry points are tested with injected editors that
+mutate folders and filters before cancel, failed creation, exception and OK. They
+publish only accepted deep drafts. Copy/Archive tests retain concurrent and later
+worker progress; existing Sync/schedule cases cover their own editor boundaries.
+Direct folder copies reset list observers, assignment preserves live observers,
+and uncalculated folder/Delete statistics begin at zero.

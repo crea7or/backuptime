@@ -267,7 +267,18 @@ void TestSync(const std::wstring& root) {
   Require(!sync.StartAction(nullptr) && Exists(to + L"\\extra.txt"), "sync accepted multiple sources");
 }
 
+class DeleteStatistics : public ActionDelete {
+ public:
+
+  bool Empty() const {
+    return m_dword64CopiedFiles == 0 && m_dword64NotCopiedFiles == 0 && m_dword64CopiedSize == 0;
+  }
+};
+
 void TestDelete(const std::wstring& root) {
+  Scenario();
+  DeleteStatistics fresh;
+  Require(fresh.Empty(), "uncalculated delete statistics are not initialized for cloning");
   for (int folders = 0; folders < 2; ++folders) {
     Scenario();
     const auto source = Directory(root + L"\\folders-" + std::to_wstring(folders));

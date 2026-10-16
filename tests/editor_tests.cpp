@@ -2,6 +2,7 @@
 
 #include "editor_tests.h"
 
+#include <functional>
 #include <iostream>
 #include <memory>
 #include <stdexcept>
@@ -26,6 +27,7 @@
 #include "folder_custom_dialog.h"
 #include "folder_dialog.h"
 #include "folder_dynamic_dialog.h"
+#include "job.h"
 #include "message_dialog.h"
 #include "schedule_dialog.h"
 #include "test_support.h"
@@ -494,6 +496,150 @@ void TestNativeValidation() {
   Require(dialog.m_csAlias == L"rejected native value" && Saved(&copy) == before, "native backup DDV failure published alias/options");
   dialog.Cancel();
 }
+
+class CopyEdit : public ActionCopy {
+ public:
+
+  std::function<INT_PTR(ActionCopy*)> edit;
+
+ protected:
+
+  INT_PTR RunCopyEditor(ActionCopy* draft) override {
+    return edit(draft);
+  }
+};
+
+class ArchiveEdit : public Action7zip {
+ public:
+
+  std::function<INT_PTR(Action7zip*)> edit;
+
+ protected:
+
+  INT_PTR RunArchiveEditor(Action7zip* draft) override {
+    return edit(draft);
+  }
+};
+
+class DeleteEdit : public ActionDelete {
+ public:
+
+  std::function<INT_PTR(ActionDelete*)> edit;
+
+ protected:
+
+  INT_PTR RunDeleteEditor(ActionDelete* draft) override {
+    return edit(draft);
+  }
+};
+
+FoldersContainer* EditorDestinations(ActionCopy* model) {
+  return model->GetDestinationFolders();
+}
+
+FoldersContainer* EditorDestinations(Action7zip* model) {
+  return model->GetDestinationFolders();
+}
+
+FoldersContainer* EditorDestinations(ActionDelete*) {
+  return nullptr;
+}
+
+template <class Model>
+void TestNestedEditorDraft() {
+  for (INT_PTR result : {INT_PTR(IDCANCEL), INT_PTR(-1), INT_PTR(IDOK), INT_PTR(0)}) {
+    Scenario();
+    Model model;
+    model.SetListItem(42);
+    auto folder = std::make_unique<FilesFolder>();
+    folder->SetAlias(L"C:\\original");
+    auto filter = std::make_unique<Filter>();
+    filter->SetAlias(L"*.txt");
+    folder->GetFilters()->AddEntry(filter.release());
+    model.GetSourceFolders()->AddEntry(folder.release());
+    if (auto* destinations = EditorDestinations(&model))
+      destinations->AddEntry(new FilesFolder(L"C:\\original-target"));
+    const auto before = Saved(&model);
+    model.edit = [&](auto* draft) -> INT_PTR {
+      draft->GetSourceFolders()->GetEntry(0)->SetAlias(L"C:\\edited");
+      auto* edited = static_cast<FilesFolder*>(draft->GetSourceFolders()->GetEntry(0));
+      edited->GetFilters()->GetEntry(0)->SetAlias(L"*.log");
+      auto added = std::make_unique<FilesFolder>();
+      added->SetAlias(L"C:\\added");
+      draft->GetSourceFolders()->AddEntry(added.release());
+      if (auto* destinations = EditorDestinations(draft)) {
+        destinations->DeleteAll();
+        destinations->AddEntry(new FilesFolder(L"C:\\edited-target"));
+      }
+      Require(Saved(&model) == before && draft != &model, "nested action editor mutated live folders before acceptance");
+      draft->GetSourceFolders()->DeleteEntry(draft->GetSourceFolders()->GetEntry(0));
+      if (result == 0)
+        throw std::runtime_error("injected nested editor failure");
+      return result;
+    };
+    bool threw = false;
+    BOOL accepted = FALSE;
+    try {
+      accepted = model.Edit(0);
+    } catch (const std::runtime_error& error) {
+      if (std::string(error.what()) != "injected nested editor failure")
+        throw;
+      threw = true;
+    }
+    Require(threw == (result == 0) && (accepted != FALSE) == (result == IDOK), "nested editor result/exception contract");
+    Require(model.GetListItem() == 42, "editor replaced live UI observer");
+    if (result == IDOK) {
+      Require(model.GetSourceFolders()->GetEntriesCount() == 1 &&
+                  std::wstring(model.GetSourceFolders()->GetEntry(0)->GetAlias()) == L"C:\\added",
+              "accepted nested folder changes lost");
+      if (auto* destinations = EditorDestinations(&model))
+        Require(destinations->GetEntriesCount() == 1 && std::wstring(destinations->GetEntry(0)->GetAlias()) == L"C:\\edited-target",
+                "accepted target folder changes lost");
+    } else
+      Require(Saved(&model) == before, "cancelled/failed/throwing nested editor published folders");
+  }
+}
+
+template <class Model>
+void TestEditorProgress() {
+  Scenario();
+  Model model;
+  model.GetSourceFolders()->AddEntry(new FilesFolder(L"C:\\original"));
+  Schedule schedule;
+  schedule.GetActions()->AddEntry(model.GetNewCopy());
+  auto* original = dynamic_cast<AdvancedFilter*>(schedule.GetActions()->GetEntry(0));
+  // Bind a real worker snapshot to this model's progress, as Job::SetSchedule does.
+  Job worker;
+  worker.SetSchedule(&schedule);
+  auto* snapshot = dynamic_cast<AdvancedFilter*>(const_cast<Entry*>(worker.GetActions()->GetEntry(0)));
+  model.RestoreProgress(original->CaptureProgress());
+  FILETIME completed = {12345678, 30000000};
+  model.edit = [&](auto* draft) {
+    draft->GetSourceFolders()->GetEntry(0)->SetAlias(L"C:\\edited");
+    snapshot->UpdateValues(&completed);
+    return IDOK;
+  };
+  Require(model.Edit(0), "progress edit acceptance");
+  const auto accepted = model.GetTimeOfLastBackup();
+  Require(CompareFileTime(&accepted, &completed) == 0, "editor lost worker progress during acceptance");
+  ++completed.dwLowDateTime;
+  snapshot->UpdateValues(&completed);
+  const auto after = model.GetTimeOfLastBackup();
+  Require(CompareFileTime(&after, &completed) == 0, "editor detached later worker progress");
+
+  Scenario();
+  model.edit = [&](auto* draft) {
+    draft->GetSourceFolders()->DeleteAll();
+    ++completed.dwLowDateTime;
+    snapshot->UpdateValues(&completed);
+    return IDCANCEL;
+  };
+  Require(!model.Edit(0) && model.GetSourceFolders()->GetEntriesCount() == 1 &&
+              std::wstring(model.GetSourceFolders()->GetEntry(0)->GetAlias()) == L"C:\\edited",
+          "cancelled edit published folders");
+  const auto cancelled = model.GetTimeOfLastBackup();
+  Require(CompareFileTime(&cancelled, &completed) == 0, "cancelled editor discarded concurrent worker progress");
+}
 }  // namespace
 
 void RunEditorTests() {
@@ -519,6 +665,11 @@ void RunEditorTests() {
   TestFolders();
   TestOtherEditors();
   TestNativeValidation();
+  TestNestedEditorDraft<CopyEdit>();
+  TestNestedEditorDraft<ArchiveEdit>();
+  TestNestedEditorDraft<DeleteEdit>();
+  TestEditorProgress<CopyEdit>();
+  TestEditorProgress<ArchiveEdit>();
   TestDependentControls();
   std::cout << "editors: " << scenarios << " hidden initialization/validation/accept/cancel scenarios passed\n";
 }

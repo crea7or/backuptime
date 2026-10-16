@@ -13,6 +13,9 @@ static char THIS_FILE[] = __FILE__;
 #endif
 
 ActionDelete::ActionDelete() : Action(TYPE_ACTION_DELETE) {
+  m_dword64CopiedFiles = 0;
+  m_dword64NotCopiedFiles = 0;
+  m_dword64CopiedSize = 0;
   m_boolDeleteFolders = TRUE;
   m_boolDeleteReadOnly = TRUE;
 }
@@ -101,10 +104,15 @@ BOOL ActionDelete::StartAction(const Job* job) {
 }
 
 BOOL ActionDelete::Edit(DWORD) {
-  BOOL result = FALSE;
-  ActionDeleteDialog l_mfcDialog(this);
-  if (l_mfcDialog.DoModal() == IDOK) {
-    result = TRUE;
-  }
-  return result;
+  ActionDelete draft;
+  draft = *this;
+  if (RunDeleteEditor(&draft) != IDOK)
+    return FALSE;
+  *this = draft;
+  return TRUE;
+}
+
+INT_PTR ActionDelete::RunDeleteEditor(ActionDelete* draft) {
+  ActionDeleteDialog dialog(draft);
+  return dialog.DoModal();
 }
