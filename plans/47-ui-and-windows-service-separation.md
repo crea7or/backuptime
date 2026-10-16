@@ -35,6 +35,15 @@ qualification remains unchanged and pending; SCM/enrolled workers (plan 54), UI
 client (plan 55), migration/deployment and release qualification remain ahead.
 Overall implementation remains in progress.
 
+Phase 6 engineering (plan 54) adds the SCM host, owner task/worker and session
+agent components, protected provisioning policy, profile/primary-token/image
+validation, cancellation/draining and revision-bound single-use power grants.
+No service/task/account was installed, and the legacy desktop scheduler remains
+active. Plan 49 is unchanged and pending; real boot/logoff/credential/restricted-
+SID/WTS/provider qualification is still required. UI client/report presentation,
+installer/enrollment provisioning and migration/cutover remain plans 55-57. The
+parent architecture is still in progress, not fully runtime qualified.
+
 ## Confirmed requirements
 
 - Keep the x64 Windows 10+/VS 2022 v143 baseline and existing backup safety rules.

@@ -150,7 +150,7 @@ bool Connect(HANDLE pipe, const std::atomic_bool& stopped) {
   return Complete(pipe, &operation, &stopped, UINT64_MAX, &transferred, &ignored);
 }
 
-bool ServicePid(const std::wstring& name, DWORD* pid) {
+bool ServicePid(const std::wstring& name, DWORD* pid, bool allow_stopping) {
   SC_HANDLE manager = OpenSCManagerW(nullptr, nullptr, SC_MANAGER_CONNECT);
   if (!manager)
     return false;
@@ -167,7 +167,7 @@ bool ServicePid(const std::wstring& name, DWORD* pid) {
   const DWORD error = queried ? ERROR_SERVICE_NOT_ACTIVE : GetLastError();
   CloseServiceHandle(service);
   CloseServiceHandle(manager);
-  if (!queried || status.dwCurrentState != SERVICE_RUNNING || !status.dwProcessId) {
+  if (!queried || !IsServingState(status.dwCurrentState, allow_stopping) || !status.dwProcessId) {
     SetLastError(error);
     return false;
   }
@@ -175,13 +175,13 @@ bool ServicePid(const std::wstring& name, DWORD* pid) {
   return true;
 }
 
-bool VerifyServer(HANDLE pipe, HANDLE process, const std::wstring& service, DWORD* error) {
+bool VerifyServer(HANDLE pipe, HANDLE process, const std::wstring& service, bool allow_stopping, DWORD* error) {
   ULONG actual = 0;
   if (!GetNamedPipeServerProcessId(pipe, &actual))
     return Fail(GetLastError(), error);
   DWORD expected = 0;
   if (!service.empty()) {
-    if (!ServicePid(service, &expected))
+    if (!ServicePid(service, &expected, allow_stopping))
       return Fail(GetLastError(), error);
   } else if (process)
     expected = GetProcessId(process);
@@ -198,16 +198,20 @@ bool VerifyServer(HANDLE pipe, HANDLE process, const std::wstring& service, DWOR
     return Fail(ERROR_ACCESS_DENIED, error);
   if (!service.empty()) {
     DWORD current = 0;
-    if (!ServicePid(service, &current) || current != actual)
+    if (!ServicePid(service, &current, allow_stopping) || current != actual)
       return Fail(ERROR_ACCESS_DENIED, error);
   }
   return true;
 }
 }  // namespace
 
+bool IsServingState(DWORD state, bool allow_stopping) {
+  return state == SERVICE_RUNNING || (allow_stopping && state == SERVICE_STOP_PENDING);
+}
+
 struct PipeServer::Impl {
   struct Pending {
-    contracts::CallerIdentity caller;
+    PipePeer peer;
     std::string payload, reply;
     uint64_t deadline = 0;
     std::mutex mutex;
@@ -234,8 +238,21 @@ struct PipeServer::Impl {
         auto request = std::make_shared<Pending>();
         request->deadline = GetTickCount64() + options.timeout_ms;
         DWORD error = 0;
-        if (!ReadFrame(pipe, &request->payload, &stopped, request->deadline, &error) || !ReadPipeIdentity(pipe, &request->caller, &error))
+        if (!ReadFrame(pipe, &request->payload, &stopped, request->deadline, &error) ||
+            !ReadPipeIdentity(pipe, &request->peer.caller, &error))
           break;
+        if (options.pin_peers) {
+          ULONG pid = 0;
+          if (!GetNamedPipeClientProcessId(pipe, &pid) || !pid)
+            break;
+          request->peer.process.reset(OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION | SYNCHRONIZE, FALSE, pid), CloseHandle);
+          if (!request->peer.process || WaitForSingleObject(request->peer.process.get(), 0) != WAIT_TIMEOUT)
+            break;
+          ULONG confirmed = 0;
+          if (!GetNamedPipeClientProcessId(pipe, &confirmed) || confirmed != pid || !ProcessIdToSessionId(pid, &request->peer.session_id))
+            break;
+          request->peer.process_id = pid;
+        }
         bool queued = false;
         {
           std::lock_guard<std::mutex> lock(queue_mutex);
@@ -360,6 +377,14 @@ size_t PipeServer::Queued() const {
 }
 
 size_t PipeServer::Poll(IpcDispatcher& dispatcher, size_t maximum) {
+  return Poll(
+      [&](const PipePeer& peer, const std::string& bytes) {
+        return dispatcher.Handle(peer.caller, bytes);
+      },
+      maximum);
+}
+
+size_t PipeServer::Poll(const Handler& handler, size_t maximum) {
   size_t count = 0, examined = 0;
   maximum = std::min<size_t>(maximum, 16);
   while (examined < maximum && !impl_->stopped.load()) {
@@ -379,7 +404,7 @@ size_t PipeServer::Poll(IpcDispatcher& dispatcher, size_t maximum) {
     }
     // Once dispatch begins it can commit even if the peer disappears. Its
     // durable receipt makes the ambiguous response safe to retry.
-    const auto response = dispatcher.Handle(request->caller, request->payload);
+    const auto response = handler(request->peer, request->payload);
     {
       std::lock_guard<std::mutex> lock(request->mutex);
       request->reply = contracts::Serialize(response);
@@ -391,7 +416,7 @@ size_t PipeServer::Poll(IpcDispatcher& dispatcher, size_t maximum) {
   return count;
 }
 
-PipeClient::PipeClient(const ServerTrust& trust) : service_name_(trust.service_name) {
+PipeClient::PipeClient(const ServerTrust& trust) : service_name_(trust.service_name), allow_stopping_(trust.allow_stopping) {
   if (trust.process && !trust.service_name.empty())
     service_name_.clear();
   if (trust.process && trust.service_name.empty()) {
@@ -445,12 +470,13 @@ bool PipeClient::Call(const std::wstring& name,
     return false;
   Handle connection(pipe);
   DWORD expected_pid = 0;
-  if (!service_name_.empty() && !ServicePid(service_name_, &expected_pid))
+  if (!service_name_.empty() && !ServicePid(service_name_, &expected_pid, allow_stopping_))
     return Fail(GetLastError(), error);
   Handle server_pin(service_name_.empty() ? nullptr : OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION | SYNCHRONIZE, FALSE, expected_pid));
   if (!service_name_.empty() && !server_pin.get())
     return Fail(GetLastError(), error);
-  if (!VerifyServer(pipe, process_ ? process_ : server_pin.get(), service_name_, error) || Aborted(cancelled, deadline, error))
+  if (!VerifyServer(pipe, process_ ? process_ : server_pin.get(), service_name_, allow_stopping_, error) ||
+      Aborted(cancelled, deadline, error))
     return false;
   if (!WriteFrame(pipe, bytes, cancelled, deadline, error))
     return false;

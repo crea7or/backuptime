@@ -77,6 +77,7 @@ class Coordinator {
   std::vector<JobRecord> Jobs(const contracts::CallerIdentity& caller) const;
   bool Pump();
   MutationReply ExecuteMutation(const contracts::CallerIdentity& caller, const Mutation& mutation);
+  bool AdmitPower(const std::string& job_id, size_t action_index);
   std::string RequestEpoch() const;
   JournalView Journal(const contracts::CallerIdentity& caller) const;
 

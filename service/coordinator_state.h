@@ -66,6 +66,7 @@ struct JobRecord {
   JobStatus status = JobStatus::accepted;
   bool cancel_requested = false;
   engine::JobResult result;
+  std::vector<std::string> power_intents;
 };
 
 struct CoordinatorState {
@@ -84,6 +85,8 @@ std::wstring Wide(const std::string& text);
 bool ValidMinute(int64_t minute);
 bool SaveState(const CoordinatorState& state, std::string* json);
 bool LoadState(const std::string& json, CoordinatorState* state);
+picojson::value EncodeJob(const JobRecord& job);
+bool DecodeJob(const picojson::value& value, JobRecord* job);
 bool ApplyProgress(const JobRecord& job, ScheduleState* schedule);
 bool SetActivation(ScheduleState* schedule, const PendingTrigger& trigger);
 void AppendChanges(CoordinatorState* candidate, const CoordinatorState& previous, const MutationReceipt* receipt, int64_t minute);

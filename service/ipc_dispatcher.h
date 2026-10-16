@@ -14,6 +14,11 @@ class IpcDispatcher {
  public:
 
   explicit IpcDispatcher(Coordinator& coordinator, std::function<uint64_t()> milliseconds = GetTickCount64);
+
+  void SetOwnerStatus(std::function<picojson::object(const std::string&)> status) {
+    owner_status_ = std::move(status);
+  }
+
   contracts::Response Handle(const contracts::CallerIdentity& caller, const std::string& bytes);
 
  private:
@@ -25,6 +30,7 @@ class IpcDispatcher {
     std::vector<picojson::value> rows;
     uint64_t expires = 0;
     size_t bytes = 0;
+    picojson::object owners;
   };
 
   struct Subscription {
@@ -37,6 +43,7 @@ class IpcDispatcher {
   contracts::Response Read(const contracts::CallerIdentity& caller, const contracts::Request& request);
   contracts::Response Subscribe(const contracts::CallerIdentity& caller, const contracts::Request& request, const std::string& owner);
   void Expire();
+  std::function<picojson::object(const std::string&)> owner_status_;
   Coordinator& coordinator_;
   std::function<uint64_t()> milliseconds_;
   std::map<std::string, Snapshot> snapshots_;

@@ -16,12 +16,15 @@ if ($AllowLegacyWarnings) { $arguments += '/p:AllowLegacyWarnings=true' }
 & $msbuildPath @arguments
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-$binaryPath = Join-Path $repoPath "build\x64\$Configuration\BackUp.exe"
-$binary = [IO.File]::ReadAllBytes($binaryPath)
-$peOffset = [BitConverter]::ToInt32($binary, 0x3c)
-if ([BitConverter]::ToUInt16($binary, $peOffset + 4) -ne 0x8664) { throw 'Expected an AMD64 executable.' }
-$optionalOffset = $peOffset + 24
-if ([BitConverter]::ToUInt16($binary, $optionalOffset) -ne 0x20b) { throw 'Expected PE32+.' }
-if ([BitConverter]::ToUInt16($binary, $optionalOffset + 48) -ne 10 -or
-    [BitConverter]::ToUInt16($binary, $optionalOffset + 50) -ne 0) { throw 'Expected subsystem version 10.00.' }
-Write-Output "Validated AMD64 PE32+ subsystem 10.00: $binaryPath"
+foreach ($binaryName in @('BackUp.exe', 'BackUp.Service.exe', 'BackUp.Worker.exe', 'BackUp.Session.exe')) {
+    $binaryPath = Join-Path $repoPath "build\x64\$Configuration\$binaryName"
+    $binary = [IO.File]::ReadAllBytes($binaryPath)
+    $peOffset = [BitConverter]::ToInt32($binary, 0x3c)
+    if ([BitConverter]::ToUInt16($binary, $peOffset + 4) -ne 0x8664) { throw 'Expected an AMD64 executable.' }
+    $optionalOffset = $peOffset + 24
+    if ([BitConverter]::ToUInt16($binary, $optionalOffset) -ne 0x20b) { throw 'Expected PE32+.' }
+    if ([BitConverter]::ToUInt16($binary, $optionalOffset + 48) -ne 10 -or
+        [BitConverter]::ToUInt16($binary, $optionalOffset + 50) -ne 0) { throw 'Expected subsystem version 10.00.' }
+    Write-Output "Validated AMD64 PE32+ subsystem 10.00: $binaryPath"
+
+}

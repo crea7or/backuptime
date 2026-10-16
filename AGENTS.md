@@ -245,3 +245,41 @@ scripts/test-ipc.ps1 independently builds/runs tests/ipc/main.cpp; -IpcOnly sele
 it via test.ps1 and full runs include it. Current-token pipes/children and
 synthetic owners do not qualify installed SCM or distinct-account behavior.
 Keep plan 49 pending; no service/task/account installation or cutover in tests.
+
+BackUp.ServiceRuntime and BackUp.Service/BackUp.Worker/BackUp.Session implement
+phase 6 runtime composition, without installation/cutover. See docs/service-host.md
+for protected service.json/task provisioning, service SID and account assumptions.
+The broker must have its enabled/restricted service SID and never execute owner
+file/process actions. Validate existing state/control ACLs and protected physical
+images, least-privilege task principal/settings and fixed capability-only args.
+Owner/profile/HKCU/environment/UNC/EFS work belongs inside the authenticated worker.
+Never fall back to the broker, LocalSystem, S4U credentials or an arbitrary path.
+Keep the lease read-only to owners; exclusive native locks use a read handle.
+
+Private owner/session IPC pins the process, primary token, session and image and
+binds a random 256-bit per-job ticket. Reauthenticate each exchange, refuse late
+cancelled fetches and completed-capability effects, and check cancellation before
+runtime/engine start. Private clients can drain STOP_PENDING only with the same
+verified nonzero SCM PID; public clients require RUNNING. Keep private dispatch
+alive during coordinator Join, then close it before releasing its broker. SCM
+handlers only signal; pending progress must continue during recovery/join/flush.
+Never report STOPPED for an unverified/failed drain: native hosting treats it as
+an unclean crash with durable uncertain intents, not a successful graceful stop.
+
+Owner session agents handle only bounded message/sound requests for one active
+matching session. Cancel/deadline/offline must fail explicitly, with no fanout,
+service desktop, elevation or privileged launch fallback. Process actions are
+absolute owner .exe calls, wait/check exit, and contain child lifetime in a job.
+Broker power is disabled by default; grants bind owner/schedule/revision/action ID
+and exact definition digest. Schema 3 reads 1/2 and atomically spends per-job power
+intents before native invocation. Recheck deadline, worker lifetime and stop after
+commit; uncertain/replayed power never runs again automatically.
+
+Readiness queries use owner-scoped cached metadata, not UI-triggered task lookups.
+Terminal results/progress are checked before publication; per-file UI feeds remain
+phase 7. scripts/test-host.ps1 independently builds/runs eleven host groups;
+-HostOnly selects them via test.ps1 and full runs include them. Keep task/process/
+power/audio/modal backends mocked. Native file fixtures/crash children remain in
+build/tests. Actual SCM/task/account/credential/profile/WTS/provider/archive-DLL
+qualification stays pending in plan 49; never install anything on this host to
+make those gates pass.

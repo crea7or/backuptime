@@ -321,6 +321,23 @@ std::vector<JobRecord> Coordinator::Jobs(const contracts::CallerIdentity& caller
   return result;
 }
 
+bool Coordinator::AdmitPower(const std::string& job_id, size_t index) {
+  Call call(*this);
+  if (!call || !running())
+    return false;
+  const auto found = state_.jobs.find(job_id);
+  if (found == state_.jobs.end() || found->second.status != JobStatus::accepted || found->second.cancel_requested ||
+      !workers_.count(job_id) || index >= found->second.snapshot.action_ids().size() ||
+      found->second.snapshot.definition().children("actions")[index].kind() != domain::Kind::power)
+    return false;
+  const auto& id = found->second.snapshot.action_ids()[index];
+  if (std::find(found->second.power_intents.begin(), found->second.power_intents.end(), id) != found->second.power_intents.end())
+    return false;
+  auto candidate = state_;
+  candidate.jobs.at(job_id).power_intents.push_back(id);
+  return Commit(std::move(candidate));
+}
+
 bool Coordinator::Capture() {
   const auto minute = clock_.Minute();
   if (!ValidMinute(minute))

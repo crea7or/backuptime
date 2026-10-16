@@ -88,17 +88,23 @@ bool ReadTokenIdentity(HANDLE token, contracts::CallerIdentity* output, DWORD* e
   TOKEN_ELEVATION elevation = {};
   if (!GetTokenInformation(token, TokenElevation, &elevation, sizeof(elevation), &size))
     return Fail(GetLastError(), error);
-  HANDLE duplicate = nullptr;
-  if (!DuplicateToken(token, SecurityIdentification, &duplicate))
-    return Fail(GetLastError(), error);
-  Handle duplicate_owner(duplicate, CloseHandle);
   BYTE admin[SECURITY_MAX_SID_SIZE] = {};
   DWORD admin_size = sizeof(admin);
   if (!CreateWellKnownSid(WinBuiltinAdministratorsSid, nullptr, admin, &admin_size))
     return Fail(GetLastError(), error);
-  BOOL member = FALSE;
-  if (!CheckTokenMembership(duplicate, admin, &member))
+  size = 0;
+  GetTokenInformation(token, TokenGroups, nullptr, 0, &size);
+  if (GetLastError() != ERROR_INSUFFICIENT_BUFFER || size < sizeof(TOKEN_GROUPS) || size > 65536)
+    return Fail(ERROR_INVALID_DATA, error);
+  std::vector<BYTE> group_data(size);
+  if (!GetTokenInformation(token, TokenGroups, group_data.data(), size, &size))
     return Fail(GetLastError(), error);
+  const auto* groups = reinterpret_cast<const TOKEN_GROUPS*>(group_data.data());
+  BOOL member = FALSE;
+  for (DWORD index = 0; index < groups->GroupCount; ++index)
+    if (EqualSid(groups->Groups[index].Sid, admin) && (groups->Groups[index].Attributes & SE_GROUP_ENABLED) &&
+        !(groups->Groups[index].Attributes & SE_GROUP_USE_FOR_DENY_ONLY))
+      member = TRUE;
   candidate.elevated_administrator = elevation.TokenIsElevated != 0 && member != FALSE && !IsTokenRestricted(token);
   *output = std::move(candidate);
   if (error)
@@ -120,7 +126,7 @@ bool ReadPipeIdentity(HANDLE pipe, contracts::CallerIdentity* output, DWORD* err
     return Fail(GetLastError(), error);
   Impersonation impersonation;
   HANDLE token = nullptr;
-  if (!OpenThreadToken(GetCurrentThread(), TOKEN_QUERY | TOKEN_DUPLICATE, TRUE, &token))
+  if (!OpenThreadToken(GetCurrentThread(), TOKEN_QUERY, TRUE, &token))
     return Fail(GetLastError(), error);
   Handle token_owner(token, CloseHandle);
   contracts::CallerIdentity candidate;

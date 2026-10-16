@@ -186,3 +186,10 @@ Native references: [overlapped pipe I/O](https://learn.microsoft.com/en-us/windo
 [cancellation lifetime](https://learn.microsoft.com/en-us/windows/win32/api/ioapiset/nf-ioapiset-cancelioex),
 [nonblocking peeks on asynchronous handles](https://learn.microsoft.com/en-us/windows/win32/api/namedpipeapi/nf-namedpipeapi-peeknamedpipe),
 [CNG hash allocation](https://learn.microsoft.com/en-us/windows/win32/api/bcrypt/nf-bcrypt-bcryptcreatehash).
+
+Phase 6 adds optional owner_status metadata to hello and captured list/jobs/log
+pages; each query remains scoped to the authenticated view and uses cached task
+facts. Its native component host uses schema 3 state and a separate private owner
+endpoint. See [Service host and owner execution](service-host.md). Public clients
+still require SCM RUNNING; private owner/session clients may drain the same
+verified process in STOP_PENDING. Service installation and UI cutover are pending.

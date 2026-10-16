@@ -136,6 +136,20 @@ void AppendChanges(CoordinatorState* candidate, const CoordinatorState& previous
   }
   for (const auto& pair : candidate->jobs) {
     const auto old = previous.jobs.find(pair.first);
+    if (old != previous.jobs.end())
+      for (const auto& id : pair.second.power_intents)
+        if (std::find(old->second.power_intents.begin(), old->second.power_intents.end(), id) == old->second.power_intents.end())
+          Add(candidate,
+              {"",
+               pair.second.snapshot.identity().owner_sid,
+               pair.second.snapshot.identity().owner_sid,
+               pair.first,
+               "power_admitted_" + id,
+               0,
+               pair.second.snapshot.identity().revision,
+               0,
+               minute});
+
     if (old == previous.jobs.end() || old->second.status != pair.second.status)
       Add(candidate,
           {"",

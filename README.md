@@ -183,3 +183,12 @@ The service split's phase 5 adds an authenticated headless IPC library. Run
 reconnect retries, paging and transport limits. The desktop still uses its current
 scheduler; SCM hosting and UI cutover are later phases. Real multi-account/logged-off
 Windows qualification remains pending in plan 49.
+
+Phase 6 adds the SCM host, owner worker and owner-session agent executables.
+[Service hosting](docs/service-host.md) documents their trust boundaries,
+preprovisioned tasks, restricted service SID, profile requirements, bounded
+session requests and disabled-by-default power policy. `scripts/test-host.ps1`
+runs the independent host regressions; `scripts/test.ps1 -HostOnly` runs them after
+the full build. These tests install no services/tasks or accounts. The legacy UI
+still schedules locally; installation, UI cutover and plan 49 VM qualification
+remain pending.

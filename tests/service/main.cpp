@@ -246,7 +246,14 @@ contracts::CallerIdentity TestNativeIdentity() {
   HANDLE query_only = nullptr;
   Check(OpenProcessToken(GetCurrentProcess(), TOKEN_QUERY, &query_only), "query-only token fixture");
   Handle query_owner(query_only, CloseHandle);
-  Check(!service::ReadTokenIdentity(query_only, &unchanged, &error) && error == ERROR_ACCESS_DENIED && unchanged.sid == kOther &&
+  contracts::CallerIdentity queried;
+  Check(service::ReadTokenIdentity(query_only, &queried, &error) && error == ERROR_SUCCESS && queried.sid == caller.sid &&
+            queried.elevated_administrator == caller.elevated_administrator,
+        "query-only authentication unexpectedly requires token duplication");
+  HANDLE no_query = nullptr;
+  Check(OpenProcessToken(GetCurrentProcess(), TOKEN_DUPLICATE, &no_query), "nonquery token fixture");
+  Handle no_query_owner(no_query, CloseHandle);
+  Check(!service::ReadTokenIdentity(no_query, &unchanged, &error) && error == ERROR_ACCESS_DENIED && unchanged.sid == kOther &&
             unchanged.elevated_administrator,
         "token failure lost native error or partially published identity");
   BYTE admin[SECURITY_MAX_SID_SIZE] = {};

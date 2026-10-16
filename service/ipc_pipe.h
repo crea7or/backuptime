@@ -12,6 +12,13 @@ struct PipeOptions {
   std::string broker_sid, client_sid;
   size_t connections = 4, queued_requests = 16;
   DWORD timeout_ms = 5000;
+  bool pin_peers = false;
+};
+
+struct PipePeer {
+  contracts::CallerIdentity caller;
+  DWORD process_id = 0, session_id = 0;
+  std::shared_ptr<void> process;
 };
 
 // Start/Stop/Poll belong to the coordinator thread. Pipe workers only move
@@ -25,6 +32,8 @@ class PipeServer {
   PipeServer& operator=(const PipeServer&) = delete;
   bool Start(const PipeOptions& options, DWORD* error);
   size_t Poll(IpcDispatcher& dispatcher, size_t maximum = 4);
+  using Handler = std::function<contracts::Response(const PipePeer&, const std::string&)>;
+  size_t Poll(const Handler& handler, size_t maximum = 4);
   size_t Queued() const;
   void Stop();
 
@@ -40,7 +49,10 @@ class PipeServer {
 struct ServerTrust {
   std::wstring service_name;
   HANDLE process = nullptr;
+  bool allow_stopping = false;
 };
+
+bool IsServingState(DWORD state, bool allow_stopping);
 
 class PipeClient {
  public:
@@ -62,6 +74,7 @@ class PipeClient {
 
   std::wstring service_name_;
   HANDLE process_ = nullptr;
+  bool allow_stopping_ = false;
 };
 }  // namespace service
 }  // namespace backup

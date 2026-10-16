@@ -184,6 +184,8 @@ Response IpcDispatcher::Handle(const contracts::CallerIdentity& caller, const st
                        {"owner_sid", Value(caller.sid)},
                        {"administrator", Value(caller.elevated_administrator)},
                        {"maximum_frame", Value(int64_t(contracts::kMaximumFrame))}};
+      if (owner_status_)
+        response.body["owner_status"] = Value(owner_status_(caller.sid));
     } else if (contracts::IsMutation(request.command)) {
       Mutation mutation;
       mutation.command = request.command;
@@ -284,21 +286,31 @@ Response IpcDispatcher::Read(const contracts::CallerIdentity& caller, const Requ
     snapshot.command = command;
     snapshot.filter = filter;
     snapshot.expires = milliseconds_() + 30000;
+    const auto remember_owner = [&](const std::string& sid) {
+      if (owner_status_ && !snapshot.owners.count(sid))
+        snapshot.owners.emplace(sid, Value(owner_status_(sid)));
+    };
     if (!Subject(coordinator_, caller, id, owner))
       throw Status::not_found;
     if (command == Command::list || exporting) {
       for (const auto& schedule : coordinator_.Schedules(caller))
-        if ((owner.empty() || owner == schedule.identity().owner_sid) && (id.empty() || id == schedule.identity().schedule_id))
+        if ((owner.empty() || owner == schedule.identity().owner_sid) && (id.empty() || id == schedule.identity().schedule_id)) {
           snapshot.rows.emplace_back(schedule.Save());
+          remember_owner(schedule.identity().owner_sid);
+        }
     } else if (command == Command::jobs) {
       for (const auto& job : coordinator_.Jobs(caller))
         if ((owner.empty() || owner == job.snapshot.identity().owner_sid) &&
-            (id.empty() || id == job.snapshot.identity().schedule_id || id == job.job_id))
+            (id.empty() || id == job.snapshot.identity().schedule_id || id == job.job_id)) {
           snapshot.rows.push_back(JobValue(job));
+          remember_owner(job.snapshot.identity().owner_sid);
+        }
     } else if (command == Command::logs) {
       for (const auto& record : coordinator_.Journal(caller).changes)
-        if ((owner.empty() || owner == record.owner_sid) && (id.empty() || id == record.subject_id))
+        if ((owner.empty() || owner == record.owner_sid) && (id.empty() || id == record.subject_id)) {
           snapshot.rows.push_back(ChangeValue(record));
+          remember_owner(record.owner_sid);
+        }
     } else
       throw Status::unknown_command;
     if (exporting) {
@@ -308,6 +320,7 @@ Response IpcDispatcher::Read(const contracts::CallerIdentity& caller, const Requ
     } else
       for (const auto& row : snapshot.rows)
         snapshot.bytes += row.serialize().size();
+    snapshot.bytes += Value(snapshot.owners).serialize().size();
     size_t bytes = snapshot.bytes, own = 0;
     for (const auto& pair : snapshots_) {
       bytes += pair.second.bytes;
@@ -360,6 +373,8 @@ Response IpcDispatcher::Read(const contracts::CallerIdentity& caller, const Requ
                      {"next_offset", Value(static_cast<int64_t>(index))},
                      {"count", Value(static_cast<int64_t>(snapshot.rows.size()))},
                      {"done", Value(index == snapshot.rows.size())}};
+    if (owner_status_)
+      response.body["owner_status"] = Value(snapshot.owners);
   }
   return response;
 }

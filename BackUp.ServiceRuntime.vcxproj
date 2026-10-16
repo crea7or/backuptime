@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" ToolsVersion="Current" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|x64"><Configuration>Debug</Configuration><Platform>x64</Platform></ProjectConfiguration>
+    <ProjectConfiguration Include="Release|x64"><Configuration>Release</Configuration><Platform>x64</Platform></ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals"><ProjectGuid>{61AAEF00-C0EA-4F62-A164-5D3FF98DA741}</ProjectGuid><WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion></PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Label="Configuration"><ConfigurationType>StaticLibrary</ConfigurationType><PlatformToolset>v143</PlatformToolset><CharacterSet>Unicode</CharacterSet><UseOfMfc>false</UseOfMfc></PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <Import Project="projects\headless.props" />
+  <ItemGroup>
+    <ClCompile Include="service\owner_broker.cpp" />
+    <ClCompile Include="service\owner_runtime.cpp" />
+    <ClCompile Include="service\windows_owner_platform.cpp" />
+    <ClCompile Include="service\host_security.cpp" />
+    <ClCompile Include="service\scm_host.cpp" />
+    <ClCompile Include="service\session_display.cpp" />
+  </ItemGroup>
+  <ItemGroup><ProjectReference Include="BackUp.Ipc.vcxproj"><Project>{A964C326-BA6B-4E35-A689-CE2516718734}</Project></ProjectReference></ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+</Project>

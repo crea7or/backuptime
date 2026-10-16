@@ -74,6 +74,24 @@ it. JSON comparisons serialize values to avoid the vendor equality operator's
 integer-to-double mutation. Current-token pipes and synthetic owners are not
 real account/installed service/SCM/logoff qualification; plan 49 remains pending.
 
+Plan 54 adds BackUp.ServiceRuntime and three standalone component executables.
+Eleven groups in tests/host/main.cpp cover strict task/config/ACL/token policy;
+query-only authentication with a retained access-denied sentinel test; random
+capabilities and pinned owner/PID/image delegation; snapshot/result substitution
+and late cancellation; per-owner/session routing, stable delivery, offline/cancel;
+exact power grants, durable spend, storage failures, deadline/peer checks and
+actual child death before the mocked effect; legacy job versions; production
+leased Sync and profile-failure isolation; coordinated stop during staged Sync,
+pause and owner prompt; cached readiness/page/admin isolation; mocked process/UI
+backends; SCM progress, stop-during-start and failed reject/drain behavior; native
+current-token pinned pipe peers. Default full runs include it; -HostOnly /
+scripts/test-host.ps1 select it independently. All three component images must
+remain x64/Windows 10 and independent of MFC/ATL. Task launch/quiesce, process,
+power/audio/modal effects stay mocked; all data is disposable. Real installed
+SCM, restricted-SID/account/task/credential/logoff/profile/EFS/UNC/WTS/provider/
+archive-DLL qualification remains pending in plan 49. This does not activate UI
+cutover or qualify a production installation.
+
 Assertions cover application decisions; external effects remain separate runtime
 qualification. Active feature groups and executable evidence:
 

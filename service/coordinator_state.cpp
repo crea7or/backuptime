@@ -246,9 +246,12 @@ bool SaveState(const CoordinatorState& state, std::string* json) {
                                {"trigger", SaveTrigger(job.trigger)},
                                {"status", Value(static_cast<int64_t>(job.status))},
                                {"cancel_requested", Value(job.cancel_requested)},
-                               {"result", SaveResult(job.result)}});
+                               {"result", SaveResult(job.result)},
+                               {"power_intents", Value(Array{})}});
+      for (const auto& id : job.power_intents)
+        jobs.back().get<Object>().at("power_intents").get<Array>().emplace_back(id);
     }
-    *json = Value(Object{{"schema_version", Value(int64_t{2})},
+    *json = Value(Object{{"schema_version", Value(int64_t{3})},
                          {"sequence", Number(state.sequence)},
                          {"schedules", Value(schedules)},
                          {"pending", Value(pending)},
@@ -273,13 +276,13 @@ bool LoadState(const std::string& json, CoordinatorState* state) {
         }))
       return false;
     const auto& root = As<Object>(value);
-    const auto version = Integer(root, "schema_version", 1, 2);
+    const auto version = Integer(root, "schema_version", 1, 3);
     if (!(version == 1 ? Keys(root, {"schema_version", "sequence", "schedules", "pending", "jobs"})
                        : Keys(root, {"schema_version", "sequence", "schedules", "pending", "jobs", "ipc"})))
       return false;
     CoordinatorState candidate;
     candidate.request_epoch.clear();
-    if (version == 2 && !LoadIpcState(root.at("ipc"), &candidate))
+    if (version >= 2 && !LoadIpcState(root.at("ipc"), &candidate))
       return false;
     candidate.sequence = Integer(root, "sequence", 0, INT64_MAX);
     const auto& schedules = As<Array>(root.at("schedules"));
@@ -312,7 +315,8 @@ bool LoadState(const std::string& json, CoordinatorState* state) {
     std::set<std::string> accepted_schedules;
     for (const auto& entry : jobs) {
       const auto& object = As<Object>(entry);
-      if (!Keys(object, {"job_id", "snapshot", "trigger", "status", "cancel_requested", "result"}))
+      if (!(version < 3 ? Keys(object, {"job_id", "snapshot", "trigger", "status", "cancel_requested", "result"})
+                        : Keys(object, {"job_id", "snapshot", "trigger", "status", "cancel_requested", "result", "power_intents"})))
         return false;
       JobRecord job;
       job.job_id = String(object, "job_id");
@@ -322,6 +326,19 @@ bool LoadState(const std::string& json, CoordinatorState* state) {
       job.status = static_cast<JobStatus>(Integer(object, "status", 0, static_cast<int64_t>(JobStatus::interrupted)));
       job.cancel_requested = As<bool>(object.at("cancel_requested"));
       job.result = LoadResult(object.at("result"), job.snapshot);
+      if (version >= 3) {
+        std::set<std::string> seen;
+        for (const auto& intent : As<Array>(object.at("power_intents"))) {
+          const auto& id = As<std::string>(intent);
+          const auto& ids = job.snapshot.action_ids();
+          const auto action = std::find(ids.begin(), ids.end(), id);
+          if (action == ids.end() || !seen.insert(id).second ||
+              job.snapshot.definition().children("actions")[action - ids.begin()].kind() != domain::Kind::power)
+            return false;
+          job.power_intents.push_back(id);
+        }
+      }
+
       if (job.status == JobStatus::accepted) {
         if (++accepted > 4 || !accepted_schedules.insert(job.snapshot.identity().schedule_id).second || !job.result.actions.empty() ||
             job.result.success || job.result.error || !job.result.progress.empty())
@@ -336,6 +353,31 @@ bool LoadState(const std::string& json, CoordinatorState* state) {
   } catch (const std::exception&) {
     return false;
   }
+}
+
+picojson::value EncodeJob(const JobRecord& job) {
+  CoordinatorState state;
+  state.jobs.emplace(job.job_id, job);
+  std::string bytes;
+  picojson::value value;
+  if (!SaveState(state, &bytes) || !picojson::parse(value, bytes).empty())
+    throw std::invalid_argument("job encoding");
+  return value.get<Object>().at("jobs").get<Array>().at(0);
+}
+
+bool DecodeJob(const picojson::value& value, JobRecord* job) {
+  if (!job)
+    return false;
+  CoordinatorState state;
+  std::string bytes;
+  picojson::value envelope;
+  if (!SaveState(state, &bytes) || !picojson::parse(envelope, bytes).empty())
+    return false;
+  envelope.get<Object>()["jobs"] = picojson::value(Array{value});
+  if (!LoadState(envelope.serialize(), &state) || state.jobs.size() != 1)
+    return false;
+  *job = state.jobs.begin()->second;
+  return true;
 }
 
 bool SetActivation(ScheduleState* state, const PendingTrigger& trigger) {

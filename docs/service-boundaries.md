@@ -240,3 +240,18 @@ it is not an independent source of truth for request replay. Standalone IPC
 regressions use current-token pipes/synthetic owners and mock effects. The desktop
 continues its current scheduler; SCM hosting, enrolled workers and UI cutover
 remain later work and plan 49 qualification is still pending.
+
+## Phase 6 host and execution boundary
+
+BackUp.ServiceRuntime composes the SCM coordinator with validated owner task
+instances, process/token/image-bound capabilities and bounded session agents.
+[Service host and owner execution](service-host.md) defines provisioning, profile,
+file lease, shutdown and native power policy. Coordinator state version 3 reads
+versions 1/2 and persists per-job single-use power intents. Runtime task/image
+validation never substitutes broker privileges for owner file/process execution.
+
+Component executables compile and disposable/current-token/mock regressions run
+without installation. Protected task/credential provisioning, real restricted-SID
+permissions, SCM/logoff/account/provider behavior and the x64 archive DLL still
+need plan 49/later qualification. The desktop remains on its existing scheduler;
+UI/client/report presentation and migration/cutover are subsequent phases.
