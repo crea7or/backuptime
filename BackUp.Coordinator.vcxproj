@@ -11,6 +11,8 @@
   <Import Project="projects\headless.props" />
   <ItemGroup>
     <ClCompile Include="service\coordinator.cpp" />
+    <ClCompile Include="service\coordinator_commands.cpp" />
+    <ClCompile Include="service\coordinator_ledger.cpp" />
     <ClCompile Include="service\coordinator_state.cpp" />
     <ClCompile Include="service\coordinator_store.cpp" />
     <ClCompile Include="service\coordinator_events.cpp" />

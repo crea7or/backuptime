@@ -40,6 +40,25 @@ std::unique_ptr<Worker> MakeEngineWorker(const JobRecord& job, const std::wstrin
 
 enum class CoordinatorResult { ok, invalid, not_found, conflict, busy, unavailable };
 
+struct Mutation {
+  RequestKey key;
+  contracts::Command command = contracts::Command::hello;
+  std::string id, owner_sid;
+  uint64_t expected_revision = 0;
+  domain::Definition definition;
+  std::vector<std::string> action_ids;
+};
+
+struct MutationReply {
+  contracts::Status status = contracts::Status::unavailable;
+  picojson::object body;
+};
+
+struct JournalView {
+  std::map<std::string, JournalOwner> owners;
+  std::vector<ChangeRecord> changes;
+};
+
 // All methods except DeviceProvider::Post run on one event-loop thread. Callback
 // reentry is rejected; no coordinator lock is held across host/worker callbacks.
 class Coordinator {
@@ -57,6 +76,9 @@ class Coordinator {
   std::vector<domain::OwnedSchedule> Schedules(const contracts::CallerIdentity& caller) const;
   std::vector<JobRecord> Jobs(const contracts::CallerIdentity& caller) const;
   bool Pump();
+  MutationReply ExecuteMutation(const contracts::CallerIdentity& caller, const Mutation& mutation);
+  std::string RequestEpoch() const;
+  JournalView Journal(const contracts::CallerIdentity& caller) const;
 
   bool running() const {
     return running_ && !faulted_;
@@ -83,6 +105,7 @@ class Coordinator {
   CoordinatorState state_;
   std::map<std::string, std::unique_ptr<Worker>> workers_;
   bool running_ = false, faulted_ = false, busy_ = false;
+  MutationReceipt* pending_receipt_ = nullptr;
 };
 
 }  // namespace service

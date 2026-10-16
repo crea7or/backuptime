@@ -22,7 +22,7 @@
       <SubSystem>Console</SubSystem>
       <MinimumRequiredVersion>10.00</MinimumRequiredVersion>
       <TargetMachine>MachineX64</TargetMachine>
-      <AdditionalDependencies>Advapi32.lib;Ole32.lib;OleAut32.lib;Uuid.lib;Cfgmgr32.lib;Taskschd.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>Bcrypt.lib;Advapi32.lib;Ole32.lib;OleAut32.lib;Uuid.lib;Cfgmgr32.lib;Taskschd.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
 </Project>

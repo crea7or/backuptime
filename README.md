@@ -175,3 +175,11 @@ links cannot write back into source-side peers. Failed copies suppress extra-ite
 deletion and retain successful-run progress. A run is not a transaction across all
 files; completed changes remain after a later failure. See
 [Sync files help](HtmlHelp/html/action-sync.html) and [plan 17](plans/17-one-way-file-sync.md).
+
+The service split's phase 5 adds an authenticated headless IPC library. Run
+`scripts/test-ipc.ps1` (optionally `-Configuration Release`) independently, or
+`scripts/test.ps1 -IpcOnly` with the full build. Default full runs include it.
+[Authorized IPC](docs/authorized-ipc.md) describes ownership, commands, durable
+reconnect retries, paging and transport limits. The desktop still uses its current
+scheduler; SCM hosting and UI cutover are later phases. Real multi-account/logged-off
+Windows qualification remains pending in plan 49.

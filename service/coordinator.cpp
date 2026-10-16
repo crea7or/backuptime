@@ -147,6 +147,9 @@ bool Coordinator::Commit(CoordinatorState candidate) {
     return false;
   }
   candidate.sequence = state_.sequence + 1;
+  AppendChanges(&candidate, state_, pending_receipt_, clock_.Minute());
+  if (pending_receipt_)
+    candidate.receipts.push_back(*pending_receipt_);
   const auto result = store_.Commit(candidate);
   if (result.committed)
     state_ = std::move(candidate);
@@ -163,7 +166,9 @@ bool Coordinator::Start() {
   if (!call || running_ || faulted_ || !store_.Open(&state_))
     return false;
   auto recovered = state_;
-  bool interrupted = false;
+  bool interrupted = recovered.request_epoch.empty();
+  if (recovered.request_epoch.empty())
+    recovered.request_epoch = NewId();
   for (auto& pair : recovered.jobs)
     if (pair.second.status == JobStatus::accepted) {
       try {

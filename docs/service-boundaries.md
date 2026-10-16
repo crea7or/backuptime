@@ -229,3 +229,14 @@ real multi-account/logoff/SCM/task/provider qualification stays pending in plan 
 
 Native lease reference: [LockFileEx lifetime and cancellation-compatible immediate
 locking](https://learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-lockfileex).
+
+## Phase 5 IPC library
+
+BackUp.Ipc now implements the authenticated transport/dispatcher and durable
+request receipts described in [Authorized coordinator IPC](authorized-ipc.md).
+The state envelope is version 2 with version 1 read/atomic-upgrade compatibility.
+Bounded owner-scoped audit metadata is included in that same atomic envelope;
+it is not an independent source of truth for request replay. Standalone IPC
+regressions use current-token pipes/synthetic owners and mock effects. The desktop
+continues its current scheduler; SCM hosting, enrolled workers and UI cutover
+remain later work and plan 49 qualification is still pending.

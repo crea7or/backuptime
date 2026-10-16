@@ -11,7 +11,8 @@ param(
     [switch]$ServiceBoundariesOnly,
     [switch]$DomainOnly,
     [switch]$EngineOnly,
-    [switch]$CoordinatorOnly
+    [switch]$CoordinatorOnly,
+    [switch]$IpcOnly
 )
 $ErrorActionPreference = 'Stop'
 $focusedSuites = @()
@@ -26,6 +27,7 @@ if ($ServiceBoundariesOnly) { $focusedSuites += '--service-boundaries' }
 if ($DomainOnly) { $focusedSuites += '--domain' }
 if ($EngineOnly) { $focusedSuites += '--engine' }
 if ($CoordinatorOnly) { $focusedSuites += '--coordinator' }
+if ($IpcOnly) { $focusedSuites += '--ipc' }
 if ($focusedSuites.Count -gt 1) {
     throw 'Choose only one focused-only switch.'
 }
@@ -34,6 +36,11 @@ $repoPath = Split-Path $PSScriptRoot -Parent
 & (Join-Path $PSScriptRoot 'check-resources.ps1')
 & (Join-Path $PSScriptRoot 'build.ps1') -Configuration $Configuration -PlatformToolset $PlatformToolset
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+if ($IpcOnly -or $focusedSuites.Count -eq 0) {
+    & (Join-Path $PSScriptRoot 'test-ipc.ps1') -Configuration $Configuration -SkipBuild
+    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+}
+if ($IpcOnly) { exit 0 }
 if ($CoordinatorOnly -or $focusedSuites.Count -eq 0) {
     & (Join-Path $PSScriptRoot 'test-coordinator.ps1') -Configuration $Configuration -SkipBuild
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

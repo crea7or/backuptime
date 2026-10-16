@@ -1,0 +1,1109 @@
+#include "stdafx.h"
+
+#include <algorithm>
+#include <atomic>
+#include <chrono>
+#include <filesystem>
+#include <fstream>
+#include <future>
+#include <iostream>
+#include <set>
+#include <stdexcept>
+#include <thread>
+
+#include "../../service/ipc_pipe.h"
+#include "../../service/windows_identity.h"
+
+namespace {
+namespace ct = backup::contracts;
+namespace dm = backup::domain;
+namespace en = backup::engine;
+namespace sv = backup::service;
+using Object = picojson::object;
+using Array = picojson::array;
+using Value = picojson::value;
+using Command = ct::Command;
+using Status = ct::Status;
+const ct::CallerIdentity alice{"S-1-5-21-1001"}, bob{"S-1-5-21-1002"}, admin{"S-1-5-21-1003", true};
+size_t checks = 0;
+
+void Check(bool condition, const char* message) {
+  ++checks;
+  if (!condition)
+    throw std::runtime_error(message);
+}
+
+std::string Text(const Object& object, const char* name) {
+  return object.at(name).get<std::string>();
+}
+
+int64_t Number(const Object& object, const char* name) {
+  return object.at(name).get<int64_t>();
+}
+
+const Array& Items(const ct::Response& response) {
+  return response.body.at("items").get<Array>();
+}
+
+class Fixture {
+ public:
+
+  Fixture() {
+    wchar_t path[MAX_PATH] = {};
+    const auto relative = L"..\\..\\tests\\ipc-" + sv::Wide(sv::NewId());
+    Check(GetFullPathNameW(relative.c_str(), MAX_PATH, path, nullptr) > 0, "absolute fixture path");
+    root = path;
+    Check(CreateDirectoryW(root.c_str(), nullptr) != FALSE, "exclusive fixture");
+  }
+
+  ~Fixture() {
+    std::error_code ignored;
+    std::filesystem::remove_all(root, ignored);
+  }
+
+  std::wstring root;
+};
+
+sv::CoordinatorState Disk(const std::wstring& root) {
+  std::ifstream stream(root + L"\\state\\coordinator.json", std::ios::binary);
+  Check(stream.good(), "read fixture store");
+  std::string bytes{std::istreambuf_iterator<char>(stream), std::istreambuf_iterator<char>()};
+  sv::CoordinatorState state;
+  Check(sv::LoadState(bytes, &state), "valid persisted state");
+  return state;
+}
+
+Object Definition(const std::string& alias = "schedule") {
+  return {{"type", Value(int64_t{3})},
+          {"alias", Value(alias)},
+          {"active", Value(true)},
+          {"actions", Value(Array{Value(Object{{"type", Value(static_cast<int64_t>(dm::Kind::pause))}})})},
+          {"events", Value(Array{})}};
+}
+
+class Clock : public sv::Clock {
+ public:
+
+  int64_t Minute() override {
+    return 30000000;
+  }
+};
+
+struct Control {
+  bool done = false, cancelled = false;
+  size_t starts = 0;
+};
+
+class Worker : public sv::Worker {
+ public:
+
+  explicit Worker(std::shared_ptr<Control> control) : control_(std::move(control)) {
+  }
+
+  bool Start() override {
+    ++control_->starts;
+    return true;
+  }
+
+  bool Finished() const override {
+    return control_->done;
+  }
+
+  void Cancel() override {
+    control_->done = control_->cancelled = true;
+  }
+
+  en::JobResult Join() override {
+    Check(control_->done, "join after termination");
+    en::JobResult result;
+    result.cancelled = control_->cancelled;
+    result.error = ERROR_CANCELLED;
+    return result;
+  }
+
+ private:
+
+  std::shared_ptr<Control> control_;
+};
+
+class Host : public sv::WorkerHost {
+ public:
+
+  bool Ready(const std::string& owner) override {
+    if (on_ready)
+      on_ready();
+    return !blocked.count(owner);
+  }
+
+  std::unique_ptr<sv::Worker> Prepare(const sv::JobRecord&, const std::wstring&) override {
+    auto control = std::make_shared<Control>();
+    controls.push_back(control);
+    return std::make_unique<Worker>(control);
+  }
+
+  std::unique_ptr<sv::Worker> Recover(const sv::JobRecord&, const std::wstring&) override {
+    return {};
+  }
+
+  std::vector<std::shared_ptr<Control>> controls;
+  std::set<std::string> blocked;
+  std::function<void()> on_ready;
+};
+
+class Store : public sv::CoordinatorStore {
+ public:
+
+  explicit Store(const std::wstring& root, file_ops::Observer observer = {}) : CoordinatorStore(root, std::move(observer)) {
+  }
+
+  int failure = 0;
+
+ protected:
+
+  BOOL Write(HANDLE file, const void* bytes, DWORD size, DWORD* written) override {
+    if (failure == 1) {
+      SetLastError(ERROR_DISK_FULL);
+      return FALSE;
+    }
+    return CoordinatorStore::Write(file, bytes, size, written);
+  }
+
+  BOOL Flush(HANDLE file) override {
+    if (failure == 2) {
+      SetLastError(ERROR_WRITE_FAULT);
+      return FALSE;
+    }
+    return CoordinatorStore::Flush(file);
+  }
+};
+
+class Harness {
+ public:
+
+  explicit Harness(const std::wstring& root, file_ops::Observer observer = {})
+      : store(root, std::move(observer)), coordinator(store, host, clock, devices), dispatcher(coordinator, [&] {
+          return now;
+        }) {
+    Check(coordinator.Start(), "coordinator startup");
+  }
+
+  ~Harness() {
+    coordinator.Stop();
+  }
+
+  ct::Request Request(Command command, Object body = {}) {
+    if (ct::IsMutation(command))
+      body["epoch"] = Value(coordinator.RequestEpoch());
+    return {sv::NewId(), command, std::move(body)};
+  }
+
+  ct::Response Send(const ct::CallerIdentity& caller, const ct::Request& request) {
+    return dispatcher.Handle(caller, ct::Serialize(request));
+  }
+
+  ct::Response Call(const ct::CallerIdentity& caller, Command command, Object body = {}) {
+    return Send(caller, Request(command, std::move(body)));
+  }
+
+  ct::Response Create(const ct::CallerIdentity& caller, const std::string& alias = "schedule") {
+    auto response = Call(caller, Command::create, {{"definition", Value(Definition(alias))}});
+    Check(response.status == Status::ok, "create accepted");
+    return response;
+  }
+
+  std::string Add(const ct::CallerIdentity& caller) {
+    return Text(Create(caller).body, "id");
+  }
+
+  Store store;
+  Host host;
+  Clock clock;
+  sv::DeviceProvider devices;
+  sv::Coordinator coordinator;
+  uint64_t now = 0;
+  sv::IpcDispatcher dispatcher;
+};
+
+void TestProtocol() {
+  ct::Request request{sv::NewId(), Command::hello, {}}, parsed;
+  const auto bytes = ct::Serialize(request);
+  const auto frame = ct::Frame(bytes);
+  Check(ct::ParseRequest(bytes, &parsed) == Status::ok && parsed.request_id == request.request_id && parsed.command == Command::hello,
+        "protocol round trip");
+  ct::FrameDecoder decoder;
+  size_t consumed = 100;
+  Check(decoder.Feed(nullptr, 0, &consumed) == ct::FrameDecoder::Result::more && !consumed, "empty fragment safe");
+  for (size_t i = 0; i < frame.size(); ++i) {
+    const auto result = decoder.Feed(frame.data() + i, 1, &consumed);
+    Check(consumed == 1 && result == (i + 1 == frame.size() ? ct::FrameDecoder::Result::ready : ct::FrameDecoder::Result::more),
+          "one-byte fragments");
+  }
+  Check(decoder.Take() == bytes, "fragmented payload exact");
+  auto joined = frame;
+  joined.insert(joined.end(), frame.begin(), frame.end());
+  Check(decoder.Feed(joined.data(), joined.size(), &consumed) == ct::FrameDecoder::Result::ready && consumed == frame.size() &&
+            decoder.Take() == bytes,
+        "coalesced frames leave next frame");
+  Check(decoder.Feed(joined.data() + consumed, joined.size() - consumed, &consumed) == ct::FrameDecoder::Result::ready &&
+            decoder.Take() == bytes,
+        "second coalesced frame");
+  for (const auto& bad : std::vector<std::vector<uint8_t>>{{0, 0, 0, 0}, {1, 0, 16, 0}, {255, 255, 255, 255}}) {
+    ct::FrameDecoder invalid;
+    Check(invalid.Feed(bad.data(), bad.size(), &consumed) == ct::FrameDecoder::Result::invalid &&
+              invalid.Feed(frame.data(), frame.size(), &consumed) == ct::FrameDecoder::Result::invalid,
+          "invalid lengths sticky");
+  }
+  auto object = picojson::value();
+  Check(ct::ParseJson(bytes, &object), "strict JSON fixture");
+  auto changed = object.get<Object>();
+  changed["version"] = Value(int64_t{2});
+  Check(ct::ParseRequest(Value(changed).serialize(), &parsed) == Status::unsupported_version, "unsupported protocol version");
+  changed = object.get<Object>();
+  changed["command"] = Value(std::string("run_everything"));
+  Check(ct::ParseRequest(Value(changed).serialize(), &parsed) == Status::unknown_command, "unknown command");
+  changed = object.get<Object>();
+  changed["administrator"] = Value(true);
+  Check(ct::ParseRequest(Value(changed).serialize(), &parsed) == Status::invalid, "unknown envelope authority rejected");
+  for (const auto& invalid : std::vector<std::string>{"{\"a\":1,\"a\":2}",
+                                                      "{\"a\":1,\"\\u0061\":2}",
+                                                      "\"\\u0000\"",
+                                                      "\"\\ud800\"",
+                                                      "\"\\udc00\"",
+                                                      "\"\\ud800\\u0041\"",
+                                                      std::string("\"\xc0\x80\""),
+                                                      std::string("\"\xed\xa0\x80\""),
+                                                      bytes + "false",
+                                                      bytes + std::string(1, '\0')}) {
+    Check(!ct::ParseJson(invalid, &object), "invalid Unicode duplicate or trailing JSON rejected");
+  }
+  Check(!ct::ParseJson(std::string(17, '[') + "0" + std::string(17, ']'), &object), "depth ceiling");
+  Check(!ct::ParseJson("\"" + std::string(256 * 1024 + 1, 'a') + "\"", &object), "string ceiling");
+  std::string nodes = "[";
+  for (size_t i = 0; i < 65537; ++i) {
+    if (i)
+      nodes += ',';
+    nodes += '0';
+  }
+  nodes += ']';
+  Check(!ct::ParseJson(nodes, &object), "node ceiling");
+  Check(!ct::ParseJson(std::string(ct::kMaximumFrame + 1, ' '), &object), "frame parser ceiling");
+  Check(ct::ParseJson("\"\\ud83d\\ude00\"", &object), "valid surrogate pair");
+  for (int index = 0; index <= static_cast<int>(Command::export_configuration); ++index) {
+    request.command = static_cast<Command>(index);
+    Check(ct::ParseRequest(ct::Serialize(request), &parsed) == Status::ok && parsed.command == request.command, "all command codecs");
+  }
+  ct::Response response{request.request_id, Status::ok, {}}, response_copy;
+  Check(ct::ParseResponse(ct::Serialize(response), &response_copy) && response_copy.request_id == request.request_id, "response codec");
+  response.request_id = "forged";
+  Check(!ct::ParseResponse(ct::Serialize(response), &response_copy), "response correlation validation");
+  std::cout << "ipc strict protocol passed\n";
+}
+
+void TestOwnership() {
+  Fixture fixture;
+  Harness h(fixture.root);
+  const auto a = h.Add(alice), b = h.Add(bob);
+  const auto hello = h.Call(alice, Command::hello);
+  Check(hello.status == Status::ok && Text(hello.body, "owner_sid") == alice.sid && !hello.body.at("administrator").get<bool>(),
+        "hello reflects trusted caller");
+  Check(h.Call(alice, Command::hello, {{"owner_sid", Value(bob.sid)}}).status == Status::invalid, "hello spoof rejected");
+  const auto own = h.Call(alice, Command::get, {{"id", Value(a)}});
+  Check(own.status == Status::ok && Text(own.body.at("identity").get<Object>(), "owner_sid") == alice.sid, "own get");
+  Check(h.Call(alice, Command::get, {{"id", Value(b)}}).status == Status::not_found, "foreign get hidden");
+  Check(h.Call(admin, Command::get, {{"id", Value(b)}}).status == Status::ok, "administrator get");
+  for (Command command : {Command::list, Command::jobs, Command::logs, Command::export_configuration, Command::subscribe}) {
+    Check(h.Call(alice, command, {{"owner_sid", Value(bob.sid)}}).status == Status::not_found, "foreign collection scope hidden");
+    Check(h.Call(alice, command, {{"administrator", Value(true)}}).status == Status::invalid, "collection authority spoof rejected");
+  }
+  auto list = h.Call(alice, Command::list);
+  Check(list.status == Status::ok && Number(list.body, "count") == 1 && Items(list).size() == 1 &&
+            Text(Items(list)[0].get<Object>().at("identity").get<Object>(), "owner_sid") == alice.sid,
+        "own count and owner");
+  auto all = h.Call(admin, Command::list);
+  Check(all.status == Status::ok && Number(all.body, "count") == 2, "administrator all-owner count");
+  Check(h.Call(alice, Command::create_for_owner, {{"definition", Value(Definition())}, {"owner_sid", Value(bob.sid)}}).status ==
+            Status::not_found,
+        "ordinary owner assignment denied");
+  auto foreign = h.Call(admin, Command::create_for_owner, {{"definition", Value(Definition())}, {"owner_sid", Value(bob.sid)}});
+  Check(foreign.status == Status::ok && Text(foreign.body, "owner_sid") == bob.sid, "administrator owner assignment");
+  h.host.blocked.insert(bob.sid);
+  Check(h.Call(admin, Command::create_for_owner, {{"definition", Value(Definition())}, {"owner_sid", Value(bob.sid)}}).status ==
+            Status::unavailable,
+        "foreign unready owner fails closed");
+  h.host.blocked.clear();
+  h.host.on_ready = [&] {
+    Check(h.coordinator.Run(alice, a) == sv::CoordinatorResult::busy, "enrollment callback cannot reenter mutation");
+  };
+  Check(
+      h.Call(admin, Command::create_for_owner, {{"definition", Value(Definition())}, {"owner_sid", Value(bob.sid)}}).status == Status::ok &&
+          Disk(fixture.root).pending.empty(),
+      "foreign enrollment retains isolated receipt transaction");
+  h.host.on_ready = {};
+
+  auto ids = own.body.at("action_ids");
+  auto definition = own.body.at("definition").get<Object>();
+  definition["alias"] = Value(std::string("edited"));
+  Object update{{"id", Value(a)}, {"expected_revision", Value(int64_t{1})}, {"definition", Value(definition)}, {"action_ids", ids}};
+  auto changed = h.Call(alice, Command::update, update);
+  Check(changed.status == Status::ok && Number(changed.body, "revision") == 2, "revision update");
+  Check(h.Call(alice, Command::update, update).status == Status::conflict, "stale revision conflict");
+  update["id"] = Value(b);
+  Check(h.Call(alice, Command::update, update).status == Status::not_found, "foreign update denied");
+  update["id"] = Value(a);
+  update["expected_revision"] = Value(int64_t{2});
+  update["action_ids"] = Value(Array{Value(sv::NewId())});
+  Check(h.Call(alice, Command::update, update).status == Status::invalid, "foreign action identity denied");
+  update["action_ids"] = Value(Array{Value(std::string())});
+  Check(h.Call(alice, Command::update, update).status == Status::ok, "new action identity assigned by server");
+  Check(h.Call(alice, Command::run, {{"id", Value(b)}}).status == Status::not_found, "foreign run denied");
+  Check(h.Call(alice, Command::remove, {{"id", Value(b)}, {"expected_revision", Value(int64_t{1})}}).status == Status::not_found,
+        "foreign delete denied");
+  Check(h.Call(alice, Command::run, {{"id", Value(a)}}).status == Status::ok &&
+            h.Call(bob, Command::run, {{"id", Value(b)}}).status == Status::ok && h.coordinator.Pump(),
+        "owner runs admitted");
+  auto jobs = h.coordinator.Jobs(bob);
+  Check(jobs.size() == 1, "bob job fixture");
+  const auto job = jobs[0].job_id;
+  Check(h.Call(alice, Command::get_job, {{"id", Value(job)}}).status == Status::not_found &&
+            h.Call(alice, Command::cancel, {{"id", Value(job)}}).status == Status::not_found,
+        "foreign job read/cancel denied");
+  auto own_jobs = h.Call(alice, Command::jobs);
+  Check(own_jobs.status == Status::ok && Number(own_jobs.body, "count") == 1, "owner job count isolation");
+  Check(h.Call(bob, Command::get_job, {{"id", Value(job)}}).status == Status::ok &&
+            h.Call(admin, Command::cancel, {{"id", Value(job)}}).status == Status::ok,
+        "administrator cancellation");
+  Check(h.Call(alice, Command::remove, {{"id", Value(a)}, {"expected_revision", Value(int64_t{1})}}).status == Status::conflict,
+        "stale removal");
+  Check(h.Call(alice, Command::remove, {{"id", Value(a)}, {"expected_revision", Value(int64_t{3})}}).status == Status::ok, "owner removal");
+  auto logs = h.Call(alice, Command::logs);
+  Check(logs.status == Status::ok && !Items(logs).empty(), "owner log available");
+  for (const auto& log : Items(logs))
+    Check(Text(log.get<Object>(), "owner_sid") == alice.sid, "all log rows owner scoped");
+  for (int index = 0; index <= static_cast<int>(Command::export_configuration); ++index) {
+    auto request = h.Request(static_cast<Command>(index));
+    request.body["caller"] = Value(bob.sid);
+    Check(h.Send(alice, request).status == Status::invalid, "all commands reject unknown identity field");
+  }
+  Check(h.Call({"invalid", true}, Command::list).status == Status::not_found, "invalid trusted identity rejected");
+  std::cout << "ipc every-command ownership and revisions passed\n";
+}
+
+void TestSnapshotsAndSubscriptions() {
+  Fixture fixture;
+  Harness h(fixture.root);
+  h.Add(alice);
+  h.Add(alice);
+  h.Add(bob);
+  auto page = h.Call(alice, Command::list, {{"limit", Value(int64_t{1})}});
+  Check(page.status == Status::ok && Number(page.body, "count") == 2 && Items(page).size() == 1 && !page.body.at("done").get<bool>(),
+        "first bounded page");
+  const auto token = Text(page.body, "cursor");
+  Object next{{"cursor", Value(token)}, {"offset", Value(int64_t{1})}, {"limit", Value(int64_t{1})}};
+  h.Add(alice);
+  auto second = h.Call(alice, Command::list, next), repeat = h.Call(alice, Command::list, next);
+  Check(second.status == Status::ok && Number(second.body, "count") == 2 && second.body.at("done").get<bool>() &&
+            Value(Items(second)).serialize() == Value(Items(repeat)).serialize() &&
+            Items(second)[0].serialize() != Items(page)[0].serialize(),
+        "captured page stable and retryable");
+  Check(h.Call(bob, Command::list, next).status == Status::cursor_expired &&
+            h.Call({alice.sid, true}, Command::list, next).status == Status::cursor_expired,
+        "page caller and privilege binding");
+  Check(h.Call(alice, Command::jobs, next).status == Status::cursor_expired, "page command binding");
+  next["owner_sid"] = Value(alice.sid);
+  Check(h.Call(alice, Command::list, next).status == Status::cursor_expired, "page filter binding");
+  next.erase("owner_sid");
+  next["offset"] = Value(int64_t{9});
+  Check(h.Call(alice, Command::list, next).status == Status::invalid, "out of range page offset");
+  h.now = 30001;
+  Check(h.Call(alice, Command::list, next).status == Status::cursor_expired, "snapshot expiry");
+
+  const std::string unicode = sv::Utf8(L"\x0444\x0430\x0439\x043b-\xd83d\xde00");
+  h.Create(alice, unicode);
+  auto chunk = h.Call(alice, Command::export_configuration, {{"limit", Value(int64_t{37})}});
+  Check(chunk.status == Status::ok, "export first chunk");
+  std::string exported;
+  const auto export_token = Text(chunk.body, "cursor");
+  for (size_t iteration = 0;; ++iteration) {
+    Check(iteration < 1000 && chunk.status == Status::ok, "bounded export");
+    const auto part = Text(chunk.body, "chunk");
+    Value parsed;
+    Check(ct::ParseJson(Value(part).serialize(), &parsed), "export chunk valid Unicode");
+    exported += part;
+    if (chunk.body.at("done").get<bool>()) {
+      Check(exported.size() == static_cast<size_t>(Number(chunk.body, "total_bytes")), "export byte count");
+      break;
+    }
+    chunk = h.Call(alice,
+                   Command::export_configuration,
+                   {{"cursor", Value(export_token)}, {"offset", chunk.body.at("next_offset")}, {"limit", Value(int64_t{37})}});
+  }
+  Value parsed;
+  Check(ct::ParseJson(exported, &parsed) && parsed.is<Array>() && parsed.get<Array>().size() == 4 &&
+            exported.find(unicode) != std::string::npos && exported.find(bob.sid) == std::string::npos,
+        "export owner isolation and contents");
+  auto initial = h.Call(alice, Command::subscribe);
+  Check(initial.status == Status::ok && Items(initial).empty(), "subscription baseline");
+  const auto sub = Text(initial.body, "cursor");
+  const auto before = h.coordinator.Journal(alice).owners.at(alice.sid).sequence;
+  h.Add(bob);
+  auto quiet = h.Call(alice, Command::subscribe, {{"cursor", Value(sub)}});
+  Check(quiet.status == Status::ok && Items(quiet).empty() && Text(quiet.body, "cursor") == sub && Number(quiet.body, "count") == 0,
+        "foreign change produces no count or notification");
+  h.Add(alice);
+  auto update = h.Call(alice, Command::subscribe, {{"cursor", Value(sub)}}),
+       again = h.Call(alice, Command::subscribe, {{"cursor", Value(sub)}});
+  Check(update.status == Status::ok && Items(update).size() == 1 && Value(Items(update)).serialize() == Value(Items(again)).serialize() &&
+            Number(Items(update)[0].get<Object>(), "sequence") == static_cast<int64_t>(before + 1),
+        "lost poll response replays owner-local sequence");
+  Check(h.Call(bob, Command::subscribe, {{"cursor", Value(sub)}}).status == Status::cursor_expired &&
+            h.Call({alice.sid, true}, Command::subscribe, {{"cursor", Value(sub)}}).status == Status::cursor_expired,
+        "subscription authority binding");
+  sv::IpcDispatcher restarted(h.coordinator);
+  Check(restarted.Handle(alice, ct::Serialize(h.Request(Command::subscribe, {{"cursor", Value(sub)}}))).status == Status::cursor_expired,
+        "restart requires fresh cursor");
+  // Advance one owner's journal beyond retention without filling schedules.
+  for (size_t i = 0; i < 65; ++i)
+    Check(h.Call(alice, Command::run, {{"id", Value(sv::NewId())}}).status == Status::not_found, "journal retention fixture");
+  Check(h.Call(alice, Command::subscribe, {{"cursor", Value(sub)}}).status == Status::cursor_expired,
+        "subscription retention gap explicit");
+  h.now += 30001;
+  Check(h.Call(alice, Command::subscribe, {{"cursor", Value(sub)}}).status == Status::cursor_expired, "subscription deadline");
+  for (size_t i = 0; i < 4; ++i)
+    Check(h.Call(alice, Command::list).status == Status::ok, "snapshot quota fixture");
+  Check(h.Call(alice, Command::list).status == Status::busy, "snapshot quota bounded");
+  std::cout << "ipc stable paging export and owner-local reconnect cursors passed\n";
+}
+
+void TestDurableReplay() {
+  Fixture fixture;
+  ct::Request create, run, edit, remove, cancel;
+  std::string id, job;
+  size_t receipts = 0;
+  {
+    Harness h(fixture.root);
+    create = h.Request(Command::create, {{"definition", Value(Definition())}});
+    const auto response = h.Send(alice, create);
+    Check(response.status == Status::ok, "create receipt fixture");
+    id = Text(response.body, "id");
+    Check(Value(h.Send(alice, create).body).serialize() == Value(response.body).serialize() && h.coordinator.Schedules(alice).size() == 1,
+          "duplicate create exact ID no clone");
+    const auto independent = h.Send(bob, create);
+    Check(independent.status == Status::ok && Text(independent.body, "id") != id, "request IDs scoped to actor");
+    auto changed = create;
+    changed.body["definition"] = Value(Definition("different"));
+    Check(h.Send(alice, changed).status == Status::request_mismatch, "changed body cannot reuse request ID");
+    run = h.Request(Command::run, {{"id", Value(id)}});
+    Check(h.Send(alice, run).status == Status::ok && h.Send(alice, run).status == Status::ok && Disk(fixture.root).pending.size() == 1,
+          "duplicate run one durable trigger");
+    const auto own = h.Call(alice, Command::get, {{"id", Value(id)}});
+    auto definition = own.body.at("definition").get<Object>();
+    definition["alias"] = Value(std::string("revision two"));
+    edit = h.Request(Command::update,
+                     {{"id", Value(id)},
+                      {"definition", Value(definition)},
+                      {"action_ids", own.body.at("action_ids")},
+                      {"expected_revision", Value(int64_t{1})}});
+    Check(h.Send(alice, edit).status == Status::ok && h.Send(alice, edit).status == Status::ok &&
+              h.coordinator.Schedules(alice)[0].identity().revision == 2,
+          "update retry preserves one revision");
+    // Editing removes the previous pending trigger. A distinct run creates the
+    // current revision's job; retrying the older run must never recreate it.
+    Check(h.coordinator.Pump() && h.host.controls.empty(), "stale pending removed by edit");
+    Check(h.Send(alice, run).status == Status::ok && Disk(fixture.root).pending.empty(), "old successful run not reapplied");
+    auto latest = h.Request(Command::run, {{"id", Value(id)}});
+    Check(h.Send(alice, latest).status == Status::ok && h.coordinator.Pump(), "job fixture");
+    job = h.coordinator.Jobs(alice)[0].job_id;
+    cancel = h.Request(Command::cancel, {{"id", Value(job)}});
+    Check(h.Send(alice, cancel).status == Status::ok && h.Send(alice, cancel).status == Status::ok && h.host.controls[0]->cancelled &&
+              h.coordinator.Pump(),
+          "cancel retry durable and terminal");
+    remove = h.Request(Command::remove, {{"id", Value(id)}, {"expected_revision", Value(int64_t{2})}});
+    Check(
+        h.Send(alice, remove).status == Status::ok && h.Send(alice, remove).status == Status::ok && h.coordinator.Schedules(alice).empty(),
+        "delete response survives missing target");
+    receipts = Disk(fixture.root).receipts.size();
+  }
+  {
+    Harness h(fixture.root);
+    for (const auto& request : {create, run, edit, remove, cancel})
+      Check(h.Send(alice, request).status == Status::ok, "restart replays persisted response");
+    Check(h.coordinator.Schedules(alice).empty() && Disk(fixture.root).pending.empty() && Disk(fixture.root).receipts.size() == receipts &&
+              h.coordinator.Pump() && h.host.controls.empty(),
+          "reconnect retry never repeats completed effects");
+    auto expired = create;
+    expired.request_id = sv::NewId();
+    expired.body["epoch"] = Value(sv::NewId());
+    Check(h.Send(alice, expired).status == Status::request_expired && h.coordinator.Schedules(alice).empty(), "unknown epoch cannot apply");
+    auto admin_create = h.Request(Command::create_for_owner, {{"definition", Value(Definition())}, {"owner_sid", Value(bob.sid)}});
+    Check(h.Send(admin, admin_create).status == Status::ok && h.Send({admin.sid, false}, admin_create).status == Status::not_found,
+          "cached admin response inaccessible after downgrade");
+  }
+  std::cout << "ipc atomic durable mutation replay passed\n";
+}
+
+void TestFaultsAndLedger() {
+  for (int failure : {1, 2}) {
+    Fixture fixture;
+    ct::Request request;
+    {
+      Harness h(fixture.root);
+      h.Add(alice);
+      request = h.Request(Command::run, {{"id", Value(h.coordinator.Schedules(alice)[0].identity().schedule_id)}});
+      const auto before = Disk(fixture.root);
+      h.store.failure = failure;
+      Check(h.Send(alice, request).status == Status::unavailable && Disk(fixture.root).pending.empty() &&
+                Disk(fixture.root).receipts.size() == before.receipts.size(),
+            "failed publication has no intent or receipt");
+      h.store.failure = 0;
+      Check(h.Send(alice, request).status == Status::ok && Disk(fixture.root).pending.size() == 1,
+            "same request safe after precommit failure");
+    }
+  }
+  Fixture fixture;
+  bool fail = false;
+  ct::Request request;
+  std::string id;
+  {
+    Harness h(fixture.root, [&](file_ops::Checkpoint point, const std::wstring&) {
+      if (fail && point == file_ops::Checkpoint::output_published)
+        throw std::runtime_error("lost publication result");
+    });
+    id = h.Add(alice);
+    request = h.Request(Command::run, {{"id", Value(id)}});
+    fail = true;
+    Check(h.Send(alice, request).status == Status::unavailable && !h.coordinator.running(), "uncertain publication closes admission");
+    const auto state = Disk(fixture.root);
+    Check(state.pending.size() == 1 && state.receipts.back().key.request_id == request.request_id,
+          "committed receipt and intent retained together");
+    fail = false;
+  }
+  {
+    Harness h(fixture.root);
+    Check(h.Send(alice, request).status == Status::ok && Disk(fixture.root).pending.size() == 1,
+          "lost result reconciled without duplicate");
+    auto state = Disk(fixture.root);
+    std::string json;
+    Check(sv::SaveState(state, &json), "ledger roundtrip fixture");
+    for (int alteration = 0; alteration < 8; ++alteration) {
+      auto broken = state;
+      if (alteration == 0)
+        broken.receipts[0].key.digest = "bad";
+      if (alteration == 1)
+        broken.receipts.push_back(broken.receipts[0]);
+      if (alteration == 2)
+        broken.receipts[0].key.epoch = sv::NewId();
+      if (alteration == 3)
+        broken.changes[0].sequence = 0;
+      if (alteration == 4)
+        broken.receipts[0].reply["caller"] = Value(alice.sid);
+      if (alteration == 5)
+        broken.receipts[0].status = Status::request_expired;
+      if (alteration == 6)
+        broken.receipts[0].reply["id"] = Value(sv::NewId());
+      if (alteration == 7)
+        broken.receipts[0].owner_sid = bob.sid;
+      std::string bytes;
+      sv::CoordinatorState rejected;
+      Check(sv::SaveState(broken, &bytes) && !sv::LoadState(bytes, &rejected), "malformed ledger fails validation");
+    }
+    // Legacy schema one loads, then upgrades under the same atomic publication.
+    Value legacy;
+    Check(ct::ParseJson(json, &legacy), "legacy fixture parse");
+    auto object = legacy.get<Object>();
+    object.erase("ipc");
+    object["schema_version"] = Value(int64_t{1});
+    sv::CoordinatorState migrated;
+    Check(sv::LoadState(Value(object).serialize(), &migrated) && migrated.request_epoch.empty(), "legacy state remains readable");
+  }
+  Fixture legacy_fixture;
+  {
+    sv::CoordinatorState state;
+    std::string bytes;
+    Check(sv::SaveState(state, &bytes), "startup migration fixture");
+    Value value;
+    Check(ct::ParseJson(bytes, &value), "startup migration JSON");
+    auto old = value.get<Object>();
+    old.erase("ipc");
+    old["schema_version"] = Value(int64_t{1});
+    Check(CreateDirectoryW((legacy_fixture.root + L"\\state").c_str(), nullptr) != FALSE, "legacy state directory");
+    std::ofstream output(legacy_fixture.root + L"\\state\\coordinator.json", std::ios::binary);
+    output << Value(old).serialize();
+    output.close();
+    Check(!output.fail(), "legacy state seed");
+  }
+  {
+    Harness migrated(legacy_fixture.root);
+    Check(ct::IsStableId(migrated.coordinator.RequestEpoch()) &&
+              Disk(legacy_fixture.root).request_epoch == migrated.coordinator.RequestEpoch() && migrated.host.controls.empty(),
+          "startup atomically upgrades legacy epoch without launching effects");
+  }
+  // Capacity rotation is a single durable operation which never applies the
+  // triggering command. Seed receipts rather than making 1024 disk commits.
+  Fixture full;
+  {
+    Store seed(full.root);
+    sv::CoordinatorState state;
+    Check(seed.Open(&state), "capacity seed open");
+    for (size_t i = 0; i < sv::kMaximumReceipts; ++i) {
+      sv::MutationReceipt receipt;
+      receipt.key = {sv::NewId(), state.request_epoch, std::string(64, 'a')};
+      receipt.actor_sid = receipt.owner_sid = alice.sid;
+      receipt.command = Command::run;
+      receipt.status = Status::not_found;
+      state.receipts.push_back(receipt);
+    }
+    Check(seed.Commit(state).success, "capacity seed persist");
+  }
+  {
+    Harness h(full.root);
+    const auto previous = h.coordinator.RequestEpoch();
+    const auto create = h.Request(Command::create, {{"definition", Value(Definition())}});
+    Check(h.Send(alice, create).status == Status::request_expired && h.coordinator.RequestEpoch() != previous &&
+              h.coordinator.Schedules(alice).empty() && Disk(full.root).receipts.empty(),
+          "capacity rotation never applies ambiguous request");
+    Check(h.Send(alice, create).status == Status::request_expired, "retired request never replayed");
+    h.Add(alice);
+  }
+  std::cout << "ipc publication faults ledger validation and bounded epochs passed\n";
+}
+
+ct::CallerIdentity Current() {
+  HANDLE token = nullptr;
+  Check(OpenProcessToken(GetCurrentProcess(), TOKEN_QUERY | TOKEN_DUPLICATE, &token) != FALSE, "current token");
+  ct::CallerIdentity caller;
+  DWORD error = 0;
+  const bool result = sv::ReadTokenIdentity(token, &caller, &error);
+  CloseHandle(token);
+  Check(result, "current token identity");
+  return caller;
+}
+
+sv::PipeOptions Options(const ct::CallerIdentity& caller) {
+  sv::PipeOptions options;
+  options.name = L"\\\\.\\pipe\\BackUpTimeTest-" + sv::Wide(sv::NewId());
+  options.broker_sid = caller.sid;
+  options.client_sid = caller.sid == bob.sid ? alice.sid : bob.sid;
+  options.timeout_ms = 1000;
+  return options;
+}
+
+template <typename T>
+T Drive(std::future<T>& task, sv::PipeServer& server, sv::IpcDispatcher& dispatcher) {
+  const auto until = GetTickCount64() + 5000;
+  while (task.wait_for(std::chrono::milliseconds(1)) != std::future_status::ready && GetTickCount64() < until)
+    server.Poll(dispatcher);
+  const bool ready = task.wait_for(std::chrono::milliseconds(0)) == std::future_status::ready;
+  if (!ready)
+    server.Stop();
+  Check(ready, "bounded native request");
+  return task.get();
+}
+
+void TestNativePipe() {
+  Fixture fixture;
+  Harness h(fixture.root);
+  const auto caller = Current();
+  const auto options = Options(caller);
+  sv::PipeServer server;
+  DWORD error = 0;
+  Check(server.Start(options, &error), "native pipe start");
+  sv::PipeServer squatter;
+  Check(!squatter.Start(options, &error) && error != ERROR_SUCCESS, "exclusive first instance rejects existing server");
+  sv::PipeClient client({L"", GetCurrentProcess()});
+  ct::Response response;
+  auto request = h.Request(Command::hello);
+  auto operation = std::async(std::launch::async, [&] {
+    return client.Call(options.name, request, &response, 2000, nullptr, &error);
+  });
+  Check(Drive(operation, server, h.dispatcher) && response.status == Status::ok && Text(response.body, "owner_sid") == caller.sid &&
+            response.body.at("administrator").get<bool>() == caller.elevated_administrator,
+        "native authenticated hello");
+  // Every command uses a new authenticated connection. A retried create over a
+  // disconnected pipe returns exactly the committed ID.
+  request = h.Request(Command::create, {{"definition", Value(Definition())}});
+  auto create = std::async(std::launch::async, [&] {
+    return client.Call(options.name, request, &response, 2000, nullptr, &error);
+  });
+  Check(Drive(create, server, h.dispatcher) && response.status == Status::ok, "native create");
+  const auto id = Text(response.body, "id");
+  auto retry = std::async(std::launch::async, [&] {
+    return client.Call(options.name, request, &response, 2000, nullptr, &error);
+  });
+  Check(Drive(retry, server, h.dispatcher) && Text(response.body, "id") == id && h.coordinator.Schedules(caller).size() == 1,
+        "native reconnect dedup");
+  HANDLE thread_token = nullptr;
+  Check(!OpenThreadToken(GetCurrentThread(), TOKEN_QUERY, TRUE, &thread_token) && GetLastError() == ERROR_NO_TOKEN,
+        "coordinator never impersonated");
+  std::atomic_bool cancelled{true};
+  response = {};
+  error = 0;
+  Check(!client.Call(options.name, h.Request(Command::hello), &response, 2000, &cancelled, &error) && error == ERROR_OPERATION_ABORTED,
+        "cancel before connection");
+  sv::PipeClient untrusted({});
+  Check(!untrusted.Call(options.name, h.Request(Command::hello), &response, 1000, nullptr, &error) && error == ERROR_INVALID_PARAMETER,
+        "server trust mandatory");
+  sv::PipeClient missing({L"BackUpTimeNonexistent-" + sv::Wide(sv::NewId()), nullptr});
+  Check(!missing.Call(options.name, h.Request(Command::hello), &response, 1000, nullptr, &error) && server.Queued() == 0,
+        "SCM service verification fails before sending bytes");
+  // An authenticated but unserved request times out; it must be discarded
+  // before a later Poll can perform its mutation.
+  const auto before = h.coordinator.Schedules(caller).size();
+  auto queued = h.Request(Command::create, {{"definition", Value(Definition())}});
+  error = 0;
+  Check(!client.Call(options.name, queued, &response, 150, nullptr, &error) && error == ERROR_TIMEOUT, "client read deadline");
+  std::this_thread::sleep_for(std::chrono::milliseconds(1050));
+  server.Poll(h.dispatcher);
+  Check(h.coordinator.Schedules(caller).size() == before, "expired queued request never dispatched");
+  auto pending = std::async(std::launch::async, [&] {
+    DWORD native_error = 0;
+    ct::Response reply;
+    return client.Call(options.name, h.Request(Command::hello), &reply, 2000, nullptr, &native_error);
+  });
+  const auto until = GetTickCount64() + 1000;
+  while (!server.Queued() && GetTickCount64() < until)
+    std::this_thread::sleep_for(std::chrono::milliseconds(1));
+  Check(server.Queued() == 1, "shutdown queued fixture");
+  const auto start = GetTickCount64();
+  server.Stop();
+  Check(GetTickCount64() - start < 1000 && !pending.get(), "shutdown cancels connects reads and queued waits");
+  Check(server.Start(options, &error), "server restart same endpoint");
+  server.Stop();
+  auto invalid = options;
+  invalid.name = L"\\\\remote\\pipe\\BackUpTime";
+  Check(!server.Start(invalid, &error) && error == ERROR_INVALID_PARAMETER, "remote names rejected");
+  invalid = options;
+  invalid.connections = 9;
+  Check(!server.Start(invalid, &error), "connection resource ceiling");
+  std::cout << "ipc native authentication reconnect timeout and shutdown passed\n";
+}
+
+void TestSlowAndFragmentedPipe() {
+  Fixture fixture;
+  Harness h(fixture.root);
+  const auto options = Options(Current());
+  sv::PipeServer server;
+  DWORD error = 0;
+  Check(server.Start(options, &error), "fragment server");
+  // Synchronous disposable raw peer deliberately sends one header byte, holding
+  // one server instance in a partial read. Another client must remain usable.
+  HANDLE raw = CreateFileW(options.name.c_str(), GENERIC_READ | GENERIC_WRITE, 0, nullptr, OPEN_EXISTING, 0, nullptr);
+  Check(raw != INVALID_HANDLE_VALUE, "raw slow peer");
+  BYTE first = 100;
+  DWORD written = 0;
+  Check(WriteFile(raw, &first, 1, &written, nullptr) && written == 1, "partial header fixture");
+  sv::PipeClient client({L"", GetCurrentProcess()});
+  ct::Response response;
+  auto request = h.Request(Command::hello);
+  auto call = std::async(std::launch::async, [&] {
+    return client.Call(options.name, request, &response, 2000, nullptr, &error);
+  });
+  Check(Drive(call, server, h.dispatcher) && response.status == Status::ok, "slow peer does not block another client");
+  CloseHandle(raw);
+  // Exercise full frame fragmentation on the native byte pipe.
+  raw = CreateFileW(options.name.c_str(), GENERIC_READ | GENERIC_WRITE, 0, nullptr, OPEN_EXISTING, 0, nullptr);
+  Check(raw != INVALID_HANDLE_VALUE, "raw fragmented peer");
+  const auto frame = ct::Frame(ct::Serialize(request));
+  auto fragmented = std::async(std::launch::async, [raw, frame] {
+    for (size_t offset = 0; offset < frame.size();) {
+      const DWORD size = static_cast<DWORD>(std::min<size_t>(7, frame.size() - offset));
+      DWORD transferred = 0;
+      if (!WriteFile(raw, frame.data() + offset, size, &transferred, nullptr) || !transferred)
+        return std::string();
+      offset += transferred;
+    }
+    ct::FrameDecoder decoder;
+    std::string reply;
+    for (;;) {
+      BYTE byte = 0;
+      DWORD read = 0;
+      size_t consumed = 0;
+      if (!ReadFile(raw, &byte, 1, &read, nullptr) || read != 1)
+        break;
+      if (decoder.Feed(&byte, 1, &consumed) == ct::FrameDecoder::Result::ready) {
+        reply = decoder.Take();
+        break;
+      }
+    }
+    CloseHandle(raw);
+    return reply;
+  });
+  const auto bytes = Drive(fragmented, server, h.dispatcher);
+  Check(ct::ParseResponse(bytes, &response) && response.status == Status::ok && response.request_id == request.request_id,
+        "native fragmented frame response");
+  // Bad lengths disconnect without dispatching any command.
+  raw = CreateFileW(options.name.c_str(), GENERIC_READ | GENERIC_WRITE, 0, nullptr, OPEN_EXISTING, 0, nullptr);
+  Check(raw != INVALID_HANDLE_VALUE, "oversized peer");
+  const BYTE bad[4] = {1, 0, 16, 0};
+  Check(WriteFile(raw, bad, sizeof(bad), &written, nullptr) != FALSE, "oversized write");
+  auto invalid = std::async(std::launch::async, [raw] {
+    BYTE byte = 0;
+    DWORD read = 0;
+    const bool closed = !ReadFile(raw, &byte, 1, &read, nullptr) || !read;
+    CloseHandle(raw);
+    return closed;
+  });
+  Check(Drive(invalid, server, h.dispatcher) && !server.Queued(), "oversized native frame rejected before dispatch");
+  const auto start = GetTickCount64();
+  server.Stop();
+  Check(GetTickCount64() - start < 1000, "pending connect cancellation");
+  std::cout << "ipc native fragmented frames and slow-client isolation passed\n";
+}
+
+class Child {
+ public:
+
+  Child() {
+    wchar_t executable[MAX_PATH] = {};
+    Check(GetModuleFileNameW(nullptr, executable, MAX_PATH) != 0, "child image");
+    std::wstring command = L"\"" + std::wstring(executable) + L"\" --hold";
+    STARTUPINFOW startup = {};
+    startup.cb = sizeof(startup);
+    PROCESS_INFORMATION process = {};
+    Check(CreateProcessW(executable, command.data(), nullptr, nullptr, FALSE, CREATE_NO_WINDOW, nullptr, nullptr, &startup, &process),
+          "owned idle child");
+    CloseHandle(process.hThread);
+    process_ = process.hProcess;
+  }
+
+  ~Child() {
+    TerminateProcess(process_, 0);
+    WaitForSingleObject(process_, 5000);
+    CloseHandle(process_);
+  }
+
+  HANDLE get() const {
+    return process_;
+  }
+
+ private:
+
+  HANDLE process_ = nullptr;
+};
+
+std::string RawReply(HANDLE raw) {
+  ct::FrameDecoder decoder;
+  for (;;) {
+    BYTE bytes[4096] = {};
+    DWORD read = 0;
+    size_t consumed = 0;
+    if (!ReadFile(raw, bytes, sizeof(bytes), &read, nullptr) || !read)
+      return {};
+    if (decoder.Feed(bytes, read, &consumed) == ct::FrameDecoder::Result::ready)
+      return decoder.Take();
+  }
+}
+
+class RawPeer {
+ public:
+
+  explicit RawPeer(const std::wstring& name) {
+    pipe_ = CreateFileW(name.c_str(), GENERIC_READ | GENERIC_WRITE, 0, nullptr, OPEN_EXISTING, 0, nullptr);
+    Check(pipe_ != INVALID_HANDLE_VALUE, "raw peer connect");
+  }
+
+  ~RawPeer() {
+    if (pipe_ != INVALID_HANDLE_VALUE)
+      CloseHandle(pipe_);
+  }
+
+  HANDLE get() const {
+    return pipe_;
+  }
+
+  void Send(const ct::Request& request) {
+    const auto frame = ct::Frame(ct::Serialize(request));
+    DWORD written = 0;
+    Check(WriteFile(pipe_, frame.data(), static_cast<DWORD>(frame.size()), &written, nullptr) && written == frame.size(), "raw peer frame");
+  }
+
+ private:
+
+  HANDLE pipe_ = INVALID_HANDLE_VALUE;
+};
+
+void WaitQueued(sv::PipeServer& server) {
+  const auto until = GetTickCount64() + 1000;
+  while (!server.Queued() && GetTickCount64() < until)
+    std::this_thread::sleep_for(std::chrono::milliseconds(1));
+  Check(server.Queued() == 1, "one queued native request");
+}
+
+void TestBackpressureAndTrust() {
+  Fixture fixture;
+  Harness h(fixture.root);
+  auto options = Options(Current());
+  options.queued_requests = 1;
+  sv::PipeServer server;
+  DWORD error = 0;
+  Check(server.Start(options, &error), "bounded queue server");
+  Child child;
+  sv::PipeClient wrong({L"", child.get()});
+  ct::Response reply;
+  Check(!wrong.Call(options.name, h.Request(Command::hello), &reply, 1000, nullptr, &error) && error == ERROR_ACCESS_DENIED &&
+            !server.Queued(),
+        "wrong pinned server process rejected before sending bytes");
+  sv::PipeClient ambiguous({L"both", GetCurrentProcess()});
+  Check(!ambiguous.Call(options.name, h.Request(Command::hello), &reply, 1000, nullptr, &error) && error == ERROR_INVALID_PARAMETER,
+        "ambiguous trust sources rejected");
+  {
+    RawPeer first(options.name);
+    first.Send(h.Request(Command::hello));
+    WaitQueued(server);
+    RawPeer second(options.name);
+    second.Send(h.Request(Command::hello));
+    auto busy = std::async(std::launch::async, [&] {
+      return RawReply(second.get());
+    });
+    const bool ready = busy.wait_for(std::chrono::milliseconds(700)) == std::future_status::ready;
+    if (!ready)
+      server.Stop();
+    Check(ready && ct::ParseResponse(busy.get(), &reply) && reply.status == Status::busy && server.Queued() == 1,
+          "full queue responds busy without coordinator dispatch");
+    Check(server.Poll(h.dispatcher) == 1, "coordinator bounded drain");
+    auto response = std::async(std::launch::async, [&] {
+      return RawReply(first.get());
+    });
+    Check(ct::ParseResponse(Drive(response, server, h.dispatcher), &reply) && reply.status == Status::ok,
+          "queued peer completes after drain");
+  }
+  // Abandoned envelopes still count toward Poll's batch budget; a stream of
+  // disconnects must not monopolize the coordinator loop.
+  server.Stop();
+  options.queued_requests = 16;
+  Check(server.Start(options, &error), "poll budget server");
+  {
+    RawPeer abandoned(options.name);
+    abandoned.Send(h.Request(Command::hello));
+    WaitQueued(server);
+  }
+  std::this_thread::sleep_for(std::chrono::milliseconds(80));
+  {
+    RawPeer valid(options.name);
+    valid.Send(h.Request(Command::hello));
+    const auto until = GetTickCount64() + 1000;
+    while (server.Queued() != 2 && GetTickCount64() < until)
+      std::this_thread::sleep_for(std::chrono::milliseconds(1));
+    Check(server.Queued() == 2 && server.Poll(h.dispatcher, 1) == 0 && server.Queued() == 1,
+          "abandoned request consumes exactly one poll budget slot");
+    Check(server.Poll(h.dispatcher, 1) == 1, "valid request waits for next batch");
+    auto result = std::async(std::launch::async, [&] {
+      return RawReply(valid.get());
+    });
+    Check(ct::ParseResponse(Drive(result, server, h.dispatcher), &reply) && reply.status == Status::ok, "budget preserves next request");
+  }
+  // A cancellation closes the connection. The transport observes it while
+  // queued and discards the envelope; no delayed mutation enters the scheduler.
+  std::atomic_bool cancelled{false};
+  sv::PipeClient client({L"", GetCurrentProcess()});
+  auto request = h.Request(Command::create, {{"definition", Value(Definition())}});
+  auto cancellation = std::async(std::launch::async, [&] {
+    return client.Call(options.name, request, &reply, 2000, &cancelled, &error);
+  });
+  WaitQueued(server);
+  cancelled.store(true);
+  Check(!cancellation.get() && error == ERROR_OPERATION_ABORTED, "in-flight client cancellation");
+  std::this_thread::sleep_for(std::chrono::milliseconds(80));
+  server.Poll(h.dispatcher);
+  Check(h.coordinator.Schedules(Current()).empty(), "disconnected queued mutation skipped");
+  server.Stop();
+
+  // Force the server into an overlapped response write with a peer that does
+  // not drain it. Stop must cancel that write rather than flushing the pipe.
+  const auto large = h.Create(Current(), std::string(200000, 'x'));
+  options.queued_requests = 16;
+  Check(server.Start(options, &error), "slow reader server");
+  RawPeer reader(options.name);
+  reader.Send(h.Request(Command::get, {{"id", large.body.at("id")}}));
+  WaitQueued(server);
+  Check(server.Poll(h.dispatcher) == 1, "large response dispatched");
+  std::this_thread::sleep_for(std::chrono::milliseconds(30));
+  const auto start = GetTickCount64();
+  server.Stop();
+  Check(GetTickCount64() - start < 1000, "stop cancels blocked response write");
+  std::cout << "ipc wrong-process trust queue backpressure and cancellation passed\n";
+}
+
+int ChildCrash(int argc, wchar_t** argv) {
+  if (argc != 4)
+    return 2;
+  const auto request_path = std::wstring(argv[3]);
+  std::ifstream input(request_path, std::ios::binary);
+  const std::string bytes{std::istreambuf_iterator<char>(input), std::istreambuf_iterator<char>()};
+  Harness h(argv[2], [](file_ops::Checkpoint checkpoint, const std::wstring&) {
+    if (checkpoint == file_ops::Checkpoint::output_published)
+      TerminateProcess(GetCurrentProcess(), 73);
+  });
+  h.dispatcher.Handle(alice, bytes);
+  return 3;
+}
+
+void TestCrashReplay() {
+  Fixture fixture;
+  ct::Request request;
+  {
+    Harness h(fixture.root);
+    const auto id = h.Add(alice);
+    request = h.Request(Command::run, {{"id", Value(id)}});
+  }
+  const auto request_path = fixture.root + L"\\request.json";
+  {
+    std::ofstream output(request_path, std::ios::binary);
+    output << ct::Serialize(request);
+    Check(output.good(), "crash request fixture");
+  }
+  wchar_t executable[MAX_PATH] = {};
+  Check(GetModuleFileNameW(nullptr, executable, MAX_PATH) != 0, "test image");
+  std::wstring command = L"\"" + std::wstring(executable) + L"\" --crash \"" + fixture.root + L"\" \"" + request_path + L"\"";
+  STARTUPINFOW startup = {};
+  startup.cb = sizeof(startup);
+  PROCESS_INFORMATION process = {};
+  Check(CreateProcessW(executable, command.data(), nullptr, nullptr, FALSE, CREATE_NO_WINDOW, nullptr, nullptr, &startup, &process),
+        "crash child");
+  CloseHandle(process.hThread);
+  const DWORD waited = WaitForSingleObject(process.hProcess, 5000);
+  if (waited != WAIT_OBJECT_0) {
+    TerminateProcess(process.hProcess, 99);
+    WaitForSingleObject(process.hProcess, 5000);
+  }
+  DWORD code = 0;
+  GetExitCodeProcess(process.hProcess, &code);
+  CloseHandle(process.hProcess);
+  Check(waited == WAIT_OBJECT_0 && code == 73, "child killed after commit before reply");
+  {
+    Harness h(fixture.root);
+    Check(h.Send(alice, request).status == Status::ok && Disk(fixture.root).pending.size() == 1 && h.coordinator.Pump() &&
+              h.host.controls.size() == 1 && h.host.controls[0]->starts == 1,
+          "crash retry launches one job");
+    Check(h.Send(alice, request).status == Status::ok && h.coordinator.Pump() && h.host.controls.size() == 1 &&
+              Disk(fixture.root).pending.empty(),
+          "retry after admission still no duplicate");
+  }
+  std::cout << "ipc child-process death after commit before reply passed\n";
+}
+}  // namespace
+
+int wmain(int argc, wchar_t** argv) {
+  std::cout << std::unitbuf;
+  try {
+    if (argc > 1 && std::wstring(argv[1]) == L"--hold") {
+      Sleep(10000);
+      return 0;
+    }
+    if (argc > 1 && std::wstring(argv[1]) == L"--crash")
+      return ChildCrash(argc, argv);
+    TestProtocol();
+    TestOwnership();
+    TestSnapshotsAndSubscriptions();
+    TestDurableReplay();
+    TestFaultsAndLedger();
+    TestNativePipe();
+    TestSlowAndFragmentedPipe();
+    TestBackpressureAndTrust();
+    TestCrashReplay();
+    std::cout << "ipc passed " << checks << " checks across 9 groups; current-token pipes/synthetic owners, VM qualification pending\n";
+    return 0;
+  } catch (const std::exception& error) {
+    std::cerr << "ipc regression: " << error.what() << " (win32 " << GetLastError() << ")\n";
+    return 1;
+  }
+}

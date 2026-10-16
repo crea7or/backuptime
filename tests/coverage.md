@@ -59,6 +59,21 @@ these groups; -CoordinatorOnly / scripts/test-coordinator.ps1 runs them separate
 Synthetic SIDs and same-token children do not qualify actual multi-account ACLs,
 SCM/logoff/enrollment/provider behavior. Plan 49 stays pending.
 
+Plan 53 adds BackUp.Ipc and tests/ipc/main.cpp with nine focused groups. They cover
+strict framed JSON/UTF-8/duplicate/depth/node limits; every command's schema and
+owner/admin access; revisions and server-owned action identities; stable pages,
+Unicode chunked exports, cursor authority/expiry and quotas; owner-local
+subscriptions, lost polls, retention gaps and restart; durable create/update/run/
+cancel/delete retries across restart and publication faults; receipt validation
+and epoch capacity; native current-token pipes, per-request authentication,
+mandatory pinned/SCM trust, wrong-process rejection, fragmentation/oversize,
+slow readers, queued/connected cancellation, bounded backpressure and shutdown;
+actual child death after commit before reply. Enrollment callbacks cannot reenter
+mutations. scripts/test-ipc.ps1 / -IpcOnly run it independently and full runs include
+it. JSON comparisons serialize values to avoid the vendor equality operator's
+integer-to-double mutation. Current-token pipes and synthetic owners are not
+real account/installed service/SCM/logoff qualification; plan 49 remains pending.
+
 Assertions cover application decisions; external effects remain separate runtime
 qualification. Active feature groups and executable evidence:
 

@@ -248,11 +248,12 @@ bool SaveState(const CoordinatorState& state, std::string* json) {
                                {"cancel_requested", Value(job.cancel_requested)},
                                {"result", SaveResult(job.result)}});
     }
-    *json = Value(Object{{"schema_version", Value(int64_t{1})},
+    *json = Value(Object{{"schema_version", Value(int64_t{2})},
                          {"sequence", Number(state.sequence)},
                          {"schedules", Value(schedules)},
                          {"pending", Value(pending)},
-                         {"jobs", Value(jobs)}})
+                         {"jobs", Value(jobs)},
+                         {"ipc", SaveIpcState(state)}})
                 .serialize();
     return true;
   } catch (const std::exception&) {
@@ -272,9 +273,14 @@ bool LoadState(const std::string& json, CoordinatorState* state) {
         }))
       return false;
     const auto& root = As<Object>(value);
-    if (!Keys(root, {"schema_version", "sequence", "schedules", "pending", "jobs"}) || Integer(root, "schema_version", 1, 1) != 1)
+    const auto version = Integer(root, "schema_version", 1, 2);
+    if (!(version == 1 ? Keys(root, {"schema_version", "sequence", "schedules", "pending", "jobs"})
+                       : Keys(root, {"schema_version", "sequence", "schedules", "pending", "jobs", "ipc"})))
       return false;
     CoordinatorState candidate;
+    candidate.request_epoch.clear();
+    if (version == 2 && !LoadIpcState(root.at("ipc"), &candidate))
+      return false;
     candidate.sequence = Integer(root, "sequence", 0, INT64_MAX);
     const auto& schedules = As<Array>(root.at("schedules"));
     const auto& pending = As<Array>(root.at("pending"));

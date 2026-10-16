@@ -26,6 +26,15 @@ scheduler is not cut over. Plan 49 remains unchanged and pending; owner-process
 enrollment/SCM/native notification transport, authorized IPC, UI client and
 deployment remain later phases. The overall architecture remains in progress.
 
+Phase 5 engineering (plan 53) adds bounded authenticated local pipe server/client,
+strict versioned framing/schema, owner/admin authorization for every command,
+atomic durable request receipts, paged snapshots/exports and owner-local journal
+cursors. Independent current-token IPC and synthetic-owner tests accompany full
+Debug/Release checks. The desktop remains on its existing scheduler. Plan 49 VM
+qualification remains unchanged and pending; SCM/enrolled workers (plan 54), UI
+client (plan 55), migration/deployment and release qualification remain ahead.
+Overall implementation remains in progress.
+
 ## Confirmed requirements
 
 - Keep the x64 Windows 10+/VS 2022 v143 baseline and existing backup safety rules.
@@ -209,9 +218,12 @@ preferences in the existing AppData/profile locations. Store logical schedule an
 accepted-job metadata in one versioned, size-bounded atomic state envelope so
 activation/one-shot changes cannot tear across independent JSON files. Preserve
 existing action JSON keys within that envelope and support explicit legacy JSON
-import/export. Reuse verified staged write/flush/close/publication; logs/history
-use a separate bounded store, with ownership on every record. Never make ProgramData
-world-readable to support UI access; access flows through the authorized API.
+import/export. Reuse verified staged write/flush/close/publication. Phase 5 keeps
+bounded owner-bearing audit/change metadata in the same atomic envelope as
+mutation receipts/outcomes, so reconnect decisions cannot tear across stores.
+Any later detailed archival log store stays separately bounded and authorized.
+Never make ProgramData world-readable to support UI access; access flows through
+the authorized API.
 
 ## Migration, lifetime and deployment
 

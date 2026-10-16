@@ -223,3 +223,25 @@ scripts/test-coordinator.ps1 independently builds/runs the 11 coordinator groups
 Child-process crash, cancellation, lease stress and survivor fixtures use current
 tokens/synthetic owners under build/tests. They do not qualify account ACLs,
 SCM/logoff/native notification transport or actual owner-worker enrollment.
+
+BackUp.Ipc/service/ipc_* provides phase 5 authenticated local pipes and dispatch.
+The desktop is not a client until plan 55. Start/Stop/Poll and IpcDispatcher run
+on the coordinator thread; pipe workers only authenticate and enqueue values.
+Stop pipe workers before releasing dispatcher/coordinator. Authenticate every
+frame, revert before dispatch, and verify/pin the SCM server process before any
+client request bytes. Process-HANDLE trust is only for an already verified host;
+never derive trust from a caller-supplied PID or pipe name. Bound overlapped I/O,
+queue/connection counts and deadlines; cancel/drain before destroying buffers.
+
+Version 1 IPC is strict UTF-8 length-framed JSON. Preserve exact request IDs,
+epochs and bodies for ambiguous mutation retries. Coordinator schema 2 atomically
+publishes mutation receipts/audit with effects and reads schema 1. Receipt capacity
+rotates the durable epoch without applying the incoming command; expired requests
+require reconciliation, never automatic reissuance. Bind every cached response,
+page and subscription to authenticated actor/access mode and owner scope. Keep
+owner-local journal sequences, count/log/export isolation and stable snapshot
+pages. See docs/authorized-ipc.md for commands, limits and reconnect behavior.
+scripts/test-ipc.ps1 independently builds/runs tests/ipc/main.cpp; -IpcOnly selects
+it via test.ps1 and full runs include it. Current-token pipes/children and
+synthetic owners do not qualify installed SCM or distinct-account behavior.
+Keep plan 49 pending; no service/task/account installation or cutover in tests.

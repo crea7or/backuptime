@@ -23,12 +23,24 @@ Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "BackUp.Coordinator", "BackU
 EndProject
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "coordinator_tests", "tests\coordinator_tests.vcxproj", "{626DD09E-A11A-474A-A035-17078F63AA9D}"
 EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "BackUp.Ipc", "BackUp.Ipc.vcxproj", "{A964C326-BA6B-4E35-A689-CE2516718734}"
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "ipc_tests", "tests\ipc_tests.vcxproj", "{BC39DF69-0F39-4803-918E-B15F5845F901}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|x64 = Debug|x64
 		Release|x64 = Release|x64
 	EndGlobalSection
 	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{BC39DF69-0F39-4803-918E-B15F5845F901}.Debug|x64.ActiveCfg = Debug|x64
+		{BC39DF69-0F39-4803-918E-B15F5845F901}.Debug|x64.Build.0 = Debug|x64
+		{BC39DF69-0F39-4803-918E-B15F5845F901}.Release|x64.ActiveCfg = Release|x64
+		{BC39DF69-0F39-4803-918E-B15F5845F901}.Release|x64.Build.0 = Release|x64
+		{A964C326-BA6B-4E35-A689-CE2516718734}.Debug|x64.ActiveCfg = Debug|x64
+		{A964C326-BA6B-4E35-A689-CE2516718734}.Debug|x64.Build.0 = Debug|x64
+		{A964C326-BA6B-4E35-A689-CE2516718734}.Release|x64.ActiveCfg = Release|x64
+		{A964C326-BA6B-4E35-A689-CE2516718734}.Release|x64.Build.0 = Release|x64
 		{19C12676-26A2-41EC-8D12-151E1E28F142}.Debug|x64.ActiveCfg = Debug|x64
 		{19C12676-26A2-41EC-8D12-151E1E28F142}.Debug|x64.Build.0 = Debug|x64
 		{19C12676-26A2-41EC-8D12-151E1E28F142}.Release|x64.ActiveCfg = Release|x64

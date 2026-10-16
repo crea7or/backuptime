@@ -11,6 +11,7 @@
   <Import Project="projects\headless.props" />
   <ItemGroup>
     <ClCompile Include="contracts\ownership.cpp" />
+    <ClCompile Include="contracts\ipc.cpp" />
   </ItemGroup>
   <ItemGroup>
 
