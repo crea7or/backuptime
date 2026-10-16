@@ -17,6 +17,7 @@
 #include "action_pause.h"
 #include "application_instance.h"
 #include "core_object.h"
+#include "test_support.h"
 
 namespace {
 size_t scenarios = 0;
@@ -35,27 +36,7 @@ std::wstring Directory(const std::wstring& path) {
   return path;
 }
 
-class Profile {
- public:
-
-  explicit Profile(const std::wstring& path) : old_(AfxGetApp()->m_pszProfileName) {
-    Require(!AfxGetApp()->m_pszRegistryKey, "profile would access registry");
-    std::ofstream file(path.c_str(), std::ios::binary);
-    file.write("\xff\xfe", 2);
-    Require(file.good(), "profile creation");
-    file.close();
-    AfxGetApp()->m_pszProfileName = _wcsdup(path.c_str());
-  }
-
-  ~Profile() {
-    free(const_cast<wchar_t*>(AfxGetApp()->m_pszProfileName));
-    AfxGetApp()->m_pszProfileName = old_;
-  }
-
- private:
-
-  LPCWSTR old_;
-};
+using test_support::Profile;
 
 class Runtime : public CESettingsRunTime {
  public:
@@ -647,13 +628,10 @@ void RunApplicationTests() {
   Core()->GetInterfaceSet()->systemTrayIcon = FALSE;
   Core()->GetInterfaceSet()->runMinimized = FALSE;
   Core()->GetRunTimeSet()->m_boolSilentForShutdown = FALSE;
-  wchar_t full[MAX_PATH] = {};
-  const std::wstring relative =
-      L"..\\..\\tests\\application-" + std::to_wstring(GetCurrentProcessId()) + L"-" + std::to_wstring(GetTickCount64());
-  Require(GetFullPathName(relative.c_str(), MAX_PATH, full, nullptr) > 0, "fixture path");
+  const auto root = test_support::UniqueDirectory(L"application");
   scenarios = 0;
-  TestStartup(Directory(full));
+  TestStartup(root);
   TestMainWindow();
-  TestUpdateAndAbout(full);
+  TestUpdateAndAbout(root);
   std::cout << "application: " << scenarios << " startup/runtime/main-window scenarios passed; host effects isolated\n";
 }

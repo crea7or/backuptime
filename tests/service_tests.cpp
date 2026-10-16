@@ -17,6 +17,7 @@
 #include "messages_container.h"
 #include "string_utils.h"
 #include "system_utils.h"
+#include "test_support.h"
 
 namespace {
 size_t scenarios = 0;
@@ -30,35 +31,51 @@ void Scenario() {
   ++scenarios;
 }
 
-std::wstring Root() {
-  wchar_t full[MAX_PATH] = {};
-  const std::wstring relative =
-      L"..\\..\\tests\\services-" + std::to_wstring(GetCurrentProcessId()) + L"-" + std::to_wstring(GetTickCount64());
-  Require(GetFullPathName(relative.c_str(), MAX_PATH, full, nullptr) > 0 && CEFile::CreateFolder(full), "fixture directory");
-  return full;
+using test_support::Profile;
+
+void TestFixtureIsolation(const std::wstring& root) {
+  Scenario();
+  const auto first = test_support::UniqueDirectory(L"isolation");
+  const auto second = test_support::UniqueDirectory(L"isolation");
+  Require(first != second && CEFile::IsExist(first.c_str()) && CEFile::IsExist(second.c_str()), "fixture directory uniqueness");
+  bool failed = false;
+  try {
+    test_support::Write(root + L"\\missing-parent\\file", "must fail");
+  } catch (const std::runtime_error&) {
+    failed = true;
+  }
+  Require(failed, "failed fixture write was ignored");
+
+  Scenario();
+  const auto original = AfxGetApp()->m_pszProfileName;
+  {
+    Profile outer(root + L"\\outer.ini");
+    Require(AfxGetApp()->WriteProfileInt(L"fixture", L"value", 42), "outer profile write");
+    try {
+      Profile inner(root + L"\\inner.ini");
+      Require(AfxGetApp()->GetProfileInt(L"fixture", L"value", 7) == 7, "nested profile inherited values");
+      throw 42;
+    } catch (int) {}
+    Require(AfxGetApp()->GetProfileInt(L"fixture", L"value", 0) == 42, "nested profile did not restore on unwind");
+  }
+  Require(AfxGetApp()->m_pszProfileName == original, "profile guard did not restore original pointer");
+
+  Scenario();
+  const auto name = L"BACKUPTIME_RESTORE_" + test_support::UniqueToken();
+  {
+    test_support::EnvironmentValue outer(name, L"original \u0416");
+    try {
+      test_support::EnvironmentValue inner(name, L"replacement");
+      throw 42;
+    } catch (int) {}
+    wchar_t value[64] = {};
+    Require(GetEnvironmentVariable(name.c_str(), value, _countof(value)) == 10 && std::wstring(value) == L"original \u0416",
+            "environment guard did not restore previous value on unwind");
+  }
+  SetLastError(ERROR_SUCCESS);
+  Require(GetEnvironmentVariable(name.c_str(), nullptr, 0) == 0 && GetLastError() == ERROR_ENVVAR_NOT_FOUND,
+          "environment guard retained newly created variable");
 }
-
-class Profile {
- public:
-
-  explicit Profile(const std::wstring& path) : old_(AfxGetApp()->m_pszProfileName) {
-    Require(AfxGetApp()->m_pszRegistryKey == nullptr, "profile fixture would access registry");
-    std::ofstream file(path.c_str(), std::ios::binary);
-    file.write("\xff\xfe", 2);
-    Require(file.good(), "UTF-16 profile fixture");
-    file.close();
-    AfxGetApp()->m_pszProfileName = _wcsdup(path.c_str());
-  }
-
-  ~Profile() {
-    free(const_cast<wchar_t*>(AfxGetApp()->m_pszProfileName));
-    AfxGetApp()->m_pszProfileName = old_;
-  }
-
- private:
-
-  LPCWSTR old_;
-};
 
 class InterfaceSettings : public CESettingsInterface {
  public:
@@ -327,7 +344,8 @@ void RunServiceTests() {
 
   Core()->GetSystemSet()->beepOnErrors = FALSE;
   scenarios = 0;
-  const auto root = Root();
+  const auto root = test_support::UniqueDirectory(L"services");
+  TestFixtureIsolation(root);
   TestSettings(root);
   TestMessages();
   TestLanguagePresentation();

@@ -13,6 +13,7 @@
 #include "advanced_filter.h"
 #include "folder_custom.h"
 #include "folders_container.h"
+#include "test_support.h"
 
 namespace {
 size_t scenarios = 0;
@@ -227,18 +228,9 @@ void TestCustom() {
   folders.SetEventData(context);
   Require(std::wstring(folders.GetEntry(0)->GetAlias()).empty(), "container retained stale device binding");
 
-  const std::wstring variable = L"BACKUPTIME_FOLDER_UNIT_" + std::to_wstring(GetCurrentProcessId());
-
-  struct EnvironmentCleanup {
-    std::wstring name;
-
-    ~EnvironmentCleanup() {
-      SetEnvironmentVariable(name.c_str(), nullptr);
-    }
-  } cleanup{variable};
-
+  const std::wstring variable = L"BACKUPTIME_FOLDER_UNIT_" + test_support::UniqueToken();
+  test_support::EnvironmentValue environment(variable, L"C:\\fixture \u0416");
   Scenario();
-  Require(SetEnvironmentVariable(variable.c_str(), L"C:\\fixture \u0416"), "environment fixture setup");
   folder.SetCustomType(CUSTOM_FOLDER_TYPE::ENVIRONMENT);
   folder.SetConfiguration((L"%" + variable + L"%\\nested").c_str());
   Require(std::wstring(folder.GetAlias()) == L"C:\\fixture \u0416\\nested", "environment folder expansion");
@@ -246,21 +238,25 @@ void TestCustom() {
   folder.SetConfiguration(L"");
   Require(std::wstring(folder.GetAlias()).empty(), "empty environment configuration");
 
-  const std::wstring subkey = L"Software\\BackUpTimeUnitFolders\\" + std::to_wstring(GetCurrentProcessId());
+  const std::wstring subkey = L"Software\\BackUpTimeUnitFolders\\" + test_support::UniqueToken();
   HKEY key = nullptr;
-  Require(RegCreateKeyEx(HKEY_CURRENT_USER, subkey.c_str(), 0, nullptr, 0, KEY_SET_VALUE, nullptr, &key, nullptr) == ERROR_SUCCESS,
+  DWORD disposition = 0;
+  Require(RegCreateKeyEx(HKEY_CURRENT_USER, subkey.c_str(), 0, nullptr, 0, KEY_SET_VALUE, nullptr, &key, &disposition) == ERROR_SUCCESS,
           "registry fixture setup");
 
   struct RegistryCleanup {
     HKEY key;
     std::wstring path;
+    bool owned;
 
     ~RegistryCleanup() {
       RegCloseKey(key);
-      RegDeleteKey(HKEY_CURRENT_USER, path.c_str());
+      if (owned)
+        RegDeleteKey(HKEY_CURRENT_USER, path.c_str());
     }
-  } registry{key, subkey};
+  } registry{key, subkey, disposition == REG_CREATED_NEW_KEY};
 
+  Require(disposition == REG_CREATED_NEW_KEY, "registry fixture reused an existing key");
   Scenario();
   const wchar_t value[] = L"C:\\registry \u4f60\u597d";
   Require(RegSetValueEx(key, L"folder", 0, REG_SZ, reinterpret_cast<const BYTE*>(value), sizeof(value)) == ERROR_SUCCESS,
@@ -294,14 +290,11 @@ class MeasuredFolder : public FilesFolder {
 
 void TestSizeCalculation() {
   Scenario();
-  const std::wstring relative = L"..\\..\\tests\\folders-" + std::to_wstring(GetCurrentProcessId());
-  wchar_t root[MAX_PATH] = {};
-  Require(GetFullPathName(relative.c_str(), MAX_PATH, root, nullptr) > 0 && CEFile::CreateFolder(root), "size fixture root");
-  const std::wstring path(root);
-  std::ofstream((path + L"\\file.txt").c_str(), std::ios::binary).write("abc", 3);
-  std::ofstream((path + L"\\file.bin").c_str(), std::ios::binary).write("12345", 5);
+  const auto path = test_support::UniqueDirectory(L"folders");
+  test_support::Write(path + L"\\file.txt", "abc");
+  test_support::Write(path + L"\\file.bin", "12345");
   MeasuredFolder folder;
-  folder.SetAlias(root);
+  folder.SetAlias(path.c_str());
   folder.SetContent(TRUE);
   folder.GetFilters()->SetMode(1);
   AddMask(folder.GetFilters(), L"*.txt");

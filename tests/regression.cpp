@@ -42,6 +42,7 @@
 #include "scheduling_tests.h"
 #include "service_tests.h"
 #include "size_utils.h"
+#include "test_support.h"
 
 namespace {
 CWinApp app;
@@ -4357,14 +4358,24 @@ int main(int argc, char** argv) {
     return 1;
   }
   InitCommonControls();
-  // Keep any MFC profile reads/writes inside the disposable fixture directory.
-  free(const_cast<wchar_t*>(app.m_pszProfileName));
-  app.m_pszProfileName = _wcsdup(L"..\\..\\tests\\profile.ini");
+  // Every focused/full run starts with a fresh profile, before Core construction.
   try {
+    const auto profile_root = test_support::UniqueDirectory(L"profile");
+    test_support::Profile profile(profile_root + L"\\profile.ini");
+
+    struct CoreCleanup {
+      ~CoreCleanup() {
+        if (Core())
+          DeleteCore();
+      }
+    } cleanup;
+
     NewCore();
     Check(Core()->GetLanguage()->GetLanguagesList() != FALSE, "language resources missing");
     Check(Core()->GetLanguage()->ActivateLanguage(L"English") != FALSE, "English language activation");
     Core()->GetSystemSet()->LoadSettings();
+    Core()->GetInterfaceSet()->LoadSettings();
+    Core()->GetWindowsSet()->LoadSettings();
     Core()->GetSystemSet()->checkFoldersSize = FALSE;
     if (argc > 1) {
       const std::string mode(argv[1]);

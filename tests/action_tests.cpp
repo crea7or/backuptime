@@ -28,6 +28,7 @@
 #include "actions_container.h"
 #include "files_folder.h"
 #include "job.h"
+#include "test_support.h"
 
 namespace {
 const char* action_name = "registry";
@@ -617,12 +618,7 @@ void RunActionTests() {
   Core()->GetSystemSet()->checkFoldersSize = FALSE;
   scenarios = 0;
   action_name = "registry";
-  const std::wstring relative =
-      L"..\\..\\tests\\actions-" + std::to_wstring(GetCurrentProcessId()) + L"-" + std::to_wstring(GetTickCount64());
-  wchar_t path[MAX_PATH] = {};
-  const DWORD length = GetFullPathName(relative.c_str(), MAX_PATH, path, nullptr);
-  Require(length > 0 && length < MAX_PATH, "suite path resolution");
-  const auto root = Directory(path);
+  const auto root = test_support::UniqueDirectory(L"actions");
 
   struct ActionCase {
     TYPE_ENTRY type;
