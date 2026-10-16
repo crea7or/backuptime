@@ -1,6 +1,7 @@
 #pragma once
 
 #include <functional>
+#include <memory>
 #include <utility>
 
 #include "../domain/model.h"
@@ -10,6 +11,12 @@ namespace backup {
 namespace engine {
 struct EventContext {
   std::wstring device_path;
+};
+
+class FileLease {
+ public:
+
+  virtual ~FileLease() = default;
 };
 
 class Runtime {
@@ -23,6 +30,12 @@ class Runtime {
   virtual bool WriteArchive(CE7Zip* archive, LPCWSTR path) = 0;
   virtual bool Wait(DWORD milliseconds, const Cancellation& cancellation) = 0;
   virtual bool ExternalAction(const domain::Definition& action, const Cancellation& cancellation) = 0;
+
+  // Standalone/legacy hosts use the existing process-local lease. Coordinated
+  // owner workers override this to acquire the same cross-process native lease.
+  virtual std::unique_ptr<FileLease> AcquireFileLease(const Cancellation&) {
+    return std::make_unique<FileLease>();
+  }
 
   virtual void Checkpoint(size_t, file_ops::Checkpoint, const std::wstring&) {
   }

@@ -119,6 +119,18 @@ bool ExecuteFile(const domain::Definition& action,
                  bool* reporting_failed) {
   if (!progress || !IsFileAction(action.kind()))
     return file_ops::Fail(L"invalid_file_action", L"", ERROR_INVALID_PARAMETER);
+
+  class NeverCancelled : public Cancellation {
+   public:
+
+    bool IsCancelled() const override {
+      return false;
+    }
+  } never;
+
+  auto lease = runtime.AcquireFileLease(cancellation ? *cancellation : never);
+  if (!lease)
+    return false;
   file_ops::Operation operation(cancellation);
   if (!operation)
     return false;
@@ -332,6 +344,11 @@ void Job::Execute() noexcept {
     result_.cancelled = chain.cancelled;
     if (chain.cancelled && !result_.error)
       result_.error = ERROR_CANCELLED;
+    for (const auto& progress : progress_) {
+      picojson::object values;
+      progress->Save(values);
+      result_.progress.push_back(std::move(values));
+    }
     Report report{EventCode::job_finished};
     report.success = result_.success;
     report.error = result_.error;

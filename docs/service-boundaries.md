@@ -166,3 +166,66 @@ API references: [token membership](https://learn.microsoft.com/en-us/windows/win
 [pipe impersonation](https://learn.microsoft.com/en-us/windows/win32/api/namedpipeapi/nf-namedpipeapi-impersonatenamedpipeclient),
 [logon modes](https://learn.microsoft.com/en-us/windows/win32/api/taskschd/ne-taskschd-task_logon_type),
 [SCM lifecycle](https://learn.microsoft.com/en-us/windows/win32/services/service-control-handler-function).
+
+## Phase 4 coordinator boundary
+
+BackUp.Coordinator is a separate headless library. Its single event-loop owner
+serializes schedule mutations, captures pending timer/device triggers, admits at
+most four workers across owners and one per schedule, joins results and persists
+successful progress by stable action ID. Ordinary callers receive only their own
+definitions/jobs; elevated administrators retain owner metadata for every record.
+CallerIdentity and WorkerHost remain trusted server-side inputs; they are not
+serialized authentication assertions. The desktop scheduler is not switched over.
+
+The host supplies a protected root. coordinator.lock provides exclusive instance
+ownership; file-actions.lease is a retained single-link regular file shared by
+all owner workers. Each native file action takes an exclusive byte-range lock
+before its existing process-local lease and guards. A cancelled waiter acquires
+nothing; only the executing worker's unwind/actual termination releases its
+grant. Workers only require read access to that lease file. The broker's separate
+state/coordinator.json publication parent lets state commits proceed while a
+worker pins the common root. No security descriptor is relaxed to make this work;
+installed account ACLs remain phase 6/plan 49 qualification.
+
+One versioned 16 MiB/32-level envelope stores up to 1024 schedules, 1024 pending
+triggers and 4096 owner-bound job snapshots/outcomes. New admission evicts a
+terminal history record when that bound is reached; unresolved intents are never
+evicted. A pending Run command means durably queued, not an execution admission.
+Capacity/enrollment/prepare rejection leaves its trigger pending. Accepted intent,
+activation and one-shot removal publish together before Start. An unpublished
+failure leaves the old envelope intact; a failure after rename suspends admission
+and retains the committed state. Cancel intent publishes before acknowledgement.
+Completion retains worker ownership until join and durable outcome publication.
+Stop rejects admission, cancels/joins, then persists; flush failure cannot report
+successful shutdown. Configuration edits discard stale revision-bound pending
+triggers and preserve accepted snapshots and authoritative activation/progress.
+
+Startup calls WorkerHost::Recover for every nonterminal job. It must reattach an
+old worker without launching work, or positively verify it is absent/terminated.
+Unknown identity/liveness fails startup closed. The coordinator cancels/joins
+survivors before marking uncertain intents interrupted and admitting new jobs;
+this preserves the global bound across a broker crash. It never automatically
+replays an accepted destructive chain. Real owner-process identity/capability and
+Task Scheduler reconciliation are mandatory phase 6 host implementations.
+
+WindowsClock preserves UTC minute/weekday/month/year matching, with no missed-run
+catch-up. Once an observed match is pending, it can retry after its minute passes.
+Backward time cannot repeat an already accepted event minute. Device callbacks
+only Post bounded arrival/removal masks; label reads/matching run on the owner
+loop, removal uses cached labels, and the first matching device event wins.
+Unacknowledged notifications retain their prepared context through storage faults.
+The transport must handle a false Post/Pump backpressure result; already durable
+pending work continues draining even if fresh capture reaches the bound. Native
+registration, transport overflow presentation and SCM callback lifetime remain
+phase 6 adapters, rather than implicitly using the legacy UI window.
+
+WorkerHost has no default broker executor. MakeEngineWorker explicitly adapts an
+already verified owner's Runtime to the native lease and headless engine; the
+test harness supplies that runtime under the current token with mocked external
+effects. scripts/test-coordinator.ps1 builds/runs this independent project;
+scripts/test.ps1 -CoordinatorOnly selects it via the solution. Current-token child
+crash/lease/recovery tests and synthetic-owner isolation are engineering evidence;
+real multi-account/logoff/SCM/task/provider qualification stays pending in plan 49.
+
+Native lease reference: [LockFileEx lifetime and cancellation-compatible immediate
+locking](https://learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-lockfileex).

@@ -41,6 +41,24 @@ qualification remain separate. Existing UI and persistence assertions from mixed
 native/desktop groups remain in their desktop suites.
 
 This is a source/help/resource audit, not a measured line-coverage percentage.
+
+Plan 52 adds tests/coordinator/main.cpp and the standalone BackUp.Coordinator
+library. Eleven groups cover fixed UTC calendar/device matching, first-match
+device routing, cached removal labels and callback/queue ownership; strict bounded
+JSON and no-follow control/state files; write/flush/close/short-write failures;
+owner/admin visibility, revisions and immutable job snapshots; global admission,
+durable cancel and pending retry/one-shot transitions; launch/outcome/shutdown
+faults; production engine lease/progress with edits/reordering; full-backlog
+drain and terminal history eviction; real child-process death before/after publication; cross-process contention,
+cancelled waiting, owner termination and four-process lease stress; surviving
+worker reconciliation and unknown-liveness startup rejection. A native staging
+callback verifies the production worker holds the lease, while a concurrent
+configuration commit proves the publication directory stays writable. Corrupt
+state and native diagnostics retain their original evidence. Full runs include
+these groups; -CoordinatorOnly / scripts/test-coordinator.ps1 runs them separately.
+Synthetic SIDs and same-token children do not qualify actual multi-account ACLs,
+SCM/logoff/enrollment/provider behavior. Plan 49 stays pending.
+
 Assertions cover application decisions; external effects remain separate runtime
 qualification. Active feature groups and executable evidence:
 

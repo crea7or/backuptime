@@ -22,6 +22,7 @@ struct JobResult {
   bool reporting_failed = false;
   DWORD error = ERROR_SUCCESS;
   std::vector<ActionResult> actions;
+  std::vector<picojson::object> progress;
 };
 
 // Owns configuration and progress snapshots. The host runtime must outlive this

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" ToolsVersion="Current" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|x64"><Configuration>Debug</Configuration><Platform>x64</Platform></ProjectConfiguration>
+    <ProjectConfiguration Include="Release|x64"><Configuration>Release</Configuration><Platform>x64</Platform></ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals"><ProjectGuid>{19C12676-26A2-41EC-8D12-151E1E28F142}</ProjectGuid><WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion></PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Label="Configuration"><ConfigurationType>StaticLibrary</ConfigurationType><PlatformToolset>v143</PlatformToolset><CharacterSet>Unicode</CharacterSet><UseOfMfc>false</UseOfMfc></PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <Import Project="projects\headless.props" />
+  <ItemGroup>
+    <ClCompile Include="service\coordinator.cpp" />
+    <ClCompile Include="service\coordinator_state.cpp" />
+    <ClCompile Include="service\coordinator_store.cpp" />
+    <ClCompile Include="service\coordinator_events.cpp" />
+    <ClCompile Include="service\coordinator_worker.cpp" />
+    <ClCompile Include="service\file_lease.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="service\coordinator.h" />
+    <ClInclude Include="service\coordinator_state.h" />
+    <ClInclude Include="service\coordinator_store.h" />
+    <ClInclude Include="service\coordinator_events.h" />
+    <ClInclude Include="service\file_lease.h" />
+  </ItemGroup>
+  <ItemGroup><ProjectReference Include="BackUp.Engine.vcxproj"><Project>{0522D77E-C9F5-41A0-9443-D19E3FEEA4B9}</Project></ProjectReference></ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+</Project>

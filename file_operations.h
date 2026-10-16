@@ -115,6 +115,12 @@ class FileHandle {
     }
   }
 
+  HANDLE release() {
+    const HANDLE handle = handle_;
+    handle_ = INVALID_HANDLE_VALUE;
+    return handle;
+  }
+
  private:
 
   HANDLE handle_;
@@ -240,6 +246,10 @@ class StagedFile {
 
   HANDLE get() const {
     return file_;
+  }
+
+  bool published() const {
+    return published_;
   }
 
   const std::wstring& path() const {

@@ -18,6 +18,14 @@ the current scheduler running. Plan 49 remains pending; this does not activate
 service execution, cross-process coordination or owner-scoped UI/IPC. Debug and
 Release full regressions, the standalone engine build/tests and formatting pass.
 
+Phase 4 engineering (plan 52) is complete: the headless durable coordinator,
+bounded owner/job store, timer/device providers, immutable acceptance/one-shot
+transitions, surviving-worker reconciliation and cross-process file-action lease
+pass Debug/Release full and standalone regression gates. The current desktop
+scheduler is not cut over. Plan 49 remains unchanged and pending; owner-process
+enrollment/SCM/native notification transport, authorized IPC, UI client and
+deployment remain later phases. The overall architecture remains in progress.
+
 ## Confirmed requirements
 
 - Keep the x64 Windows 10+/VS 2022 v143 baseline and existing backup safety rules.

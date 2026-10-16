@@ -196,3 +196,30 @@ for the ported native matrix and executes the production engine. Update both
 headless and desktop safety expectations when changing shared native policy.
 Plan 49 VM qualification remains pending; real service/enrollment/IPC/session and
 installer/cutover behavior belongs to later phases and is not activated here.
+
+BackUp.Coordinator/service/coordinator* owns the new headless scheduling loop;
+the legacy desktop scheduler remains active until explicit cutover. Coordinator
+methods run on one owning thread; DeviceProvider::Post is the bounded callback
+entry point. Hosts supply verified identity/enrollment, owner workers and native
+notification registration. Prepare must have no effects; Recover must reattach
+without replay and positively establish termination before returning no worker.
+Unknown surviving-worker identity/liveness fails startup closed. Worker Join is
+idempotent and proves actual termination; cancellation alone never frees a slot.
+All owner workers must use MakeEngineWorker's cross-process lease adapter (or its
+equivalent authenticated worker protocol) with the same protected lease file.
+No broker-identity user-action executor is installed by this library.
+
+The protected store layout is coordinator.lock/file-actions.lease beside
+state/coordinator.json. Keep publication in its separate child directory: native
+lease guards on the common root must not block state commits during file work.
+The versioned envelope atomically contains accepted snapshots, activation,
+one-shot removal, pending retry and terminal outcomes. Respect 16 MiB/32-level,
+1024-schedule/pending and 4096-job bounds. Uncertain publication suspends admission;
+recovery joins surviving workers and marks uncertain intents interrupted without
+automatic replay. Configuration edits cannot replace runtime progress; merge by
+stable action ID and preserve options. One active job per schedule, four globally.
+scripts/test-coordinator.ps1 independently builds/runs the 11 coordinator groups;
+-CoordinatorOnly selects them through test.ps1; default full runs include them.
+Child-process crash, cancellation, lease stress and survivor fixtures use current
+tokens/synthetic owners under build/tests. They do not qualify account ACLs,
+SCM/logoff/native notification transport or actual owner-worker enrollment.
