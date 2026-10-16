@@ -73,7 +73,23 @@ clones, calendar/weekday/repeat decisions, device filters and container dispatch
 The read-only system event is a placeholder and never triggers. Calendar inputs
 and device notifications are controlled; volume labels come from an injected
 reader. These tests do not qualify physical hotplug, Windows notification delivery
-or interactive event editors. Select either -ActionsOnly or -EventsOnly per run.
+or interactive event editors.
+
+Run the focused schedule and job suite with:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/test.ps1 -SchedulingOnly
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/test.ps1 -Configuration Release -SchedulingOnly
+```
+
+`tests/scheduling_tests.cpp` runs in full regressions too (`--scheduling` in the
+executable). It covers schedule persistence/cloning, submission rollback,
+one-shot ownership, draft editing, job snapshots/context/progress, cancellation,
+chain ordering and worker admission/cleanup. Submission and editor effects use
+existing seams; harmless worker lifecycle tests use signals with bounded waits.
+Actions execute in memory, without native file/process/power/audio effects or
+interactive dialogs. This does not qualify real devices, file providers or the
+archive DLL. Select only one focused-only switch per run.
 
 Apply or check the Google-based C/C++ formatting configuration with clang-format
 19 or newer:

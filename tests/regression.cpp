@@ -36,6 +36,7 @@
 #include "items_container.h"
 #include "schedule.h"
 #include "schedule_dialog.h"
+#include "scheduling_tests.h"
 #include "size_utils.h"
 
 namespace {
@@ -4369,6 +4370,8 @@ int main(int argc, char** argv) {
         RunActionTests();
       else if (mode == "--events")
         RunEventTests();
+      else if (mode == "--scheduling")
+        RunSchedulingTests();
       else if (mode == "--sync-retry-regression")
         TestInterruptedCopyCleanup();
       else if (mode == "--shared-reader-regression")
@@ -4406,6 +4409,7 @@ int main(int argc, char** argv) {
     TestOwnership();
     RunActionTests();
     RunEventTests();
+    RunSchedulingTests();
     TestRenameApiContracts();
     TestDispositionApiContracts();
     TestSharedReaderPublication();
