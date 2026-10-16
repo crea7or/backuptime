@@ -42,7 +42,8 @@ END_MESSAGE_MAP()
 
 BOOL ActionDialog::CheckAndSaveAlias() {
   BOOL result = FALSE;
-  UpdateData();
+  if (!UpdateData())
+    return FALSE;
   if (!m_csAlias.IsEmpty()) {
     mp_ceSmplAction->SetAlias(m_csAlias);
     mp_ceSmplAction->SetDescription(m_csDescription);

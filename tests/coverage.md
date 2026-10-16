@@ -19,7 +19,7 @@ qualification. Active feature groups and executable evidence:
 | System/interface/window settings and autorun decisions | service_tests.cpp TestSettings |
 | Messages/icons/list synchronization and window observers | service_tests.cpp TestMessages |
 | Shared conversion/path/time/size/file utilities | TestWindowsUtilities; service_tests.cpp TestUtilities |
-| Action/event/folder/filter/settings/schedule editors, add-entry/message UI | existing time/Sync/schedule cases; remaining gaps in plan 40 |
+| Action/event/folder/filter/settings/schedule editors, add-entry/message UI | editor_tests.cpp; existing hidden time/Sync/schedule cases in TestUiAndActions/TestSyncOptionsAndEditing |
 | Startup/catalog/runtime/main window tabs/commands/dispatch/shutdown | plan 41 |
 | Help/about/tray/browser/native pickers and actual power/audio/process execution | application routing assertions where practical; actual OS interaction needs manual qualification |
 

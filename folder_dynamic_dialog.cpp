@@ -80,7 +80,8 @@ void FolderDynamicDialog::OnButtonHelp() {
 }
 
 void FolderDynamicDialog::OnOK() {
-  UpdateData();
+  if (!UpdateData())
+    return;
   if (m_csConfiguration.IsEmpty()) {
     Core()->GetLanguage()->Warning(0x1C);
   } else {

@@ -40,7 +40,8 @@ ON_BN_CLICKED(IDC_0A_BUTTON_HELP, OnButtonHelp)
 END_MESSAGE_MAP()
 
 void FilterDialog::OnOK() {
-  UpdateData(TRUE);
+  if (!UpdateData(TRUE))
+    return;
   if (m_csMask.IsEmpty()) {
     Core()->GetLanguage()->Warning(0x08);
   } else {

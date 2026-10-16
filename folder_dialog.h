@@ -1,6 +1,8 @@
 // Document modified at : Saturday, October 15, 2016 11:30:05 PM , by user : Pavel , from computer : CREA7OR
 #pragma once
 
+#include <memory>
+
 #include "CEListCtrl.h"
 #include "CEResizeDialog.h"
 #include "files_folder.h"
@@ -49,6 +51,8 @@ class FolderDialog : public CEResizeDialog {
 
 
   FoldersContainer m_ceFolders;
+  FilesFolder* original_;
+  std::unique_ptr<FilesFolder> working_;
 
   // Generated message map functions
   //{{AFX_MSG(CEFolderDlg)

@@ -94,7 +94,8 @@ BOOL CESettingsDlg::OnInitDialog() {
 }
 
 void CESettingsDlg::OnOK() {
-  UpdateData(TRUE);
+  if (!UpdateData(TRUE))
+    return;
 
   Core()->GetSystemSet()->checkFoldersSize = checkFoldersSize;
   Core()->GetInterfaceSet()->runMinimized = runMinimized;

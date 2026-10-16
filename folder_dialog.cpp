@@ -50,7 +50,9 @@ FolderDialog::FolderDialog(LPFOLDER lp_ceFolder, CWnd* pParent /*=NULL*/) : CERe
   mp_dwordToolTips = gToolTips009;
   //{{AFX_DATA_INIT( CEFolderDlg )
   //}}AFX_DATA_INIT
-  mp_ceFolder = lp_ceFolder;
+  original_ = lp_ceFolder;
+  working_.reset(static_cast<FilesFolder*>(lp_ceFolder->GetNewCopy()));
+  mp_ceFolder = working_.get();
   m_boolContentOnly = mp_ceFolder->GetContent();
   m_boolSubFolders = mp_ceFolder->GetSubFolders();
 
@@ -148,13 +150,16 @@ void FolderDialog::OnDblClickListFilters(NMHDR* /*pNMHDR*/, LRESULT* pResult) {
 }
 
 void FolderDialog::OnOK() {
-  UpdateData();
+  if (!UpdateData())
+    return;
   mp_ceFolder->GetFilters()->SetMode(m_mfcComboCtrl.GetCurSel());
   mp_ceFolder->SetContent(m_boolContentOnly);
   mp_ceFolder->SetSubFolders(m_boolSubFolders);
   mp_ceFolder->GetFilters()->GetFlags()->SetFlag(enFILTERS_FOLDERS, m_boolFilterFolders);
   mp_ceFolder->GetFilters()->GetFlags()->SetFlag(enFILTERS_HIDDEN, m_boolFilterHidden);
   mp_ceFolder->GetFilters()->GetFlags()->SetFlag(enFILTERS_SYSTEM, m_boolFilterSystem);
+  mp_ceFolder->GetFilters()->GetFlags()->SetFlag(enFILTERS_SYMLINK, m_boolFilterSymLinks);
+  *original_ = *mp_ceFolder;
 
   CEResizeDialog::OnOK();
 }
@@ -238,7 +243,7 @@ void FolderDialog::OnCheckFilterFolderNames() {
 
 void FolderDialog::OnCheckFilterSymLinks() {
   UpdateData();
-  mp_ceFolder->GetFilters()->GetFlags()->SetFlag(enFILTERS_SYMLINK, m_boolFilterFolders);
+  mp_ceFolder->GetFilters()->GetFlags()->SetFlag(enFILTERS_SYMLINK, m_boolFilterSymLinks);
   mp_ceFolder->Calculate();
   m_ctrlFolderList.RedrawItems(0, 1);
 }

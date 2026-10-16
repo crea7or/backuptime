@@ -101,6 +101,10 @@ utility tests (`--services`). Profiles are isolated UTF-16 INI files; machine
 autorun writes are mocked. [Feature coverage](tests/coverage.md) maps active app
 features to tests and distinguishes external qualification boundaries.
 
+`scripts/test.ps1 -EditorsOnly` (`--editors`) exercises hidden editor resources,
+validation rejection, field acceptance/cancellation and dependent controls. Power
+capabilities are controlled; no picker, help process or action is launched.
+
 Apply or check the Google-based C/C++ formatting configuration with clang-format
 19 or newer:
 

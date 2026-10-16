@@ -66,15 +66,11 @@ BOOL ActionPowerDialog::OnInitDialog() {
 
   m_ctrlButtonHelp19.SetIcon(IDI_ICON_HELP_SMALL);
 
-  CEGetFromDll l_ceDll(_T( "POWRPROF.DLL" ));
-  BOOL(PASCAL * lp_fnIsPwrHibernateAllowed)(VOID);
-  (FARPROC&)lp_fnIsPwrHibernateAllowed = l_ceDll.GetProcAddress(LPSTR("IsPwrHibernateAllowed"));
-  if ((lp_fnIsPwrHibernateAllowed != NULL) && (lp_fnIsPwrHibernateAllowed() == TRUE)) {
+  if (HibernationAvailable()) {
     m_ctrlButtonHibernate.SetInvert(TRUE);
     m_ctrlButtonHibernate.AddControlToList(IDC_19_COMBO);
     m_ctrlButtonHibernate.AddControlToList(IDC_19_STATIC_00);
     m_ctrlButtonHibernate.SetCheck(mp_ceAction->IsHibernate());
-    mp_ceAction->SetHibernate(FALSE);
   } else {
     m_ctrlButtonHibernate.EnableWindow(FALSE);
   }
@@ -83,6 +79,13 @@ BOOL ActionPowerDialog::OnInitDialog() {
   m_mfcComboCtrl.SetCurSel(mp_ceAction->GetOperation());
 
   return TRUE;
+}
+
+BOOL ActionPowerDialog::HibernationAvailable() const {
+  CEGetFromDll library(L"POWRPROF.DLL");
+  using Query = BOOL(WINAPI*)();
+  const auto query = reinterpret_cast<Query>(library.GetProcAddress("IsPwrHibernateAllowed"));
+  return query && query();
 }
 
 void ActionPowerDialog::OnButtonHelp() {

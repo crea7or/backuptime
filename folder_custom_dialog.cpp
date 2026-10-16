@@ -41,7 +41,7 @@ FolderCustomDialog::FolderCustomDialog(LPFOLDERCUSTOM lp_ceFolder, CWnd* pParent
   m_csDescription = mp_ceFolder->GetDescription();
   if (mp_ceFolder->GetCustomType() == CUSTOM_FOLDER_TYPE::ENVIRONMENT) {
     m_csEnvironmentConfig = mp_ceFolder->GetConfiguration();
-  } else if (mp_ceFolder->GetCustomType() == CUSTOM_FOLDER_TYPE::ENVIRONMENT) {
+  } else if (mp_ceFolder->GetCustomType() == CUSTOM_FOLDER_TYPE::REGISTRY) {
     m_csRegistryPath = mp_ceFolder->GetConfiguration();
   } else if (mp_ceFolder->GetCustomType() == CUSTOM_FOLDER_TYPE::EVENT_RESULT) {
     m_csEventConfig = mp_ceFolder->GetConfiguration();
@@ -115,7 +115,8 @@ BOOL FolderCustomDialog::OnInitDialog() {
 }
 
 void FolderCustomDialog::OnOK() {
-  UpdateData();
+  if (!UpdateData())
+    return;
   CString configNew = RadioSelectorChagned();
   if (configNew.IsEmpty() && IsDlgButtonChecked(IDC_0F_RADIO_EVENT) != BST_CHECKED) {
     Core()->GetLanguage()->Warning(0x1C);

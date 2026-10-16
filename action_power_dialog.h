@@ -38,6 +38,7 @@ class ActionPowerDialog : public ActionDialog {
  protected:
 
   LPACTIONPOWER mp_ceAction;
+  virtual BOOL HibernationAvailable() const;
 
   // Generated message map functions
   //{{AFX_MSG(ActionPowerDialog)

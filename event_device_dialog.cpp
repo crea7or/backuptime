@@ -71,7 +71,8 @@ void EventDeviceDialog::OnCancel() {
 }
 
 void EventDeviceDialog::OnOK() {
-  UpdateData();
+  if (!UpdateData())
+    return;
 
   if (oldAlias != eventAlias && eventAlias.IsEmpty()) {
     if (deviceNameMask.IsEmpty()) {

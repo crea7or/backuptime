@@ -136,6 +136,9 @@ tests/service_tests.cpp uses isolated UTF-16 INI profiles and hidden controls;
 -ServicesOnly / --services runs it independently. Mock startup registration;
 never write machine autorun keys during tests. Maintain tests/coverage.md when
 adding coverage for active application features.
+tests/editor_tests.cpp uses hidden dialog resources and injected DDX failures;
+-EditorsOnly / --editors runs it independently. Keep native pickers/help/actions
+out of this suite and preserve editor drafts until successful validation and OK.
 scripts/qualify-files.ps1 runs serial stress, measured file workloads and isolated
 child-process crash/recovery; JSON/CSV and failed logs go under build/qualification.
 Keep requested toolsets, sampled resource peaks, warm-cache data and real runtime/
