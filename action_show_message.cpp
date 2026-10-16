@@ -26,13 +26,3 @@ BOOL ActionShowMessage::StartAction(const Job*) {
   RequestMainWindow();
   return DisplayMessage(info) != 0;
 }
-
-void ActionShowMessage::RequestMainWindow() {
-  CWnd* mfcWndPtr = AfxGetMainWnd();
-  if (mfcWndPtr && ::IsWindow(mfcWndPtr->GetSafeHwnd()))
-    PostMessage(mfcWndPtr->GetSafeHwnd(), MSG_SHOWWINDOW, 0, 0);
-}
-
-int ActionShowMessage::DisplayMessage(LPCWSTR text) {
-  return AfxMessageBox(text);
-}

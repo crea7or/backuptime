@@ -20,6 +20,26 @@ UI observer copy/assignment. Full runs include the headless suite; -DomainOnly o
 scripts/test-domain.ps1 runs it independently. This does not qualify service
 installation, multi-user UI isolation, real enrollment or VM-only behavior.
 
+Plan 51 adds the standalone BackUp.Engine/engine_tests targets. The 22-group native
+matrix in tests/engine/native_safety_tests.cpp exercises the production shared
+file operations, traversal, Copy/Sync/Delete/archive code with std/Win32 fixture
+builders and no MFC/Core/resources. It includes hardlinks/reparse guards, native
+API flags/fallbacks, mapped readers, post-commit ownership, cancellation, streams,
+budgets, fidelity, stale manifests and compressor-thread error transfer. The six
+groups in tests/engine/job_tests.cpp cover all factory actions through explicit
+runtime backends, deep snapshots, first failure, diagnostics/reporting exceptions,
+four-worker admission/retry, cancellation/destructor joins, live/weak progress and
+folder/DLL/name provider policy, relative path rejection and per-destination
+summary totals. Desktop scheduling tests drain queued reports at
+the UI presentation boundary; service tests verify deferred append, severity,
+per-file preference, localized summaries/counts/sizes and overflow. Power backends
+remain mocked, including
+cancellation before/after preparation. -EngineOnly / scripts/test-engine.ps1 runs
+the headless suite; default full runs include it before desktop regressions.
+The actual x64 archive DLL, provider/privilege/account matrix and plan 49 VM/service
+qualification remain separate. Existing UI and persistence assertions from mixed
+native/desktop groups remain in their desktop suites.
+
 This is a source/help/resource audit, not a measured line-coverage percentage.
 Assertions cover application decisions; external effects remain separate runtime
 qualification. Active feature groups and executable evidence:

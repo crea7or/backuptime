@@ -1,16 +1,11 @@
 // Document modified at : Thursday, November 07, 2013 9:48:44 PM , by user : Pavel Sokolov , from computer: XPDEVELOPMENT
 // CEItemFile.cpp: implementation of the CEItemFile class.
-#include "stdafx.h"
+#include "engine/stdafx.h"
 
 #include "item_file.h"
 
+#include "engine/native_helpers.h"
 #include "item_root.h"
-
-#ifdef _DEBUG
-#undef THIS_FILE
-static char THIS_FILE[] = __FILE__;
-#define new DEBUG_NEW
-#endif
 
 ItemFile::ItemFile(ItemFolder* lp_ceParentItemFolder) : Item(lp_ceParentItemFolder) {
   m_enType = TYPE_ITEM_FILE;
@@ -19,75 +14,69 @@ ItemFile::ItemFile(ItemFolder* lp_ceParentItemFolder) : Item(lp_ceParentItemFold
 ItemFile::~ItemFile() {
 }
 
-BOOL ItemFile::ActionCopy(ItemRoot* destination, LPACTIONCOPY action) {
-  CString source_path, target_path;
+BOOL ItemFile::ActionCopy(ItemRoot* destination, backup::engine::Transfer* action) {
+  std::wstring source_path, target_path;
   GetPath(&source_path);
   GetPathByRoot(&target_path, destination);
   WIN32_FIND_DATA source = {};
-  if (!CEFile::GetStatus(source_path, &source) || (source.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY)) {
+  if (!backup::engine::Status(source_path.c_str(), &source) || (source.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY)) {
     action->CountFileNotCopied();
-    Core()->GetMessages()->AddMessage(L"Backup source file could not be read: " + source_path, MICON_ERROR);
+    file_ops::Fail(L"copy_source_status", source_path);
+    action->ReportFailure(source_path);
     return FALSE;
   }
   std::wstring parent;
-  const bool result = file_ops::Parent(target_path.GetString(), &parent) && file_ops::EnsureDirectory(parent, destination) &&
+  const bool result = file_ops::Parent(target_path.c_str(), &parent) && file_ops::EnsureDirectory(parent, destination) &&
                       file_ops::CopyRegular(
-                          source_path.GetString(),
-                          target_path.GetString(),
+                          source_path.c_str(),
+                          target_path.c_str(),
                           GetSnapshot(),
-                          action->GetOptionOnlyNewAndModified() && !action->DoFullBackup(),
+                          action->Options().only_changed && !action->Options().full_backup,
                           TRUE,
                           destination,
                           [action](file_ops::Checkpoint point, const std::wstring& path) {
                             action->OnFileCheckpoint(point, path);
                           },
                           true,
-                          action->GetVerifyContents() != FALSE,
-                          action->GetAllowDecryptedDestination() != FALSE);
+                          action->Options().verify_contents != FALSE,
+                          action->Options().allow_decrypted != FALSE);
   if (result) {
     action->CountFileCopied();
     action->AddCopiedSize((uint64_t(source.nFileSizeHigh) << 32) | source.nFileSizeLow);
-    if (Core()->GetSystemSet()->includeCopiedFilesInLog) {
-      CString format, message;
-      Core()->GetLanguage()->GetString(0x00, 0x2D, &format);
-      message.Format(format.GetString(), target_path.GetString());
-      Core()->GetMessages()->AddMessage(message, MICON_INFO);
-    }
+    action->ReportEvent({backup::engine::EventCode::copied, source_path, target_path});
   } else {
     action->CountFileNotCopied();
-    CString format, error;
-    Core()->GetLanguage()->GetString(0x00, 0x18, &format);
-    error.Format(format.GetString(), source_path.GetString(), target_path.GetString());
-    Core()->GetMessages()->AddMessage(error, MICON_ERROR);
+    action->ReportFailure(source_path, target_path);
   }
   return result;
 }
 
-BOOL ItemFile::ActionZip(const LP7ZIP lp_ce7ZipFile, LPACTION7ZIP lp_ceAction) {
+BOOL ItemFile::ActionZip(const LP7ZIP lp_ce7ZipFile, backup::engine::Transfer* lp_ceAction) {
   BOOL result = TRUE, l_boolZipFile = TRUE;
-  CString l_csFullFileName, l_csShortFileName, l_csError, l_csTemp;
+  std::wstring l_csFullFileName, l_csShortFileName, l_csError, l_csTemp;
   GetPath(&l_csFullFileName);
   GetRelativePath(&l_csShortFileName);
 
   WIN32_FIND_DATA source = {};
-  if (!CEFile::GetStatus(l_csFullFileName, &source) || (source.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY)) {
+  if (!backup::engine::Status(l_csFullFileName.c_str(), &source) || (source.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY)) {
     lp_ceAction->CountFileNotCopied();
-    Core()->GetMessages()->AddMessage(L"Archive source file could not be read: " + l_csFullFileName, MICON_ERROR);
+    file_ops::Fail(L"archive_source_status", l_csFullFileName);
+    lp_ceAction->ReportFailure(l_csFullFileName);
     return FALSE;
   }
 
   // only new or modified?
-  if (lp_ceAction->GetOptionOnlyNewAndModified()) {
-    const FILETIME last_backup = lp_ceAction->GetTimeOfLastBackup();
+  if (lp_ceAction->Options().only_changed) {
+    const FILETIME last_backup = lp_ceAction->Options().last_backup;
     if (CompareFileTime(&source.ftLastWriteTime, &last_backup) < 0) {
       // file is not so new
       // maybe a full backup?
-      l_boolZipFile = lp_ceAction->DoFullBackup();
+      l_boolZipFile = lp_ceAction->Options().full_backup;
     }
   }
 
   if (l_boolZipFile) {
-    result = lp_ce7ZipFile->AddFileToArchive(l_csShortFileName, l_csFullFileName);
+    result = lp_ce7ZipFile->AddFileToArchive(l_csShortFileName.c_str(), l_csFullFileName.c_str());
 
     if (result) {
       // Stats
@@ -95,35 +84,28 @@ BOOL ItemFile::ActionZip(const LP7ZIP lp_ce7ZipFile, LPACTION7ZIP lp_ceAction) {
       lp_ceAction->AddCopiedSize((uint64_t(source.nFileSizeHigh) << 32) | source.nFileSizeLow);
       // Stats
 
-      if (Core()->GetSystemSet()->includeCopiedFilesInLog) {
-        Core()->GetLanguage()->GetString(0x00, 0x2E, &l_csTemp);
-        l_csError.Format(l_csTemp.GetString(), l_csFullFileName.GetString(), lp_ce7ZipFile->GetArchiveName());
-        Core()->GetMessages()->AddMessage(l_csError, MICON_INFO);
-      }
+      lp_ceAction->ReportEvent({backup::engine::EventCode::archived, l_csFullFileName, lp_ce7ZipFile->GetArchiveName()});
     } else {
       // Stats
       lp_ceAction->CountFileNotCopied();
       // Stats
 
-      //
-      Core()->GetLanguage()->GetString(0x00, 0x20, &l_csTemp);
-      l_csError.Format(l_csTemp.GetString(), l_csFullFileName.GetString());
-      Core()->GetMessages()->AddMessage(l_csError, MICON_ERROR);
+      lp_ceAction->ReportFailure(l_csFullFileName);
     }
   }
 
   return result;
 }
 
-BOOL ItemFile::RemoveLocaly(BOOL l_boolRemoveReadOnly, LPACTIONDELETE lp_ceActionDelete) {
-  CString path;
+BOOL ItemFile::RemoveLocaly(BOOL l_boolRemoveReadOnly, backup::engine::Transfer* lp_ceActionDelete) {
+  std::wstring path;
   GetPath(&path);
   const BY_HANDLE_FILE_INFORMATION* snapshot = GetSnapshot();
   const DWORD64 l_dword64Size = snapshot ? (DWORD64(snapshot->nFileSizeHigh) << 32) | snapshot->nFileSizeLow : 0;
   const BOOL result =
       snapshot &&
       file_ops::DeleteSnapshot(
-          path.GetString(), *snapshot, l_boolRemoveReadOnly, [lp_ceActionDelete](file_ops::Checkpoint point, const std::wstring& name) {
+          path.c_str(), *snapshot, l_boolRemoveReadOnly, [lp_ceActionDelete](file_ops::Checkpoint point, const std::wstring& name) {
             lp_ceActionDelete->OnFileCheckpoint(point, name);
           });
   // stats
@@ -132,7 +114,7 @@ BOOL ItemFile::RemoveLocaly(BOOL l_boolRemoveReadOnly, LPACTIONDELETE lp_ceActio
     lp_ceActionDelete->AddCopiedSize(l_dword64Size);
   } else {
     lp_ceActionDelete->CountFileNotCopied();
-    CEFileError error(path);
+    lp_ceActionDelete->ReportFailure(path);
   }
   // stats
 

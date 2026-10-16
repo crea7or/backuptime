@@ -1,6 +1,6 @@
 // Document modified at : Friday, May 14, 2010 11:26:24 AM , by user : Pavel Sokolov , from computer : CREA7OR
 // CE7Zip.cpp: implementation of the CE7Zip class.
-#include "stdafx.h"
+#include "../engine/stdafx.h"
 
 // Instantiate SDK GUIDs before any COM interface headers declare them.
 // clang-format off
@@ -34,8 +34,10 @@ using namespace NWindows;
 typedef UINT32(WINAPI* CreateObjectFunc)(const GUID* clsID, const GUID* interfaceID, void** outObject);
 
 namespace {
-HRESULT IoError() {
+HRESULT IoError(LPCWSTR stage, LPCWSTR path) {
   const DWORD error = GetLastError();
+  if (!file_ops::GetFailureDiagnostic().stage)
+    file_ops::Fail(stage, path ? path : L"", error ? error : ERROR_GEN_FAILURE);
   return error ? HRESULT_FROM_WIN32(error) : E_FAIL;
 }
 }  // namespace
@@ -48,7 +50,8 @@ class ArchiveInputStream : public IInStream, public IStreamGetSize, public CMyUn
   ArchiveInputStream(CE7Zip* owner, LPCWSTR path, const BY_HANDLE_FILE_INFORMATION& expected, std::shared_ptr<std::atomic<bool>> failed)
       : owner_(owner),
         file_(CreateFile(path, GENERIC_READ, FILE_SHARE_READ, nullptr, OPEN_EXISTING, FILE_FLAG_OPEN_REPARSE_POINT, nullptr)),
-        failed_(failed) {
+        failed_(failed),
+        input_path_(path) {
     if (file_.get() != INVALID_HANDLE_VALUE && GetFileInformationByHandle(file_.get(), &actual_)) {
       ready_ = file_ops::SameSnapshot(expected, actual_) &&
                !(actual_.dwFileAttributes & (FILE_ATTRIBUTE_DIRECTORY | FILE_ATTRIBUTE_REPARSE_POINT));
@@ -58,6 +61,8 @@ class ArchiveInputStream : public IInStream, public IStreamGetSize, public CMyUn
     }
     if (!ready_) {
       *failed_ = true;
+      owner_->CaptureFailure(L"archive_input_open", path, GetLastError());
+      IoError(L"archive_input_open", path);
     }
   }
 
@@ -72,7 +77,8 @@ class ArchiveInputStream : public IInStream, public IStreamGetSize, public CMyUn
     DWORD read = 0;
     if ((!data && size) || !owner_->ReadInput(file_.get(), data, static_cast<DWORD>(size), &read) || read > size) {
       *failed_ = true;
-      return IoError();
+      owner_->CaptureFailure(L"archive_read", input_path_.c_str(), GetLastError());
+      return IoError(L"archive_read", input_path_.c_str());
     }
     if (processed) {
       *processed = read;
@@ -108,6 +114,7 @@ class ArchiveInputStream : public IInStream, public IStreamGetSize, public CMyUn
   std::shared_ptr<std::atomic<bool>> failed_;
   BY_HANDLE_FILE_INFORMATION actual_ = {};
   bool ready_ = false;
+  std::wstring input_path_;
 };
 
 class ArchiveOutputStream : public IOutStream, public CMyUnknownImp {
@@ -117,6 +124,8 @@ class ArchiveOutputStream : public IOutStream, public CMyUnknownImp {
 
   ArchiveOutputStream(CE7Zip* owner, HANDLE file) : owner_(owner) {
     failed_ = !DuplicateHandle(GetCurrentProcess(), file, GetCurrentProcess(), &file_, 0, FALSE, DUPLICATE_SAME_ACCESS);
+    if (failed_)
+      owner_->CaptureFailure(L"archive_output_handle", owner_->GetArchiveName(), GetLastError());
   }
 
   ~ArchiveOutputStream() {
@@ -130,9 +139,17 @@ class ArchiveOutputStream : public IOutStream, public CMyUnknownImp {
       return false;
     }
     const bool flushed = !failed_ && owner_->FlushOutput(file_);
+    if (!flushed && !failed_) {
+      owner_->CaptureFailure(L"archive_flush", owner_->GetArchiveName(), GetLastError());
+      IoError(L"archive_flush", owner_->GetArchiveName());
+    }
     const HANDLE file = file_;
     file_ = INVALID_HANDLE_VALUE;
     const bool closed = owner_->CloseOutput(file) != FALSE;
+    if (!closed) {
+      owner_->CaptureFailure(L"archive_close", owner_->GetArchiveName(), GetLastError());
+      IoError(L"archive_close", owner_->GetArchiveName());
+    }
     return flushed && closed;
   }
 
@@ -150,7 +167,8 @@ class ArchiveOutputStream : public IOutStream, public CMyUnknownImp {
       const DWORD remaining = static_cast<DWORD>(size) - total;
       if (!owner_->WriteOutput(file_, static_cast<const BYTE*>(data) + total, remaining, &written) || !written || written > remaining) {
         failed_ = true;
-        return IoError();
+        owner_->CaptureFailure(L"archive_write", owner_->GetArchiveName(), GetLastError());
+        return IoError(L"archive_write", owner_->GetArchiveName());
       }
       total += written;
       if (processed) {
@@ -194,21 +212,6 @@ class ArchiveOutputStream : public IOutStream, public CMyUnknownImp {
   CE7Zip* owner_;
   HANDLE file_ = INVALID_HANDLE_VALUE;
   bool failed_ = false;
-};
-
-struct CDirItem {
-  UInt64 Size;
-  FILETIME CTime;
-  FILETIME ATime;
-  FILETIME MTime;
-  UString Name;
-  UString FullPath;
-  UInt32 Attrib;
-  BY_HANDLE_FILE_INFORMATION Identity;
-
-  bool isDir() const {
-    return (Attrib & FILE_ATTRIBUTE_DIRECTORY) != 0;
-  }
 };
 
 /*
@@ -490,6 +493,15 @@ BOOL CE7Zip::AddFileToArchive(LPCWSTR name, LPCWSTR path) {
 }
 
 BOOL CE7Zip::CloseArhive(LPCWSTR path, LPCWSTR library_path) {
+  if (!path) {
+    SetLastError(ERROR_INVALID_PARAMETER);
+    return FALSE;
+  }
+  m_csName = path;
+  {
+    std::lock_guard<std::mutex> lock(failure_mutex_);
+    failure_ = {};
+  }
   cancelled_ = file_ops::CancellationProbe();
   std::wstring target, parent, canonical;
   ItemRoot local_guards;
@@ -525,24 +537,50 @@ BOOL CE7Zip::CloseArhive(LPCWSTR path, LPCWSTR library_path) {
   HRESULT encoded = E_FAIL;
   try {
     encoded = EncodeArchive(output, library_path);
-  } catch (CException* error) {
-    error->Delete();
   } catch (...) {}
   const bool finished = stream->Finish();
   if (encoded != S_OK || !finished) {
+    const auto failure = GetFailureDiagnostic();
+    if (failure.stage && !file_ops::GetFailureDiagnostic().stage)
+      file_ops::Fail(failure.stage, failure.path, failure.error);
+    if (!file_ops::GetFailureDiagnostic().stage)
+      file_ops::Fail(encoded != S_OK ? L"archive_encode" : L"archive_finish",
+                     target,
+                     HRESULT_FACILITY(encoded) == FACILITY_WIN32 ? HRESULT_CODE(encoded) : ERROR_GEN_FAILURE);
     return FALSE;
   }
   OnFileCheckpoint(file_ops::Checkpoint::temporary_copied, staged.path());
   return staged.Publish(target, guards, FALSE, observe) ? TRUE : FALSE;
 }
 
+void CE7Zip::CaptureFailure(LPCWSTR stage, LPCWSTR path, DWORD error) {
+  const DWORD previous = GetLastError();
+  {
+    std::lock_guard<std::mutex> lock(failure_mutex_);
+    if (!failure_.stage) {
+      failure_.stage = stage;
+      failure_.error = error ? error : ERROR_GEN_FAILURE;
+      wcsncpy_s(failure_.path, path ? path : L"", _TRUNCATE);
+      failure_.path_attributes = path ? GetFileAttributesW(path) : INVALID_FILE_ATTRIBUTES;
+    }
+  }
+  SetLastError(previous);
+}
+
+file_ops::FailureDiagnostic CE7Zip::GetFailureDiagnostic() const {
+  std::lock_guard<std::mutex> lock(failure_mutex_);
+  return failure_;
+}
+
 HRESULT CE7Zip::EncodeArchive(IOutStream* output, LPCWSTR library_path) {
   NWindows::NDLL::CLibrary library;
   if (!library_path || !library.Load(library_path)) {
+    CaptureFailure(L"archive_library", library_path, GetLastError());
     return E_FAIL;
   }
   CreateObjectFunc create = reinterpret_cast<CreateObjectFunc>(library.GetProc("CreateObject"));
   if (!create) {
+    CaptureFailure(L"archive_factory", library_path, ERROR_PROC_NOT_FOUND);
     return E_FAIL;
   }
   CMyComPtr<IOutArchive> compressor;

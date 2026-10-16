@@ -4,6 +4,7 @@
 #include "action_copy.h"
 
 #include "items_container.h"
+#include "ui/native_adapters.h"
 
 
 #ifdef _DEBUG
@@ -97,73 +98,17 @@ BOOL ActionCopy::StartAction(const Job* job) {
   file_ops::Operation operation(job);
   if (!operation)
     return FALSE;
-  BOOL result = TRUE;
-
-  // time of the last backup
-  FILETIME l_stCurrentFileTime;
-  GetSystemTimeAsFileTime(&l_stCurrentFileTime);
-  // time of the last backup
-
-  // precalculate time of next backup
-  CalculateFullBackup(&l_stCurrentFileTime);
-  // precalculate time of next backup
-
-  ItemsContainer sourceItems;
-  ItemsContainer destinationItems;
-  if (!sourceItems.AddFoldersContainer(GetSourceFolders(), TRUE) || !destinationItems.AddFoldersContainer(GetDestinationFolders(), FALSE)) {
-    Core()->GetMessages()->AddMessage(L"Backup source or destination could not be resolved or enumerated safely.", MICON_ERROR);
-    return FALSE;
-  }
-  if (!sourceItems.ValidateDestinations(&destinationItems)) {
-    CString message;
-    Core()->GetLanguage()->GetString(0x00, 0x36, &message);
-    Core()->GetMessages()->AddMessage(message, MICON_ERROR);
-    return FALSE;
-  }
-
-  CString l_csTemp, l_csMessage;
-  LPITEMROOT itemRootPtr;
-
-  int l_intRootsCount = destinationItems.GetSize();
-  int l_intCount = sourceItems.GetSize();
-  for (int l_intInd = 0; l_intInd < l_intRootsCount; l_intInd++) {
-    itemRootPtr = destinationItems.GetAt(l_intInd);
-    if (!itemRootPtr->IsReady() || !itemRootPtr->CreateLocaly(nullptr)) {
-      result = FALSE;
-      continue;
-    }
-    m_dword64CopiedFiles = 0;
-    m_dword64NotCopiedFiles = 0;
-    m_dword64CopiedSize = 0;
-
-    for (int cnt = 0; cnt < l_intCount; cnt++) {
-      if (!sourceItems.GetAt(cnt)->ActionCopy(itemRootPtr, this)) {
-        // to prevent error reset with next success
-        result = FALSE;
-        if (itemRootPtr->IsAccessible() == FALSE) {
-          CString l_csName;
-          Core()->GetLanguage()->GetString(0, 0x30, &l_csTemp);
-          itemRootPtr->GetPath(&l_csName);
-          l_csMessage.Format(l_csTemp.GetString(), l_csName.GetString());
-          Core()->GetMessages()->AddMessage(l_csMessage, MICON_ERROR);
-          break;
-        }
-      }
-    }
-
-    CString l_csName, l_csSize;
-    Core()->GetLanguage()->GetString(0, 0x31, &l_csTemp);
-    itemRootPtr->GetPath(&l_csName);
-    CEHelper::MakeBytesSizeString(&l_csSize, m_dword64CopiedSize);
-    l_csMessage.Format(l_csTemp.GetString(), l_csName.GetString(), m_dword64CopiedFiles, m_dword64NotCopiedFiles);
-    l_csMessage += _T(" ") + l_csSize;
-    Core()->GetMessages()->AddMessage(l_csMessage, MICON_INFO);
-  }
-
-  result = result && !file_ops::Cancelled();
-  if (result) {
-    UpdateValues(&l_stCurrentFileTime);
-  }
-
-  return result;
+  FILETIME now;
+  GetSystemTimeAsFileTime(&now);
+  CalculateFullBackup(&now);
+  m_dword64CopiedFiles = 0;
+  m_dword64NotCopiedFiles = 0;
+  m_dword64CopiedSize = 0;
+  const BOOL success =
+      backup::engine::CopyFiles(this, NativeFolders(GetSourceFolders()), NativeFolders(GetDestinationFolders())) && !file_ops::Cancelled();
+  if (success)
+    UpdateValues(&now);
+  if (!success)
+    ReportFailure(L"");
+  return success;
 }

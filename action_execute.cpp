@@ -53,13 +53,14 @@ LPENTRY ActionExecute::GetNewCopy() {
 }
 
 BOOL ActionExecute::StartAction(const Job*) {
-  if (reinterpret_cast<INT_PTR>(LaunchProcess()) <= 32) {
-    Core()->GetMessages()->AddMessage(L"Process action could not start: " + info, MICON_ERROR);
+  const INT_PTR launched = reinterpret_cast<INT_PTR>(LaunchProcess());
+  if (launched <= 32) {
+    backup::engine::Report report{backup::engine::EventCode::failed};
+    report.source = info.GetString();
+    report.stage = L"process_start";
+    report.error = launched ? static_cast<DWORD>(launched) : ERROR_GEN_FAILURE;
+    ReportNative(report);
     return FALSE;
   }
   return TRUE;
-}
-
-HINSTANCE ActionExecute::LaunchProcess() {
-  return ShellExecute(nullptr, L"open", info, m_csArguments.c_str(), nullptr, SW_SHOWNORMAL);
 }

@@ -1,5 +1,5 @@
 // Document modified at : Wednesday, May 05, 2010 11:44:39 PM , by user : Pavel Sokolov , from computer : CREA7OR
-#include "stdafx.h"
+#include "engine/stdafx.h"
 
 #include "advanced_filter.h"
 
@@ -21,12 +21,6 @@ bool ReadBackupTime(picojson::object& object, const char* key, FILETIME* time) {
   return timestamp == 0 || FileTimeToSystemTime(time, &validated) != FALSE;
 }
 }  // namespace
-
-#ifdef _DEBUG
-#undef THIS_FILE
-static char THIS_FILE[] = __FILE__;
-#define new DEBUG_NEW
-#endif
 
 #define ADVANCED_FILTER_VERSION 0
 

@@ -9,6 +9,7 @@
 #include <vector>
 
 #include "aclapi.h"
+#include "engine/native_helpers.h"
 #include "item.h"
 #include "size_utils.h"
 
@@ -337,47 +338,7 @@ BOOL CEFile::GetStatus(WIN32_FIND_DATA* lp_stStatus) {
 }
 
 BOOL CEFile::GetStatus(LPCWSTR fileNamePtr, WIN32_FIND_DATA* statusPtr) {
-  if (!fileNamePtr || !statusPtr) {
-    SetLastError(ERROR_INVALID_PARAMETER);
-    return FALSE;
-  }
-  *statusPtr = WIN32_FIND_DATA();
-  WIN32_FILE_ATTRIBUTE_DATA data = {};
-  if (!GetFileAttributesEx(fileNamePtr, GetFileExInfoStandard, &data)) {
-    return FALSE;
-  }
-  statusPtr->dwFileAttributes = data.dwFileAttributes;
-  statusPtr->ftCreationTime = data.ftCreationTime;
-  statusPtr->ftLastAccessTime = data.ftLastAccessTime;
-  statusPtr->ftLastWriteTime = data.ftLastWriteTime;
-  statusPtr->nFileSizeHigh = data.nFileSizeHigh;
-  statusPtr->nFileSizeLow = data.nFileSizeLow;
-  wcsncpy_s(statusPtr->cFileName, PathFindFileName(fileNamePtr), _TRUNCATE);
-  if ((data.dwFileAttributes & (FILE_ATTRIBUTE_OFFLINE | FILE_ATTRIBUTE_RECALL_ON_DATA_ACCESS)) &&
-      !(data.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY)) {
-    const HANDLE file = CreateFile(fileNamePtr,
-                                   FILE_READ_ATTRIBUTES,
-                                   FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
-                                   nullptr,
-                                   OPEN_EXISTING,
-                                   FILE_FLAG_OPEN_NO_RECALL,
-                                   nullptr);
-    if (file == INVALID_HANDLE_VALUE) {
-      return FALSE;
-    }
-    LARGE_INTEGER size = {};
-    const BOOL result = GetFileSizeEx(file, &size) &&
-                        ::GetFileTime(file, &statusPtr->ftCreationTime, &statusPtr->ftLastAccessTime, &statusPtr->ftLastWriteTime);
-    const DWORD error = GetLastError();
-    CloseHandle(file);
-    if (!result) {
-      SetLastError(error);
-      return FALSE;
-    }
-    statusPtr->nFileSizeLow = size.LowPart;
-    statusPtr->nFileSizeHigh = static_cast<DWORD>(size.HighPart);
-  }
-  return TRUE;
+  return backup::engine::Status(fileNamePtr, statusPtr) ? TRUE : FALSE;
 }
 
 BOOL CEFile::CopyFileAttributes(LPCWSTR lp_strFileFrom, LPCWSTR lp_strFileTo) {

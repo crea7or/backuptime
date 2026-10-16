@@ -150,20 +150,6 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClCompile Include="7zip\7zip\Common\FileStreams.cpp" />
-    <ClCompile Include="7zip\CE7Zip.cpp" />
-    <ClCompile Include="7zip\Common\IntToString.cpp" />
-    <ClCompile Include="7zip\Common\MyString.cpp" />
-    <ClCompile Include="7zip\Common\MyVector.cpp" />
-    <ClCompile Include="7zip\Common\StringConvert.cpp" />
-    <ClCompile Include="7zip\Common\Wildcard.cpp" />
-    <ClCompile Include="7zip\Windows\DLL.cpp" />
-    <ClCompile Include="7zip\Windows\FileDir.cpp" />
-    <ClCompile Include="7zip\Windows\FileFind.cpp" />
-    <ClCompile Include="7zip\Windows\FileIO.cpp" />
-    <ClCompile Include="7zip\Windows\FileName.cpp" />
-    <ClCompile Include="7zip\Windows\PropVariant.cpp" />
-    <ClCompile Include="7zip\Windows\PropVariantConversions.cpp" />
     <ClCompile Include="AboutDlg.cpp" />
     <ClCompile Include="BackUp.cpp" />
     <ClCompile Include="BackUpDlg.cpp" />
@@ -174,7 +160,6 @@
     <ClCompile Include="action_7zip_dialog.cpp" />
     <ClCompile Include="action_copy.cpp" />
     <ClCompile Include="action_sync.cpp" />
-    <ClCompile Include="file_operations.cpp" />
     <ClCompile Include="action_sync_dialog.cpp" />
     <ClCompile Include="action_copy_dialog.cpp" />
     <ClCompile Include="action_delete.cpp" />
@@ -192,7 +177,6 @@
     <ClCompile Include="action_show_message.cpp" />
     <ClCompile Include="action_show_message_dialog.cpp" />
     <ClCompile Include="add_entries_dialog.cpp" />
-    <ClCompile Include="advanced_filter.cpp" />
     <ClCompile Include="CEAdvButton.cpp" />
     <ClCompile Include="CECheckStatic.cpp" />
     <ClCompile Include="core_object.cpp" />
@@ -200,6 +184,9 @@
     <ClCompile Include="compact_time.cpp" />
     <ClCompile Include="entry.cpp" />
     <ClCompile Include="ui\model_adapters.cpp" />
+    <ClCompile Include="ui\native_adapters.cpp" />
+    <ClCompile Include="ui\native_reporting.cpp" />
+    <ClCompile Include="ui\native_action_backends.cpp" />
     <ClCompile Include="CEError.cpp" />
     <ClCompile Include="event.cpp" />
     <ClCompile Include="events_container.cpp" />
@@ -223,11 +210,6 @@
     <ClCompile Include="CEHelper.cpp" />
     <ClCompile Include="CEHTTPReader.cpp" />
     <ClCompile Include="images.cpp" />
-    <ClCompile Include="item.cpp" />
-    <ClCompile Include="item_file.cpp" />
-    <ClCompile Include="item_folder.cpp" />
-    <ClCompile Include="item_root.cpp" />
-    <ClCompile Include="items_container.cpp" />
     <ClCompile Include="language.cpp" />
     <ClCompile Include="languages_container.cpp" />
     <ClCompile Include="CEListCtrl.cpp" />
@@ -437,6 +419,7 @@
     </Content>
   </ItemGroup>
   <ItemGroup><ProjectReference Include="BackUp.Domain.vcxproj"><Project>{B8852548-0EAE-4CE6-A8D9-59FF153C1145}</Project></ProjectReference></ItemGroup>
+  <ItemGroup><ProjectReference Include="BackUp.Engine.vcxproj"><Project>{0522D77E-C9F5-41A0-9443-D19E3FEEA4B9}</Project></ProjectReference></ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
   </ImportGroup>

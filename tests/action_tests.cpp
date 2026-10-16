@@ -579,6 +579,7 @@ class PowerSpy : public ActionPower {
   UINT flags = 0;
   DWORD reason = 0;
   BOOL forced = FALSE;
+  Job* cancel_after_prepare = nullptr;
 
  protected:
 
@@ -586,6 +587,8 @@ class PowerSpy : public ActionPower {
     ++preparations;
     if (ready)
       Core()->GetRunTimeSet()->m_boolSilentForShutdown = TRUE;
+    if (cancel_after_prepare)
+      cancel_after_prepare->RequestCancel();
     return ready;
   }
 
@@ -611,6 +614,20 @@ void TestPower(const std::wstring&) {
       Core()->GetRunTimeSet()->m_boolSilentForShutdown = previous;
     }
   } restore;
+
+  Scenario();
+  Job cancelled;
+  cancelled.RequestCancel();
+  PowerSpy before;
+  Require(!before.StartAction(&cancelled) && before.preparations == 0 && before.exits == 0 && before.hibernates == 0,
+          "cancelled power action reached preparation or OS backend");
+  Scenario();
+  Job cancelling;
+  PowerSpy prepared;
+  prepared.cancel_after_prepare = &cancelling;
+  Require(!prepared.StartAction(&cancelling) && prepared.preparations == 1 && prepared.exits == 0 && prepared.hibernates == 0 &&
+              !Core()->GetRunTimeSet()->m_boolSilentForShutdown,
+          "cancellation after power preparation was ignored or retained silent shutdown");
 
   const UINT modes[] = {EWX_SHUTDOWN, EWX_REBOOT, EWX_LOGOFF};
   for (UINT operation = 0; operation < 3; ++operation) {

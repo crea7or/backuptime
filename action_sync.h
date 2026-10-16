@@ -37,18 +37,20 @@ class ActionSync : public ActionCopy {
 
   bool HasSingleFolderPair() const;
 
-  struct ScanStatistics {
-    size_t record_bytes = 0;
-    size_t retained_records = 0;
-    size_t verified_records = 0;
-    size_t metadata_reads = 0;
-  };
+  using ScanStatistics = backup::engine::ScanStatistics;
 
   const ScanStatistics& GetScanStatistics() const {
     return statistics_;
   }
 
   using Checkpoint = file_ops::Checkpoint;
+
+  backup::engine::TransferOptions Options() override {
+    auto options = ActionCopy::Options();
+    options.delete_extra = GetDeleteExtra();
+    options.replace_read_only = GetReplaceReadOnly();
+    return options;
+  }
 
  protected:
 

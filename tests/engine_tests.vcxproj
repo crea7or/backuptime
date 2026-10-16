@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" ToolsVersion="Current" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|x64"><Configuration>Debug</Configuration><Platform>x64</Platform></ProjectConfiguration>
+    <ProjectConfiguration Include="Release|x64"><Configuration>Release</Configuration><Platform>x64</Platform></ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals"><ProjectGuid>{1363301F-9046-40A9-B999-E2404FB02C8D}</ProjectGuid><WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion></PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Label="Configuration"><ConfigurationType>Application</ConfigurationType><PlatformToolset>v143</PlatformToolset><CharacterSet>Unicode</CharacterSet><UseOfMfc>false</UseOfMfc></PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <Import Project="..\projects\headless.props" />
+  <PropertyGroup><OutDir>$(ProjectDir)..\build\tests\$(Configuration)\</OutDir></PropertyGroup>
+  <ItemDefinitionGroup><Link><AdditionalDependencies>Shlwapi.lib;%(AdditionalDependencies)</AdditionalDependencies></Link></ItemDefinitionGroup>
+  <ItemGroup>
+    <ClCompile Include="engine\main.cpp" />
+    <ClCompile Include="engine\job_tests.cpp" />
+    <ClCompile Include="engine\native_safety_tests.cpp" />
+  </ItemGroup>
+  <ItemGroup><ProjectReference Include="..\BackUp.Engine.vcxproj"><Project>{0522D77E-C9F5-41A0-9443-D19E3FEEA4B9}</Project></ProjectReference></ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="engine\fixture_adapter.h" />
+    <ClInclude Include="engine\stdafx.h" />
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+</Project>

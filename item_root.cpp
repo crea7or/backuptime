@@ -1,8 +1,9 @@
 // Document modified at : Sunday, May 09, 2010 4:28:11 AM , by user : Pavel Sokolov , from computer : CREA7OR
-#include "stdafx.h"
+#include "engine/stdafx.h"
 
 #include "item_root.h"
 
+#include "engine/native_helpers.h"
 #include "file_operations.h"
 #include "item_file.h"
 #include "item_folder.h"
@@ -36,22 +37,18 @@ std::wstring DirectoryKey(const std::wstring& path) {
 }
 }  // namespace
 
-#ifdef _DEBUG
-#undef THIS_FILE
-static char THIS_FILE[] = __FILE__;
-#define new DEBUG_NEW
-#endif
-
-ItemRoot::ItemRoot(LPFOLDER lp_ceOwnerFolder) : ItemFolder(NULL) {
+ItemRoot::ItemRoot(backup::engine::FolderSource* lp_ceOwnerFolder) : ItemFolder(NULL) {
   mp_ceOwnerFolder = lp_ceOwnerFolder;
   m_enType = TYPE_ITEM_ROOT;
 }
 
 ItemRoot::~ItemRoot() {
+  const DWORD error = GetLastError();
   for (const auto& directory : locked_directories_) {
     CloseHandle(directory.second);
     file_ops::ReleaseDirectory();
   }
+  SetLastError(error);
 }
 
 BOOL ItemRoot::LockDirectory(LPCWSTR path) {
@@ -132,7 +129,7 @@ void ItemRoot::UnlockDirectory(LPCWSTR path) {
   }
 }
 
-BOOL ItemRoot::SetUp(LPFOLDER folder, BOOL enumerate) {
+BOOL ItemRoot::SetUp(backup::engine::FolderSource* folder, BOOL enumerate) {
   RemoveAll();
   for (const auto& directory : locked_directories_) {
     CloseHandle(directory.second);
@@ -143,7 +140,7 @@ BOOL ItemRoot::SetUp(LPFOLDER folder, BOOL enumerate) {
   selected_path_.clear();
   mp_ceOwnerFolder = folder;
   std::wstring path;
-  if (!folder || !AbsolutePath(folder->GetAlias(), &path)) {
+  if (!folder || !AbsolutePath(folder->Path(), &path)) {
     return FALSE;
   }
   selected_path_ = path;
@@ -153,23 +150,23 @@ BOOL ItemRoot::SetUp(LPFOLDER folder, BOOL enumerate) {
     return TRUE;
   }
   WIN32_FIND_DATA status = {};
-  if (!CEFile::GetStatus(path.c_str(), &status)) {
+  if (!backup::engine::Status(path.c_str(), &status)) {
     return FALSE;
   }
   if (status.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) {
     if (!LockDirectory(path.c_str())) {
       return FALSE;
     }
-    if (!folder->GetContent() && !CEFile::IsDriveName(path.c_str())) {
+    if (!folder->ContentOnly() && !backup::engine::IsDrive(path.c_str())) {
       const size_t slash = path.rfind(L'\\');
       SetName(path.substr(0, slash + (slash == 2 ? 1 : 0)).c_str());
       ItemFolder* child = new ItemFolder(this);
       child->SetFindData(&status);
       child->SetName(path.substr(slash + 1).c_str());
       AddItem(child);
-      ready_ = child->CaptureSnapshot(status) && child->EnumLocalFolder(folder->GetSubFolders());
+      ready_ = child->CaptureSnapshot(status) && child->EnumLocalFolder(folder->Recursive());
     } else {
-      ready_ = EnumLocalFolder(folder->GetSubFolders());
+      ready_ = EnumLocalFolder(folder->Recursive());
     }
   } else {
     const size_t slash = path.rfind(L'\\');
@@ -207,7 +204,7 @@ DWORD64 ItemRoot::GetTypesCount(const TYPE_ITEM entryType) {
   return l_dword64Count;
 }
 
-BOOL ItemRoot::RemoveItemsLocaly(const TYPE_ITEM entryType, BOOL l_boolRemoveReadOnly, ActionDelete* lp_ceActionDelete) {
+BOOL ItemRoot::RemoveItemsLocaly(const TYPE_ITEM entryType, BOOL l_boolRemoveReadOnly, backup::engine::Transfer* lp_ceActionDelete) {
   if (!ready_) {
     return FALSE;
   }
@@ -216,14 +213,14 @@ BOOL ItemRoot::RemoveItemsLocaly(const TYPE_ITEM entryType, BOOL l_boolRemoveRea
   while (l_intCount > 0) {
     l_intCount--;
     if (items_[l_intCount]->GetType() == entryType) {
-      CString path;
+      std::wstring path;
       items_[l_intCount]->GetPath(&path);
-      lp_ceActionDelete->OnFileCheckpoint(file_ops::Checkpoint::before_delete, path.GetString());
+      lp_ceActionDelete->OnFileCheckpoint(file_ops::Checkpoint::before_delete, path.c_str());
       if (entryType == TYPE_ITEM_FOLDER) {
         // Parent handles remain held. Removing a replaced final junction removes
         // the link itself; no further traversal occurs after releasing this leaf.
-        UnlockDirectory(path);
-        lp_ceActionDelete->OnFileCheckpoint(file_ops::Checkpoint::directory_unlocked, path.GetString());
+        UnlockDirectory(path.c_str());
+        lp_ceActionDelete->OnFileCheckpoint(file_ops::Checkpoint::directory_unlocked, path.c_str());
       }
       if (!items_[l_intCount]->RemoveLocaly(l_boolRemoveReadOnly, lp_ceActionDelete)) {
         return FALSE;
@@ -233,10 +230,10 @@ BOOL ItemRoot::RemoveItemsLocaly(const TYPE_ITEM entryType, BOOL l_boolRemoveRea
   return result;
 }
 
-LPFILTERSCONTAINER ItemRoot::GetFilters() {
-  LPFILTERSCONTAINER l_ceFiltersContainer = NULL;
+backup::engine::SelectionFilter* ItemRoot::GetFilters() {
+  backup::engine::SelectionFilter* l_ceFiltersContainer = NULL;
   if (GetOwner() != NULL) {
-    l_ceFiltersContainer = GetOwner()->GetFilters();
+    l_ceFiltersContainer = GetOwner()->Filter();
   }
   return l_ceFiltersContainer;
 }
@@ -256,9 +253,9 @@ BOOL ItemRoot::CreateLocaly(LPCWSTR folder_name_ptr) {
   }
   BOOL result = TRUE;
   if (folder_name_ptr == NULL) {
-    folder_name_ptr = m_csName.GetString();
+    folder_name_ptr = m_csName.c_str();
   }
-  if (!CEFile::IsDriveName(folder_name_ptr)) {
+  if (!backup::engine::IsDrive(folder_name_ptr)) {
     result = file_ops::EnsureDirectory(folder_name_ptr, this) ? TRUE : FALSE;
   } else {
     const DWORD attributes = ::GetFileAttributes(folder_name_ptr);
@@ -267,7 +264,7 @@ BOOL ItemRoot::CreateLocaly(LPCWSTR folder_name_ptr) {
   return result;
 }
 
-BOOL ItemRoot::ActionCopy(ItemRoot* itemRootPtr, LPACTIONCOPY lp_ceAction) {
+BOOL ItemRoot::ActionCopy(ItemRoot* itemRootPtr, backup::engine::Transfer* lp_ceAction) {
   if (!ready_) {
     return FALSE;
   }
@@ -283,7 +280,7 @@ BOOL ItemRoot::ActionCopy(ItemRoot* itemRootPtr, LPACTIONCOPY lp_ceAction) {
   return result;
 }
 
-BOOL ItemRoot::ActionZip(const LP7ZIP lp_ce7ZipFile, LPACTION7ZIP lp_ceAction) {
+BOOL ItemRoot::ActionZip(const LP7ZIP lp_ce7ZipFile, backup::engine::Transfer* lp_ceAction) {
   if (!ready_) {
     return FALSE;
   }

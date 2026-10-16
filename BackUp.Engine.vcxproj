@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" ToolsVersion="Current" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|x64"><Configuration>Debug</Configuration><Platform>x64</Platform></ProjectConfiguration>
+    <ProjectConfiguration Include="Release|x64"><Configuration>Release</Configuration><Platform>x64</Platform></ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals"><ProjectGuid>{0522D77E-C9F5-41A0-9443-D19E3FEEA4B9}</ProjectGuid><WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion></PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Label="Configuration"><ConfigurationType>StaticLibrary</ConfigurationType><PlatformToolset>v143</PlatformToolset><CharacterSet>Unicode</CharacterSet><UseOfMfc>false</UseOfMfc></PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <Import Project="projects\headless.props" />
+  <ItemDefinitionGroup><ClCompile><AdditionalIncludeDirectories>$(ProjectDir)engine;$(ProjectDir);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories></ClCompile></ItemDefinitionGroup>
+  <ItemGroup>
+    <ClCompile Include="file_operations.cpp" />
+    <ClCompile Include="item.cpp" />
+    <ClCompile Include="item_file.cpp" />
+    <ClCompile Include="item_folder.cpp" />
+    <ClCompile Include="item_root.cpp" />
+    <ClCompile Include="items_container.cpp" />
+    <ClCompile Include="advanced_filter.cpp" />
+    <ClCompile Include="7zip\7zip\Common\FileStreams.cpp" />
+    <ClCompile Include="7zip\CE7Zip.cpp" />
+    <ClCompile Include="7zip\Common\IntToString.cpp" />
+    <ClCompile Include="7zip\Common\MyString.cpp" />
+    <ClCompile Include="7zip\Common\MyVector.cpp" />
+    <ClCompile Include="7zip\Common\StringConvert.cpp" />
+    <ClCompile Include="7zip\Common\Wildcard.cpp" />
+    <ClCompile Include="7zip\Windows\DLL.cpp" />
+    <ClCompile Include="7zip\Windows\FileDir.cpp" />
+    <ClCompile Include="7zip\Windows\FileFind.cpp" />
+    <ClCompile Include="7zip\Windows\FileIO.cpp" />
+    <ClCompile Include="7zip\Windows\FileName.cpp" />
+    <ClCompile Include="7zip\Windows\PropVariant.cpp" />
+    <ClCompile Include="7zip\Windows\PropVariantConversions.cpp" />
+    <ClCompile Include="engine\native_helpers.cpp" />
+    <ClCompile Include="engine\sync.cpp" />
+    <ClCompile Include="engine\runtime.cpp" />
+    <ClCompile Include="engine\job.cpp" />
+    <ClCompile Include="engine\chain.cpp" />
+    <ClCompile Include="engine\file_actions.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="BackUp.Domain.vcxproj"><Project>{B8852548-0EAE-4CE6-A8D9-59FF153C1145}</Project></ProjectReference>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="engine\interfaces.h" />
+    <ClInclude Include="engine\transfer.h" />
+    <ClInclude Include="engine\native_helpers.h" />
+    <ClInclude Include="engine\file_actions.h" />
+    <ClInclude Include="engine\runtime.h" />
+    <ClInclude Include="engine\job.h" />
+    <ClInclude Include="engine\chain.h" />
+    <ClInclude Include="engine\stdafx.h" />
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+</Project>

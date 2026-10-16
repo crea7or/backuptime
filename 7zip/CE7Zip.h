@@ -2,10 +2,27 @@
 // CE7Zip.h: interface for the CE7Zip class.
 #pragma once
 
-#include "../file_operations.h"
-#include "Common/MyVector.h"
+#include <mutex>
 
-struct CDirItem;
+#include "../file_operations.h"
+#include "Common/MyString.h"
+#include "Common/MyVector.h"
+#include "Common/Types.h"
+
+struct CDirItem {
+  UInt64 Size;
+  FILETIME CTime;
+  FILETIME ATime;
+  FILETIME MTime;
+  UString Name;
+  UString FullPath;
+  UInt32 Attrib;
+  BY_HANDLE_FILE_INFORMATION Identity;
+
+  bool isDir() const {
+    return (Attrib & FILE_ATTRIBUTE_DIRECTORY) != 0;
+  }
+};
 struct IOutStream;
 struct IOutArchive;
 class ArchiveInputStream;
@@ -26,7 +43,7 @@ class CE7Zip {
   }
 
   LPCWSTR GetArchiveName() {
-    return m_csName;
+    return m_csName.c_str();
   }
 
   void SetArchiveName(LPCWSTR lp_strName) {
@@ -36,6 +53,8 @@ class CE7Zip {
   void SetDestinationGuard(ItemRoot* guards) {
     destination_guards_ = guards;
   }
+
+  file_ops::FailureDiagnostic GetFailureDiagnostic() const;
 
  protected:
 
@@ -54,15 +73,18 @@ class CE7Zip {
   friend class ArchiveInputStream;
   friend class ArchiveOutputStream;
   friend class CArchiveUpdateCallback;
+  void CaptureFailure(LPCWSTR stage, LPCWSTR path, DWORD error);
 
   bool Cancelled() const {
     return cancelled_ && cancelled_();
   }
 
-  CString m_csName;
+  std::wstring m_csName;
   CObjectVector<CDirItem> dirItems;
   ItemRoot* destination_guards_ = nullptr;  // Observer owned by the active action.
   std::function<bool()> cancelled_;
+  mutable std::mutex failure_mutex_;
+  file_ops::FailureDiagnostic failure_ = {};
 };
 
 typedef CE7Zip* LP7ZIP;

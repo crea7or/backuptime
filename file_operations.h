@@ -5,8 +5,9 @@
 #include <functional>
 #include <string>
 
+#include "engine/interfaces.h"
+
 class ItemRoot;
-class Job;
 
 namespace file_ops {
 bool Cancelled();
@@ -55,7 +56,7 @@ class DirectoryBudget {
 class Operation {
  public:
 
-  explicit Operation(const Job* job);
+  explicit Operation(const backup::engine::Cancellation* job);
   ~Operation();
 
   explicit operator bool() const {
@@ -66,7 +67,7 @@ class Operation {
 
   Operation(const Operation&) = delete;
   Operation& operator=(const Operation&) = delete;
-  const Job* previous_;
+  const backup::engine::Cancellation* previous_;
   bool acquired_ = false;
 };
 

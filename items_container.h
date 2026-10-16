@@ -6,6 +6,8 @@
 
 #include "item_root.h"
 
+class FoldersContainer;
+
 class ItemsContainer {
  public:
 
@@ -16,8 +18,8 @@ class ItemsContainer {
   DWORD64 GetFilesSize();
   DWORD64 GetTypesCount(const TYPE_ITEM entryType);
   DWORD64 GetMostHighSize();
-  BOOL AddFolder(LPFOLDER, BOOL l_boolEnum = TRUE);
-  BOOL AddFoldersContainer(LPFOLDERSCONTAINER containerPtr, BOOL l_boolEnum = TRUE);
+  BOOL AddFolder(backup::engine::FolderSource*, BOOL l_boolEnum = TRUE);
+  BOOL AddFoldersContainer(FoldersContainer* containerPtr, BOOL l_boolEnum = TRUE);
 
   LPITEMROOT GetAt(const int l_intIndex) {
     return root_folders_.at(l_intIndex).get();

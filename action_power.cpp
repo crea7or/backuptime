@@ -5,6 +5,8 @@
 
 #include <reason.h>
 
+#include "job.h"
+
 
 #ifdef _DEBUG
 #undef THIS_FILE
@@ -51,10 +53,14 @@ LPENTRY ActionPower::GetNewCopy() {
   return entryPtr;
 }
 
-BOOL ActionPower::StartAction(const Job*) {
+BOOL ActionPower::StartAction(const Job* job) {
   BOOL result = FALSE;
 
-  if (GetOperation() > 2 || !PreparePowerAction()) {
+  if (GetOperation() > 2 || (job && job->IsCancelled()) || !PreparePowerAction()) {
+    return FALSE;
+  }
+  if (job && job->IsCancelled()) {
+    RestorePowerAction();
     return FALSE;
   }
 
@@ -73,33 +79,7 @@ BOOL ActionPower::StartAction(const Job*) {
     result = RequestExit(l_uintFlag, SHTDN_REASON_MAJOR_APPLICATION | SHTDN_REASON_MINOR_OTHER | SHTDN_REASON_FLAG_PLANNED);
   }
   if (!result) {
-    Core()->GetRunTimeSet()->m_boolSilentForShutdown = FALSE;
+    RestorePowerAction();
   }
   return result;
-}
-
-BOOL ActionPower::PreparePowerAction() {
-  if (!Core()->SaveSettings()) {
-    return FALSE;
-  }
-  Core()->GetRunTimeSet()->m_boolSilentForShutdown = TRUE;
-  return TRUE;
-}
-
-BOOL ActionPower::RequestExit(UINT flags, DWORD reason) {
-  return ExitWindowsEx(flags, reason);
-}
-
-BOOL ActionPower::RequestHibernate(BOOL force) {
-  CEGetFromDll library(L"POWRPROF.DLL");
-  typedef BOOL(WINAPI * HibernateAllowed)();
-  const HibernateAllowed allowed = reinterpret_cast<HibernateAllowed>(library.GetProcAddress("IsPwrHibernateAllowed"));
-  if (!allowed || !allowed()) {
-    return FALSE;
-  }
-  library.CloseDll();
-  library.OpenDll(L"KERNEL32.DLL");
-  typedef BOOL(WINAPI * PowerState)(BOOL, BOOL);
-  const PowerState state = reinterpret_cast<PowerState>(library.GetProcAddress("SetSystemPowerState"));
-  return state ? state(FALSE, force) : FALSE;
 }

@@ -5,6 +5,7 @@
 
 #include "actions_container.h"
 #include "schedule.h"
+#include "ui/native_reporting.h"
 
 #ifdef _DEBUG
 #undef THIS_FILE
@@ -63,6 +64,10 @@ LPCWSTR Job::GetScheduleName() const {
 
 void Job::StartActions() {
   m_ceActionsContainer.StartActions(this);
+}
+
+void Job::Report(const backup::engine::Report& report) const {
+  backup::ui::QueueNativeReport(report);
 }
 
 void Job::SetThreadClass(CWinThread* lp_mfcThread) {

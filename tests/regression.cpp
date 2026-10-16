@@ -3840,7 +3840,7 @@ void TestArchiveIsolation() {
 }
 
 void TestBackupResults() {
-  const std::wstring base = FixtureDirectory(L"backup-results");
+  const std::wstring base = test_support::UniqueDirectory(L"backup-results");
   const std::wstring source = base + L"\\source";
   const std::wstring destination = base + L"\\destination";
   Check(CEFile::CreateFolder(source.c_str()) && CEFile::CreateFolder(destination.c_str()), "backup fixture directories");
@@ -3965,8 +3965,8 @@ void TestBackupResults() {
   AddBackupFolder(multi_target.GetDestinationFolders(), invalid_destination);
   AddBackupFolder(multi_target.GetDestinationFolders(), base + L"\\partial-target");
   SeedBackupProgress(&multi_target, baseline);
-  Check(!multi_target.StartAction(nullptr) && ReadFixture(base + L"\\partial-target\\good.txt") == "good backup data",
-        "copy destination failure reset by later success");
+  Check(!multi_target.StartAction(nullptr) && !CEFile::IsExist((base + L"\\partial-target").c_str()),
+        "copy destination preflight mutated another target");
   CheckUnchangedProgress(&multi_target, baseline);
   Schedule failed_schedule;
   ActionCopy* failed_action = new ActionCopy;

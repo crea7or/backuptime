@@ -4,6 +4,7 @@
 #include "action_delete.h"
 
 #include "items_container.h"
+#include "ui/native_adapters.h"
 
 #ifdef _DEBUG
 #undef THIS_FILE
@@ -62,42 +63,12 @@ BOOL ActionDelete::StartAction(const Job* job) {
   file_ops::Operation operation(job);
   if (!operation)
     return FALSE;
-  BOOL result = TRUE;
-  ItemsContainer l_ceItemsContainerSrc;
-  if (!l_ceItemsContainerSrc.AddFoldersContainer(GetSourceFolders())) {
-    Core()->GetMessages()->AddMessage(L"Delete source could not be resolved or enumerated safely.", MICON_ERROR);
-    return FALSE;
-  }
-  LPITEMROOT itemRootPtr;
-  int l_intCount = l_ceItemsContainerSrc.GetSize();
-  for (int cnt = 0; cnt < l_intCount; cnt++) {
-    itemRootPtr = l_ceItemsContainerSrc.GetAt(cnt);
-
-    m_dword64CopiedFiles = 0;
-    m_dword64NotCopiedFiles = 0;
-    m_dword64CopiedSize = 0;
-
-    if (!itemRootPtr->RemoveItemsLocaly(TYPE_ITEM_FILE, m_boolDeleteReadOnly, this)) {
-      result = FALSE;
-    }
-
-    CString l_csTemp, l_csMessage, l_csName, l_csSize;
-    Core()->GetLanguage()->GetString(0, 0x34, &l_csTemp);
-    itemRootPtr->GetPath(&l_csName);
-    CEHelper::MakeBytesSizeString(&l_csSize, m_dword64CopiedSize);
-    l_csMessage.Format(l_csTemp.GetString(), l_csName.GetString(), m_dword64CopiedFiles, m_dword64NotCopiedFiles);
-    l_csMessage += _T( " " ) + l_csSize;
-    Core()->GetMessages()->AddMessage(l_csMessage, MICON_INFO);
-
-    if (!result) {
-      return FALSE;
-    }
-
-    if (m_boolDeleteFolders) {
-      if (!itemRootPtr->RemoveItemsLocaly(TYPE_ITEM_FOLDER, m_boolDeleteReadOnly, this)) {
-        return FALSE;
-      }
-    }
-  }
-  return result && !file_ops::Cancelled();
+  m_dword64CopiedFiles = 0;
+  m_dword64NotCopiedFiles = 0;
+  m_dword64CopiedSize = 0;
+  const BOOL success =
+      backup::engine::DeleteFiles(this, NativeFolders(GetSourceFolders()), m_boolDeleteFolders, m_boolDeleteReadOnly) ? TRUE : FALSE;
+  if (!success)
+    ReportFailure(L"");
+  return success && !file_ops::Cancelled();
 }

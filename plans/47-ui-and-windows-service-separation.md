@@ -11,6 +11,13 @@ bridge and UI model adapters pass Debug/Release regression gates. This does not
 satisfy phase 1 qualification or authorize service installation, live migration
 or cutover. The overall architecture plan remains in progress.
 
+Phase 3 engineering (plan 51) is complete. It extracts the shared native implementation into a
+headless engine with explicit runtime/reporting/cancellation boundaries and an
+independent native/job regression executable. Desktop compatibility adapters keep
+the current scheduler running. Plan 49 remains pending; this does not activate
+service execution, cross-process coordination or owner-scoped UI/IPC. Debug and
+Release full regressions, the standalone engine build/tests and formatting pass.
+
 ## Confirmed requirements
 
 - Keep the x64 Windows 10+/VS 2022 v143 baseline and existing backup safety rules.

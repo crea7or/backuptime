@@ -7,6 +7,7 @@
 #include <memory>
 #include <stdexcept>
 #include <string>
+#include <thread>
 #include <vector>
 
 #include "CEFile.h"
@@ -18,6 +19,7 @@
 #include "string_utils.h"
 #include "system_utils.h"
 #include "test_support.h"
+#include "ui/native_reporting.h"
 
 namespace {
 size_t scenarios = 0;
@@ -369,6 +371,88 @@ void TestUtilities(const std::wstring& root) {
 }
 }  // namespace
 
+void TestNativeReportBridge() {
+  using backup::engine::EventCode;
+  using backup::engine::Report;
+  backup::ui::DrainNativeReports(Core());
+  Core()->GetSystemSet()->entriesInLog = 10000;
+  CoreObject local;
+  Require(local.GetLanguage()->GetLanguagesList() && local.GetLanguage()->ActivateLanguage(L"English"),
+          "report presentation language fixture");
+  auto* log = local.GetMessages();
+  int count = log->GetEntriesCount();
+  Report failure{EventCode::failed};
+  failure.stage = L"native_rename";
+  failure.error = ERROR_SHARING_VIOLATION;
+  failure.source = L"fixture source";
+  failure.target = L"fixture target";
+  std::thread worker([&] {
+    backup::ui::QueueNativeReport(failure);
+  });
+  worker.join();
+  Scenario();
+  Require(log->GetEntriesCount() == count, "worker report mutated UI log before drain");
+  backup::ui::DrainNativeReports(&local);
+  Scenario();
+  Require(log->GetEntriesCount() == count + 1 && static_cast<Message*>(log->GetEntry(count))->GetIcon() == MICON_ERROR &&
+              std::wstring(log->GetEntry(count)->GetDescription()).find(L"native_rename") != std::wstring::npos,
+          "UI drain lost structured stage or error severity");
+  count = log->GetEntriesCount();
+  backup::ui::ConfigureNativeReports(false);
+  Report copied{EventCode::copied};
+  copied.target = L"fixture copy";
+  backup::ui::QueueNativeReport(copied);
+  backup::ui::DrainNativeReports(&local);
+  Scenario();
+  Require(log->GetEntriesCount() == count, "disabled per-file logging emitted a row");
+  backup::ui::ConfigureNativeReports(true);
+  backup::ui::QueueNativeReport(copied);
+  backup::ui::DrainNativeReports(&local);
+  Scenario();
+  Require(log->GetEntriesCount() == count + 1 &&
+              std::wstring(log->GetEntry(count)->GetDescription()).find(L"fixture copy") != std::wstring::npos,
+          "enabled per-file logging lost copied destination");
+  backup::ui::ConfigureNativeReports(false);
+  for (const auto code : {EventCode::copy_summary, EventCode::archive_summary, EventCode::delete_summary}) {
+    count = log->GetEntriesCount();
+    Report summary{code};
+    summary.target = L"summary fixture";
+    summary.statistics = {17, 23, 1024};
+    summary.output_bytes = 2048;
+    backup::ui::QueueNativeReport(summary);
+    backup::ui::DrainNativeReports(&local);
+    CString format, expected, size;
+    const BYTE id = code == EventCode::copy_summary ? 0x31 : (code == EventCode::archive_summary ? 0x32 : 0x34);
+    local.GetLanguage()->GetString(0, id, &format);
+    expected.Format(format.GetString(), L"summary fixture", DWORD64{17}, DWORD64{23});
+    CEHelper::MakeBytesSizeString(&size, 1024);
+    expected += L" " + size;
+    if (code == EventCode::archive_summary) {
+      local.GetLanguage()->GetString(0, 0x33, &format);
+      CEHelper::MakeBytesSizeString(&size, 2048);
+      CString archive_size;
+      archive_size.Format(format.GetString(), size.GetString());
+      expected += archive_size;
+    }
+    Scenario();
+    Require(log->GetEntriesCount() == count + 1 && CString(log->GetEntry(count)->GetDescription()) == expected &&
+                static_cast<Message*>(log->GetEntry(count))->GetIcon() == MICON_INFO,
+            "file summary lost localization/counts/sizes or was hidden by per-file preference");
+  }
+  count = log->GetEntriesCount();
+  Report finished{EventCode::job_finished};
+  finished.source = L"bounded fixture";
+  finished.success = true;
+  for (size_t i = 0; i < 4100; ++i)
+    backup::ui::QueueNativeReport(finished);
+  backup::ui::DrainNativeReports(&local);
+  Scenario();
+  Require(log->GetEntriesCount() == count + 4097 &&
+              std::wstring(log->GetEntry(count)->GetDescription()).find(L"queue overflowed") != std::wstring::npos,
+          "bounded queue lost overflow evidence or exceeded its ceiling");
+  backup::ui::ConfigureNativeReports(Core()->GetSystemSet()->includeCopiedFilesInLog != FALSE);
+}
+
 void RunServiceTests() {
   struct Restore {
     BOOL beep = Core()->GetSystemSet()->beepOnErrors;
@@ -388,6 +472,7 @@ void RunServiceTests() {
   TestMessages();
   TestLanguagePresentation();
   TestUtilities(root);
+  TestNativeReportBridge();
   std::cout << "services: " << scenarios
             << " settings/message/localization/utility scenarios passed; isolated profiles and mocked autorun\n";
 }

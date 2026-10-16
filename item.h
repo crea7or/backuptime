@@ -5,11 +5,9 @@ class ItemFolder;
 class ItemRoot;
 
 #include "7zip/CE7Zip.h"
+#include "engine/transfer.h"
 
 enum TYPE_ITEM { TYPE_ITEM_NULL = 0, TYPE_ITEM_FILE = 1, TYPE_ITEM_FOLDER = 2, TYPE_ITEM_ROOT = 3 };
-
-class ActionCopy;
-class Action7zip;
 
 class Item {
  public:
@@ -33,7 +31,7 @@ class Item {
   virtual void SetSize(DWORD64){};
 
   LPCWSTR GetName() {
-    return m_csName;
+    return m_csName.c_str();
   };
 
   void SetName(LPCWSTR lp_strName) {
@@ -41,7 +39,7 @@ class Item {
   };
 
   LPCWSTR GetPath() {
-    return m_csPath;
+    return m_csPath.c_str();
   };
 
   void SetPath(LPCWSTR lp_strPath) {
@@ -82,13 +80,34 @@ class Item {
     }
   }
 
-  void GetPath(LPSTRING lp_csString);
-  void GetPathByRoot(LPSTRING lp_csString, ItemRoot* itemRootPtr);
-  void GetRelativePath(LPSTRING lp_csString);
+  void GetPath(std::wstring* lp_csString);
+  void GetPathByRoot(std::wstring* lp_csString, ItemRoot* itemRootPtr);
+  void GetRelativePath(std::wstring* lp_csString);
 
-  virtual BOOL ActionZip(const LP7ZIP lp_ce7ZipFile, LPACTION7ZIP lp_ceAction) = 0;
-  virtual BOOL ActionCopy(ItemRoot* itemRootPtr, LPACTIONCOPY lp_ceAction) = 0;
-  virtual BOOL RemoveLocaly(BOOL, ActionDelete*) = 0;
+  template <class Text>
+  void GetPath(Text* text) {
+    std::wstring path;
+    GetPath(&path);
+    *text = path.c_str();
+  }
+
+  template <class Text>
+  void GetPathByRoot(Text* text, ItemRoot* root) {
+    std::wstring path;
+    GetPathByRoot(&path, root);
+    *text = path.c_str();
+  }
+
+  template <class Text>
+  void GetRelativePath(Text* text) {
+    std::wstring path;
+    GetRelativePath(&path);
+    *text = path.c_str();
+  }
+
+  virtual BOOL ActionZip(const LP7ZIP lp_ce7ZipFile, backup::engine::Transfer* lp_ceAction) = 0;
+  virtual BOOL ActionCopy(ItemRoot* itemRootPtr, backup::engine::Transfer* lp_ceAction) = 0;
+  virtual BOOL RemoveLocaly(BOOL, backup::engine::Transfer*) = 0;
 
   BOOL IsAccessible();
 
@@ -97,8 +116,8 @@ class Item {
   ItemFolder* mp_ceParentItemFolder;
   FILETIME m_ftLastWriteTime;
   DWORD m_dwordAttributes;
-  CString m_csName;
-  CString m_csPath;
+  std::wstring m_csName;
+  std::wstring m_csPath;
   TYPE_ITEM m_enType;
   BY_HANDLE_FILE_INFORMATION snapshot_ = {};
   bool snapshot_valid_ = false;

@@ -2,9 +2,10 @@
 #pragma once
 
 #include "action.h"
+#include "engine/transfer.h"
 #include "file_operations.h"
 
-class ActionDelete : public Action {
+class ActionDelete : public Action, public backup::engine::Transfer {
  public:
 
   ActionDelete();
@@ -35,15 +36,15 @@ class ActionDelete : public Action {
     m_boolDeleteReadOnly = l_boolDelereReadOnly;
   }
 
-  void CountFileCopied() {
+  void CountFileCopied() override {
     m_dword64CopiedFiles++;
   }
 
-  void CountFileNotCopied() {
+  void CountFileNotCopied() override {
     m_dword64NotCopiedFiles++;
   }
 
-  void AddCopiedSize(DWORD64 l_dword64Size) {
+  void AddCopiedSize(DWORD64 l_dword64Size) override {
     m_dword64CopiedSize += l_dword64Size;
   }
 
@@ -51,6 +52,19 @@ class ActionDelete : public Action {
   virtual bool Load(picojson::object& entryObject);
 
   virtual void OnFileCheckpoint(file_ops::Checkpoint, const std::wstring&) {
+  }
+
+  backup::engine::TransferOptions Options() override {
+    backup::engine::TransferOptions options;
+    return options;
+  }
+
+  backup::engine::TransferStatistics Statistics() const override {
+    return {m_dword64CopiedFiles, m_dword64NotCopiedFiles, m_dword64CopiedSize};
+  }
+
+  void ReportEvent(const backup::engine::Report& report) override {
+    ReportNative(report);
   }
 
  protected:

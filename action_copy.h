@@ -3,9 +3,10 @@
 
 #include "action.h"
 #include "advanced_filter.h"
+#include "engine/transfer.h"
 #include "file_operations.h"
 
-class ActionCopy : public Action, public AdvancedFilter {
+class ActionCopy : public Action, public AdvancedFilter, public backup::engine::Transfer {
  public:
 
   ActionCopy();
@@ -30,15 +31,15 @@ class ActionCopy : public Action, public AdvancedFilter {
     return &m_ceDestinationFolders;
   }
 
-  void CountFileCopied() {
+  void CountFileCopied() override {
     m_dword64CopiedFiles++;
   }
 
-  void CountFileNotCopied() {
+  void CountFileNotCopied() override {
     m_dword64NotCopiedFiles++;
   }
 
-  void AddCopiedSize(DWORD64 l_dword64Size) {
+  void AddCopiedSize(DWORD64 l_dword64Size) override {
     m_dword64CopiedSize += l_dword64Size;
   }
 
@@ -59,6 +60,24 @@ class ActionCopy : public Action, public AdvancedFilter {
 
   void SetAllowDecryptedDestination(BOOL value) {
     allow_decrypted_ = value;
+  }
+
+  backup::engine::TransferOptions Options() override {
+    backup::engine::TransferOptions options;
+    options.only_changed = GetOptionOnlyNewAndModified();
+    options.full_backup = DoFullBackup();
+    options.last_backup = GetTimeOfLastBackup();
+    options.verify_contents = GetVerifyContents();
+    options.allow_decrypted = GetAllowDecryptedDestination();
+    return options;
+  }
+
+  backup::engine::TransferStatistics Statistics() const override {
+    return {m_dword64CopiedFiles, m_dword64NotCopiedFiles, m_dword64CopiedSize};
+  }
+
+  void ReportEvent(const backup::engine::Report& report) override {
+    ReportNative(report);
   }
 
  protected:

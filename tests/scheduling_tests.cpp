@@ -23,6 +23,7 @@
 #include "job.h"
 #include "jobs_container.h"
 #include "schedules_container.h"
+#include "ui/native_reporting.h"
 
 namespace {
 const char* group = "schedule model";
@@ -683,6 +684,7 @@ class TestedJobs : public JobsContainer {
 };
 
 TYPE_MESSAGE_ICON LastIcon() {
+  backup::ui::DrainNativeReports(Core());
   auto* log = Core()->GetMessages();
   std::lock_guard<std::recursive_mutex> lock(*log->GetCriticalSection());
   Require(log->GetEntriesCount() > 0, "job log missing");

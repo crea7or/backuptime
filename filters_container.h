@@ -2,9 +2,10 @@
 #pragma once
 
 #include "abstract_container.h"
+#include "engine/interfaces.h"
 #include "name_filter.h"
 
-class FiltersContainer : public AbstractContainer {
+class FiltersContainer : public AbstractContainer, public backup::engine::SelectionFilter {
  public:
 
   FiltersContainer();
@@ -21,6 +22,14 @@ class FiltersContainer : public AbstractContainer {
 
   BOOL CheckThePath(LPCWSTR lp_strPath);
   BOOL CheckThePath(WIN32_FIND_DATA* lp_stFindData);
+
+  BOOL Accept(WIN32_FIND_DATA* data) override {
+    return CheckThePath(data);
+  }
+
+  bool FilterFolders() override {
+    return GetFlags()->GetFlag(enFILTERS_FOLDERS) != FALSE;
+  }
 
   BOOL MatchBy(LPCWSTR lp_strAlias);
   BOOL MatchBy(WIN32_FIND_DATA* lp_stFindData);

@@ -44,6 +44,7 @@ class ActionPower : public Action {
  protected:
 
   virtual BOOL PreparePowerAction();
+  virtual void RestorePowerAction();
   virtual BOOL RequestExit(UINT flags, DWORD reason);
   virtual BOOL RequestHibernate(BOOL force);
 

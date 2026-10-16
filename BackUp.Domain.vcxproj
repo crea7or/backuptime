@@ -11,6 +11,7 @@
   <Import Project="projects\headless.props" />
   <ItemGroup>
     <ClCompile Include="domain\model.cpp" />
+    <ClCompile Include="domain\json.cpp" />
     <ClCompile Include="domain\validation.cpp" />
   </ItemGroup>
   <ItemGroup>

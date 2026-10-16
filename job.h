@@ -9,13 +9,14 @@
 
 class Schedule;
 
-class Job {
+class Job : public backup::engine::Cancellation {
  public:
 
   Job();
   ~Job();
 
   void StartActions();
+  void Report(const backup::engine::Report& report) const;
 
   void RequestCancel() {
     cancelled_.store(true);

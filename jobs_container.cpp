@@ -6,6 +6,8 @@
 #include <limits>
 #include <stdexcept>
 
+#include "ui/native_reporting.h"
+
 JobsContainer::JobsContainer() {
 }
 
@@ -19,6 +21,8 @@ int JobsContainer::GetSize() {
 }
 
 BOOL JobsContainer::StartNew(Schedule* schedule) {
+  if (Core())
+    backup::ui::ConfigureNativeReports(Core()->GetSystemSet()->includeCopiedFilesInLog != FALSE);
   if (!schedule) {
     return FALSE;
   }
@@ -57,6 +61,7 @@ CWinThread* JobsContainer::CreateWorker(Job* job) {
 }
 
 void JobsContainer::FreeMemory() {
+  backup::ui::DrainNativeReports(Core());
   std::lock_guard<std::recursive_mutex> lock(mutex_);
   jobs_.erase(std::remove_if(jobs_.begin(),
                              jobs_.end(),
@@ -76,6 +81,7 @@ void JobsContainer::WaitForAll() {
       WaitForSingleObject(thread->m_hThread, INFINITE);
     }
   }
+  backup::ui::DrainNativeReports(Core());
 }
 
 void JobsContainer::CancelAll() {
@@ -100,7 +106,7 @@ UINT JobsContainer::StartTheThread(LPVOID parameter) {
   }
   if (failed) {
     try {
-      Core()->GetMessages()->AddMessage(L"Backup worker failed", MICON_ERROR);
+      job->Report({backup::engine::EventCode::worker_failed});
     } catch (CException* error) {
       error->Delete();
     } catch (...) {

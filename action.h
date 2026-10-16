@@ -1,6 +1,7 @@
 // Document modified at : Sunday, March 21, 2010 3:34:53 PM , by user : Pavel Sokolov , from computer : CREA7OR
 #pragma once
 
+#include "engine/interfaces.h"
 #include "entry.h"
 #include "folders_container.h"
 #include "images.h"
@@ -15,6 +16,7 @@ class Action : public Entry {
 
   virtual LPENTRY GetNewCopy() = 0;
   virtual BOOL StartAction(const Job*) = 0;
+  void ReportNative(const backup::engine::Report& report);
   virtual BOOL GetListDispInfo(LVITEM* listItemPtr);
 
   virtual int GetImage();

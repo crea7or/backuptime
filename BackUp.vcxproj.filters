@@ -171,48 +171,6 @@
     <ClCompile Include="CEUpdaterService.cpp">
       <Filter>Services Classes</Filter>
     </ClCompile>
-    <ClCompile Include="7zip\Windows\DLL.cpp">
-      <Filter>7zip\Windows</Filter>
-    </ClCompile>
-    <ClCompile Include="7zip\Windows\FileDir.cpp">
-      <Filter>7zip\Windows</Filter>
-    </ClCompile>
-    <ClCompile Include="7zip\Windows\FileFind.cpp">
-      <Filter>7zip\Windows</Filter>
-    </ClCompile>
-    <ClCompile Include="7zip\Windows\FileIO.cpp">
-      <Filter>7zip\Windows</Filter>
-    </ClCompile>
-    <ClCompile Include="7zip\Windows\FileName.cpp">
-      <Filter>7zip\Windows</Filter>
-    </ClCompile>
-    <ClCompile Include="7zip\Windows\PropVariant.cpp">
-      <Filter>7zip\Windows</Filter>
-    </ClCompile>
-    <ClCompile Include="7zip\Windows\PropVariantConversions.cpp">
-      <Filter>7zip\Windows</Filter>
-    </ClCompile>
-    <ClCompile Include="7zip\Common\IntToString.cpp">
-      <Filter>7zip\Common</Filter>
-    </ClCompile>
-    <ClCompile Include="7zip\Common\MyString.cpp">
-      <Filter>7zip\Common</Filter>
-    </ClCompile>
-    <ClCompile Include="7zip\Common\MyVector.cpp">
-      <Filter>7zip\Common</Filter>
-    </ClCompile>
-    <ClCompile Include="7zip\Common\StringConvert.cpp">
-      <Filter>7zip\Common</Filter>
-    </ClCompile>
-    <ClCompile Include="7zip\Common\Wildcard.cpp">
-      <Filter>7zip\Common</Filter>
-    </ClCompile>
-    <ClCompile Include="7zip\7zip\Common\FileStreams.cpp">
-      <Filter>7zip\7zip Common</Filter>
-    </ClCompile>
-    <ClCompile Include="7zip\CE7Zip.cpp">
-      <Filter>7zip</Filter>
-    </ClCompile>
     <ClCompile Include="string_utils.cpp">
       <Filter>System Classes</Filter>
     </ClCompile>
@@ -228,9 +186,9 @@
     <ClCompile Include="ui\model_adapters.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="advanced_filter.cpp">
-      <Filter>Core Classes\Actions</Filter>
-    </ClCompile>
+    <ClCompile Include="ui\native_adapters.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClCompile Include="ui\native_reporting.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClCompile Include="ui\native_action_backends.cpp"><Filter>Source Files</Filter></ClCompile>
     <ClCompile Include="event.cpp">
       <Filter>Core Classes\Events</Filter>
     </ClCompile>
@@ -312,7 +270,6 @@
     <ClCompile Include="action_copy.cpp">
       <Filter>Core Classes\Actions</Filter>
     </ClCompile>
-    <ClCompile Include="file_operations.cpp"><Filter>Source Files</Filter></ClCompile>
     <ClCompile Include="action_sync.cpp">
       <Filter>Core Classes\Actions</Filter>
     </ClCompile>
@@ -390,21 +347,6 @@
     </ClCompile>
     <ClCompile Include="message_dialog.cpp">
       <Filter>Core Classes\Messages\Messages Dialogs</Filter>
-    </ClCompile>
-    <ClCompile Include="items_container.cpp">
-      <Filter>Core Classes\Items</Filter>
-    </ClCompile>
-    <ClCompile Include="item_root.cpp">
-      <Filter>Core Classes\Items</Filter>
-    </ClCompile>
-    <ClCompile Include="item_file.cpp">
-      <Filter>Core Classes\Items</Filter>
-    </ClCompile>
-    <ClCompile Include="item_folder.cpp">
-      <Filter>Core Classes\Items</Filter>
-    </ClCompile>
-    <ClCompile Include="item.cpp">
-      <Filter>Core Classes\Items</Filter>
     </ClCompile>
     <ClCompile Include="system_utils.cpp">
       <Filter>System Classes</Filter>

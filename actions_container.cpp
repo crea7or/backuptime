@@ -5,6 +5,7 @@
 
 #include <chrono>
 
+#include "engine/chain.h"
 #include "job.h"
 #include "schedule.h"
 
@@ -64,69 +65,46 @@ LPENTRY ActionsContainer::GetNew(const TYPE_ENTRY entryType) {
   return entryPtr;
 }
 
-void ActionsContainer::StartActions(const Job* jobPtr) {
-  LPACTION actionPtr;
-  CString l_csString, l_csTemp, l_csTempT;
-
-  Core()->GetLanguage()->GetString(0x00, 0x10, &l_csTemp);
-  l_csString.Format(l_csTemp, jobPtr->GetScheduleName());
-  Core()->GetMessages()->AddMessage(l_csString, MICON_INFO);
-
-  const auto schedule_start = std::chrono::steady_clock::now();
-  const auto elapsed = [](std::chrono::steady_clock::time_point start) {
-    return static_cast<DWORD>(std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - start).count());
+void ActionsContainer::StartActions(const Job* job) {
+  using backup::engine::EventCode;
+  using backup::engine::Report;
+  Report started{EventCode::job_started};
+  started.source = job->GetScheduleName();
+  job->Report(started);
+  const auto begin = std::chrono::steady_clock::now();
+  const auto elapsed = [](std::chrono::steady_clock::time_point time) {
+    return static_cast<DWORD>(std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - time).count());
   };
-
-  actionPtr = dynamic_cast<LPACTION>(GetFirstEntry());
-  TYPE_MESSAGE_ICON entryType = MICON_INFO;
-  uint32_t errors = 0;
-  while (actionPtr != NULL) {
-    if (jobPtr->IsCancelled()) {
-      errors++;
-      Core()->GetLanguage()->GetString(0x00, 0x37, &l_csString);
-      Core()->GetMessages()->AddMessage(l_csString, MICON_WARNING);
-      break;
-    }
-    const auto action_start = std::chrono::steady_clock::now();
-    const BOOL succeeded = actionPtr->StartAction(jobPtr);
-    if (succeeded) {
-      entryType = MICON_DONE;
-      Core()->GetLanguage()->GetString(0x00, 0x14, &l_csTemp);
-    } else {
-      entryType = MICON_FAILED;
-      errors++;
-      Core()->GetLanguage()->GetString(0x00, 0x15, &l_csTemp);
-    }
-    l_csString.Format(l_csTemp, jobPtr->GetScheduleName(), actionPtr->GetAlias());
-    Core()->GetMessages()->AddMessage(l_csString, entryType);
-
-    m_dwordActionTime = elapsed(action_start);
-    Core()->GetLanguage()->GetString(0x00, 0x2B, &l_csTemp);
-    CEHelper::MakeTimeSizeString(&l_csTempT, m_dwordActionTime);
-    l_csString.Format(l_csTemp, actionPtr->GetAlias(), l_csTempT.GetString());
-    Core()->GetMessages()->AddMessage(l_csString, MICON_INFO);
-
-    if (!succeeded) {
-      Core()->GetLanguage()->GetString(0x00, 0x35, &l_csString);
-      Core()->GetMessages()->AddMessage(l_csString, MICON_WARNING);
-      break;
-    }
-    actionPtr = dynamic_cast<LPACTION>(GetNextEntry());
-  };
-
-  m_dwordScheduleTime = elapsed(schedule_start);
-
-  Core()->GetLanguage()->GetString(0x00, 0x2C, &l_csTemp);
-  CEHelper::MakeTimeSizeString(&l_csTempT, m_dwordScheduleTime);
-  l_csString.Format(l_csTemp, jobPtr->GetScheduleName(), l_csTempT.GetString());
-  Core()->GetMessages()->AddMessage(l_csString, MICON_INFO);
-
-
-  Core()->GetLanguage()->GetString(0x00, 0x11, &l_csTemp);
-  l_csString.Format(l_csTemp, jobPtr->GetScheduleName());
-  if (errors > 0) {
-    Core()->GetMessages()->AddMessage(l_csString, MICON_WARNING);
-  } else {
-    Core()->GetMessages()->AddMessage(l_csString, MICON_DONE);
-  }
+  const auto result = backup::engine::RunChain(static_cast<size_t>(GetEntriesCount()), *job, [&](size_t i) {
+    auto* action = dynamic_cast<Action*>(GetEntry(static_cast<int>(i)));
+    if (!action)
+      return false;
+    const auto action_begin = std::chrono::steady_clock::now();
+    const BOOL completed = action->StartAction(job);
+    Report report{EventCode::action_finished};
+    report.source = job->GetScheduleName();
+    report.target = action->GetAlias();
+    report.success = completed != FALSE;
+    report.action_index = i;
+    job->Report(report);
+    m_dwordActionTime = elapsed(action_begin);
+    Report timing{EventCode::action_duration};
+    timing.source = action->GetAlias();
+    timing.elapsed = m_dwordActionTime;
+    job->Report(timing);
+    if (!completed)
+      job->Report({EventCode::chain_stopped});
+    return completed != FALSE;
+  });
+  if (result.cancelled)
+    job->Report({EventCode::cancelled});
+  m_dwordScheduleTime = elapsed(begin);
+  Report timing{EventCode::job_duration};
+  timing.source = job->GetScheduleName();
+  timing.elapsed = m_dwordScheduleTime;
+  job->Report(timing);
+  Report finished{EventCode::job_finished};
+  finished.source = job->GetScheduleName();
+  finished.success = result.success;
+  job->Report(finished);
 }

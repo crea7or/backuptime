@@ -1,8 +1,12 @@
 // Document modified at : Wednesday, May 05, 2010 11:44:17 PM , by user : Pavel Sokolov , from computer : CREA7OR
 #pragma once
 
+#include <Windows.h>
+
 #include <memory>
 #include <mutex>
+
+#include "picojson_utils.h"
 
 enum TYPE_FULL_BACKUPS_AFTER {
   enTYPE_BACKUPS_COUNT = 0,

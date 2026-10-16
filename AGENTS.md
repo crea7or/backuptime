@@ -173,3 +173,26 @@ migration/enrollment review. tests/domain/main.cpp runs without MFC/Core/resourc
 scripts/test-domain.ps1 builds it independently, -DomainOnly runs it via test.ps1.
 Desktop compatibility/observer tests run with -SchedulingOnly. Plan 49 remains
 pending; phase 2 engineering does not qualify or activate multi-user service use.
+
+BackUp.Engine compiles shared native file/traversal/Sync/archive/progress code
+without MFC/Core/resources. Engine Job and desktop jobs share RunChain. Pass
+explicit cancellation, selection/transfer and Runtime adapters; keep Runtime
+alive until its jobs join. Headless jobs admit four workers and share the native
+file-action lease. Rejected admission retains its snapshot for retry; destruction
+cancels/joins without holding a lifecycle lock across backend completion. Backends
+must cooperate with cancellation and must not join/destroy their own running job.
+WindowsRuntime requires ordinary absolute resolved folders, an absolute archive
+DLL path and an explicit external action backend. Native file actions must never
+display modal errors. Preserve
+archive error evidence across compressor threads and cleanup, not just thread TLS.
+Legacy desktop field/session adapters live in ui/native_*. Workers queue values;
+UI/coordinator drains format logs and report bounded-queue overflow. Keep native
+copy logging preferences, per-destination summary counts/sizes and UI
+observer/thread ownership through future cutover.
+scripts/test-engine.ps1 independently builds/runs the headless engine matrix;
+-EngineOnly runs it through test.ps1 and full runs include it. Fixtures are under
+build/tests; tests/engine/fixture_adapter.h only constructs compatibility inputs
+for the ported native matrix and executes the production engine. Update both
+headless and desktop safety expectations when changing shared native policy.
+Plan 49 VM qualification remains pending; real service/enrollment/IPC/session and
+installer/cutover behavior belongs to later phases and is not activated here.

@@ -31,7 +31,7 @@ SpacesInSquareBrackets: false
 # Sorting
 SortIncludes: true
 IncludeCategories:
-  - Regex: '^"stdafx\.h"$'
+  - Regex: '^"(.*/)?stdafx\.h"$'
     Priority: -1
 SortUsingDeclarations: true
 

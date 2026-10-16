@@ -10,6 +10,7 @@
 #include "CESettingsDlg.h"
 #include "entry.h"
 #include "event.h"
+#include "ui/native_reporting.h"
 
 static const GUID GUID_DEVINTERFACE_LIST[] = {
     // GUID_DEVINTERFACE_USB_DEVICE
@@ -359,6 +360,7 @@ void CBackUpDlg::ReCalculateLayout() {
 }
 
 void CBackUpDlg::OnTimer(UINT_PTR nIDEvent) {
+  backup::ui::DrainNativeReports(Core());
   if (m_boolAllowTimer) {
     m_boolAllowTimer = FALSE;
 

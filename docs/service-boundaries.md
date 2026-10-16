@@ -92,8 +92,8 @@ Their Edit/editor seams, images/list callbacks and list-control helpers live in
 ui/model_adapters.cpp; UI observer state lives in ui/entry_state.h. Domain JSON
 retains optional-field absence, while the desktop adapters retain their existing
 default interpretation (including old copy EFS behavior). Execution progress is
-represented as persisted values; live job progress binding remains in the runtime
-adapter until phase 3.
+represented as persisted values; phase 3 snapshots the current runtime progress
+and publishes successful completion through weak bindings.
 
 OwnedSchedule uses schema version 1 with identity, definition and action_ids.
 The action ID vector is paired with the ordered action array; updates/reorders
@@ -126,6 +126,41 @@ logged-off owner execution, network/EFS/profile/device behavior and SCM lifetime
 The user selected harness preparation with that qualification pending. A current
 account plus restricted-token test is useful regression evidence, not two actual
 accounts or a logged-off service launch.
+
+## Phase 3 engine boundary
+
+BackUp.Engine is a Windows static library without MFC, Core, localization or
+resources. It owns the existing guarded file operations, item traversal, native
+Copy/Sync/Delete/archive implementation and progress model. Desktop action
+facades and the independent engine_tests executable link that same implementation.
+The engine exposes owning structured reports, cancellation, transfer checkpoints,
+folder/filter selection and a host-supplied Runtime. Archive callbacks retain
+native diagnostics across compressor threads and checked stream completion.
+
+The new Job owns a deep domain snapshot, initializes COM on its worker, admits
+at most four workers in this process and cancels/joins before destruction. A
+rejected Start retains the job for retry. Runtime must outlive its jobs; external
+backends must honor cancellation and bounded waits, and cannot destroy or join
+their own executing job. Successful progress binds weakly to the original model;
+failure, cancellation or a deleted owner never advances that model's progress.
+Reports carry stage/error/path/attributes independently of localized UI messages.
+
+WindowsRuntime resolves folder providers in the executing account, validates date
+formats/device suffixes and requires ordinary absolute resolved file paths and an
+absolute archive DLL path. It has no default process, power, sound or message
+implementation: the host supplies those policies. The existing session backends
+remain in ui/native_action_backends.cpp for the desktop compatibility path;
+phases 6/7 replace them with authenticated owner/session routing. Desktop workers
+queue reports for UI/coordinator draining, localization and message ownership.
+
+Run scripts/test-engine.ps1 for the independent project, or scripts/test.ps1
+-EngineOnly for its solution integration. Default full tests include 22 headless
+native safety groups and six job/runtime groups before the domain, contract and
+desktop suites. Tests use disposable file/HKCU/environment fixtures and mock
+external actions. This is process-local engine evidence: cross-process leases,
+durable scheduling, protected storage, authorized IPC, SCM hosting and the UI
+client remain phases 4-8. Plan 49 VM qualification remains pending, including real
+account/logoff/provider checks; an actual x64 archive DLL remains unqualified.
 
 API references: [token membership](https://learn.microsoft.com/en-us/windows/win32/api/securitybaseapi/nf-securitybaseapi-checktokenmembership),
 [pipe impersonation](https://learn.microsoft.com/en-us/windows/win32/api/namedpipeapi/nf-namedpipeapi-impersonatenamedpipeclient),

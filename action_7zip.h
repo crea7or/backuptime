@@ -3,10 +3,11 @@
 
 #include "action.h"
 #include "advanced_filter.h"
+#include "engine/transfer.h"
 
 class CE7Zip;
 
-class Action7zip : public Action, public AdvancedFilter {
+class Action7zip : public Action, public AdvancedFilter, public backup::engine::Transfer {
  public:
 
   Action7zip();
@@ -28,20 +29,36 @@ class Action7zip : public Action, public AdvancedFilter {
     return &m_ceDestinationFolders;
   }
 
-  void CountFileCopied() {
+  void CountFileCopied() override {
     m_dword64CopiedFiles++;
   }
 
-  void CountFileNotCopied() {
+  void CountFileNotCopied() override {
     m_dword64NotCopiedFiles++;
   }
 
-  void AddCopiedSize(DWORD64 l_dword64Size) {
+  void AddCopiedSize(DWORD64 l_dword64Size) override {
     m_dword64CopiedSize += l_dword64Size;
   }
 
   virtual bool Save(picojson::object& entryObject);
   virtual bool Load(picojson::object& entryObject);
+
+  backup::engine::TransferOptions Options() override {
+    backup::engine::TransferOptions options;
+    options.only_changed = GetOptionOnlyNewAndModified();
+    options.full_backup = DoFullBackup();
+    options.last_backup = GetTimeOfLastBackup();
+    return options;
+  }
+
+  backup::engine::TransferStatistics Statistics() const override {
+    return {m_dword64CopiedFiles, m_dword64NotCopiedFiles, m_dword64CopiedSize};
+  }
+
+  void ReportEvent(const backup::engine::Report& report) override {
+    ReportNative(report);
+  }
 
  protected:
 

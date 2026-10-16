@@ -1,7 +1,8 @@
-#include "stdafx.h"
+#include "engine/stdafx.h"
 
 #include "file_operations.h"
 
+#include <Shlwapi.h>
 #include <winioctl.h>
 
 #include <algorithm>
@@ -12,15 +13,14 @@
 #include <vector>
 
 #include "item_root.h"
-#include "job.h"
 
 namespace file_ops {
 namespace {
 std::mutex operation_mutex;
 std::condition_variable operation_changed;
 bool operation_active = false;
-// MSVC TLS preserves the v120 source baseline (standard thread_local is newer).
-__declspec(thread) const Job* current_job = nullptr;
+// Cancellation context and native resource ledger belong to the executing thread.
+__declspec(thread) const backup::engine::Cancellation* current_job = nullptr;
 __declspec(thread) unsigned int operation_depth = 0;
 __declspec(thread) size_t directory_limit = 16384;
 __declspec(thread) size_t directory_count = 0;
@@ -64,14 +64,8 @@ DirectoryBudget::~DirectoryBudget() {
 bool DirectoryBudgetAvailable() {
   if (directory_count < directory_limit)
     return true;
-  if (!directory_exceeded && Core()) {
-    CString message;
-    Core()->GetLanguage()->GetString(0x00, 0x38, &message);
-    Core()->GetMessages()->AddMessage(message, MICON_ERROR);
-  }
   directory_exceeded = true;
-  SetLastError(ERROR_NOT_ENOUGH_QUOTA);
-  return false;
+  return Fail(L"directory_budget", L"", ERROR_NOT_ENOUGH_QUOTA);
 }
 
 bool ReserveDirectory() {
@@ -95,7 +89,7 @@ bool Cancelled() {
 }
 
 std::function<bool()> CancellationProbe() {
-  const Job* job = current_job;
+  const backup::engine::Cancellation* job = current_job;
   return [job] {
     if (job && job->IsCancelled()) {
       SetLastError(ERROR_CANCELLED);
@@ -105,7 +99,7 @@ std::function<bool()> CancellationProbe() {
   };
 }
 
-Operation::Operation(const Job* job) : previous_(current_job) {
+Operation::Operation(const backup::engine::Cancellation* job) : previous_(current_job) {
   current_job = job ? job : previous_;
   if (operation_depth) {
     ++operation_depth;

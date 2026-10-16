@@ -4,7 +4,7 @@
 #include "entry.h"
 #include "filters_container.h"
 
-class FilesFolder : public Entry {
+class FilesFolder : public Entry, public backup::engine::FolderSource {
  public:
 
   FilesFolder(LPCWSTR lp_strName = NULL);
@@ -18,6 +18,22 @@ class FilesFolder : public Entry {
   virtual int GetImage();
 
   LPFILTERSCONTAINER GetFilters();
+
+  LPCWSTR Path() override {
+    return GetAlias();
+  }
+
+  BOOL ContentOnly() override {
+    return GetContent();
+  }
+
+  BOOL Recursive() override {
+    return GetSubFolders();
+  }
+
+  backup::engine::SelectionFilter* Filter() override {
+    return GetFilters();
+  }
 
   void Calculate();
 
