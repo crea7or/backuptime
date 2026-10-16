@@ -45,7 +45,19 @@
 #include "test_support.h"
 
 namespace {
-CWinApp app;
+class RegressionApp : public CWinApp {
+ public:
+
+  int DoMessageBox(LPCTSTR prompt, UINT type, UINT prompt_id) override {
+    if (auto* capture = test_support::ValidationMessages::Current()) {
+      capture->texts.emplace_back(prompt);
+      return IDOK;
+    }
+    return CWinApp::DoMessageBox(prompt, type, prompt_id);
+  }
+};
+
+RegressionApp app;
 
 void Check(bool condition, const char* message) {
   if (!condition) {
@@ -4375,6 +4387,7 @@ int main(int argc, char** argv) {
     Check(Core()->GetLanguage()->ActivateLanguage(L"English") != FALSE, "English language activation");
     Core()->GetSystemSet()->LoadSettings();
     Core()->GetInterfaceSet()->LoadSettings();
+    Core()->GetInterfaceSet()->m_stFontStyleText = LOGFONT{};
     Core()->GetWindowsSet()->LoadSettings();
     Core()->GetSystemSet()->checkFoldersSize = FALSE;
     if (argc > 1) {

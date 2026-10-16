@@ -30,11 +30,20 @@ Unbuilt CEMailSlot/CEFilesList and commented FTP/send-message/import/export stub
 are not active app features. Third-party MFC/button/7-Zip internals are covered at
 application boundaries, not exhaustively unit tested as vendor implementations.
 
-Plans 38-41 closed the gaps identified by this feature audit. The added suites
-contain 294 folder/filter, 40 service, 33 editor and 25 application scenarios.
-This does not establish 100% statement/branch coverage. Window painting/layout,
+Plans 35-41 established tests for these feature groups. Plans 42-46 review their
+fixture isolation, expected values, rejection paths and remaining behavioral gaps.
+Scenario counts describe test cases, not statement/branch coverage. Window painting/layout,
 COM/rich-edit bootstrap on other Windows versions, physical device registration,
 Explorer/browser/help execution, real network/update installation, the native
 archive DLL and other filesystem providers still require runtime qualification.
 The hidden main-window fixture binds real controls but substitutes host startup
 (tray/device registration, initial visibility) to keep test runs noninteractive.
+
+Editor rejection is injected after production field exchange; it verifies failed
+UpdateData handling. Native log-limit and backup-interval DDV failures capture
+expected prompts through the test CWinApp instead of opening message boxes; other
+DDV warning/picker branches remain unqualified. Exact option/payload and localized menu,
+combo and tooltip assertions supplement the original scalar acceptance tests.
+Disk download tests use patterned short chunks and failures after partial input;
+partial updater files may remain after failure, while cancellation before opening
+preserves existing output. Native disk-full/flush faults are not injected here.

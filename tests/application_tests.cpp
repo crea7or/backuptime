@@ -130,6 +130,17 @@ void TestStartup(const std::wstring& root) {
                 startup.GetEvents()->GetEntry(0)->GetType() == TYPE_EVENT_TIME &&
                 startup.GetEvents()->GetEntry(1)->GetType() == TYPE_EVENT_DEVICE,
             "startup catalog ordering");
+    const TYPE_ENTRY actions[] = {TYPE_ACTION_COPY,
+                                  TYPE_ACTION_SYNC,
+                                  TYPE_ACTION_7ZIP,
+                                  TYPE_ACTION_EXECUTE,
+                                  TYPE_ACTION_SHOWMESSAGE,
+                                  TYPE_ACTION_PLAYSOUND,
+                                  TYPE_ACTION_PAUSE,
+                                  TYPE_ACTION_DELETE,
+                                  TYPE_ACTION_POWER};
+    for (int index = 0; index < startup.GetActions()->GetEntriesCount(); ++index)
+      Require(startup.GetActions()->GetEntry(index)->GetType() == actions[index], "complete startup action catalog/order");
   }
   Scenario();
   Startup failed;
@@ -144,8 +155,10 @@ void TestStartup(const std::wstring& root) {
   Scenario();
   Startup corrupt;
   corrupt.root = Directory(root + L"\\corrupt");
-  std::ofstream((corrupt.root + L"\\schedules.json").c_str(), std::ios::binary) << "{";
-  Require(!corrupt.Start() && corrupt.errors.size() == 1 && !corrupt.SaveSettings(), "corrupt startup data loaded or overwritten");
+  const auto corrupt_path = corrupt.root + L"\\schedules.json";
+  test_support::Write(corrupt_path, "{");
+  Require(!corrupt.Start() && corrupt.errors.size() == 1 && !corrupt.SaveSettings() && test_support::Read(corrupt_path) == "{",
+          "corrupt startup data loaded or overwritten");
   Scenario();
   Startup save;
   save.root = Directory(root + L"\\save");
@@ -346,6 +359,7 @@ void Open(Dialog* window) {
   Require(resource != nullptr, "main dialog resource");
   const auto size = SizeofResource(AfxGetResourceHandle(), resource);
   const auto* data = static_cast<const BYTE*>(LockResource(LoadResource(AfxGetResourceHandle(), resource)));
+  Require(data && size >= 16, "truncated main dialog resource");
   std::vector<BYTE> bytes(data, data + size);
   const size_t offset = *reinterpret_cast<const WORD*>(data + 2) == 0xFFFF ? 12 : 0;
   *reinterpret_cast<DWORD*>(bytes.data() + offset) &= ~DWORD(WS_VISIBLE);
@@ -378,9 +392,9 @@ class UpdatePrompt : public CEUpdaterDlg {
  protected:
 
   void DoDataExchange(CDataExchange* data) override {
+    CEUpdaterDlg::DoDataExchange(data);
     if (reject && data->m_bSaveAndValidate)
       AfxThrowUserException();
-    CEUpdaterDlg::DoDataExchange(data);
   }
 
   void ExplainDownload() override {
@@ -392,12 +406,15 @@ void TestUpdateAndAbout(const std::wstring& root) {
   Scenario();
   Require(AfxInitRichEditEx(), "RichEdit startup");
   Core()->GetSystemSet()->m_csUpdateSavePath = L"C:\\fixture";
+  Core()->GetInterfaceSet()->checkForUpdates = TRUE;
   UpdatePrompt prompt;
   Open(&prompt);
-  prompt.m_csPath = L"rejected path";
+  prompt.SetDlgItemText(IDC_3F_PATH, L"rejected path");
+  prompt.CheckDlgButton(IDC_3F_CHECK_FOR_UPDATES, BST_UNCHECKED);
   prompt.reject = true;
   prompt.Apply();
-  Require(prompt.explanations == 0 && Core()->GetSystemSet()->m_csUpdateSavePath == L"C:\\fixture",
+  Require(prompt.explanations == 0 && prompt.Result() != IDOK && prompt.m_csPath == L"rejected path" &&
+              Core()->GetSystemSet()->m_csUpdateSavePath == L"C:\\fixture" && Core()->GetInterfaceSet()->checkForUpdates,
           "invalid updater settings published or showed notice");
   prompt.reject = false;
   prompt.SetDlgItemText(IDC_3F_PATH, root.c_str());
@@ -408,10 +425,12 @@ void TestUpdateAndAbout(const std::wstring& root) {
   {
     UpdatePrompt invalid_cancel;
     Open(&invalid_cancel);
-    invalid_cancel.m_csPath = L"invalid draft";
+    invalid_cancel.SetDlgItemText(IDC_3F_PATH, L"invalid draft");
+    invalid_cancel.CheckDlgButton(IDC_3F_CHECK_FOR_UPDATES, BST_UNCHECKED);
     invalid_cancel.reject = true;
     invalid_cancel.Cancel();
-    Require(invalid_cancel.Result() == IDCANCEL && Core()->GetSystemSet()->m_csUpdateSavePath == root.c_str(),
+    Require(invalid_cancel.Result() == IDCANCEL && Core()->GetSystemSet()->m_csUpdateSavePath == root.c_str() &&
+                Core()->GetInterfaceSet()->checkForUpdates,
             "invalid updater draft trapped cancel or changed settings");
   }
   UpdatePrompt cancel;
@@ -431,11 +450,13 @@ void TestUpdateAndAbout(const std::wstring& root) {
   Scenario();
   CEHTTPReader reader;
   const auto path = root + L"\\download-\u0416.bin";
-  const std::string contents(20000, 'x');
+  std::string contents;
+  for (size_t index = 0; index < 20000; ++index)
+    contents.push_back(static_cast<char>((index * 17 + index / 251) % 256));
   size_t offset = 0;
   Require(reader.SaveResponseToDisk(
               [&](LPBYTE buffer, DWORD size, LPDWORD read) {
-                *read = static_cast<DWORD>((std::min)(contents.size() - offset, static_cast<size_t>(size)));
+                *read = static_cast<DWORD>((std::min)(contents.size() - offset, static_cast<size_t>((std::min)(size, DWORD(37)))));
                 memcpy(buffer, contents.data() + offset, *read);
                 offset += *read;
                 return TRUE;
@@ -461,7 +482,7 @@ void TestUpdateAndAbout(const std::wstring& root) {
           "failed download read accepted");
   Scenario();
   int calls = 0;
-  std::ofstream(path.c_str(), std::ios::binary | std::ios::trunc) << "retain on cancel";
+  test_support::Write(path, "retain on cancel");
   reader.SetCancellation([] {
     return true;
   });
@@ -476,6 +497,69 @@ void TestUpdateAndAbout(const std::wstring& root) {
   std::ifstream retained(path.c_str(), std::ios::binary);
   Require(std::string(std::istreambuf_iterator<char>(retained), std::istreambuf_iterator<char>()) == "retain on cancel",
           "pre-cancelled download truncated existing output");
+}
+
+void TestDownloadFailures(const std::wstring& root) {
+  const auto path = root + L"\\partial-download.bin";
+  for (int fault = 0; fault < 3; ++fault) {
+    Scenario();
+    CEHTTPReader reader;
+    bool cancelled = false;
+    int calls = 0;
+    reader.SetCancellation([&] {
+      return cancelled;
+    });
+    const DWORD result = reader.SaveResponseToDisk(
+        [&](LPBYTE buffer, DWORD capacity, LPDWORD read) -> BOOL {
+          ++calls;
+          if (calls == 1) {
+            Require(capacity >= 3, "download buffer too small for fixture");
+            memcpy(buffer, "abc", 3);
+            *read = 3;
+            cancelled = fault == 2;
+            return TRUE;
+          }
+          *read = capacity + 1;
+          return fault == 1;
+        },
+        path.c_str());
+    Require(result == 0 && calls == (fault == 2 ? 1 : 2) && test_support::Read(path) == "abc",
+            "partial read failure/oversized count/cancellation reported success, kept reading or wrote an invalid chunk");
+    // Partial updater downloads may remain; the helper must close its handle.
+    test_support::Write(path, "handle released");
+  }
+
+  Scenario();
+  CEHTTPReader reader;
+  test_support::Write(path, "retain on invalid reader");
+  Require(
+      reader.SaveResponseToDisk(CEHTTPReader::ChunkReader{}, path.c_str()) == 0 && test_support::Read(path) == "retain on invalid reader",
+      "empty reader truncated output");
+
+  Scenario();
+  int calls = 0;
+  {
+    file_ops::FileHandle lock(CreateFile(path.c_str(), GENERIC_READ, FILE_SHARE_READ, nullptr, OPEN_EXISTING, 0, nullptr));
+    Require(lock.get() != INVALID_HANDLE_VALUE, "download output lock fixture");
+    Require(reader.SaveResponseToDisk(
+                [&](LPBYTE, DWORD, LPDWORD read) -> BOOL {
+                  ++calls;
+                  *read = 0;
+                  return TRUE;
+                },
+                path.c_str()) == 0 &&
+                calls == 0 && test_support::Read(path) == "retain on invalid reader",
+            "failed output open consumed input/truncated file");
+  }
+  Scenario();
+  Require(reader.SaveResponseToDisk(
+              [](LPBYTE, DWORD, LPDWORD read) -> BOOL {
+                *read = 0;
+                return TRUE;
+              },
+              path.c_str()) == 0 &&
+              test_support::Read(path).empty(),
+          "empty response EOF did not close an empty file");
 }
 
 void TestMainWindow() {
@@ -546,7 +630,7 @@ void TestMainWindow() {
   Require(timer_ptr->GetLastActivationTime() == FixedTime(), "timer could not retry after exception");
   CString status;
   window.GetDlgItemText(IDC_03_STATIC_STATUS, status);
-  Require(!status.IsEmpty(), "timer did not refresh status");
+  Require(status == L" Monitored Schedules: 1 , Active Schedules: 0", "timer status did not report schedule/job counts");
   Scenario();
   auto device_schedule = std::make_unique<UISchedule>();
   device_schedule->SetDeleteAfterEvent(TRUE);
@@ -633,5 +717,6 @@ void RunApplicationTests() {
   TestStartup(root);
   TestMainWindow();
   TestUpdateAndAbout(root);
+  TestDownloadFailures(root);
   std::cout << "application: " << scenarios << " startup/runtime/main-window scenarios passed; host effects isolated\n";
 }

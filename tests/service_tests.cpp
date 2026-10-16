@@ -205,8 +205,12 @@ void TestMessages() {
     loaded.Save(after);
     Require(picojson::value(object).serialize() == picojson::value(after).serialize() && loaded.GetImage() == icons[icon],
             "message Unicode/time/icon JSON");
+    Require(std::wstring(loaded.GetDescription()) == L"message \u0416\r\n\u4f60\u597d" && loaded.GetIcon() == icon,
+            "message loaded fields differ from independent expectations");
     std::unique_ptr<Entry> clone(message.GetNewCopy());
-    Require(clone->GetListItem() == -1 && clone->GetImage() == icons[icon], "message clone UI/icon");
+    Require(clone->GetListItem() == -1 && clone->GetImage() == icons[icon] &&
+                std::wstring(clone->GetDescription()) == L"message \u0416\r\n\u4f60\u597d",
+            "message clone UI/icon/text");
     clone->SetDescription(L"changed");
     Require(std::wstring(message.GetDescription()) == L"message \u0416\r\n\u4f60\u597d", "message clone changed original");
     LVITEM item = {};
@@ -216,6 +220,9 @@ void TestMessages() {
     Require(item.iImage == icons[icon] && std::wstring(item.pszText) == loaded.GetDescription(), "message list mapping");
     object["message_icon"] = picojson::value(int64_t(7));
     Require(!loaded.Load(object), "invalid message icon loaded");
+    picojson::object rejected;
+    Require(loaded.Save(rejected) && picojson::value(rejected).serialize() == picojson::value(after).serialize(),
+            "invalid message icon changed live fields");
   }
   Scenario();
   MessagesContainer messages;
@@ -255,7 +262,9 @@ void TestLanguagePresentation() {
   Require(languages.GetNames(&names) && names.size() >= 2 && languages.ActivateLanguage(L"english"), "language list/activation");
   CString english;
   Require(languages.GetString(0x80, TYPE_ACTION_COPY, &english) && !english.IsEmpty(), "English action caption");
-  Require(!languages.ActivateLanguage(L"nonexistent") && languages.GetString(0x80, TYPE_ACTION_COPY, &english),
+  CString after_missing;
+  Require(!languages.ActivateLanguage(L"nonexistent") && languages.GetString(0x80, TYPE_ACTION_COPY, &after_missing) &&
+              after_missing == english,
           "missing language damaged active catalog");
   Require(languages.ActivateLanguage(L"Russian"), "Russian activation");
   CString russian;
@@ -263,7 +272,26 @@ void TestLanguagePresentation() {
   Require(languages.ActivateLanguage(L"English"), "restore local language");
   Scenario();
   CMenu menu;
-  Require(menu.CreatePopupMenu() && languages.GetMenu(0xF3, &menu) && menu.GetMenuItemCount() > 0, "localized folder menu");
+  Require(menu.CreatePopupMenu() && languages.GetMenu(0xF3, &menu) && menu.GetMenuItemCount() == 9, "localized folder menu count");
+  const wchar_t* captions[] = {L"Add Folder",
+                               L"Add Custom Folder",
+                               L"Add Dynamic Folder",
+                               L"Add copy of Folder",
+                               nullptr,
+                               L"Edit Folder settings",
+                               L"Edit Specific settings",
+                               nullptr,
+                               L"Delete Folder"};
+  for (int index = 0; index < 9; ++index) {
+    if (!captions[index]) {
+      Require((menu.GetMenuState(index, MF_BYPOSITION) & MF_SEPARATOR) != 0, "localized menu separator position");
+      continue;
+    }
+    CString caption;
+    Require(menu.GetMenuString(index, caption, MF_BYPOSITION) > 0 && caption == captions[index] &&
+                menu.GetMenuItemID(index) == static_cast<UINT>(index + 1),
+            "localized menu caption/command ordering");
+  }
   CWnd host;
   Require(host.CreateEx(0, AfxRegisterWndClass(0), L"hidden language tests", WS_OVERLAPPED, CRect(0, 0, 200, 200), nullptr, 0),
           "language host");
@@ -272,11 +300,21 @@ void TestLanguagePresentation() {
   std::vector<CString> values;
   Require(languages.GetArray(0x89, &values) && languages.GetCombobox(0x89, &combo) && combo.GetCount() == static_cast<int>(values.size()),
           "localized combo order/count");
+  const wchar_t* intervals[] = {L"Backups", L"Minutes", L"Hours", L"Days"};
+  Require(combo.GetCount() == static_cast<int>(_countof(intervals)), "localized interval catalog size");
+  for (int index = 0; index < combo.GetCount(); ++index) {
+    CString text;
+    combo.GetLBText(index, text);
+    Require(text == intervals[index] && values[index] == intervals[index], "localized combo text/order");
+  }
   Scenario();
   DWORD tips[] = {0xA000, 17, 0};
   TOOLINFO tooltip = {};
   Require(languages.GetToolTip(tips, 17, &tooltip) && tooltip.lpszText && *tooltip.lpszText, "localized tooltip allocation");
+  const std::wstring tip(tooltip.lpszText);
   free(tooltip.lpszText);
+  tooltip.lpszText = nullptr;
+  Require(tip == L"Help Button", "localized tooltip content");
   Require(!languages.GetToolTip(tips, 18, &tooltip), "missing tooltip unexpectedly matched");
   combo.DestroyWindow();
   host.DestroyWindow();

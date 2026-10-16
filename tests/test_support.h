@@ -18,6 +18,30 @@ inline void Require(bool condition, const char* message) {
     throw std::runtime_error(std::string("test fixture: ") + message);
 }
 
+// Capture expected native DDV prompts only inside explicitly scoped tests.
+class ValidationMessages {
+ public:
+
+  ValidationMessages() {
+    Require(Current() == nullptr, "nested validation message capture");
+    Current() = this;
+  }
+
+  ~ValidationMessages() {
+    Current() = nullptr;
+  }
+
+  ValidationMessages(const ValidationMessages&) = delete;
+  ValidationMessages& operator=(const ValidationMessages&) = delete;
+
+  static ValidationMessages*& Current() {
+    static ValidationMessages* current = nullptr;
+    return current;
+  }
+
+  std::vector<std::wstring> texts;
+};
+
 inline std::wstring UniqueToken() {
   GUID guid = {};
   wchar_t text[40] = {};
