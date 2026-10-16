@@ -655,6 +655,13 @@ void TestJobContextAndProgress() {
 class TestedJobs : public JobsContainer {
  public:
 
+  std::function<void()> destroying;
+
+  ~TestedJobs() override {
+    if (destroying)
+      destroying();
+  }
+
   bool refuse_worker = false;
   int create_calls = 0;
 
@@ -880,18 +887,25 @@ void TestWorkerAdmissionAndLifetime() {
   Scenario();
   auto destructor_gate = std::make_shared<Gate>(1);
   source.GetActions()->AddEntry(new GateAction(destructor_gate));
+  Signal destructor_started;
   auto owner = std::make_unique<TestedJobs>();
   Require(owner->StartNew(&source), "destructor worker admission");
-  std::atomic<bool> entered{false};
+  ReleaseOnExit destructor_release{destructor_gate};
+  Require(destructor_gate->entered.Wait() && destructor_gate->finished == 0, "destructor fixture did not retain an active worker");
+  owner->destroying = [&] {
+    destructor_started.Set();
+  };
+  std::atomic<bool> destruction_observed{false};
   std::thread releaser([&] {
-    entered = destructor_gate->entered.Wait();
+    destruction_observed = destructor_started.Wait();
     destructor_gate->release.Set();
   });
   owner.reset();
   const int finished_when_destroyed = destructor_gate->finished;
   releaser.join();
-  Require(entered && finished_when_destroyed == 1 && destructor_gate->destroyed == 1 && !destructor_gate->timed_out,
-          "container/job destruction failed to join before releasing snapshot");
+  Require(destruction_observed && finished_when_destroyed == 1 && destructor_gate->cancelled == 0 && destructor_gate->destroyed == 1 &&
+              !destructor_gate->timed_out,
+          "container/job destruction failed to join active worker before releasing snapshot");
 }
 }  // namespace
 

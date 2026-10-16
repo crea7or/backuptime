@@ -39,6 +39,20 @@ void AddMask(FiltersContainer* filters, LPCWSTR mask) {
   filters->AddEntry(filter.release());
 }
 
+void CheckConfiguredModel(FilesFolder* folder, TYPE_ENTRY type) {
+  Require(folder && folder->GetType() == type && std::wstring(folder->GetDescription()) == L"root \u0416" && folder->GetContent() &&
+              !folder->GetSubFolders() && folder->GetFilters()->GetMode() == 1 &&
+              folder->GetFilters()->GetFlags()->GetFlags() == enFILTERS_HIDDEN && folder->GetFilters()->GetEntriesCount() == 1 &&
+              std::wstring(folder->GetFilters()->GetEntry(0)->GetAlias()) == L"*.txt",
+          "configured folder/filter fields differ from independent expectations");
+  if (type == TYPE_FOLDER)
+    Require(std::wstring(folder->GetAlias()) == L"folder \u0416 \u4f60\u597d", "configured literal folder name");
+  if (auto* dynamic = dynamic_cast<FolderDynamic*>(folder))
+    Require(std::wstring(dynamic->GetConfiguration()) == L"literal \u4f60\u597d", "configured dynamic/custom expression");
+  if (auto* custom = dynamic_cast<FolderCustom*>(folder))
+    Require(custom->GetCustomType() == CUSTOM_FOLDER_TYPE::REGISTRY && custom->GetHkey() == 2, "configured custom provider/root");
+}
+
 void TestModels() {
   FoldersContainer factory;
   const TYPE_ENTRY types[] = {TYPE_FOLDER, TYPE_FOLDER_DYNAMIC, TYPE_FOLDER_CUSTOM};
@@ -68,11 +82,16 @@ void TestModels() {
     AddMask(folder->GetFilters(), L"*.txt");
     if (auto* dynamic = dynamic_cast<FolderDynamic*>(folder))
       dynamic->SetConfiguration(L"literal \u4f60\u597d");
+    if (auto* custom = dynamic_cast<FolderCustom*>(folder)) {
+      custom->SetCustomType(CUSTOM_FOLDER_TYPE::REGISTRY);
+      custom->SetHkey(2);
+    }
     const auto before = Saved(folder);
     std::unique_ptr<Entry> clone(folder->GetNewCopy());
     auto* copied = dynamic_cast<FilesFolder*>(clone.get());
     Require(copied && copied != folder && copied->GetType() == type && copied->GetListItem() == -1 && Saved(copied) == before,
             "folder clone configuration/UI observer");
+    CheckConfiguredModel(copied, type);
     copied->GetFilters()->GetEntry(0)->SetAlias(L"*.changed");
     copied->GetFilters()->SetMode(0);
     copied->SetDescription(L"changed root");
@@ -81,8 +100,9 @@ void TestModels() {
     folder->Save(object);
     std::unique_ptr<Entry> loaded(factory.GetNew(type));
     Require(loaded->Load(object) && Saved(loaded.get()) == before, "folder Unicode/options/filter round trip");
+    CheckConfiguredModel(dynamic_cast<FilesFolder*>(loaded.get()), type);
     object["sub_folders"] = picojson::value(std::string("invalid"));
-    Require(!loaded->Load(object), "malformed folder boolean accepted");
+    Require(!loaded->Load(object) && Saved(loaded.get()) == before, "malformed folder boolean accepted or changed configuration");
     LVITEM item = {};
     item.mask = LVIF_TEXT | LVIF_IMAGE;
     item.iSubItem = 1;

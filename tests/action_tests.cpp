@@ -90,6 +90,40 @@ std::vector<FoldersContainer*> FolderLists(Action* action) {
   return {};
 }
 
+void CheckConfiguredModel(Action* action, TYPE_ENTRY type, const std::wstring& root) {
+  Require(action && action->GetType() == type &&
+              std::wstring(action->GetAlias()) == L"unit \u0414\u0430\u043d\u043d\u044b\u0435 \u4f60\u597d" &&
+              std::wstring(action->GetInfo()) == L"Unicode info \u0416\r\nsecond line" &&
+              std::wstring(action->GetDescription()) == L"description \u4f60\u597d" && action->IsActive() && action->IsReadOnly(),
+          "configured common fields differ from independent expectations");
+  const auto lists = FolderLists(action);
+  for (size_t index = 0; index < lists.size(); ++index) {
+    Require(lists[index]->GetEntriesCount() == 1, "configured folder count");
+    auto* folder = dynamic_cast<FilesFolder*>(lists[index]->GetEntry(0));
+    Require(folder && std::wstring(folder->GetAlias()) == root + L"\\model-" + std::to_wstring(index) && folder->GetContent() &&
+                folder->GetFilters()->GetEntriesCount() == 1 && std::wstring(folder->GetFilters()->GetEntry(0)->GetAlias()) == L"*.txt",
+            "configured nested folder/filter values");
+  }
+  if (auto* filter = dynamic_cast<AdvancedFilter*>(action)) {
+    Require(!filter->GetOptionOnlyNewAndModified() && filter->GetOptionCopyFullSourceEveryType() == enTYPE_BACKUPS_COUNT &&
+                filter->GetOptionCopyFullSourceEveryValue() == 7 && filter->GetBackupsSinceFullSource() == 2 &&
+                SameTime(filter->GetTimeOfLastBackup(), FILETIME{12345678, 30000000}),
+            "configured incremental policy/progress");
+  }
+  if (auto* copy = dynamic_cast<ActionCopy*>(action))
+    Require(copy->GetVerifyContents() && copy->GetAllowDecryptedDestination(), "configured verification/EFS policies");
+  if (auto* sync = dynamic_cast<ActionSync*>(action))
+    Require(!sync->GetDeleteExtra() && sync->GetReplaceReadOnly(), "configured mirror policies");
+  if (auto* removal = dynamic_cast<ActionDelete*>(action))
+    Require(!removal->GetOptionDeleteFolders() && !removal->GetOptionDeleteReadOnly(), "configured delete policies");
+  if (auto* process = dynamic_cast<ActionExecute*>(action))
+    Require(std::wstring(process->GetArguments()) == L"--name \"\u0416 \u4f60\u597d\"", "configured process arguments");
+  if (auto* pause = dynamic_cast<ActionPause*>(action))
+    Require(pause->GetPause() == MAXDWORD, "configured pause duration");
+  if (auto* power = dynamic_cast<ActionPower*>(action))
+    Require(power->GetOperation() == 2 && power->IsHibernate() && power->IsForce(), "configured power options");
+}
+
 void CheckModel(TYPE_ENTRY type, const std::wstring& root) {
   Scenario();
   ActionsContainer factory;
@@ -111,10 +145,12 @@ void CheckModel(TYPE_ENTRY type, const std::wstring& root) {
     folder->GetFilters()->AddEntry(filter.release());
   }
   if (auto* filter = dynamic_cast<AdvancedFilter*>(action)) {
-    filter->SetOptionOnlyNewAndModified(TRUE);
+    filter->SetOptionOnlyNewAndModified(FALSE);
     filter->SetOptionCopyFullSourceEveryType(enTYPE_BACKUPS_COUNT);
     filter->SetOptionCopyFullSourceEveryValue(7);
     filter->SetBackupsSinceFullSource(2);
+    FILETIME progress = {12345678, 30000000};
+    filter->SetTimeOfLastBackup(&progress);
   }
   if (auto* copy = dynamic_cast<ActionCopy*>(action)) {
     copy->SetVerifyContents(TRUE);
@@ -138,9 +174,11 @@ void CheckModel(TYPE_ENTRY type, const std::wstring& root) {
     power->SetForce(TRUE);
   }
   const std::string before = Saved(action);
+  CheckConfiguredModel(action, type, root);
   std::unique_ptr<Entry> clone(action->GetNewCopy());
   Require(clone && clone.get() != action && clone->GetType() == type && clone->GetListItem() == -1 && Saved(clone.get()) == before,
           "deep clone lost configuration or retained a UI observer");
+  CheckConfiguredModel(dynamic_cast<Action*>(clone.get()), type, root);
   clone->SetAlias(L"changed clone");
   for (auto* list : FolderLists(dynamic_cast<Action*>(clone.get()))) {
     auto* folder = dynamic_cast<FilesFolder*>(list->GetEntry(0));
@@ -152,6 +190,7 @@ void CheckModel(TYPE_ENTRY type, const std::wstring& root) {
   Require(action->Save(object), "round-trip save");
   std::unique_ptr<Entry> loaded(factory.GetNew(type));
   Require(loaded->Load(object) && Saved(loaded.get()) == before, "Unicode/options/folders JSON round trip");
+  CheckConfiguredModel(dynamic_cast<Action*>(loaded.get()), type, root);
   object["active"] = picojson::value(std::string("not a boolean"));
   Require(!loaded->Load(object) && Saved(loaded.get()) == before, "malformed base fields loaded or changed configuration");
 }

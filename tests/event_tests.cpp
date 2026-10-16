@@ -50,6 +50,22 @@ std::string Saved(Entry* entry) {
   return picojson::value(object).serialize();
 }
 
+void CheckConfiguredModel(Event* event, TYPE_ENTRY type) {
+  Require(event && event->GetType() == type && std::wstring(event->GetAlias()) == L"event \u0416 \u4f60\u597d" &&
+              std::wstring(event->GetInfo()) == L"info\r\n\u0414\u0430\u043d\u043d\u044b\u0435" &&
+              std::wstring(event->GetDescription()) == L"description \u4f60\u597d" && event->IsActive() && event->IsReadOnly() &&
+              event->GetLastActivationTime() == Calendar(2040, 6, 1, 23, 59),
+          "configured common fields/activation differ from independent expectations");
+  if (auto* timer = dynamic_cast<EventTime*>(event))
+    Require(timer->GetActivationTime() == Calendar(2040, 5, 30, 23, 59) && timer->GetWeekDays() == WEEK_DAYS::FRIDAY &&
+                timer->GetPeriodicity() == PERIODICITY::HOURS && timer->GetPeriodicityValue() == 7,
+            "configured timer calendar/weekday/interval");
+  if (auto* device = dynamic_cast<EventDevice*>(event))
+    Require(device->GetDeviceName() == L"backup \u0416*" && device->GetStateFilter(DEVICE_STATE::CONNECTED) &&
+                device->GetStateFilter(DEVICE_STATE::DISCONNECTED),
+            "configured device name/states");
+}
+
 void CheckModel(TYPE_ENTRY type, int image) {
   Scenario();
   EventsContainer factory;
@@ -73,12 +89,15 @@ void CheckModel(TYPE_ENTRY type, int image) {
     device->SetStateFilter(DEVICE_STATE::CONNECTED, TRUE);
     device->SetStateFilter(DEVICE_STATE::DISCONNECTED, TRUE);
   }
+  // Setting the activation calendar also formats the timer description.
+  event->SetDescription(L"description \u4f60\u597d");
   const std::string before = Saved(event);
   std::unique_ptr<Entry> clone(event->GetNewCopy());
   auto* cloned_event = dynamic_cast<Event*>(clone.get());
   Require(cloned_event && clone.get() != event && clone->GetType() == type && clone->GetListItem() == -1 && Saved(clone.get()) == before &&
               cloned_event->GetLastActivationTime() == event->GetLastActivationTime(),
           "clone lost configuration/activation or retained UI observer");
+  CheckConfiguredModel(cloned_event, type);
   clone->SetAlias(L"changed clone");
   cloned_event->SetLastActivationTime(Calendar(2041, 1, 1));
   if (auto* timer = dynamic_cast<EventTime*>(clone.get())) {
@@ -95,6 +114,7 @@ void CheckModel(TYPE_ENTRY type, int image) {
   Require(event->Save(object), "model save");
   std::unique_ptr<Entry> loaded(factory.GetNew(type));
   Require(loaded->Load(object) && Saved(loaded.get()) == before, "Unicode/settings/activation JSON round trip");
+  CheckConfiguredModel(dynamic_cast<Event*>(loaded.get()), type);
   object["active"] = picojson::value(std::string("invalid boolean"));
   Require(!loaded->Load(object) && Saved(loaded.get()) == before, "malformed base field loaded or mutated configuration");
   LVITEM item = {};
@@ -578,9 +598,14 @@ void TestContainer() {
           "container clone shared event ownership");
   Scenario();
   auto malformed = saved;
+  picojson::object loaded_before;
+  Require(loaded.Save(loaded_before, "events"), "negative-load baseline");
   malformed["events"].get<picojson::array>()[1].get<picojson::object>()["type"] = picojson::value(int64_t(TYPE_ACTION_COPY));
   Require(!loaded.Load(malformed, "events") && loaded.GetEntriesCount() == 4 && loaded.GetEntry(1)->GetType() == TYPE_EVENT_DEVICE,
           "invalid factory type replaced existing container");
+  picojson::object loaded_after;
+  Require(loaded.Save(loaded_after, "events") && picojson::value(loaded_after).serialize() == picojson::value(loaded_before).serialize(),
+          "rejected event container load changed another entry or its configuration");
 }
 }  // namespace
 
