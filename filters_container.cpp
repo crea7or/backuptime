@@ -3,8 +3,6 @@
 
 #include "filters_container.h"
 
-#include "filter_dialog.h"
-
 FiltersContainer::FiltersContainer() {
   m_intMode = 0;
   m_stFlags.SetFlags(0);
@@ -32,50 +30,6 @@ LPENTRY FiltersContainer::GetNew(const TYPE_ENTRY entryType) {
       break;
   }
   return entryPtr;
-}
-
-void FiltersContainer::AddListCtrlColumns(CEListCtrl* listCtrlPtr, const BOOL /*twoColumns*/) {
-  AbstractContainer::AddListCtrlColumns(listCtrlPtr);
-
-  int l_intListCtrlSize;
-  CRect l_mfcRect;
-  listCtrlPtr->GetClientRect(l_mfcRect);
-  l_intListCtrlSize = l_mfcRect.Width();
-
-  CString l_csString;
-  LVCOLUMN l_stColumn;
-  l_stColumn.mask = LVCF_TEXT | LVCF_WIDTH;
-  l_stColumn.cx = l_intListCtrlSize;
-  Core()->GetLanguage()->GetString(0x86, 0x00, &l_csString);
-  l_stColumn.pszText = LPWSTR(LPCWSTR(l_csString));
-  listCtrlPtr->InsertColumn(0, &l_stColumn);
-}
-
-void FiltersContainer::SetColumnsWidth(LPELISTCTRL listCtrlPtr, int l_intWidth) {
-  listCtrlPtr->SetColumnWidth(0, l_intWidth);
-}
-
-int FiltersContainer::AddNew(const TYPE_ENTRY entryType, const DWORD l_dwordValue, const LPELISTCTRL listCtrlPtr) {
-  int l_intReturn = -1;
-  if (entryType == TYPE_FILTER) {
-    LPFILTER lp_ceFilter = new Filter;
-    FilterDialog l_mfcDialog(lp_ceFilter);
-    if (l_mfcDialog.DoModal() == IDOK) {
-      if (SearchBy(lp_ceFilter->GetAlias()) != -1) {
-        Core()->GetLanguage()->Warning(0x06, lp_ceFilter->GetAlias());
-        delete lp_ceFilter;
-        lp_ceFilter = NULL;
-      } else {
-        l_intReturn = AddAndList(lp_ceFilter, listCtrlPtr);
-      }
-    } else {
-      delete lp_ceFilter;
-      lp_ceFilter = NULL;
-    }
-  } else {
-    l_intReturn = AbstractContainer::AddNew(entryType, l_dwordValue, listCtrlPtr);
-  }
-  return l_intReturn;
 }
 
 BOOL FiltersContainer::CheckThePath(LPCWSTR lp_strPath) {

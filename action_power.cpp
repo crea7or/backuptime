@@ -5,7 +5,6 @@
 
 #include <reason.h>
 
-#include "action_power_dialog.h"
 
 #ifdef _DEBUG
 #undef THIS_FILE
@@ -103,13 +102,4 @@ BOOL ActionPower::RequestHibernate(BOOL force) {
   typedef BOOL(WINAPI * PowerState)(BOOL, BOOL);
   const PowerState state = reinterpret_cast<PowerState>(library.GetProcAddress("SetSystemPowerState"));
   return state ? state(FALSE, force) : FALSE;
-}
-
-BOOL ActionPower::Edit(DWORD) {
-  BOOL result = FALSE;
-  ActionPowerDialog l_mfcDialog(this);
-  if (l_mfcDialog.DoModal() == IDOK) {
-    result = TRUE;
-  }
-  return result;
 }

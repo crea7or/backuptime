@@ -18,10 +18,6 @@ EventSystem::EventSystem() : Event(TYPE_EVENT_SYSTEM) {
 EventSystem::~EventSystem() {
 }
 
-int EventSystem::GetImage() {
-  return ICON_EVENT_SYSTEM;
-}
-
 LPENTRY EventSystem::GetNewCopy() {
   LPEVENTSYSTEM entryPtr = new EventSystem;
   *entryPtr = *this;
@@ -32,15 +28,6 @@ BOOL EventSystem::Check(const EVENT_DATA&, EVENT_RESULT& triggerResult) {
   BOOL result = FALSE;
   if (result) {
     FillResult(triggerResult);
-  }
-  return result;
-}
-
-BOOL EventSystem::GetListDispInfo(LVITEM* listItemPtr) {
-  BOOL result = FALSE;
-  result = Event::GetListDispInfo(listItemPtr);
-  if (listItemPtr->mask & LVIF_IMAGE) {
-    listItemPtr->iImage = GetImage();
   }
   return result;
 }

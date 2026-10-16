@@ -18,6 +18,7 @@
 #include "action_delete.h"
 #include "action_pause.h"
 #include "action_sync.h"
+#include "domain_adapter_tests.h"
 #include "folder_custom.h"
 #include "job.h"
 #include "jobs_container.h"
@@ -922,6 +923,7 @@ void RunSchedulingTests() {
 
   Core()->GetSystemSet()->beepOnErrors = FALSE;
   Core()->GetSystemSet()->checkFoldersSize = FALSE;
+  RunDomainAdapterTests();
   scenarios = 0;
   group = "schedule model";
   TestScheduleModel();

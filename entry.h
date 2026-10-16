@@ -2,6 +2,7 @@
 #pragma once
 
 #include "picojson_utils.h"
+#include "ui/entry_state.h"
 
 enum TYPE_ENTRY {
   TYPE_NULL = 0x00,
@@ -96,7 +97,7 @@ class Entry {
   CString itemName;
   CString description;
 
-  int listItemIndex;
+  backup::ui::EntryState ui_state_;
 };
 
 typedef Entry* LPENTRY;

@@ -3,7 +3,6 @@
 
 #include "action_delete.h"
 
-#include "action_delete_dialog.h"
 #include "items_container.h"
 
 #ifdef _DEBUG
@@ -101,18 +100,4 @@ BOOL ActionDelete::StartAction(const Job* job) {
     }
   }
   return result && !file_ops::Cancelled();
-}
-
-BOOL ActionDelete::Edit(DWORD) {
-  ActionDelete draft;
-  draft = *this;
-  if (RunDeleteEditor(&draft) != IDOK)
-    return FALSE;
-  *this = draft;
-  return TRUE;
-}
-
-INT_PTR ActionDelete::RunDeleteEditor(ActionDelete* draft) {
-  ActionDeleteDialog dialog(draft);
-  return dialog.DoModal();
 }

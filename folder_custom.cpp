@@ -3,8 +3,6 @@
 
 #include "folder_custom.h"
 
-#include "folder_custom_dialog.h"
-#include "folder_dialog.h"
 
 #ifdef _DEBUG
 #undef THIS_FILE
@@ -25,10 +23,6 @@ LPENTRY FolderCustom::GetNewCopy() {
   LPFOLDERCUSTOM entryPtr = new FolderCustom;
   *entryPtr = *this;
   return entryPtr;
-}
-
-int FolderCustom::GetImage() {
-  return ICON_FOLDER_CUSTOM;
 }
 
 void FolderCustom::SetEventData(const EVENT_RESULT& value) {
@@ -75,24 +69,6 @@ bool FolderCustom::Load(picojson::object& entryObject) {
   }
 
   return true;
-}
-
-BOOL FolderCustom::Edit(DWORD l_dwordValue) {
-  BOOL result = FALSE;
-  CEDialog* dialogPtr = NULL;
-  if (l_dwordValue == 0) {
-    dialogPtr = new FolderDialog(this);
-  } else if (l_dwordValue == 1) {
-    dialogPtr = new FolderCustomDialog(this);
-  }
-  if (dialogPtr != NULL) {
-    if (dialogPtr->DoModal() == IDOK) {
-      result = TRUE;
-    }
-    delete dialogPtr;
-    Calculate();
-  }
-  return result;
 }
 
 LPCWSTR FolderCustom::GetAlias() {

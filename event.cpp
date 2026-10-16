@@ -17,21 +17,6 @@ Event::Event(TYPE_ENTRY entryType) : Entry(entryType) {
 Event::~Event() {
 }
 
-BOOL Event::GetListDispInfo(LVITEM* listItemPtr) {
-  BOOL result = FALSE;
-  if (listItemPtr->mask & LVIF_TEXT) {
-    switch (listItemPtr->iSubItem) {
-      case 0:  // Title
-        listItemPtr->pszText = LPWSTR(LPCWSTR(alias));
-        break;
-      case 1:  // Descr
-        listItemPtr->pszText = LPWSTR(LPCWSTR(description));
-        break;
-    }
-  }
-  return result;
-}
-
 void Event::SetLastActivationTime(const CompactTime& time) {
   lastActivationTime = time;
 }

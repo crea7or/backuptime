@@ -64,54 +64,6 @@ LPENTRY ActionsContainer::GetNew(const TYPE_ENTRY entryType) {
   return entryPtr;
 }
 
-void ActionsContainer::AddListCtrlColumns(CEListCtrl* listCtrlPtr, const BOOL twoColumns) {
-  AbstractContainer::AddListCtrlColumns(listCtrlPtr, twoColumns);
-  int l_intListCtrlSize;
-  CRect l_mfcRect;
-  listCtrlPtr->GetClientRect(l_mfcRect);
-  if (twoColumns) {
-    l_intListCtrlSize = l_mfcRect.Width() / 3;
-  } else {
-    l_intListCtrlSize = l_mfcRect.Width() / 4;
-  }
-  CString l_csString;
-
-  LVCOLUMN l_stColumn;
-  l_stColumn.mask = LVCF_TEXT | LVCF_WIDTH;
-  l_stColumn.cx = l_intListCtrlSize;
-  Core()->GetLanguage()->GetString(0x82, 0x00, &l_csString);
-  l_stColumn.pszText = LPWSTR(LPCWSTR(l_csString));
-  listCtrlPtr->InsertColumn(0, &l_stColumn);
-
-  l_stColumn.cx = l_mfcRect.Width() - l_intListCtrlSize;
-  Core()->GetLanguage()->GetString(0x82, 0x01, &l_csString);
-  l_stColumn.pszText = LPWSTR(LPCWSTR(l_csString));
-  listCtrlPtr->InsertColumn(1, &l_stColumn);
-}
-
-void ActionsContainer::SetColumnsWidth(LPELISTCTRL listCtrlPtr, int l_intWidth) {
-  int l_intListCtrlSize;
-  if (m_boolTwoColumns) {
-    l_intListCtrlSize = l_intWidth / 3;
-  } else {
-    l_intListCtrlSize = l_intWidth / 4;
-  }
-
-  listCtrlPtr->SetColumnWidth(0, l_intListCtrlSize);
-  listCtrlPtr->SetColumnWidth(1, l_intWidth - l_intListCtrlSize);
-}
-
-void ActionsContainer::MoveUpAction(const LPELISTCTRL listCtrlPtr) {
-  LPENTRY entryPtr = GetEntryFromList(listCtrlPtr);
-  if (entryPtr != NULL) {
-    int index = SearchBy(entryPtr);
-    if (index > 0) {
-      std::swap(entries[index - 1], entries[index]);
-      listCtrlPtr->CtrlMoveUpItem(entryPtr);
-    }
-  }
-}
-
 void ActionsContainer::StartActions(const Job* jobPtr) {
   LPACTION actionPtr;
   CString l_csString, l_csTemp, l_csTempT;

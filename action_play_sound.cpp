@@ -5,7 +5,6 @@
 
 #include <Mmsystem.h>
 
-#include "action_play_sound_dialog.h"
 
 #ifdef _DEBUG
 #undef THIS_FILE
@@ -31,13 +30,4 @@ BOOL ActionPlaySound::StartAction(const Job*) {
 
 BOOL ActionPlaySound::PlayFile(LPCWSTR path, DWORD flags) {
   return PlaySound(path, nullptr, flags);
-}
-
-BOOL ActionPlaySound::Edit(DWORD) {
-  BOOL result = FALSE;
-  ActionPlaySoundDialog l_mfcDialog(this);
-  if (l_mfcDialog.DoModal() == IDOK) {
-    result = TRUE;
-  }
-  return result;
 }

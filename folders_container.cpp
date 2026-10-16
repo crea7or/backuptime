@@ -4,10 +4,7 @@
 #include "folders_container.h"
 
 #include "folder_custom.h"
-#include "folder_custom_dialog.h"
-#include "folder_dialog.h"
 #include "folder_dynamic.h"
-#include "folder_dynamic_dialog.h"
 
 FoldersContainer::FoldersContainer() {
 }
@@ -29,45 +26,6 @@ LPENTRY FoldersContainer::GetNew(const TYPE_ENTRY entryType) {
       break;
   }
   return entryPtr;
-}
-
-void FoldersContainer::AddListCtrlColumns(LPELISTCTRL listCtrlPtr, const BOOL) {
-  AbstractContainer::AddListCtrlColumns(listCtrlPtr);
-
-  int l_intListCtrlSize, l_intWidth;
-  CRect l_mfcRect;
-  listCtrlPtr->GetClientRect(l_mfcRect);
-  l_intWidth = l_mfcRect.Width();
-  l_intListCtrlSize = l_intWidth / 5;
-
-  CString l_csString;
-  LVCOLUMN l_stColumn;
-  l_stColumn.mask = LVCF_TEXT | LVCF_WIDTH;
-  l_stColumn.cx = l_intListCtrlSize * 3;
-  Core()->GetLanguage()->GetString(0x85, 0x00, &l_csString);
-  l_stColumn.pszText = LPWSTR(LPCWSTR(l_csString));
-  listCtrlPtr->InsertColumn(0, &l_stColumn);
-
-  l_stColumn.cx = l_intListCtrlSize;
-  Core()->GetLanguage()->GetString(0x85, 0x01, &l_csString);
-  l_stColumn.pszText = LPWSTR(LPCWSTR(l_csString));
-  listCtrlPtr->InsertColumn(1, &l_stColumn);
-
-  l_stColumn.cx = l_mfcRect.Width() - (l_intListCtrlSize * 4);
-  Core()->GetLanguage()->GetString(0x85, 0x02, &l_csString);
-  l_stColumn.pszText = LPWSTR(LPCWSTR(l_csString));
-  listCtrlPtr->InsertColumn(2, &l_stColumn);
-
-  SetColumnsWidth(listCtrlPtr, l_intWidth);
-}
-
-void FoldersContainer::SetColumnsWidth(LPELISTCTRL listCtrlPtr, int l_intWidth) {
-  int l_intListCtrlSize, l_intNewWidth;
-  l_intNewWidth = l_intWidth - 64;
-  l_intListCtrlSize = l_intNewWidth / 4;
-  listCtrlPtr->SetColumnWidth(0, (l_intListCtrlSize * 3));
-  listCtrlPtr->SetColumnWidth(1, (l_intNewWidth - (l_intListCtrlSize * 3)));
-  listCtrlPtr->SetColumnWidth(2, 64);
 }
 
 void FoldersContainer::SetEventData(const EVENT_RESULT& value) {

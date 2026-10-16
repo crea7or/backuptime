@@ -199,6 +199,7 @@
     <ClCompile Include="CEDialog.cpp" />
     <ClCompile Include="compact_time.cpp" />
     <ClCompile Include="entry.cpp" />
+    <ClCompile Include="ui\model_adapters.cpp" />
     <ClCompile Include="CEError.cpp" />
     <ClCompile Include="event.cpp" />
     <ClCompile Include="events_container.cpp" />
@@ -313,6 +314,7 @@
     <ClInclude Include="CEDialog.h" />
     <ClInclude Include="compact_time.h" />
     <ClInclude Include="entry.h" />
+    <ClInclude Include="ui\entry_state.h" />
     <ClInclude Include="CEError.h" />
     <ClInclude Include="event.h" />
     <ClInclude Include="events_container.h" />
@@ -434,6 +436,7 @@
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
   </ItemGroup>
+  <ItemGroup><ProjectReference Include="BackUp.Domain.vcxproj"><Project>{B8852548-0EAE-4CE6-A8D9-59FF153C1145}</Project></ProjectReference></ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
   </ImportGroup>

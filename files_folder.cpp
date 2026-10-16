@@ -3,8 +3,6 @@
 
 #include "files_folder.h"
 
-#include "filter_dialog.h"
-#include "folder_dialog.h"
 #include "items_container.h"
 
 FilesFolder::FilesFolder(LPCWSTR lp_strName) : Entry(TYPE_FOLDER) {
@@ -36,10 +34,6 @@ void FilesFolder::SetContent(BOOL l_boolContent) {
 
 BOOL FilesFolder::GetContent() {
   return m_boolContentOnly;
-}
-
-int FilesFolder::GetImage() {
-  return ICON_FOLDER;
 }
 
 LPFILTERSCONTAINER FilesFolder::GetFilters() {
@@ -92,48 +86,4 @@ void FilesFolder::Calculate() {
     m_dword64Files = l_ceItemsContainer.GetTypesCount(TYPE_ITEM_FILE);
     CEHelper::MakeBytesSizeString(&info, m_dword64Size);
   }
-}
-
-BOOL FilesFolder::Edit(DWORD l_dwordValue) {
-  BOOL result = FALSE;
-  if (l_dwordValue == 0) {
-    FolderDialog l_ceDlg(this);
-    if (l_ceDlg.DoModal() == IDOK) {
-      result = TRUE;
-    }
-  } else if (l_dwordValue == 1) {
-    CString l_csFolder;
-    if (CEFile::PickTheFolder(AfxGetMainWnd(), &l_csFolder)) {
-      SetAlias(l_csFolder);
-      result = TRUE;
-    }
-  }
-  Calculate();
-  /*	CEFolderDlg l_mfcDlg( this );
-    if ( l_mfcDlg.DoModal() == IDOK )
-    {
-      result = TRUE;
-    }*/
-  return result;
-}
-
-BOOL FilesFolder::GetListDispInfo(LVITEM* listItemPtr) {
-  BOOL result = TRUE;
-  if (listItemPtr->mask & LVIF_TEXT) {
-    switch (listItemPtr->iSubItem) {
-      case 0:  // Title
-        listItemPtr->pszText = LPWSTR(GetAlias());
-        break;
-      case 1:  // Filters
-        listItemPtr->pszText = LPWSTR(m_ceFilters.GetEntrysNamesList());
-        break;
-      case 2:  // Size
-        listItemPtr->pszText = LPWSTR(LPCWSTR(info));
-        break;
-    }
-  }
-  if (listItemPtr->mask & LVIF_IMAGE) {
-    listItemPtr->iImage = GetImage();
-  }
-  return result;
 }

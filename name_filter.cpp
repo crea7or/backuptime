@@ -5,8 +5,6 @@
 
 #include <shlwapi.h>
 
-#include "filter_dialog.h"
-
 Filter::Filter() : Entry(TYPE_FILTER) {
   readOnly = FALSE;
 }
@@ -27,10 +25,6 @@ Filter::Filter(const Filter& l_ceEntry) {
   *this = l_ceEntry;
 }
 
-int Filter::GetImage() {
-  return ICON_FILTER;
-}
-
 LPENTRY Filter::GetNewCopy() {
   LPFILTER entryPtr = new Filter;
   *entryPtr = *this;
@@ -39,30 +33,6 @@ LPENTRY Filter::GetNewCopy() {
 
 bool Filter::Save(picojson::object& entryObject) {
   return Entry::Save(entryObject, FIELD_ALIAS);
-}
-
-BOOL Filter::GetListDispInfo(LVITEM* listItemPtr) {
-  BOOL result = TRUE;
-  if (listItemPtr->mask & LVIF_TEXT) {
-    switch (listItemPtr->iSubItem) {
-      case 0:
-        listItemPtr->pszText = LPWSTR(LPCWSTR(alias));
-        break;
-    }
-  }
-  if (listItemPtr->mask & LVIF_IMAGE) {
-    listItemPtr->iImage = GetImage();
-  }
-  return result;
-}
-
-BOOL Filter::Edit(DWORD) {
-  BOOL result = FALSE;
-  FilterDialog l_mfcDialog(this);
-  if (l_mfcDialog.DoModal() == IDOK) {
-    result = TRUE;
-  }
-  return result;
 }
 
 BOOL Filter::Match(LPCWSTR lp_strFilename) {

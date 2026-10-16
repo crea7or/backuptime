@@ -3,7 +3,6 @@
 
 #include "action_pause.h"
 
-#include "action_pause_dialog.h"
 
 #ifdef _DEBUG
 #undef THIS_FILE
@@ -66,13 +65,4 @@ BOOL ActionPause::StartAction(const Job* job) {
 
 void ActionPause::WaitInterval(DWORD milliseconds) {
   Sleep(milliseconds);
-}
-
-BOOL ActionPause::Edit(DWORD) {
-  BOOL result = FALSE;
-  ActionPauseDialog l_mfcDialog(this);
-  if (l_mfcDialog.DoModal() == IDOK) {
-    result = TRUE;
-  }
-  return result;
 }

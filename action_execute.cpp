@@ -3,7 +3,6 @@
 
 #include "action_execute.h"
 
-#include "action_execute_dialog.h"
 
 #ifdef _DEBUG
 #undef THIS_FILE
@@ -63,13 +62,4 @@ BOOL ActionExecute::StartAction(const Job*) {
 
 HINSTANCE ActionExecute::LaunchProcess() {
   return ShellExecute(nullptr, L"open", info, m_csArguments.c_str(), nullptr, SW_SHOWNORMAL);
-}
-
-BOOL ActionExecute::Edit(DWORD) {
-  BOOL result = FALSE;
-  ActionExecuteDialog l_mfcDialog(this);
-  if (l_mfcDialog.DoModal() == IDOK) {
-    result = TRUE;
-  }
-  return result;
 }

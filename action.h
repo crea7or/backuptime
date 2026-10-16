@@ -17,9 +17,7 @@ class Action : public Entry {
   virtual BOOL StartAction(const Job*) = 0;
   virtual BOOL GetListDispInfo(LVITEM* listItemPtr);
 
-  virtual int GetImage() {
-    return ICON_ACTION;
-  }
+  virtual int GetImage();
 
   DWORD GetActionErrors() {
     return m_dwordActionErrors;

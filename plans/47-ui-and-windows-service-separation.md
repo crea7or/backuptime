@@ -5,6 +5,12 @@ work from isolated Windows qualification; plans 50-57 cover phases 2-9. The user
 selected harness preparation with VM qualification pending. Phase 1 is not fully
 qualified until plan 49 is completed.
 
+Phase 2 engineering (plan 50) is complete at the user's explicit request while
+plan 49 stays pending. Headless domain/ownership definitions, the desktop JSON
+bridge and UI model adapters pass Debug/Release regression gates. This does not
+satisfy phase 1 qualification or authorize service installation, live migration
+or cutover. The overall architecture plan remains in progress.
+
 ## Confirmed requirements
 
 - Keep the x64 Windows 10+/VS 2022 v143 baseline and existing backup safety rules.

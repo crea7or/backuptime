@@ -13,9 +13,7 @@ class EventSystem : public Event {
   LPENTRY GetNewCopy();
   virtual BOOL Check(const EVENT_DATA&, EVENT_RESULT&);
 
-  virtual BOOL Edit(DWORD = 0) {
-    return FALSE;
-  };
+  virtual BOOL Edit(DWORD = 0);
 
   virtual BOOL GetListDispInfo(LVITEM* listItemPtr);
   virtual int GetImage();

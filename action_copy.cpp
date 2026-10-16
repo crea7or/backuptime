@@ -3,7 +3,6 @@
 
 #include "action_copy.h"
 
-#include "action_copy_dialog.h"
 #include "items_container.h"
 
 
@@ -167,19 +166,4 @@ BOOL ActionCopy::StartAction(const Job* job) {
   }
 
   return result;
-}
-
-BOOL ActionCopy::Edit(DWORD) {
-  const ProgressBinding progress = CaptureProgress();
-  ActionCopy draft(*this);
-  if (RunCopyEditor(&draft) != IDOK)
-    return FALSE;
-  *this = draft;
-  RestoreProgress(progress);
-  return TRUE;
-}
-
-INT_PTR ActionCopy::RunCopyEditor(ActionCopy* draft) {
-  ActionCopyDialog dialog(draft);
-  return dialog.DoModal();
 }

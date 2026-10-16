@@ -8,7 +8,8 @@ param(
     [switch]$ServicesOnly,
     [switch]$EditorsOnly,
     [switch]$ApplicationOnly,
-    [switch]$ServiceBoundariesOnly
+    [switch]$ServiceBoundariesOnly,
+    [switch]$DomainOnly
 )
 $ErrorActionPreference = 'Stop'
 $focusedSuites = @()
@@ -20,6 +21,7 @@ if ($ServicesOnly) { $focusedSuites += '--services' }
 if ($EditorsOnly) { $focusedSuites += '--editors' }
 if ($ApplicationOnly) { $focusedSuites += '--application' }
 if ($ServiceBoundariesOnly) { $focusedSuites += '--service-boundaries' }
+if ($DomainOnly) { $focusedSuites += '--domain' }
 if ($focusedSuites.Count -gt 1) {
     throw 'Choose only one focused-only switch.'
 }
@@ -28,6 +30,11 @@ $repoPath = Split-Path $PSScriptRoot -Parent
 & (Join-Path $PSScriptRoot 'check-resources.ps1')
 & (Join-Path $PSScriptRoot 'build.ps1') -Configuration $Configuration -PlatformToolset $PlatformToolset
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+if ($DomainOnly -or $focusedSuites.Count -eq 0) {
+    & (Join-Path $PSScriptRoot 'test-domain.ps1') -Configuration $Configuration -SkipBuild
+    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+}
+if ($DomainOnly) { exit 0 }
 if ($ServiceBoundariesOnly -or $focusedSuites.Count -eq 0) {
     & (Join-Path $PSScriptRoot 'test-service-boundaries.ps1') -Configuration $Configuration -SkipBuild
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

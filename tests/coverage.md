@@ -8,6 +8,18 @@ qualification harness tests report provenance and rejects missing VM evidence.
 These foundations are not wired into the legacy UI yet; real multi-account and
 logged-off service/task qualification is pending in plan 49.
 
+Plan 50 adds tests/domain/main.cpp and the standalone BackUp.Domain target.
+An independent JSON fixture covers all factory kinds, legacy keys/absence/order,
+deep copies, atomic model/collection mutation, UTF-8 and numeric/calendar limits,
+invalid recursive hierarchies and Sync cardinality. Owner-bearing envelopes test
+explicit disabled legacy import, unique stable action IDs, immutable ownership,
+revision conflicts and elevated-administrator updates retaining the execution
+owner. tests/domain_adapter_tests.cpp runs in the scheduling suite and checks
+desktop/domain interoperability, legacy fidelity defaults, progress/options and
+UI observer copy/assignment. Full runs include the headless suite; -DomainOnly or
+scripts/test-domain.ps1 runs it independently. This does not qualify service
+installation, multi-user UI isolation, real enrollment or VM-only behavior.
+
 This is a source/help/resource audit, not a measured line-coverage percentage.
 Assertions cover application decisions; external effects remain separate runtime
 qualification. Active feature groups and executable evidence:

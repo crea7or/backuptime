@@ -13,7 +13,6 @@ static char THIS_FILE[] = __FILE__;
 Entry::Entry(TYPE_ENTRY entryType) {
   readOnly = FALSE;
   active = FALSE;
-  listItemIndex = -1;
   type = entryType;
   Core()->GetLanguage()->GetString(0x80, BYTE(type), &itemName);
 }
@@ -82,26 +81,12 @@ void Entry::SetReadOnly(const BOOL l_boolReadOnly) {
   readOnly = l_boolReadOnly;
 }
 
-void Entry::SetListItem(const int l_intListItem) {
-  listItemIndex = l_intListItem;
-}
-
-Entry::Entry(const Entry& l_ceListEntry)
-    : listItemIndex(-1)  // copy
-{
+Entry::Entry(const Entry& l_ceListEntry) {
   *this = l_ceListEntry;
-}
-
-int Entry::GetListItem() {
-  return listItemIndex;
 }
 
 LPCWSTR Entry::GetAlias() {
   return alias.GetString();
-}
-
-LPCWSTR Entry::GetItemName() {
-  return itemName.GetString();
 }
 
 void Entry::SetAlias(LPCWSTR lp_strNewTaskAlias) {

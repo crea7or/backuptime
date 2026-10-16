@@ -3,7 +3,6 @@
 
 #include "event_time.h"
 
-#include "event_time_dialog.h"
 
 #ifdef _DEBUG
 #undef THIS_FILE
@@ -38,10 +37,6 @@ LPENTRY EventTime::GetNewCopy() {
   LPEVENTTIME entryPtr = new EventTime;
   *entryPtr = *this;
   return entryPtr;
-}
-
-int EventTime::GetImage() {
-  return ICON_EVENT_TIME;
 }
 
 WEEK_DAYS EventTime::GetWeekDays() const {
@@ -136,15 +131,6 @@ bool EventTime::Load(picojson::object& entryObject) {
   periodicityValue = static_cast<uint32_t>(value);
 
   return true;
-}
-
-BOOL EventTime::GetListDispInfo(LVITEM* listItemPtr) {
-  BOOL result = FALSE;
-  result = Event::GetListDispInfo(listItemPtr);
-  if (listItemPtr->mask & LVIF_IMAGE) {
-    listItemPtr->iImage = GetImage();
-  }
-  return result;
 }
 
 BOOL EventTime::Check(const EVENT_DATA& eventData, EVENT_RESULT& triggerResult) {
@@ -244,13 +230,4 @@ BOOL EventTime::CompareTimes(const CompactTime& timeSrc, const CompactTime& time
     }
   }
   return TRUE;
-}
-
-BOOL EventTime::Edit(DWORD) {
-  BOOL result = FALSE;
-  EventTimeDialog l_mfcDiaog(this);
-  if (l_mfcDiaog.DoModal() == IDOK) {
-    result = TRUE;
-  }
-  return result;
 }

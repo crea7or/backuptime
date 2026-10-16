@@ -19,20 +19,3 @@ Action::Action(TYPE_ENTRY entryType) : Entry(entryType) {
 
 Action::~Action() {
 }
-
-BOOL Action::GetListDispInfo(LVITEM* listItemPtr) {
-  BOOL result = TRUE;
-  if (listItemPtr->mask & LVIF_TEXT) {
-    switch (listItemPtr->iSubItem) {
-      case 0:  // Title
-        listItemPtr->pszText = LPWSTR(LPCWSTR(alias));
-        break;
-      default:
-        listItemPtr->pszText = LPWSTR(LPCWSTR(description));
-    }
-  }
-  if (listItemPtr->mask & LVIF_IMAGE) {
-    listItemPtr->iImage = GetImage();
-  }
-  return result;
-}

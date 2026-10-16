@@ -48,11 +48,13 @@
     <ClCompile Include="action_tests.cpp" />
     <ClCompile Include="event_tests.cpp" />
     <ClCompile Include="scheduling_tests.cpp" />
+    <ClCompile Include="domain_adapter_tests.cpp" />
     <ClCompile Include="folder_tests.cpp" />
     <ClCompile Include="service_tests.cpp" />
     <ClCompile Include="editor_tests.cpp" />
     <ClCompile Include="application_tests.cpp" />
   </ItemGroup>
   <Import Project="$(ProjectDir)..\build\test-objects-$(Configuration).props" />
+  <ItemGroup><ProjectReference Include="..\BackUp.Domain.vcxproj"><Project>{B8852548-0EAE-4CE6-A8D9-59FF153C1145}</Project></ProjectReference></ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
 </Project>

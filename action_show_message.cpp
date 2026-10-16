@@ -3,7 +3,6 @@
 
 #include "action_show_message.h"
 
-#include "action_show_message_dialog.h"
 
 #ifdef _DEBUG
 #undef THIS_FILE
@@ -36,13 +35,4 @@ void ActionShowMessage::RequestMainWindow() {
 
 int ActionShowMessage::DisplayMessage(LPCWSTR text) {
   return AfxMessageBox(text);
-}
-
-BOOL ActionShowMessage::Edit(DWORD) {
-  BOOL result = FALSE;
-  ActionShowMessageDialog l_mfcDialog(this);
-  if (l_mfcDialog.DoModal() == IDOK) {
-    result = TRUE;
-  }
-  return result;
 }

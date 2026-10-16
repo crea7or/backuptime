@@ -11,7 +11,6 @@
 #include <string>
 #include <vector>
 
-#include "action_sync_dialog.h"
 #include "file_operations.h"
 #include "item_root.h"
 
@@ -390,20 +389,4 @@ BOOL ActionSync::StartAction(const Job* job) {
     UpdateValues(&started);
   }
   return success ? TRUE : FALSE;
-}
-
-BOOL ActionSync::Edit(DWORD) {
-  const ProgressBinding progress = CaptureProgress();
-  ActionSync draft(*this);
-  if (RunEditor(&draft) != IDOK || !draft.HasSingleFolderPair()) {
-    return FALSE;
-  }
-  *this = draft;
-  RestoreProgress(progress);
-  return TRUE;
-}
-
-INT_PTR ActionSync::RunEditor(ActionSync* draft) {
-  ActionSyncDialog dialog(draft);
-  return dialog.DoModal();
 }

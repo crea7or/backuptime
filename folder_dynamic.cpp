@@ -3,8 +3,6 @@
 
 #include "folder_dynamic.h"
 
-#include "folder_dialog.h"
-#include "folder_dynamic_dialog.h"
 
 #ifdef _DEBUG
 #undef THIS_FILE
@@ -23,10 +21,6 @@ LPENTRY FolderDynamic::GetNewCopy() {
   LPFOLDERDYNAMIC entryPtr = new FolderDynamic;
   *entryPtr = *this;
   return entryPtr;
-}
-
-int FolderDynamic::GetImage() {
-  return ICON_FOLDER_DYNAMIC;
 }
 
 LPCWSTR FolderDynamic::GetConfiguration() {
@@ -57,24 +51,6 @@ bool FolderDynamic::Load(picojson::object& entryObject) {
   m_csConfiguration = picojson::getWstring(entryObject, "configuration", L"").c_str();
 
   return true;
-}
-
-BOOL FolderDynamic::Edit(DWORD l_dwordValue) {
-  BOOL result = FALSE;
-  CEDialog* dialogPtr = NULL;
-  if (l_dwordValue == 0) {
-    dialogPtr = new FolderDialog(this);
-  } else if (l_dwordValue == 1) {
-    dialogPtr = new FolderDynamicDialog(this);
-  }
-  if (dialogPtr != NULL) {
-    if (dialogPtr->DoModal() == IDOK) {
-      result = TRUE;
-    }
-    delete dialogPtr;
-    Calculate();
-  }
-  return result;
 }
 
 LPCWSTR FolderDynamic::GetAlias() {

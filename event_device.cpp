@@ -4,8 +4,6 @@
 
 #include <dbt.h>
 
-#include "event_device_dialog.h"
-
 DeviceEventDispatcher::DeviceEventDispatcher(const NameReader& reader) : reader_(reader) {
   if (!reader_) {
     reader_ = [](const std::wstring& path, std::wstring* name) {
@@ -103,10 +101,6 @@ LPENTRY EventDevice::GetNewCopy() {
   return entryPtr;
 }
 
-int EventDevice::GetImage() {
-  return ICON_EVENT_DEVICE;
-}
-
 DEVICE_STATE EventDevice::GetStates() const {
   return deviceState;
 }
@@ -163,24 +157,6 @@ BOOL EventDevice::Check(const EVENT_DATA& eventData, EVENT_RESULT& triggerResult
     result = TRUE;
   }
 
-  return result;
-}
-
-BOOL EventDevice::GetListDispInfo(LVITEM* listItemPtr) {
-  BOOL result = FALSE;
-  result = Event::GetListDispInfo(listItemPtr);
-  if (listItemPtr->mask & LVIF_IMAGE) {
-    listItemPtr->iImage = GetImage();
-  }
-  return result;
-}
-
-BOOL EventDevice::Edit(DWORD) {
-  BOOL result = FALSE;
-  EventDeviceDialog l_mfcDiaog(this);
-  if (l_mfcDiaog.DoModal() == IDOK) {
-    result = TRUE;
-  }
   return result;
 }
 

@@ -4,7 +4,6 @@
 #include "action_7zip.h"
 
 #include "7zip/CE7Zip.h"
-#include "action_7zip_dialog.h"
 #include "items_container.h"
 
 #ifdef _DEBUG
@@ -197,21 +196,6 @@ BOOL Action7zip::StartAction(const Job* job) {
     UpdateValues(&l_stCurrentFileTime);
   }
   return result;
-}
-
-BOOL Action7zip::Edit(DWORD) {
-  const ProgressBinding progress = CaptureProgress();
-  Action7zip draft(*this);
-  if (RunArchiveEditor(&draft) != IDOK)
-    return FALSE;
-  *this = draft;
-  RestoreProgress(progress);
-  return TRUE;
-}
-
-INT_PTR Action7zip::RunArchiveEditor(Action7zip* draft) {
-  Action7zipDialog dialog(draft);
-  return dialog.DoModal();
 }
 
 BOOL Action7zip::WriteArchive(CE7Zip* archive, LPCWSTR path) {

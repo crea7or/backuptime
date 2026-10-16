@@ -4,6 +4,8 @@
 
 #include "abstract_container.h"
 
+#include "domain/model.h"
+
 #ifdef _DEBUG
 #undef THIS_FILE
 static char THIS_FILE[] = __FILE__;
@@ -38,87 +40,6 @@ AbstractContainer& AbstractContainer::operator=(const AbstractContainer& other) 
   return *this;
 }
 
-void AbstractContainer::AddListCtrlColumns(LPELISTCTRL listCtrlPtr, const BOOL twoColumns) {
-  m_boolTwoColumns = twoColumns;
-  listCtrlPtr->CtrlSetContainer(this);
-
-  DWORD l_dwordFlags = LVS_EX_FULLROWSELECT;
-  if (Core()->GetInterfaceSet()->listCtrlGrid) {
-    l_dwordFlags |= LVS_EX_GRIDLINES;
-  }
-  listCtrlPtr->SetExtendedStyle(l_dwordFlags);
-  listCtrlPtr->SetImageList(Core()->GetImages()->GetSmallImagesList(), LVSIL_SMALL);
-}
-
-void AbstractContainer::AddItemsToListCtrl(const LPELISTCTRL listCtrlPtr, const BOOL l_boolOnlyNew) {
-  listCtrlPtr->CtrlSetContainer(this);
-  int l_intSize = GetEntriesCount();
-  LPENTRY entryPtr;
-  for (int cnt = 0; cnt < l_intSize; cnt++) {
-    entryPtr = entries[cnt].get();
-    if (l_boolOnlyNew) {
-      if (entryPtr->GetListItem() == -1) {
-        listCtrlPtr->CtrlAddItem(entryPtr);
-      }
-    } else {
-      listCtrlPtr->CtrlAddItem(entryPtr);
-    }
-  }
-}
-
-BOOL AbstractContainer::EditEntry(const LPELISTCTRL listCtrlPtr, DWORD l_dwordValue) {
-  BOOL result = FALSE;
-  LPENTRY entryPtr = GetEntryFromList(listCtrlPtr);
-  if (entryPtr != NULL) {
-    if (entryPtr->Edit(l_dwordValue)) {
-      listCtrlPtr->RedrawItems(0, listCtrlPtr->GetItemCount());
-    }
-  }
-  return result;
-}
-
-int AbstractContainer::AddNew(const TYPE_ENTRY entryType, DWORD l_dwordValue, const LPELISTCTRL listCtrlPtr) {
-  int l_intReturn = -1;
-  LPENTRY entryPtr = GetNew(entryType);
-  if (entryPtr != NULL) {
-    if (entryPtr->Edit(l_dwordValue)) {
-      l_intReturn = AddAndList(entryPtr, listCtrlPtr);
-    } else {
-      delete entryPtr;
-    }
-  }
-  return l_intReturn;
-}
-
-int AbstractContainer::AddAndList(const LPENTRY entryPtr, const LPELISTCTRL listCtrlPtr) {
-  int l_intReturn = -1;
-  l_intReturn = AddEntry(entryPtr);
-  if (listCtrlPtr != NULL) {
-    listCtrlPtr->CtrlAddItem(entryPtr);
-    listCtrlPtr->MakeLastVisible();
-  }
-  return l_intReturn;
-}
-
-BOOL AbstractContainer::AddNewCopy(const LPENTRY entryPtr, const LPELISTCTRL listCtrlPtr) {
-  BOOL result = FALSE;
-  CString l_csText;
-  LPENTRY lp_ceNewEntry = entryPtr->GetNewCopy();
-  if (lp_ceNewEntry != NULL) {
-    Core()->GetLanguage()->GetString(0x00, 0x27, &l_csText);
-    l_csText += _T( " " );
-    l_csText += lp_ceNewEntry->GetAlias();
-    lp_ceNewEntry->SetAlias(l_csText);
-    if (lp_ceNewEntry->Edit()) {
-      AddAndList(lp_ceNewEntry, listCtrlPtr);
-      result = TRUE;
-    } else {
-      delete lp_ceNewEntry;
-    }
-  }
-  return result;
-}
-
 BOOL AbstractContainer::DeleteEntry(const LPENTRY entryPtr) {
   BOOL l_boolReturn = FALSE;
   int cnt = SearchBy(entryPtr);
@@ -131,24 +52,6 @@ BOOL AbstractContainer::DeleteEntry(const LPENTRY entryPtr) {
 
     Core()->GetMessages()->AddMessage(l_csLogText, MICON_INFO);
     l_boolReturn = TRUE;
-  }
-  return l_boolReturn;
-}
-
-BOOL AbstractContainer::DeleteEntryPlus(const LPELISTCTRL listCtrlPtr) {
-  BOOL l_boolReturn = FALSE;
-  LPENTRY entryPtr = GetEntryFromList(listCtrlPtr);
-  CString l_csLogText, l_csText;
-  if (entryPtr != NULL) {
-    Core()->GetLanguage()->GetString(0x01, 0x01, &l_csText);
-    l_csLogText.Format(l_csText, entryPtr->GetItemName(), entryPtr->GetAlias());
-    if (Core()->GetLanguage()->Question(l_csLogText)) {
-      listCtrlPtr->CtrlDeleteItem(entryPtr);
-      DeleteEntry(entryPtr);
-      l_boolReturn = TRUE;
-    }
-  } else {
-    Core()->GetLanguage()->Warning(0x05);
   }
   return l_boolReturn;
 }
@@ -187,38 +90,6 @@ LPENTRY AbstractContainer::GetByAlias(LPCWSTR lp_strAlias) {
   return NULL;
 }
 
-BOOL AbstractContainer::IsSelectedReadOnly(const LPELISTCTRL listCtrlPtr) {
-  BOOL l_boolReturn = TRUE;
-  LPENTRY entryPtr = GetEntryFromList(listCtrlPtr);
-  if (entryPtr != NULL) {
-    l_boolReturn = entryPtr->IsReadOnly();
-  }
-  return l_boolReturn;
-}
-
-LPENTRY AbstractContainer::GetEntryFromList(const LPELISTCTRL listCtrlPtr) {
-  LPENTRY entryPtr = NULL;
-  int l_intListItem;
-  if (listCtrlPtr->GetSelectedItem(l_intListItem) == 1) {
-    entryPtr = reinterpret_cast<LPENTRY>(listCtrlPtr->GetItemData(l_intListItem));
-  }
-  return entryPtr;
-}
-
-LPCWSTR AbstractContainer::GetEntrysNamesList() {
-  m_csEntrysNamesList.Empty();
-  LPENTRY entryPtr;
-  entryPtr = GetFirstEntry();
-  while (entryPtr != NULL) {
-    if (!m_csEntrysNamesList.IsEmpty()) {
-      m_csEntrysNamesList += _T( ", " );
-    }
-    m_csEntrysNamesList += entryPtr->GetAlias();
-    entryPtr = GetNextEntry();
-  }
-  return m_csEntrysNamesList;
-}
-
 bool AbstractContainer::Load(picojson::object& container_object, const LPSTR name) {
   const auto array = container_object.find(name);
   if (array == container_object.end() || !array->second.is<picojson::array>()) {
@@ -229,11 +100,16 @@ bool AbstractContainer::Load(picojson::object& container_object, const LPSTR nam
     if (!value.is<picojson::object>()) {
       return false;
     }
-    picojson::object object = value.get<picojson::object>();
-    const int64_t type = picojson::getInt64(object, "type", -1);
-    if (type < 0 || type > (std::numeric_limits<int>::max)() || !picojson::ValidateEntryFields(object)) {
+    const auto& input = value.get<picojson::object>();
+    const int64_t type = picojson::getInt64(input, "type", -1);
+    if (type < 0 || type > (std::numeric_limits<int>::max)() || !picojson::ValidateEntryFields(input)) {
       return false;
     }
+    backup::domain::Definition definition;
+    if (type != TYPE_MESSAGE && !backup::domain::Definition::Load(input, &definition)) {
+      return false;
+    }
+    picojson::object object = type == TYPE_MESSAGE ? input : definition.Save();
     std::unique_ptr<Entry> entry(GetNew(static_cast<TYPE_ENTRY>(type)));
     if (!entry || !entry->Load(object)) {
       return false;
@@ -252,6 +128,13 @@ bool AbstractContainer::Save(picojson::object& container_object, const LPSTR nam
     entryObject["type"] = picojson::value(static_cast<int64_t>(entry->GetType()));
     if (!entry->Save(entryObject)) {
       return false;
+    }
+    if (entry->GetType() != TYPE_MESSAGE) {
+      backup::domain::Definition definition;
+      if (!backup::domain::Definition::Load(entryObject, &definition)) {
+        return false;
+      }
+      entryObject = definition.Save();
     }
     jsonArray.push_back(picojson::value(entryObject));
   }

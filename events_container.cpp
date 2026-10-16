@@ -3,7 +3,6 @@
 
 #include "events_container.h"
 
-#include "event_time_dialog.h"
 
 #ifdef _DEBUG
 #undef THIS_FILE
@@ -31,45 +30,6 @@ LPENTRY EventsContainer::GetNew(const TYPE_ENTRY entryType) {
       break;
   }
   return entryPtr;
-}
-
-void EventsContainer::AddListCtrlColumns(CEListCtrl* listCtrlPtr, const BOOL twoColumns) {
-  AbstractContainer::AddListCtrlColumns(listCtrlPtr);
-  int l_intListCtrlSize;
-  CRect l_mfcRect;
-  listCtrlPtr->GetClientRect(l_mfcRect);
-  if (twoColumns) {
-    l_intListCtrlSize = l_mfcRect.Width() / 3;
-  } else {
-    l_intListCtrlSize = l_mfcRect.Width() / 4;
-  }
-  CString l_csString;
-  LVCOLUMN l_stColumn;
-  l_stColumn.mask = LVCF_TEXT | LVCF_WIDTH;
-  l_stColumn.cx = l_intListCtrlSize;
-  Core()->GetLanguage()->GetString(0x84, 0x00, &l_csString);
-  l_stColumn.pszText = LPWSTR(LPCWSTR(l_csString));
-  listCtrlPtr->InsertColumn(0, &l_stColumn);
-  if (!twoColumns) {
-    l_stColumn.cx = l_intListCtrlSize;
-  } else {
-    l_stColumn.cx = l_mfcRect.Width() - l_intListCtrlSize;
-  }
-  Core()->GetLanguage()->GetString(0x84, 0x01, &l_csString);
-  l_stColumn.pszText = LPWSTR(LPCWSTR(l_csString));
-  listCtrlPtr->InsertColumn(1, &l_stColumn);
-  if (!twoColumns) {
-    l_stColumn.cx = l_mfcRect.Width() - (l_intListCtrlSize * 2);
-    Core()->GetLanguage()->GetString(0x84, 0x02, &l_csString);
-    l_stColumn.pszText = LPWSTR(LPCWSTR(l_csString));
-    listCtrlPtr->InsertColumn(2, &l_stColumn);
-  }
-}
-
-void EventsContainer::SetColumnsWidth(LPELISTCTRL listCtrlPtr, int l_intWidth) {
-  int listCtrlSize = l_intWidth / 3;
-  listCtrlPtr->SetColumnWidth(0, listCtrlSize);
-  listCtrlPtr->SetColumnWidth(1, l_intWidth - listCtrlSize);
 }
 
 BOOL EventsContainer::Check(const EVENT_DATA& eventData, EVENT_RESULT& triggerResult, Event** matched, CompactTime* previous) {

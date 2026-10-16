@@ -75,6 +75,44 @@ boot/logoff behavior.
 
 ## Validation and remaining qualification
 
+Phase 2 introduces BackUp.Domain (domain/), a standard C++17 library using tagged
+owning configuration values rather than duplicating the runtime inheritance tree.
+Its scalar JSON fields are UTF-8/int64/bool values, and nested definitions are
+owned value collections with deep copy/clone semantics. No model stores a window,
+list index, localized resource, current account or implicit clock. The library
+depends on the leaf ownership contracts from phase 1; neither library depends on
+the legacy desktop facade. The standalone domain_tests executable needs no MFC,
+Core initialization, language files or resources.
+
+AbstractContainer validates/imports/exports desktop configuration through this
+codec and existing scalar validation forwards to the domain implementation.
+The legacy classes retain typed option accessors and project native/editor state
+to JSON as compatibility adapters until engine/UI extraction in phases 3 and 7.
+Their Edit/editor seams, images/list callbacks and list-control helpers live in
+ui/model_adapters.cpp; UI observer state lives in ui/entry_state.h. Domain JSON
+retains optional-field absence, while the desktop adapters retain their existing
+default interpretation (including old copy EFS behavior). Execution progress is
+represented as persisted values; live job progress binding remains in the runtime
+adapter until phase 3.
+
+OwnedSchedule uses schema version 1 with identity, definition and action_ids.
+The action ID vector is paired with the ordered action array; updates/reorders
+must move the associated ID with its action. Copies retain IDs as drafts, whereas
+creating a separate schedule requires explicit new IDs. IDs must be canonical,
+unique within the schedule and supplied by trusted application code. Strict load
+never infers an owner; explicit legacy import uses the authenticated caller or an
+explicit elevated-admin owner selection and disables execution until later
+migration review. Persisted owner and schedule identity are immutable on update,
+revision checks reject stale drafts, and administrator edits retain the original
+owner. Reserved identity/privilege fields are rejected inside configuration.
+Enrollment gates on enabling/running, durable ID indexing/history and owner-scoped
+IPC/UI views belong to phases 4-8; these values alone do not activate a service.
+
+Run scripts/test-domain.ps1 to build/run just the independent headless domain
+suite, scripts/test.ps1 -DomainOnly through the solution workflow, or the default
+full suite. tests/domain_adapter_tests.cpp runs with -SchedulingOnly and verifies
+the legacy/domain bridge against the same independently authored fixture.
+
 Run scripts/test.ps1 -ServiceBoundariesOnly, or scripts/test-service-boundaries.ps1
 for the standalone suite. Default full regression runs include this suite before
 the MFC/native suites. scripts/qualify-service.ps1 writes a unique report under

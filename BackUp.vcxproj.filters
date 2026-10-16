@@ -225,6 +225,9 @@
     <ClCompile Include="entry.cpp">
       <Filter>Core Classes</Filter>
     </ClCompile>
+    <ClCompile Include="ui\model_adapters.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="advanced_filter.cpp">
       <Filter>Core Classes\Actions</Filter>
     </ClCompile>
@@ -557,6 +560,9 @@
     </ClInclude>
     <ClInclude Include="entry.h">
       <Filter>Core Classes</Filter>
+    </ClInclude>
+    <ClInclude Include="ui\entry_state.h">
+      <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="advanced_filter.h">
       <Filter>Core Classes\Actions</Filter>

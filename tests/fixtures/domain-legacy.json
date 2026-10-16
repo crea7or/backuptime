@@ -1,0 +1,34 @@
+{
+  "schedules": [{
+    "type": 3, "alias": "legacy backup — резерв", "active": true,
+    "info": "last run", "last_activation_time": 36543675, "delete_after_event": true,
+    "actions": [
+      {"type": 17, "alias": "copy", "read_only": true, "active": false,
+       "only_new_and_modified": true, "copy_full_source_every_value": 3, "copy_full_source_every_type": 0,
+       "backups_since_full_source": 2, "time_of_last_backup": 133000000000000000, "time_of_last_full_backup": 132000000000000000,
+       "source_folders": [
+         {"type": 5, "alias": "C:\\source", "content_only": true, "sub_folders": true,
+          "filters_exclude_mode": false, "filters_flags": 5, "filters": [{"type": 6, "alias": "*.txt"}, {"type": 6, "alias": "*.dat"}]},
+         {"type": 7, "description": "C:\\dated", "configuration": "%Y-%m-%d", "filters": []},
+         {"type": 46, "description": "C:\\custom", "configuration": "%TEMP%", "custom_type": 0, "filters": []}
+       ], "destination_folders": [{"type": 5, "alias": "D:\\backup", "filters": []}]},
+      {"type": 20, "alias": "process", "info": "example.exe", "arguments": "--example"},
+      {"type": 23, "alias": "sound", "info": "example.wav"},
+      {"type": 29, "alias": "message", "info": "completed"},
+      {"type": 35, "alias": "archive", "source_folders": [], "destination_folders": []},
+      {"type": 38, "alias": "pause", "milliseconds": 1234},
+      {"type": 43, "alias": "delete", "delete_folders": false, "delete_read_only": true, "source_folders": []},
+      {"type": 47, "alias": "power", "operation": 2, "hibernate": true, "force": false},
+      {"type": 50, "alias": "sync", "copy_verify_contents": true, "copy_allow_decrypted_destination": false,
+       "sync_delete_extra": true, "sync_replace_read_only": false,
+       "source_folders": [{"type": 5, "alias": "C:\\mirror", "filters": []}],
+       "destination_folders": [{"type": 5, "alias": "D:\\mirror", "filters": []}]}
+    ],
+    "events": [
+      {"type": 1, "alias": "time", "event_activation_time": 36543675, "last_activation_time": 36543600,
+       "week_days_filter": 62, "periodicity_selected": 5, "periodicity_value": 15},
+      {"type": 26, "alias": "device", "device_name_mask": "BACKUP*", "device_state": 1},
+      {"type": 32, "alias": "system placeholder"}
+    ]
+  }]
+}

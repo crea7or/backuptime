@@ -161,3 +161,15 @@ cutover phases are implemented. scripts/qualify-service.ps1 records read-only
 capability/provenance reports and leaves real multi-account/logged-off/SCM/task
 qualification pending under plan 49. Do not install services/tasks or create
 accounts on the development host to make a qualification report green.
+
+BackUp.Domain/domain/ holds headless configuration values and JSON/validation;
+ui/model_adapters.cpp holds legacy facade editing/images/list presentation and
+ui/entry_state.h holds list observers. Legacy execution facades project fields
+through the domain codec while phases 3/7 extract execution and the UI client.
+Preserve legacy field absence/defaults and order. Owner-bearing definitions use
+an explicit OwnedSchedule envelope: never infer owner/IDs during legacy load.
+Import requires caller-supplied unique IDs and disables execution pending later
+migration/enrollment review. tests/domain/main.cpp runs without MFC/Core/resources;
+scripts/test-domain.ps1 builds it independently, -DomainOnly runs it via test.ps1.
+Desktop compatibility/observer tests run with -SchedulingOnly. Plan 49 remains
+pending; phase 2 engineering does not qualify or activate multi-user service use.
