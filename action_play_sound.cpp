@@ -26,10 +26,11 @@ LPENTRY ActionPlaySound::GetNewCopy() {
 }
 
 BOOL ActionPlaySound::StartAction(const Job*) {
-  BOOL result = FALSE;
-  PlaySound(info, NULL, SND_ASYNC | SND_FILENAME);
-  result = TRUE;
-  return result;
+  return PlayFile(info, SND_ASYNC | SND_FILENAME);
+}
+
+BOOL ActionPlaySound::PlayFile(LPCWSTR path, DWORD flags) {
+  return PlaySound(path, nullptr, flags);
 }
 
 BOOL ActionPlaySound::Edit(DWORD) {

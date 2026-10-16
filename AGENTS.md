@@ -114,6 +114,11 @@ tests should cover ownership, ordering and compatibility changes. State Windows
 runtime/provider and archive-DLL validation limits explicitly.
 scripts/test.ps1 runs focused Debug/Release regression groups and a representative
 lookup benchmark using application objects and disposable files under build/tests.
+tests/action_tests.cpp covers every factory action's model and execution behavior;
+scripts/test.ps1 -ActionsOnly runs it independently (--actions in the executable).
+Keep process, power, audio, modal-message and pause-wait backends mocked; file
+action fixtures stay under build/tests. Include new factory action types in the
+test catalog; the suite rejects factory entries with no focused test group.
 scripts/qualify-files.ps1 runs serial stress, measured file workloads and isolated
 child-process crash/recovery; JSON/CSV and failed logs go under build/qualification.
 Keep requested toolsets, sampled resource peaks, warm-cache data and real runtime/

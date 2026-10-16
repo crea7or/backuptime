@@ -27,6 +27,7 @@
 #include "action_power.h"
 #include "action_sync.h"
 #include "action_sync_dialog.h"
+#include "action_tests.h"
 #include "event_time.h"
 #include "event_time_dialog.h"
 #include "folder_custom.h"
@@ -4363,6 +4364,8 @@ int main(int argc, char** argv) {
       const std::string mode(argv[1]);
       if (mode == "--file-benchmark")
         BenchmarkFileOperations();
+      else if (mode == "--actions")
+        RunActionTests();
       else if (mode == "--sync-retry-regression")
         TestInterruptedCopyCleanup();
       else if (mode == "--shared-reader-regression")
@@ -4398,6 +4401,7 @@ int main(int argc, char** argv) {
       return 0;
     }
     TestOwnership();
+    RunActionTests();
     TestRenameApiContracts();
     TestDispositionApiContracts();
     TestSharedReaderPublication();

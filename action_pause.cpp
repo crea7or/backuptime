@@ -58,10 +58,14 @@ BOOL ActionPause::StartAction(const Job* job) {
     if (job && job->IsCancelled())
       return FALSE;
     const DWORD interval = std::min<DWORD>(remaining, 50);
-    Sleep(interval);
+    WaitInterval(interval);
     remaining -= interval;
   }
   return !job || !job->IsCancelled();
+}
+
+void ActionPause::WaitInterval(DWORD milliseconds) {
+  Sleep(milliseconds);
 }
 
 BOOL ActionPause::Edit(DWORD) {

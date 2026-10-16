@@ -22,6 +22,8 @@ class ActionPause : public Action {
 
  protected:
 
+  virtual void WaitInterval(DWORD milliseconds);
+
   DWORD m_dwordMilliseconds;
 };
 

@@ -46,6 +46,20 @@ during Copy, Sync, persistence and archive operations. Run it from the matching
 Release builds retain warnings-as-errors. Its lookup timings are
 a representative fixture comparison, not a production throughput guarantee.
 
+Run only the focused suite for all nine action types with:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/test.ps1 -ActionsOnly
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/test.ps1 -Configuration Release -ActionsOnly
+```
+
+The same suite runs in every full regression run. `tests/action_tests.cpp` checks
+factory completeness, Unicode configuration round trips, independent clones and
+action execution. Process, power, audio, message presentation and pause waits are
+mocked. File-action execution uses disposable fixtures, and the archive writer is
+mocked; these tests do not qualify a real archive DLL or external file providers.
+The executable accepts `--actions` when launched from its matching build directory.
+
 Apply or check the Google-based C/C++ formatting configuration with clang-format
 19 or newer:
 

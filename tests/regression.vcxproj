@@ -45,6 +45,7 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="regression.cpp" />
+    <ClCompile Include="action_tests.cpp" />
   </ItemGroup>
   <Import Project="$(ProjectDir)..\build\test-objects-$(Configuration).props" />
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />

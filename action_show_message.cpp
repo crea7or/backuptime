@@ -24,12 +24,18 @@ LPENTRY ActionShowMessage::GetNewCopy() {
 }
 
 BOOL ActionShowMessage::StartAction(const Job*) {
-  BOOL result = FALSE;
+  RequestMainWindow();
+  return DisplayMessage(info) != 0;
+}
+
+void ActionShowMessage::RequestMainWindow() {
   CWnd* mfcWndPtr = AfxGetMainWnd();
-  PostMessage(mfcWndPtr->m_hWnd, MSG_SHOWWINDOW, 0, 0);
-  AfxMessageBox(info);
-  result = TRUE;
-  return result;
+  if (mfcWndPtr && ::IsWindow(mfcWndPtr->GetSafeHwnd()))
+    PostMessage(mfcWndPtr->GetSafeHwnd(), MSG_SHOWWINDOW, 0, 0);
+}
+
+int ActionShowMessage::DisplayMessage(LPCWSTR text) {
+  return AfxMessageBox(text);
 }
 
 BOOL ActionShowMessage::Edit(DWORD) {

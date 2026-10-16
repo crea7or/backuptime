@@ -13,6 +13,11 @@ class ActionShowMessage : public Action {
 
   BOOL StartAction(const Job*);
   BOOL Edit(DWORD);
+
+ protected:
+
+  virtual void RequestMainWindow();
+  virtual int DisplayMessage(LPCWSTR text);
 };
 
 typedef ActionShowMessage* LPACTIONSHOWMESSAGE;

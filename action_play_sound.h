@@ -13,6 +13,10 @@ class ActionPlaySound : public Action {
 
   virtual BOOL StartAction(const Job*);
   virtual BOOL Edit(DWORD);
+
+ protected:
+
+  virtual BOOL PlayFile(LPCWSTR path, DWORD flags);
 };
 
 typedef ActionPlaySound* LPACTIONPLAYSOUND;
