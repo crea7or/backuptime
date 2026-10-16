@@ -5,6 +5,8 @@
 
 #include "CEListCtrl.h"
 
+#include <vector>
+
 #include "abstract_container.h"
 #include "resource.h"
 
@@ -146,34 +148,35 @@ int CEListCtrl::FindByData(const DWORD_PTR lParam) {
 }
 
 BOOL CEListCtrl::DeleteAllItems() {
-  BOOL result = FALSE;
-
-
-  result = CListCtrl::DeleteAllItems();
+  std::vector<Entry*> observers;
+  for (int index = 0; index < GetItemCount(); ++index)
+    observers.push_back(reinterpret_cast<Entry*>(GetItemData(index)));
+  const BOOL result = CListCtrl::DeleteAllItems();
   if (result) {
-    int l_intItemsCount = GetItemCount();
-    LPENTRY entryPtr;
-    for (int l_intIndex = 0; l_intIndex < l_intItemsCount; l_intIndex++) {
-      entryPtr = reinterpret_cast<LPENTRY>(GetItemData(l_intIndex));
-      if (Entry::IsValid(entryPtr)) {
-        entryPtr->SetListItem(-1);
-      }
+    for (Entry* entry : observers) {
+      if (Entry::IsValid(entry))
+        entry->SetListItem(-1);
     }
   }
   CheckColumnsWidth();
-
-
   return result;
 }
 
 BOOL CEListCtrl::DeleteItem(int nItem) {
-  BOOL result = FALSE;
-
-
-  result = CListCtrl::DeleteItem(nItem);
+  if (nItem < 0 || nItem >= GetItemCount())
+    return FALSE;
+  auto* removed = reinterpret_cast<Entry*>(GetItemData(nItem));
+  const BOOL result = CListCtrl::DeleteItem(nItem);
+  if (result) {
+    if (Entry::IsValid(removed))
+      removed->SetListItem(-1);
+    for (int index = nItem; index < GetItemCount(); ++index) {
+      auto* entry = reinterpret_cast<Entry*>(GetItemData(index));
+      if (Entry::IsValid(entry))
+        entry->SetListItem(index);
+    }
+  }
   CheckColumnsWidth();
-
-
   return result;
 }
 

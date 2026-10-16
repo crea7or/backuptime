@@ -96,6 +96,11 @@ Use `scripts/test.ps1 -FoldersOnly` (optionally `-Configuration Release`) for
 dynamic and custom folders, name/attribute filters, cloning/JSON and backup policy.
 It uses a fixed date, isolated environment/HKCU values and disposable size fixtures.
 
+`scripts/test.ps1 -ServicesOnly` selects settings, message-list, localization and
+utility tests (`--services`). Profiles are isolated UTF-16 INI files; machine
+autorun writes are mocked. [Feature coverage](tests/coverage.md) maps active app
+features to tests and distinguishes external qualification boundaries.
+
 Apply or check the Google-based C/C++ formatting configuration with clang-format
 19 or newer:
 

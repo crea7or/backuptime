@@ -4,7 +4,8 @@ param(
     [switch]$ActionsOnly,
     [switch]$EventsOnly,
     [switch]$SchedulingOnly,
-    [switch]$FoldersOnly
+    [switch]$FoldersOnly,
+    [switch]$ServicesOnly
 )
 $ErrorActionPreference = 'Stop'
 $focusedSuites = @()
@@ -12,6 +13,7 @@ if ($ActionsOnly) { $focusedSuites += '--actions' }
 if ($EventsOnly) { $focusedSuites += '--events' }
 if ($SchedulingOnly) { $focusedSuites += '--scheduling' }
 if ($FoldersOnly) { $focusedSuites += '--folders' }
+if ($ServicesOnly) { $focusedSuites += '--services' }
 if ($focusedSuites.Count -gt 1) {
     throw 'Choose only one focused-only switch.'
 }

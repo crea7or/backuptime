@@ -26,26 +26,25 @@ BOOL CESettingsInterface::SaveSettings() {
   result = AfxGetApp()->WriteProfileInt(m_csSection, _T( "systemTrayIcon" ), systemTrayIcon) && result;
   result = AfxGetApp()->WriteProfileInt(m_csSection, _T( "checkForUpdates" ), checkForUpdates) && result;
 
-  if (startAtBoot) {
-    result = CEHelper::WriteStringToRegistry(HKEY_LOCAL_MACHINE,
-                                             _T( "Software\\Microsoft\\Windows\\CurrentVersion\\Run" ),
-                                             _T( "BackUpTime" ),
-                                             _T( "\"" ) + Core()->GetRunTimeSet()->m_csAppPath + _T( "BackUp.exe\"" )) &&
-             result;
-  } else {
-    result = CEHelper::DeleteStringFromRegistry(
-                 HKEY_LOCAL_MACHINE, _T( "Software\\Microsoft\\Windows\\CurrentVersion\\Run" ), _T( "BackUpTime" )) &&
-             result;
-  }
+  return SetStartupRegistration(startAtBoot) && result;
+}
 
-  return result;
+BOOL CESettingsInterface::SetStartupRegistration(BOOL enabled) {
+  if (enabled) {
+    return CEHelper::WriteStringToRegistry(HKEY_LOCAL_MACHINE,
+                                           _T( "Software\\Microsoft\\Windows\\CurrentVersion\\Run" ),
+                                           _T( "BackUpTime" ),
+                                           _T( "\"" ) + Core()->GetRunTimeSet()->m_csAppPath + _T( "BackUp.exe\"" ));
+  } else {
+    return CEHelper::DeleteStringFromRegistry(
+        HKEY_LOCAL_MACHINE, _T( "Software\\Microsoft\\Windows\\CurrentVersion\\Run" ), _T( "BackUpTime" ));
+  }
 }
 
 BOOL CESettingsInterface::LoadSettings() {
 #ifdef VERSION_RUS
   m_csLanguage = AfxGetApp()->GetProfileString(m_csSection, _T( "m_csLanguage" ), _T( "Russian" ));
-#endif
-#ifdef VERSION_ENG
+#else
   m_csLanguage = AfxGetApp()->GetProfileString(m_csSection, _T( "m_csLanguage" ), _T( "English" ));
 #endif
 

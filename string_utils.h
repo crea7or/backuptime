@@ -55,7 +55,7 @@ inline void RemoveNonDigits(std::basic_string<T>& string) {
   string.erase(std::remove_if(string.begin(),
                               string.end(),
                               [](T x) {
-                                return (x >= (T)'0' && (T)'9' <= x);
+                                return x < static_cast<T>('0') || x > static_cast<T>('9');
                               }),
                string.end());
 }

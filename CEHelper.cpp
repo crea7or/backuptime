@@ -4,6 +4,7 @@
 
 #include "CEHelper.h"
 
+#include <memory>
 #include <vector>
 
 #include "size_utils.h"
@@ -435,8 +436,8 @@ void CEHelper::DeleteForceSpaces(CString* lp_csString) {
 void CEHelper::DeleteBackwardSpaces(CString* lp_csString) {
   int cnt = lp_csString->GetLength();
   while (cnt > 0) {
-    if (lp_csString->GetAt(cnt) == 32) {
-      lp_csString->Delete(cnt);
+    if (lp_csString->GetAt(cnt - 1) == 32) {
+      lp_csString->Delete(cnt - 1);
       cnt--;
     } else {
       break;
@@ -445,18 +446,13 @@ void CEHelper::DeleteBackwardSpaces(CString* lp_csString) {
 }
 
 BOOL CEHelper::GetProfileBinary(LPCWSTR lp_strSection, LPCWSTR lp_strValue, LPBYTE lp_byteData, UINT l_uintBytes) {
-  BOOL result = FALSE;
-  UINT l_uintAllocatedSize;
-  LPBYTE lp_byteAllocatedBuffer;
-  if (AfxGetApp()->GetProfileBinary(lp_strSection, lp_strValue, &lp_byteAllocatedBuffer, &l_uintAllocatedSize) == TRUE) {
-    if (l_uintAllocatedSize > 0) {
-      if (l_uintAllocatedSize > l_uintBytes) {
-        l_uintAllocatedSize = l_uintBytes;
-      }
-      memcpy(LPVOID(lp_byteData), lp_byteAllocatedBuffer, l_uintAllocatedSize);
-      delete[] lp_byteAllocatedBuffer;
-      result = TRUE;
-    }
-  }
-  return result;
+  UINT allocated_size = 0;
+  LPBYTE allocated = nullptr;
+  if (!AfxGetApp()->GetProfileBinary(lp_strSection, lp_strValue, &allocated, &allocated_size))
+    return FALSE;
+  std::unique_ptr<BYTE[]> buffer(allocated);
+  if (!lp_byteData || allocated_size == 0 || allocated_size != l_uintBytes)
+    return FALSE;
+  memcpy(lp_byteData, buffer.get(), allocated_size);
+  return TRUE;
 }

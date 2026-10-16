@@ -132,6 +132,10 @@ keep native action effects and interactive editors out of this unit suite.
 tests/folder_tests.cpp covers all folder/filter factory types and matching rules;
 scripts/test.ps1 -FoldersOnly runs it independently (--folders). Keep date-based
 expectations on the virtual folder clock and use isolated environment/HKCU paths.
+tests/service_tests.cpp uses isolated UTF-16 INI profiles and hidden controls;
+-ServicesOnly / --services runs it independently. Mock startup registration;
+never write machine autorun keys during tests. Maintain tests/coverage.md when
+adding coverage for active application features.
 scripts/qualify-files.ps1 runs serial stress, measured file workloads and isolated
 child-process crash/recovery; JSON/CSV and failed logs go under build/qualification.
 Keep requested toolsets, sampled resource peaks, warm-cache data and real runtime/

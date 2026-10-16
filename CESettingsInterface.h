@@ -21,4 +21,8 @@ class CESettingsInterface : public CESettings {
   BOOL systemTrayIcon;
   BOOL checkForUpdates;
   LOGFONT m_stFontStyleText;
+
+ protected:
+
+  virtual BOOL SetStartupRegistration(BOOL enabled);
 };

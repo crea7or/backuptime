@@ -49,6 +49,7 @@
     <ClCompile Include="event_tests.cpp" />
     <ClCompile Include="scheduling_tests.cpp" />
     <ClCompile Include="folder_tests.cpp" />
+    <ClCompile Include="service_tests.cpp" />
   </ItemGroup>
   <Import Project="$(ProjectDir)..\build\test-objects-$(Configuration).props" />
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
