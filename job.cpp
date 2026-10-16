@@ -23,35 +23,35 @@ Job::~Job() {
   }
 }
 
-void Job::SetSchedule(Schedule* schedulePtr) {
-  m_ceActionsContainer = *schedulePtr->GetActions();
-  triggerResult = schedulePtr->GetEventResult();
-  for (int i = 0; i < m_ceActionsContainer.GetEntriesCount(); ++i) {
-    AdvancedFilter* snapshot = dynamic_cast<AdvancedFilter*>(m_ceActionsContainer.GetEntry(i));
-    const AdvancedFilter* source = dynamic_cast<AdvancedFilter*>(schedulePtr->GetActions()->GetEntry(i));
+void Job::SetSchedule(Schedule* schedule) {
+  actions_container_ = *schedule->GetActions();
+  trigger_result_ = schedule->GetEventResult();
+  for (int i = 0; i < actions_container_.GetEntriesCount(); ++i) {
+    AdvancedFilter* snapshot = dynamic_cast<AdvancedFilter*>(actions_container_.GetEntry(i));
+    const AdvancedFilter* source = dynamic_cast<AdvancedFilter*>(schedule->GetActions()->GetEntry(i));
     if (snapshot && source) {
       snapshot->BindJobProgress(*source);
     }
-    Entry* action = m_ceActionsContainer.GetEntry(i);
+    Entry* action = actions_container_.GetEntry(i);
     if (ActionCopy* copy = dynamic_cast<ActionCopy*>(action)) {
-      copy->GetSourceFolders()->SetEventData(triggerResult);
-      copy->GetDestinationFolders()->SetEventData(triggerResult);
+      copy->GetSourceFolders()->SetEventData(trigger_result_);
+      copy->GetDestinationFolders()->SetEventData(trigger_result_);
     } else if (Action7zip* archive = dynamic_cast<Action7zip*>(action)) {
-      archive->GetSourceFolders()->SetEventData(triggerResult);
-      archive->GetDestinationFolders()->SetEventData(triggerResult);
+      archive->GetSourceFolders()->SetEventData(trigger_result_);
+      archive->GetDestinationFolders()->SetEventData(trigger_result_);
     } else if (ActionDelete* remove = dynamic_cast<ActionDelete*>(action)) {
-      remove->GetSourceFolders()->SetEventData(triggerResult);
+      remove->GetSourceFolders()->SetEventData(trigger_result_);
     }
   }
-  m_csName = schedulePtr->GetAlias();
+  name_ = schedule->GetAlias();
 }
 
 const ActionsContainer* Job::GetActions() const {
-  return &m_ceActionsContainer;
+  return &actions_container_;
 }
 
-void Job::SetActive(const BOOL l_boolActive) {
-  active_.store(l_boolActive != FALSE);
+void Job::SetActive(const BOOL active) {
+  active_.store(active != FALSE);
 }
 
 BOOL Job::GetActive() {
@@ -59,25 +59,25 @@ BOOL Job::GetActive() {
 }
 
 LPCWSTR Job::GetScheduleName() const {
-  return m_csName;
+  return name_;
 }
 
 void Job::StartActions() {
-  m_ceActionsContainer.StartActions(this);
+  actions_container_.StartActions(this);
 }
 
 void Job::Report(const backup::engine::Report& report) const {
   backup::ui::QueueNativeReport(report);
 }
 
-void Job::SetThreadClass(CWinThread* lp_mfcThread) {
-  thread_.reset(lp_mfcThread);
+void Job::SetThreadClass(CWinThread* thread) {
+  thread_.reset(thread);
 }
 
 CWinThread* Job::GetThreadClass() {
   return thread_.get();
 }
 
-EVENT_RESULT* Job::GetEventResult() {
-  return &triggerResult;
+EventResult* Job::GetEventResult() {
+  return &trigger_result_;
 }

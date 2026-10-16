@@ -14,229 +14,228 @@
 #include "size_utils.h"
 
 CEFile::CEFile() {
-  m_hFile = INVALID_HANDLE_VALUE;
-  m_boolCloseOnDelete = TRUE;
+  file_handle_ = INVALID_HANDLE_VALUE;
+  close_on_delete_ = TRUE;
 }
 
-CEFile::CEFile(HANDLE l_hFile) {
-  m_hFile = l_hFile;
-  m_boolCloseOnDelete = TRUE;
+CEFile::CEFile(HANDLE file_handle) {
+  file_handle_ = file_handle;
+  close_on_delete_ = TRUE;
 }
 
-CEFile::CEFile(LPCWSTR lp_strFileName, DWORD l_dwordOpenFlags, HANDLE l_hTemplate) {
-  m_hFile = INVALID_HANDLE_VALUE;
-  m_boolCloseOnDelete = TRUE;
-  Open(lp_strFileName, l_dwordOpenFlags, l_hTemplate);
+CEFile::CEFile(LPCWSTR file_name, DWORD open_flags, HANDLE template_file) {
+  file_handle_ = INVALID_HANDLE_VALUE;
+  close_on_delete_ = TRUE;
+  Open(file_name, open_flags, template_file);
 }
 
 CEFile::~CEFile() {
-  if (m_hFile != INVALID_HANDLE_VALUE && m_boolCloseOnDelete) {
+  if (file_handle_ != INVALID_HANDLE_VALUE && close_on_delete_) {
     Close();
   }
 }
 
 CEFile* CEFile::Duplicate() {
-  CEFile* lp_ceFile = new CEFile(INVALID_HANDLE_VALUE);
-  HANDLE l_hFile;
-  if (::DuplicateHandle(::GetCurrentProcess(), m_hFile, ::GetCurrentProcess(), &l_hFile, 0, FALSE, DUPLICATE_SAME_ACCESS)) {
-    lp_ceFile->m_hFile = l_hFile;
-    lp_ceFile->m_boolCloseOnDelete = m_boolCloseOnDelete;
+  CEFile* file = new CEFile(INVALID_HANDLE_VALUE);
+  HANDLE file_handle;
+  if (::DuplicateHandle(::GetCurrentProcess(), file_handle_, ::GetCurrentProcess(), &file_handle, 0, FALSE, DUPLICATE_SAME_ACCESS)) {
+    file->file_handle_ = file_handle;
+    file->close_on_delete_ = close_on_delete_;
   } else {
-    delete lp_ceFile;
-    CEFileError l_ceError(GetFileName());
+    delete file;
+    CEFileError error(GetFileName());
   }
-  return lp_ceFile;
+  return file;
 }
 
-BOOL CEFile::Open(LPCWSTR lp_strFileName, DWORD l_dwordOpenFlags, HANDLE l_hTemplate) {
+BOOL CEFile::Open(LPCWSTR file_name, DWORD open_flags, HANDLE template_file) {
   BOOL result = FALSE;
 
-  if (m_hFile != INVALID_HANDLE_VALUE && m_boolCloseOnDelete) {
+  if (file_handle_ != INVALID_HANDLE_VALUE && close_on_delete_) {
     Close();
   }
-  m_hFile = INVALID_HANDLE_VALUE;
-  m_csFileName.Empty();
-  m_csFileName = lp_strFileName;
+  file_handle_ = INVALID_HANDLE_VALUE;
+  file_name_.Empty();
+  file_name_ = file_name;
   // map read/write mode
-  DWORD l_dwordAccess = 0;
-  switch (l_dwordOpenFlags & 3) {
+  DWORD access = 0;
+  switch (open_flags & 3) {
     case eModeRead:
-      l_dwordAccess = GENERIC_READ;
+      access = GENERIC_READ;
       break;
     case eModeWrite:
-      l_dwordAccess = GENERIC_WRITE;
+      access = GENERIC_WRITE;
       break;
     case eModeReadWrite:
-      l_dwordAccess = GENERIC_READ | GENERIC_WRITE;
+      access = GENERIC_READ | GENERIC_WRITE;
       break;
     default:
       ASSERT(FALSE);  // invalid share mode
   }
 
   // map share mode
-  DWORD l_dwordShareMode = 0;
-  switch (l_dwordOpenFlags & 0x70)  // map compatibility mode to exclusive
+  DWORD share_mode = 0;
+  switch (open_flags & 0x70)  // map compatibility mode to exclusive
   {
     case eShareCompat:
     case eShareExclusive:
-      l_dwordShareMode = 0;
+      share_mode = 0;
       break;
     case eShareDenyWrite:
-      l_dwordShareMode = FILE_SHARE_READ;
+      share_mode = FILE_SHARE_READ;
       break;
     case eShareDenyRead:
-      l_dwordShareMode = FILE_SHARE_WRITE;
+      share_mode = FILE_SHARE_WRITE;
       break;
     case eShareDenyNone:
-      l_dwordShareMode = FILE_SHARE_WRITE | FILE_SHARE_READ | FILE_SHARE_DELETE;
+      share_mode = FILE_SHARE_WRITE | FILE_SHARE_READ | FILE_SHARE_DELETE;
       break;
     default:
       ASSERT(FALSE);  // invalid share mode?
   }
 
   // map modeNoInherit flag
-  SECURITY_ATTRIBUTES l_saAttr;
-  l_saAttr.nLength = sizeof(l_saAttr);
-  l_saAttr.lpSecurityDescriptor = NULL;
-  l_saAttr.bInheritHandle = (l_dwordOpenFlags & eModeNoInherit) == 0;
+  SECURITY_ATTRIBUTES attr;
+  attr.nLength = sizeof(attr);
+  attr.lpSecurityDescriptor = NULL;
+  attr.bInheritHandle = (open_flags & eModeNoInherit) == 0;
 
   // map creation flags
-  DWORD l_dwordCreateFlag;
-  if (l_dwordOpenFlags & eModeCreate) {
-    if (l_dwordOpenFlags & eModeNoTruncate) {
-      l_dwordCreateFlag = OPEN_ALWAYS;
+  DWORD create_flag;
+  if (open_flags & eModeCreate) {
+    if (open_flags & eModeNoTruncate) {
+      create_flag = OPEN_ALWAYS;
     } else {
-      l_dwordCreateFlag = CREATE_ALWAYS;
+      create_flag = CREATE_ALWAYS;
     }
   } else {
-    l_dwordCreateFlag = OPEN_EXISTING;
+    create_flag = OPEN_EXISTING;
   }
   // attempt file creation
-  HANDLE l_hFile = ::CreateFile(
-      LPCWSTR(m_csFileName), l_dwordAccess, l_dwordShareMode, &l_saAttr, l_dwordCreateFlag, FILE_ATTRIBUTE_NORMAL, l_hTemplate);
-  if (l_hFile != INVALID_HANDLE_VALUE) {
-    m_hFile = l_hFile;
-    m_boolCloseOnDelete = TRUE;
+  HANDLE file_handle = ::CreateFile(LPCWSTR(file_name_), access, share_mode, &attr, create_flag, FILE_ATTRIBUTE_NORMAL, template_file);
+  if (file_handle != INVALID_HANDLE_VALUE) {
+    file_handle_ = file_handle;
+    close_on_delete_ = TRUE;
     result = TRUE;
   } else {
-    CEFileError l_ceError(GetFileName());
+    CEFileError error(GetFileName());
   }
   return result;
 }
 
-BOOL CEFile::Read(void* lp_voidBuffer, DWORD l_dwordCount, LPDWORD lp_dwordRead) {
+BOOL CEFile::Read(void* buffer, DWORD count, LPDWORD bytes_read) {
   BOOL result = FALSE;
-  if (l_dwordCount == 0) {
-    *lp_dwordRead = 0;
+  if (count == 0) {
+    *bytes_read = 0;
     return TRUE;
   }
-  if (::ReadFile(m_hFile, lp_voidBuffer, l_dwordCount, lp_dwordRead, NULL)) {
+  if (::ReadFile(file_handle_, buffer, count, bytes_read, NULL)) {
     result = TRUE;
   } else {
-    CEFileError l_ceError(GetFileName());
+    CEFileError error(GetFileName());
   }
   return result;
 }
 
-BOOL CEFile::Write(const LPVOID lp_voidBuffer, DWORD l_dwordCount, LPDWORD lp_dwordWritten) {
+BOOL CEFile::Write(const LPVOID buffer, DWORD count, LPDWORD bytes_written) {
   BOOL result = FALSE;
-  if (l_dwordCount == 0) {
-    *lp_dwordWritten = 0;
+  if (count == 0) {
+    *bytes_written = 0;
     return TRUE;
   }
-  if (::WriteFile(m_hFile, lp_voidBuffer, l_dwordCount, lp_dwordWritten, NULL)) {
+  if (::WriteFile(file_handle_, buffer, count, bytes_written, NULL)) {
     result = TRUE;
   } else {
-    CEFileError l_ceError(GetFileName());
+    CEFileError error(GetFileName());
   }
   return result;
 }
 
-BOOL CEFile::Seek(LONG l_longOffset, DWORD l_dwordFrom, LPDWORD lp_dwordNew) {
+BOOL CEFile::Seek(LONG offset, DWORD from, LPDWORD position_output) {
   BOOL result = FALSE;
-  DWORD l_dwordNew = ::SetFilePointer(m_hFile, l_longOffset, NULL, l_dwordFrom);
-  if (l_dwordNew != INVALID_SET_FILE_POINTER) {
+  DWORD new_position = ::SetFilePointer(file_handle_, offset, NULL, from);
+  if (new_position != INVALID_SET_FILE_POINTER) {
     result = TRUE;
-    if (lp_dwordNew != NULL) {
-      *lp_dwordNew = l_dwordNew;
+    if (position_output != NULL) {
+      *position_output = new_position;
     }
   } else {
-    CEFileError l_ceError(GetFileName());
+    CEFileError error(GetFileName());
   }
   return result;
 }
 
 DWORD64 CEFile::GetPosition() {
-  DWORD64 l_dword64Offset = 0;
-  LARGE_INTEGER l_stResult;
-  if (SetPosition(0, FILE_CURRENT, &l_stResult)) {
-    l_dword64Offset = l_stResult.QuadPart;
+  DWORD64 byte_offset = 0;
+  LARGE_INTEGER position_result;
+  if (SetPosition(0, FILE_CURRENT, &position_result)) {
+    byte_offset = position_result.QuadPart;
   }
-  return l_dword64Offset;
+  return byte_offset;
 }
 
-BOOL CEFile::SetPosition(LONGLONG l_longlongNewPos, DWORD l_dwordMethod, LARGE_INTEGER* lp_stPosResult) {
+BOOL CEFile::SetPosition(LONGLONG new_pos, DWORD method, LARGE_INTEGER* pos_result) {
   BOOL result = FALSE;
-  DWORD64 l_dword64Offset = 0;
-  LARGE_INTEGER l_stResult, l_stOffset;
-  l_stOffset.QuadPart = l_longlongNewPos;
-  result = ::SetFilePointerEx(m_hFile, l_stOffset, &l_stResult, l_dwordMethod);
+  DWORD64 byte_offset = 0;
+  LARGE_INTEGER position_result, position_offset;
+  position_offset.QuadPart = new_pos;
+  result = ::SetFilePointerEx(file_handle_, position_offset, &position_result, method);
   if (result == FALSE) {
-    CEFileError l_ceError(GetFileName());
+    CEFileError error(GetFileName());
   } else {
-    l_dword64Offset = l_stResult.QuadPart;
+    byte_offset = position_result.QuadPart;
   }
-  if (lp_stPosResult != NULL) {
-    lp_stPosResult->QuadPart = l_stResult.QuadPart;
+  if (pos_result != NULL) {
+    pos_result->QuadPart = position_result.QuadPart;
   }
   return result;
 }
 
 BOOL CEFile::Flush() {
   BOOL result = FALSE;
-  if (::FlushFileBuffers(m_hFile)) {
+  if (::FlushFileBuffers(file_handle_)) {
     result = TRUE;
   } else {
-    CEFileError l_ceError(GetFileName());
+    CEFileError error(GetFileName());
   }
   return result;
 }
 
 BOOL CEFile::Close() {
   BOOL result = TRUE;
-  if (m_hFile != INVALID_HANDLE_VALUE) {
-    if (!::CloseHandle(m_hFile)) {
-      CEFileError l_ceError(GetFileName());
+  if (file_handle_ != INVALID_HANDLE_VALUE) {
+    if (!::CloseHandle(file_handle_)) {
+      CEFileError error(GetFileName());
       result = FALSE;
     }
-    m_hFile = INVALID_HANDLE_VALUE;
-    m_boolCloseOnDelete = FALSE;
-    m_csFileName.Empty();
+    file_handle_ = INVALID_HANDLE_VALUE;
+    close_on_delete_ = FALSE;
+    file_name_.Empty();
   }
   return result;
 }
 
 DWORD64 CEFile::GetLength() {
-  DWORD64 l_dword64size = 0;
-  DWORD l_dwordHi, l_dwordLo;
-  l_dwordLo = ::GetFileSize(m_hFile, &l_dwordHi);
+  DWORD64 file_size = 0;
+  DWORD size_high, size_low;
+  size_low = ::GetFileSize(file_handle_, &size_high);
   // If we failed ...
-  if (l_dwordLo == INVALID_FILE_SIZE && (GetLastError()) != NO_ERROR) {
-    CEFileError l_ceError(GetFileName());
+  if (size_low == INVALID_FILE_SIZE && (GetLastError()) != NO_ERROR) {
+    CEFileError error(GetFileName());
   }
   // End of error handler.
   else {
-    l_dword64size = CEHelper::MakeDword64(l_dwordLo, l_dwordHi);
+    file_size = CEHelper::MakeDword64(size_low, size_high);
   }
-  return l_dword64size;
+  return file_size;
 }
 
-BOOL CEFile::GetLength(LPCWSTR lp_strFileName, DWORD64* lp_dword64Size) {
+BOOL CEFile::GetLength(LPCWSTR file_name, DWORD64* size) {
   BOOL result = TRUE;
-  WIN32_FIND_DATA l_stToFile;
-  memset(&l_stToFile, 0, sizeof(WIN32_FIND_DATA));
-  if (CEFile::GetStatus(lp_strFileName, &l_stToFile)) {
-    *lp_dword64Size = l_stToFile.nFileSizeLow | (DWORD64(l_stToFile.nFileSizeHigh) << 32);
+  WIN32_FIND_DATA to_file;
+  memset(&to_file, 0, sizeof(WIN32_FIND_DATA));
+  if (CEFile::GetStatus(file_name, &to_file)) {
+    *size = to_file.nFileSizeLow | (DWORD64(to_file.nFileSizeHigh) << 32);
   } else {
     result = FALSE;
   }
@@ -244,35 +243,35 @@ BOOL CEFile::GetLength(LPCWSTR lp_strFileName, DWORD64* lp_dword64Size) {
 }
 
 BOOL CEFile::IsValid() {
-  if (m_hFile != INVALID_HANDLE_VALUE) {
+  if (file_handle_ != INVALID_HANDLE_VALUE) {
     return TRUE;
   } else {
     return FALSE;
   }
 }
 
-BOOL CEFile::CreateFolder(LPCWSTR lp_strName) {
-  if (!lp_strName || !*lp_strName) {
+BOOL CEFile::CreateFolder(LPCWSTR name) {
+  if (!name || !*name) {
     SetLastError(ERROR_INVALID_NAME);
     return FALSE;
   }
-  if (_tcslen(lp_strName) >= MAX_PATH) {
+  if (_tcslen(name) >= MAX_PATH) {
     SetLastError(ERROR_FILENAME_EXCED_RANGE);
     return FALSE;
   }
-  if (CreateDirectory(lp_strName, NULL) == FALSE) {
+  if (CreateDirectory(name, NULL) == FALSE) {
     const DWORD error = GetLastError();
     if (error == ERROR_ALREADY_EXISTS) {
-      const DWORD attributes = ::GetFileAttributes(lp_strName);
+      const DWORD attributes = ::GetFileAttributes(name);
       return attributes != INVALID_FILE_ATTRIBUTES && (attributes & FILE_ATTRIBUTE_DIRECTORY);
     }
     if (error == ERROR_PATH_NOT_FOUND) {
-      CString parent(lp_strName);
+      CString parent(name);
       const int slash = parent.ReverseFind(L'\\');
-      if (slash > 0 && !CEFile::IsDriveName(lp_strName)) {
+      if (slash > 0 && !CEFile::IsDriveName(name)) {
         parent = parent.Left(slash + (slash == 2 ? 1 : 0));
         if (CreateFolder(parent)) {
-          return CreateDirectory(lp_strName, nullptr);
+          return CreateDirectory(name, nullptr);
         }
       }
     }
@@ -282,114 +281,113 @@ BOOL CEFile::CreateFolder(LPCWSTR lp_strName) {
   return TRUE;
 }
 
-BOOL CEFile::SetFileAttributes(LPCWSTR lp_strName, DWORD l_dwordAttr) {
+BOOL CEFile::SetFileAttributes(LPCWSTR name, DWORD attr) {
   BOOL result;
-  result = ::SetFileAttributes(lp_strName, l_dwordAttr);
+  result = ::SetFileAttributes(name, attr);
   if (!result) {
-    CEFileError l_ceError(lp_strName);
+    CEFileError error(name);
   } else {
-    if ((l_dwordAttr & FILE_ATTRIBUTE_ENCRYPTED) > 0) {
-      result = EncryptFile(lp_strName);
+    if ((attr & FILE_ATTRIBUTE_ENCRYPTED) > 0) {
+      result = EncryptFile(name);
       if (!result) {
-        CEFileError l_ceError(lp_strName);
+        CEFileError error(name);
       }
     }
   }
   return result;
 }
 
-BOOL CEFile::SetFileAttributes(DWORD l_dwordAttr) {
-  return SetFileAttributes(m_csFileName, l_dwordAttr);
+BOOL CEFile::SetFileAttributes(DWORD attr) {
+  return SetFileAttributes(file_name_, attr);
 }
 
-DWORD CEFile::GetFileAttributes(LPCWSTR lp_strName) {
-  DWORD l_dwordAttr = 0;
-  l_dwordAttr = ::GetFileAttributes(lp_strName);
-  if (l_dwordAttr == INVALID_FILE_ATTRIBUTES) {
-    CEFileError l_ceError(lp_strName);
+DWORD CEFile::GetFileAttributes(LPCWSTR name) {
+  DWORD attr = 0;
+  attr = ::GetFileAttributes(name);
+  if (attr == INVALID_FILE_ATTRIBUTES) {
+    CEFileError error(name);
   }
-  return l_dwordAttr;
+  return attr;
 }
 
 DWORD CEFile::GetFileAttributes() {
-  return GetFileAttributes(m_csFileName);
+  return GetFileAttributes(file_name_);
 }
 
-BOOL CEFile::GetFileTime(LPFILETIME lpCreationTime, LPFILETIME lpLastAccessTime, LPFILETIME lpLastWriteTime) {
+BOOL CEFile::GetFileTime(LPFILETIME lp_creation_time, LPFILETIME lp_last_access_time, LPFILETIME lp_last_write_time) {
   BOOL result;
-  result = ::GetFileTime(m_hFile, lpCreationTime, lpLastAccessTime, lpLastWriteTime);
+  result = ::GetFileTime(file_handle_, lp_creation_time, lp_last_access_time, lp_last_write_time);
   if (!result) {
-    CEFileError l_ceError(GetFileName());
+    CEFileError error(GetFileName());
   }
   return result;
 }
 
-BOOL CEFile::SetFileTime(LPFILETIME lpCreationTime, LPFILETIME lpLastAccessTime, LPFILETIME lpLastWriteTime) {
+BOOL CEFile::SetFileTime(LPFILETIME lp_creation_time, LPFILETIME lp_last_access_time, LPFILETIME lp_last_write_time) {
   BOOL result;
-  result = ::SetFileTime(m_hFile, lpCreationTime, lpLastAccessTime, lpLastWriteTime);
+  result = ::SetFileTime(file_handle_, lp_creation_time, lp_last_access_time, lp_last_write_time);
   if (!result) {
-    CEFileError l_ceError(GetFileName());
+    CEFileError error(GetFileName());
   }
   return result;
 }
 
-BOOL CEFile::GetStatus(WIN32_FIND_DATA* lp_stStatus) {
-  return GetStatus(m_csFileName, lp_stStatus);
+BOOL CEFile::GetStatus(WIN32_FIND_DATA* status) {
+  return GetStatus(file_name_, status);
 }
 
-BOOL CEFile::GetStatus(LPCWSTR fileNamePtr, WIN32_FIND_DATA* statusPtr) {
-  return backup::engine::Status(fileNamePtr, statusPtr) ? TRUE : FALSE;
+BOOL CEFile::GetStatus(LPCWSTR file_name, WIN32_FIND_DATA* status) {
+  return backup::engine::Status(file_name, status) ? TRUE : FALSE;
 }
 
-BOOL CEFile::CopyFileAttributes(LPCWSTR lp_strFileFrom, LPCWSTR lp_strFileTo) {
+BOOL CEFile::CopyFileAttributes(LPCWSTR source_path, LPCWSTR target_path) {
   BOOL result = FALSE;
 
-  CEFile l_ceFileFrom, l_ceFileTo;
-  if (l_ceFileFrom.Open(lp_strFileFrom, CEFile::eModeRead)) {
-    if (l_ceFileTo.Open(lp_strFileTo, CEFile::eModeReadWrite | CEFile::eShareDenyWrite | CEFile::eModeNoTruncate)) {
-      result = CopyFileAttributes(&l_ceFileFrom, &l_ceFileTo);
-      l_ceFileTo.Close();
+  CEFile source_file, target_file;
+  if (source_file.Open(source_path, CEFile::eModeRead)) {
+    if (target_file.Open(target_path, CEFile::eModeReadWrite | CEFile::eShareDenyWrite | CEFile::eModeNoTruncate)) {
+      result = CopyFileAttributes(&source_file, &target_file);
+      target_file.Close();
     }
-    l_ceFileFrom.Close();
+    source_file.Close();
   }
 
   return result;
 }
 
-BOOL CEFile::CopyFileAttributes(CEFile* lp_ceFileFrom, CEFile* lp_ceFileTo) {
+BOOL CEFile::CopyFileAttributes(CEFile* source_file, CEFile* target_file) {
   BOOL result = FALSE;
-  DWORD l_dwordToFileAttr;
-  WIN32_FIND_DATA l_stFromFile;
-  if (lp_ceFileFrom->GetStatus(&l_stFromFile)) {
-    l_dwordToFileAttr = lp_ceFileTo->GetFileAttributes();
-    if ((l_dwordToFileAttr & FILE_ATTRIBUTE_READONLY) > 0) {
-      l_dwordToFileAttr &= ~FILE_ATTRIBUTE_READONLY;
-      lp_ceFileTo->SetFileAttributes(l_dwordToFileAttr);
+  DWORD to_file_attr;
+  WIN32_FIND_DATA from_file;
+  if (source_file->GetStatus(&from_file)) {
+    to_file_attr = target_file->GetFileAttributes();
+    if ((to_file_attr & FILE_ATTRIBUTE_READONLY) > 0) {
+      to_file_attr &= ~FILE_ATTRIBUTE_READONLY;
+      target_file->SetFileAttributes(to_file_attr);
     }
-    if (::SetFileTime(
-            lp_ceFileTo->GetHandle(), &l_stFromFile.ftCreationTime, &l_stFromFile.ftLastAccessTime, &l_stFromFile.ftLastWriteTime)) {
-      if (lp_ceFileTo->SetFileAttributes(l_stFromFile.dwFileAttributes)) {
+    if (::SetFileTime(target_file->GetHandle(), &from_file.ftCreationTime, &from_file.ftLastAccessTime, &from_file.ftLastWriteTime)) {
+      if (target_file->SetFileAttributes(from_file.dwFileAttributes)) {
         result = TRUE;
       }
     } else {
-      CEFileError l_ceError(lp_ceFileTo->GetFileName());
+      CEFileError error(target_file->GetFileName());
     }
   }
   return result;
 }
 
-BOOL CEFile::CopyFolderAttributes(LPCWSTR lp_strFileFrom, LPCWSTR lp_strFileTo) {
+BOOL CEFile::CopyFolderAttributes(LPCWSTR source_path, LPCWSTR target_path) {
   BOOL result = FALSE;
-  DWORD l_dwordToFileAttr;
-  l_dwordToFileAttr = GetFileAttributes(lp_strFileFrom);
-  if (l_dwordToFileAttr != INVALID_FILE_ATTRIBUTES) {
-    if (SetFileAttributes(lp_strFileTo, l_dwordToFileAttr)) {
+  DWORD to_file_attr;
+  to_file_attr = GetFileAttributes(source_path);
+  if (to_file_attr != INVALID_FILE_ATTRIBUTES) {
+    if (SetFileAttributes(target_path, to_file_attr)) {
       result = TRUE;
     } else {
-      CEFileError l_ceError(lp_strFileTo);
+      CEFileError error(target_path);
     }
   } else {
-    CEFileError l_ceError(lp_strFileFrom);
+    CEFileError error(source_path);
   }
   return result;
 }
@@ -412,163 +410,163 @@ BOOL CEFile::ShellCopy(LPCWSTR from, LPCWSTR to) {
   return SHFileOperation(&operation) == 0 && !operation.fAnyOperationsAborted;
 }
 
-BOOL CEFile::IsAccessible(LPCWSTR lp_strFilename) {
-  return ::GetFileAttributes(lp_strFilename) != INVALID_FILE_ATTRIBUTES;
+BOOL CEFile::IsAccessible(LPCWSTR filename) {
+  return ::GetFileAttributes(filename) != INVALID_FILE_ATTRIBUTES;
 }
 
-BOOL CEFile::ApiCopy(LPCWSTR lp_strFileFrom, LPCWSTR lp_strFileTo) {
-  return CopyFileEx(lp_strFileFrom, lp_strFileTo, NULL, NULL, NULL, COPY_FILE_ALLOW_DECRYPTED_DESTINATION | 0x00000800);
+BOOL CEFile::ApiCopy(LPCWSTR source_path, LPCWSTR target_path) {
+  return CopyFileEx(source_path, target_path, NULL, NULL, NULL, COPY_FILE_ALLOW_DECRYPTED_DESTINATION | 0x00000800);
 }
 
-BOOL CEFile::IsSameFileTime(FILETIME* lp_strFileFirst, FILETIME* lp_strFileSecond, DWORD l_dwordResolution) {
-  DWORD64 l_dword64fileTime1 = (lp_strFileFirst->dwLowDateTime | (DWORD64(lp_strFileFirst->dwHighDateTime) << 32)) / l_dwordResolution;
-  DWORD64 l_dword64fileTime2 = (lp_strFileSecond->dwLowDateTime | (DWORD64(lp_strFileSecond->dwHighDateTime) << 32)) / l_dwordResolution;
-  return (l_dword64fileTime1 == l_dword64fileTime2);
+BOOL CEFile::IsSameFileTime(FILETIME* first_time, FILETIME* second_time, DWORD resolution) {
+  DWORD64 first_time_value = (first_time->dwLowDateTime | (DWORD64(first_time->dwHighDateTime) << 32)) / resolution;
+  DWORD64 second_time_value = (second_time->dwLowDateTime | (DWORD64(second_time->dwHighDateTime) << 32)) / resolution;
+  return (first_time_value == second_time_value);
 }
 
-BOOL CEFile::IsExist(LPCWSTR lp_strName) {
-  WIN32_FIND_DATA l_stStatus;
-  return (GetStatus(lp_strName, &l_stStatus));
+BOOL CEFile::IsExist(LPCWSTR name) {
+  WIN32_FIND_DATA status;
+  return (GetStatus(name, &status));
 }
 
-BOOL CEFile::DeleteExist(LPCWSTR lp_strName) {
+BOOL CEFile::DeleteExist(LPCWSTR name) {
   BOOL result = FALSE;
-  if (IsExist(lp_strName)) {
-    result = CEFile::Remove(lp_strName);
+  if (IsExist(name)) {
+    result = CEFile::Remove(name);
   }
   return result;
 }
 
-BOOL CEFile::LockRange(DWORD l_dwordPos, DWORD l_dwordCount) {
+BOOL CEFile::LockRange(DWORD pos, DWORD count) {
   BOOL result = FALSE;
-  if (::LockFile(m_hFile, l_dwordPos, 0, l_dwordCount, 0)) {
+  if (::LockFile(file_handle_, pos, 0, count, 0)) {
     result = TRUE;
   } else {
-    CEFileError l_ceError(GetFileName());
+    CEFileError error(GetFileName());
   }
   return result;
 }
 
-BOOL CEFile::UnlockRange(DWORD l_dwordPos, DWORD l_dwordCount) {
+BOOL CEFile::UnlockRange(DWORD pos, DWORD count) {
   BOOL result = FALSE;
-  if (::UnlockFile(m_hFile, l_dwordPos, 0, l_dwordCount, 0)) {
+  if (::UnlockFile(file_handle_, pos, 0, count, 0)) {
     result = TRUE;
   } else {
-    CEFileError l_ceError(GetFileName());
+    CEFileError error(GetFileName());
   }
   return result;
 }
 
-BOOL CEFile::SetLength(DWORD l_dwordNewLen) {
+BOOL CEFile::SetLength(DWORD new_length) {
   BOOL result = FALSE;
-  if (Seek(l_dwordNewLen, eFileBegin)) {
-    if (::SetEndOfFile(m_hFile)) {
+  if (Seek(new_length, eFileBegin)) {
+    if (::SetEndOfFile(file_handle_)) {
       result = TRUE;
     } else {
-      CEFileError l_ceError(GetFileName());
+      CEFileError error(GetFileName());
     }
   }
   return result;
 }
 
-BOOL CEFile::Rename(LPCWSTR lp_strOldName, LPCWSTR lp_strNewName) {
+BOOL CEFile::Rename(LPCWSTR old_name, LPCWSTR new_name) {
   BOOL result = FALSE;
-  CString l_csPathOld = lp_strOldName;
-  CString l_csPathNew = lp_strNewName;
-  if (::MoveFile(LPCWSTR(l_csPathOld), LPCWSTR(l_csPathNew))) {
+  CString path_old = old_name;
+  CString path_new = new_name;
+  if (::MoveFile(LPCWSTR(path_old), LPCWSTR(path_new))) {
     result = TRUE;
   } else {
-    CEFileError l_ceError(lp_strOldName);
+    CEFileError error(old_name);
   }
   return result;
 }
 
-BOOL CEFile::Remove(LPCWSTR lpszFileName) {
+BOOL CEFile::Remove(LPCWSTR lpsz_file_name) {
   BOOL result = FALSE;
-  if (::DeleteFile(lpszFileName)) {
+  if (::DeleteFile(lpsz_file_name)) {
     result = TRUE;
   } else {
-    CEFileError l_ceError(lpszFileName);
+    CEFileError error(lpsz_file_name);
   }
   return result;
 }
 
-BOOL CEFile::RemoveFolder(LPCWSTR lpszFolderName) {
+BOOL CEFile::RemoveFolder(LPCWSTR lpsz_folder_name) {
   BOOL result = FALSE;
-  if (::RemoveDirectory(lpszFolderName)) {
+  if (::RemoveDirectory(lpsz_folder_name)) {
     result = TRUE;
   } else {
-    CEFileError l_ceError(lpszFolderName);
+    CEFileError error(lpsz_folder_name);
   }
   return result;
 }
 
-int CEFile::GetFilesByMask(std::vector<CString>* lp_csaNames, LPCWSTR lp_strPath, BOOL l_boolFodlers) {
-  CString l_csCurrentDir;
-  BOOL l_boolDir = FALSE;
-  CEFile::GetCurrentFolder(&l_csCurrentDir);
-  l_csCurrentDir += lp_strPath;
-  WIN32_FIND_DATA l_stFindFileData;
-  HANDLE l_hHandle;
-  l_hHandle = FindFirstFile(l_csCurrentDir, &l_stFindFileData);
-  while (l_hHandle != INVALID_HANDLE_VALUE)  // First file find for enumeration
+int CEFile::GetFilesByMask(std::vector<CString>* names, LPCWSTR path, BOOL include_folders) {
+  CString current_dir;
+  BOOL include_directories = FALSE;
+  CEFile::GetCurrentFolder(&current_dir);
+  current_dir += path;
+  WIN32_FIND_DATA find_file_data;
+  HANDLE handle;
+  handle = FindFirstFile(current_dir, &find_file_data);
+  while (handle != INVALID_HANDLE_VALUE)  // First file find for enumeration
   {
-    if ((l_stFindFileData.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) > 0) {
-      l_boolDir = TRUE;
+    if ((find_file_data.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) > 0) {
+      include_directories = TRUE;
     } else {
-      l_boolDir = FALSE;
+      include_directories = FALSE;
     }
-    if (l_boolFodlers == l_boolDir) {
-      if (_tcscmp(l_stFindFileData.cFileName, _T( "." )) != 0 && _tcscmp(l_stFindFileData.cFileName, _T( ".." )) != 0) {
-        lp_csaNames->push_back(l_stFindFileData.cFileName);
+    if (include_folders == include_directories) {
+      if (_tcscmp(find_file_data.cFileName, _T( "." )) != 0 && _tcscmp(find_file_data.cFileName, _T( ".." )) != 0) {
+        names->push_back(find_file_data.cFileName);
       }
     }
-    if (!FindNextFile(l_hHandle, &l_stFindFileData)) {
+    if (!FindNextFile(handle, &find_file_data)) {
       break;
     }
   }
-  FindClose(l_hHandle);
-  return size_utils::CheckedSize<int>(lp_csaNames->size());
+  FindClose(handle);
+  return size_utils::CheckedSize<int>(names->size());
 }
 
-BOOL CEFile::GetCurrentFolder(CString* lp_csString) {
+BOOL CEFile::GetCurrentFolder(CString* text_output) {
   BOOL result = FALSE;
-  lp_csString->Empty();
-  DWORD l_dwordBufferSize = ::GetCurrentDirectory(0, NULL);
-  l_dwordBufferSize++;
-  if (::GetCurrentDirectory(l_dwordBufferSize, lp_csString->GetBufferSetLength(l_dwordBufferSize))) {
+  text_output->Empty();
+  DWORD buffer_size = ::GetCurrentDirectory(0, NULL);
+  buffer_size++;
+  if (::GetCurrentDirectory(buffer_size, text_output->GetBufferSetLength(buffer_size))) {
     result = TRUE;
   } else {
-    CEError l_ceError;
-    l_ceError.ShowError();
+    CEError error;
+    error.ShowError();
   }
-  lp_csString->ReleaseBuffer();
-  CEHelper::CompleteSlash(lp_csString);
+  text_output->ReleaseBuffer();
+  CEHelper::CompleteSlash(text_output);
   return result;
 }
 
 CString CEFile::GetCurrentFolder() {
-  CString l_csPath;
-  if (!GetCurrentFolder(&l_csPath)) {
-    l_csPath.Empty();
+  CString path;
+  if (!GetCurrentFolder(&path)) {
+    path.Empty();
   }
-  return l_csPath;
+  return path;
 }
 
-BOOL CEFile::IsDriveName(LPCWSTR lp_strName) {
+BOOL CEFile::IsDriveName(LPCWSTR name) {
   BOOL result = FALSE;
-  size_t l_intSize = _tcslen(lp_strName);
-  if (l_intSize > 1 && l_intSize < 4) {
-    if (lp_strName[1] == 0x3a) {
+  size_t size = _tcslen(name);
+  if (size > 1 && size < 4) {
+    if (name[1] == 0x3a) {
       result = TRUE;
     }
-    if (l_intSize == 3 && lp_strName[2] != 92) {
+    if (size == 3 && name[2] != 92) {
       result = FALSE;
     }
-  } else if (l_intSize > 4) {
-    if (lp_strName[0] == 92 && lp_strName[1] == 92)  // Shared resource
+  } else if (size > 4) {
+    if (name[0] == 92 && name[1] == 92)  // Shared resource
     {
-      if (CEHelper::CountTheSymbols(lp_strName, 92) == 3) {
+      if (CEHelper::CountTheSymbols(name, 92) == 3) {
         result = TRUE;
       }
     }
@@ -576,69 +574,69 @@ BOOL CEFile::IsDriveName(LPCWSTR lp_strName) {
   return result;
 }
 
-BOOL CEFile::PickTheFolder(CWnd* mfcWndPtr, CString* lp_csFolder) {
+BOOL CEFile::PickTheFolder(CWnd* mfc_wnd, CString* folder) {
   BOOL result = FALSE;
 
-  LPMALLOC pMalloc;
+  LPMALLOC p_malloc;
   BROWSEINFO bi;
   LPITEMIDLIST pidl;
 
   ::ZeroMemory(&bi, sizeof(bi));
-  CString l_csStartPath;
-  l_csStartPath = _T( "C:\\" );
-  TCHAR m_szSelectedFolder[MAX_PATH];
-  memset(m_szSelectedFolder, 0, sizeof(m_szSelectedFolder));
+  CString start_path;
+  start_path = _T( "C:\\" );
+  TCHAR selected_folder[MAX_PATH];
+  memset(selected_folder, 0, sizeof(selected_folder));
 
   // Gets the Shell's default allocator
-  if (::SHGetMalloc(&pMalloc) == NOERROR) {
+  if (::SHGetMalloc(&p_malloc) == NOERROR) {
     // Get help on BROWSEINFO struct - it's got all the bit settings.
-    if (mfcWndPtr != NULL) {
-      bi.hwndOwner = mfcWndPtr->m_hWnd;
+    if (mfc_wnd != NULL) {
+      bi.hwndOwner = mfc_wnd->m_hWnd;
     }
     bi.pidlRoot = NULL;
-    bi.pszDisplayName = m_szSelectedFolder;
-    bi.lpszTitle = l_csStartPath;
+    bi.pszDisplayName = selected_folder;
+    bi.lpszTitle = start_path;
     bi.ulFlags = 0x40 | BIF_RETURNFSANCESTORS | BIF_RETURNONLYFSDIRS | BIF_USENEWUI | BIF_EDITBOX;
     bi.lpfn = NULL;
-    bi.lParam = (LPARAM)(LPCWSTR)l_csStartPath;
+    bi.lParam = (LPARAM)(LPCWSTR)start_path;
     // This next call issues the dialog box.
     if ((pidl = ::SHBrowseForFolder(&bi)) != NULL) {
-      if (::SHGetPathFromIDList(pidl, m_szSelectedFolder)) {
+      if (::SHGetPathFromIDList(pidl, selected_folder)) {
         // At this point pszBuffer contains the selected path
-        lp_csFolder->Empty();
-        *lp_csFolder = m_szSelectedFolder;
+        folder->Empty();
+        *folder = selected_folder;
         result = TRUE;
       }  // if
       // Free the PIDL allocated by SHBrowseForFolder.
-      pMalloc->Free(pidl);
+      p_malloc->Free(pidl);
     }  // if
     // Release the shell's allocator.
-    pMalloc->Release();
+    p_malloc->Release();
   }  // if
   return result;
 }
 
-BOOL CEFile::PickTheFile(CWnd* mfcWndPtr, CString* lp_csFolder, LPCWSTR lp_strMask) {
+BOOL CEFile::PickTheFile(CWnd* mfc_wnd, CString* folder, LPCWSTR mask) {
   BOOL result = FALSE;
 
-  TCHAR l_tcharFilePath[MAX_PATH + 1];
-  memset(l_tcharFilePath, 0, sizeof(l_tcharFilePath));
+  TCHAR file_path[MAX_PATH + 1];
+  memset(file_path, 0, sizeof(file_path));
 
-  OPENFILENAME l_stOpenFile;  // initialization data
-  memset(&l_stOpenFile, 0, sizeof(l_stOpenFile));
+  OPENFILENAME open_file;  // initialization data
+  memset(&open_file, 0, sizeof(open_file));
 
-  l_stOpenFile.lStructSize = sizeof(l_stOpenFile);
-  l_stOpenFile.hwndOwner = mfcWndPtr->GetSafeHwnd();
-  l_stOpenFile.lpstrFilter = lp_strMask;
-  l_stOpenFile.lpstrFile = l_tcharFilePath;
-  l_stOpenFile.nMaxFile = _countof(l_tcharFilePath);
-  l_stOpenFile.Flags = OFN_ENABLESIZING | OFN_FILEMUSTEXIST | OFN_PATHMUSTEXIST;
-  if (GetOpenFileName(&l_stOpenFile)) {
-    int l_dwordSizeFileName = size_utils::CheckedSize<int>(_tcslen(l_tcharFilePath));
-    if (l_dwordSizeFileName > 0) {
-      lp_csFolder->Empty();
-      _tcscpy(lp_csFolder->GetBufferSetLength(l_dwordSizeFileName), l_tcharFilePath);
-      lp_csFolder->ReleaseBuffer();
+  open_file.lStructSize = sizeof(open_file);
+  open_file.hwndOwner = mfc_wnd->GetSafeHwnd();
+  open_file.lpstrFilter = mask;
+  open_file.lpstrFile = file_path;
+  open_file.nMaxFile = _countof(file_path);
+  open_file.Flags = OFN_ENABLESIZING | OFN_FILEMUSTEXIST | OFN_PATHMUSTEXIST;
+  if (GetOpenFileName(&open_file)) {
+    int size_file_name = size_utils::CheckedSize<int>(_tcslen(file_path));
+    if (size_file_name > 0) {
+      folder->Empty();
+      _tcscpy(folder->GetBufferSetLength(size_file_name), file_path);
+      folder->ReleaseBuffer();
 
       result = TRUE;
     }
@@ -646,20 +644,20 @@ BOOL CEFile::PickTheFile(CWnd* mfcWndPtr, CString* lp_csFolder, LPCWSTR lp_strMa
   return result;
 }
 
-void CEFile::ReplaceBadSymbols(LPSTRING lp_csString) {
-  lp_csString->Replace(_T( ":" ), _T( "-" ));   //  : -> -
-  lp_csString->Replace(_T( "/" ), _T( "-" ));   //  / -> -
-  lp_csString->Replace(_T( "\\" ), _T( "-" ));  //  \ -> -
-  lp_csString->Replace(_T( "|" ), _T( "-" ));   //  | -> -
-  lp_csString->Replace(_T( "<" ), _T( "( " ));  //  < -> (
-  lp_csString->Replace(_T( ">" ), _T( " )" ));  //  > -> )
-  lp_csString->Replace(_T( "\"" ), _T( "'" ));  //  " -> '
-  lp_csString->Replace(_T( "*" ), _T( "+" ));   //  * -> +
-  lp_csString->Replace(_T( "?" ), _T( "-" ));   //  ? -> -
+void CEFile::ReplaceBadSymbols(StringPointer text_output) {
+  text_output->Replace(_T( ":" ), _T( "-" ));   //  : -> -
+  text_output->Replace(_T( "/" ), _T( "-" ));   //  / -> -
+  text_output->Replace(_T( "\\" ), _T( "-" ));  //  \ -> -
+  text_output->Replace(_T( "|" ), _T( "-" ));   //  | -> -
+  text_output->Replace(_T( "<" ), _T( "( " ));  //  < -> (
+  text_output->Replace(_T( ">" ), _T( " )" ));  //  > -> )
+  text_output->Replace(_T( "\"" ), _T( "'" ));  //  " -> '
+  text_output->Replace(_T( "*" ), _T( "+" ));   //  * -> +
+  text_output->Replace(_T( "?" ), _T( "-" ));   //  ? -> -
 }
 
-BOOL CEFile::IsDots(LPCWSTR lp_strName) {
-  if (_tcscmp(lp_strName, _T( "." )) != 0 && _tcscmp(lp_strName, _T( ".." )) != 0) {
+BOOL CEFile::IsDots(LPCWSTR name) {
+  if (_tcscmp(name, _T( "." )) != 0 && _tcscmp(name, _T( ".." )) != 0) {
     return FALSE;
   } else {
     return TRUE;

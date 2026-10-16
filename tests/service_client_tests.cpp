@@ -58,50 +58,50 @@ dm::OwnedSchedule Owned(const ct::CallerIdentity& owner) {
 class Fake {
  public:
 
-  Fake() : epoch(sv::NewId()) {
-    schedules = {Owned(alice), Owned(bob)};
+  Fake() : epoch_(sv::NewId()) {
+    schedules_ = {Owned(alice), Owned(bob)};
   }
 
   cl::Exchange Exchange() {
     return [this](const ct::Request& request, ct::Response* response, const std::atomic_bool& cancelled, DWORD* error) {
-      std::lock_guard<std::mutex> lock(mutex);
-      if (offline || cancelled.load()) {
+      std::lock_guard<std::mutex> lock(mutex_);
+      if (offline_ || cancelled.load()) {
         *error = ERROR_PIPE_NOT_CONNECTED;
         return false;
       }
       *response = {request.request_id, Status::ok, {}};
       if (request.command == Command::hello) {
-        response->body = {{"owner_sid", Value(actor.sid)},
-                          {"administrator", Value(actor.elevated_administrator)},
-                          {"epoch", Value(epoch)},
+        response->body = {{"owner_sid", Value(actor_.sid)},
+                          {"administrator", Value(actor_.elevated_administrator)},
+                          {"epoch", Value(epoch_)},
                           {"maximum_frame", Value(int64_t(ct::kMaximumFrame))}};
         return true;
       }
       if (ct::IsMutation(request.command)) {
-        requests.push_back(request);
-        const auto old = receipts.find(request.request_id);
-        if (old != receipts.end()) {
+        requests_.push_back(request);
+        const auto old = receipts_.find(request.request_id);
+        if (old != receipts_.end()) {
           *response = old->second;
           return true;
         }
-        if (reject != Status::ok) {
-          response->status = reject;
-          reject = Status::ok;
+        if (reject_ != Status::ok) {
+          response->status = reject_;
+          reject_ = Status::ok;
           return true;
         }
         const auto id = request.body.count("id") ? Text(request.body, "id") : sv::NewId();
-        const auto found = std::find_if(schedules.begin(), schedules.end(), [&](const auto& value) {
+        const auto found = std::find_if(schedules_.begin(), schedules_.end(), [&](const auto& value) {
           return value.identity().schedule_id == id;
         });
-        std::string owner = actor.sid;
+        std::string owner = actor_.sid;
         if (request.command != Command::create &&
-            (found == schedules.end() || (!actor.elevated_administrator && found->identity().owner_sid != actor.sid))) {
+            (found == schedules_.end() || (!actor_.elevated_administrator && found->identity().owner_sid != actor_.sid))) {
           if (request.command != Command::cancel) {
             response->status = Status::not_found;
             return true;
           }
         }
-        if (found != schedules.end())
+        if (found != schedules_.end())
           owner = found->identity().owner_sid;
         response->body = {{"id", Value(id)}, {"owner_sid", Value(owner)}};
         if (request.command == Command::update) {
@@ -132,34 +132,34 @@ class Fake {
           for (auto& action : ids)
             action = sv::NewId();
           dm::OwnedSchedule created;
-          Check(dm::OwnedSchedule::ImportLegacy(definition, actor, id, ids, "", false, &created) == ct::Result::ok, "created owner");
+          Check(dm::OwnedSchedule::ImportLegacy(definition, actor_, id, ids, "", false, &created) == ct::Result::ok, "created owner");
           auto json = created.Save();
           json["definition"] = Value(definition.Save());
           Check(dm::OwnedSchedule::Load(json, &created), "created activation choice");
-          schedules.push_back(created);
+          schedules_.push_back(created);
           response->body["revision"] = Value(int64_t{1});
         } else if (request.command == Command::remove) {
-          schedules.erase(found);
+          schedules_.erase(found);
         } else if (request.command == Command::run) {
-          ++runs;
-          jobs.emplace_back(Object{{"id", Value(sv::NewId())},
-                                   {"schedule", Value(found->Save())},
-                                   {"status", Value(int64_t{0})},
-                                   {"cancel_requested", Value(false)},
-                                   {"reporting_failed", Value(false)},
-                                   {"error", Value(int64_t{0})},
-                                   {"actions", Value(Array{})},
-                                   {"live",
-                                    Value(Object{{"index", Value(int64_t{0})},
-                                                 {"source", Value(std::string("source-file"))},
-                                                 {"target", Value(std::string("target-file"))}})}});
+          ++runs_;
+          jobs_.emplace_back(Object{{"id", Value(sv::NewId())},
+                                    {"schedule", Value(found->Save())},
+                                    {"status", Value(int64_t{0})},
+                                    {"cancel_requested", Value(false)},
+                                    {"reporting_failed", Value(false)},
+                                    {"error", Value(int64_t{0})},
+                                    {"actions", Value(Array{})},
+                                    {"live",
+                                     Value(Object{{"index", Value(int64_t{0})},
+                                                  {"source", Value(std::string("source-file"))},
+                                                  {"target", Value(std::string("target-file"))}})}});
         } else if (request.command == Command::cancel) {
-          ++cancels;
+          ++cancels_;
         }
-        receipts[request.request_id] = *response;
-        if (lose_reply) {
-          lose_reply = false;
-          offline = true;
+        receipts_[request.request_id] = *response;
+        if (lose_reply_) {
+          lose_reply_ = false;
+          offline_ = true;
           *error = ERROR_BROKEN_PIPE;
           return false;
         }
@@ -171,11 +171,11 @@ class Fake {
       }
       const auto owner = request.body.count("owner_sid") ? Text(request.body, "owner_sid") : "";
       const auto visible = [&](const std::string& sid) {
-        return (actor.elevated_administrator || actor.sid == sid) && (owner.empty() || owner == sid);
+        return (actor_.elevated_administrator || actor_.sid == sid) && (owner.empty() || owner == sid);
       };
       Array rows;
       Object owners;
-      for (const auto& schedule : schedules)
+      for (const auto& schedule : schedules_)
         if (visible(schedule.identity().owner_sid)) {
           owners[schedule.identity().owner_sid] = Value(Object{{"ready", Value(true)},
                                                                {"checked", Value(true)},
@@ -191,7 +191,7 @@ class Fake {
                                      {"error", Value(int64_t{0})}});
         }
       if (request.command == Command::jobs)
-        for (const auto& value : jobs) {
+        for (const auto& value : jobs_) {
           dm::OwnedSchedule schedule;
           Check(dm::OwnedSchedule::Load(value.get<Object>().at("schedule").get<Object>(), &schedule), "job owner fixture");
           if (visible(schedule.identity().owner_sid))
@@ -209,20 +209,20 @@ class Fake {
 
   template <class F>
   void Change(F change) {
-    std::lock_guard<std::mutex> lock(mutex);
+    std::lock_guard<std::mutex> lock(mutex_);
     change(*this);
   }
 
-  std::mutex mutex;
-  ct::CallerIdentity actor = alice;
-  std::string epoch;
-  bool offline = false, lose_reply = false;
-  Status reject = Status::ok;
-  int runs = 0, cancels = 0;
-  std::vector<dm::OwnedSchedule> schedules;
-  Array jobs;
-  std::vector<ct::Request> requests;
-  std::map<std::string, ct::Response> receipts;
+  std::mutex mutex_;
+  ct::CallerIdentity actor_ = alice;
+  std::string epoch_;
+  bool offline_ = false, lose_reply_ = false;
+  Status reject_ = Status::ok;
+  int runs_ = 0, cancels_ = 0;
+  std::vector<dm::OwnedSchedule> schedules_;
+  Array jobs_;
+  std::vector<ct::Request> requests_;
+  std::map<std::string, ct::Response> receipts_;
 };
 
 class Window : public CBackUpDlg {
@@ -238,7 +238,7 @@ class Window : public CBackUpDlg {
   BOOL OnInitDialog() override {
     CEResizeDialog::OnInitDialog();
     for (int i = 0; i < 3; ++i)
-      m_mfcTabCtrl.InsertItem(i, L"fixture");
+      tab_ctrl_.InsertItem(i, L"fixture");
     return TRUE;
   }
 };
@@ -304,24 +304,24 @@ void TestViewsAndDrafts() {
   Wait(view, [&] {
     return view.Current().snapshot.connected;
   });
-  Check(window.m_mfcListCtrlSchedules.GetItemCount() == 1 && window.m_mfcListCtrlLog.GetItemCount() == 1 &&
-            window.m_mfcListCtrlSchedules.GetColumnsCount() == 4 && !window.GetDlgItem(IDC_SERVICE_OWNER_FILTER)->IsWindowVisible(),
+  Check(window.schedules_list_.GetItemCount() == 1 && window.messages_list_.GetItemCount() == 1 &&
+            window.schedules_list_.GetColumnsCount() == 4 && !window.GetDlgItem(IDC_SERVICE_OWNER_FILTER)->IsWindowVisible(),
         "ordinary hidden views own-only without owner controls");
-  window.m_mfcListCtrlSchedules.SetColumnWidth(1, 222);
+  window.schedules_list_.SetColumnWidth(1, 222);
   Refresh(view);
-  Check(window.m_mfcListCtrlSchedules.GetColumnWidth(1) == 222, "refresh preserves manually resized columns");
-  Select(window.m_mfcListCtrlSchedules);
+  Check(window.schedules_list_.GetColumnWidth(1) == 222, "refresh preserves manually resized columns");
+  Select(window.schedules_list_);
   fake.Change([](Fake& server) {
-    auto concurrent = server.schedules[0].Save();
+    auto concurrent = server.schedules_[0].Save();
     concurrent["identity"].get<Object>()["revision"] = Value(int64_t{2});
     concurrent["definition"].get<Object>()["alias"] = Value(std::string("concurrent edit"));
-    Check(dm::OwnedSchedule::Load(concurrent, &server.schedules[0]), "concurrent editor advances authoritative revision");
+    Check(dm::OwnedSchedule::Load(concurrent, &server.schedules_[0]), "concurrent editor advances authoritative revision");
   });
   view.Edit();
   Wait(view, [&] {
     return view.Current().completion == 1;
   });
-  Check(view.HasDraft() && editors == 1 && window.m_mfcListCtrlSchedules.GetItemText(0, 1) != L"edited \u0416 draft",
+  Check(view.HasDraft() && editors == 1 && window.schedules_list_.GetItemText(0, 1) != L"edited \u0416 draft",
         "conflicting edit retains local draft without publishing UI success");
   Refresh(view);
   accept = false;
@@ -334,16 +334,15 @@ void TestViewsAndDrafts() {
   });
   Check(!view.HasDraft(), "accepted revision releases draft");
   Refresh(view);
-  Check(window.m_mfcListCtrlSchedules.GetItemText(0, 1) == L"edited \u0416 draft",
-        "accepted Unicode DTO appears after authoritative refresh");
+  Check(window.schedules_list_.GetItemText(0, 1) == L"edited \u0416 draft", "accepted Unicode DTO appears after authoritative refresh");
   fake.Change([&](Fake& server) {
-    Check(server.requests.size() == 2 && server.requests[0].body.at("expected_revision").get<int64_t>() == 1 &&
-              server.requests.back().body.at("expected_revision").get<int64_t>() == 2 && server.schedules[0].identity().revision == 3 &&
-              server.requests.back().body.at("action_ids").get<Array>()[0].get<std::string>() == server.schedules[0].action_ids()[0],
+    Check(server.requests_.size() == 2 && server.requests_[0].body.at("expected_revision").get<int64_t>() == 1 &&
+              server.requests_.back().body.at("expected_revision").get<int64_t>() == 2 && server.schedules_[0].identity().revision == 3 &&
+              server.requests_.back().body.at("action_ids").get<Array>()[0].get<std::string>() == server.schedules_[0].action_ids()[0],
           "draft preserves expected revision and stable action origin");
-    server.reject = Status::invalid;
+    server.reject_ = Status::invalid;
   });
-  Select(window.m_mfcListCtrlSchedules);
+  Select(window.schedules_list_);
   view.Edit();
   Wait(view, [&] {
     return view.Current().completion == 3;
@@ -352,19 +351,19 @@ void TestViewsAndDrafts() {
   view.Discard();
   Check(!view.HasDraft(), "explicit discard releases failed draft");
   Refresh(view);
-  Select(window.m_mfcListCtrlSchedules);
+  Select(window.schedules_list_);
   fake.Change([](Fake& server) {
-    server.lose_reply = true;
+    server.lose_reply_ = true;
   });
   view.Edit();
   Wait(view, [&] {
     return view.Current().pending;
   });
-  Check(view.HasDraft() && !view.Current().snapshot.connected && window.m_mfcListCtrlSchedules.GetItemCount() == 0 &&
+  Check(view.HasDraft() && !view.Current().snapshot.connected && window.schedules_list_.GetItemCount() == 0 &&
             !window.GetDlgItem(IDC_03_BUTTON_RUNNOW)->IsWindowEnabled(),
         "lost save reply clears rows and disables new effects while retaining draft");
   fake.Change([](Fake& server) {
-    server.offline = false;
+    server.offline_ = false;
   });
   view.Retry();
   Wait(view, [&] {
@@ -372,26 +371,26 @@ void TestViewsAndDrafts() {
   });
   Check(!view.HasDraft() && !view.Current().pending, "exact replay acknowledges committed save once");
   fake.Change([](Fake& server) {
-    Check(server.requests.size() == 5 && ct::Serialize(server.requests[3]) == ct::Serialize(server.requests[4]),
+    Check(server.requests_.size() == 5 && ct::Serialize(server.requests_[3]) == ct::Serialize(server.requests_[4]),
           "UI retries exact serialized save");
   });
   Refresh(view);
-  Select(window.m_mfcListCtrlSchedules);
+  Select(window.schedules_list_);
   view.Run();
   Wait(view, [&] {
     return view.Current().completion == 6;
   });
   Refresh(view);
-  Check(window.m_mfcListCtrlActions.GetItemCount() == 1 && window.m_mfcListCtrlActions.GetItemText(0, 4).Find(L"source-file") >= 0,
+  Check(window.actions_list_.GetItemCount() == 1 && window.actions_list_.GetItemText(0, 4).Find(L"source-file") >= 0,
         "job view renders authorized live file report");
   fake.Change([](Fake& server) {
-    server.actor = admin;
+    server.actor_ = admin;
   });
   Refresh(view);
-  Check(window.m_mfcListCtrlSchedules.GetItemCount() == 2 && window.m_mfcListCtrlSchedules.GetColumnsCount() == 5 &&
-            window.m_mfcListCtrlActions.GetColumnsCount() == 6 && window.m_mfcListCtrlLog.GetColumnsCount() == 4 &&
-            window.m_mfcListCtrlSchedules.GetItemText(1, 4).Find(StringUtils::FromUtf8(bob.sid).c_str()) >= 0 &&
-            window.m_mfcListCtrlSchedules.GetItemText(1, 4).Find(L"fixture-account") >= 0,
+  Check(window.schedules_list_.GetItemCount() == 2 && window.schedules_list_.GetColumnsCount() == 5 &&
+            window.actions_list_.GetColumnsCount() == 6 && window.messages_list_.GetColumnsCount() == 4 &&
+            window.schedules_list_.GetItemText(1, 4).Find(StringUtils::FromUtf8(bob.sid).c_str()) >= 0 &&
+            window.schedules_list_.GetItemText(1, 4).Find(L"fixture-account") >= 0,
         "administrator owner columns span schedules jobs history");
   auto* combo = static_cast<CComboBox*>(window.GetDlgItem(IDC_SERVICE_OWNER_FILTER));
   Check(combo->GetCount() == 3, "administrator owner filter choices");
@@ -400,44 +399,42 @@ void TestViewsAndDrafts() {
   Wait(view, [&] {
     return view.Current().snapshot.owner_filter == bob.sid;
   });
-  Check(window.m_mfcListCtrlSchedules.GetItemCount() == 1 && window.m_mfcListCtrlActions.GetItemCount() == 0 &&
-            window.m_mfcListCtrlLog.GetItemCount() == 1,
+  Check(window.schedules_list_.GetItemCount() == 1 && window.actions_list_.GetItemCount() == 0 && window.messages_list_.GetItemCount() == 1,
         "owner filter scopes all three lists");
-  Select(window.m_mfcListCtrlSchedules);
+  Select(window.schedules_list_);
   fake.Change([](Fake& server) {
-    server.reject = Status::conflict;
+    server.reject_ = Status::conflict;
   });
   view.Edit();
   Wait(view, [&] {
     return view.Current().completion == 7;
   });
   fake.Change([](Fake& server) {
-    server.actor = alice;
+    server.actor_ = alice;
   });
   Wait(view, [&] {
     return view.Current().identity_generation == 3;
   });
-  Check(!view.HasDraft() && window.m_mfcListCtrlSchedules.GetItemCount() <= 1 && combo->GetCount() == 0 &&
-            (window.m_mfcListCtrlSchedules.GetItemCount() == 0 || view.Current().snapshot.schedules[0].identity().owner_sid == alice.sid),
+  Check(!view.HasDraft() && window.schedules_list_.GetItemCount() <= 1 && combo->GetCount() == 0 &&
+            (window.schedules_list_.GetItemCount() == 0 || view.Current().snapshot.schedules[0].identity().owner_sid == alice.sid),
         "access downgrade drops draft and foreign rows before new snapshot");
   Refresh(view);
-  Check(window.m_mfcListCtrlSchedules.GetItemCount() == 1 && window.m_mfcListCtrlSchedules.GetColumnsCount() == 4,
+  Check(window.schedules_list_.GetItemCount() == 1 && window.schedules_list_.GetColumnsCount() == 4,
         "reconnect after downgrade restores only own scope");
   fake.Change([](Fake& server) {
-    server.offline = true;
+    server.offline_ = true;
   });
   Wait(view, [&] {
     return !view.Current().snapshot.connected;
   });
-  Check(window.m_mfcListCtrlSchedules.GetItemCount() == 0 && window.m_mfcListCtrlActions.GetItemCount() == 0 &&
-            window.m_mfcListCtrlLog.GetItemCount() == 0,
+  Check(window.schedules_list_.GetItemCount() == 0 && window.actions_list_.GetItemCount() == 0 && window.messages_list_.GetItemCount() == 0,
         "disconnect clears every list");
   view.Stop();
   fake.Change([](Fake& server) {
-    Check(server.runs == 1 && server.cancels == 0, "detaching client does not cancel service work");
+    Check(server.runs_ == 1 && server.cancels_ == 0, "detaching client does not cancel service work");
   });
   fake.Change([](Fake& server) {
-    server.offline = false;
+    server.offline_ = false;
   });
   Window reopened;
   Open(reopened);
@@ -446,13 +443,13 @@ void TestViewsAndDrafts() {
   Wait(second, [&] {
     return second.Current().snapshot.connected;
   });
-  Check(reopened.m_mfcListCtrlActions.GetItemCount() == 1, "reopening client rediscovers ongoing service job");
+  Check(reopened.actions_list_.GetItemCount() == 1, "reopening client rediscovers ongoing service job");
   second.Stop();
 }
 
 void TestRunAllStopsOnAmbiguity() {
   Fake fake;
-  fake.actor = admin;
+  fake.actor_ = admin;
   Window window;
   Open(window);
   backup::ui::ServiceView view(window, fake.Exchange());
@@ -461,15 +458,15 @@ void TestRunAllStopsOnAmbiguity() {
     return view.Current().snapshot.connected;
   });
   fake.Change([](Fake& server) {
-    server.lose_reply = true;
+    server.lose_reply_ = true;
   });
   view.RunAll();
   Wait(view, [&] {
     return view.Current().pending;
   });
   fake.Change([](Fake& server) {
-    Check(server.runs == 1, "run-all stops remaining owners after ambiguous first acceptance");
-    server.offline = false;
+    Check(server.runs_ == 1, "run-all stops remaining owners after ambiguous first acceptance");
+    server.offline_ = false;
   });
   view.Retry();
   Wait(view, [&] {
@@ -477,7 +474,7 @@ void TestRunAllStopsOnAmbiguity() {
   });
   Refresh(view);
   fake.Change([](Fake& server) {
-    Check(server.runs == 1 && server.requests.size() == 2 && ct::Serialize(server.requests[0]) == ct::Serialize(server.requests[1]),
+    Check(server.runs_ == 1 && server.requests_.size() == 2 && ct::Serialize(server.requests_[0]) == ct::Serialize(server.requests_[1]),
           "reconciling run-all first request never resumes unconfirmed remaining batch");
   });
   view.Stop();
@@ -485,7 +482,7 @@ void TestRunAllStopsOnAmbiguity() {
 
 void TestRunAllWithUnreadCompletion() {
   Fake fake;
-  fake.actor = admin;
+  fake.actor_ = admin;
   Window window;
   Open(window);
   backup::ui::ServiceView view(window, fake.Exchange());
@@ -493,7 +490,7 @@ void TestRunAllWithUnreadCompletion() {
   Wait(view, [&] {
     return view.Current().snapshot.connected;
   });
-  Select(window.m_mfcListCtrlSchedules);
+  Select(window.schedules_list_);
   view.Run();
   const auto until = GetTickCount64() + 5000;
   while (view.Busy() && GetTickCount64() < until)
@@ -504,8 +501,9 @@ void TestRunAllWithUnreadCompletion() {
     return view.Current().completion == 3;
   });
   fake.Change([](Fake& server) {
-    Check(server.runs == 3 && server.requests.size() == 3 && Text(server.requests[0].body, "id") == Text(server.requests[1].body, "id") &&
-              Text(server.requests[1].body, "id") != Text(server.requests[2].body, "id"),
+    Check(server.runs_ == 3 && server.requests_.size() == 3 &&
+              Text(server.requests_[0].body, "id") == Text(server.requests_[1].body, "id") &&
+              Text(server.requests_[1].body, "id") != Text(server.requests_[2].body, "id"),
           "unread earlier completion cannot consume first run-all entry");
   });
   view.Stop();
@@ -533,20 +531,20 @@ void TestCommandsAndModalLifetime() {
   view.New();
   Check(!view.HasDraft(), "cancelled new schedule sends no command");
   fake.Change([](Fake& server) {
-    Check(server.requests.empty(), "new editor cancel has no service effect");
+    Check(server.requests_.empty(), "new editor cancel has no service effect");
   });
   accept = true;
-  Select(window.m_mfcListCtrlSchedules);
+  Select(window.schedules_list_);
   view.Copy();
   Wait(view, [&] {
     return view.Current().completion == 1;
   });
   Refresh(view);
-  Check(!view.HasDraft() && window.m_mfcListCtrlSchedules.GetItemCount() == 2, "copy schedule creates independently owned DTO");
+  Check(!view.HasDraft() && window.schedules_list_.GetItemCount() == 2, "copy schedule creates independently owned DTO");
   fake.Change([](Fake& server) {
-    Check(server.requests[0].command == Command::create && !server.requests[0].body.count("owner_sid") &&
-              server.schedules[2].identity().owner_sid == alice.sid &&
-              server.schedules[0].action_ids()[0] != server.schedules[2].action_ids()[0],
+    Check(server.requests_[0].command == Command::create && !server.requests_[0].body.count("owner_sid") &&
+              server.schedules_[2].identity().owner_sid == alice.sid &&
+              server.schedules_[0].action_ids()[0] != server.schedules_[2].action_ids()[0],
           "copied schedule never reuses service identity");
   });
   view.RunAll();
@@ -555,49 +553,49 @@ void TestCommandsAndModalLifetime() {
   });
   Refresh(view);
   fake.Change([](Fake& server) {
-    Check(server.runs == 2 && server.requests[1].command == Command::run && server.requests[2].command == Command::run &&
-              Text(server.requests[1].body, "id") != Text(server.requests[2].body, "id"),
+    Check(server.runs_ == 2 && server.requests_[1].command == Command::run && server.requests_[2].command == Command::run &&
+              Text(server.requests_[1].body, "id") != Text(server.requests_[2].body, "id"),
           "run all visible submits each selected scope once");
   });
-  window.m_mfcTabCtrl.SetCurSel(1);
+  window.tab_ctrl_.SetCurSel(1);
   view.Edit();
   view.Copy();
   view.New();
   view.Remove();
   Check(!view.HasDraft(), "job tab cannot edit copy create or delete a hidden schedule selection");
-  Select(window.m_mfcListCtrlActions);
+  Select(window.actions_list_);
   view.Run();
   Wait(view, [&] {
     return view.Current().completion == 4;
   });
   Refresh(view);
   fake.Change([](Fake& server) {
-    Check(server.cancels == 1 && server.requests.back().command == Command::cancel, "job cancel is an explicit service command");
+    Check(server.cancels_ == 1 && server.requests_.back().command == Command::cancel, "job cancel is an explicit service command");
   });
-  window.m_mfcTabCtrl.SetCurSel(0);
-  Select(window.m_mfcListCtrlSchedules);
+  window.tab_ctrl_.SetCurSel(0);
+  Select(window.schedules_list_);
   view.Remove();
   Wait(view, [&] {
     return view.Current().completion == 5;
   });
   Refresh(view);
   fake.Change([](Fake& server) {
-    Check(server.requests.back().command == Command::remove && server.requests.back().body.count("expected_revision"),
+    Check(server.requests_.back().command == Command::remove && server.requests_.back().body.count("expected_revision"),
           "schedule delete carries expected revision");
   });
-  Check(window.m_mfcListCtrlSchedules.GetItemCount() == 1, "service deletion appears only through refreshed DTOs");
+  Check(window.schedules_list_.GetItemCount() == 1, "service deletion appears only through refreshed DTOs");
   view.Stop();
   // Simulate timers pumping a changed authentication mode while the native
   // editor/question is open. Their local copies must outlive cache invalidation.
   for (bool editor : {true, false}) {
     Fake modal;
-    modal.actor = admin;
+    modal.actor_ = admin;
     Window parent;
     Open(parent);
     backup::ui::ServiceView* active = nullptr;
     auto change_identity = [&] {
       modal.Change([](Fake& server) {
-        server.actor = alice;
+        server.actor_ = alice;
       });
       active->RefreshNow();
       Wait(*active, [&] {
@@ -621,7 +619,7 @@ void TestCommandsAndModalLifetime() {
     Wait(current, [&] {
       return current.Current().snapshot.connected;
     });
-    Select(parent.m_mfcListCtrlSchedules, 1);
+    Select(parent.schedules_list_, 1);
     if (editor)
       current.Edit();
     else
@@ -629,13 +627,13 @@ void TestCommandsAndModalLifetime() {
     Check(!current.HasDraft() && current.Current().snapshot.caller.sid == alice.sid,
           "modal owner/access change invalidates old draft safely");
     modal.Change([](Fake& server) {
-      Check(server.requests.empty(), "modal identity change cannot submit old save or delete");
+      Check(server.requests_.empty(), "modal identity change cannot submit old save or delete");
     });
     current.Stop();
   }
   Check(Core()->GetLanguage()->ActivateLanguage(L"Russian"), "Russian client language");
   CString owner;
-  Core()->GetLanguage()->GetString(0x55, 3, &owner);
+  Core()->GetLanguage()->GetString(LNG_SERVICE_OWNER, &owner);
   Check(owner == L"\u0412\u043b\u0430\u0434\u0435\u043b\u0435\u0446", "new Russian client strings preserve Unicode");
   Check(Core()->GetLanguage()->ActivateLanguage(L"English"), "restore client language");
 }
@@ -658,7 +656,7 @@ class ProductionWindow : public Window {
     OnTimer(0);
   }
 
-  int busy_questions = 0;
+  int busy_questions_ = 0;
 
  protected:
 
@@ -690,7 +688,7 @@ class ProductionWindow : public Window {
   }
 
   BOOL ConfirmBusyExit() override {
-    ++busy_questions;
+    ++busy_questions_;
     return FALSE;
   }
 
@@ -731,30 +729,30 @@ void TestProductionClientLifecycle() {
   Wait(window.Client(), [&] {
     return window.Client().Current().snapshot.connected;
   });
-  Select(window.m_mfcListCtrlSchedules);
+  Select(window.schedules_list_);
   window.Client().Run();
   Wait(window.Client(), [&] {
     return window.Client().Current().completion == 1;
   });
   window.Tick();
-  Check(window.Exit() && window.busy_questions == 0 && Core()->GetJobs()->GetSize() == jobs,
+  Check(window.Exit() && window.busy_questions_ == 0 && Core()->GetJobs()->GetSize() == jobs,
         "production UI exit neither waits nor prompts for service jobs");
   fake.Change([](Fake& server) {
-    Check(server.runs == 1 && server.cancels == 0, "production UI closing preserves service work");
+    Check(server.runs_ == 1 && server.cancels_ == 0, "production UI closing preserves service work");
   });
 }
 }  // namespace
 
 void RunServiceClientTests() {
   checks = 0;
-  const BOOL updates = Core()->GetInterfaceSet()->checkForUpdates;
-  Core()->GetInterfaceSet()->checkForUpdates = FALSE;
+  const BOOL updates = Core()->GetInterfaceSet()->check_for_updates_;
+  Core()->GetInterfaceSet()->check_for_updates_ = FALSE;
 
   struct Restore {
     BOOL previous;
 
     ~Restore() {
-      Core()->GetInterfaceSet()->checkForUpdates = previous;
+      Core()->GetInterfaceSet()->check_for_updates_ = previous;
     }
   } restore{updates};
 

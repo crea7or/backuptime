@@ -6,7 +6,7 @@ class CEDialog : public CDialog {
 
  public:
 
-  CEDialog(UINT l_uintDlgID, CWnd* pParent = NULL);  // standard constructor
+  CEDialog(UINT dialog_id, CWnd* parent_window = NULL);  // standard constructor
 
   // Dialog Data
   //{{AFX_DATA( CEDialog )
@@ -15,21 +15,21 @@ class CEDialog : public CDialog {
 
   virtual void OnButtonHelp() = 0;
   void ShowAboutBox();
-  void EnableControl(const BOOL l_boolEnable, const UINT l_uintCtrlID);
+  void EnableControl(const BOOL enable, const UINT ctrl_id);
 
-  void WndOnTop(const BOOL l_boolAction);  // Put window on top
-  void WndResetPosition();                 // Show window in top left corner
+  void WndOnTop(const BOOL action);  // Put window on top
+  void WndResetPosition();           // Show window in top left corner
   void WndMinimize();
   void WndShow();  // Show window
-  virtual void Tray(const DWORD l_dwordFlag, const HICON l_hIcon, LPCWSTR lp_strToolTip);
+  virtual void Tray(const DWORD flag, const HICON icon, LPCWSTR tool_tip);
   virtual void TrayRightClick();
   virtual void TrayLeftClick();
   LRESULT TrayIconNotify(WPARAM, LPARAM lParam);
   BOOL IsOnScreen();
   BOOL IsScreenSaver();
 
-  INT_PTR DoModal();
-  INT_PTR OnToolHitTest(CPoint l_cpPoint, TOOLINFO* lp_tiToolInfo) const;
+  INT_PTR DoModal() override;
+  INT_PTR OnToolHitTest(CPoint point, TOOLINFO* tool_info) const override;
 
   // Overrides
   // ClassWizard generated virtual function overrides
@@ -37,35 +37,35 @@ class CEDialog : public CDialog {
 
  public:
 
-  virtual void WinHelp(DWORD dwData, UINT nCmd = HELP_CONTEXT);
+  virtual void WinHelp(DWORD dw_data, UINT n_cmd = HELP_CONTEXT);
 
  protected:
 
-  virtual void DoDataExchange(CDataExchange* pDX);  // DDX/DDV support
-                                                    //}}AFX_VIRTUAL
+  void DoDataExchange(CDataExchange* data_exchange) override;  // DDX/DDV support
+                                                               //}}AFX_VIRTUAL
 
   // Implementation
 
  protected:
 
-  BOOL m_boolHiddenWindow;
-  BOOL systemTrayIcon;
-  BOOL m_boolAllowResize;
-  LPDWORD mp_dwordToolTips;
-  CRect m_mfcMainWindowRect;
-  int m_intMinWidth, m_intMinHeight;
+  BOOL hidden_window_;
+  BOOL system_tray_icon_;
+  BOOL allow_resize_;
+  LPDWORD tool_tips_;
+  CRect main_window_rect_;
+  int min_width_, min_height_;
 
  protected:
 
   void SetCurrentMinSize();
-  BOOL m_boolMainWindow;
+  BOOL main_window_;
 
   // Generated message map functions
   //{{AFX_MSG( CEDialog )
-  virtual BOOL OnInitDialog();
-  afx_msg void OnSysCommand(UINT nID, LPARAM lParam);
+  BOOL OnInitDialog() override;
+  afx_msg void OnSysCommand(UINT n_id, LPARAM lParam);
   afx_msg HCURSOR OnQueryDragIcon();
-  afx_msg void OnGetMinMaxInfo(MINMAXINFO* lpMMI);
+  afx_msg void OnGetMinMaxInfo(MINMAXINFO* lp_mmi);
   //}}AFX_MSG
   DECLARE_MESSAGE_MAP()
 };

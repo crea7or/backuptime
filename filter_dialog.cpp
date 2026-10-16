@@ -10,42 +10,41 @@
 static char THIS_FILE[] = __FILE__;
 #endif
 
-#define THIS_WND 0x0A
 
-DWORD gControls00A[] = {0x0A00, IDC_0A_STATIC, 0x0200, IDOK, 0x0201, IDCANCEL, 0};
+DWORD g_controls00_a[] = {LNG_FILTER_FILES_MASK_DOS_NOTATION, IDC_0A_STATIC, LNG_COMMON_OK, IDOK, LNG_COMMON_CANCEL, IDCANCEL, 0};
 
-DWORD gToolTips00A[] = {0xA000, IDC_0A_BUTTON_HELP, 0};
+DWORD g_tool_tips00_a[] = {LNG_TOOLTIP_COMMON_HELP_BUTTON, IDC_0A_BUTTON_HELP, 0};
 
-FilterDialog::FilterDialog(LPFILTER lp_ceFilter, CWnd* pParent /*=NULL*/) : CEDialog(FilterDialog::IDD, pParent) {
+FilterDialog::FilterDialog(FilterPointer filter, CWnd* parent_window /*=NULL*/) : CEDialog(FilterDialog::IDD, parent_window) {
   //{{AFX_DATA_INIT(CEFilterDlg)
   //}}AFX_DATA_INIT
-  mp_ceFilter = lp_ceFilter;
-  m_csMask = mp_ceFilter->GetAlias();
-  mp_dwordToolTips = gToolTips00A;
+  filter_ = filter;
+  mask_ = filter_->GetAlias();
+  tool_tips_ = g_tool_tips00_a;
 }
 
-void FilterDialog::DoDataExchange(CDataExchange* pDX) {
-  CEDialog::DoDataExchange(pDX);
+void FilterDialog::DoDataExchange(CDataExchange* data_exchange) {
+  CEDialog::DoDataExchange(data_exchange);
   //{{AFX_DATA_MAP(CEFilterDlg)
-  DDX_Control(pDX, IDC_0A_BUTTON_HELP, m_ctrlButtonHelp0A);
-  DDX_Text(pDX, IDC_0A_EDIT_MASK, m_csMask);
-  DDV_MaxChars(pDX, m_csMask, 64);
+  DDX_Control(data_exchange, IDC_0A_BUTTON_HELP, button_help0_a_);
+  DDX_Text(data_exchange, IDC_0A_EDIT_MASK, mask_);
+  DDV_MaxChars(data_exchange, mask_, 64);
   //}}AFX_DATA_MAP
 }
 
 BEGIN_MESSAGE_MAP(FilterDialog, CEDialog)
 //{{AFX_MSG_MAP(CEFilterDlg)
-ON_BN_CLICKED(IDC_0A_BUTTON_HELP, OnButtonHelp)
+ON_BN_CLICKED(IDC_0A_BUTTON_HELP, &FilterDialog::OnButtonHelp)
 //}}AFX_MSG_MAP
 END_MESSAGE_MAP()
 
 void FilterDialog::OnOK() {
   if (!UpdateData(TRUE))
     return;
-  if (m_csMask.IsEmpty()) {
-    Core()->GetLanguage()->Warning(0x08);
+  if (mask_.IsEmpty()) {
+    Core()->GetLanguage()->Warning(LNG_MESSAGE_MASK_CANNOT_BE_EMPTY);
   } else {
-    mp_ceFilter->SetAlias(m_csMask);
+    filter_->SetAlias(mask_);
     CEDialog::OnOK();
   }
 }
@@ -56,9 +55,9 @@ void FilterDialog::OnCancel() {
 
 BOOL FilterDialog::OnInitDialog() {
   CEDialog::OnInitDialog();
-  Core()->GetLanguage()->OnInitWindow(this, gControls00A);
+  Core()->GetLanguage()->OnInitWindow(this, g_controls00_a);
 
-  m_ctrlButtonHelp0A.SetIcon(IDI_ICON_HELP_SMALL);
+  button_help0_a_.SetIcon(IDI_ICON_HELP_SMALL);
 
   return TRUE;
 }

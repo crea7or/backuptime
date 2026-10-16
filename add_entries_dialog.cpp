@@ -10,93 +10,101 @@
 static char THIS_FILE[] = __FILE__;
 #endif
 
-#define THIS_WND 0x08
 
-DWORD gControls008[] = {0x0800, IDC_08_STATIC_HEADTEXT, 0x0200, IDOK, 0x0201, IDCANCEL, 0x0208, IDC_08_BUTTON_NEW_ENTRY, 0};
+DWORD g_controls008[] = {LNG_ADD_ITEMS_SELECT_THE_ITEMS_YOU_WANT_TO_ADD,
+                         IDC_08_STATIC_HEADTEXT,
+                         LNG_COMMON_OK,
+                         IDOK,
+                         LNG_COMMON_CANCEL,
+                         IDCANCEL,
+                         LNG_COMMON_NEW,
+                         IDC_08_BUTTON_NEW_ENTRY,
+                         0};
 
-DWORD gToolTips008[] = {0xA000, IDC_08_BUTTON_HELP, 0xA800, IDC_08_LIST_SOURCE_ENTRYS, 0};
+DWORD g_tool_tips008[] = {
+    LNG_TOOLTIP_COMMON_HELP_BUTTON, IDC_08_BUTTON_HELP, LNG_TOOLTIP_ADD_ITEMS_LIST_OF_AVAILABLE_ITEMS, IDC_08_LIST_SOURCE_ENTRYS, 0};
 
-AddEntriesDialog::AddEntriesDialog(LPABSTRACTCONTAINER lp_ceSource, LPABSTRACTCONTAINER lp_ceDestination, CWnd* pParent /*=NULL*/)
-    : CEResizeDialog(AddEntriesDialog::IDD, pParent) {
-  SetWindowSettingsStructure(&Core()->GetWindowsSet()->m_stAddEntrys);
+AddEntriesDialog::AddEntriesDialog(AbstractContainerPointer source, AbstractContainerPointer destination, CWnd* parent_window /*=NULL*/)
+    : CEResizeDialog(AddEntriesDialog::IDD, parent_window) {
+  SetWindowSettingsStructure(&Core()->GetWindowsSet()->add_entries_);
   //{{AFX_DATA_INIT(CEAddEntrysDlg)
   //}}AFX_DATA_INIT
 
-  mp_ceAddedAction = NULL;
-  m_intAdded = 0;
-  m_intDublicated = 0;
-  mp_ceSource = lp_ceSource;
-  mp_ceDestination = lp_ceDestination;
-  mp_dwordToolTips = gToolTips008;
+  added_action_ = NULL;
+  added_ = 0;
+  duplicate_count_ = 0;
+  source_ = source;
+  destination_ = destination;
+  tool_tips_ = g_tool_tips008;
 }
 
-void AddEntriesDialog::DoDataExchange(CDataExchange* pDX) {
-  CEResizeDialog::DoDataExchange(pDX);
+void AddEntriesDialog::DoDataExchange(CDataExchange* data_exchange) {
+  CEResizeDialog::DoDataExchange(data_exchange);
   //{{AFX_DATA_MAP(CEAddEntrysDlg)
-  DDX_Control(pDX, IDC_08_BUTTON_HELP, m_ctrlButtonHelp08);
-  DDX_Control(pDX, IDC_08_LIST_SOURCE_ENTRYS, m_mfcListCtrl);
+  DDX_Control(data_exchange, IDC_08_BUTTON_HELP, button_help08_);
+  DDX_Control(data_exchange, IDC_08_LIST_SOURCE_ENTRYS, list_ctrl_);
   //}}AFX_DATA_MAP
 }
 
 BEGIN_MESSAGE_MAP(AddEntriesDialog, CEResizeDialog)
 //{{AFX_MSG_MAP(CEAddEntrysDlg)
-ON_BN_CLICKED(IDC_08_BUTTON_NEW_ENTRY, NewEntry)
-ON_NOTIFY(NM_DBLCLK, IDC_08_LIST_SOURCE_ENTRYS, OnDblClickList)
-ON_BN_CLICKED(IDC_08_BUTTON_HELP, OnButtonHelp)
+ON_BN_CLICKED(IDC_08_BUTTON_NEW_ENTRY, &AddEntriesDialog::NewEntry)
+ON_NOTIFY(NM_DBLCLK, IDC_08_LIST_SOURCE_ENTRYS, &AddEntriesDialog::OnDblClickList)
+ON_BN_CLICKED(IDC_08_BUTTON_HELP, &AddEntriesDialog::OnButtonHelp)
 //}}AFX_MSG_MAP
 END_MESSAGE_MAP()
 
 BOOL AddEntriesDialog::OnInitDialog() {
   CEResizeDialog::OnInitDialog();
 
-  Core()->GetLanguage()->OnInitWindow(this, gControls008);
+  Core()->GetLanguage()->OnInitWindow(this, g_controls008);
 
-  mp_ceSource->AddListCtrlColumns(&m_mfcListCtrl, TRUE);
-  mp_ceSource->AddItemsToListCtrl(&m_mfcListCtrl);
+  source_->AddListCtrlColumns(&list_ctrl_, TRUE);
+  source_->AddItemsToListCtrl(&list_ctrl_);
 
-  GetDlgItem(IDC_08_BUTTON_NEW_ENTRY)->EnableWindow(mp_ceSource->GetUserAccess());
+  GetDlgItem(IDC_08_BUTTON_NEW_ENTRY)->EnableWindow(source_->GetUserAccess());
 
-  m_ctrlButtonHelp08.SetIcon(IDI_ICON_HELP_SMALL);
+  button_help08_.SetIcon(IDI_ICON_HELP_SMALL);
 
   return TRUE;
 }
 
 void AddEntriesDialog::OnOK() {
-  int l_intItem;
-  POSITION l_stPos = m_mfcListCtrl.GetFirstSelectedItemPosition();
-  if (l_stPos != NULL) {
-    while (l_stPos) {
-      l_intItem = m_mfcListCtrl.GetNextSelectedItem(l_stPos);
-      CopyItem(l_intItem);
+  int item_index;
+  POSITION pos = list_ctrl_.GetFirstSelectedItemPosition();
+  if (pos != NULL) {
+    while (pos) {
+      item_index = list_ctrl_.GetNextSelectedItem(pos);
+      CopyItem(item_index);
     }
     CEResizeDialog::OnOK();
   } else {
-    Core()->GetLanguage()->Warning(0x05);
+    Core()->GetLanguage()->Warning(LNG_MESSAGE_NO_ITEMS_SELECTED);
   }
 }
 
-BOOL AddEntriesDialog::CopyItem(int l_intItem) {
+BOOL AddEntriesDialog::CopyItem(int item_index) {
   BOOL result = FALSE;
-  CString l_csTemp, l_csMsg;
-  LPENTRY entryPtr;
-  entryPtr = reinterpret_cast<LPENTRY>(m_mfcListCtrl.GetItemData(l_intItem));
-  mp_ceAddedAction = entryPtr->GetNewCopy();
-  mp_ceDestination->AddEntry(mp_ceAddedAction);
-  m_intAdded++;
+  CString temporary_text, msg;
+  EntryPointer entry;
+  entry = reinterpret_cast<EntryPointer>(list_ctrl_.GetItemData(item_index));
+  added_action_ = entry->GetNewCopy();
+  destination_->AddEntry(added_action_);
+  added_++;
   result = TRUE;
   return result;
 }
 
 void AddEntriesDialog::ReCalculateLayout() {
-  int l_intDx, l_intDy;
-  GetNewOffset(l_intDx, l_intDy);
+  int horizontal_offset, vertical_offset;
+  GetNewOffset(horizontal_offset, vertical_offset);
 
-  MoveSizeSize(IDC_08_LIST_SOURCE_ENTRYS, l_intDx, l_intDy);
-  MoveSizeTopWidth(IDC_08_STATIC_SEPARATOR, l_intDy, l_intDx);
-  MoveSizeLeft(IDC_08_BUTTON_HELP, l_intDx);
-  MoveSizeTop(IDC_08_BUTTON_NEW_ENTRY, l_intDy);
-  MoveSizePos(IDOK, l_intDx, l_intDy);
-  MoveSizePos(IDCANCEL, l_intDx, l_intDy);
+  MoveSizeSize(IDC_08_LIST_SOURCE_ENTRYS, horizontal_offset, vertical_offset);
+  MoveSizeTopWidth(IDC_08_STATIC_SEPARATOR, vertical_offset, horizontal_offset);
+  MoveSizeLeft(IDC_08_BUTTON_HELP, horizontal_offset);
+  MoveSizeTop(IDC_08_BUTTON_NEW_ENTRY, vertical_offset);
+  MoveSizePos(IDOK, horizontal_offset, vertical_offset);
+  MoveSizePos(IDCANCEL, horizontal_offset, vertical_offset);
 
   InvalidateAllControls();
 }
@@ -106,9 +114,9 @@ void AddEntriesDialog::NewEntry() {
   //	mp_ceSource->AddItemsToListCtrl( &m_mfcListCtrl , TRUE );
 }
 
-void AddEntriesDialog::OnDblClickList(NMHDR* /*pNMHDR*/, LRESULT* pResult) {
+void AddEntriesDialog::OnDblClickList(NMHDR* /*pNMHDR*/, LRESULT* result) {
   OnOK();
-  *pResult = 0;
+  *result = 0;
 }
 
 void AddEntriesDialog::OnButtonHelp() {

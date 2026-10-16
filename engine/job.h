@@ -35,7 +35,7 @@ class Job : public Cancellation {
       Runtime& runtime,
       EventContext event = {},
       const std::vector<std::shared_ptr<AdvancedFilter>>& progress_targets = {});
-  ~Job();
+  ~Job() override;
   Job(const Job&) = delete;
   Job& operator=(const Job&) = delete;
   bool Start();

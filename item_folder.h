@@ -6,24 +6,24 @@
 class ItemFolder : public Item {
  public:
 
-  ItemFolder(ItemFolder* lp_ceParentItemFolder = NULL);
-  virtual ~ItemFolder();
+  ItemFolder(ItemFolder* parent_item_folder = NULL);
+  ~ItemFolder() override;
 
-  virtual BOOL CreateLocaly(LPCWSTR lp_strFolderName);
-  virtual BOOL RemoveLocaly(BOOL l_boolRemoveReadOnly, backup::engine::Transfer* lp_ceActionDelete);
-  virtual BOOL ActionCopy(ItemRoot* itemRootPtr, backup::engine::Transfer* lp_ceAction);
+  virtual BOOL CreateLocaly(LPCWSTR folder_name);
+  BOOL RemoveLocaly(BOOL remove_read_only, backup::engine::Transfer* action_delete) override;
+  BOOL ActionCopy(ItemRoot* item_root, backup::engine::Transfer* action) override;
 
-  virtual BOOL ActionZip(const LP7ZIP /*lp_ce7ZipFile*/, backup::engine::Transfer* /*lp_ceAction*/) {
+  BOOL ActionZip(const ArchivePointer /*lp_ce7ZipFile*/, backup::engine::Transfer* /*lp_ceAction*/) override {
     return TRUE;
   }
 
-  BOOL EnumLocalFolder(BOOL l_boolEnumerateSubFolders = TRUE);
+  BOOL EnumLocalFolder(BOOL enumerate_sub_folders = TRUE);
 
  protected:
 
   ItemFolder* GetRoot();
 
-  virtual BOOL AddItem(const LPITEM itemPtr);
+  virtual BOOL AddItem(const ItemPointer item);
 };
 
-typedef ItemFolder* LPITEMFOLDER;
+using ItemFolderPointer = ItemFolder*;

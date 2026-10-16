@@ -118,7 +118,8 @@ BOOL CEMailSlotMessage::BufferToText() {
 }
 
 /*
-BOOL CEMailSlotMessage::TextLineToBuffer( LPSTRING lp_csString, LPBYTE lp_byteBuffrer, DWORD l_dwordBufferLength, DWORD& l_dwordNumber )
+BOOL CEMailSlotMessage::TextLineToBuffer( StringPointer lp_csString, LPBYTE lp_byteBuffrer, DWORD l_dwordBufferLength, DWORD& l_dwordNumber
+)
 {
     DWORD l_dwordLocalNumber = l_dwordNumber;
     BYTE l_byteChar;
@@ -169,7 +170,10 @@ BOOL CEMailSlotMessage::TextLineToBuffer(LPSTR lp_strString, LPBYTE lp_byteBuffr
   return l_boolResult;
 }
 
-BOOL CEMailSlotMessage::BufferToTextLine(LPSTRING lp_csString, LPBYTE lp_byteBuffrer, DWORD l_dwordBufferLength, DWORD& l_dwordNumber) {
+BOOL CEMailSlotMessage::BufferToTextLine(StringPointer lp_csString,
+                                         LPBYTE lp_byteBuffrer,
+                                         DWORD l_dwordBufferLength,
+                                         DWORD& l_dwordNumber) {
   DWORD l_dwordStartSize = l_dwordNumber, l_dwordEndSize;
   BYTE l_byteChar;
   do {

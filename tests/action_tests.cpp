@@ -90,7 +90,7 @@ std::vector<FoldersContainer*> FolderLists(Action* action) {
   return {};
 }
 
-void CheckConfiguredModel(Action* action, TYPE_ENTRY type, const std::wstring& root) {
+void CheckConfiguredModel(Action* action, EntryType type, const std::wstring& root) {
   Require(action && action->GetType() == type &&
               std::wstring(action->GetAlias()) == L"unit \u0414\u0430\u043d\u043d\u044b\u0435 \u4f60\u597d" &&
               std::wstring(action->GetInfo()) == L"Unicode info \u0416\r\nsecond line" &&
@@ -124,7 +124,7 @@ void CheckConfiguredModel(Action* action, TYPE_ENTRY type, const std::wstring& r
     Require(power->GetOperation() == 2 && power->IsHibernate() && power->IsForce(), "configured power options");
 }
 
-void CheckModel(TYPE_ENTRY type, const std::wstring& root) {
+void CheckModel(EntryType type, const std::wstring& root) {
   Scenario();
   ActionsContainer factory;
   std::unique_ptr<Entry> entry(factory.GetNew(type));
@@ -271,7 +271,7 @@ class DeleteStatistics : public ActionDelete {
  public:
 
   bool Empty() const {
-    return m_dword64CopiedFiles == 0 && m_dword64NotCopiedFiles == 0 && m_dword64CopiedSize == 0;
+    return copied_files_ == 0 && skipped_files_ == 0 && copied_bytes_ == 0;
   }
 };
 
@@ -318,20 +318,20 @@ void TestDelete(const std::wstring& root) {
 class ArchiveSpy : public Action7zip {
  public:
 
-  bool succeed = true, create_output = true;
-  int calls = 0;
-  std::vector<int> queued;
-  std::wstring output;
+  bool succeed_ = true, create_output_ = true;
+  int calls_ = 0;
+  std::vector<int> queued_;
+  std::wstring output_;
 
  protected:
 
   BOOL WriteArchive(CE7Zip* archive, LPCWSTR path) override {
-    ++calls;
-    queued.push_back(archive->GetFileCount());
-    output = path;
-    if (!succeed)
+    ++calls_;
+    queued_.push_back(archive->GetFileCount());
+    output_ = path;
+    if (!succeed_)
       return FALSE;
-    if (create_output)
+    if (create_output_)
       Write(path, "mock archive bytes");
     return TRUE;
   }
@@ -346,47 +346,47 @@ void TestArchive(const std::wstring& root) {
   archive.SetOptionOnlyNewAndModified(FALSE);
   archive.SetInfo(L"unit-archive");
   Scenario();
-  Require(archive.StartAction(nullptr) && archive.calls == 1 && archive.queued.back() == 1 && archive.output == to + L"\\unit-archive.7z" &&
-              Read(archive.output) == "mock archive bytes",
+  Require(archive.StartAction(nullptr) && archive.calls_ == 1 && archive.queued_.back() == 1 &&
+              archive.output_ == to + L"\\unit-archive.7z" && Read(archive.output_) == "mock archive bytes",
           "archive input queue/name/writer dispatch");
   const FILETIME progress = archive.GetTimeOfLastBackup();
   Scenario();
-  archive.succeed = false;
-  Require(!archive.StartAction(nullptr) && archive.calls == 2 && SameTime(progress, archive.GetTimeOfLastBackup()) &&
+  archive.succeed_ = false;
+  Require(!archive.StartAction(nullptr) && archive.calls_ == 2 && SameTime(progress, archive.GetTimeOfLastBackup()) &&
               Read(to + L"\\unit-archive.7z") == "mock archive bytes",
           "writer failure advanced archive progress/damaged previous output");
   Scenario();
-  archive.succeed = true;
-  archive.create_output = false;
+  archive.succeed_ = true;
+  archive.create_output_ = false;
   archive.SetInfo(L"missing-output");
   Require(!archive.StartAction(nullptr) && SameTime(progress, archive.GetTimeOfLastBackup()), "missing archive output reported success");
   Scenario();
-  const int calls = archive.calls;
+  const int calls = archive.calls_;
   Job cancelled;
   cancelled.RequestCancel();
-  Require(!archive.StartAction(&cancelled) && archive.calls == calls && SameTime(progress, archive.GetTimeOfLastBackup()),
+  Require(!archive.StartAction(&cancelled) && archive.calls_ == calls && SameTime(progress, archive.GetTimeOfLastBackup()),
           "cancelled archive invoked writer/advanced progress");
   Scenario();
-  archive.create_output = true;
+  archive.create_output_ = true;
   archive.SetInfo(L"");
-  Require(archive.StartAction(nullptr) && archive.output == to + L"\\Untitled.7z", "empty archive name fallback");
+  Require(archive.StartAction(nullptr) && archive.output_ == to + L"\\Untitled.7z", "empty archive name fallback");
   Require(Read(from + L"\\file.txt") == "archive input", "archive action changed source");
 }
 
 class ProcessSpy : public ActionExecute {
  public:
 
-  INT_PTR result = 33;
-  int calls = 0;
-  std::wstring path, arguments;
+  INT_PTR result_ = 33;
+  int calls_ = 0;
+  std::wstring path_, arguments_;
 
  protected:
 
   HINSTANCE LaunchProcess() override {
-    ++calls;
-    path = GetInfo();
-    arguments = GetArguments();
-    return reinterpret_cast<HINSTANCE>(result);
+    ++calls_;
+    path_ = GetInfo();
+    arguments_ = GetArguments();
+    return reinterpret_cast<HINSTANCE>(result_);
   }
 };
 
@@ -397,9 +397,9 @@ void TestExecute(const std::wstring&) {
     ProcessSpy process;
     process.SetInfo(L"C:\\unit path\\\u4f60\u597d.exe");
     process.SetArguments(L"--name \"\u0416 \u4f60\u597d\"");
-    process.result = result;
-    Require((process.StartAction(nullptr) != FALSE) == (result > 32) && process.calls == 1 && process.path == process.GetInfo() &&
-                process.arguments == process.GetArguments(),
+    process.result_ = result;
+    Require((process.StartAction(nullptr) != FALSE) == (result > 32) && process.calls_ == 1 && process.path_ == process.GetInfo() &&
+                process.arguments_ == process.GetArguments(),
             "launch error/boundary/x64 result or Unicode arguments");
   }
 }
@@ -407,16 +407,16 @@ void TestExecute(const std::wstring&) {
 class PauseSpy : public ActionPause {
  public:
 
-  std::vector<DWORD> waits;
-  Job* cancel_job = nullptr;
-  size_t cancel_after = 0;
+  std::vector<DWORD> waits_;
+  Job* cancel_job_ = nullptr;
+  size_t cancel_after_ = 0;
 
  protected:
 
   void WaitInterval(DWORD milliseconds) override {
-    waits.push_back(milliseconds);
-    if (cancel_job && waits.size() == cancel_after)
-      cancel_job->RequestCancel();
+    waits_.push_back(milliseconds);
+    if (cancel_job_ && waits_.size() == cancel_after_)
+      cancel_job_->RequestCancel();
   }
 };
 
@@ -427,11 +427,11 @@ void TestPause(const std::wstring&) {
     pause.SetPause(duration);
     Require(pause.StartAction(nullptr), "finite pause failed");
     DWORD total = 0;
-    for (DWORD wait : pause.waits) {
+    for (DWORD wait : pause.waits_) {
       Require(wait > 0 && wait <= 50, "pause used an unbounded wait");
       total += wait;
     }
-    Require(total == duration && pause.waits.size() == (duration + 49) / 50, "pause rounded or lost requested time");
+    Require(total == duration && pause.waits_.size() == (duration + 49) / 50, "pause rounded or lost requested time");
   }
   for (DWORD duration : {DWORD(0), std::numeric_limits<DWORD>::max()}) {
     Scenario();
@@ -439,42 +439,42 @@ void TestPause(const std::wstring&) {
     cancelled.RequestCancel();
     PauseSpy pause;
     pause.SetPause(duration);
-    Require(!pause.StartAction(&cancelled) && pause.waits.empty(), "pre-cancelled pause waited or reported success");
+    Require(!pause.StartAction(&cancelled) && pause.waits_.empty(), "pre-cancelled pause waited or reported success");
   }
   Scenario();
   Job job;
   PauseSpy pause;
   pause.SetPause(MAXDWORD);
-  pause.cancel_job = &job;
-  pause.cancel_after = 2;
-  Require(!pause.StartAction(&job) && pause.waits == std::vector<DWORD>({50, 50}), "pause did not stop between bounded waits");
+  pause.cancel_job_ = &job;
+  pause.cancel_after_ = 2;
+  Require(!pause.StartAction(&job) && pause.waits_ == std::vector<DWORD>({50, 50}), "pause did not stop between bounded waits");
 }
 
 class SoundSpy : public ActionPlaySound {
  public:
 
-  BOOL result = TRUE;
-  int calls = 0;
-  DWORD flags = 0;
-  std::wstring path;
+  BOOL result_ = TRUE;
+  int calls_ = 0;
+  DWORD flags_ = 0;
+  std::wstring path_;
 
  protected:
 
   BOOL PlayFile(LPCWSTR file, DWORD requested_flags) override {
-    ++calls;
-    path = file;
-    flags = requested_flags;
-    return result;
+    ++calls_;
+    path_ = file;
+    flags_ = requested_flags;
+    return result_;
   }
 };
 
 class TailAction : public ActionPause {
  public:
 
-  int calls = 0;
+  int calls_ = 0;
 
   BOOL StartAction(const Job*) override {
-    ++calls;
+    ++calls_;
     return TRUE;
   }
 };
@@ -483,53 +483,53 @@ void TestSound(const std::wstring&) {
   for (BOOL result : {FALSE, TRUE}) {
     Scenario();
     SoundSpy sound;
-    sound.result = result;
+    sound.result_ = result;
     sound.SetInfo(L"C:\\unit sound\\\u0416\u4f60\u597d.wav");
-    Require(sound.StartAction(nullptr) == result && sound.calls == 1 && sound.path == sound.GetInfo() &&
-                sound.flags == (SND_ASYNC | SND_FILENAME),
+    Require(sound.StartAction(nullptr) == result && sound.calls_ == 1 && sound.path_ == sound.GetInfo() &&
+                sound.flags_ == (SND_ASYNC | SND_FILENAME),
             "sound ignored backend result or filename/async flags");
   }
   Scenario();
   ActionsContainer chain;
   auto* sound = new SoundSpy;
-  sound->result = FALSE;
+  sound->result_ = FALSE;
   auto* tail = new TailAction;
   chain.AddEntry(sound);
   chain.AddEntry(tail);
   Job job;
   chain.StartActions(&job);
-  Require(sound->calls == 1 && tail->calls == 0, "sound failure did not stop subsequent actions");
+  Require(sound->calls_ == 1 && tail->calls_ == 0, "sound failure did not stop subsequent actions");
 }
 
 class MessageSpy : public ActionShowMessage {
  public:
 
-  int result = IDOK;
-  std::vector<int> order;
-  std::wstring text;
+  int result_ = IDOK;
+  std::vector<int> order_;
+  std::wstring text_;
 
  protected:
 
   void RequestMainWindow() override {
-    order.push_back(1);
+    order_.push_back(1);
   }
 
   int DisplayMessage(LPCWSTR value) override {
-    order.push_back(2);
-    text = value;
-    return result;
+    order_.push_back(2);
+    text_ = value;
+    return result_;
   }
 };
 
 class NoWindowMessage : public ActionShowMessage {
  public:
 
-  int calls = 0;
+  int calls_ = 0;
 
  protected:
 
   int DisplayMessage(LPCWSTR) override {
-    ++calls;
+    ++calls_;
     return IDOK;
   }
 };
@@ -539,9 +539,9 @@ void TestMessage(const std::wstring&) {
     Scenario();
     MessageSpy message;
     message.SetInfo(L"\u0416\u4f60\u597d\r\nsecond line");
-    message.result = result;
-    Require((message.StartAction(nullptr) != FALSE) == (result != 0) && message.text == message.GetInfo() &&
-                message.order == std::vector<int>({1, 2}),
+    message.result_ = result;
+    Require((message.StartAction(nullptr) != FALSE) == (result != 0) && message.text_ == message.GetInfo() &&
+                message.order_ == std::vector<int>({1, 2}),
             "message text, window/presentation order or backend result");
   }
   Scenario();
@@ -557,61 +557,61 @@ void TestMessage(const std::wstring&) {
 
     restore.thread->m_pMainWnd = nullptr;
     NoWindowMessage message;
-    Require(message.StartAction(nullptr) && message.calls == 1, "missing main window prevented safe message dispatch");
+    Require(message.StartAction(nullptr) && message.calls_ == 1, "missing main window prevented safe message dispatch");
   }
   Scenario();
   ActionsContainer chain;
   auto* message = new MessageSpy;
-  message->result = 0;
+  message->result_ = 0;
   auto* tail = new TailAction;
   chain.AddEntry(message);
   chain.AddEntry(tail);
   Job job;
   chain.StartActions(&job);
-  Require(message->order.size() == 2 && tail->calls == 0, "message failure did not stop subsequent actions");
+  Require(message->order_.size() == 2 && tail->calls_ == 0, "message failure did not stop subsequent actions");
 }
 
 class PowerSpy : public ActionPower {
  public:
 
-  BOOL ready = TRUE, succeed = TRUE;
-  int preparations = 0, exits = 0, hibernates = 0;
-  UINT flags = 0;
-  DWORD reason = 0;
-  BOOL forced = FALSE;
-  Job* cancel_after_prepare = nullptr;
+  BOOL ready_ = TRUE, succeed_ = TRUE;
+  int preparations_ = 0, exits_ = 0, hibernates_ = 0;
+  UINT flags_ = 0;
+  DWORD reason_ = 0;
+  BOOL forced_ = FALSE;
+  Job* cancel_after_prepare_ = nullptr;
 
  protected:
 
   BOOL PreparePowerAction() override {
-    ++preparations;
-    if (ready)
-      Core()->GetRunTimeSet()->m_boolSilentForShutdown = TRUE;
-    if (cancel_after_prepare)
-      cancel_after_prepare->RequestCancel();
-    return ready;
+    ++preparations_;
+    if (ready_)
+      Core()->GetRunTimeSet()->shutdown_in_progress_ = TRUE;
+    if (cancel_after_prepare_)
+      cancel_after_prepare_->RequestCancel();
+    return ready_;
   }
 
   BOOL RequestExit(UINT value, DWORD why) override {
-    ++exits;
-    flags = value;
-    reason = why;
-    return succeed;
+    ++exits_;
+    flags_ = value;
+    reason_ = why;
+    return succeed_;
   }
 
   BOOL RequestHibernate(BOOL force) override {
-    ++hibernates;
-    forced = force;
-    return succeed;
+    ++hibernates_;
+    forced_ = force;
+    return succeed_;
   }
 };
 
 void TestPower(const std::wstring&) {
   struct SilentRestore {
-    BOOL previous = Core()->GetRunTimeSet()->m_boolSilentForShutdown;
+    BOOL previous = Core()->GetRunTimeSet()->shutdown_in_progress_;
 
     ~SilentRestore() {
-      Core()->GetRunTimeSet()->m_boolSilentForShutdown = previous;
+      Core()->GetRunTimeSet()->shutdown_in_progress_ = previous;
     }
   } restore;
 
@@ -619,14 +619,14 @@ void TestPower(const std::wstring&) {
   Job cancelled;
   cancelled.RequestCancel();
   PowerSpy before;
-  Require(!before.StartAction(&cancelled) && before.preparations == 0 && before.exits == 0 && before.hibernates == 0,
+  Require(!before.StartAction(&cancelled) && before.preparations_ == 0 && before.exits_ == 0 && before.hibernates_ == 0,
           "cancelled power action reached preparation or OS backend");
   Scenario();
   Job cancelling;
   PowerSpy prepared;
-  prepared.cancel_after_prepare = &cancelling;
-  Require(!prepared.StartAction(&cancelling) && prepared.preparations == 1 && prepared.exits == 0 && prepared.hibernates == 0 &&
-              !Core()->GetRunTimeSet()->m_boolSilentForShutdown,
+  prepared.cancel_after_prepare_ = &cancelling;
+  Require(!prepared.StartAction(&cancelling) && prepared.preparations_ == 1 && prepared.exits_ == 0 && prepared.hibernates_ == 0 &&
+              !Core()->GetRunTimeSet()->shutdown_in_progress_,
           "cancellation after power preparation was ignored or retained silent shutdown");
 
   const UINT modes[] = {EWX_SHUTDOWN, EWX_REBOOT, EWX_LOGOFF};
@@ -636,9 +636,9 @@ void TestPower(const std::wstring&) {
       PowerSpy power;
       power.SetOperation(operation);
       power.SetForce(force);
-      Require(power.StartAction(nullptr) && power.preparations == 1 && power.exits == 1 && power.hibernates == 0 &&
-                  power.flags == (modes[operation] | (force ? EWX_FORCE : 0)) &&
-                  power.reason == (SHTDN_REASON_MAJOR_APPLICATION | SHTDN_REASON_MINOR_OTHER | SHTDN_REASON_FLAG_PLANNED),
+      Require(power.StartAction(nullptr) && power.preparations_ == 1 && power.exits_ == 1 && power.hibernates_ == 0 &&
+                  power.flags_ == (modes[operation] | (force ? EWX_FORCE : 0)) &&
+                  power.reason_ == (SHTDN_REASON_MAJOR_APPLICATION | SHTDN_REASON_MINOR_OTHER | SHTDN_REASON_FLAG_PLANNED),
               "shutdown/reboot/logoff/force/reason dispatch");
     }
   }
@@ -647,27 +647,27 @@ void TestPower(const std::wstring&) {
     PowerSpy power;
     power.SetHibernate(TRUE);
     power.SetForce(force);
-    Require(power.StartAction(nullptr) && power.preparations == 1 && power.exits == 0 && power.hibernates == 1 && power.forced == force,
+    Require(power.StartAction(nullptr) && power.preparations_ == 1 && power.exits_ == 0 && power.hibernates_ == 1 && power.forced_ == force,
             "hibernate dispatch/force");
   }
   Scenario();
   PowerSpy unprepared;
-  unprepared.ready = FALSE;
-  Require(!unprepared.StartAction(nullptr) && unprepared.preparations == 1 && unprepared.exits == 0 && unprepared.hibernates == 0,
+  unprepared.ready_ = FALSE;
+  Require(!unprepared.StartAction(nullptr) && unprepared.preparations_ == 1 && unprepared.exits_ == 0 && unprepared.hibernates_ == 0,
           "power request ran after preparation failed");
   for (BOOL hibernate : {FALSE, TRUE}) {
     Scenario();
     PowerSpy failed;
     failed.SetHibernate(hibernate);
-    failed.succeed = FALSE;
-    Require(!failed.StartAction(nullptr) && !Core()->GetRunTimeSet()->m_boolSilentForShutdown && failed.exits + failed.hibernates == 1,
+    failed.succeed_ = FALSE;
+    Require(!failed.StartAction(nullptr) && !Core()->GetRunTimeSet()->shutdown_in_progress_ && failed.exits_ + failed.hibernates_ == 1,
             "power API failure did not restore shutdown-silent state");
   }
   for (UINT operation : {UINT(3), std::numeric_limits<UINT>::max()}) {
     Scenario();
     PowerSpy invalid;
     invalid.SetOperation(operation);
-    Require(!invalid.StartAction(nullptr) && invalid.preparations == 0 && invalid.exits == 0 && invalid.hibernates == 0,
+    Require(!invalid.StartAction(nullptr) && invalid.preparations_ == 0 && invalid.exits_ == 0 && invalid.hibernates_ == 0,
             "invalid power operation reached a backend");
   }
 }
@@ -675,20 +675,20 @@ void TestPower(const std::wstring&) {
 
 void RunActionTests() {
   struct SettingsRestore {
-    BOOL calculate_sizes = Core()->GetSystemSet()->checkFoldersSize;
+    BOOL calculate_sizes = Core()->GetSystemSet()->check_folders_size_;
 
     ~SettingsRestore() {
-      Core()->GetSystemSet()->checkFoldersSize = calculate_sizes;
+      Core()->GetSystemSet()->check_folders_size_ = calculate_sizes;
     }
   } restore;
 
-  Core()->GetSystemSet()->checkFoldersSize = FALSE;
+  Core()->GetSystemSet()->check_folders_size_ = FALSE;
   scenarios = 0;
   action_name = "registry";
   const auto root = test_support::UniqueDirectory(L"actions");
 
   struct ActionCase {
-    TYPE_ENTRY type;
+    EntryType type;
     const char* name;
     void (*run)(const std::wstring&);
   };
@@ -705,7 +705,7 @@ void RunActionTests() {
   ActionsContainer factory;
   size_t discovered = 0;
   for (int id = 0; id <= 0xFF; ++id) {
-    std::unique_ptr<Entry> entry(factory.GetNew(static_cast<TYPE_ENTRY>(id)));
+    std::unique_ptr<Entry> entry(factory.GetNew(static_cast<EntryType>(id)));
     if (!entry)
       continue;
     Require(dynamic_cast<Action*>(entry.get()) != nullptr && std::any_of(std::begin(cases),

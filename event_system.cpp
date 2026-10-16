@@ -10,32 +10,32 @@ static char THIS_FILE[] = __FILE__;
 #endif
 
 EventSystem::EventSystem() : Event(TYPE_EVENT_SYSTEM) {
-  m_uintEvent = 0;
-  info = itemName;
-  readOnly = TRUE;
+  event_ = 0;
+  info_ = item_name_;
+  read_only_ = TRUE;
 }
 
 EventSystem::~EventSystem() {
 }
 
-LPENTRY EventSystem::GetNewCopy() {
-  LPEVENTSYSTEM entryPtr = new EventSystem;
-  *entryPtr = *this;
-  return entryPtr;
+EntryPointer EventSystem::GetNewCopy() {
+  EventSystemPointer entry = new EventSystem;
+  *entry = *this;
+  return entry;
 }
 
-BOOL EventSystem::Check(const EVENT_DATA&, EVENT_RESULT& triggerResult) {
+BOOL EventSystem::Check(const EventData&, EventResult& trigger_result) {
   BOOL result = FALSE;
   if (result) {
-    FillResult(triggerResult);
+    FillResult(trigger_result);
   }
   return result;
 }
 
-void EventSystem::SetEvent(const UINT l_uintEvent) {
-  m_uintEvent = l_uintEvent;
+void EventSystem::SetEvent(const UINT event) {
+  event_ = event;
 }
 
 UINT EventSystem::GetEvent() {
-  return m_uintEvent;
+  return event_;
 }

@@ -60,24 +60,24 @@ void Check(bool value, const char* message) {
 class Event {
  public:
 
-  Event() : name(L"Local\\BackUpTimeCoordinatorTest-" + Wide(NewId())), handle(CreateEventW(nullptr, TRUE, FALSE, name.c_str())) {
-    Check(handle && GetLastError() != ERROR_ALREADY_EXISTS, "exclusive event");
+  Event() : name_(L"Local\\BackUpTimeCoordinatorTest-" + Wide(NewId())), handle_(CreateEventW(nullptr, TRUE, FALSE, name_.c_str())) {
+    Check(handle_ && GetLastError() != ERROR_ALREADY_EXISTS, "exclusive event");
   }
 
   ~Event() {
-    CloseHandle(handle);
+    CloseHandle(handle_);
   }
 
   void Set() {
-    Check(SetEvent(handle) != FALSE, "signal event");
+    Check(SetEvent(handle_) != FALSE, "signal event");
   }
 
   bool Wait(DWORD timeout = 5000) const {
-    return WaitForSingleObject(handle, timeout) == WAIT_OBJECT_0;
+    return WaitForSingleObject(handle_, timeout) == WAIT_OBJECT_0;
   }
 
-  std::wstring name;
-  HANDLE handle;
+  std::wstring name_;
+  HANDLE handle_;
 };
 
 class Fixture {
@@ -87,16 +87,16 @@ class Fixture {
     wchar_t full[MAX_PATH] = {};
     const auto relative = L"..\\..\\tests\\coordinator-" + Wide(NewId());
     Check(GetFullPathNameW(relative.c_str(), MAX_PATH, full, nullptr) > 0, "fixture absolute path");
-    path = full;
-    Check(CreateDirectoryW(path.c_str(), nullptr) != FALSE, "exclusive disposable directory");
+    path_ = full;
+    Check(CreateDirectoryW(path_.c_str(), nullptr) != FALSE, "exclusive disposable directory");
   }
 
   ~Fixture() {
     std::error_code error;
-    std::filesystem::remove_all(path, error);
+    std::filesystem::remove_all(path_, error);
   }
 
-  std::wstring path;
+  std::wstring path_;
 };
 
 void Write(const std::wstring& path, const std::string& bytes) {
@@ -177,10 +177,10 @@ class TestClock : public Clock {
  public:
 
   int64_t Minute() override {
-    return minute;
+    return minute_;
   }
 
-  int64_t minute = 30000000;
+  int64_t minute_ = 30000000;
 };
 
 struct Control {
@@ -243,33 +243,33 @@ class Host : public WorkerHost {
  public:
 
   bool Ready(const std::string& sid) override {
-    return blocked.count(sid) == 0;
+    return blocked_.count(sid) == 0;
   }
 
   std::unique_ptr<Worker> Prepare(const JobRecord& job, const std::wstring& path) override {
     Check(!path.empty(), "explicit shared lease path");
-    if (reject)
+    if (reject_)
       return {};
     auto control = std::make_shared<Control>();
     control->record = job;
-    control->start_ok = start_ok;
-    control->on_start = on_start;
-    controls.push_back(control);
+    control->start_ok = start_ok_;
+    control->on_start = on_start_;
+    controls_.push_back(control);
     return std::make_unique<TestWorker>(control);
   }
 
-  std::set<std::string> blocked;
-  std::vector<std::shared_ptr<Control>> controls;
-  std::function<void()> on_start;
-  bool reject = false, start_ok = true;
+  std::set<std::string> blocked_;
+  std::vector<std::shared_ptr<Control>> controls_;
+  std::function<void()> on_start_;
+  bool reject_ = false, start_ok_ = true;
 
   std::unique_ptr<Worker> Recover(const JobRecord& job, const std::wstring& path) override {
-    if (recover)
-      return recover(job, path);
+    if (recover_)
+      return recover_(job, path);
     return {};  // This test host has no processes surviving its own destruction.
   }
 
-  std::function<std::unique_ptr<Worker>(const JobRecord&, const std::wstring&)> recover;
+  std::function<std::unique_ptr<Worker>(const JobRecord&, const std::wstring&)> recover_;
 };
 
 class Store : public CoordinatorStore {
@@ -278,20 +278,20 @@ class Store : public CoordinatorStore {
   explicit Store(const std::wstring& path, file_ops::Observer observer = {}) : CoordinatorStore(path, std::move(observer)) {
   }
 
-  int failure = 0;
-  size_t writes = 0;
+  int failure_ = 0;
+  size_t writes_ = 0;
 
  protected:
 
   BOOL Write(HANDLE file, const void* bytes, DWORD size, DWORD* written) override {
-    ++writes;
-    if (failure == 1) {
+    ++writes_;
+    if (failure_ == 1) {
       SetLastError(ERROR_DISK_FULL);
       return FALSE;
     }
-    if (failure == 4)
+    if (failure_ == 4)
       size = std::min<DWORD>(size, 7);
-    if (failure == 5) {
+    if (failure_ == 5) {
       *written = 0;
       return TRUE;
     }
@@ -299,7 +299,7 @@ class Store : public CoordinatorStore {
   }
 
   BOOL Flush(HANDLE file) override {
-    if (failure == 2) {
+    if (failure_ == 2) {
       SetLastError(ERROR_WRITE_FAULT);
       return FALSE;
     }
@@ -308,7 +308,7 @@ class Store : public CoordinatorStore {
 
   BOOL Close(HANDLE file) noexcept override {
     const BOOL closed = CoordinatorStore::Close(file);
-    if (failure == 3) {
+    if (failure_ == 3) {
       SetLastError(ERROR_WRITE_FAULT);
       return FALSE;
     }
@@ -418,14 +418,14 @@ void TestCodecAndStore() {
   value.get<Object>()["pending"] = Value(Array{Value(true)});
   Check(!LoadState(value.serialize(), &loaded), "typed decoder rejects wrong nested type without assertions");
   {
-    Store store(fixture.path);
+    Store store(fixture.path_);
     CoordinatorState empty;
     Check(store.Open(&empty) && empty.sequence == 0 && store.Commit(state).success, "new durable store");
-    Store second(fixture.path);
+    Store second(fixture.path_);
     Check(!second.Open(&empty), "exclusive coordinator instance lock");
-    const auto before = Read(fixture.path + L"\\state\\coordinator.json");
+    const auto before = Read(fixture.path_ + L"\\state\\coordinator.json");
     for (int failure = 1; failure <= 3; ++failure) {
-      store.failure = failure;
+      store.failure_ = failure;
       state.sequence = 2;
       const auto result = store.Commit(state);
       const auto diagnostic = file_ops::GetFailureDiagnostic();
@@ -434,32 +434,32 @@ void TestCodecAndStore() {
                 std::wstring(diagnostic.stage) ==
                     (failure == 1 ? L"coordinator_write" : (failure == 2 ? L"coordinator_flush" : L"coordinator_close")),
             "storage native stage/error survive checked close and owned cleanup");
-      Check(!result.success && !result.committed && Read(fixture.path + L"\\state\\coordinator.json") == before,
+      Check(!result.success && !result.committed && Read(fixture.path_ + L"\\state\\coordinator.json") == before,
             "write/flush/close fault preserves complete prior envelope");
     }
-    store.failure = 5;
-    Check(!store.Commit(state).success && Read(fixture.path + L"\\state\\coordinator.json") == before,
+    store.failure_ = 5;
+    Check(!store.Commit(state).success && Read(fixture.path_ + L"\\state\\coordinator.json") == before,
           "zero-byte successful write fails without publication");
-    store.failure = 4;
-    store.writes = 0;
-    Check(store.Commit(state).success && store.writes > 1 && Disk(fixture.path).sequence == 2,
+    store.failure_ = 4;
+    store.writes_ = 0;
+    Check(store.Commit(state).success && store.writes_ > 1 && Disk(fixture.path_).sequence == 2,
           "short writes complete the whole bounded envelope before publication");
   }
   {
-    Store reopened(fixture.path);
+    Store reopened(fixture.path_);
     Check(reopened.Open(&loaded) && loaded.sequence == 2, "reopen durable sequence");
   }
-  Write(fixture.path + L"\\state\\coordinator.json", "corrupt");
-  Store corrupt(fixture.path);
-  Check(!corrupt.Open(&loaded) && !corrupt.Commit(state).success && Read(fixture.path + L"\\state\\coordinator.json") == "corrupt",
+  Write(fixture.path_ + L"\\state\\coordinator.json", "corrupt");
+  Store corrupt(fixture.path_);
+  Check(!corrupt.Open(&loaded) && !corrupt.Commit(state).success && Read(fixture.path_ + L"\\state\\coordinator.json") == "corrupt",
         "corrupt store fails closed without overwriting evidence");
   for (const wchar_t* name : {L"coordinator.lock", L"file-actions.lease", L"state\\coordinator.json"}) {
     Fixture aliases;
-    Check(CreateDirectoryW((aliases.path + L"\\state").c_str(), nullptr) != FALSE, "alias state directory");
-    const auto victim = aliases.path + L"\\victim";
+    Check(CreateDirectoryW((aliases.path_ + L"\\state").c_str(), nullptr) != FALSE, "alias state directory");
+    const auto victim = aliases.path_ + L"\\victim";
     Write(victim, json);
-    Check(CreateHardLinkW((aliases.path + L"\\" + name).c_str(), victim.c_str(), nullptr) != FALSE, "control/state hardlink fixture");
-    Store aliased(aliases.path);
+    Check(CreateHardLinkW((aliases.path_ + L"\\" + name).c_str(), victim.c_str(), nullptr) != FALSE, "control/state hardlink fixture");
+    Store aliased(aliases.path_);
     Check(!aliased.Open(&loaded) && !aliased.Commit(state).success && Read(victim) == json,
           "linked control/state files fail closed without modifying another name");
   }
@@ -471,7 +471,7 @@ void TestCodecAndStore() {
 
 void TestAdmissionAndOwnership() {
   Fixture fixture;
-  Store store(fixture.path);
+  Store store(fixture.path_);
   Host host;
   TestClock clock;
   DeviceProvider devices;
@@ -489,8 +489,8 @@ void TestAdmissionAndOwnership() {
   Check(coordinator.Run(bob, schedules[0].identity().schedule_id) == Result::not_found &&
             coordinator.Remove(bob, schedules[0].identity().schedule_id, 1) == Result::not_found,
         "foreign schedule commands do not disclose records");
-  host.on_start = [&] {
-    const auto state = Disk(fixture.path);
+  host.on_start_ = [&] {
+    const auto state = Disk(fixture.path_);
     size_t accepted = 0;
     for (const auto& pair : state.jobs)
       if (pair.second.status == JobStatus::accepted)
@@ -499,35 +499,35 @@ void TestAdmissionAndOwnership() {
     Check(coordinator.Run(admin, schedules[0].identity().schedule_id) == Result::busy,
           "callback mutation reentry rejected without lock deadlock");
   };
-  Check(coordinator.Pump() && coordinator.ActiveWorkers() == 4 && host.controls.size() == 4 && Disk(fixture.path).pending.size() == 2,
+  Check(coordinator.Pump() && coordinator.ActiveWorkers() == 4 && host.controls_.size() == 4 && Disk(fixture.path_).pending.size() == 2,
         "global four-worker cap across both owners with durable retries");
   Check(coordinator.Jobs(admin).size() == 4 && coordinator.Jobs(alice).size() == 2 && coordinator.Jobs(bob).size() == 2,
         "owner-scoped accepted history");
-  const auto first_id = host.controls[0]->record.job_id;
+  const auto first_id = host.controls_[0]->record.job_id;
   Check(coordinator.Cancel(bob, first_id) == Result::not_found, "foreign job cancellation denied");
-  host.controls[0]->finish_on_cancel = false;
-  store.failure = 1;
-  Check(coordinator.Cancel(alice, first_id) == Result::unavailable && !host.controls[0]->cancelled && coordinator.ActiveWorkers() == 4,
+  host.controls_[0]->finish_on_cancel = false;
+  store.failure_ = 1;
+  Check(coordinator.Cancel(alice, first_id) == Result::unavailable && !host.controls_[0]->cancelled && coordinator.ActiveWorkers() == 4,
         "failed cancel persistence is not acknowledged or dispatched");
-  store.failure = 0;
+  store.failure_ = 0;
   Check(coordinator.Cancel(alice, first_id) == Result::ok && coordinator.ActiveWorkers() == 4 && coordinator.Pump() &&
-            host.controls.size() == 4,
+            host.controls_.size() == 4,
         "cancellation request never releases live worker capacity");
-  Check(Disk(fixture.path).jobs.at(first_id).cancel_requested, "cancel intent is durable before acknowledgement");
-  host.controls[0]->Success();
-  Check(coordinator.Pump() && host.controls[0]->joins == 1 && coordinator.ActiveWorkers() == 4 && host.controls.size() == 5,
+  Check(Disk(fixture.path_).jobs.at(first_id).cancel_requested, "cancel intent is durable before acknowledgement");
+  host.controls_[0]->Success();
+  Check(coordinator.Pump() && host.controls_[0]->joins == 1 && coordinator.ActiveWorkers() == 4 && host.controls_.size() == 5,
         "join and durable completion precede retry slot reuse");
   auto draft = Edit(schedules[1], [](Object& fields) {
     fields["alias"] = Value(std::string("edited"));
   });
   Check(coordinator.Put(bob, draft, 1) == Result::ok && coordinator.Put(bob, draft, 1) == Result::conflict,
         "revision update and stale draft rejection");
-  Check(host.controls[1]->record.snapshot.definition().fields().at("alias").get<std::string>() == "original",
+  Check(host.controls_[1]->record.snapshot.definition().fields().at("alias").get<std::string>() == "original",
         "accepted worker snapshot survives live edits");
   Check(coordinator.Remove(bob, schedules[1].identity().schedule_id, 2) == Result::ok && coordinator.ActiveWorkers() == 4,
         "schedule removal retains its accepted worker ownership");
   Check(coordinator.Stop() && coordinator.ActiveWorkers() == 0 && !coordinator.running(), "stop cancels/joins and persists before stopped");
-  const auto state = Disk(fixture.path);
+  const auto state = Disk(fixture.path_);
   for (const auto& pair : state.jobs)
     Check(pair.second.status != JobStatus::accepted, "shutdown leaves no uncertain live intent");
   Check(coordinator.Run(admin, schedules[0].identity().schedule_id) == Result::unavailable, "stopped coordinator rejects admission");
@@ -537,51 +537,52 @@ void TestAdmissionAndOwnership() {
 void TestRetryAndOneShot() {
   for (int fault = 1; fault <= 3; ++fault) {
     Fixture fixture;
-    Store store(fixture.path);
+    Store store(fixture.path_);
     Host host;
     TestClock clock;
     DeviceProvider devices;
     Coordinator coordinator(store, host, clock, devices);
-    const auto schedule = Owned(alice, {Time(clock.minute)}, true);
+    const auto schedule = Owned(alice, {Time(clock.minute_)}, true);
     const auto id = schedule.identity().schedule_id;
     Check(coordinator.Start() && coordinator.Put(alice, schedule, 0) == Result::ok, "one-shot setup");
-    host.reject = true;
-    Check(coordinator.Pump() && Disk(fixture.path).pending.size() == 1 && host.controls.empty(), "prepare rejection retains matched event");
-    const auto before = Read(fixture.path + L"\\state\\coordinator.json");
-    host.reject = false;
-    store.failure = fault;
-    Check(!coordinator.Pump() && host.controls.size() == 1 && !host.controls[0]->started &&
-              Read(fixture.path + L"\\state\\coordinator.json") == before && coordinator.Schedules(alice).size() == 1,
+    host.reject_ = true;
+    Check(coordinator.Pump() && Disk(fixture.path_).pending.size() == 1 && host.controls_.empty(),
+          "prepare rejection retains matched event");
+    const auto before = Read(fixture.path_ + L"\\state\\coordinator.json");
+    host.reject_ = false;
+    store.failure_ = fault;
+    Check(!coordinator.Pump() && host.controls_.size() == 1 && !host.controls_[0]->started &&
+              Read(fixture.path_ + L"\\state\\coordinator.json") == before && coordinator.Schedules(alice).size() == 1,
           "unpublished intent cannot start or delete one-shot schedule");
-    store.failure = 0;
-    clock.minute += 5;
-    host.on_start = [&] {
-      const auto durable = Disk(fixture.path);
+    store.failure_ = 0;
+    clock.minute_ += 5;
+    host.on_start_ = [&] {
+      const auto durable = Disk(fixture.path_);
       Check(!durable.schedules.count(id) && durable.pending.empty() && durable.jobs.size() == 1,
             "one-shot removal, activation and accepted intent publish together");
     };
     Check(coordinator.Pump() && coordinator.ActiveWorkers() == 1 && coordinator.Schedules(alice).empty(),
           "observed rejected minute retries after clock advances");
-    Check(coordinator.Jobs(alice)[0].trigger.minute == clock.minute - 5, "accepted job retains original event minute");
+    Check(coordinator.Jobs(alice)[0].trigger.minute == clock.minute_ - 5, "accepted job retains original event minute");
     Check(coordinator.Stop(), "one-shot worker shutdown");
   }
   Fixture fixture;
-  Store store(fixture.path);
+  Store store(fixture.path_);
   Host host;
   TestClock clock;
   DeviceProvider devices;
   Coordinator coordinator(store, host, clock, devices);
-  const auto schedule = Owned(alice, {Time(clock.minute)});
+  const auto schedule = Owned(alice, {Time(clock.minute_)});
   Check(coordinator.Start() && coordinator.Put(alice, schedule, 0) == Result::ok, "retry event setup");
-  host.blocked.insert(alice.sid);
-  Check(coordinator.Pump() && Disk(fixture.path).pending.size() == 1 && coordinator.ActiveWorkers() == 0,
+  host.blocked_.insert(alice.sid);
+  Check(coordinator.Pump() && Disk(fixture.path_).pending.size() == 1 && coordinator.ActiveWorkers() == 0,
         "unavailable enrollment blocks execution without consuming trigger");
-  host.blocked.clear();
+  host.blocked_.clear();
   Check(coordinator.Pump(), "enrollment retry");
-  host.controls[0]->Success();
-  Check(coordinator.Pump() && host.controls.size() == 1, "same-minute timer cannot fire twice after completion");
-  clock.minute += 10;
-  Check(coordinator.Pump() && host.controls.size() == 1, "no implicit missed-run catch-up");
+  host.controls_[0]->Success();
+  Check(coordinator.Pump() && host.controls_.size() == 1, "same-minute timer cannot fire twice after completion");
+  clock.minute_ += 10;
+  Check(coordinator.Pump() && host.controls_.size() == 1, "no implicit missed-run catch-up");
   Check(coordinator.Stop(), "timer coordinator stopped");
   std::cout << "coordinator rejected retry/atomic one-shot transitions passed\n";
 }
@@ -592,7 +593,7 @@ void TestUncertainPublication() {
   TestClock clock;
   DeviceProvider devices;
   bool fail_after_publish = false;
-  Store store(fixture.path, [&](file_ops::Checkpoint checkpoint, const std::wstring&) {
+  Store store(fixture.path_, [&](file_ops::Checkpoint checkpoint, const std::wstring&) {
     if (fail_after_publish && checkpoint == file_ops::Checkpoint::output_published)
       throw std::runtime_error("post-commit observer fault");
   });
@@ -602,9 +603,9 @@ void TestUncertainPublication() {
             coordinator.Run(alice, schedule.identity().schedule_id) == Result::ok,
         "uncertain publication setup");
   fail_after_publish = true;
-  Check(!coordinator.Pump() && !coordinator.running() && host.controls.size() == 1 && !host.controls[0]->started,
+  Check(!coordinator.Pump() && !coordinator.running() && host.controls_.size() == 1 && !host.controls_[0]->started,
         "post-rename failure suspends admission and does not start uncertain job");
-  const auto state = Disk(fixture.path);
+  const auto state = Disk(fixture.path_);
   Check(state.schedules.empty() && state.pending.empty() && state.jobs.size() == 1 &&
             state.jobs.begin()->second.status == JobStatus::accepted,
         "committed state remains visible after publication observer failure");
@@ -614,7 +615,7 @@ void TestUncertainPublication() {
 
 void TestCoordinatorDevicesAndFaults() {
   Fixture fixture;
-  Store store(fixture.path);
+  Store store(fixture.path_);
   Host host;
   TestClock clock;
   size_t reads = 0;
@@ -630,49 +631,49 @@ void TestCoordinatorDevicesAndFaults() {
   const auto id = schedule.identity().schedule_id;
   Check(coordinator.Start() && coordinator.Put(bob, schedule, 0) == Result::ok, "device schedule setup");
   Check(devices.Post(true, DWORD{1} << 4) && coordinator.Pump(), "service-owned arrival dispatch");
-  Check(host.controls.size() == 1 && host.controls[0]->record.trigger.context.device_path == L"E:\\", "immutable worker device context");
-  Check(Disk(fixture.path).pending.empty(), "device dispatch selects only the first matching event");
-  host.controls[0]->Success();
+  Check(host.controls_.size() == 1 && host.controls_[0]->record.trigger.context.device_path == L"E:\\", "immutable worker device context");
+  Check(Disk(fixture.path_).pending.empty(), "device dispatch selects only the first matching event");
+  host.controls_[0]->Success();
   Check(coordinator.Pump(), "device completion");
-  host.reject = true;
-  Check(devices.Post(false, DWORD{1} << 4) && coordinator.Pump() && reads == 1 && Disk(fixture.path).pending.size() == 1,
+  host.reject_ = true;
+  Check(devices.Post(false, DWORD{1} << 4) && coordinator.Pump() && reads == 1 && Disk(fixture.path_).pending.size() == 1,
         "cached removal retained durably on worker rejection");
   auto edited = Edit(coordinator.Schedules(bob)[0], [&](Object& fields) {
-    fields["events"] = Value(Array{Value(Time(clock.minute + 20).Save())});
+    fields["events"] = Value(Array{Value(Time(clock.minute_ + 20).Save())});
   });
-  Check(coordinator.Put(bob, edited, 1) == Result::ok && Disk(fixture.path).pending.empty(),
+  Check(coordinator.Put(bob, edited, 1) == Result::ok && Disk(fixture.path_).pending.empty(),
         "edit discards stale revision-bound device trigger");
-  host.reject = false;
-  Check(coordinator.Pump() && host.controls.size() == 1, "stale trigger cannot start an edited schedule");
+  host.reject_ = false;
+  Check(coordinator.Pump() && host.controls_.size() == 1, "stale trigger cannot start an edited schedule");
   Check(coordinator.Run(bob, id) == Result::ok && coordinator.Pump(), "manual retry after edit");
-  host.controls[1]->Success();
-  store.failure = 1;
+  host.controls_[1]->Success();
+  store.failure_ = 1;
   Check(!coordinator.Pump() && coordinator.ActiveWorkers() == 1 &&
-            Disk(fixture.path).jobs.at(host.controls[1]->record.job_id).status == JobStatus::accepted,
+            Disk(fixture.path_).jobs.at(host.controls_[1]->record.job_id).status == JobStatus::accepted,
         "failed outcome persistence retains ownership and consumed admission slot");
-  store.failure = 0;
-  Check(coordinator.Pump() && coordinator.ActiveWorkers() == 0 && host.controls[1]->joins == 2,
+  store.failure_ = 0;
+  Check(coordinator.Pump() && coordinator.ActiveWorkers() == 0 && host.controls_[1]->joins == 2,
         "idempotent collection retries durable outcome");
-  host.start_ok = false;
+  host.start_ok_ = false;
   Check(coordinator.Run(bob, id) == Result::ok && coordinator.Pump() && coordinator.ActiveWorkers() == 0,
         "post-intent launch failure is joined and persisted");
-  Check(Disk(fixture.path).jobs.at(host.controls[2]->record.job_id).status == JobStatus::interrupted && coordinator.Pump() &&
-            host.controls.size() == 3,
+  Check(Disk(fixture.path_).jobs.at(host.controls_[2]->record.job_id).status == JobStatus::interrupted && coordinator.Pump() &&
+            host.controls_.size() == 3,
         "uncertain launch never silently retries a chain");
-  host.start_ok = true;
+  host.start_ok_ = true;
   Check(coordinator.Run(bob, id) == Result::ok && coordinator.Pump(), "malformed completion fixture");
-  host.controls.back()->Success();
-  host.controls.back()->result.actions.push_back({true});
-  const auto malformed_id = host.controls.back()->record.job_id;
-  Check(
-      coordinator.Pump() && Disk(fixture.path).jobs.at(malformed_id).result.error == ERROR_INVALID_DATA && coordinator.ActiveWorkers() == 0,
-      "malformed backend result becomes an explicit failure without corrupting durable state");
-  host.start_ok = true;
+  host.controls_.back()->Success();
+  host.controls_.back()->result.actions.push_back({true});
+  const auto malformed_id = host.controls_.back()->record.job_id;
+  Check(coordinator.Pump() && Disk(fixture.path_).jobs.at(malformed_id).result.error == ERROR_INVALID_DATA &&
+            coordinator.ActiveWorkers() == 0,
+        "malformed backend result becomes an explicit failure without corrupting durable state");
+  host.start_ok_ = true;
   Check(coordinator.Run(bob, id) == Result::ok && coordinator.Pump(), "shutdown failure fixture");
-  store.failure = 2;
-  Check(!coordinator.Stop() && !coordinator.running() && host.controls.back()->cancelled && host.controls.back()->joins == 1,
+  store.failure_ = 2;
+  Check(!coordinator.Stop() && !coordinator.running() && host.controls_.back()->cancelled && host.controls_.back()->joins == 1,
         "shutdown joins workers but cannot report success before state is flushed");
-  store.failure = 0;
+  store.failure_ = 0;
   Check(coordinator.Stop() && coordinator.ActiveWorkers() == 0, "shutdown can finish after storage recovers");
   std::cout << "coordinator device context/edit/launch/outcome/shutdown faults passed\n";
 }
@@ -747,15 +748,15 @@ class EngineHost : public WorkerHost {
   }
 
   std::unique_ptr<Worker> Prepare(const JobRecord& job, const std::wstring& lease) override {
-    return MakeEngineWorker(job, lease, std::make_unique<ProbeRuntime>(entered, release, lease, effects));
+    return MakeEngineWorker(job, lease, std::make_unique<ProbeRuntime>(entered_, release_, lease, effects_));
   }
 
   std::unique_ptr<Worker> Recover(const JobRecord&, const std::wstring&) override {
     return {};
   }
 
-  Event entered, release;
-  std::atomic<size_t> effects{0};
+  Event entered_, release_;
+  std::atomic<size_t> effects_{0};
 };
 
 void Drain(Coordinator& coordinator) {
@@ -769,10 +770,10 @@ void Drain(Coordinator& coordinator) {
 
 void TestEngineIntegration() {
   Fixture fixture;
-  const auto source = fixture.path + L"\\source", target = fixture.path + L"\\target";
+  const auto source = fixture.path_ + L"\\source", target = fixture.path_ + L"\\target";
   Check(CreateDirectoryW(source.c_str(), nullptr) != FALSE, "engine source fixture");
   Write(source + L"\\data", "authoritative bytes");
-  Store store(fixture.path);
+  Store store(fixture.path_);
   EngineHost host;
   TestClock clock;
   DeviceProvider devices;
@@ -780,7 +781,7 @@ void TestEngineIntegration() {
   const auto schedule = Owned(alice, {}, false, {Copy(source, target), Action(Kind::execute)});
   const auto id = schedule.identity().schedule_id;
   Check(coordinator.Start() && coordinator.Put(alice, schedule, 0) == Result::ok && coordinator.Run(alice, id) == Result::ok &&
-            coordinator.Pump() && host.entered.Wait(),
+            coordinator.Pump() && host.entered_.Wait(),
         "production engine worker stages under coordinator ownership");
   auto json = coordinator.Schedules(alice)[0].Save();
   auto& actions = json.at("definition").get<Object>().at("actions").get<Array>();
@@ -791,15 +792,15 @@ void TestEngineIntegration() {
   domain::OwnedSchedule draft;
   Check(domain::OwnedSchedule::Load(json, &draft) && coordinator.Put(alice, draft, 1) == Result::ok,
         "editor can persist while another thread owns native file lease/guards");
-  host.release.Set();
+  host.release_.Set();
   Drain(coordinator);
   const auto current = coordinator.Schedules(alice)[0];
   const auto& copied = current.definition().children("actions")[1];
   Check(current.identity().revision == 2 && copied.kind() == Kind::copy && copied.fields().at("copy_verify_contents").get<bool>() &&
             copied.fields().at("time_of_last_backup").get<int64_t>() == (int64_t{0x01dc0000} << 32) &&
-            current.action_ids()[1] == schedule.action_ids()[0] && host.effects == 1 && Read(target + L"\\data") == "authoritative bytes",
+            current.action_ids()[1] == schedule.action_ids()[0] && host.effects_ == 1 && Read(target + L"\\data") == "authoritative bytes",
         "successful stable-ID progress persists after reorder without losing edited options");
-  Check(Disk(fixture.path).jobs.begin()->second.status == JobStatus::succeeded, "actual engine result durable after join");
+  Check(Disk(fixture.path_).jobs.begin()->second.status == JobStatus::succeeded, "actual engine result durable after join");
   auto forged = Edit(current, [](Object& fields) {
     auto& copy = fields.at("actions").get<Array>()[1].get<Object>();
     copy["time_of_last_backup"] = copy["time_of_last_full_backup"] = Value(int64_t{0});
@@ -811,7 +812,7 @@ void TestEngineIntegration() {
             coordinator.Schedules(alice)[0].definition().children("actions")[1].fields().at("backups_since_full_source").get<int64_t>() !=
                 999,
         "configuration draft cannot replace authoritative progress");
-  const auto waiting = Owned(bob, {}, false, {Copy(source, fixture.path + L"\\never-created"), Action(Kind::power)});
+  const auto waiting = Owned(bob, {}, false, {Copy(source, fixture.path_ + L"\\never-created"), Action(Kind::power)});
   Check(coordinator.Put(bob, waiting, 0) == Result::ok && coordinator.Run(bob, waiting.identity().schedule_id) == Result::ok,
         "queued native lease fixture");
 
@@ -831,7 +832,7 @@ void TestEngineIntegration() {
       job_id = job.job_id;
   Check(!job_id.empty() && coordinator.Cancel(bob, job_id) == Result::ok, "queued worker cancellation");
   Drain(coordinator);
-  Check(!std::filesystem::exists(fixture.path + L"\\never-created") && host.effects == 1 &&
+  Check(!std::filesystem::exists(fixture.path_ + L"\\never-created") && host.effects_ == 1 &&
             coordinator.Jobs(bob)[0].status == JobStatus::cancelled,
         "cancelled lease wait has no file effects, power or progress advancement");
   held.reset();
@@ -848,19 +849,19 @@ void TestBoundedBackpressure() {
   for (size_t i = 0; i < kMaximumPending; ++i)
     state.pending.push_back({schedule.identity().schedule_id, 1, 0, static_cast<int64_t>(i + 1), {}});
   {
-    Store seed(fixture.path);
+    Store seed(fixture.path_);
     CoordinatorState empty;
     Check(seed.Open(&empty) && seed.Commit(state).success, "bounded backlog seed");
   }
-  Store store(fixture.path);
+  Store store(fixture.path_);
   Host host;
   TestClock clock;
   DeviceProvider devices;
   Coordinator coordinator(store, host, clock, devices);
   Check(coordinator.Start() && !coordinator.Pump() && coordinator.ActiveWorkers() == 1 &&
-            Disk(fixture.path).pending.size() == kMaximumPending - 1,
+            Disk(fixture.path_).pending.size() == kMaximumPending - 1,
         "capture backpressure reports failure while already durable work still drains");
-  Check(host.controls[0]->record.trigger.minute == 1, "oldest observed trigger retains ownership under full backlog");
+  Check(host.controls_[0]->record.trigger.minute == 1, "oldest observed trigger retains ownership under full backlog");
   Check(coordinator.Stop(), "bounded backlog shutdown");
   Fixture history;
   const auto old = Owned(alice), next = Owned(bob);
@@ -881,11 +882,11 @@ void TestBoundedBackpressure() {
   Check(!SaveState(full, &too_large), "job count ceiling rejects oversized state before serialization");
   full.jobs.erase(terminal.job_id);
   {
-    Store seed(history.path);
+    Store seed(history.path_);
     CoordinatorState empty;
     Check(seed.Open(&empty) && seed.Commit(full).success, "full history seed");
   }
-  Store history_store(history.path);
+  Store history_store(history.path_);
   Host history_host;
   TestClock history_clock;
   DeviceProvider history_devices;
@@ -944,10 +945,10 @@ class Token : public engine::Cancellation {
  public:
 
   bool IsCancelled() const override {
-    return cancel && WaitForSingleObject(cancel, 0) == WAIT_OBJECT_0;
+    return cancel_ && WaitForSingleObject(cancel_, 0) == WAIT_OBJECT_0;
   }
 
-  HANDLE cancel = nullptr;
+  HANDLE cancel_ = nullptr;
 };
 
 int ChildLease(int argc, wchar_t** argv) {
@@ -958,7 +959,7 @@ int ChildLease(int argc, wchar_t** argv) {
   file_ops::FileHandle ready(OpenEventW(EVENT_MODIFY_STATE, FALSE, argv[4]));
   file_ops::FileHandle release(OpenEventW(SYNCHRONIZE, FALSE, argv[5]));
   file_ops::FileHandle cancel(OpenEventW(SYNCHRONIZE, FALSE, argv[6]));
-  token.cancel = cancel.get();
+  token.cancel_ = cancel.get();
   Check(acquired.get() && ready.get() && release.get() && cancel.get(), "child events open");
   Check(SetEvent(ready.get()) != FALSE, "child ready");
   auto lease = CrossProcessFileLease::Acquire(std::wstring(argv[2]) + L"\\file-actions.lease", token);
@@ -1019,22 +1020,23 @@ void TestProcessCrash() {
     state.schedules.emplace(schedule.identity().schedule_id, ScheduleState{schedule, {}});
     state.pending.push_back({schedule.identity().schedule_id, 1, -1, 30000000, {}});
     {
-      Store store(fixture.path);
+      Store store(fixture.path_);
       CoordinatorState empty;
       Check(store.Open(&empty) && store.Commit(state).success, "crash seed");
     }
-    Process child({L"--crash", fixture.path, after ? L"after" : L"before"});
+    Process child({L"--crash", fixture.path_, after ? L"after" : L"before"});
     Check(child.Join() == 73, "child died at requested durable boundary");
-    const auto disk = Disk(fixture.path);
+    const auto disk = Disk(fixture.path_);
     Check(after ? (disk.jobs.size() == 1 && disk.schedules.empty() && disk.pending.empty())
                 : (disk.jobs.empty() && disk.schedules.size() == 1 && disk.pending.size() == 1),
           "crash sees one complete activation/intent envelope");
-    Store reopened(fixture.path);
+    Store reopened(fixture.path_);
     Host host;
     TestClock clock;
     DeviceProvider devices;
     Coordinator recovered(reopened, host, clock, devices);
-    Check(recovered.Start() && host.controls.empty() && recovered.ActiveWorkers() == 0, "recovery never silently starts a destructive job");
+    Check(recovered.Start() && host.controls_.empty() && recovered.ActiveWorkers() == 0,
+          "recovery never silently starts a destructive job");
     const auto jobs = recovered.Jobs(alice);
     Check(after ? (jobs.size() == 1 && jobs[0].status == JobStatus::interrupted && jobs[0].result.error == ERROR_PROCESS_ABORTED)
                 : jobs.empty(),
@@ -1046,21 +1048,21 @@ void TestProcessCrash() {
 
 void TestProcessLease() {
   Fixture fixture;
-  Store store(fixture.path);
+  Store store(fixture.path_);
   CoordinatorState state;
   Check(store.Open(&state), "lease control files");
   Event first_acquired, first_ready, first_release, first_cancel;
-  Process first({L"--lease", fixture.path, first_acquired.name, first_ready.name, first_release.name, first_cancel.name});
+  Process first({L"--lease", fixture.path_, first_acquired.name_, first_ready.name_, first_release.name_, first_cancel.name_});
   Check(first_ready.Wait() && first_acquired.Wait(), "first synthetic-owner worker holds lease");
   state.sequence = 1;
   Check(store.Commit(state).success, "durable state remains writable while a worker pins and holds the lease");
   Event second_acquired, second_ready, second_release, second_cancel;
-  Process second({L"--lease", fixture.path, second_acquired.name, second_ready.name, second_release.name, second_cancel.name});
+  Process second({L"--lease", fixture.path_, second_acquired.name_, second_ready.name_, second_release.name_, second_cancel.name_});
   Check(second_ready.Wait() && !second_acquired.Wait(100), "other process cannot enter while lease is held");
   second_cancel.Set();
   Check(second.Join() == 74 && !second_acquired.Wait(0), "queued process cancels without acquiring or changing first grant");
   Event third_acquired, third_ready, third_release, third_cancel;
-  Process third({L"--lease", fixture.path, third_acquired.name, third_ready.name, third_release.name, third_cancel.name});
+  Process third({L"--lease", fixture.path_, third_acquired.name_, third_ready.name_, third_release.name_, third_cancel.name_});
   Check(third_ready.Wait() && !third_acquired.Wait(100), "cancelled wait did not release a live owner's lease");
   first.Kill();
   Check(third_acquired.Wait(), "kernel lease becomes available after verified owner termination");
@@ -1068,13 +1070,13 @@ void TestProcessLease() {
   Check(third.Join() == 0, "lease successor graceful exit");
   std::vector<std::unique_ptr<Process>> children;
   for (size_t i = 0; i < 4; ++i)
-    children.push_back(std::make_unique<Process>(std::vector<std::wstring>{L"--stress", fixture.path}));
+    children.push_back(std::make_unique<Process>(std::vector<std::wstring>{L"--stress", fixture.path_}));
   for (auto& child : children)
     Check(child->Join() == 0, "cross-process lease stress has no overlapping critical sections");
   Token cancelled;
   Event cancel;
   cancel.Set();
-  cancelled.cancel = cancel.handle;
+  cancelled.cancel_ = cancel.handle_;
   Check(!CrossProcessFileLease::Acquire(store.lease_path(), cancelled) && GetLastError() == ERROR_CANCELLED,
         "pre-cancelled native lease has no grant");
   std::cout << "coordinator cross-process lease/cancellation/termination stress passed\n";
@@ -1091,12 +1093,12 @@ void TestSurvivingWorkerRecovery() {
   state.sequence = 1;
   state.jobs.emplace(job.job_id, job);
   {
-    Store seed(fixture.path);
+    Store seed(fixture.path_);
     CoordinatorState empty;
     Check(seed.Open(&empty) && seed.Commit(state).success, "surviving worker seed");
   }
   Event acquired, ready, release, cancel;
-  Process process({L"--lease", fixture.path, acquired.name, ready.name, release.name, cancel.name});
+  Process process({L"--lease", fixture.path_, acquired.name_, ready.name_, release.name_, cancel.name_});
   Check(ready.Wait() && acquired.Wait(), "worker survives previous coordinator");
   bool joined = false;
 
@@ -1131,20 +1133,20 @@ void TestSurvivingWorkerRecovery() {
   };
 
   {
-    Store store(fixture.path, [&](file_ops::Checkpoint point, const std::wstring&) {
+    Store store(fixture.path_, [&](file_ops::Checkpoint point, const std::wstring&) {
       if (point == file_ops::Checkpoint::output_published)
         Check(joined, "recovery commits interrupted state only after actual process termination");
     });
     Host host;
     TestClock clock;
     DeviceProvider devices;
-    host.recover = [&](const JobRecord& record, const std::wstring& lease) {
+    host.recover_ = [&](const JobRecord& record, const std::wstring& lease) {
       Check(record.job_id == job.job_id && record.snapshot.identity().owner_sid == bob.sid && !lease.empty(),
             "owner/job bound recovery request");
       return std::make_unique<Survivor>(process, joined);
     };
     Coordinator coordinator(store, host, clock, devices);
-    Check(coordinator.Start() && joined && coordinator.ActiveWorkers() == 0 && host.controls.empty() &&
+    Check(coordinator.Start() && joined && coordinator.ActiveWorkers() == 0 && host.controls_.empty() &&
               coordinator.Jobs(bob)[0].status == JobStatus::interrupted,
           "startup reconciles surviving worker before new admission");
     Check(coordinator.Stop(), "reconciled coordinator stop");
@@ -1152,21 +1154,21 @@ void TestSurvivingWorkerRecovery() {
   // Unknown identity/liveness cannot be treated as an absent worker.
   state.sequence = 3;
   {
-    Store seed(fixture.path);
+    Store seed(fixture.path_);
     CoordinatorState loaded;
     Check(seed.Open(&loaded) && seed.Commit(state).success, "unknown recovery seed");
   }
   {
-    Store store(fixture.path);
+    Store store(fixture.path_);
     Host host;
     TestClock clock;
     DeviceProvider devices;
-    host.recover = [](const JobRecord&, const std::wstring&) -> std::unique_ptr<Worker> {
+    host.recover_ = [](const JobRecord&, const std::wstring&) -> std::unique_ptr<Worker> {
       throw std::runtime_error("unverified owner worker");
     };
     Coordinator coordinator(store, host, clock, devices);
-    Check(!coordinator.Start() && !coordinator.running() && Disk(fixture.path).jobs.at(job.job_id).status == JobStatus::accepted &&
-              host.controls.empty(),
+    Check(!coordinator.Start() && !coordinator.running() && Disk(fixture.path_).jobs.at(job.job_id).status == JobStatus::accepted &&
+              host.controls_.empty(),
           "unknown survivor fails startup closed and retains uncertain intent");
   }
   std::cout << "coordinator surviving-worker reconciliation passed\n";

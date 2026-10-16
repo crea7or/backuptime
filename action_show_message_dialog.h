@@ -9,13 +9,13 @@ class ActionShowMessageDialog : public ActionDialog {
 
  public:
 
-  ActionShowMessageDialog(LPACTIONSHOWMESSAGE lp_ceAction, CWnd* pParent = NULL);  // standard constructor
+  ActionShowMessageDialog(ActionShowMessagePointer action, CWnd* parent_window = NULL);  // standard constructor
 
   // Dialog Data
   //{{AFX_DATA( ActionShowMessageDialog )
   enum { IDD = IDD_11_ACTION_SHOWMESSAGE };
 
-  CButtonST m_ctrlButtonHelp11;
+  CButtonST button_help11_;
   //}}AFX_DATA
 
 
@@ -25,20 +25,20 @@ class ActionShowMessageDialog : public ActionDialog {
 
  protected:
 
-  virtual void DoDataExchange(CDataExchange* pDX);  // DDX/DDV support
-                                                    //}}AFX_VIRTUAL
+  void DoDataExchange(CDataExchange* data_exchange) override;  // DDX/DDV support
+                                                               //}}AFX_VIRTUAL
 
   // Implementation
 
  protected:
 
-  LPACTIONSHOWMESSAGE mp_ceAction;
+  ActionShowMessagePointer action_;
 
   // Generated message map functions
   //{{AFX_MSG( ActionShowMessageDialog )
-  virtual void OnOK();
-  virtual BOOL OnInitDialog();
-  afx_msg void OnButtonHelp();
+  void OnOK() override;
+  BOOL OnInitDialog() override;
+  afx_msg void OnButtonHelp() override;
   //}}AFX_MSG
   DECLARE_MESSAGE_MAP()
 };

@@ -3,7 +3,7 @@
 
 #include "folder_dynamic.h"
 
-enum class CUSTOM_FOLDER_TYPE : uint8_t {
+enum class CustomFolderType : uint8_t {
   ENVIRONMENT = 0,
   REGISTRY = 1,
   EVENT_RESULT = 2,
@@ -13,30 +13,30 @@ class FolderCustom : public FolderDynamic {
  public:
 
   FolderCustom();
-  virtual ~FolderCustom();
+  ~FolderCustom() override;
 
-  virtual LPENTRY GetNewCopy();
-  virtual LPCWSTR GetAlias();
+  EntryPointer GetNewCopy() override;
+  LPCWSTR GetAlias() override;
 
   CString MakePreview(
-      CUSTOM_FOLDER_TYPE customType, LPCWSTR descriptionPtr, LPCWSTR configurationPtr, BYTE hkeyValue, EVENT_RESULT* eventResultPtr = NULL);
-  virtual BOOL Edit(DWORD l_dwordValue = 0);
-  virtual int GetImage();
-  CUSTOM_FOLDER_TYPE GetCustomType() const;
-  void SetCustomType(const CUSTOM_FOLDER_TYPE type);
+      CustomFolderType custom_type, LPCWSTR description, LPCWSTR configuration, BYTE hkey_value, EventResult* event_result = NULL);
+  BOOL Edit(DWORD value = 0) override;
+  int GetImage() override;
+  CustomFolderType GetCustomType() const;
+  void SetCustomType(const CustomFolderType type);
   BYTE GetHkey() const;
-  void SetHkey(BYTE l_byteHkey);
+  void SetHkey(BYTE hkey);
 
-  void SetEventData(const EVENT_RESULT& value);
+  void SetEventData(const EventResult& value);
 
-  virtual bool Save(picojson::object& entryObject);
-  virtual bool Load(picojson::object& entryObject);
+  bool Save(picojson::object& entry_object) override;
+  bool Load(picojson::object& entry_object) override;
 
  protected:
 
-  EVENT_RESULT eventResult;
-  CUSTOM_FOLDER_TYPE customType;
-  BYTE m_byteHkey;
+  EventResult event_result_;
+  CustomFolderType custom_type_;
+  BYTE hkey_;
 };
 
-typedef FolderCustom* LPFOLDERCUSTOM;
+using FolderCustomPointer = FolderCustom*;

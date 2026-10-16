@@ -21,7 +21,7 @@ class CompactTime {
   uint32_t GetHour() const;
   void SetHour(const uint32_t hour);
   uint32_t GetDayOfWeek() const;
-  void SetDayOfWeek(const uint32_t dayOfWeek);
+  void SetDayOfWeek(const uint32_t day_of_week);
   uint32_t GetDay() const;
   void SetDay(const uint32_t day);
   uint32_t GetMonth() const;
@@ -52,5 +52,5 @@ class CompactTime {
   bool IsEmpty() const;
   bool IsValid() const;
 
-  uint64_t data;
+  uint64_t data_;
 };

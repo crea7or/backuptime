@@ -10,17 +10,17 @@
 #include "Common/Types.h"
 
 struct CDirItem {
-  UInt64 Size;
-  FILETIME CTime;
-  FILETIME ATime;
-  FILETIME MTime;
-  UString Name;
-  UString FullPath;
-  UInt32 Attrib;
-  BY_HANDLE_FILE_INFORMATION Identity;
+  UInt64 size;
+  FILETIME c_time;
+  FILETIME a_time;
+  FILETIME m_time;
+  UString name;
+  UString full_path;
+  UInt32 attrib;
+  BY_HANDLE_FILE_INFORMATION identity;
 
   bool isDir() const {
-    return (Attrib & FILE_ATTRIBUTE_DIRECTORY) != 0;
+    return (attrib & FILE_ATTRIBUTE_DIRECTORY) != 0;
   }
 };
 struct IOutStream;
@@ -35,19 +35,19 @@ class CE7Zip {
   CE7Zip();
   virtual ~CE7Zip();
 
-  BOOL AddFileToArchive(LPCWSTR lp_wstrFileName, LPCWSTR lp_wstrFullPath);
-  BOOL CloseArhive(LPCWSTR lp_wstrArchiveName, LPCWSTR library_path = L"7z.dll");
+  BOOL AddFileToArchive(LPCWSTR wstr_file_name, LPCWSTR wstr_full_path);
+  BOOL CloseArhive(LPCWSTR wstr_archive_name, LPCWSTR library_path = L"7z.dll");
 
   int GetFileCount() const {
-    return dirItems.Size();
+    return dir_items_.Size();
   }
 
   LPCWSTR GetArchiveName() {
-    return m_csName.c_str();
+    return name_.c_str();
   }
 
-  void SetArchiveName(LPCWSTR lp_strName) {
-    m_csName = lp_strName;
+  void SetArchiveName(LPCWSTR name) {
+    name_ = name;
   }
 
   void SetDestinationGuard(ItemRoot* guards) {
@@ -79,12 +79,12 @@ class CE7Zip {
     return cancelled_ && cancelled_();
   }
 
-  std::wstring m_csName;
-  CObjectVector<CDirItem> dirItems;
+  std::wstring name_;
+  CObjectVector<CDirItem> dir_items_;
   ItemRoot* destination_guards_ = nullptr;  // Observer owned by the active action.
   std::function<bool()> cancelled_;
   mutable std::mutex failure_mutex_;
   file_ops::FailureDiagnostic failure_ = {};
 };
 
-typedef CE7Zip* LP7ZIP;
+using ArchivePointer = CE7Zip*;

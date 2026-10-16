@@ -82,16 +82,16 @@ void TestFixtureIsolation(const std::wstring& root) {
 class InterfaceSettings : public CESettingsInterface {
  public:
 
-  int calls = 0;
-  BOOL requested = FALSE;
-  BOOL succeed = TRUE;
+  int calls_ = 0;
+  BOOL requested_ = FALSE;
+  BOOL succeed_ = TRUE;
 
  protected:
 
   BOOL SetStartupRegistration(BOOL enabled) override {
-    ++calls;
-    requested = enabled;
-    return succeed;
+    ++calls_;
+    requested_ = enabled;
+    return succeed_;
   }
 };
 
@@ -99,90 +99,91 @@ void TestSettings(const std::wstring& root) {
   Profile profile(root + L"\\settings.ini");
   Scenario();
   CESettingsSystem system;
-  Require(system.LoadSettings() && !system.checkFoldersSize && system.entriesInLog == 2048 && system.beepOnErrors &&
-              !system.beepOnSpeaker && !system.includeCopiedFilesInLog,
+  Require(system.LoadSettings() && !system.check_folders_size_ && system.entries_in_log_ == 2048 && system.beep_on_errors_ &&
+              !system.beep_on_speaker_ && !system.include_copied_files_in_log_,
           "system defaults");
-  system.checkFoldersSize = TRUE;
-  system.entriesInLog = 7000;
-  system.beepOnErrors = FALSE;
-  system.beepOnSpeaker = TRUE;
-  system.includeCopiedFilesInLog = TRUE;
-  system.m_csUpdateSavePath = L"C:\\update \u0416\\download.exe";
-  system.m_dwordCheckedTime = MAXDWORD;
-  system.m_dwordCheckedBuild = 123456;
+  system.check_folders_size_ = TRUE;
+  system.entries_in_log_ = 7000;
+  system.beep_on_errors_ = FALSE;
+  system.beep_on_speaker_ = TRUE;
+  system.include_copied_files_in_log_ = TRUE;
+  system.update_save_path_ = L"C:\\update \u0416\\download.exe";
+  system.checked_time_ = MAXDWORD;
+  system.checked_build_ = 123456;
   Require(system.SaveSettings(), "system save");
   Scenario();
   CESettingsSystem restored;
-  Require(restored.LoadSettings() && restored.checkFoldersSize && restored.entriesInLog == 7000 && !restored.beepOnErrors &&
-              restored.beepOnSpeaker && restored.includeCopiedFilesInLog && restored.m_csUpdateSavePath == system.m_csUpdateSavePath &&
-              restored.m_dwordCheckedTime == MAXDWORD && restored.m_dwordCheckedBuild == 123456,
+  Require(restored.LoadSettings() && restored.check_folders_size_ && restored.entries_in_log_ == 7000 && !restored.beep_on_errors_ &&
+              restored.beep_on_speaker_ && restored.include_copied_files_in_log_ &&
+              restored.update_save_path_ == system.update_save_path_ && restored.checked_time_ == MAXDWORD &&
+              restored.checked_build_ == 123456,
           "system persisted fields");
   Scenario();
   Require(AfxGetApp()->WriteProfileInt(L"System Settings", L"entriesInLog", 1048901), "log limit profile fixture");
-  Require(restored.LoadSettings() && restored.entriesInLog == 1048900, "log limit upper bound");
+  Require(restored.LoadSettings() && restored.entries_in_log_ == 1048900, "log limit upper bound");
 
   InterfaceSettings ui_settings;
   Scenario();
-  Require(ui_settings.LoadSettings() && ui_settings.listCtrlGrid && ui_settings.runMinimized && ui_settings.startAtBoot &&
-              ui_settings.systemTrayIcon && !ui_settings.askBeforeExit && ui_settings.checkForUpdates,
+  Require(ui_settings.LoadSettings() && ui_settings.list_grid_ && ui_settings.run_minimized_ && ui_settings.start_at_boot_ &&
+              ui_settings.system_tray_icon_ && !ui_settings.ask_before_exit_ && ui_settings.check_for_updates_,
           "interface defaults");
-  ui_settings.m_csLanguage = L"Russian \u0416";
-  ui_settings.listCtrlGrid = FALSE;
-  ui_settings.runMinimized = FALSE;
-  ui_settings.startAtBoot = FALSE;
-  ui_settings.systemTrayIcon = FALSE;
-  ui_settings.askBeforeExit = TRUE;
-  ui_settings.checkForUpdates = FALSE;
-  Require(ui_settings.SaveSettings() && ui_settings.calls == 1 && !ui_settings.requested, "interface disable autorun decision");
+  ui_settings.language_ = L"Russian \u0416";
+  ui_settings.list_grid_ = FALSE;
+  ui_settings.run_minimized_ = FALSE;
+  ui_settings.start_at_boot_ = FALSE;
+  ui_settings.system_tray_icon_ = FALSE;
+  ui_settings.ask_before_exit_ = TRUE;
+  ui_settings.check_for_updates_ = FALSE;
+  Require(ui_settings.SaveSettings() && ui_settings.calls_ == 1 && !ui_settings.requested_, "interface disable autorun decision");
   Scenario();
   InterfaceSettings loaded;
-  Require(loaded.LoadSettings() && loaded.m_csLanguage == ui_settings.m_csLanguage && !loaded.listCtrlGrid && !loaded.runMinimized &&
-              !loaded.startAtBoot && !loaded.systemTrayIcon && loaded.askBeforeExit && !loaded.checkForUpdates,
+  Require(loaded.LoadSettings() && loaded.language_ == ui_settings.language_ && !loaded.list_grid_ && !loaded.run_minimized_ &&
+              !loaded.start_at_boot_ && !loaded.system_tray_icon_ && loaded.ask_before_exit_ && !loaded.check_for_updates_,
           "interface persisted fields");
   Scenario();
-  ui_settings.startAtBoot = TRUE;
-  ui_settings.succeed = FALSE;
-  Require(!ui_settings.SaveSettings() && ui_settings.calls == 2 && ui_settings.requested, "autorun failure ignored");
-  Require(loaded.LoadSettings() && loaded.startAtBoot, "autorun failure skipped unrelated profile settings");
+  ui_settings.start_at_boot_ = TRUE;
+  ui_settings.succeed_ = FALSE;
+  Require(!ui_settings.SaveSettings() && ui_settings.calls_ == 2 && ui_settings.requested_, "autorun failure ignored");
+  Require(loaded.LoadSettings() && loaded.start_at_boot_, "autorun failure skipped unrelated profile settings");
 
-  using Member = WINDOW_SETTINGS CESettingsWindows::*;
-  const Member members[] = {&CESettingsWindows::m_stMainWindow,
-                            &CESettingsWindows::m_stAddEntrys,
-                            &CESettingsWindows::m_stSchedulerEditor,
-                            &CESettingsWindows::m_stActionCopyEditor,
-                            &CESettingsWindows::sync_editor,
-                            &CESettingsWindows::m_stAction7ZipEditor,
-                            &CESettingsWindows::m_stActionDeleteEditor,
-                            &CESettingsWindows::m_stFolderEditor,
-                            &CESettingsWindows::m_stMessageEditor,
-                            &CESettingsWindows::m_stFolderDynamicEditor,
-                            &CESettingsWindows::m_stFolderCustomEditor,
-                            &CESettingsWindows::m_stFtpSelectDlg};
+  using Member = WindowPlacement CESettingsWindows::*;
+  const Member members[] = {&CESettingsWindows::main_window_,
+                            &CESettingsWindows::add_entries_,
+                            &CESettingsWindows::scheduler_editor_,
+                            &CESettingsWindows::action_copy_editor_,
+                            &CESettingsWindows::sync_editor_,
+                            &CESettingsWindows::action7_zip_editor_,
+                            &CESettingsWindows::action_delete_editor_,
+                            &CESettingsWindows::folder_editor_,
+                            &CESettingsWindows::message_editor_,
+                            &CESettingsWindows::folder_dynamic_editor_,
+                            &CESettingsWindows::folder_custom_editor_,
+                            &CESettingsWindows::ftp_select_dlg_};
   CESettingsWindows windows;
   for (size_t index = 0; index < _countof(members); ++index) {
     auto& value = windows.*members[index];
-    Require(value.m_byteValid == 0, "window default not empty");
-    value.m_intXpos = static_cast<int>(index) - 4;
-    value.m_intYpos = 100;
-    value.m_intXwidth = 640;
-    value.m_intYheight = 480;
-    value.m_byteValid = TRUE;
-    value.m_byteIsMaximized = static_cast<BYTE>(index % 2);
+    Require(value.valid == 0, "window default not empty");
+    value.x = static_cast<int>(index) - 4;
+    value.y = 100;
+    value.width = 640;
+    value.height = 480;
+    value.valid = TRUE;
+    value.is_maximized = static_cast<BYTE>(index % 2);
   }
   Require(windows.SaveSettings(), "window save");
   CESettingsWindows window_copy;
   Require(window_copy.LoadSettings(), "window load");
   for (const auto member : members) {
     Scenario();
-    Require(memcmp(&(windows.*member), &(window_copy.*member), sizeof(WINDOW_SETTINGS)) == 0, "window setting round trip");
+    Require(memcmp(&(windows.*member), &(window_copy.*member), sizeof(WindowPlacement)) == 0, "window setting round trip");
   }
-  for (const auto bytes : {UINT(1), static_cast<UINT>(sizeof(WINDOW_SETTINGS) - 1), static_cast<UINT>(sizeof(WINDOW_SETTINGS) + 1)}) {
+  for (const auto bytes : {UINT(1), static_cast<UINT>(sizeof(WindowPlacement) - 1), static_cast<UINT>(sizeof(WindowPlacement) + 1)}) {
     Scenario();
-    BYTE buffer[sizeof(WINDOW_SETTINGS) + 1] = {};
+    BYTE buffer[sizeof(WindowPlacement) + 1] = {};
     buffer[0] = 99;
     Require(AfxGetApp()->WriteProfileBinary(L"Windows Settings", L"m_stMainWindow", buffer, bytes), "malformed window fixture");
-    WINDOW_SETTINGS original = {};
-    original.m_intXpos = 42;
+    WindowPlacement original = {};
+    original.x = 42;
     auto target = original;
     Require(!CEHelper::GetProfileBinary(L"Windows Settings", L"m_stMainWindow", reinterpret_cast<LPBYTE>(&target), sizeof(target)) &&
                 memcmp(&target, &original, sizeof(target)) == 0,
@@ -195,7 +196,7 @@ void TestMessages() {
   for (int icon = 0; icon < 7; ++icon) {
     Scenario();
     Message message(L"message \u0416\r\n\u4f60\u597d");
-    message.SetIcon(static_cast<TYPE_MESSAGE_ICON>(icon));
+    message.SetIcon(static_cast<MessageIconType>(icon));
     message.SetListItem(42);
     picojson::object object;
     Require(message.Save(object), "message save");
@@ -242,7 +243,7 @@ void TestMessages() {
   messages.AutoAdd(&list);
   Require(list.GetItemCount() == 2, "auto append duplicated clean log");
   Scenario();
-  Core()->GetSystemSet()->entriesInLog = 1;
+  Core()->GetSystemSet()->entries_in_log_ = 1;
   messages.CleanUp(&list);
   Require(messages.GetEntriesCount() == 1 && list.GetItemCount() == 1 &&
               std::wstring(messages.GetEntry(0)->GetDescription()) == L"second" && messages.GetEntry(0)->GetListItem() == 0,
@@ -263,18 +264,20 @@ void TestLanguagePresentation() {
   std::vector<CString> names;
   Require(languages.GetNames(&names) && names.size() >= 2 && languages.ActivateLanguage(L"english"), "language list/activation");
   CString english;
-  Require(languages.GetString(0x80, TYPE_ACTION_COPY, &english) && !english.IsEmpty(), "English action caption");
+  Require(languages.GetString(LNG_GROUP_ENTRY_NAMES, TYPE_ACTION_COPY, &english) && !english.IsEmpty(), "English action caption");
   CString after_missing;
-  Require(!languages.ActivateLanguage(L"nonexistent") && languages.GetString(0x80, TYPE_ACTION_COPY, &after_missing) &&
+  Require(!languages.ActivateLanguage(L"nonexistent") && languages.GetString(LNG_GROUP_ENTRY_NAMES, TYPE_ACTION_COPY, &after_missing) &&
               after_missing == english,
           "missing language damaged active catalog");
   Require(languages.ActivateLanguage(L"Russian"), "Russian activation");
   CString russian;
-  Require(languages.GetString(0x80, TYPE_ACTION_COPY, &russian) && russian != english, "language switch retained English caption");
+  Require(languages.GetString(LNG_GROUP_ENTRY_NAMES, TYPE_ACTION_COPY, &russian) && russian != english,
+          "language switch retained English caption");
   Require(languages.ActivateLanguage(L"English"), "restore local language");
   Scenario();
   CMenu menu;
-  Require(menu.CreatePopupMenu() && languages.GetMenu(0xF3, &menu) && menu.GetMenuItemCount() == 9, "localized folder menu count");
+  Require(menu.CreatePopupMenu() && languages.GetMenu(LNG_GROUP_FOLDER_MENU, &menu) && menu.GetMenuItemCount() == 9,
+          "localized folder menu count");
   const wchar_t* captions[] = {L"Add Folder",
                                L"Add Custom Folder",
                                L"Add Dynamic Folder",
@@ -300,7 +303,8 @@ void TestLanguagePresentation() {
   CComboBox combo;
   Require(combo.Create(WS_CHILD | CBS_DROPDOWNLIST, CRect(0, 0, 150, 100), &host, IDC_TEST_LANGUAGE_COMBO), "language combo");
   std::vector<CString> values;
-  Require(languages.GetArray(0x89, &values) && languages.GetCombobox(0x89, &combo) && combo.GetCount() == static_cast<int>(values.size()),
+  Require(languages.GetArray(LNG_GROUP_FULL_BACKUP_UNITS, &values) && languages.GetCombobox(LNG_GROUP_FULL_BACKUP_UNITS, &combo) &&
+              combo.GetCount() == static_cast<int>(values.size()),
           "localized combo order/count");
   const wchar_t* intervals[] = {L"Backups", L"Minutes", L"Hours", L"Days"};
   Require(combo.GetCount() == static_cast<int>(_countof(intervals)), "localized interval catalog size");
@@ -375,7 +379,7 @@ void TestNativeReportBridge() {
   using backup::engine::EventCode;
   using backup::engine::Report;
   backup::ui::DrainNativeReports(Core());
-  Core()->GetSystemSet()->entriesInLog = 10000;
+  Core()->GetSystemSet()->entries_in_log_ = 10000;
   CoreObject local;
   Require(local.GetLanguage()->GetLanguagesList() && local.GetLanguage()->ActivateLanguage(L"English"),
           "report presentation language fixture");
@@ -423,12 +427,12 @@ void TestNativeReportBridge() {
     backup::ui::DrainNativeReports(&local);
     CString format, expected, size;
     const BYTE id = code == EventCode::copy_summary ? 0x31 : (code == EventCode::archive_summary ? 0x32 : 0x34);
-    local.GetLanguage()->GetString(0, id, &format);
+    local.GetLanguage()->GetString(LNG_GROUP_MESSAGE, id, &format);
     expected.Format(format.GetString(), L"summary fixture", DWORD64{17}, DWORD64{23});
     CEHelper::MakeBytesSizeString(&size, 1024);
     expected += L" " + size;
     if (code == EventCode::archive_summary) {
-      local.GetLanguage()->GetString(0, 0x33, &format);
+      local.GetLanguage()->GetString(LNG_MESSAGE_ARCHIVE_SIZE, &format);
       CEHelper::MakeBytesSizeString(&size, 2048);
       CString archive_size;
       archive_size.Format(format.GetString(), size.GetString());
@@ -450,21 +454,24 @@ void TestNativeReportBridge() {
   Require(log->GetEntriesCount() == count + 4097 &&
               std::wstring(log->GetEntry(count)->GetDescription()).find(L"queue overflowed") != std::wstring::npos,
           "bounded queue lost overflow evidence or exceeded its ceiling");
-  backup::ui::ConfigureNativeReports(Core()->GetSystemSet()->includeCopiedFilesInLog != FALSE);
+  backup::ui::ConfigureNativeReports(Core()->GetSystemSet()->include_copied_files_in_log_ != FALSE);
 }
 
 void RunServiceTests() {
+  static_assert(sizeof(WindowPlacement) == 52, "persisted window placement layout changed");
+  static_assert(sizeof(BitFlags) == sizeof(DWORD), "persisted filter flags layout changed");
+
   struct Restore {
-    BOOL beep = Core()->GetSystemSet()->beepOnErrors;
-    BOOL limit = Core()->GetSystemSet()->entriesInLog;
+    BOOL beep = Core()->GetSystemSet()->beep_on_errors_;
+    BOOL limit = Core()->GetSystemSet()->entries_in_log_;
 
     ~Restore() {
-      Core()->GetSystemSet()->beepOnErrors = beep;
-      Core()->GetSystemSet()->entriesInLog = limit;
+      Core()->GetSystemSet()->beep_on_errors_ = beep;
+      Core()->GetSystemSet()->entries_in_log_ = limit;
     }
   } restore;
 
-  Core()->GetSystemSet()->beepOnErrors = FALSE;
+  Core()->GetSystemSet()->beep_on_errors_ = FALSE;
   scenarios = 0;
   const auto root = test_support::UniqueDirectory(L"services");
   TestFixtureIsolation(root);

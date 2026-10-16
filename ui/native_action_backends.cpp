@@ -11,7 +11,7 @@ BOOL ActionPower::PreparePowerAction() {
   if (!Core()->SaveSettings()) {
     return FALSE;
   }
-  Core()->GetRunTimeSet()->m_boolSilentForShutdown = TRUE;
+  Core()->GetRunTimeSet()->shutdown_in_progress_ = TRUE;
   return TRUE;
 }
 
@@ -34,7 +34,7 @@ BOOL ActionPower::RequestHibernate(BOOL force) {
 }
 
 HINSTANCE ActionExecute::LaunchProcess() {
-  return ShellExecute(nullptr, L"open", info, m_csArguments.c_str(), nullptr, SW_SHOWNORMAL);
+  return ShellExecute(nullptr, L"open", info_, arguments_.c_str(), nullptr, SW_SHOWNORMAL);
 }
 
 BOOL ActionPlaySound::PlayFile(LPCWSTR path, DWORD flags) {
@@ -42,9 +42,9 @@ BOOL ActionPlaySound::PlayFile(LPCWSTR path, DWORD flags) {
 }
 
 void ActionShowMessage::RequestMainWindow() {
-  CWnd* mfcWndPtr = AfxGetMainWnd();
-  if (mfcWndPtr && ::IsWindow(mfcWndPtr->GetSafeHwnd()))
-    PostMessage(mfcWndPtr->GetSafeHwnd(), MSG_SHOWWINDOW, 0, 0);
+  CWnd* mfc_wnd = AfxGetMainWnd();
+  if (mfc_wnd && ::IsWindow(mfc_wnd->GetSafeHwnd()))
+    PostMessage(mfc_wnd->GetSafeHwnd(), MSG_SHOWWINDOW, 0, 0);
 }
 
 int ActionShowMessage::DisplayMessage(LPCWSTR text) {
@@ -52,5 +52,5 @@ int ActionShowMessage::DisplayMessage(LPCWSTR text) {
 }
 
 void ActionPower::RestorePowerAction() {
-  Core()->GetRunTimeSet()->m_boolSilentForShutdown = FALSE;
+  Core()->GetRunTimeSet()->shutdown_in_progress_ = FALSE;
 }

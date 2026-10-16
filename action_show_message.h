@@ -7,12 +7,12 @@ class ActionShowMessage : public Action {
  public:
 
   ActionShowMessage();
-  virtual ~ActionShowMessage();
+  ~ActionShowMessage() override;
 
-  LPENTRY GetNewCopy();
+  EntryPointer GetNewCopy() override;
 
-  BOOL StartAction(const Job*);
-  BOOL Edit(DWORD);
+  BOOL StartAction(const Job*) override;
+  BOOL Edit(DWORD) override;
 
  protected:
 
@@ -20,4 +20,4 @@ class ActionShowMessage : public Action {
   virtual int DisplayMessage(LPCWSTR text);
 };
 
-typedef ActionShowMessage* LPACTIONSHOWMESSAGE;
+using ActionShowMessagePointer = ActionShowMessage*;

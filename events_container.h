@@ -10,14 +10,14 @@ class EventsContainer : public AbstractContainer {
  public:
 
   EventsContainer();
-  virtual ~EventsContainer();
+  ~EventsContainer() override;
 
-  BOOL Check(const EVENT_DATA& eventData, EVENT_RESULT& triggerResult, Event** matched = nullptr, CompactTime* previous = nullptr);
+  BOOL Check(const EventData& event_data, EventResult& trigger_result, Event** matched = nullptr, CompactTime* previous = nullptr);
 
-  virtual void SetColumnsWidth(LPELISTCTRL, int = 0);
-  void AddListCtrlColumns(CEListCtrl* listCtrlPtr, const BOOL twoColumns = TRUE);
+  void SetColumnsWidth(CEListCtrlPointer, int = 0) override;
+  void AddListCtrlColumns(CEListCtrl* list_ctrl, const BOOL two_columns = TRUE) override;
 
-  virtual LPENTRY GetNew(const TYPE_ENTRY);
+  EntryPointer GetNew(const EntryType) override;
 };
 
-typedef EventsContainer* LPEVENTSCONTAINER;
+using EventsContainerPointer = EventsContainer*;

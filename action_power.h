@@ -7,39 +7,39 @@ class ActionPower : public Action {
  public:
 
   ActionPower();
-  virtual ~ActionPower();
+  ~ActionPower() override;
 
-  LPENTRY GetNewCopy();
+  EntryPointer GetNewCopy() override;
 
-  virtual BOOL StartAction(const Job*);
-  virtual BOOL Edit(DWORD);
+  BOOL StartAction(const Job*) override;
+  BOOL Edit(DWORD) override;
 
   BOOL IsHibernate() {
-    return m_boolHibernate;
+    return hibernate_;
   };
 
   BOOL IsForce() {
-    return m_boolForce;
+    return force_;
   };
 
   UINT GetOperation() {
-    return m_uintOperation;
+    return operation_;
   };
 
-  void SetHibernate(BOOL l_boolHibernate) {
-    m_boolHibernate = l_boolHibernate;
+  void SetHibernate(BOOL hibernate) {
+    hibernate_ = hibernate;
   };
 
-  void SetForce(BOOL l_boolForce) {
-    m_boolForce = l_boolForce;
+  void SetForce(BOOL force) {
+    force_ = force;
   };
 
-  void SetOperation(UINT l_uintOperation) {
-    m_uintOperation = l_uintOperation;
+  void SetOperation(UINT operation) {
+    operation_ = operation;
   };
 
-  virtual bool Save(picojson::object& entryObject);
-  virtual bool Load(picojson::object& entryObject);
+  bool Save(picojson::object& entry_object) override;
+  bool Load(picojson::object& entry_object) override;
 
  protected:
 
@@ -48,9 +48,9 @@ class ActionPower : public Action {
   virtual BOOL RequestExit(UINT flags, DWORD reason);
   virtual BOOL RequestHibernate(BOOL force);
 
-  BOOL m_boolHibernate;
-  BOOL m_boolForce;
-  UINT m_uintOperation;
+  BOOL hibernate_;
+  BOOL force_;
+  UINT operation_;
 };
 
-typedef ActionPower* LPACTIONPOWER;
+using ActionPowerPointer = ActionPower*;

@@ -6,6 +6,6 @@ class CEError {
 
   CEError();
   virtual ~CEError();
-  void ShowError(DWORD l_dwordError = 0xFFFFFFFF);
-  void GetErrorString(LPSTRING lp_csString);
+  void ShowError(DWORD error = 0xFFFFFFFF);
+  void GetErrorString(StringPointer text_output);
 };

@@ -17,8 +17,8 @@ static char THIS_FILE[] = __FILE__;
 #endif
 
 CEListCtrl::CEListCtrl() {
-  m_boolShowed = FALSE;
-  m_boolAllowAutoResize = TRUE;
+  shown_ = FALSE;
+  allow_auto_resize_ = TRUE;
   CtrlSetContainer(NULL);
 }
 
@@ -27,39 +27,39 @@ CEListCtrl::~CEListCtrl() {
 
 BEGIN_MESSAGE_MAP(CEListCtrl, CListCtrl)
 //{{AFX_MSG_MAP( CEListCtrl )
-ON_NOTIFY_REFLECT(LVN_GETDISPINFO, OnGetdispinfo)
+ON_NOTIFY_REFLECT(LVN_GETDISPINFO, &CEListCtrl::OnGetdispinfo)
 ON_WM_SIZE()
 ON_WM_WINDOWPOSCHANGING()
 ON_WM_WINDOWPOSCHANGED()
 //}}AFX_MSG_MAP
 END_MESSAGE_MAP()
 
-BOOL CEListCtrl::CtrlMoveUpItem(const LPENTRY itemPtr) {
+BOOL CEListCtrl::CtrlMoveUpItem(const EntryPointer item) {
   BOOL result = FALSE;
 
 
-  LPENTRY entryPtrUp;
-  int l_intItemId = itemPtr->GetListItem();
-  if (l_intItemId > 0) {
-    entryPtrUp = reinterpret_cast<LPENTRY>(GetItemData(l_intItemId - 1));
-    entryPtrUp->SetListItem(l_intItemId);
-    itemPtr->SetListItem(l_intItemId - 1);
+  EntryPointer entry_ptr_up;
+  int item_id = item->GetListItem();
+  if (item_id > 0) {
+    entry_ptr_up = reinterpret_cast<EntryPointer>(GetItemData(item_id - 1));
+    entry_ptr_up->SetListItem(item_id);
+    item->SetListItem(item_id - 1);
 
-    LVITEM l_stListItem;
-    memset(&l_stListItem, 0, sizeof(LVITEM));
-    l_stListItem.mask = LVIF_PARAM | LVIF_TEXT | LVIF_IMAGE | LVIF_STATE;
-    l_stListItem.iImage = I_IMAGECALLBACK;
-    l_stListItem.pszText = LPSTR_TEXTCALLBACK;
-    l_stListItem.lParam = LPARAM(itemPtr);
-    l_stListItem.iItem = itemPtr->GetListItem();
-    l_stListItem.state = LVIS_SELECTED | LVIS_FOCUSED;
-    l_stListItem.stateMask = LVIS_SELECTED | LVIS_FOCUSED;
-    SetItem(&l_stListItem);
-    l_stListItem.lParam = LPARAM(entryPtrUp);
-    l_stListItem.iItem = entryPtrUp->GetListItem();
-    l_stListItem.state = 0;
-    SetItem(&l_stListItem);
-    SetSelectionMark(itemPtr->GetListItem());
+    LVITEM list_item;
+    memset(&list_item, 0, sizeof(LVITEM));
+    list_item.mask = LVIF_PARAM | LVIF_TEXT | LVIF_IMAGE | LVIF_STATE;
+    list_item.iImage = I_IMAGECALLBACK;
+    list_item.pszText = LPSTR_TEXTCALLBACK;
+    list_item.lParam = LPARAM(item);
+    list_item.iItem = item->GetListItem();
+    list_item.state = LVIS_SELECTED | LVIS_FOCUSED;
+    list_item.stateMask = LVIS_SELECTED | LVIS_FOCUSED;
+    SetItem(&list_item);
+    list_item.lParam = LPARAM(entry_ptr_up);
+    list_item.iItem = entry_ptr_up->GetListItem();
+    list_item.state = 0;
+    SetItem(&list_item);
+    SetSelectionMark(item->GetListItem());
     result = TRUE;
   }
 
@@ -70,33 +70,33 @@ BOOL CEListCtrl::CtrlMoveUpItem(const LPENTRY itemPtr) {
 void CEListCtrl::MakeLastVisible() {
 
 
-  int l_intCount = GetItemCount();
-  if (l_intCount > 0) {
-    EnsureVisible(l_intCount - 1, FALSE);
+  int count = GetItemCount();
+  if (count > 0) {
+    EnsureVisible(count - 1, FALSE);
   }
 }
 
-BOOL CEListCtrl::CtrlAddItem(const LPENTRY itemPtr) {
+BOOL CEListCtrl::CtrlAddItem(const EntryPointer item) {
   BOOL result = FALSE;
 
 
-  LVITEM l_stListItem;
-  memset(&l_stListItem, 0, sizeof(LVITEM));
+  LVITEM list_item;
+  memset(&list_item, 0, sizeof(LVITEM));
 
-  l_stListItem.mask = LVIF_PARAM | LVIF_TEXT | LVIF_IMAGE;
-  l_stListItem.iImage = I_IMAGECALLBACK;
-  l_stListItem.pszText = LPSTR_TEXTCALLBACK;
-  l_stListItem.lParam = LPARAM(itemPtr);
-  l_stListItem.iItem = GetItemCount();
+  list_item.mask = LVIF_PARAM | LVIF_TEXT | LVIF_IMAGE;
+  list_item.iImage = I_IMAGECALLBACK;
+  list_item.pszText = LPSTR_TEXTCALLBACK;
+  list_item.lParam = LPARAM(item);
+  list_item.iItem = GetItemCount();
 
-  int l_intItem = InsertItem(&l_stListItem);
-  if (l_intItem != -1) {
-    if (Entry::IsValid(itemPtr)) {
-      itemPtr->SetListItem(l_intItem);
+  int item_index = InsertItem(&list_item);
+  if (item_index != -1) {
+    if (Entry::IsValid(item)) {
+      item->SetListItem(item_index);
       CheckColumnsWidth();
       result = TRUE;
     } else {
-      DeleteItem(l_intItem);
+      DeleteItem(item_index);
       // TRACE( "Not valid pointer for adding\n\r" );
     }
   }
@@ -104,13 +104,13 @@ BOOL CEListCtrl::CtrlAddItem(const LPENTRY itemPtr) {
   return result;
 }
 
-BOOL CEListCtrl::CtrlDeleteItem(const LPENTRY itemPtr) {
-  int l_intItem;
+BOOL CEListCtrl::CtrlDeleteItem(const EntryPointer item) {
+  int item_index;
   BOOL result = FALSE;
 
-  l_intItem = FindByData(reinterpret_cast<DWORD_PTR>(itemPtr));
-  if (l_intItem != -1) {
-    DeleteItem(l_intItem);
+  item_index = FindByData(reinterpret_cast<DWORD_PTR>(item));
+  if (item_index != -1) {
+    DeleteItem(item_index);
     result = TRUE;
   }
 
@@ -121,12 +121,12 @@ BOOL CEListCtrl::CtrlDeleteItem(const LPENTRY itemPtr) {
 int CEListCtrl::FindByData(const DWORD_PTR lParam) {
   //	int l_intItem = -1, l_intCounter;
 
-  LVFINDINFO l_stFindItem;
-  memset(&l_stFindItem, 0, sizeof(l_stFindItem));
-  l_stFindItem.flags = LVFI_PARAM;
-  l_stFindItem.lParam = LPARAM(lParam);
+  LVFINDINFO find_item;
+  memset(&find_item, 0, sizeof(find_item));
+  find_item.flags = LVFI_PARAM;
+  find_item.lParam = LPARAM(lParam);
 
-  int l_intItem = FindItem(&l_stFindItem);
+  int item_index = FindItem(&find_item);
 
 
   /*
@@ -144,7 +144,7 @@ int CEListCtrl::FindByData(const DWORD_PTR lParam) {
   */
 
 
-  return l_intItem;
+  return item_index;
 }
 
 BOOL CEListCtrl::DeleteAllItems() {
@@ -162,15 +162,15 @@ BOOL CEListCtrl::DeleteAllItems() {
   return result;
 }
 
-BOOL CEListCtrl::DeleteItem(int nItem) {
-  if (nItem < 0 || nItem >= GetItemCount())
+BOOL CEListCtrl::DeleteItem(int n_item) {
+  if (n_item < 0 || n_item >= GetItemCount())
     return FALSE;
-  auto* removed = reinterpret_cast<Entry*>(GetItemData(nItem));
-  const BOOL result = CListCtrl::DeleteItem(nItem);
+  auto* removed = reinterpret_cast<Entry*>(GetItemData(n_item));
+  const BOOL result = CListCtrl::DeleteItem(n_item);
   if (result) {
     if (Entry::IsValid(removed))
       removed->SetListItem(-1);
-    for (int index = nItem; index < GetItemCount(); ++index) {
+    for (int index = n_item; index < GetItemCount(); ++index) {
       auto* entry = reinterpret_cast<Entry*>(GetItemData(index));
       if (Entry::IsValid(entry))
         entry->SetListItem(index);
@@ -180,76 +180,76 @@ BOOL CEListCtrl::DeleteItem(int nItem) {
   return result;
 }
 
-void CEListCtrl::OnGetdispinfo(NMHDR* pNMHDR, LRESULT* pResult) {
-  LV_DISPINFO* pLVDispInfo = (LV_DISPINFO*)pNMHDR;
+void CEListCtrl::OnGetdispinfo(NMHDR* notification, LRESULT* result) {
+  LV_DISPINFO* p_lv_disp_info = (LV_DISPINFO*)notification;
 
-  LVITEM* pItem = &pLVDispInfo->item;
-  LPENTRY entryPtr = reinterpret_cast<LPENTRY>(pItem->lParam);
-  if (Entry::IsValid(entryPtr)) {
-    entryPtr->GetListDispInfo(pItem);
+  LVITEM* p_item = &p_lv_disp_info->item;
+  EntryPointer entry = reinterpret_cast<EntryPointer>(p_item->lParam);
+  if (Entry::IsValid(entry)) {
+    entry->GetListDispInfo(p_item);
   } else {
-    DeleteItem(pItem->iItem);
+    DeleteItem(p_item->iItem);
     //		TRACE( "Not valid pointer for displaying\n\r" );
   }
 
-  *pResult = 0;
+  *result = 0;
 }
 
-void CEListCtrl::SubclassList(UINT l_uintID, CWnd* lp_cWnd) {
-  SubclassDlgItem(l_uintID, lp_cWnd);
+void CEListCtrl::SubclassList(UINT control_id, CWnd* c_wnd) {
+  SubclassDlgItem(control_id, c_wnd);
 }
 
-int CEListCtrl::GetSelectedItem(int& l_intSelected) {
-  int l_intCount;
-  l_intSelected = -1;
-  l_intCount = GetSelectedCount();
-  if (l_intCount == 1) {
-    l_intSelected = GetNextItem(l_intSelected, LVNI_SELECTED);
+int CEListCtrl::GetSelectedItem(int& selected) {
+  int count;
+  selected = -1;
+  count = GetSelectedCount();
+  if (count == 1) {
+    selected = GetNextItem(selected, LVNI_SELECTED);
   }
-  return l_intCount;
+  return count;
 }
 
-void CEListCtrl::OnSize(UINT nType, int cx, int cy) {
-  CListCtrl::OnSize(nType, cx, cy);
+void CEListCtrl::OnSize(UINT n_type, int cx, int cy) {
+  CListCtrl::OnSize(n_type, cx, cy);
 }
 
 int CEListCtrl::GetColumnsSize() {
 
 
-  int l_intSize = 0;
-  int l_intCount = GetColumnsCount();
-  if (l_intCount > 0) {
-    for (int cnt = 0; cnt < l_intCount; cnt++) {
-      l_intSize += GetColumnWidth(cnt);
+  int size = 0;
+  int count = GetColumnsCount();
+  if (count > 0) {
+    for (int cnt = 0; cnt < count; cnt++) {
+      size += GetColumnWidth(cnt);
     }
   }
 
 
-  return l_intSize;
+  return size;
 }
 
 int CEListCtrl::GetColumnsCount() {
 
 
-  int l_intColumns = 0;
-  CHeaderCtrl* lp_mfcListHeader = GetHeaderCtrl();
-  if (!lp_mfcListHeader) {
+  int columns = 0;
+  CHeaderCtrl* list_header = GetHeaderCtrl();
+  if (!list_header) {
     return 0;
   }
-  l_intColumns = lp_mfcListHeader->GetItemCount();
-  if (l_intColumns < 0) {
-    l_intColumns = 0;
+  columns = list_header->GetItemCount();
+  if (columns < 0) {
+    columns = 0;
   }
 
 
-  return l_intColumns;
+  return columns;
 }
 
 void CEListCtrl::DeleteAllColumns() {
 
 
-  int l_intColumnCount = GetColumnsCount();
-  for (int cnt = 0; cnt < l_intColumnCount; cnt++) {
+  int column_count = GetColumnsCount();
+  for (int cnt = 0; cnt < column_count; cnt++) {
     DeleteColumn(0);
   }
   CheckColumnsWidth();
@@ -270,14 +270,14 @@ void CEListCtrl::OnWindowPosChanged(WINDOWPOS FAR* lpwndpos) {
 }
 
 void CEListCtrl::CheckColumnsWidth() {
-  int l_intSizesDifference;
-  CRect l_mfcNewClientRect;
-  GetClientRect(l_mfcNewClientRect);
-  l_intSizesDifference = l_mfcNewClientRect.Width() - GetColumnsSize();
-  if (l_intSizesDifference != 0) {
+  int sizes_difference;
+  CRect new_client_rect;
+  GetClientRect(new_client_rect);
+  sizes_difference = new_client_rect.Width() - GetColumnsSize();
+  if (sizes_difference != 0) {
     //		SetLastColumnSize( l_intSizesDifference );
-    if (AbstractContainer::IsValid(mp_ceContainer)) {
-      mp_ceContainer->SetColumnsWidth(this, l_mfcNewClientRect.Width());
+    if (AbstractContainer::IsValid(container_)) {
+      container_->SetColumnsWidth(this, new_client_rect.Width());
     }
   }
 }

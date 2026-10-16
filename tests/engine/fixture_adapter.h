@@ -68,10 +68,10 @@ class Filter {
  public:
 
   void SetAlias(LPCWSTR value) {
-    alias = value;
+    alias_ = value;
   }
 
-  std::wstring alias;
+  std::wstring alias_;
 };
 
 class Filters {
@@ -79,36 +79,36 @@ class Filters {
 
   Filters() = default;
 
-  Filters(const Filters& other) : flags(other.flags), exclude(other.exclude) {
-    for (const auto& value : other.values)
-      values.emplace_back(new Filter(*value));
+  Filters(const Filters& other) : flags_(other.flags_), exclude_(other.exclude_) {
+    for (const auto& value : other.values_)
+      values_.emplace_back(new Filter(*value));
   }
 
   Filters& operator=(const Filters& other) {
     if (this != &other) {
       Filters copy(other);
-      std::swap(flags, copy.flags);
-      std::swap(exclude, copy.exclude);
-      values.swap(copy.values);
+      std::swap(flags_, copy.flags_);
+      std::swap(exclude_, copy.exclude_);
+      values_.swap(copy.values_);
     }
     return *this;
   }
 
   void AddEntry(Filter* value) {
-    values.emplace_back(value);
+    values_.emplace_back(value);
   }
 
   Flags* GetFlags() {
-    return &flags;
+    return &flags_;
   }
 
   void SetMode(int mode) {
-    exclude = mode == 0;
+    exclude_ = mode == 0;
   }
 
-  Flags flags;
-  bool exclude = true;
-  std::vector<std::unique_ptr<Filter>> values;
+  Flags flags_;
+  bool exclude_ = true;
+  std::vector<std::unique_ptr<Filter>> values_;
 };
 
 class FilesFolder : public backup::engine::FolderSource, public backup::engine::SelectionFilter {
@@ -154,20 +154,20 @@ class FilesFolder : public backup::engine::FolderSource, public backup::engine::
   }
 
   bool FilterFolders() override {
-    return filters_.flags.GetFlag(enFILTERS_FOLDERS) != FALSE;
+    return filters_.flags_.GetFlag(enFILTERS_FOLDERS) != FALSE;
   }
 
   picojson::object Save() const {
     picojson::array masks;
-    for (const auto& value : filters_.values)
-      masks.emplace_back(picojson::object{{"type", picojson::value(int64_t{6})}, {"alias", picojson::value(Utf8(value->alias))}});
+    for (const auto& value : filters_.values_)
+      masks.emplace_back(picojson::object{{"type", picojson::value(int64_t{6})}, {"alias", picojson::value(Utf8(value->alias_))}});
     return {{"type", picojson::value(int64_t{5})},
             {"alias", picojson::value(Utf8(path_))},
             {"filters", picojson::value(masks)},
             {"content_only", picojson::value(content_ != FALSE)},
             {"sub_folders", picojson::value(recursive_ != FALSE)},
-            {"filters_flags", picojson::value(static_cast<int64_t>(filters_.flags.value))},
-            {"filters_exclude_mode", picojson::value(filters_.exclude)}};
+            {"filters_flags", picojson::value(static_cast<int64_t>(filters_.flags_.value))},
+            {"filters_exclude_mode", picojson::value(filters_.exclude_)}};
   }
 
   BOOL Accept(WIN32_FIND_DATA* data) override {
@@ -190,64 +190,64 @@ class FoldersContainer {
   FoldersContainer() = default;
 
   FoldersContainer(const FoldersContainer& other) {
-    for (const auto& value : other.values)
-      values.emplace_back(new FilesFolder(*value));
+    for (const auto& value : other.values_)
+      values_.emplace_back(new FilesFolder(*value));
   }
 
   FoldersContainer& operator=(const FoldersContainer& other) {
     if (this != &other) {
       FoldersContainer copy(other);
-      values.swap(copy.values);
+      values_.swap(copy.values_);
     }
     return *this;
   }
 
   void AddEntry(FilesFolder* value) {
-    values.emplace_back(value);
+    values_.emplace_back(value);
   }
 
   FilesFolder* GetEntry(int i) {
-    return values.at(i).get();
+    return values_.at(i).get();
   }
 
   int GetEntriesCount() {
-    return static_cast<int>(values.size());
+    return static_cast<int>(values_.size());
   }
 
   void DeleteEntry(FilesFolder* folder) {
-    values.erase(std::find_if(values.begin(), values.end(), [folder](const auto& value) {
+    values_.erase(std::find_if(values_.begin(), values_.end(), [folder](const auto& value) {
       return value.get() == folder;
     }));
   }
 
   void DeleteAll() {
-    values.clear();
+    values_.clear();
   }
 
   picojson::array Save() const {
     picojson::array result;
-    for (const auto& value : values)
+    for (const auto& value : values_)
       result.emplace_back(value->Save());
     return result;
   }
 
-  std::vector<std::unique_ptr<FilesFolder>> values;
+  std::vector<std::unique_ptr<FilesFolder>> values_;
 };
 
 class Job : public backup::engine::Cancellation {
  public:
 
   bool IsCancelled() const override {
-    return cancelled.load();
+    return cancelled_.load();
   }
 
   void RequestCancel() {
-    cancelled = true;
+    cancelled_ = true;
   }
 
  private:
 
-  std::atomic<bool> cancelled{false};
+  std::atomic<bool> cancelled_{false};
 };
 class FixtureAction;
 

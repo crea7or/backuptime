@@ -10,16 +10,16 @@ static char THIS_FILE[] = __FILE__;
 #define new DEBUG_NEW
 #endif
 
-CEFileError::CEFileError(LPCWSTR lp_strFile, LPCWSTR lp_strFunc) {
-  CString l_csError, l_csTemp, l_csSystemError;
-  Core()->GetLanguage()->GetString(0, 0x25, &l_csTemp);
-  GetErrorString(&l_csSystemError);
-  l_csError.Format(l_csTemp, lp_strFile, l_csSystemError.GetString());
-  if (lp_strFunc != NULL) {
-    l_csError += L"Function: ";
-    l_csError += lp_strFunc;
+CEFileError::CEFileError(LPCWSTR file, LPCWSTR func) {
+  CString error_text, temporary_text, system_error;
+  Core()->GetLanguage()->GetString(LNG_MESSAGE_OPERATION_WITH_THE_FILE_HAS_BEEN_FAILED_BECAUSE, &temporary_text);
+  GetErrorString(&system_error);
+  error_text.Format(temporary_text, file, system_error.GetString());
+  if (func != NULL) {
+    error_text += L"Function: ";
+    error_text += func;
   }
-  Core()->GetMessages()->AddMessage(l_csError, MICON_ERROR);
+  Core()->GetMessages()->AddMessage(error_text, MICON_ERROR);
 }
 
 CEFileError::~CEFileError() {

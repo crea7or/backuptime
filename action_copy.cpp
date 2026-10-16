@@ -14,84 +14,84 @@ static char THIS_FILE[] = __FILE__;
 #endif
 
 ActionCopy::ActionCopy() : Action(TYPE_ACTION_COPY) {
-  m_boolUnusedOption = FALSE;
-  m_dword64CopiedFiles = 0;
-  m_dword64NotCopiedFiles = 0;
-  m_dword64CopiedSize = 0;
+  unused_option_ = FALSE;
+  copied_files_ = 0;
+  skipped_files_ = 0;
+  copied_bytes_ = 0;
 }
 
 ActionCopy::~ActionCopy() {
 }
 
-ActionCopy::ActionCopy(const ActionCopy& actionObject)  // copy
+ActionCopy::ActionCopy(const ActionCopy& action_object)  // copy
 {
-  *this = actionObject;
+  *this = action_object;
 }
 
-ActionCopy& ActionCopy::operator=(const ActionCopy& actionObject) {
-  Entry::operator=(actionObject);
-  AdvancedFilter::operator=(actionObject);
-  m_boolUnusedOption = actionObject.m_boolUnusedOption;
-  verify_contents_ = actionObject.verify_contents_;
-  allow_decrypted_ = actionObject.allow_decrypted_;
-  m_dword64CopiedFiles = 0;
-  m_dword64NotCopiedFiles = 0;
-  m_dword64CopiedSize = 0;
+ActionCopy& ActionCopy::operator=(const ActionCopy& action_object) {
+  Entry::operator=(action_object);
+  AdvancedFilter::operator=(action_object);
+  unused_option_ = action_object.unused_option_;
+  verify_contents_ = action_object.verify_contents_;
+  allow_decrypted_ = action_object.allow_decrypted_;
+  copied_files_ = 0;
+  skipped_files_ = 0;
+  copied_bytes_ = 0;
 
-  m_ceSourceFolders = actionObject.m_ceSourceFolders;
-  m_ceDestinationFolders = actionObject.m_ceDestinationFolders;
+  source_folders_ = action_object.source_folders_;
+  destination_folders_ = action_object.destination_folders_;
 
 
   return *this;
 }
 
-bool ActionCopy::Save(picojson::object& entryObject) {
-  if (!Action::Save(entryObject)) {
+bool ActionCopy::Save(picojson::object& entry_object) {
+  if (!Action::Save(entry_object)) {
     return false;
   }
-  if (!AdvancedFilter::Save(entryObject)) {
+  if (!AdvancedFilter::Save(entry_object)) {
     return false;
   }
 
-  if (!m_ceSourceFolders.Save(entryObject, "source_folders")) {
+  if (!source_folders_.Save(entry_object, "source_folders")) {
     return false;
   }
-  if (!m_ceDestinationFolders.Save(entryObject, "destination_folders")) {
+  if (!destination_folders_.Save(entry_object, "destination_folders")) {
     return false;
   }
-  entryObject["copy_verify_contents"] = picojson::value(verify_contents_ != FALSE);
-  entryObject["copy_allow_decrypted_destination"] = picojson::value(allow_decrypted_ != FALSE);
+  entry_object["copy_verify_contents"] = picojson::value(verify_contents_ != FALSE);
+  entry_object["copy_allow_decrypted_destination"] = picojson::value(allow_decrypted_ != FALSE);
 
   return true;
 }
 
-bool ActionCopy::Load(picojson::object& entryObject) {
-  if (!picojson::ValidateEntryFields(entryObject))
+bool ActionCopy::Load(picojson::object& entry_object) {
+  if (!picojson::ValidateEntryFields(entry_object))
     return false;
-  if (!Action::Load(entryObject)) {
+  if (!Action::Load(entry_object)) {
     return false;
   }
-  if (!AdvancedFilter::Load(entryObject)) {
+  if (!AdvancedFilter::Load(entry_object)) {
     return false;
   }
 
-  if (!m_ceSourceFolders.Load(entryObject, "source_folders")) {
+  if (!source_folders_.Load(entry_object, "source_folders")) {
     return false;
   }
-  if (!m_ceDestinationFolders.Load(entryObject, "destination_folders")) {
+  if (!destination_folders_.Load(entry_object, "destination_folders")) {
     return false;
   }
-  verify_contents_ = picojson::getBool(entryObject, "copy_verify_contents", false);
+  verify_contents_ = picojson::getBool(entry_object, "copy_verify_contents", false);
   // Preserve the historical behavior only when loading an older saved action.
-  allow_decrypted_ = picojson::getBool(entryObject, "copy_allow_decrypted_destination", true);
+  allow_decrypted_ = picojson::getBool(entry_object, "copy_allow_decrypted_destination", true);
 
   return true;
 }
 
-LPENTRY ActionCopy::GetNewCopy() {
-  LPACTIONCOPY entryPtr = new ActionCopy;
-  *entryPtr = *this;
-  return entryPtr;
+EntryPointer ActionCopy::GetNewCopy() {
+  ActionCopyPointer entry = new ActionCopy;
+  *entry = *this;
+  return entry;
 }
 
 BOOL ActionCopy::StartAction(const Job* job) {
@@ -101,9 +101,9 @@ BOOL ActionCopy::StartAction(const Job* job) {
   FILETIME now;
   GetSystemTimeAsFileTime(&now);
   CalculateFullBackup(&now);
-  m_dword64CopiedFiles = 0;
-  m_dword64NotCopiedFiles = 0;
-  m_dword64CopiedSize = 0;
+  copied_files_ = 0;
+  skipped_files_ = 0;
+  copied_bytes_ = 0;
   const BOOL success =
       backup::engine::CopyFiles(this, NativeFolders(GetSourceFolders()), NativeFolders(GetDestinationFolders())) && !file_ops::Cancelled();
   if (success)

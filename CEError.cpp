@@ -15,27 +15,27 @@ CEError::CEError() {
 CEError::~CEError() {
 }
 
-void CEError::ShowError(DWORD l_dwordError) {
-  CString l_csError;
-  if (l_dwordError == 0xFFFFFFFF) {
-    GetErrorString(&l_csError);
+void CEError::ShowError(DWORD error) {
+  CString error_text;
+  if (error == 0xFFFFFFFF) {
+    GetErrorString(&error_text);
   } else {
-    Core()->GetLanguage()->GetString(HIBYTE(l_dwordError), LOBYTE(l_dwordError), &l_csError);
+    Core()->GetLanguage()->GetString(HIBYTE(error), LOBYTE(error), &error_text);
   }
-  if (!l_csError.IsEmpty()) {
-    Core()->GetMessages()->AddMessage(l_csError, MICON_ERROR);
+  if (!error_text.IsEmpty()) {
+    Core()->GetMessages()->AddMessage(error_text, MICON_ERROR);
   }
 }
 
-void CEError::GetErrorString(LPSTRING lp_csString) {
-  DWORD l_dwordError = GetLastError();
-  TCHAR l_strMsgBuf[1024];
+void CEError::GetErrorString(StringPointer text_output) {
+  DWORD error = GetLastError();
+  TCHAR msg_buf[1024];
   FormatMessage(FORMAT_MESSAGE_FROM_SYSTEM | FORMAT_MESSAGE_IGNORE_INSERTS,
                 NULL,
-                l_dwordError,
+                error,
                 MAKELANGID(LANG_NEUTRAL, SUBLANG_DEFAULT),
-                l_strMsgBuf,
+                msg_buf,
                 1023,
                 NULL);
-  *lp_csString = l_strMsgBuf;
+  *text_output = msg_buf;
 }

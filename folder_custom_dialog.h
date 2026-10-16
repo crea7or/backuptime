@@ -11,18 +11,18 @@ class FolderCustomDialog : public CEResizeDialog {
 
  public:
 
-  FolderCustomDialog(LPFOLDERCUSTOM lp_ceFolder, CWnd* pParent = NULL);  // standard constructor
+  FolderCustomDialog(FolderCustomPointer folder, CWnd* parent_window = NULL);  // standard constructor
 
   // Dialog Data
   //{{AFX_DATA(FolderCustomDialog)
   enum { IDD = IDD_0F_CUSTOM_FOLDER };
 
-  CButtonST m_ctrlButtonHelp0F;
-  CComboBox m_mfcComboHkey;
-  CString m_csDescription;
-  CString m_csEnvironmentConfig;
-  CString m_csEventConfig;
-  CString m_csRegistryPath;
+  CButtonST button_help0_f_;
+  CComboBox combo_hkey_;
+  CString description_;
+  CString environment_config_;
+  CString event_config_;
+  CString registry_path_;
   //}}AFX_DATA
 
 
@@ -32,23 +32,23 @@ class FolderCustomDialog : public CEResizeDialog {
 
  protected:
 
-  virtual void DoDataExchange(CDataExchange* pDX);  // DDX/DDV support
-                                                    //}}AFX_VIRTUAL
+  void DoDataExchange(CDataExchange* data_exchange) override;  // DDX/DDV support
+                                                               //}}AFX_VIRTUAL
 
   // Implementation
 
  protected:
 
-  void EnableControl(UINT controlId, BOOL enable);
-  void ReCalculateLayout();
-  LPFOLDERCUSTOM mp_ceFolder;
-  CUSTOM_FOLDER_TYPE customTypeNew;
+  void EnableControl(UINT control_id, BOOL enable);
+  void ReCalculateLayout() override;
+  FolderCustomPointer folder_;
+  CustomFolderType custom_type_new_;
 
   // Generated message map functions
   //{{AFX_MSG(FolderCustomDialog)
-  virtual void OnOK();
-  afx_msg void OnButtonHelp();
-  virtual BOOL OnInitDialog();
+  void OnOK() override;
+  afx_msg void OnButtonHelp() override;
+  BOOL OnInitDialog() override;
   afx_msg void OnButtonImport();
   afx_msg void OnButtonExport();
   afx_msg void ShowPreview();

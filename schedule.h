@@ -10,44 +10,44 @@ class Schedule : public Entry {
  public:
 
   Schedule();
-  virtual ~Schedule();
+  ~Schedule() override;
 
-  BOOL GetListDispInfo(LVITEM* listItemPtr);
-  virtual int GetImage();
-  LPENTRY GetNewCopy();
-  BOOL Edit(DWORD l_dwordValue = 0);
-  BOOL Check(const EVENT_DATA& eventData);
+  BOOL GetListDispInfo(LVITEM* list_item) override;
+  int GetImage() override;
+  EntryPointer GetNewCopy() override;
+  BOOL Edit(DWORD value = 0) override;
+  BOOL Check(const EventData& event_data);
 
   BOOL StartActions();
 
-  LPACTIONSCONTAINER GetActions();
-  LPEVENTSCONTAINER GetEvents();
+  ActionsContainerPointer GetActions();
+  EventsContainerPointer GetEvents();
 
   BOOL IsDeleteAfterEvent() {
-    return m_boolDeleteAfterEvent;
+    return delete_after_event_;
   };
 
-  void SetDeleteAfterEvent(BOOL l_boolDeleteAfterEvent) {
-    m_boolDeleteAfterEvent = l_boolDeleteAfterEvent;
+  void SetDeleteAfterEvent(BOOL delete_after_event) {
+    delete_after_event_ = delete_after_event;
   };
 
-  EVENT_RESULT GetEventResult() const;
+  EventResult GetEventResult() const;
 
-  virtual bool Save(picojson::object& entryObject);
-  virtual bool Load(picojson::object& entryObject);
+  bool Save(picojson::object& entry_object) override;
+  bool Load(picojson::object& entry_object) override;
 
  protected:
 
   virtual BOOL SubmitJob();
   virtual INT_PTR RunEditor(Schedule* working_copy);
 
-  EVENT_RESULT triggerResult;
-  CompactTime lastActivationTime;
-  BOOL m_boolDeleteAfterEvent;
-  DWORD m_dwordTicks;
+  EventResult trigger_result_;
+  CompactTime last_activation_time_;
+  BOOL delete_after_event_;
+  DWORD ticks_;
 
-  ActionsContainer m_ceActions;
-  EventsContainer m_ceEvents;
+  ActionsContainer actions_;
+  EventsContainer events_;
 };
 
-typedef Schedule* LPSCHEDULE;
+using SchedulePointer = Schedule*;

@@ -17,7 +17,7 @@ class EntryState {
     return *this;
   }
 
-  int row = -1;
+  int row_ = -1;
 };
 
 }  // namespace ui

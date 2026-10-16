@@ -14,19 +14,19 @@
 static char THIS_FILE[] = __FILE__;
 #endif
 
-CEDialog::CEDialog(UINT l_uintDlgID, CWnd* pParent /*=NULL*/) : CDialog(l_uintDlgID, pParent) {
-  m_boolMainWindow = FALSE;
+CEDialog::CEDialog(UINT dialog_id, CWnd* parent_window /*=NULL*/) : CDialog(dialog_id, parent_window) {
+  main_window_ = FALSE;
   //{{AFX_DATA_INIT( CEDialog )
   // NOTE: the ClassWizard will add member initialization here
   //}}AFX_DATA_INIT
-  m_boolHiddenWindow = FALSE;
-  systemTrayIcon = FALSE;
-  m_boolAllowResize = FALSE;
-  mp_dwordToolTips = NULL;
+  hidden_window_ = FALSE;
+  system_tray_icon_ = FALSE;
+  allow_resize_ = FALSE;
+  tool_tips_ = NULL;
 }
 
-void CEDialog::DoDataExchange(CDataExchange* pDX) {
-  CDialog::DoDataExchange(pDX);
+void CEDialog::DoDataExchange(CDataExchange* data_exchange) {
+  CDialog::DoDataExchange(data_exchange);
   //{{AFX_DATA_MAP( CEDialog )
   // NOTE: the ClassWizard will add DDX and DDV calls here
   //}}AFX_DATA_MAP
@@ -37,7 +37,7 @@ BEGIN_MESSAGE_MAP(CEDialog, CDialog)
 ON_WM_GETMINMAXINFO()
 ON_WM_SYSCOMMAND()
 ON_WM_QUERYDRAGICON()
-ON_MESSAGE(MSG_NOTIFYICON, TrayIconNotify)  // message mapped to function
+ON_MESSAGE(MSG_NOTIFYICON, &CEDialog::TrayIconNotify)  // message mapped to function
 //}}AFX_MSG_MAP
 END_MESSAGE_MAP()
 
@@ -45,41 +45,41 @@ INT_PTR CEDialog::DoModal() {
   // can be constructed with a resource template or InitModalIndirect
   ASSERT(m_lpszTemplateName != NULL || m_hDialogTemplate != NULL || m_lpDialogTemplate != NULL);
   // load resource as necessary
-  LPCDLGTEMPLATE lpDialogTemplate = m_lpDialogTemplate;
-  HGLOBAL hDialogTemplate = m_hDialogTemplate;
-  HINSTANCE hInst = AfxGetResourceHandle();
+  LPCDLGTEMPLATE lp_dialog_template = m_lpDialogTemplate;
+  HGLOBAL h_dialog_template = m_hDialogTemplate;
+  HINSTANCE h_inst = AfxGetResourceHandle();
   if (m_lpszTemplateName != NULL) {
-    hInst = AfxFindResourceHandle(m_lpszTemplateName, RT_DIALOG);
-    HRSRC hResource = ::FindResource(hInst, m_lpszTemplateName, RT_DIALOG);
-    hDialogTemplate = LoadResource(hInst, hResource);
+    h_inst = AfxFindResourceHandle(m_lpszTemplateName, RT_DIALOG);
+    HRSRC h_resource = ::FindResource(h_inst, m_lpszTemplateName, RT_DIALOG);
+    h_dialog_template = LoadResource(h_inst, h_resource);
   }
-  if (hDialogTemplate != NULL) {
-    lpDialogTemplate = (LPCDLGTEMPLATE)LockResource(hDialogTemplate);
+  if (h_dialog_template != NULL) {
+    lp_dialog_template = (LPCDLGTEMPLATE)LockResource(h_dialog_template);
   }
   // return -1 in case of failure to load the dialog template resource
-  if (lpDialogTemplate == NULL) {
+  if (lp_dialog_template == NULL) {
     return -1;
   }
   // disable parent ( before creating dialog )
-  HWND hWndParent = PreModal();
+  HWND h_wnd_parent = PreModal();
   AfxUnhookWindowCreate();
-  BOOL bEnableParent = FALSE;
-  if (hWndParent != NULL && ::IsWindowEnabled(hWndParent)) {
-    ::EnableWindow(hWndParent, FALSE);
-    bEnableParent = TRUE;
+  BOOL b_enable_parent = FALSE;
+  if (h_wnd_parent != NULL && ::IsWindowEnabled(h_wnd_parent)) {
+    ::EnableWindow(h_wnd_parent, FALSE);
+    b_enable_parent = TRUE;
   }
   TRY {
     // create modeless dialog
     AfxHookWindowCreate(this);
-    if (CreateDlgIndirect(lpDialogTemplate, CWnd::FromHandle(hWndParent), hInst)) {
+    if (CreateDlgIndirect(lp_dialog_template, CWnd::FromHandle(h_wnd_parent), h_inst)) {
       if (m_nFlags & WF_CONTINUEMODAL) {
         // enter modal loop
         // DWORD dwFlags = MLF_SHOWONIDLE;
-        DWORD dwFlags = 0;
+        DWORD dw_flags = 0;
         if (GetStyle() & DS_NOIDLEMSG) {
-          dwFlags |= MLF_NOIDLEMSG;
+          dw_flags |= MLF_NOIDLEMSG;
         }
-        VERIFY(RunModalLoop(dwFlags) == m_nModalResult);
+        VERIFY(RunModalLoop(dw_flags) == m_nModalResult);
       }
 
       // hide the window before enabling the parent, etc.
@@ -94,11 +94,11 @@ INT_PTR CEDialog::DoModal() {
   }
   END_CATCH_ALL
 
-  if (bEnableParent) {
-    ::EnableWindow(hWndParent, TRUE);
+  if (b_enable_parent) {
+    ::EnableWindow(h_wnd_parent, TRUE);
   }
-  if (hWndParent != NULL && ::GetActiveWindow() == m_hWnd) {
-    ::SetActiveWindow(hWndParent);
+  if (h_wnd_parent != NULL && ::GetActiveWindow() == m_hWnd) {
+    ::SetActiveWindow(h_wnd_parent);
   }
 
   // destroy modal window
@@ -107,16 +107,16 @@ INT_PTR CEDialog::DoModal() {
 
   // unlock/free resources as necessary
   if (m_lpszTemplateName != NULL || m_hDialogTemplate != NULL) {
-    UnlockResource(hDialogTemplate);
+    UnlockResource(h_dialog_template);
   }
   if (m_lpszTemplateName != NULL) {
-    FreeResource(hDialogTemplate);
+    FreeResource(h_dialog_template);
   }
   return m_nModalResult;
 }
 
-void CEDialog::EnableControl(const BOOL l_boolEnable, const UINT l_uintCtrlID) {
-  GetDlgItem(l_uintCtrlID)->EnableWindow(l_boolEnable);
+void CEDialog::EnableControl(const BOOL enable, const UINT ctrl_id) {
+  GetDlgItem(ctrl_id)->EnableWindow(enable);
 }
 
 BOOL CEDialog::OnInitDialog() {
@@ -124,13 +124,13 @@ BOOL CEDialog::OnInitDialog() {
 
   ASSERT((IDM_ABOUTBOX & 0xFFF0) == IDM_ABOUTBOX);
   ASSERT(IDM_ABOUTBOX < 0xF000);
-  CMenu* pSysMenu = GetSystemMenu(FALSE);
-  if (pSysMenu != NULL) {
-    CString l_csAboutMenu;
-    Core()->GetLanguage()->GetString(0x00, 0x01, &l_csAboutMenu);
-    if (!l_csAboutMenu.IsEmpty()) {
-      pSysMenu->AppendMenu(MF_SEPARATOR);
-      pSysMenu->AppendMenu(MF_STRING, IDM_ABOUTBOX, l_csAboutMenu);
+  CMenu* p_sys_menu = GetSystemMenu(FALSE);
+  if (p_sys_menu != NULL) {
+    CString about_menu;
+    Core()->GetLanguage()->GetString(LNG_MESSAGE_ABOUT_BACKUPTIME, &about_menu);
+    if (!about_menu.IsEmpty()) {
+      p_sys_menu->AppendMenu(MF_SEPARATOR);
+      p_sys_menu->AppendMenu(MF_STRING, IDM_ABOUTBOX, about_menu);
     }
   }
 
@@ -141,27 +141,27 @@ BOOL CEDialog::OnInitDialog() {
 
   EnableToolTips();
 
-  if (!m_boolMainWindow) {
+  if (!main_window_) {
     CenterWindow(GetOwner());
   }
   SendMessage(DM_REPOSITION);
   return TRUE;
 }
 
-void CEDialog::OnSysCommand(UINT nID, LPARAM lParam) {
-  if ((nID & 0xFFF0) == IDM_ABOUTBOX) {
+void CEDialog::OnSysCommand(UINT n_id, LPARAM lParam) {
+  if ((n_id & 0xFFF0) == IDM_ABOUTBOX) {
     ShowAboutBox();
   } else {
-    CDialog::OnSysCommand(nID, lParam);
-    if (nID == SC_MINIMIZE) {
+    CDialog::OnSysCommand(n_id, lParam);
+    if (n_id == SC_MINIMIZE) {
       WndMinimize();
     }
   }
 }
 
 void CEDialog::ShowAboutBox() {
-  CAboutDlg dlgAbout;
-  dlgAbout.DoModal();
+  CAboutDlg dlg_about;
+  dlg_about.DoModal();
 }
 
 // The system calls this to obtain the cursor to display while the user drags
@@ -170,17 +170,17 @@ HCURSOR CEDialog::OnQueryDragIcon() {
   return (HCURSOR)Core()->GetMainIcon();
 }
 
-void CEDialog::OnGetMinMaxInfo(MINMAXINFO* lpMMI) {
-  if (!m_boolAllowResize) {
-    CDialog::OnGetMinMaxInfo(lpMMI);
+void CEDialog::OnGetMinMaxInfo(MINMAXINFO* lp_mmi) {
+  if (!allow_resize_) {
+    CDialog::OnGetMinMaxInfo(lp_mmi);
   } else {
-    lpMMI->ptMinTrackSize.y = m_intMinHeight;
-    lpMMI->ptMinTrackSize.x = m_intMinWidth;
+    lp_mmi->ptMinTrackSize.y = min_height_;
+    lp_mmi->ptMinTrackSize.x = min_width_;
   }
 }
 
-void CEDialog::WndOnTop(const BOOL l_boolAction) {
-  if (l_boolAction) {
+void CEDialog::WndOnTop(const BOOL action) {
+  if (action) {
     SetWindowPos(&wndTopMost, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_SHOWWINDOW);
   } else {
     SetWindowPos(&wndNoTopMost, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_SHOWWINDOW);
@@ -192,28 +192,28 @@ void CEDialog::WndResetPosition() {
   WndShow();
 }
 
-void CEDialog::Tray(const DWORD l_dwordMsgType, const HICON hIconAtIndex, LPCWSTR lp_strToolTip) {
-  if ((l_dwordMsgType == NIM_DELETE) && (systemTrayIcon == FALSE)) {
+void CEDialog::Tray(const DWORD msg_type, const HICON h_icon_at_index, LPCWSTR tool_tip) {
+  if ((msg_type == NIM_DELETE) && (system_tray_icon_ == FALSE)) {
     return;
   }
-  if ((l_dwordMsgType == NIM_ADD) && (systemTrayIcon == TRUE)) {
+  if ((msg_type == NIM_ADD) && (system_tray_icon_ == TRUE)) {
     return;
   }
-  if (l_dwordMsgType == NIM_ADD) {
-    systemTrayIcon = TRUE;
+  if (msg_type == NIM_ADD) {
+    system_tray_icon_ = TRUE;
   }
-  if (l_dwordMsgType == NIM_DELETE) {
-    systemTrayIcon = FALSE;
+  if (msg_type == NIM_DELETE) {
+    system_tray_icon_ = FALSE;
   }
-  NOTIFYICONDATA l_stIconData;
-  l_stIconData.cbSize = sizeof(NOTIFYICONDATA);
-  l_stIconData.hWnd = GetSafeHwnd();
-  l_stIconData.uID = 100;
-  l_stIconData.uFlags = NIF_MESSAGE | NIF_ICON | NIF_TIP;
-  l_stIconData.uCallbackMessage = MSG_NOTIFYICON;
-  l_stIconData.hIcon = hIconAtIndex;
-  lstrcpyn(l_stIconData.szTip, lp_strToolTip != nullptr ? lp_strToolTip : L"", static_cast<int>(_countof(l_stIconData.szTip)));
-  Shell_NotifyIcon(l_dwordMsgType, &l_stIconData);
+  NOTIFYICONDATA icon_data;
+  icon_data.cbSize = sizeof(NOTIFYICONDATA);
+  icon_data.hWnd = GetSafeHwnd();
+  icon_data.uID = 100;
+  icon_data.uFlags = NIF_MESSAGE | NIF_ICON | NIF_TIP;
+  icon_data.uCallbackMessage = MSG_NOTIFYICON;
+  icon_data.hIcon = h_icon_at_index;
+  lstrcpyn(icon_data.szTip, tool_tip != nullptr ? tool_tip : L"", static_cast<int>(_countof(icon_data.szTip)));
+  Shell_NotifyIcon(msg_type, &icon_data);
 }
 
 LRESULT CEDialog::TrayIconNotify(WPARAM, LPARAM lParam) {
@@ -235,14 +235,14 @@ LRESULT CEDialog::TrayIconNotify(WPARAM, LPARAM lParam) {
 
 void CEDialog::WndMinimize() {
   ShowWindow(SW_MINIMIZE);
-  if (Core()->GetInterfaceSet()->systemTrayIcon) {
+  if (Core()->GetInterfaceSet()->system_tray_icon_) {
     ShowWindow(SW_HIDE);
   }
-  m_boolHiddenWindow = TRUE;
+  hidden_window_ = TRUE;
 }
 
 void CEDialog::WndShow() {
-  if (m_boolHiddenWindow) {
+  if (hidden_window_) {
     ShowWindow(SW_SHOW);
     ShowWindow(SW_RESTORE);
     SendMessage(DM_REPOSITION);
@@ -250,7 +250,7 @@ void CEDialog::WndShow() {
     WndOnTop(TRUE);
     WndOnTop(FALSE);
   }
-  m_boolHiddenWindow = FALSE;
+  hidden_window_ = FALSE;
 }
 
 void CEDialog::TrayLeftClick() {
@@ -265,28 +265,28 @@ void CEDialog::TrayRightClick() {
 }
 
 BOOL CEDialog::IsOnScreen() {
-  BOOL l_boolReturn = FALSE;
-  WINDOWPLACEMENT l_stWnd;
-  GetWindowPlacement(&l_stWnd);
-  switch (l_stWnd.showCmd) {
+  BOOL success = FALSE;
+  WINDOWPLACEMENT wnd;
+  GetWindowPlacement(&wnd);
+  switch (wnd.showCmd) {
     case SW_SHOWMINIMIZED:
     case SW_SHOWMAXIMIZED:
       break;
     default:
-      l_boolReturn = TRUE;
+      success = TRUE;
   }
-  if (m_boolHiddenWindow) {
-    l_boolReturn = FALSE;
+  if (hidden_window_) {
+    success = FALSE;
   }
-  return l_boolReturn;
+  return success;
 }
 
-INT_PTR CEDialog::OnToolHitTest(CPoint l_cpPoint, TOOLINFO* lp_tiToolInfo) const {
-  INT_PTR l_iHit = CWnd::OnToolHitTest(l_cpPoint, lp_tiToolInfo);
-  if (lp_tiToolInfo != NULL && mp_dwordToolTips != NULL) {
-    Core()->GetLanguage()->GetToolTip(mp_dwordToolTips, DWORD(l_iHit), lp_tiToolInfo);
+INT_PTR CEDialog::OnToolHitTest(CPoint point, TOOLINFO* tool_info) const {
+  INT_PTR i_hit = CWnd::OnToolHitTest(point, tool_info);
+  if (tool_info != NULL && tool_tips_ != NULL) {
+    Core()->GetLanguage()->GetToolTip(tool_tips_, DWORD(i_hit), tool_info);
   }
-  return l_iHit;
+  return i_hit;
 }
 
 #if !defined(SPI_GETSCREENSAVERRUNNING)
@@ -294,9 +294,9 @@ INT_PTR CEDialog::OnToolHitTest(CPoint l_cpPoint, TOOLINFO* lp_tiToolInfo) const
 #endif !defined(SPI_GETSCREENSAVERRUNNING)
 
 BOOL CEDialog::IsScreenSaver() {
-  BOOL l_boolActive;
-  SystemParametersInfo(SPI_GETSCREENSAVERRUNNING, NULL, (LPVOID)&l_boolActive, NULL);
-  return l_boolActive;
+  BOOL active;
+  SystemParametersInfo(SPI_GETSCREENSAVERRUNNING, NULL, (LPVOID)&active, NULL);
+  return active;
 }
 
 void CEDialog::WinHelp(DWORD /*dwData*/, UINT /*nCmd*/) {

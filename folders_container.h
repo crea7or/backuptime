@@ -10,15 +10,15 @@ class FoldersContainer : public AbstractContainer {
  public:
 
   FoldersContainer();
-  virtual ~FoldersContainer();
+  ~FoldersContainer() override;
 
-  void AddListCtrlColumns(LPELISTCTRL listCtrlPtr, const BOOL twoColumns = TRUE);
-  void SetColumnsWidth(LPELISTCTRL listCtrlPtr, int = 0);
+  void AddListCtrlColumns(CEListCtrlPointer list_ctrl, const BOOL two_columns = TRUE) override;
+  void SetColumnsWidth(CEListCtrlPointer list_ctrl, int = 0) override;
 
-  void ContextMenu(const LPELISTCTRL listCtrlPtr, CWnd* mfcWndPtr);
-  virtual LPENTRY GetNew(const TYPE_ENTRY);
+  void ContextMenu(const CEListCtrlPointer list_ctrl, CWnd* mfc_wnd);
+  EntryPointer GetNew(const EntryType) override;
 
-  void SetEventData(const EVENT_RESULT& value);
+  void SetEventData(const EventResult& value);
 };
 
-typedef FoldersContainer* LPFOLDERSCONTAINER;
+using FoldersContainerPointer = FoldersContainer*;

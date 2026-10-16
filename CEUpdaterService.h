@@ -38,4 +38,4 @@ class CEUpdaterService {
   CEUpdaterService& operator=(const CEUpdaterService&) = delete;
 };
 
-typedef CEUpdaterService* LPUPDATERSERVICE;
+using CEUpdaterServicePointer = CEUpdaterService*;

@@ -10,22 +10,22 @@ static char THIS_FILE[] = __FILE__;
 #define new DEBUG_NEW
 #endif
 
-CEGetFromDll::CEGetFromDll(LPCWSTR lp_strName) {
-  OpenDll(lp_strName);
+CEGetFromDll::CEGetFromDll(LPCWSTR name) {
+  OpenDll(name);
 }
 
 CEGetFromDll::~CEGetFromDll() {
   CloseDll();
 }
 
-void CEGetFromDll::OpenDll(LPCWSTR lp_strName) {
-  m_hInst = ::LoadLibrary(lp_strName);
+void CEGetFromDll::OpenDll(LPCWSTR name) {
+  inst_ = ::LoadLibrary(name);
 }
 
 void CEGetFromDll::CloseDll() {
-  ::FreeLibrary(m_hInst);
+  ::FreeLibrary(inst_);
 }
 
-FARPROC CEGetFromDll::GetProcAddress(LPCSTR lp_strName) {
-  return ::GetProcAddress(m_hInst, lp_strName);
+FARPROC CEGetFromDll::GetProcAddress(LPCSTR name) {
+  return ::GetProcAddress(inst_, name);
 }

@@ -39,7 +39,7 @@ void AddMask(FiltersContainer* filters, LPCWSTR mask) {
   filters->AddEntry(filter.release());
 }
 
-void CheckConfiguredModel(FilesFolder* folder, TYPE_ENTRY type) {
+void CheckConfiguredModel(FilesFolder* folder, EntryType type) {
   Require(folder && folder->GetType() == type && std::wstring(folder->GetDescription()) == L"root \u0416" && folder->GetContent() &&
               !folder->GetSubFolders() && folder->GetFilters()->GetMode() == 1 &&
               folder->GetFilters()->GetFlags()->GetFlags() == enFILTERS_HIDDEN && folder->GetFilters()->GetEntriesCount() == 1 &&
@@ -50,15 +50,15 @@ void CheckConfiguredModel(FilesFolder* folder, TYPE_ENTRY type) {
   if (auto* dynamic = dynamic_cast<FolderDynamic*>(folder))
     Require(std::wstring(dynamic->GetConfiguration()) == L"literal \u4f60\u597d", "configured dynamic/custom expression");
   if (auto* custom = dynamic_cast<FolderCustom*>(folder))
-    Require(custom->GetCustomType() == CUSTOM_FOLDER_TYPE::REGISTRY && custom->GetHkey() == 2, "configured custom provider/root");
+    Require(custom->GetCustomType() == CustomFolderType::REGISTRY && custom->GetHkey() == 2, "configured custom provider/root");
 }
 
 void TestModels() {
   FoldersContainer factory;
-  const TYPE_ENTRY types[] = {TYPE_FOLDER, TYPE_FOLDER_DYNAMIC, TYPE_FOLDER_CUSTOM};
+  const EntryType types[] = {TYPE_FOLDER, TYPE_FOLDER_DYNAMIC, TYPE_FOLDER_CUSTOM};
   size_t discovered = 0;
   for (int id = 0; id <= 255; ++id) {
-    std::unique_ptr<Entry> entry(factory.GetNew(static_cast<TYPE_ENTRY>(id)));
+    std::unique_ptr<Entry> entry(factory.GetNew(static_cast<EntryType>(id)));
     if (entry) {
       Require(std::find(std::begin(types), std::end(types), entry->GetType()) != std::end(types), "untested folder factory type");
       ++discovered;
@@ -83,7 +83,7 @@ void TestModels() {
     if (auto* dynamic = dynamic_cast<FolderDynamic*>(folder))
       dynamic->SetConfiguration(L"literal \u4f60\u597d");
     if (auto* custom = dynamic_cast<FolderCustom*>(folder)) {
-      custom->SetCustomType(CUSTOM_FOLDER_TYPE::REGISTRY);
+      custom->SetCustomType(CustomFolderType::REGISTRY);
       custom->SetHkey(2);
     }
     const auto before = Saved(folder);
@@ -222,12 +222,12 @@ void TestDynamic() {
 void TestCustom() {
   Scenario();
   FolderCustom folder;
-  folder.SetCustomType(CUSTOM_FOLDER_TYPE::EVENT_RESULT);
+  folder.SetCustomType(CustomFolderType::EVENT_RESULT);
   folder.SetConfiguration(L"payload\\\u0416");
   Require(std::wstring(folder.GetAlias()).empty(), "unbound device folder resolved relative path");
-  EVENT_RESULT context;
+  EventResult context;
   context.type = TYPE_EVENT_DEVICE;
-  context.eventData = L"X:\\";
+  context.event_data = L"X:\\";
   folder.SetEventData(context);
   Require(std::wstring(folder.GetAlias()) == L"X:\\payload\\\u0416", "device path binding");
   for (const auto* suffix : {L"..", L"a\\..\\b", L"/root", L"\\root", L"C:other", L"a/../b"}) {
@@ -241,7 +241,7 @@ void TestCustom() {
   FoldersContainer folders;
   folders.AddEntry(folder.GetNewCopy());
   folders.AddEntry(new FilesFolder);
-  context.eventData = L"z:\\";
+  context.event_data = L"z:\\";
   folders.SetEventData(context);
   Require(std::wstring(folders.GetEntry(0)->GetAlias()) == L"z:\\", "container did not refresh device context");
   context.type = TYPE_EVENT_TIME;
@@ -251,7 +251,7 @@ void TestCustom() {
   const std::wstring variable = L"BACKUPTIME_FOLDER_UNIT_" + test_support::UniqueToken();
   test_support::EnvironmentValue environment(variable, L"C:\\fixture \u0416");
   Scenario();
-  folder.SetCustomType(CUSTOM_FOLDER_TYPE::ENVIRONMENT);
+  folder.SetCustomType(CustomFolderType::ENVIRONMENT);
   folder.SetConfiguration((L"%" + variable + L"%\\nested").c_str());
   Require(std::wstring(folder.GetAlias()) == L"C:\\fixture \u0416\\nested", "environment folder expansion");
   Scenario();
@@ -281,7 +281,7 @@ void TestCustom() {
   const wchar_t value[] = L"C:\\registry \u4f60\u597d";
   Require(RegSetValueEx(key, L"folder", 0, REG_SZ, reinterpret_cast<const BYTE*>(value), sizeof(value)) == ERROR_SUCCESS,
           "registry fixture write");
-  folder.SetCustomType(CUSTOM_FOLDER_TYPE::REGISTRY);
+  folder.SetCustomType(CustomFolderType::REGISTRY);
   folder.SetHkey(0);
   folder.SetDescription(L"folder");
   folder.SetConfiguration(subkey.c_str());
@@ -300,15 +300,15 @@ class MeasuredFolder : public FilesFolder {
  public:
 
   DWORD64 Bytes() const {
-    return m_dword64Size;
+    return size_;
   }
 
   DWORD64 Files() const {
-    return m_dword64Files;
+    return files_;
   }
 
   DWORD64 Folders() const {
-    return m_dword64Folders;
+    return folders_;
   }
 };
 
@@ -337,11 +337,11 @@ void TestSizeCalculation() {
   folder.SetContent(TRUE);
   folder.GetFilters()->SetMode(1);
   AddMask(folder.GetFilters(), L"*.txt");
-  Core()->GetSystemSet()->checkFoldersSize = TRUE;
+  Core()->GetSystemSet()->check_folders_size_ = TRUE;
   folder.Calculate();
   Require(folder.Bytes() == 3 && folder.Files() == 1 && *folder.GetInfo(), "calculated size ignored file filter");
   Scenario();
-  Core()->GetSystemSet()->checkFoldersSize = FALSE;
+  Core()->GetSystemSet()->check_folders_size_ = FALSE;
   folder.SetInfo(L"retained cached size");
   folder.Calculate();
   Require(std::wstring(folder.GetInfo()) == L"retained cached size", "disabled size calculation touched cache");
@@ -381,14 +381,14 @@ void TestBackupPolicy() {
 
 void RunFolderTests() {
   struct Restore {
-    BOOL sizes = Core()->GetSystemSet()->checkFoldersSize;
+    BOOL sizes = Core()->GetSystemSet()->check_folders_size_;
 
     ~Restore() {
-      Core()->GetSystemSet()->checkFoldersSize = sizes;
+      Core()->GetSystemSet()->check_folders_size_ = sizes;
     }
   } restore;
 
-  Core()->GetSystemSet()->checkFoldersSize = FALSE;
+  Core()->GetSystemSet()->check_folders_size_ = FALSE;
   scenarios = 0;
   TestModels();
   TestMatching();

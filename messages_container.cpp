@@ -8,94 +8,94 @@
 #include "message_dialog.h"
 
 MessagesContainer::MessagesContainer() {
-  m_boolUpdated = TRUE;
-  m_intLastIndex = 0;
+  updated_ = TRUE;
+  last_index_ = 0;
 }
 
 MessagesContainer::~MessagesContainer() {
 }
 
-LPENTRY MessagesContainer::GetNew(const TYPE_ENTRY entryType) {
-  LPENTRY entryPtr = NULL;
-  switch (entryType) {
+EntryPointer MessagesContainer::GetNew(const EntryType entry_type) {
+  EntryPointer entry = NULL;
+  switch (entry_type) {
     case TYPE_MESSAGE:
-      entryPtr = new Message;
+      entry = new Message;
       break;
   }
-  return entryPtr;
+  return entry;
 }
 
-void MessagesContainer::CleanUp(const LPELISTCTRL lp_mfcList) {
+void MessagesContainer::CleanUp(const CEListCtrlPointer list) {
   std::lock_guard<std::recursive_mutex> lock(mutex_);
 
-  const int limit = std::max(0, Core()->GetSystemSet()->entriesInLog);
+  const int limit = std::max(0, Core()->GetSystemSet()->entries_in_log_);
   const int removed = std::max(0, GetEntriesCount() - limit);
   for (int i = 0; i < removed; ++i) {
-    if (entries[i]->GetListItem() != -1) {
-      lp_mfcList->CtrlDeleteItem(entries[i].get());
+    if (entries_[i]->GetListItem() != -1) {
+      list->CtrlDeleteItem(entries_[i].get());
     }
   }
-  entries.erase(entries.begin(), entries.begin() + removed);
-  m_intLastIndex = std::max(0, m_intLastIndex - removed);
+  entries_.erase(entries_.begin(), entries_.begin() + removed);
+  last_index_ = std::max(0, last_index_ - removed);
   entry_iterator_ = entry_iterator_ > static_cast<size_t>(removed) ? entry_iterator_ - removed : 0;
 }
 
-void MessagesContainer::AutoAdd(const LPELISTCTRL lp_mfcList) {
+void MessagesContainer::AutoAdd(const CEListCtrlPointer list) {
   std::lock_guard<std::recursive_mutex> lock(mutex_);
 
-  if ((IsUpdated()) && (m_intLastIndex < GetEntriesCount())) {
-    for (int cnt = m_intLastIndex; cnt < GetEntriesCount(); cnt++) {
-      if (entries[cnt].get()->GetListItem() == -1) {
-        lp_mfcList->CtrlAddItem(entries[cnt].get());
+  if ((IsUpdated()) && (last_index_ < GetEntriesCount())) {
+    for (int cnt = last_index_; cnt < GetEntriesCount(); cnt++) {
+      if (entries_[cnt].get()->GetListItem() == -1) {
+        list->CtrlAddItem(entries_[cnt].get());
       }
     }
-    lp_mfcList->MakeLastVisible();
+    list->MakeLastVisible();
     ResetUpdated();
-    m_intLastIndex = GetEntriesCount();
+    last_index_ = GetEntriesCount();
   }
 }
 
-void MessagesContainer::AddListCtrlColumns(CEListCtrl* listCtrlPtr, const BOOL /*twoColumns */) {
-  AbstractContainer::AddListCtrlColumns(listCtrlPtr);
+void MessagesContainer::AddListCtrlColumns(CEListCtrl* list_ctrl, const BOOL /*twoColumns */) {
+  AbstractContainer::AddListCtrlColumns(list_ctrl);
 
-  int l_intListCtrlSize;
-  CRect l_mfcRect;
-  listCtrlPtr->GetClientRect(l_mfcRect);
-  l_intListCtrlSize = l_mfcRect.Width() / 4;
+  int list_ctrl_size;
+  CRect rect;
+  list_ctrl->GetClientRect(rect);
+  list_ctrl_size = rect.Width() / 4;
 
-  CString l_csString;
-  LVCOLUMN l_stColumn;
-  l_stColumn.mask = LVCF_TEXT | LVCF_WIDTH;
-  l_stColumn.cx = l_intListCtrlSize;
-  Core()->GetLanguage()->GetString(0x83, 0x00, &l_csString);
-  l_stColumn.pszText = LPWSTR(LPCWSTR(l_csString));
-  listCtrlPtr->InsertColumn(0, &l_stColumn);
-  l_stColumn.cx = l_mfcRect.Width() - l_intListCtrlSize;
-  Core()->GetLanguage()->GetString(0x83, 0x01, &l_csString);
-  l_stColumn.pszText = LPWSTR(LPCWSTR(l_csString));
-  listCtrlPtr->InsertColumn(1, &l_stColumn);
+  CString text;
+  LVCOLUMN column;
+  column.mask = LVCF_TEXT | LVCF_WIDTH;
+  column.cx = list_ctrl_size;
+  Core()->GetLanguage()->GetString(LNG_MESSAGE_COLUMNS_MESSAGE_TIME, &text);
+  column.pszText = LPWSTR(LPCWSTR(text));
+  list_ctrl->InsertColumn(0, &column);
+  column.cx = rect.Width() - list_ctrl_size;
+  Core()->GetLanguage()->GetString(LNG_MESSAGE_COLUMNS_MESSAGE_TEXT, &text);
+  column.pszText = LPWSTR(LPCWSTR(text));
+  list_ctrl->InsertColumn(1, &column);
 }
 
-void MessagesContainer::SetColumnsWidth(LPELISTCTRL listCtrlPtr, int l_intWidth) {
-  int l_intListCtrlSize = l_intWidth / 4;
+void MessagesContainer::SetColumnsWidth(CEListCtrlPointer list_ctrl, int width) {
+  int list_ctrl_size = width / 4;
 
-  listCtrlPtr->SetColumnWidth(0, l_intListCtrlSize);
-  listCtrlPtr->SetColumnWidth(1, l_intWidth - l_intListCtrlSize);
+  list_ctrl->SetColumnWidth(0, list_ctrl_size);
+  list_ctrl->SetColumnWidth(1, width - list_ctrl_size);
 }
 
-void MessagesContainer::AddMessage(LPCWSTR lp_strMessage, const TYPE_MESSAGE_ICON entryType) {
+void MessagesContainer::AddMessage(LPCWSTR message_text, const MessageIconType entry_type) {
   std::lock_guard<std::recursive_mutex> lock(mutex_);
 
-  LPMESSAGE lp_ceMessage = new Message(lp_strMessage);
-  lp_ceMessage->SetIcon(entryType);
+  MessagePointer message_entry = new Message(message_text);
+  message_entry->SetIcon(entry_type);
   if (IsUpdated() == FALSE) {
-    m_intLastIndex = GetEntriesCount();
+    last_index_ = GetEntriesCount();
   }
-  AddEntry(lp_ceMessage);
+  AddEntry(message_entry);
 
-  if (Core()->GetSystemSet()->beepOnErrors) {
-    if (entryType == MICON_ERROR) {
-      if (Core()->GetSystemSet()->beepOnSpeaker) {
+  if (Core()->GetSystemSet()->beep_on_errors_) {
+    if (entry_type == MICON_ERROR) {
+      if (Core()->GetSystemSet()->beep_on_speaker_) {
         CEHelper::PlayBeep();
       } else {
         MessageBeep(MB_ICONEXCLAMATION);
@@ -103,5 +103,5 @@ void MessagesContainer::AddMessage(LPCWSTR lp_strMessage, const TYPE_MESSAGE_ICO
     }
   }
 
-  m_boolUpdated = TRUE;
+  updated_ = TRUE;
 }

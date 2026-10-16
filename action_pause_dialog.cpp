@@ -11,52 +11,52 @@
 static char THIS_FILE[] = __FILE__;
 #endif
 
-#define THIS_WND 0x17
 
-DWORD gControls017[] = {0x1700,
-                        IDC_17_STATIC_00,
-                        0x0200,
-                        IDOK,
-                        0x0201,
-                        IDCANCEL,
-                        0x0202,
-                        IDC_17_STATIC_02,
-                        0x0203,
-                        IDC_17_STATIC_03,
-                        0x1701,
-                        IDC_17_STATIC_01,
-                        0};
+DWORD g_controls017[] = {LNG_PAUSE_PAUSE_FOR,
+                         IDC_17_STATIC_00,
+                         LNG_COMMON_OK,
+                         IDOK,
+                         LNG_COMMON_CANCEL,
+                         IDCANCEL,
+                         LNG_COMMON_ALIAS,
+                         IDC_17_STATIC_02,
+                         LNG_COMMON_DESCRIPTION,
+                         IDC_17_STATIC_03,
+                         LNG_PAUSE_MILLISECONDS,
+                         IDC_17_STATIC_01,
+                         0};
 
-DWORD gToolTips017[] = {0xA000, IDC_17_BUTTON_HELP, 0xB100, IDC_17_EDIT_MILLISEC, 0};
+DWORD g_tool_tips017[] = {
+    LNG_TOOLTIP_COMMON_HELP_BUTTON, IDC_17_BUTTON_HELP, LNG_TOOLTIP_PAUSE_SET_HERE_A_WAITING_TIME_IN_MILLISECONDS, IDC_17_EDIT_MILLISEC, 0};
 
-ActionPauseDialog::ActionPauseDialog(LPACTIONPAUSE lp_ceAction, CWnd* pParent /*=NULL*/)
-    : ActionDialog(DO_NOT_USE_INFO, lp_ceAction, ActionPauseDialog::IDD, pParent) {
-  mp_dwordToolTips = gToolTips017;
+ActionPauseDialog::ActionPauseDialog(ActionPausePointer action, CWnd* parent_window /*=NULL*/)
+    : ActionDialog(DO_NOT_USE_INFO, action, ActionPauseDialog::IDD, parent_window) {
+  tool_tips_ = g_tool_tips017;
   //{{AFX_DATA_INIT(ActionPauseDialog)
   //}}AFX_DATA_INIT
-  mp_ceAction = lp_ceAction;
-  m_dwordMilliseconds = mp_ceAction->GetPause();
+  action_ = action;
+  milliseconds_ = action_->GetPause();
 }
 
-void ActionPauseDialog::DoDataExchange(CDataExchange* pDX) {
-  ActionDialog::DoDataExchange(pDX);
+void ActionPauseDialog::DoDataExchange(CDataExchange* data_exchange) {
+  ActionDialog::DoDataExchange(data_exchange);
   //{{AFX_DATA_MAP(ActionPauseDialog)
-  DDX_Control(pDX, IDC_17_BUTTON_HELP, m_ctrlButtonHelp17);
-  DDX_Text(pDX, IDC_17_EDIT_MILLISEC, m_dwordMilliseconds);
-  DDV_MinMaxDWord(pDX, m_dwordMilliseconds, 1, 4294967295);
+  DDX_Control(data_exchange, IDC_17_BUTTON_HELP, button_help17_);
+  DDX_Text(data_exchange, IDC_17_EDIT_MILLISEC, milliseconds_);
+  DDV_MinMaxDWord(data_exchange, milliseconds_, 1, 4294967295);
   //}}AFX_DATA_MAP
 }
 
 
 BEGIN_MESSAGE_MAP(ActionPauseDialog, ActionDialog)
 //{{AFX_MSG_MAP(ActionPauseDialog)
-ON_BN_CLICKED(IDC_17_BUTTON_HELP, OnButtonHelp)
+ON_BN_CLICKED(IDC_17_BUTTON_HELP, &ActionPauseDialog::OnButtonHelp)
 //}}AFX_MSG_MAP
 END_MESSAGE_MAP()
 
 void ActionPauseDialog::OnOK() {
   if (CheckAndSaveAlias()) {
-    mp_ceAction->SetPause(m_dwordMilliseconds);
+    action_->SetPause(milliseconds_);
     ActionDialog::OnOK();
   }
 }
@@ -64,9 +64,9 @@ void ActionPauseDialog::OnOK() {
 BOOL ActionPauseDialog::OnInitDialog() {
   ActionDialog::OnInitDialog();
 
-  Core()->GetLanguage()->OnInitWindow(this, gControls017);
+  Core()->GetLanguage()->OnInitWindow(this, g_controls017);
 
-  m_ctrlButtonHelp17.SetIcon(IDI_ICON_HELP_SMALL);
+  button_help17_.SetIcon(IDI_ICON_HELP_SMALL);
 
   return TRUE;  // return TRUE unless you set the focus to a control
                 // EXCEPTION: OCX Property Pages should return FALSE

@@ -19,13 +19,13 @@ BEGIN_MESSAGE_MAP(CBackUpApp, CWinApp)
 // NOTE - the ClassWizard will add and remove mapping macros here.
 //    DO NOT EDIT what you see in these blocks of generated code!
 //}}AFX_MSG
-ON_COMMAND(ID_HELP, CWinApp::OnHelp)
+ON_COMMAND(ID_HELP, &CWinApp::OnHelp)
 END_MESSAGE_MAP()
 
 CBackUpApp::CBackUpApp() {
 }
 
-CBackUpApp theApp;
+CBackUpApp the_app;
 
 BOOL CBackUpApp::InitInstance() {
   CWinApp::InitInstance();  // call parent class method
@@ -41,18 +41,18 @@ BOOL CBackUpApp::InitInstance() {
   ApplicationInstance instance(L"CEZEO software BackUpTime Application");
   if (instance.IsOwner()) {
     // Change App Name! ###
-    const wchar_t newAppName[] = L"BackUpTime";
-    LPCWSTR oldNameApp = m_pszAppName;
-    m_pszAppName = newAppName;
+    const wchar_t new_app_name[] = L"BackUpTime";
+    LPCWSTR old_name_app = m_pszAppName;
+    m_pszAppName = new_app_name;
     // End Change App Name ###
 
     SetRegistryKey(L"CEZEO software");
 
-    wchar_t l_strPath[MAX_PATH];
-    wchar_t l_strDir[MAX_PATH];
-    _wsplitpath(m_pszHelpFilePath, l_strPath, l_strDir, NULL, NULL);
-    wcscat(l_strPath, l_strDir);
-    SetCurrentDirectory(l_strPath);
+    wchar_t path[MAX_PATH];
+    wchar_t directory[MAX_PATH];
+    _wsplitpath(m_pszHelpFilePath, path, directory, NULL, NULL);
+    wcscat(path, directory);
+    SetCurrentDirectory(path);
 
     HRESULT hr = CoInitializeEx(NULL, COINIT_APARTMENTTHREADED | COINIT_DISABLE_OLE1DDE);
     if (SUCCEEDED(hr) && AfxInitRichEditEx()) {
@@ -82,7 +82,7 @@ BOOL CBackUpApp::InitInstance() {
     }
 
     // Restore App Name ! ###
-    m_pszAppName = oldNameApp;
+    m_pszAppName = old_name_app;
     // End Restore App Name ! ###
   }
   return FALSE;

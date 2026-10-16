@@ -14,30 +14,30 @@
 static char THIS_FILE[] = __FILE__;
 #endif
 
-_AFX_RICHEDITEX_STATE::_AFX_RICHEDITEX_STATE() {
-  m_hInstRichEdit20 = NULL;
+RichEditState::RichEditState() {
+  rich_edit_library_ = NULL;
 }
 
-_AFX_RICHEDITEX_STATE::~_AFX_RICHEDITEX_STATE() {
-  if (m_hInstRichEdit20 != NULL) {
-    ::FreeLibrary(m_hInstRichEdit20);
+RichEditState::~RichEditState() {
+  if (rich_edit_library_ != NULL) {
+    ::FreeLibrary(rich_edit_library_);
   }
 }
 
-_AFX_RICHEDITEX_STATE _afxRichEditStateEx;
+RichEditState _afx_rich_edit_state_ex;
 
 BOOL PASCAL AfxInitRichEditEx() {
   if (!::AfxInitRichEdit()) {
     return FALSE;
   }
 
-  _AFX_RICHEDITEX_STATE* l_pState = &_afxRichEditStateEx;
+  RichEditState* state = &_afx_rich_edit_state_ex;
 
-  if (l_pState->m_hInstRichEdit20 == NULL) {
-    l_pState->m_hInstRichEdit20 = LoadLibrary(_T( "RICHED20.DLL" ));
+  if (state->rich_edit_library_ == NULL) {
+    state->rich_edit_library_ = LoadLibrary(_T( "RICHED20.DLL" ));
   }
 
-  return l_pState->m_hInstRichEdit20 != NULL;
+  return state->rich_edit_library_ != NULL;
 }
 
 CERichEditCtrl::CERichEditCtrl() {
@@ -51,27 +51,27 @@ BEGIN_MESSAGE_MAP(CERichEditCtrl, CRichEditCtrl)
 //}}AFX_MSG_MAP
 END_MESSAGE_MAP()
 
-BOOL CERichEditCtrl::Create(DWORD in_dwStyle, const RECT& in_rcRect, CWnd* in_pParentWnd, UINT in_nID) {
+BOOL CERichEditCtrl::Create(DWORD in_dw_style, const RECT& in_rc_rect, CWnd* in_p_parent_wnd, UINT in_n_id) {
   if (!::AfxInitRichEditEx()) {
     return FALSE;
   }
-  CWnd* l_pWnd = this;
+  CWnd* wnd = this;
 
-  return l_pWnd->Create(_T( "RichEdit20W" ), NULL, in_dwStyle, in_rcRect, in_pParentWnd, in_nID);
+  return wnd->Create(_T( "RichEdit20W" ), NULL, in_dw_style, in_rc_rect, in_p_parent_wnd, in_n_id);
 }
 
-BOOL CERichEditCtrl::CreateEx(DWORD dwExStyle, DWORD dwStyle, const RECT& rect, CWnd* pParentWnd, UINT nID) {
+BOOL CERichEditCtrl::CreateEx(DWORD dw_ex_style, DWORD dw_style, const RECT& rect, CWnd* p_parent_wnd, UINT n_id) {
   if (!::AfxInitRichEditEx()) {
     return FALSE;
   }
-  CWnd* l_pWnd = this;
+  CWnd* wnd = this;
 
-  return l_pWnd->CreateEx(dwExStyle, _T( "RichEdit20W" ), NULL, dwStyle, rect, pParentWnd, nID);
+  return wnd->CreateEx(dw_ex_style, _T( "RichEdit20W" ), NULL, dw_style, rect, p_parent_wnd, n_id);
 }
 
-BOOL CERichEditCtrl::AutoURLDetect(BOOL in_fEnable) {
+BOOL CERichEditCtrl::AutoURLDetect(BOOL in_f_enable) {
   ASSERT(::IsWindow(m_hWnd));
-  return (BOOL)::SendMessage(m_hWnd, EM_AUTOURLDETECT, in_fEnable, 0);
+  return (BOOL)::SendMessage(m_hWnd, EM_AUTOURLDETECT, in_f_enable, 0);
 }
 
 void CERichEditCtrl::PasteFromClipboard() {
@@ -96,50 +96,50 @@ void CERichEditCtrl::CopyToClipboard() {
     result = EmptyClipboard();
     if (result == TRUE) {
       // Allocate a global memory object for the text.
-      LPWSTR lp_strCopy;
-      HGLOBAL m_hglbCopy;
-      CERichEditMemoryStorage l_ceRichStorageTxt(NULL, 0, CERichEditMemoryStorage::enModeStreamOut);
-      StreamOut(SF_TEXT | SFF_SELECTION, l_ceRichStorageTxt);
-      if (l_ceRichStorageTxt.GetBufferSize() > 0) {
-        m_hglbCopy = GlobalAlloc(GMEM_MOVEABLE, l_ceRichStorageTxt.GetBufferSize() + 1);
-        if (m_hglbCopy == NULL) {
+      LPWSTR copy;
+      HGLOBAL clipboard_data;
+      CERichEditMemoryStorage rich_storage_txt(NULL, 0, CERichEditMemoryStorage::enModeStreamOut);
+      StreamOut(SF_TEXT | SFF_SELECTION, rich_storage_txt);
+      if (rich_storage_txt.GetBufferSize() > 0) {
+        clipboard_data = GlobalAlloc(GMEM_MOVEABLE, rich_storage_txt.GetBufferSize() + 1);
+        if (clipboard_data == NULL) {
           result = FALSE;
         } else {
           result = TRUE;
         }
         if (result) {
           // Lock the handle and copy the text to the buffer.
-          lp_strCopy = LPWSTR(GlobalLock(m_hglbCopy));
-          memcpy(lp_strCopy, l_ceRichStorageTxt.GetBuffer(), l_ceRichStorageTxt.GetBufferSize());
-          lp_strCopy[l_ceRichStorageTxt.GetBufferSize()] = (TCHAR)0;  // null character
-          GlobalUnlock(m_hglbCopy);
+          copy = LPWSTR(GlobalLock(clipboard_data));
+          memcpy(copy, rich_storage_txt.GetBuffer(), rich_storage_txt.GetBufferSize());
+          copy[rich_storage_txt.GetBufferSize()] = (TCHAR)0;  // null character
+          GlobalUnlock(clipboard_data);
 
           // Place the handle on the clipboard.
           // For the appropriate data formats...
-          if (::SetClipboardData(CF_TEXT, m_hglbCopy) == NULL) {
-            GlobalFree(m_hglbCopy);
+          if (::SetClipboardData(CF_TEXT, clipboard_data) == NULL) {
+            GlobalFree(clipboard_data);
           }
         }
       }
 
-      CERichEditMemoryStorage l_ceRichStorage(NULL, 0, CERichEditMemoryStorage::enModeStreamOut);
-      StreamOut(SF_RTF | SFF_SELECTION, l_ceRichStorage);
-      if (l_ceRichStorage.GetBufferSize() > 0) {
-        m_hglbCopy = GlobalAlloc(GMEM_MOVEABLE, l_ceRichStorage.GetBufferSize());
-        if (m_hglbCopy == NULL) {
+      CERichEditMemoryStorage rich_storage(NULL, 0, CERichEditMemoryStorage::enModeStreamOut);
+      StreamOut(SF_RTF | SFF_SELECTION, rich_storage);
+      if (rich_storage.GetBufferSize() > 0) {
+        clipboard_data = GlobalAlloc(GMEM_MOVEABLE, rich_storage.GetBufferSize());
+        if (clipboard_data == NULL) {
           result = FALSE;
         } else {
           result = TRUE;
         }
         if (result) {
           // Lock the handle and copy the text to the buffer.
-          lp_strCopy = LPWSTR(GlobalLock(m_hglbCopy));
-          memcpy(lp_strCopy, l_ceRichStorage.GetBuffer(), l_ceRichStorage.GetBufferSize());
-          GlobalUnlock(m_hglbCopy);
+          copy = LPWSTR(GlobalLock(clipboard_data));
+          memcpy(copy, rich_storage.GetBuffer(), rich_storage.GetBufferSize());
+          GlobalUnlock(clipboard_data);
           // Place the handle on the clipboard.
           // For the appropriate data formats...
-          if (::SetClipboardData(::RegisterClipboardFormat(CF_RTF), m_hglbCopy) == NULL) {
-            GlobalFree(m_hglbCopy);
+          if (::SetClipboardData(::RegisterClipboardFormat(CF_RTF), clipboard_data) == NULL) {
+            GlobalFree(clipboard_data);
           }
         }
       }
@@ -155,13 +155,13 @@ int CERichEditCtrl::IsBold() {
   cf.cbSize = sizeof(CHARFORMAT);
   cf.dwMask = CFM_BOLD;
 
-  DWORD dwSelMask = GetSelectionCharFormat(cf);
-  bool bConsistent = false;  // BOLD inconsistent over the whole Selection
-  if (dwSelMask & CFM_BOLD)  // BOLD consistent over the whole Selection?
+  DWORD dw_sel_mask = GetSelectionCharFormat(cf);
+  bool b_consistent = false;   // BOLD inconsistent over the whole Selection
+  if (dw_sel_mask & CFM_BOLD)  // BOLD consistent over the whole Selection?
   {
-    bConsistent = true;
+    b_consistent = true;
   }
-  if (!bConsistent) {
+  if (!b_consistent) {
     return (-1);  // Set Button to indeterminate
   }
   if (cf.dwEffects & CFE_BOLD) {
@@ -175,13 +175,13 @@ int CERichEditCtrl::IsItalic() {
   cf.cbSize = sizeof(CHARFORMAT);
   cf.dwMask = CFM_ITALIC;
 
-  DWORD dwSelMask = GetSelectionCharFormat(cf);
-  bool bConsistent = false;    // ITALIC inconsistent over the whole Selection
-  if (dwSelMask & CFM_ITALIC)  // ITALIC consistent over the whole Selection?
+  DWORD dw_sel_mask = GetSelectionCharFormat(cf);
+  bool b_consistent = false;     // ITALIC inconsistent over the whole Selection
+  if (dw_sel_mask & CFM_ITALIC)  // ITALIC consistent over the whole Selection?
   {
-    bConsistent = true;
+    b_consistent = true;
   }
-  if (!bConsistent) {
+  if (!b_consistent) {
     return (-1);  // Set Button to indeterminate
   }
   if (cf.dwEffects & CFE_ITALIC) {
@@ -195,13 +195,13 @@ int CERichEditCtrl::IsUnderlined() {
   cf.cbSize = sizeof(CHARFORMAT);
   cf.dwMask = CFM_UNDERLINE;
 
-  DWORD dwSelMask = GetSelectionCharFormat(cf);
-  bool bConsistent = false;       // UNDERLINE inconsistent over the whole Selection
-  if (dwSelMask & CFM_UNDERLINE)  // UNDERLINE consistent over the whole Selection?
+  DWORD dw_sel_mask = GetSelectionCharFormat(cf);
+  bool b_consistent = false;        // UNDERLINE inconsistent over the whole Selection
+  if (dw_sel_mask & CFM_UNDERLINE)  // UNDERLINE consistent over the whole Selection?
   {
-    bConsistent = true;
+    b_consistent = true;
   }
-  if (!bConsistent) {
+  if (!b_consistent) {
     return (-1);  // Set Button to indeterminate
   }
   if (cf.dwEffects & CFE_UNDERLINE) {
@@ -215,13 +215,13 @@ int CERichEditCtrl::IsStrikeout() {
   cf.cbSize = sizeof(CHARFORMAT);
   cf.dwMask = CFM_STRIKEOUT;
 
-  DWORD dwSelMask = GetSelectionCharFormat(cf);
-  bool bConsistent = false;       // STRIKEOUT inconsistent over the whole Selection
-  if (dwSelMask & CFM_STRIKEOUT)  // STRIKEOUT consistent over the whole Selection?
+  DWORD dw_sel_mask = GetSelectionCharFormat(cf);
+  bool b_consistent = false;        // STRIKEOUT inconsistent over the whole Selection
+  if (dw_sel_mask & CFM_STRIKEOUT)  // STRIKEOUT consistent over the whole Selection?
   {
-    bConsistent = true;
+    b_consistent = true;
   }
-  if (!bConsistent) {
+  if (!b_consistent) {
     return (-1);  // Set Button to indeterminate
   }
   if (cf.dwEffects & CFE_STRIKEOUT) {
@@ -235,13 +235,13 @@ int CERichEditCtrl::IsProtected() {
   cf.cbSize = sizeof(CHARFORMAT);
   cf.dwMask = CFM_PROTECTED;
 
-  DWORD dwSelMask = GetSelectionCharFormat(cf);
-  bool bConsistent = false;       // PROTECTED inconsistent over the whole Selection
-  if (dwSelMask & CFM_PROTECTED)  // PROTECTED consistent over the whole Selection?
+  DWORD dw_sel_mask = GetSelectionCharFormat(cf);
+  bool b_consistent = false;        // PROTECTED inconsistent over the whole Selection
+  if (dw_sel_mask & CFM_PROTECTED)  // PROTECTED consistent over the whole Selection?
   {
-    bConsistent = true;
+    b_consistent = true;
   }
-  if (!bConsistent) {
+  if (!b_consistent) {
     return (-1);  // Set Button to indeterminate
   }
   if (cf.dwEffects & CFE_PROTECTED) {
@@ -255,13 +255,13 @@ int CERichEditCtrl::IsLinked() {
   cf.cbSize = sizeof(CHARFORMAT);
   cf.dwMask = CFM_LINK;
 
-  DWORD dwSelMask = GetSelectionCharFormat(cf);
-  bool bConsistent = false;  // PROTECTED inconsistent over the whole Selection
-  if (dwSelMask & CFM_LINK)  // PROTECTED consistent over the whole Selection?
+  DWORD dw_sel_mask = GetSelectionCharFormat(cf);
+  bool b_consistent = false;   // PROTECTED inconsistent over the whole Selection
+  if (dw_sel_mask & CFM_LINK)  // PROTECTED consistent over the whole Selection?
   {
-    bConsistent = true;
+    b_consistent = true;
   }
-  if (!bConsistent) {
+  if (!b_consistent) {
     return (-1);  // Set Button to indeterminate
   }
   if (cf.dwEffects & CFE_LINK) {
@@ -275,10 +275,10 @@ void CERichEditCtrl::SetBold() {
   cf.cbSize = sizeof(CHARFORMAT);
   cf.dwMask = CFM_BOLD;
 
-  DWORD dwSelMask = GetSelectionCharFormat(cf);
+  DWORD dw_sel_mask = GetSelectionCharFormat(cf);
   // If selection is all the same toggle BOLD style
   // turn it on otherwise over the whole selection
-  if ((cf.dwMask & CFM_BOLD) & (dwSelMask & CFM_BOLD)) {
+  if ((cf.dwMask & CFM_BOLD) & (dw_sel_mask & CFM_BOLD)) {
     cf.dwEffects ^= CFE_BOLD;
   } else {
     cf.dwEffects |= CFE_BOLD;
@@ -292,10 +292,10 @@ void CERichEditCtrl::SetItalic() {
   cf.cbSize = sizeof(CHARFORMAT);
   cf.dwMask = CFM_ITALIC;
 
-  DWORD dwSelMask = GetSelectionCharFormat(cf);
+  DWORD dw_sel_mask = GetSelectionCharFormat(cf);
   // If selection is all the same toggle ITALIC style
   // turn it on otherwise over the whole selection
-  if ((cf.dwMask & CFM_ITALIC) & (dwSelMask & CFM_ITALIC)) {
+  if ((cf.dwMask & CFM_ITALIC) & (dw_sel_mask & CFM_ITALIC)) {
     cf.dwEffects ^= CFE_ITALIC;
   } else {
     cf.dwEffects |= CFE_ITALIC;
@@ -309,10 +309,10 @@ void CERichEditCtrl::SetUnderlined() {
   cf.cbSize = sizeof(CHARFORMAT);
   cf.dwMask = CFM_UNDERLINE;
 
-  DWORD dwSelMask = GetSelectionCharFormat(cf);
+  DWORD dw_sel_mask = GetSelectionCharFormat(cf);
   // If selection is all the same toggle UNDERLINE style
   // turn it on otherwise over the whole selection
-  if ((cf.dwMask & CFM_UNDERLINE) & (dwSelMask & CFM_UNDERLINE)) {
+  if ((cf.dwMask & CFM_UNDERLINE) & (dw_sel_mask & CFM_UNDERLINE)) {
     cf.dwEffects ^= CFE_UNDERLINE;
   } else {
     cf.dwEffects |= CFE_UNDERLINE;
@@ -326,10 +326,10 @@ void CERichEditCtrl::SetStrikeout() {
   cf.cbSize = sizeof(CHARFORMAT);
   cf.dwMask = CFM_STRIKEOUT;
 
-  DWORD dwSelMask = GetSelectionCharFormat(cf);
+  DWORD dw_sel_mask = GetSelectionCharFormat(cf);
   // If selection is all the same toggle STRIKEOUT style
   // turn it on otherwise over the whole selection
-  if ((cf.dwMask & CFM_STRIKEOUT) & (dwSelMask & CFM_STRIKEOUT)) {
+  if ((cf.dwMask & CFM_STRIKEOUT) & (dw_sel_mask & CFM_STRIKEOUT)) {
     cf.dwEffects ^= CFE_STRIKEOUT;
   } else {
     cf.dwEffects |= CFE_STRIKEOUT;
@@ -343,10 +343,10 @@ void CERichEditCtrl::SetProtected() {
   cf.cbSize = sizeof(CHARFORMAT);
   cf.dwMask = CFM_PROTECTED;
 
-  DWORD dwSelMask = GetSelectionCharFormat(cf);
+  DWORD dw_sel_mask = GetSelectionCharFormat(cf);
   // If selection is all the same toggle PROTECTED style
   // turn it on otherwise over the whole selection
-  if ((cf.dwMask & CFM_PROTECTED) & (dwSelMask & CFM_PROTECTED)) {
+  if ((cf.dwMask & CFM_PROTECTED) & (dw_sel_mask & CFM_PROTECTED)) {
     cf.dwEffects ^= CFE_PROTECTED;
   } else {
     cf.dwEffects |= CFE_PROTECTED;
@@ -360,10 +360,10 @@ void CERichEditCtrl::SetLink() {
   cf.cbSize = sizeof(CHARFORMAT);
   cf.dwMask = CFM_LINK;
 
-  DWORD dwSelMask = GetSelectionCharFormat(cf);
+  DWORD dw_sel_mask = GetSelectionCharFormat(cf);
   // If selection is all the same toggle PROTECTED style
   // turn it on otherwise over the whole selection
-  if ((cf.dwMask & CFM_LINK) & (dwSelMask & CFM_LINK)) {
+  if ((cf.dwMask & CFM_LINK) & (dw_sel_mask & CFM_LINK)) {
     cf.dwEffects ^= CFE_LINK;
   } else {
     cf.dwEffects |= CFE_LINK;
@@ -374,24 +374,24 @@ void CERichEditCtrl::SetLink() {
 
 int CERichEditCtrl::GetFontSize() {
   CHARFORMAT cf;
-  int nPointSize = 0;
+  int n_point_size = 0;
   cf.cbSize = sizeof(CHARFORMAT);
   cf.dwMask = CFM_SIZE;
-  DWORD dwSelMask = GetSelectionCharFormat(cf);
+  DWORD dw_sel_mask = GetSelectionCharFormat(cf);
   // return only the font size it is the same over the whole selection
-  if ((cf.dwMask & CFM_SIZE) & (dwSelMask & CFM_SIZE)) {
-    nPointSize = cf.yHeight / 20;  // convert from twips to points
+  if ((cf.dwMask & CFM_SIZE) & (dw_sel_mask & CFM_SIZE)) {
+    n_point_size = cf.yHeight / 20;  // convert from twips to points
   }
-  return nPointSize;
+  return n_point_size;
 }
 
-void CERichEditCtrl::SetFontSize(int nPointSize) {
+void CERichEditCtrl::SetFontSize(int n_point_size) {
   CHARFORMAT cf;
   cf.cbSize = sizeof(CHARFORMAT);
   cf.dwMask = CFM_SIZE;
   GetSelectionCharFormat(cf);
-  nPointSize *= 20;  // convert from points to twips
-  cf.yHeight = nPointSize;
+  n_point_size *= 20;  // convert from points to twips
+  cf.yHeight = n_point_size;
   cf.dwMask = CFM_SIZE;
   SetSelectionCharFormat(cf);
 }
@@ -400,23 +400,23 @@ CString CERichEditCtrl::GetFontName() {
   CHARFORMAT cf;
   cf.cbSize = sizeof(CHARFORMAT);
   cf.dwMask = CFM_FACE;
-  DWORD dwSelMask = GetSelectionCharFormat(cf);
-  CString strName = _T( "" );
+  DWORD dw_sel_mask = GetSelectionCharFormat(cf);
+  CString str_name = _T( "" );
   // return only the font name it is the same over the whole selection
-  if ((cf.dwMask & CFM_FACE) & (dwSelMask & CFM_FACE)) {
-    strName = cf.szFaceName;
+  if ((cf.dwMask & CFM_FACE) & (dw_sel_mask & CFM_FACE)) {
+    str_name = cf.szFaceName;
   }
-  return strName;
+  return str_name;
 }
 
-void CERichEditCtrl::SetFontName(const CString strFontName) {
+void CERichEditCtrl::SetFontName(const CString str_font_name) {
   CHARFORMAT cf;
   cf.cbSize = sizeof(CHARFORMAT);
   cf.dwMask = CFM_FACE;
   GetSelectionCharFormat(cf);
-  CString strName = strFontName.Left(31);
+  CString str_name = str_font_name.Left(31);
   memset(cf.szFaceName, 0, sizeof(cf.szFaceName));
-  memcpy(cf.szFaceName, LPCWSTR(strName), strFontName.GetLength() * sizeof(TCHAR));
+  memcpy(cf.szFaceName, LPCWSTR(str_name), str_font_name.GetLength() * sizeof(TCHAR));
   cf.dwMask = CFM_FACE;
   SetSelectionCharFormat(cf);
 }
@@ -440,13 +440,13 @@ int CERichEditCtrl::IsRight() {
   pf.cbSize = sizeof(PARAFORMAT);
   pf.dwMask = PFM_ALIGNMENT | PFA_RIGHT;
 
-  DWORD dwSelMask = GetParaFormat(pf);
-  bool bConsistent = false;   // RIGHT alignment inconsistent over the whole Selection
-  if (dwSelMask & PFA_RIGHT)  // RIGHT alignment consistent over the whole Selection?
+  DWORD dw_sel_mask = GetParaFormat(pf);
+  bool b_consistent = false;    // RIGHT alignment inconsistent over the whole Selection
+  if (dw_sel_mask & PFA_RIGHT)  // RIGHT alignment consistent over the whole Selection?
   {
-    bConsistent = true;
+    b_consistent = true;
   }
-  if (!bConsistent) {
+  if (!b_consistent) {
     return (-1);  // Set Button to indeterminate
   }
   if ((pf.wAlignment & 0xFF) == PFA_RIGHT) {
@@ -460,13 +460,13 @@ int CERichEditCtrl::IsLeft() {
   pf.cbSize = sizeof(PARAFORMAT);
   pf.dwMask = PFM_ALIGNMENT;
 
-  DWORD dwSelMask = GetParaFormat(pf);
-  bool bConsistent = false;  // LEFT alignment inconsistent over the whole Selection
-  if (dwSelMask & PFA_LEFT)  // LEFT alignment consistent over the whole Selection?
+  DWORD dw_sel_mask = GetParaFormat(pf);
+  bool b_consistent = false;   // LEFT alignment inconsistent over the whole Selection
+  if (dw_sel_mask & PFA_LEFT)  // LEFT alignment consistent over the whole Selection?
   {
-    bConsistent = true;
+    b_consistent = true;
   }
-  if (!bConsistent) {
+  if (!b_consistent) {
     return (-1);  // Set Button to indeterminate
   }
   if ((pf.wAlignment & 0xFF) == PFA_LEFT) {
@@ -480,13 +480,13 @@ int CERichEditCtrl::IsCentered() {
   pf.cbSize = sizeof(PARAFORMAT);
   pf.dwMask = PFM_ALIGNMENT;
 
-  DWORD dwSelMask = GetParaFormat(pf);
-  bool bConsistent = false;                    // CENTER alignment inconsistent over the whole Selection
-  if ((dwSelMask & PFA_CENTER) == PFA_CENTER)  // CENTER alignment consistent over the whole Selection?
+  DWORD dw_sel_mask = GetParaFormat(pf);
+  bool b_consistent = false;                     // CENTER alignment inconsistent over the whole Selection
+  if ((dw_sel_mask & PFA_CENTER) == PFA_CENTER)  // CENTER alignment consistent over the whole Selection?
   {
-    bConsistent = true;
+    b_consistent = true;
   }
-  if (!bConsistent) {
+  if (!b_consistent) {
     return (-1);  // Set Button to indeterminate
   }
   if ((pf.wAlignment & 0xFF) == PFA_CENTER) {
@@ -500,13 +500,13 @@ int CERichEditCtrl::IsJustified() {
   pf.cbSize = sizeof(PARAFORMAT);
   pf.dwMask = PFM_ALIGNMENT;
 
-  DWORD dwSelMask = GetParaFormat(pf);
-  bool bConsistent = false;     // JUSTIFIED alignment inconsistent over the whole Selection
-  if (dwSelMask & PFA_JUSTIFY)  // JUSTIFIED alignment consistent over the whole Selection?
+  DWORD dw_sel_mask = GetParaFormat(pf);
+  bool b_consistent = false;      // JUSTIFIED alignment inconsistent over the whole Selection
+  if (dw_sel_mask & PFA_JUSTIFY)  // JUSTIFIED alignment consistent over the whole Selection?
   {
-    bConsistent = true;
+    b_consistent = true;
   }
-  if (!bConsistent) {
+  if (!b_consistent) {
     return (-1);  // Set Button to indeterminate
   }
   if ((pf.wAlignment & 0xFF) == PFA_JUSTIFY) {
@@ -520,13 +520,13 @@ int CERichEditCtrl::IsBulleted() {
   pf.cbSize = sizeof(PARAFORMAT);
   pf.dwMask = PFM_ALIGNMENT | PFM_NUMBERING;
 
-  DWORD dwSelMask = GetParaFormat(pf);
-  bool bConsistent = false;       // Paragraph NUMBERING inconsistent over the whole Selection
-  if (dwSelMask & PFM_NUMBERING)  // Paragraph NUMBERING consistent over the whole Selection?
+  DWORD dw_sel_mask = GetParaFormat(pf);
+  bool b_consistent = false;        // Paragraph NUMBERING inconsistent over the whole Selection
+  if (dw_sel_mask & PFM_NUMBERING)  // Paragraph NUMBERING consistent over the whole Selection?
   {
-    bConsistent = true;
+    b_consistent = true;
   }
-  if (!bConsistent) {
+  if (!b_consistent) {
     return (-1);  // Set Button to indeterminate
   }
   if (pf.wNumbering & PFN_BULLET) {
@@ -572,13 +572,13 @@ void CERichEditCtrl::SetJustify() {
 }
 
 void CERichEditCtrl::SetBullet() {
-  int iFormatted = IsBulleted();
+  int i_formatted = IsBulleted();
   PARAFORMAT pf;
   pf.cbSize = sizeof(PARAFORMAT);
   pf.dwMask = PFM_NUMBERING | PFM_STARTINDENT | PFM_OFFSET;
   GetParaFormat(pf);
 
-  if (1 == iFormatted) {
+  if (1 == i_formatted) {
     pf.wNumbering = 0;
     pf.dxOffset = 0;
     pf.dwMask = PFM_NUMBERING | PFM_STARTINDENT | PFM_OFFSET;
@@ -594,14 +594,14 @@ void CERichEditCtrl::SetBullet() {
 }
 
 // Visual Appearance
-void CERichEditCtrl::SetWordWrap(const bool bOn /*= true*/, const int iLineWidth /* = 0*/) {
-  if (bOn) {
-    SetTargetDevice(NULL, iLineWidth);
+void CERichEditCtrl::SetWordWrap(const bool b_on /*= true*/, const int i_line_width /* = 0*/) {
+  if (b_on) {
+    SetTargetDevice(NULL, i_line_width);
   } else {
-    if (0 == iLineWidth) {
+    if (0 == i_line_width) {
       SetTargetDevice(NULL, 1);
     } else {
-      SetTargetDevice(NULL, iLineWidth);
+      SetTargetDevice(NULL, i_line_width);
     }
   }
 }
@@ -609,22 +609,22 @@ void CERichEditCtrl::SetWordWrap(const bool bOn /*= true*/, const int iLineWidth
 void CERichEditCtrl::InitRichEdit() {
   SetBackgroundColor(FALSE, GetSysColor(COLOR_WINDOW));
 
-  CHARFORMAT l_stCharFormat;
-  l_stCharFormat.cbSize = sizeof(l_stCharFormat);
-  l_stCharFormat.bCharSet = Core()->GetInterfaceSet()->m_stFontStyleText.lfCharSet;
-  l_stCharFormat.bPitchAndFamily = Core()->GetInterfaceSet()->m_stFontStyleText.lfPitchAndFamily;
-  l_stCharFormat.crTextColor = GetSysColor(COLOR_WINDOWTEXT);
-  memcpy(l_stCharFormat.szFaceName, Core()->GetInterfaceSet()->m_stFontStyleText.lfFaceName, sizeof(l_stCharFormat.szFaceName));
-  l_stCharFormat.dwMask = CFM_CHARSET | CFM_COLOR | CFM_FACE | CFM_SIZE;
+  CHARFORMAT char_format;
+  char_format.cbSize = sizeof(char_format);
+  char_format.bCharSet = Core()->GetInterfaceSet()->font_style_text_.lfCharSet;
+  char_format.bPitchAndFamily = Core()->GetInterfaceSet()->font_style_text_.lfPitchAndFamily;
+  char_format.crTextColor = GetSysColor(COLOR_WINDOWTEXT);
+  memcpy(char_format.szFaceName, Core()->GetInterfaceSet()->font_style_text_.lfFaceName, sizeof(char_format.szFaceName));
+  char_format.dwMask = CFM_CHARSET | CFM_COLOR | CFM_FACE | CFM_SIZE;
 
-  CDC* lp_hCDC = GetDC();
-  long l_Height = ((-Core()->GetInterfaceSet()->m_stFontStyleText.lfHeight) * 72) / GetDeviceCaps(lp_hCDC->m_hDC, LOGPIXELSY);
-  ReleaseDC(lp_hCDC);
+  CDC* cdc = GetDC();
+  long height = ((-Core()->GetInterfaceSet()->font_style_text_.lfHeight) * 72) / GetDeviceCaps(cdc->m_hDC, LOGPIXELSY);
+  ReleaseDC(cdc);
 
-  l_stCharFormat.yHeight = l_Height * 20;
-  l_stCharFormat.dwEffects = 0;
-  SetDefaultCharFormat(l_stCharFormat);
-  SetSelectionCharFormat(l_stCharFormat);
+  char_format.yHeight = height * 20;
+  char_format.dwEffects = 0;
+  SetDefaultCharFormat(char_format);
+  SetSelectionCharFormat(char_format);
 
   // Limit the text editor size
   SetEventMask(GetEventMask() | ENM_LINK);
@@ -632,68 +632,68 @@ void CERichEditCtrl::InitRichEdit() {
 }
 
 void CERichEditCtrl::FormatSelectionWithDefaultFont() {
-  CHARFORMAT l_stCharFormat;
-  l_stCharFormat.cbSize = sizeof(l_stCharFormat);
-  l_stCharFormat.bCharSet = Core()->GetInterfaceSet()->m_stFontStyleText.lfCharSet;
-  l_stCharFormat.bPitchAndFamily = Core()->GetInterfaceSet()->m_stFontStyleText.lfPitchAndFamily;
-  l_stCharFormat.crTextColor = GetSysColor(COLOR_WINDOWTEXT);
-  memcpy(l_stCharFormat.szFaceName, Core()->GetInterfaceSet()->m_stFontStyleText.lfFaceName, sizeof(l_stCharFormat.szFaceName));
-  l_stCharFormat.dwMask = CFM_CHARSET | CFM_COLOR | CFM_FACE | CFM_SIZE;
+  CHARFORMAT char_format;
+  char_format.cbSize = sizeof(char_format);
+  char_format.bCharSet = Core()->GetInterfaceSet()->font_style_text_.lfCharSet;
+  char_format.bPitchAndFamily = Core()->GetInterfaceSet()->font_style_text_.lfPitchAndFamily;
+  char_format.crTextColor = GetSysColor(COLOR_WINDOWTEXT);
+  memcpy(char_format.szFaceName, Core()->GetInterfaceSet()->font_style_text_.lfFaceName, sizeof(char_format.szFaceName));
+  char_format.dwMask = CFM_CHARSET | CFM_COLOR | CFM_FACE | CFM_SIZE;
 
-  CDC* lp_hCDC = GetDC();
-  long l_Height = ((-Core()->GetInterfaceSet()->m_stFontStyleText.lfHeight) * 72) / GetDeviceCaps(lp_hCDC->m_hDC, LOGPIXELSY);
-  ReleaseDC(lp_hCDC);
+  CDC* cdc = GetDC();
+  long height = ((-Core()->GetInterfaceSet()->font_style_text_.lfHeight) * 72) / GetDeviceCaps(cdc->m_hDC, LOGPIXELSY);
+  ReleaseDC(cdc);
 
-  l_stCharFormat.yHeight = l_Height * 20;
-  l_stCharFormat.dwEffects = 0;
-  SetSelectionCharFormat(l_stCharFormat);
+  char_format.yHeight = height * 20;
+  char_format.dwEffects = 0;
+  SetSelectionCharFormat(char_format);
 }
 
-void CERichEditCtrl::ProcessRichLinkClick(NMHDR* pNMHDR, LRESULT* pResult) {
-  ENLINK* lpELink = (ENLINK*)pNMHDR;
-  *pResult = 0;
+void CERichEditCtrl::ProcessRichLinkClick(NMHDR* notification, LRESULT* result) {
+  ENLINK* lp_e_link = (ENLINK*)notification;
+  *result = 0;
 
-  switch (lpELink->msg) {
+  switch (lp_e_link->msg) {
     default: {
     } break;
 
     case WM_LBUTTONDOWN: {
-      if (lpELink->chrg.cpMax != lpELink->chrg.cpMin) {
-        CString l_csLink;
-        CHARRANGE l_stCharRange;
-        GetSel(l_stCharRange);
-        SetSel(lpELink->chrg);
-        l_csLink = GetSelText();
-        SetSel(l_stCharRange);
-        CWaitCursor l_mfcWaitCursor;
-        ShellExecute(GetDesktopWindow()->m_hWnd, _T( "open" ), l_csLink, NULL, NULL, SW_NORMAL);
+      if (lp_e_link->chrg.cpMax != lp_e_link->chrg.cpMin) {
+        CString link;
+        CHARRANGE char_range;
+        GetSel(char_range);
+        SetSel(lp_e_link->chrg);
+        link = GetSelText();
+        SetSel(char_range);
+        CWaitCursor wait_cursor;
+        ShellExecute(GetDesktopWindow()->m_hWnd, _T( "open" ), link, NULL, NULL, SW_NORMAL);
       }
-      *pResult = 1;
+      *result = 1;
     } break;
     case WM_LBUTTONUP: {
-      *pResult = 1;
+      *result = 1;
     } break;
   };
 }
 
-void CERichEditCtrl::PrintRTF(HDC hPrinterDC, LPCWSTR lp_strDocName) {
+void CERichEditCtrl::PrintRTF(HDC h_printer_dc, LPCWSTR doc_name) {
   FORMATRANGE fr;
-  int nHorizRes = GetDeviceCaps(hPrinterDC, HORZRES), nVertRes = GetDeviceCaps(hPrinterDC, VERTRES),
-      nLogPixelsX = GetDeviceCaps(hPrinterDC, LOGPIXELSX), nLogPixelsY = GetDeviceCaps(hPrinterDC, LOGPIXELSY);
-  LONG lTextLength;   // Length of document.
-  LONG lTextPrinted;  // Amount of document printed.
+  int n_horiz_res = GetDeviceCaps(h_printer_dc, HORZRES), n_vert_res = GetDeviceCaps(h_printer_dc, VERTRES),
+      n_log_pixels_x = GetDeviceCaps(h_printer_dc, LOGPIXELSX), n_log_pixels_y = GetDeviceCaps(h_printer_dc, LOGPIXELSY);
+  LONG l_text_length;   // Length of document.
+  LONG l_text_printed;  // Amount of document printed.
 
   // Ensure the printer DC is in MM_TEXT mode.
-  SetMapMode(hPrinterDC, MM_TEXT);
+  SetMapMode(h_printer_dc, MM_TEXT);
 
   // Rendering to the same DC we are measuring.
   ZeroMemory(&fr, sizeof(fr));
-  fr.hdc = fr.hdcTarget = hPrinterDC;
+  fr.hdc = fr.hdcTarget = h_printer_dc;
 
   // Set up the page.
   fr.rcPage.left = fr.rcPage.top = 0;
-  fr.rcPage.right = (nHorizRes / nLogPixelsX) * 1440;
-  fr.rcPage.bottom = (nVertRes / nLogPixelsY) * 1440;
+  fr.rcPage.right = (n_horiz_res / n_log_pixels_x) * 1440;
+  fr.rcPage.bottom = (n_vert_res / n_log_pixels_y) * 1440;
 
   // Set up 1" margins all around.
   fr.rc.left = fr.rcPage.left + 1440;  // 1440 TWIPS = 1 inch.
@@ -709,14 +709,14 @@ void CERichEditCtrl::PrintRTF(HDC hPrinterDC, LPCWSTR lp_strDocName) {
   DOCINFO di;
   ZeroMemory(&di, sizeof(di));
   di.cbSize = sizeof(DOCINFO);
-  di.lpszDocName = lp_strDocName;
+  di.lpszDocName = doc_name;
 
   // Start the document.
-  StartDoc(hPrinterDC, &di);
+  StartDoc(h_printer_dc, &di);
 
   // Find out real size of document in characters.
-  lTextLength = GetTextLength();
-  if (lTextLength > 0) {
+  l_text_length = GetTextLength();
+  if (l_text_length > 0) {
     // LPBYTE lp_byteText = LPBYTE( malloc( lTextLength ));
     CHARRANGE cr;
     GetSel(cr);
@@ -725,38 +725,39 @@ void CERichEditCtrl::PrintRTF(HDC hPrinterDC, LPCWSTR lp_strDocName) {
     // LONG l_longTextSize =  GetSelText( LPSTR( lp_byteText ));
     SetSel(cr);
     // free( lp_byteText );
-    lTextLength = text.GetLength();
+    l_text_length = text.GetLength();
   }
 
   do {
     // Start the page.
-    StartPage(hPrinterDC);
+    StartPage(h_printer_dc);
 
     // Print as much text as can fit on a page. The return value is
     // the index of the first character on the next page. Using TRUE
     // for the wParam parameter causes the text to be printed.
-    lTextPrinted = FormatRange(&fr, FALSE);
+    l_text_printed = FormatRange(&fr, FALSE);
     DisplayBand(&fr.rc);
 
-    EndPage(hPrinterDC);
+    EndPage(h_printer_dc);
 
     // If there is more text to print, adjust the range of characters
     // to start printing at the first character of the next page.
-    if (lTextPrinted < lTextLength) {
-      fr.chrg.cpMin = lTextPrinted;
+    if (l_text_printed < l_text_length) {
+      fr.chrg.cpMin = l_text_printed;
       fr.chrg.cpMax = -1;
     }
-  } while (lTextPrinted < lTextLength);
+  } while (l_text_printed < l_text_length);
 
   // Tell the control to release cached information.
   FormatRange(NULL, 0);
 
-  EndDoc(hPrinterDC);
+  EndDoc(h_printer_dc);
 }
 
-BOOL CERichEditCtrl::RtfToTxt(LPBYTE& buffer, DWORD& bytes) {
-  buffer = nullptr;
-  bytes = 0;
+BOOL CERichEditCtrl::RtfToTxt(std::wstring* text) {
+  if (!text)
+    return FALSE;
+  text->clear();
   if (!::IsWindow(GetSafeHwnd())) {
     return FALSE;
   }
@@ -766,19 +767,13 @@ BOOL CERichEditCtrl::RtfToTxt(LPBYTE& buffer, DWORD& bytes) {
     return FALSE;
   }
   const DWORD capacity = static_cast<DWORD>((characters + 1) * sizeof(wchar_t));
-  wchar_t* text = static_cast<wchar_t*>(malloc(capacity));
-  if (!text) {
-    return FALSE;
-  }
-  text[0] = 0;
+  std::wstring candidate(static_cast<size_t>(characters) + 1, L'\0');
   GETTEXTEX request = {capacity, GT_USECRLF, 1200, nullptr, nullptr};
-  const LRESULT copied = SendMessage(EM_GETTEXTEX, reinterpret_cast<WPARAM>(&request), reinterpret_cast<LPARAM>(text));
+  const LRESULT copied = SendMessage(EM_GETTEXTEX, reinterpret_cast<WPARAM>(&request), reinterpret_cast<LPARAM>(candidate.data()));
   if (copied < 0 || copied > characters) {
-    free(text);
     return FALSE;
   }
-  text[copied] = 0;
-  bytes = static_cast<DWORD>(copied * sizeof(wchar_t));
-  buffer = reinterpret_cast<LPBYTE>(text);
+  candidate.resize(static_cast<size_t>(copied));
+  *text = std::move(candidate);
   return TRUE;
 }

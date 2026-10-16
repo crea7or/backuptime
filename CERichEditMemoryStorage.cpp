@@ -13,16 +13,16 @@ static char THIS_FILE[] = __FILE__;
 #define new DEBUG_NEW
 #endif
 
-CERichEditMemoryStorage::CERichEditMemoryStorage(LPBYTE lp_byteBuffer, DWORD l_dwordBufferSize, DWORD l_dwordMode) {
+CERichEditMemoryStorage::CERichEditMemoryStorage(LPBYTE buffer, DWORD buffer_size, DWORD mode) {
   //	SetMessage( NULL );
-  SetBuffer(lp_byteBuffer);
-  SetBufferSize(l_dwordBufferSize);
+  SetBuffer(buffer);
+  SetBufferSize(buffer_size);
   SetCopiedSize(0);
 
   dwError = 0;
   dwCookie = reinterpret_cast<DWORD_PTR>(this);
 
-  if (l_dwordMode == enModeStreamIn) {
+  if (mode == enModeStreamIn) {
     pfnCallback = CERichEditMemoryStorage::InCallback;
   } else {
     pfnCallback = CERichEditMemoryStorage::OutCallback;
@@ -39,14 +39,14 @@ void CERichEditMemoryStorage::ClearValues() {
 
 void CERichEditMemoryStorage::ClearBuffer() {
   owned_buffer_.clear();
-  mp_byteBuffer = nullptr;
+  buffer_ = nullptr;
   SetBufferSize(0);
   SetCopiedSize(0);
 }
 
 void CERichEditMemoryStorage::AllocateBuffer(DWORD size) {
   owned_buffer_.assign(size, BYTE(0));
-  mp_byteBuffer = nullptr;
+  buffer_ = nullptr;
   SetBufferSize(size);
   SetCopiedSize(0);
 }
@@ -58,9 +58,9 @@ void CERichEditMemoryStorage::AddBuffer(LPBYTE buffer, DWORD size) {
   if (size == 0) {
     return;
   }
-  if (mp_byteBuffer != nullptr && owned_buffer_.empty()) {
-    owned_buffer_.assign(mp_byteBuffer, mp_byteBuffer + GetBufferSize());
-    mp_byteBuffer = nullptr;
+  if (buffer_ != nullptr && owned_buffer_.empty()) {
+    owned_buffer_.assign(buffer_, buffer_ + GetBufferSize());
+    buffer_ = nullptr;
   }
   owned_buffer_.insert(owned_buffer_.end(), buffer, buffer + size);
   SetBufferSize(static_cast<DWORD>(owned_buffer_.size()));

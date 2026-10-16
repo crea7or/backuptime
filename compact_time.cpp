@@ -12,7 +12,7 @@ CompactTime::CompactTime() {
 
 // construct directly from internal data
 CompactTime::CompactTime(const uint64_t value) {
-  data = value;
+  data_ = value;
 }
 
 CompactTime::CompactTime(const SYSTEMTIME& st) {
@@ -24,16 +24,16 @@ CompactTime::CompactTime(const SYSTEMTIME& st) {
 #pragma region operators
 
 CompactTime& CompactTime::operator=(const CompactTime& ct) {
-  data = ct.data;
+  data_ = ct.data_;
   return *this;
 }
 
 bool CompactTime::operator==(const CompactTime& two) const {
-  return data == two.data;
+  return data_ == two.data_;
 }
 
 bool CompactTime::operator!=(const CompactTime& two) const {
-  return data != two.data;
+  return data_ != two.data_;
 }
 
 #pragma endregion
@@ -41,52 +41,52 @@ bool CompactTime::operator!=(const CompactTime& two) const {
 #pragma region getters and setters
 
 uint32_t CompactTime::GetMinute() const {
-  return data & 0x3F;  // 63 - 6 bits
+  return data_ & 0x3F;  // 63 - 6 bits
 }
 
 void CompactTime::SetMinute(const uint32_t minute) {
-  data = (data & ~uint64_t(0x3F)) | (minute & 0x3F);
+  data_ = (data_ & ~uint64_t(0x3F)) | (minute & 0x3F);
 }
 
 uint32_t CompactTime::GetHour() const {
-  return (data >> 6) & 0x1F;  // 31 - 5 bits
+  return (data_ >> 6) & 0x1F;  // 31 - 5 bits
 }
 
 void CompactTime::SetHour(const uint32_t hour) {
-  data = (data & ~(uint64_t(0x1F) << 6)) | (uint64_t(hour & 0x1F) << 6);
+  data_ = (data_ & ~(uint64_t(0x1F) << 6)) | (uint64_t(hour & 0x1F) << 6);
 }
 
 uint32_t CompactTime::GetDayOfWeek() const {
-  return (data >> 11) & 0x07;  // 7 - 3 bits
+  return (data_ >> 11) & 0x07;  // 7 - 3 bits
 }
 
-void CompactTime::SetDayOfWeek(const uint32_t dayOfWeek) {
-  data = (data & ~(uint64_t(0x07) << 11)) | (uint64_t(dayOfWeek & 0x07) << 11);
+void CompactTime::SetDayOfWeek(const uint32_t day_of_week) {
+  data_ = (data_ & ~(uint64_t(0x07) << 11)) | (uint64_t(day_of_week & 0x07) << 11);
 }
 
 uint32_t CompactTime::GetDay() const {
-  return (data >> 14) & 0x1F;  // 31 - 5 bits
+  return (data_ >> 14) & 0x1F;  // 31 - 5 bits
 }
 
 void CompactTime::SetDay(const uint32_t day) {
-  data = (data & ~(uint64_t(0x1F) << 14)) | (uint64_t(day & 0x1F) << 14);
+  data_ = (data_ & ~(uint64_t(0x1F) << 14)) | (uint64_t(day & 0x1F) << 14);
 }
 
 uint32_t CompactTime::GetMonth() const {
-  return (data >> 19) & 0x0F;  // 15 - 4 bits
+  return (data_ >> 19) & 0x0F;  // 15 - 4 bits
 }
 
 void CompactTime::SetMonth(const uint32_t month) {
-  data = (data & ~(uint64_t(0x0F) << 19)) | (uint64_t(month & 0x0F) << 19);
+  data_ = (data_ & ~(uint64_t(0x0F) << 19)) | (uint64_t(month & 0x0F) << 19);
 }
 
 uint32_t CompactTime::GetYear() const {
-  return 1970 + static_cast<uint32_t>((data >> 23) & 0x3FF);
+  return 1970 + static_cast<uint32_t>((data_ >> 23) & 0x3FF);
 }
 
 void CompactTime::SetYear(const uint32_t year) {
   if (year >= 1970 && year <= 2993) {
-    data = (data & ~(uint64_t(0x3FF) << 23)) | (uint64_t((year - 1970) & 0x3FF) << 23);
+    data_ = (data_ & ~(uint64_t(0x3FF) << 23)) | (uint64_t((year - 1970) & 0x3FF) << 23);
   }
 }
 
@@ -95,7 +95,7 @@ void CompactTime::SetYear(const uint32_t year) {
 #pragma region conversion
 
 void CompactTime::FromSystemTime(const SYSTEMTIME& st) {
-  data = 0;
+  data_ = 0;
   FILETIME validated;
   if (st.wYear < 1970 || st.wYear > 2993 || !SystemTimeToFileTime(&st, &validated)) {
     return;
@@ -134,7 +134,7 @@ uint64_t CompactTime::GetInMinutes() const {
 }
 
 bool CompactTime::SetFromMinutes(const uint64_t minutes) {
-  data = 0;
+  data_ = 0;
   if (minutes > ((std::numeric_limits<uint64_t>::max)() - 116444736000000000ULL) / 600000000ULL) {
     return false;
   }
@@ -155,7 +155,7 @@ bool CompactTime::SetFromMinutes(const uint64_t minutes) {
 }
 
 bool CompactTime::IsEmpty() const {
-  return data == 0;
+  return data_ == 0;
 }
 
 bool CompactTime::IsValid() const {

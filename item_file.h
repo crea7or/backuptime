@@ -6,8 +6,8 @@
 class ItemFile : public Item {
  public:
 
-  ItemFile(ItemFolder* lp_ceParentItemFolder = NULL);
-  virtual ~ItemFile();
+  ItemFile(ItemFolder* parent_item_folder = NULL);
+  ~ItemFile() override;
 
   DWORD64 GetSize() override {
     return size_;
@@ -17,13 +17,13 @@ class ItemFile : public Item {
     size_ = value;
   }
 
-  virtual BOOL RemoveLocaly(BOOL l_boolRemoveReadOnly, backup::engine::Transfer* lp_ceActionDelete);
-  virtual BOOL ActionCopy(ItemRoot* itemRootPtr, backup::engine::Transfer* lp_ceAction);
-  virtual BOOL ActionZip(const LP7ZIP lp_ce7ZipFile, backup::engine::Transfer* lp_ceAction);
+  BOOL RemoveLocaly(BOOL remove_read_only, backup::engine::Transfer* action_delete) override;
+  BOOL ActionCopy(ItemRoot* item_root, backup::engine::Transfer* action) override;
+  BOOL ActionZip(const ArchivePointer archive, backup::engine::Transfer* action) override;
 
  private:
 
   DWORD64 size_ = 0;
 };
 
-typedef ItemFile* LPITEMFILE;
+using ItemFilePointer = ItemFile*;

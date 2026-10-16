@@ -3,7 +3,7 @@
 
 #include "entry.h"
 
-enum TYPE_MESSAGE_ICON {
+enum MessageIconType {
   MICON_INFO = 0,
   MICON_QUESTION = 1,
   MICON_WARNING = 2,
@@ -16,26 +16,26 @@ enum TYPE_MESSAGE_ICON {
 class Message : public Entry {
  public:
 
-  Message(LPCWSTR lp_strMessage = NULL);
-  virtual ~Message();
+  Message(LPCWSTR message_text = NULL);
+  ~Message() override;
 
-  LPENTRY GetNewCopy();
+  EntryPointer GetNewCopy() override;
 
-  BOOL Edit(DWORD);
+  BOOL Edit(DWORD) override;
 
-  virtual BOOL GetListDispInfo(LVITEM* listItemPtr);
-  virtual int GetImage();
+  BOOL GetListDispInfo(LVITEM* list_item) override;
+  int GetImage() override;
 
-  void SetIcon(const TYPE_MESSAGE_ICON);
-  TYPE_MESSAGE_ICON GetIcon();
+  void SetIcon(const MessageIconType);
+  MessageIconType GetIcon();
 
-  virtual bool Save(picojson::object& entryObject);
-  virtual bool Load(picojson::object& entryObject);
+  bool Save(picojson::object& entry_object) override;
+  bool Load(picojson::object& entry_object) override;
 
  protected:
 
-  CTime m_mfcMessageTime;
-  TYPE_MESSAGE_ICON m_enIconType;
+  CTime message_time_;
+  MessageIconType icon_type_;
 };
 
-typedef Message* LPMESSAGE;
+using MessagePointer = Message*;

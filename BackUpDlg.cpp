@@ -44,40 +44,39 @@ static const GUID GUID_DEVINTERFACE_LIST[] = {
 static char THIS_FILE[] = __FILE__;
 #endif
 
-#define THIS_WND 0x03
 
-DWORD gControls003[] = {0x0310, IDC_03_BUTTON_NEW, 0x0311, IDC_03_BUTTON_RUNNOW, 0x0312, IDC_03_BUTTON_SETTING, 0};
+DWORD g_controls003[] = {LNG_MAIN_NEW, IDC_03_BUTTON_NEW, LNG_MAIN_RUN, IDC_03_BUTTON_RUNNOW, LNG_MAIN_SETTINGS, IDC_03_BUTTON_SETTING, 0};
 
-DWORD gToolTips003[] = {0xA301,
-                        IDC_03_BUTTON_NEW,
-                        0xA302,
-                        IDC_03_BUTTON_EDIT,
-                        0xA303,
-                        IDC_03_BUTTON_DELETE,
-                        0xA304,
-                        IDC_03_BUTTON_RUNNOW,
-                        0xA305,
-                        IDC_03_BUTTON_SETTING,
-                        0xA306,
-                        IDC_03_BUTTON_HELP,
-                        0xA307,
-                        IDC_03_BUTTON_ABOUT,
-                        0xA308,
-                        IDC_03_STATIC_STATUS,
-                        0};
+DWORD g_tool_tips003[] = {LNG_TOOLTIP_MAIN_CREATE_A_NEW_SCHEDULE,
+                          IDC_03_BUTTON_NEW,
+                          LNG_TOOLTIP_MAIN_EDIT_VIEW_SCHEDULE,
+                          IDC_03_BUTTON_EDIT,
+                          LNG_TOOLTIP_MAIN_DELETE_SCHEDULE,
+                          IDC_03_BUTTON_DELETE,
+                          LNG_TOOLTIP_MAIN_START_SCHEDULE_ACTIONS,
+                          IDC_03_BUTTON_RUNNOW,
+                          LNG_TOOLTIP_MAIN_BACKUPTIME_SETTINGS,
+                          IDC_03_BUTTON_SETTING,
+                          LNG_TOOLTIP_MAIN_BACKUPTIME_HELP,
+                          IDC_03_BUTTON_HELP,
+                          LNG_TOOLTIP_MAIN_INFORMATION_ABOUT_BACKUPTIME,
+                          IDC_03_BUTTON_ABOUT,
+                          LNG_TOOLTIP_MAIN_STATUS_BAR,
+                          IDC_03_STATIC_STATUS,
+                          0};
 
 #include "CEUpdaterDlg.h"
 
-CBackUpDlg::CBackUpDlg(CWnd* pParent /*=NULL*/) : CEResizeDialog(CBackUpDlg::IDD, pParent) {
-  m_boolMainWindow = TRUE;
-  SetWindowSettingsStructure(&Core()->GetWindowsSet()->m_stMainWindow);
+CBackUpDlg::CBackUpDlg(CWnd* parent_window /*=NULL*/) : CEResizeDialog(CBackUpDlg::IDD, parent_window) {
+  main_window_ = TRUE;
+  SetWindowSettingsStructure(&Core()->GetWindowsSet()->main_window_);
   //{{AFX_DATA_INIT( CBackUpDlg )
   //}}AFX_DATA_INIT
-  m_boolAllowTimer = TRUE;
-  mp_dwordToolTips = gToolTips003;
-  m_dwordSelectedListCtrl = 0;
-  m_boolAccessMessages = FALSE;
-  m_ceUpdaterService.CheckForUpdates();
+  allow_timer_ = TRUE;
+  tool_tips_ = g_tool_tips003;
+  selected_list_ = 0;
+  access_messages_ = FALSE;
+  updater_service_.CheckForUpdates();
 }
 
 CBackUpDlg::~CBackUpDlg() {
@@ -114,20 +113,20 @@ BOOL CBackUpDlg::OnCommand(WPARAM wParam, LPARAM lParam) {
   return CEResizeDialog::OnCommand(wParam, lParam);
 }
 
-void CBackUpDlg::DoDataExchange(CDataExchange* pDX) {
-  CEResizeDialog::DoDataExchange(pDX);
+void CBackUpDlg::DoDataExchange(CDataExchange* data_exchange) {
+  CEResizeDialog::DoDataExchange(data_exchange);
   //{{AFX_DATA_MAP( CBackUpDlg )
-  DDX_Control(pDX, IDC_03_BUTTON_SETTING, m_ctrlButtonSettings);
-  DDX_Control(pDX, IDC_03_BUTTON_RUNNOW, m_ctrlButtonRun);
-  DDX_Control(pDX, IDC_03_BUTTON_HELP, m_ctrlButtonHelp);
-  DDX_Control(pDX, IDC_03_BUTTON_NEW, m_ctrlButtonNew);
-  DDX_Control(pDX, IDC_03_BUTTON_EDIT, m_ctrlButtonEdit);
-  DDX_Control(pDX, IDC_03_BUTTON_DELETE, m_ctrlButtonDelete);
-  DDX_Control(pDX, IDC_03_BUTTON_ABOUT, m_ctrlButtonAbout);
-  DDX_Control(pDX, IDC_03_LIST_SCHEDULES, m_mfcListCtrlSchedules);
-  DDX_Control(pDX, IDC_03_LIST_ACTIONS, m_mfcListCtrlActions);
-  DDX_Control(pDX, IDC_03_LIST_LOG, m_mfcListCtrlLog);
-  DDX_Control(pDX, IDC_03_TAB_MAIN, m_mfcTabCtrl);
+  DDX_Control(data_exchange, IDC_03_BUTTON_SETTING, button_settings_);
+  DDX_Control(data_exchange, IDC_03_BUTTON_RUNNOW, button_run_);
+  DDX_Control(data_exchange, IDC_03_BUTTON_HELP, help_button_);
+  DDX_Control(data_exchange, IDC_03_BUTTON_NEW, button_new_);
+  DDX_Control(data_exchange, IDC_03_BUTTON_EDIT, button_edit_);
+  DDX_Control(data_exchange, IDC_03_BUTTON_DELETE, button_delete_);
+  DDX_Control(data_exchange, IDC_03_BUTTON_ABOUT, button_about_);
+  DDX_Control(data_exchange, IDC_03_LIST_SCHEDULES, schedules_list_);
+  DDX_Control(data_exchange, IDC_03_LIST_ACTIONS, actions_list_);
+  DDX_Control(data_exchange, IDC_03_LIST_LOG, messages_list_);
+  DDX_Control(data_exchange, IDC_03_TAB_MAIN, tab_ctrl_);
   //}}AFX_DATA_MAP
 }
 
@@ -135,25 +134,25 @@ BEGIN_MESSAGE_MAP(CBackUpDlg, CEResizeDialog)
 //{{AFX_MSG_MAP( CBackUpDlg )
 //	ON_WM_ERASEBKGND()
 ON_WM_PAINT()
-ON_BN_CLICKED(IDC_03_BUTTON_NEW, OnButtonNew)
-ON_BN_CLICKED(IDC_03_BUTTON_ABOUT, OnButtonAbout)
-ON_NOTIFY(TCN_SELCHANGE, IDC_03_TAB_MAIN, OnSelectChangeTab)
-ON_BN_CLICKED(IDC_03_BUTTON_EDIT, OnButtonEdit)
+ON_BN_CLICKED(IDC_03_BUTTON_NEW, &CBackUpDlg::OnButtonNew)
+ON_BN_CLICKED(IDC_03_BUTTON_ABOUT, &CBackUpDlg::OnButtonAbout)
+ON_NOTIFY(TCN_SELCHANGE, IDC_03_TAB_MAIN, &CBackUpDlg::OnSelectChangeTab)
+ON_BN_CLICKED(IDC_03_BUTTON_EDIT, &CBackUpDlg::OnButtonEdit)
 ON_WM_TIMER()
-ON_NOTIFY(NM_DBLCLK, IDC_03_LIST_SCHEDULES, OnDblClickList)
-ON_NOTIFY(LVN_ITEMCHANGED, IDC_03_LIST_SCHEDULES, OnChangedListItem)
-ON_NOTIFY(NM_RCLICK, IDC_03_LIST_SCHEDULES, OnRclickList)
-ON_NOTIFY(NM_DBLCLK, IDC_03_LIST_ACTIONS, OnDblClickList)
-ON_NOTIFY(LVN_ITEMCHANGED, IDC_03_LIST_ACTIONS, OnChangedListItem)
-ON_NOTIFY(NM_RCLICK, IDC_03_LIST_ACTIONS, OnRclickList)
-ON_NOTIFY(NM_DBLCLK, IDC_03_LIST_LOG, OnDblClickList)
-ON_NOTIFY(LVN_ITEMCHANGED, IDC_03_LIST_LOG, OnChangedListItem)
-ON_NOTIFY(NM_RCLICK, IDC_03_LIST_LOG, OnRclickList)
-ON_BN_CLICKED(IDC_03_BUTTON_DELETE, OnButtonDelete)
-ON_BN_CLICKED(IDC_03_BUTTON_RUNNOW, OnButtonRunnow)
-ON_BN_CLICKED(IDC_03_BUTTON_SETTING, OnButtonSetting)
-ON_BN_CLICKED(IDC_03_BUTTON_HELP, OnButtonHelp)
-ON_MESSAGE(WM_DEVICECHANGE, OnDeviceChange)
+ON_NOTIFY(NM_DBLCLK, IDC_03_LIST_SCHEDULES, &CBackUpDlg::OnDblClickList)
+ON_NOTIFY(LVN_ITEMCHANGED, IDC_03_LIST_SCHEDULES, &CBackUpDlg::OnChangedListItem)
+ON_NOTIFY(NM_RCLICK, IDC_03_LIST_SCHEDULES, &CBackUpDlg::OnRclickList)
+ON_NOTIFY(NM_DBLCLK, IDC_03_LIST_ACTIONS, &CBackUpDlg::OnDblClickList)
+ON_NOTIFY(LVN_ITEMCHANGED, IDC_03_LIST_ACTIONS, &CBackUpDlg::OnChangedListItem)
+ON_NOTIFY(NM_RCLICK, IDC_03_LIST_ACTIONS, &CBackUpDlg::OnRclickList)
+ON_NOTIFY(NM_DBLCLK, IDC_03_LIST_LOG, &CBackUpDlg::OnDblClickList)
+ON_NOTIFY(LVN_ITEMCHANGED, IDC_03_LIST_LOG, &CBackUpDlg::OnChangedListItem)
+ON_NOTIFY(NM_RCLICK, IDC_03_LIST_LOG, &CBackUpDlg::OnRclickList)
+ON_BN_CLICKED(IDC_03_BUTTON_DELETE, &CBackUpDlg::OnButtonDelete)
+ON_BN_CLICKED(IDC_03_BUTTON_RUNNOW, &CBackUpDlg::OnButtonRunnow)
+ON_BN_CLICKED(IDC_03_BUTTON_SETTING, &CBackUpDlg::OnButtonSetting)
+ON_BN_CLICKED(IDC_03_BUTTON_HELP, &CBackUpDlg::OnButtonHelp)
+ON_MESSAGE(WM_DEVICECHANGE, &CBackUpDlg::OnDeviceChange)
 ON_WM_QUERYENDSESSION()
 //}}AFX_MSG_MAP
 END_MESSAGE_MAP()
@@ -163,91 +162,91 @@ BOOL CBackUpDlg::OnInitDialog() {
   if (!Core()->ClientOnly())
     device_events_.Prime(GetLogicalDrives());
 
-  m_ctrlButtonSettings.SetIcon(IDI_TOOLBAR_SETTINGS);
-  m_ctrlButtonRun.SetIcon(IDI_TOOLBAR_RUN);
-  m_ctrlButtonHelp.SetIcon(IDI_TOOLBAR_HELP);
-  m_ctrlButtonNew.SetIcon(IDI_TOOLBAR_NEW);
-  m_ctrlButtonEdit.SetIcon(IDI_TOOLBAR_EDIT);
-  m_ctrlButtonDelete.SetIcon(IDI_TOOLBAR_DELETE);
-  m_ctrlButtonAbout.SetIcon(IDI_TOOLBAR_ABOUT);
-  m_mfcTabCtrl.SetImageList(Core()->GetImages()->GetSmallImagesList());
+  button_settings_.SetIcon(IDI_TOOLBAR_SETTINGS);
+  button_run_.SetIcon(IDI_TOOLBAR_RUN);
+  help_button_.SetIcon(IDI_TOOLBAR_HELP);
+  button_new_.SetIcon(IDI_TOOLBAR_NEW);
+  button_edit_.SetIcon(IDI_TOOLBAR_EDIT);
+  button_delete_.SetIcon(IDI_TOOLBAR_DELETE);
+  button_about_.SetIcon(IDI_TOOLBAR_ABOUT);
+  tab_ctrl_.SetImageList(Core()->GetImages()->GetSmallImagesList());
 
-  CString l_csString;
-  TCITEM l_stTcItem;
-  l_stTcItem.mask = TCIF_TEXT | TCIF_IMAGE;
-  Core()->GetLanguage()->GetString(0x03, 0x00, &l_csString);
-  l_stTcItem.pszText = LPWSTR(LPCWSTR(l_csString));
-  l_stTcItem.iImage = ICON_SCHEDULES;
-  m_mfcTabCtrl.InsertItem(0, &l_stTcItem);
-  Core()->GetLanguage()->GetString(0x03, 0x01, &l_csString);
-  l_stTcItem.pszText = LPWSTR(LPCWSTR(l_csString));
-  l_stTcItem.iImage = ICON_ACTIONS;
-  m_mfcTabCtrl.InsertItem(1, &l_stTcItem);
-  Core()->GetLanguage()->GetString(0x03, 0x02, &l_csString);
-  l_stTcItem.pszText = LPWSTR(LPCWSTR(l_csString));
-  l_stTcItem.iImage = ICON_MESSAGES;
-  m_mfcTabCtrl.InsertItem(2, &l_stTcItem);
+  CString text;
+  TCITEM tc_item;
+  tc_item.mask = TCIF_TEXT | TCIF_IMAGE;
+  Core()->GetLanguage()->GetString(LNG_MAIN_SCHEDULES, &text);
+  tc_item.pszText = LPWSTR(LPCWSTR(text));
+  tc_item.iImage = ICON_SCHEDULES;
+  tab_ctrl_.InsertItem(0, &tc_item);
+  Core()->GetLanguage()->GetString(LNG_MAIN_ACTIONS, &text);
+  tc_item.pszText = LPWSTR(LPCWSTR(text));
+  tc_item.iImage = ICON_ACTIONS;
+  tab_ctrl_.InsertItem(1, &tc_item);
+  Core()->GetLanguage()->GetString(LNG_MAIN_LOG, &text);
+  tc_item.pszText = LPWSTR(LPCWSTR(text));
+  tc_item.iImage = ICON_MESSAGES;
+  tab_ctrl_.InsertItem(2, &tc_item);
 
   if (Core()->ClientOnly()) {
     service_view_ = std::make_unique<backup::ui::ServiceView>(*this, ServiceExchange());
     service_view_->Initialize();
     ChangeTab(0);
-    m_intTimer = SetTimer(IDT_MAIN_REFRESH, 250, nullptr);
-    Core()->GetLanguage()->OnInitWindow(this, gControls003);
-    m_boolTrayIconType = FALSE;
-    if (Core()->GetInterfaceSet()->systemTrayIcon)
+    timer_ = SetTimer(IDT_MAIN_REFRESH, 250, nullptr);
+    Core()->GetLanguage()->OnInitWindow(this, g_controls003);
+    tray_icon_type_ = FALSE;
+    if (Core()->GetInterfaceSet()->system_tray_icon_)
       UpdateTray(NIM_ADD, Core()->GetImages()->GetIconTray(FALSE), BACKUPTIME);
-    if (Core()->GetInterfaceSet()->runMinimized)
+    if (Core()->GetInterfaceSet()->run_minimized_)
       MinimizeAppWindow();
     else
       ShowAppWindow();
     return TRUE;
   }
-  Core()->GetSchedules()->AddListCtrlColumns(&m_mfcListCtrlSchedules, FALSE);
-  Core()->GetSchedules()->AddItemsToListCtrl(&m_mfcListCtrlSchedules);
-  Core()->GetActions()->AddListCtrlColumns(&m_mfcListCtrlActions, FALSE);
-  Core()->GetActions()->AddItemsToListCtrl(&m_mfcListCtrlActions);
-  Core()->GetMessages()->AddListCtrlColumns(&m_mfcListCtrlLog, FALSE);
-  Core()->GetMessages()->AddItemsToListCtrl(&m_mfcListCtrlLog);
+  Core()->GetSchedules()->AddListCtrlColumns(&schedules_list_, FALSE);
+  Core()->GetSchedules()->AddItemsToListCtrl(&schedules_list_);
+  Core()->GetActions()->AddListCtrlColumns(&actions_list_, FALSE);
+  Core()->GetActions()->AddItemsToListCtrl(&actions_list_);
+  Core()->GetMessages()->AddListCtrlColumns(&messages_list_, FALSE);
+  Core()->GetMessages()->AddItemsToListCtrl(&messages_list_);
 
   ChangeTab(0);
 
-  m_intTimer = SetTimer(IDT_MAIN_REFRESH, 900, NULL);
+  timer_ = SetTimer(IDT_MAIN_REFRESH, 900, NULL);
 
   Core()->GetLanguage()->PrintActiveLanguage();
-  Core()->GetLanguage()->GetString(0x00, 0x0B, &l_csString);  // startup
-  Core()->GetMessages()->AddMessage(l_csString);
+  Core()->GetLanguage()->GetString(LNG_MESSAGE_BACKUPTIME_STARTED, &text);  // startup
+  Core()->GetMessages()->AddMessage(text);
 
-  if (!Core()->GetRunTimeSet()->m_boolPrivelegiesForShutdown) {
-    Core()->GetLanguage()->GetString(0x00, 0x28, &l_csString);  // startup
-    Core()->GetMessages()->AddMessage(l_csString, MICON_ERROR);
+  if (!Core()->GetRunTimeSet()->shutdown_privilege_available_) {
+    Core()->GetLanguage()->GetString(LNG_MESSAGE_ACTION_POWER_SUPPLY_IS_DISABLED, &text);  // startup
+    Core()->GetMessages()->AddMessage(text, MICON_ERROR);
   }
 
-  if (Core()->GetInterfaceSet()->systemTrayIcon) {
-    m_boolTrayIconType = FALSE;
-    UpdateTray(NIM_ADD, Core()->GetImages()->GetIconTray(m_boolTrayIconType), BACKUPTIME);
+  if (Core()->GetInterfaceSet()->system_tray_icon_) {
+    tray_icon_type_ = FALSE;
+    UpdateTray(NIM_ADD, Core()->GetImages()->GetIconTray(tray_icon_type_), BACKUPTIME);
   }
 
-  if (Core()->GetInterfaceSet()->runMinimized) {
+  if (Core()->GetInterfaceSet()->run_minimized_) {
     MinimizeAppWindow();
   } else {
     ShowAppWindow();
   }
 
-  Core()->GetLanguage()->OnInitWindow(this, gControls003);
+  Core()->GetLanguage()->OnInitWindow(this, g_controls003);
 
-  m_boolAccessMessages = TRUE;
+  access_messages_ = TRUE;
 
   // register for device change notifications
-  HDEVNOTIFY hDevNotify;
-  DEV_BROADCAST_DEVICEINTERFACE NotificationFilter;
-  ZeroMemory(&NotificationFilter, sizeof(NotificationFilter));
-  NotificationFilter.dbcc_size = sizeof(DEV_BROADCAST_DEVICEINTERFACE);
-  NotificationFilter.dbcc_devicetype = DBT_DEVTYP_DEVICEINTERFACE;
+  HDEVNOTIFY h_dev_notify;
+  DEV_BROADCAST_DEVICEINTERFACE notification_filter;
+  ZeroMemory(&notification_filter, sizeof(notification_filter));
+  notification_filter.dbcc_size = sizeof(DEV_BROADCAST_DEVICEINTERFACE);
+  notification_filter.dbcc_devicetype = DBT_DEVTYP_DEVICEINTERFACE;
   for (int i = 0; i < sizeof(GUID_DEVINTERFACE_LIST) / sizeof(GUID); i++) {
-    NotificationFilter.dbcc_classguid = GUID_DEVINTERFACE_LIST[i];
-    hDevNotify = RegisterDeviceNotification(this->GetSafeHwnd(), &NotificationFilter, DEVICE_NOTIFY_WINDOW_HANDLE);
-    if (!hDevNotify) {
+    notification_filter.dbcc_classguid = GUID_DEVINTERFACE_LIST[i];
+    h_dev_notify = RegisterDeviceNotification(this->GetSafeHwnd(), &notification_filter, DEVICE_NOTIFY_WINDOW_HANDLE);
+    if (!h_dev_notify) {
       // AfxMessageBox( CString( "Can't register device notification " ), MB_ICONEXCLAMATION );
       // return FALSE;
     }
@@ -256,37 +255,37 @@ BOOL CBackUpDlg::OnInitDialog() {
   return TRUE;
 }
 
-void CBackUpDlg::OnSelectChangeTab(NMHDR* pNMHDR, LRESULT* pResult) {
-  int l_intSelected = TabCtrl_GetCurSel(pNMHDR->hwndFrom);
-  ChangeTab(l_intSelected);
-  *pResult = 0;
+void CBackUpDlg::OnSelectChangeTab(NMHDR* notification, LRESULT* result) {
+  int selected = TabCtrl_GetCurSel(notification->hwndFrom);
+  ChangeTab(selected);
+  *result = 0;
 }
 
-void CBackUpDlg::ChangeTab(const int l_intSelected) {
-  switch (l_intSelected) {
+void CBackUpDlg::ChangeTab(const int selected) {
+  switch (selected) {
     case 0:
       EnableControl(TRUE, IDC_03_BUTTON_NEW);
-      m_mfcListCtrlActions.ShowWindow(SW_HIDE);
-      m_mfcListCtrlLog.ShowWindow(SW_HIDE);
-      m_mfcListCtrlSchedules.ShowWindow(SW_SHOW);
-      m_dwordSelectedListCtrl = 0;
+      actions_list_.ShowWindow(SW_HIDE);
+      messages_list_.ShowWindow(SW_HIDE);
+      schedules_list_.ShowWindow(SW_SHOW);
+      selected_list_ = 0;
       break;
     case 1:
       EnableControl(FALSE, IDC_03_BUTTON_NEW);
-      m_mfcListCtrlLog.ShowWindow(SW_HIDE);
-      m_mfcListCtrlSchedules.ShowWindow(SW_HIDE);
-      m_mfcListCtrlActions.ShowWindow(SW_SHOW);
-      m_dwordSelectedListCtrl = 1;
+      messages_list_.ShowWindow(SW_HIDE);
+      schedules_list_.ShowWindow(SW_HIDE);
+      actions_list_.ShowWindow(SW_SHOW);
+      selected_list_ = 1;
       break;
     case 2:
       EnableControl(FALSE, IDC_03_BUTTON_NEW);
-      m_mfcListCtrlSchedules.ShowWindow(SW_HIDE);
-      m_mfcListCtrlActions.ShowWindow(SW_HIDE);
-      m_mfcListCtrlLog.ShowWindow(SW_SHOW);
-      m_dwordSelectedListCtrl = 2;
-      int l_intCount = m_mfcListCtrlLog.GetItemCount();
-      if (l_intCount > 0) {
-        m_mfcListCtrlLog.EnsureVisible(l_intCount - 1, FALSE);
+      schedules_list_.ShowWindow(SW_HIDE);
+      actions_list_.ShowWindow(SW_HIDE);
+      messages_list_.ShowWindow(SW_SHOW);
+      selected_list_ = 2;
+      int count = messages_list_.GetItemCount();
+      if (count > 0) {
+        messages_list_.EnsureVisible(count - 1, FALSE);
       }
       break;
   };
@@ -298,21 +297,21 @@ void CBackUpDlg::ChangeTab(const int l_intSelected) {
 }
 
 CEListCtrl* CBackUpDlg::GetCurrentListCtrl() {
-  CEListCtrl* lp_ctrlCurrentList;
+  CEListCtrl* current_list;
 
-  if (m_dwordSelectedListCtrl == 0) {
-    lp_ctrlCurrentList = &m_mfcListCtrlSchedules;
-  } else if (m_dwordSelectedListCtrl == 1) {
-    lp_ctrlCurrentList = &m_mfcListCtrlActions;
+  if (selected_list_ == 0) {
+    current_list = &schedules_list_;
+  } else if (selected_list_ == 1) {
+    current_list = &actions_list_;
   } else {
-    lp_ctrlCurrentList = &m_mfcListCtrlLog;
+    current_list = &messages_list_;
   }
 
-  return lp_ctrlCurrentList;
+  return current_list;
 }
 
 void CBackUpDlg::TrayRightClick() {
-  switch (Core()->GetLanguage()->ShowMenu(0xF0, this)) {
+  switch (Core()->GetLanguage()->ShowMenu(LNG_GROUP_TRAY_MENU, this)) {
     case ID_TRAY_ABOUT:
       ShowAboutBox();
       break;
@@ -348,7 +347,7 @@ void CBackUpDlg::OnButtonNew() {
     service_view_->New();
     return;
   }
-  if (m_mfcTabCtrl.GetCurSel() == 0) {
+  if (tab_ctrl_.GetCurSel() == 0) {
     Core()->GetSchedules()->AddNew(TYPE_SCHEDULE, 0, GetCurrentListCtrl());
     SaveApplicationSettings();
   };
@@ -363,7 +362,7 @@ void CBackUpDlg::OnButtonEdit() {
     service_view_->Edit();
     return;
   }
-  switch (m_mfcTabCtrl.GetCurSel()) {
+  switch (tab_ctrl_.GetCurSel()) {
     case 0:
       Core()->GetSchedules()->EditEntry(GetCurrentListCtrl());
       SaveApplicationSettings();
@@ -379,15 +378,15 @@ void CBackUpDlg::OnButtonDelete() {
     service_view_->Remove();
     return;
   }
-  if (m_mfcTabCtrl.GetCurSel() == 0) {
+  if (tab_ctrl_.GetCurSel() == 0) {
     Core()->GetSchedules()->DeleteEntryPlus(GetCurrentListCtrl());
     SaveApplicationSettings();
   };
 }
 
-void CBackUpDlg::OnDblClickList(NMHDR* /*pNMHDR*/, LRESULT* pResult) {
+void CBackUpDlg::OnDblClickList(NMHDR* /*pNMHDR*/, LRESULT* result) {
   OnButtonEdit();
-  *pResult = 0;
+  *result = 0;
 }
 
 void CBackUpDlg::OnPaint() {
@@ -395,12 +394,12 @@ void CBackUpDlg::OnPaint() {
     CPaintDC dc(this);  // device context for painting
     SendMessage(WM_ICONERASEBKGND, (WPARAM)dc.GetSafeHdc(), 0);
     // Center icon in client rectangle
-    int cxIcon = GetSystemMetrics(SM_CXICON);
-    int cyIcon = GetSystemMetrics(SM_CYICON);
+    int cx_icon = GetSystemMetrics(SM_CXICON);
+    int cy_icon = GetSystemMetrics(SM_CYICON);
     CRect rect;
     GetClientRect(&rect);
-    int x = (rect.Width() - cxIcon + 1) / 2;
-    int y = (rect.Height() - cyIcon + 1) / 2;
+    int x = (rect.Width() - cx_icon + 1) / 2;
+    int y = (rect.Height() - cy_icon + 1) / 2;
     // Draw the icon
     dc.DrawIcon(x, y, Core()->GetMainIcon());
   } else {
@@ -409,27 +408,27 @@ void CBackUpDlg::OnPaint() {
 }
 
 void CBackUpDlg::ReCalculateLayout() {
-  CRect l_mfcRectCtrl;
-  int l_intDx, l_intDy;
-  GetNewOffset(l_intDx, l_intDy);
-  MoveSizeSize(IDC_03_TAB_MAIN, l_intDx, l_intDy);
-  MoveSizeSize(IDC_03_LIST_SCHEDULES, l_intDx, l_intDy);
-  MoveSizeSize(IDC_03_LIST_ACTIONS, l_intDx, l_intDy);
-  MoveSizeSize(IDC_03_LIST_LOG, l_intDx, l_intDy);
-  MoveSizeTopWidth(IDC_03_STATIC_STATUS, l_intDy, l_intDx);
-  MoveSizeLeft(IDC_03_STATIC_SEPARATOR, l_intDx);
-  MoveSizeLeft(IDC_03_BUTTON_HELP, l_intDx);
-  MoveSizeLeft(IDC_03_BUTTON_ABOUT, l_intDx);
-  MoveSizeWidth(IDC_03_STATIC_TOOLBAR, l_intDx);
-  MoveSizeWidth(IDC_03_STATIC_TOOLBAR2, l_intDx);
+  CRect rect_ctrl;
+  int horizontal_offset, vertical_offset;
+  GetNewOffset(horizontal_offset, vertical_offset);
+  MoveSizeSize(IDC_03_TAB_MAIN, horizontal_offset, vertical_offset);
+  MoveSizeSize(IDC_03_LIST_SCHEDULES, horizontal_offset, vertical_offset);
+  MoveSizeSize(IDC_03_LIST_ACTIONS, horizontal_offset, vertical_offset);
+  MoveSizeSize(IDC_03_LIST_LOG, horizontal_offset, vertical_offset);
+  MoveSizeTopWidth(IDC_03_STATIC_STATUS, vertical_offset, horizontal_offset);
+  MoveSizeLeft(IDC_03_STATIC_SEPARATOR, horizontal_offset);
+  MoveSizeLeft(IDC_03_BUTTON_HELP, horizontal_offset);
+  MoveSizeLeft(IDC_03_BUTTON_ABOUT, horizontal_offset);
+  MoveSizeWidth(IDC_03_STATIC_TOOLBAR, horizontal_offset);
+  MoveSizeWidth(IDC_03_STATIC_TOOLBAR2, horizontal_offset);
   InvalidateAllControls();
 }
 
-void CBackUpDlg::OnTimer(UINT_PTR nIDEvent) {
+void CBackUpDlg::OnTimer(UINT_PTR timer_id) {
   if (service_view_) {
-    if (!m_boolAllowTimer)
+    if (!allow_timer_)
       return;
-    m_boolAllowTimer = FALSE;
+    allow_timer_ = FALSE;
 
     struct RestoreClientTimer {
       BOOL& allowed;
@@ -437,16 +436,16 @@ void CBackUpDlg::OnTimer(UINT_PTR nIDEvent) {
       ~RestoreClientTimer() {
         allowed = TRUE;
       }
-    } restore{m_boolAllowTimer};
+    } restore{allow_timer_};
 
     service_view_->Tick();
     PollUpdater();
-    CEResizeDialog::OnTimer(nIDEvent);
+    CEResizeDialog::OnTimer(timer_id);
     return;
   }
   backup::ui::DrainNativeReports(Core());
-  if (m_boolAllowTimer) {
-    m_boolAllowTimer = FALSE;
+  if (allow_timer_) {
+    allow_timer_ = FALSE;
 
     struct RestoreTimer {
       BOOL& allowed;
@@ -454,58 +453,58 @@ void CBackUpDlg::OnTimer(UINT_PTR nIDEvent) {
       ~RestoreTimer() {
         allowed = TRUE;
       }
-    } restore_timer{m_boolAllowTimer};
+    } restore_timer{allow_timer_};
 
-    const EVENT_DATA data = ReadTimerEvent();
+    const EventData data = ReadTimerEvent();
     DispatchEvent(data);
 
     // Core()->GetSchedules()->Check( &l_mfcTimeCheck );
     Core()->GetJobs()->FreeMemory();
     PollUpdater();
 
-    CString l_csTemp, l_csMessage;
-    Core()->GetLanguage()->GetString(0x00, 0x0E, &l_csTemp);  // Status bar info
-    l_csMessage.Format(l_csTemp, Core()->GetSchedules()->GetEntriesCount(), JobCount());
-    l_csMessage = _T( " " ) + l_csMessage;
-    SetDlgItemText(IDC_03_STATIC_STATUS, l_csMessage);
+    CString temporary_text, message;
+    Core()->GetLanguage()->GetString(LNG_MESSAGE_MONITORED_SCHEDULES_ACTIVE_SCHEDULES, &temporary_text);  // Status bar info
+    message.Format(temporary_text, Core()->GetSchedules()->GetEntriesCount(), JobCount());
+    message = _T( " " ) + message;
+    SetDlgItemText(IDC_03_STATIC_STATUS, message);
 
-    if (Core()->GetInterfaceSet()->systemTrayIcon) {
-      HWND l_hWndTray = ShellTrayWindow();
-      if (Core()->GetRunTimeSet()->m_hSystemTrayWnd != l_hWndTray) {
-        m_boolTrayIconType = FALSE;
-        systemTrayIcon = FALSE;
-        UpdateTray(NIM_ADD, Core()->GetImages()->GetIconTray(m_boolTrayIconType), BACKUPTIME);
-        Core()->GetRunTimeSet()->m_hSystemTrayWnd = l_hWndTray;
+    if (Core()->GetInterfaceSet()->system_tray_icon_) {
+      HWND wnd_tray = ShellTrayWindow();
+      if (Core()->GetRunTimeSet()->system_tray_wnd_ != wnd_tray) {
+        tray_icon_type_ = FALSE;
+        system_tray_icon_ = FALSE;
+        UpdateTray(NIM_ADD, Core()->GetImages()->GetIconTray(tray_icon_type_), BACKUPTIME);
+        Core()->GetRunTimeSet()->system_tray_wnd_ = wnd_tray;
       }
       if (JobCount() > 0) {
-        if (!m_boolTrayIconType) {
-          m_boolTrayIconType = TRUE;
-          UpdateTray(NIM_MODIFY, Core()->GetImages()->GetIconTray(m_boolTrayIconType), BACKUPTIME);
+        if (!tray_icon_type_) {
+          tray_icon_type_ = TRUE;
+          UpdateTray(NIM_MODIFY, Core()->GetImages()->GetIconTray(tray_icon_type_), BACKUPTIME);
         }
       } else {
-        if (m_boolTrayIconType) {
-          m_boolTrayIconType = FALSE;
-          UpdateTray(NIM_MODIFY, Core()->GetImages()->GetIconTray(m_boolTrayIconType), BACKUPTIME);
+        if (tray_icon_type_) {
+          tray_icon_type_ = FALSE;
+          UpdateTray(NIM_MODIFY, Core()->GetImages()->GetIconTray(tray_icon_type_), BACKUPTIME);
         }
       }
     }
-    m_boolAllowTimer = TRUE;
+    allow_timer_ = TRUE;
   }
 
-  if (m_boolAccessMessages) {
+  if (access_messages_) {
     std::lock_guard<std::recursive_mutex> lock(*Core()->GetMessages()->GetCriticalSection());
     if (Core()->GetMessages()->IsUpdated()) {
-      Core()->GetMessages()->CleanUp(&m_mfcListCtrlLog);
-      Core()->GetMessages()->AutoAdd(&m_mfcListCtrlLog);
+      Core()->GetMessages()->CleanUp(&messages_list_);
+      Core()->GetMessages()->AutoAdd(&messages_list_);
     }
   }
 
-  CEResizeDialog::OnTimer(nIDEvent);
+  CEResizeDialog::OnTimer(timer_id);
 }
 
-void CBackUpDlg::OnChangedListItem(NMHDR* /*pNMHDR*/, LRESULT* pResult) {
+void CBackUpDlg::OnChangedListItem(NMHDR* /*pNMHDR*/, LRESULT* result) {
   ChangeListSelection();
-  *pResult = 0;
+  *result = 0;
 }
 
 void CBackUpDlg::OnButtonRunnow() {
@@ -513,27 +512,27 @@ void CBackUpDlg::OnButtonRunnow() {
     service_view_->Run();
     return;
   }
-  LPSCHEDULE lp_ceSchedule = dynamic_cast<LPSCHEDULE>(AbstractContainer::GetEntryFromList(GetCurrentListCtrl()));
-  if (lp_ceSchedule != NULL) {
-    CString l_csText, l_csMessage;
-    Core()->GetLanguage()->GetString(0x00, 0x0D, &l_csText);
-    l_csMessage.Format(l_csText, lp_ceSchedule->GetAlias());
-    Core()->GetMessages()->AddMessage(l_csMessage, MICON_WARNING);
-    lp_ceSchedule->StartActions();
+  SchedulePointer schedule = dynamic_cast<SchedulePointer>(AbstractContainer::GetEntryFromList(GetCurrentListCtrl()));
+  if (schedule != NULL) {
+    CString text, message;
+    Core()->GetLanguage()->GetString(LNG_MESSAGE_SCHEDULE_MANUAL_ACTIVATION, &text);
+    message.Format(text, schedule->GetAlias());
+    Core()->GetMessages()->AddMessage(message, MICON_WARNING);
+    schedule->StartActions();
     SaveApplicationSettings();
   }
 }
 
 void CBackUpDlg::OnButtonSetting() {
-  CESettingsDlg l_mfcSettingsDlg;
-  BOOL l_boolTray = Core()->GetInterfaceSet()->systemTrayIcon;
-  if (l_mfcSettingsDlg.DoModal() == IDOK) {
-    if (l_boolTray != Core()->GetInterfaceSet()->systemTrayIcon) {
-      if (Core()->GetInterfaceSet()->systemTrayIcon) {
-        m_boolTrayIconType = FALSE;
-        UpdateTray(NIM_ADD, Core()->GetImages()->GetIconTray(m_boolTrayIconType), BACKUPTIME);
+  CESettingsDlg settings_dlg;
+  BOOL tray = Core()->GetInterfaceSet()->system_tray_icon_;
+  if (settings_dlg.DoModal() == IDOK) {
+    if (tray != Core()->GetInterfaceSet()->system_tray_icon_) {
+      if (Core()->GetInterfaceSet()->system_tray_icon_) {
+        tray_icon_type_ = FALSE;
+        UpdateTray(NIM_ADD, Core()->GetImages()->GetIconTray(tray_icon_type_), BACKUPTIME);
       } else {
-        UpdateTray(NIM_DELETE, Core()->GetImages()->GetIconTray(m_boolTrayIconType), BACKUPTIME);
+        UpdateTray(NIM_DELETE, Core()->GetImages()->GetIconTray(tray_icon_type_), BACKUPTIME);
       }
     }
     SaveApplicationSettings();
@@ -548,18 +547,18 @@ BOOL CBackUpDlg::SaveApplicationSettings() {
   return Core()->SaveSettings();
 }
 
-EVENT_DATA CBackUpDlg::ReadTimerEvent() {
-  EVENT_DATA data;
+EventData CBackUpDlg::ReadTimerEvent() {
+  EventData data;
   data.type = TYPE_EVENT_TIME;
   return data;
 }
 
 void CBackUpDlg::PollUpdater() {
-  m_ceUpdaterService.Poll(this);
+  updater_service_.Poll(this);
 }
 
 void CBackUpDlg::StopUpdater() {
-  m_ceUpdaterService.Shutdown();
+  updater_service_.Shutdown();
 }
 
 int CBackUpDlg::JobCount() {
@@ -584,28 +583,28 @@ void CBackUpDlg::OpenHelpPage(LPCWSTR path) {
   ShellExecute(GetDesktopWindow()->m_hWnd, L"open", L"HH.EXE", path, nullptr, SW_SHOWDEFAULT);
 }
 
-BOOL CBackUpDlg::PreTranslateMessage(MSG* pMsg) {
-  if (pMsg->message == WM_KEYDOWN) {
-    if (pMsg->wParam == VK_ESCAPE) {
+BOOL CBackUpDlg::PreTranslateMessage(MSG* message) {
+  if (message->message == WM_KEYDOWN) {
+    if (message->wParam == VK_ESCAPE) {
       MinimizeAppWindow();
       return TRUE;
     }
-    if (pMsg->wParam == VK_TAB) {
-      return CEResizeDialog::PreTranslateMessage(pMsg);
+    if (message->wParam == VK_TAB) {
+      return CEResizeDialog::PreTranslateMessage(message);
     }
   }
-  if (pMsg->message == MSG_SHOWWINDOW) {
+  if (message->message == MSG_SHOWWINDOW) {
     ShowAppWindow();
     return TRUE;
   }
-  return CEResizeDialog::PreTranslateMessage(pMsg);
+  return CEResizeDialog::PreTranslateMessage(message);
 }
 
-void CBackUpDlg::DispatchEvent(const EVENT_DATA& data) {
+void CBackUpDlg::DispatchEvent(const EventData& data) {
   if (Core()->ClientOnly())
     return;
   if (Core()->GetSchedules()->Check(data, [this](Schedule* schedule) {
-        m_mfcListCtrlSchedules.CtrlDeleteItem(schedule);
+        schedules_list_.CtrlDeleteItem(schedule);
       })) {
     ChangeListSelection();
     SaveApplicationSettings();
@@ -616,10 +615,11 @@ LRESULT CBackUpDlg::OnDeviceChange(WPARAM wParam, LPARAM lParam) {
   if (Core()->ClientOnly())
     return 0;
   const auto events = device_events_.ReadNotification(static_cast<UINT>(wParam), reinterpret_cast<const DEV_BROADCAST_HDR*>(lParam));
-  for (const EVENT_DATA& data : events) {
+  for (const EventData& data : events) {
     CString format, message;
-    Core()->GetLanguage()->GetString(0, data.message == DBT_DEVICEARRIVAL ? 0x21 : 0x22, &format);
-    message.Format(format.GetString(), data.messageDataName.c_str(), data.messageData.c_str());
+    Core()->GetLanguage()->GetString(
+        data.message == DBT_DEVICEARRIVAL ? LNG_MESSAGE_DEVICE_CONNECTED_NAME_DISK : LNG_MESSAGE_DEVICE_DISCONNECTED_NAME_DISK, &format);
+    message.Format(format.GetString(), data.message_data_name.c_str(), data.message_data.c_str());
     Core()->GetMessages()->AddMessage(message, MICON_DEVICE);
     DispatchEvent(data);
   }
@@ -630,37 +630,37 @@ void CBackUpDlg::OnOK() {
 }
 
 void CBackUpDlg::OnCancel() {
-  if ((!Core()->GetInterfaceSet()->askBeforeExit) || (Core()->GetLanguage()->Question(BYTE(0x00)))) {
+  if ((!Core()->GetInterfaceSet()->ask_before_exit_) || (Core()->GetLanguage()->Question(BYTE(0x00)))) {
     if (OnExitDialog()) {
-      m_boolAccessMessages = FALSE;
+      access_messages_ = FALSE;
       CEResizeDialog::OnCancel();
     }
   }
 }
 
 BOOL CBackUpDlg::OnExitDialog() {
-  m_boolAllowTimer = FALSE;
+  allow_timer_ = FALSE;
   if (!service_view_ && JobCount() > 0) {
-    if (!Core()->GetRunTimeSet()->m_boolSilentForShutdown) {
+    if (!Core()->GetRunTimeSet()->shutdown_in_progress_) {
       if (!ConfirmBusyExit()) {
-        m_boolAllowTimer = TRUE;
+        allow_timer_ = TRUE;
         return FALSE;
       }
     }
   }
 
-  KillTimer(m_intTimer);
+  KillTimer(timer_);
   if (service_view_)
     service_view_->Stop();
   StopUpdater();
 
-  if (Core()->GetInterfaceSet()->systemTrayIcon) {
+  if (Core()->GetInterfaceSet()->system_tray_icon_) {
     UpdateTray(NIM_DELETE, Core()->GetImages()->GetIconTray(FALSE), BACKUPTIME);
   }
 
-  CString l_csText;
-  Core()->GetLanguage()->GetString(0x00, 0x0C, &l_csText);
-  Core()->GetMessages()->AddMessage(l_csText, MICON_INFO);
+  CString text;
+  Core()->GetLanguage()->GetString(LNG_MESSAGE_BACKUPTIME_CLOSED, &text);
+  Core()->GetMessages()->AddMessage(text, MICON_INFO);
   SaveApplicationSettings();
 
   return TRUE;
@@ -670,48 +670,48 @@ BOOL CBackUpDlg::OnQueryEndSession() {
   return OnExitDialog();
 }
 
-void CBackUpDlg::OnRclickList(NMHDR* /*pNMHDR*/, LRESULT* pResult) {
+void CBackUpDlg::OnRclickList(NMHDR* /*pNMHDR*/, LRESULT* result) {
   if (service_view_) {
     service_view_->ContextMenu();
-    *pResult = 0;
+    *result = 0;
     return;
   }
-  LPENTRY entryPtr = AbstractContainer::GetEntryFromList(GetCurrentListCtrl());
-  CMenu l_mfcMenu;
-  l_mfcMenu.CreatePopupMenu();
-  POINT l_stPoint;
-  RECT l_stRect;
-  GetCursorPos(&l_stPoint);
+  EntryPointer entry = AbstractContainer::GetEntryFromList(GetCurrentListCtrl());
+  CMenu menu;
+  menu.CreatePopupMenu();
+  POINT point;
+  RECT rect;
+  GetCursorPos(&point);
   int selected_item;
-  if (entryPtr != NULL) {
-    l_stPoint.y = 0;
-    GetCurrentListCtrl()->GetWindowRect(&l_stRect);
-    l_stPoint.y = l_stRect.top;
+  if (entry != NULL) {
+    point.y = 0;
+    GetCurrentListCtrl()->GetWindowRect(&rect);
+    point.y = rect.top;
     GetCurrentListCtrl()->GetSelectedItem(selected_item);
-    GetCurrentListCtrl()->GetItemRect(selected_item, &l_stRect, LVIR_LABEL);
-    l_stPoint.y += l_stRect.bottom + 1;
+    GetCurrentListCtrl()->GetItemRect(selected_item, &rect, LVIR_LABEL);
+    point.y += rect.bottom + 1;
   }
-  selected_item = m_mfcTabCtrl.GetCurSel();
+  selected_item = tab_ctrl_.GetCurSel();
 
   switch (selected_item) {
     case 0: {
-      if (Core()->GetLanguage()->GetMenu(0xF1, &l_mfcMenu)) {
-        if (entryPtr == NULL) {
-          l_mfcMenu.EnableMenuItem(ID_SCHEDULE_COPY, MF_GRAYED);
-          l_mfcMenu.EnableMenuItem(ID_SCHEDULE_EDIT, MF_GRAYED);
-          l_mfcMenu.EnableMenuItem(ID_SCHEDULE_RUN, MF_GRAYED);
-          l_mfcMenu.EnableMenuItem(ID_SCHEDULE_DELETE, MF_GRAYED);
+      if (Core()->GetLanguage()->GetMenu(LNG_GROUP_SCHEDULE_MENU, &menu)) {
+        if (entry == NULL) {
+          menu.EnableMenuItem(ID_SCHEDULE_COPY, MF_GRAYED);
+          menu.EnableMenuItem(ID_SCHEDULE_EDIT, MF_GRAYED);
+          menu.EnableMenuItem(ID_SCHEDULE_RUN, MF_GRAYED);
+          menu.EnableMenuItem(ID_SCHEDULE_DELETE, MF_GRAYED);
         }
         SetForegroundWindow();
-        int menu_selected = TrackPopupMenuEx(
-            l_mfcMenu.GetSafeHmenu(), TPM_LEFTALIGN | TPM_TOPALIGN | TPM_RETURNCMD, l_stPoint.x, l_stPoint.y, GetSafeHwnd(), NULL);
+        int menu_selected =
+            TrackPopupMenuEx(menu.GetSafeHmenu(), TPM_LEFTALIGN | TPM_TOPALIGN | TPM_RETURNCMD, point.x, point.y, GetSafeHwnd(), NULL);
         if (menu_selected) {
           switch (menu_selected) {
             case ID_SCHEDULE_NEW:
               OnButtonNew();
               break;
             case ID_SCHEDULE_COPY:
-              Core()->GetSchedules()->AddNewCopy(entryPtr, GetCurrentListCtrl());
+              Core()->GetSchedules()->AddNewCopy(entry, GetCurrentListCtrl());
               SaveApplicationSettings();
               break;
             case ID_SCHEDULE_EDIT:
@@ -738,7 +738,7 @@ void CBackUpDlg::OnRclickList(NMHDR* /*pNMHDR*/, LRESULT* pResult) {
       break;
   };
 
-  *pResult = 0;
+  *result = 0;
 }
 
 void CBackUpDlg::UpdateTray(DWORD command, HICON icon, LPCWSTR text) {
@@ -759,7 +759,7 @@ void CBackUpDlg::RunAllSchedules() {
   auto* schedule = dynamic_cast<Schedule*>(Core()->GetSchedules()->GetFirstEntry());
   while (schedule) {
     CString format, message;
-    Core()->GetLanguage()->GetString(0, 0x0D, &format);
+    Core()->GetLanguage()->GetString(LNG_MESSAGE_SCHEDULE_MANUAL_ACTIVATION, &format);
     message.Format(format, schedule->GetAlias());
     Core()->GetMessages()->AddMessage(message, MICON_WARNING);
     schedule->StartActions();

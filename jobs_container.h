@@ -28,10 +28,10 @@ class JobsContainer {
 
   virtual CWinThread* CreateWorker(Job* job);
 
-  static UINT StartTheThread(LPVOID lp_voidWork);
+  static UINT StartTheThread(LPVOID work);
 
   std::recursive_mutex mutex_;
   std::vector<std::unique_ptr<Job>> jobs_;
 };
 
-typedef JobsContainer* LPJOBSCONTAINER;
+using JobsContainerPointer = JobsContainer*;

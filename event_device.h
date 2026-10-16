@@ -14,7 +14,7 @@ class DeviceEventDispatcher {
   using NameReader = std::function<bool(const std::wstring&, std::wstring*)>;
   explicit DeviceEventDispatcher(const NameReader& reader = NameReader());
   void Prime(DWORD drives);
-  std::vector<EVENT_DATA> ReadNotification(UINT message, const DEV_BROADCAST_HDR* header);
+  std::vector<EventData> ReadNotification(UINT message, const DEV_BROADCAST_HDR* header);
 
  private:
 
@@ -22,7 +22,7 @@ class DeviceEventDispatcher {
   std::map<wchar_t, std::wstring> names_;
 };
 
-enum class DEVICE_STATE : uint8_t {
+enum class DeviceState : uint8_t {
   NO_STATE = 0,
   CONNECTED = 1 << 0,
   DISCONNECTED = 1 << 1,
@@ -33,31 +33,31 @@ class EventDevice : public Event {
  public:
 
   EventDevice();
-  virtual ~EventDevice();
+  ~EventDevice() override;
 
-  LPENTRY GetNewCopy();
+  EntryPointer GetNewCopy() override;
 
-  virtual BOOL GetListDispInfo(LVITEM* listItemPtr);
-  virtual int GetImage();
+  BOOL GetListDispInfo(LVITEM* list_item) override;
+  int GetImage() override;
 
-  virtual BOOL Check(const EVENT_DATA& eventData, EVENT_RESULT& triggerResult);
-  virtual BOOL Edit(DWORD = 0);
+  BOOL Check(const EventData& event_data, EventResult& trigger_result) override;
+  BOOL Edit(DWORD = 0) override;
 
-  DEVICE_STATE GetStates() const;
-  void SetStates(const DEVICE_STATE stat);
-  BOOL GetStateFilter(const DEVICE_STATE stat) const;
-  void SetStateFilter(const DEVICE_STATE stat, BOOL value);
+  DeviceState GetStates() const;
+  void SetStates(const DeviceState stat);
+  BOOL GetStateFilter(const DeviceState stat) const;
+  void SetStateFilter(const DeviceState stat, BOOL value);
 
-  virtual bool Save(picojson::object& entryObject);
-  virtual bool Load(picojson::object& entryObject);
+  bool Save(picojson::object& entry_object) override;
+  bool Load(picojson::object& entry_object) override;
 
   CString GetDeviceName() const;
   void SetDeviceName(const CString& name);
 
  protected:
 
-  std::wstring deviceNameMask;
-  DEVICE_STATE deviceState;
+  std::wstring device_name_mask_;
+  DeviceState device_state_;
 };
 
-typedef EventDevice* LPEVENTDEVICE;
+using EventDevicePointer = EventDevice*;

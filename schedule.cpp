@@ -15,7 +15,7 @@ static char THIS_FILE[] = __FILE__;
 #endif
 
 Schedule::Schedule() : Entry(TYPE_SCHEDULE) {
-  m_dwordTicks = 0;
+  ticks_ = 0;
   SetActive(TRUE);
   SetDeleteAfterEvent(FALSE);
 }
@@ -23,61 +23,61 @@ Schedule::Schedule() : Entry(TYPE_SCHEDULE) {
 Schedule::~Schedule() {
 }
 
-LPENTRY Schedule::GetNewCopy() {
-  Schedule* entryPtr = new Schedule;
-  *entryPtr = *this;
-  return entryPtr;
+EntryPointer Schedule::GetNewCopy() {
+  Schedule* entry = new Schedule;
+  *entry = *this;
+  return entry;
 }
 
-bool Schedule::Save(picojson::object& entryObject) {
-  if (!Entry::Save(entryObject, (ENTRY_FIELDS)(FIELD_ALIAS | FIELD_ACTIVE | FIELD_INFO))) {
+bool Schedule::Save(picojson::object& entry_object) {
+  if (!Entry::Save(entry_object, (EntryFields)(FIELD_ALIAS | FIELD_ACTIVE | FIELD_INFO))) {
     return false;
   }
 
-  entryObject["last_activation_time"] = picojson::value((int64_t)lastActivationTime.GetInMinutes());
-  entryObject["delete_after_event"] = picojson::value(m_boolDeleteAfterEvent ? true : false);
+  entry_object["last_activation_time"] = picojson::value((int64_t)last_activation_time_.GetInMinutes());
+  entry_object["delete_after_event"] = picojson::value(delete_after_event_ ? true : false);
 
-  if (!m_ceActions.Save(entryObject, "actions")) {
+  if (!actions_.Save(entry_object, "actions")) {
     return false;
   }
-  if (!m_ceEvents.Save(entryObject, "events")) {
+  if (!events_.Save(entry_object, "events")) {
     return false;
   }
 
   return true;
 }
 
-bool Schedule::Load(picojson::object& entryObject) {
-  if (!Entry::Load(entryObject)) {
+bool Schedule::Load(picojson::object& entry_object) {
+  if (!Entry::Load(entry_object)) {
     return false;
   }
 
-  lastActivationTime.SetFromMinutes(picojson::getInt64(entryObject, "last_activation_time", 0));
-  m_boolDeleteAfterEvent = (BOOL)picojson::getBool(entryObject, "delete_after_event", false);
+  last_activation_time_.SetFromMinutes(picojson::getInt64(entry_object, "last_activation_time", 0));
+  delete_after_event_ = (BOOL)picojson::getBool(entry_object, "delete_after_event", false);
 
-  if (!m_ceActions.Load(entryObject, "actions")) {
+  if (!actions_.Load(entry_object, "actions")) {
     return false;
   }
-  if (!m_ceEvents.Load(entryObject, "events")) {
+  if (!events_.Load(entry_object, "events")) {
     return false;
   }
 
   return true;
 }
 
-LPACTIONSCONTAINER Schedule::GetActions() {
-  return &m_ceActions;
+ActionsContainerPointer Schedule::GetActions() {
+  return &actions_;
 }
 
-LPEVENTSCONTAINER Schedule::GetEvents() {
-  return &m_ceEvents;
+EventsContainerPointer Schedule::GetEvents() {
+  return &events_;
 }
 
-BOOL Schedule::Check(const EVENT_DATA& eventData) {
-  triggerResult.Reset();
+BOOL Schedule::Check(const EventData& event_data) {
+  trigger_result_.Reset();
   Event* matched = nullptr;
   CompactTime previous;
-  if (!m_ceEvents.Check(eventData, triggerResult, &matched, &previous)) {
+  if (!events_.Check(event_data, trigger_result_, &matched, &previous)) {
     return FALSE;
   }
   try {
@@ -86,11 +86,11 @@ BOOL Schedule::Check(const EVENT_DATA& eventData) {
     }
   } catch (...) {
     matched->SetLastActivationTime(previous);
-    triggerResult.Reset();
+    trigger_result_.Reset();
     throw;
   }
   matched->SetLastActivationTime(previous);
-  triggerResult.Reset();
+  trigger_result_.Reset();
   return FALSE;
 }
 
@@ -98,14 +98,14 @@ BOOL Schedule::StartActions() {
   if (!IsActive()) {
     return FALSE;
   }
-  SYSTEMTIME st(triggerResult.time.ToSystemTime());
+  SYSTEMTIME st(trigger_result_.time.ToSystemTime());
   CString activation_info;
   CEHelper::GetTimeDateFormat(&st, nullptr, nullptr, &activation_info, LOCALE_SSHORTDATE, FALSE);
   if (!SubmitJob()) {
     return FALSE;
   }
-  lastActivationTime = triggerResult.time;
-  info = activation_info;
+  last_activation_time_ = trigger_result_.time;
+  info_ = activation_info;
   return TRUE;
 }
 
@@ -113,6 +113,6 @@ BOOL Schedule::SubmitJob() {
   return Core()->GetJobs()->StartNew(this);
 }
 
-EVENT_RESULT Schedule::GetEventResult() const {
-  return triggerResult;
+EventResult Schedule::GetEventResult() const {
+  return trigger_result_;
 }

@@ -7,24 +7,24 @@ class FolderDynamic : public FilesFolder {
  public:
 
   FolderDynamic();
-  virtual ~FolderDynamic();
+  ~FolderDynamic() override;
 
-  virtual int GetImage();
-  virtual BOOL Edit(DWORD l_dwordValue = 0);
+  int GetImage() override;
+  BOOL Edit(DWORD value = 0) override;
 
-  virtual LPENTRY GetNewCopy();
-  virtual LPCWSTR GetAlias();
+  EntryPointer GetNewCopy() override;
+  LPCWSTR GetAlias() override;
   LPCWSTR GetConfiguration();
-  void SetConfiguration(LPCWSTR lp_strConfig);
+  void SetConfiguration(LPCWSTR config);
 
-  virtual bool Save(picojson::object& entryObject);
-  virtual bool Load(picojson::object& entryObject);
+  bool Save(picojson::object& entry_object) override;
+  bool Load(picojson::object& entry_object) override;
 
  protected:
 
   virtual CTime CurrentTime() const;
 
-  CString m_csConfiguration;
+  CString configuration_;
 };
 
-typedef FolderDynamic* LPFOLDERDYNAMIC;
+using FolderDynamicPointer = FolderDynamic*;

@@ -8,7 +8,7 @@
 
 #include "picojson_utils.h"
 
-enum TYPE_FULL_BACKUPS_AFTER {
+enum FullBackupInterval {
   enTYPE_BACKUPS_COUNT = 0,
   enTYPE_BACKUPS_MINUTES = 1,
   enTYPE_BACKUPS_HOURS = 2,
@@ -23,31 +23,31 @@ class AdvancedFilter {
   AdvancedFilter();
   virtual ~AdvancedFilter();
 
-  AdvancedFilter& operator=(const AdvancedFilter& l_ceAdvancedFilter);
-  AdvancedFilter(const AdvancedFilter& l_ceAdvancedFilter);
+  AdvancedFilter& operator=(const AdvancedFilter& advanced_filter);
+  AdvancedFilter(const AdvancedFilter& advanced_filter);
 
-  void SetOptionOnlyNewAndModified(const BOOL l_boolOnlyNewAndModified) {
-    m_boolOnlyNewAndModified = l_boolOnlyNewAndModified;
+  void SetOptionOnlyNewAndModified(const BOOL only_new_and_modified) {
+    only_new_and_modified_ = only_new_and_modified;
   }
 
-  void SetOptionCopyFullSourceEveryValue(const DWORD l_dwordCopyFullSourceEveryValue) {
-    m_dwordCopyFullSourceEveryValue = l_dwordCopyFullSourceEveryValue;
+  void SetOptionCopyFullSourceEveryValue(const DWORD copy_full_source_every_value) {
+    copy_full_source_every_value_ = copy_full_source_every_value;
   }
 
-  void SetOptionCopyFullSourceEveryType(const DWORD l_dwordCopyFullSourceEveryType) {
-    m_dwordCopyFullSourceEveryType = l_dwordCopyFullSourceEveryType;
+  void SetOptionCopyFullSourceEveryType(const DWORD copy_full_source_every_type) {
+    copy_full_source_every_type_ = copy_full_source_every_type;
   }
 
   BOOL GetOptionOnlyNewAndModified() {
-    return m_boolOnlyNewAndModified;
+    return only_new_and_modified_;
   }
 
   DWORD GetOptionCopyFullSourceEveryValue() {
-    return m_dwordCopyFullSourceEveryValue;
+    return copy_full_source_every_value_;
   }
 
   DWORD GetOptionCopyFullSourceEveryType() {
-    return m_dwordCopyFullSourceEveryType;
+    return copy_full_source_every_type_;
   }
 
   DWORD GetBackupsSinceFullSource() const;
@@ -76,27 +76,27 @@ class AdvancedFilter {
   ProgressBinding CaptureProgress() const;
   void RestoreProgress(const ProgressBinding& binding);
 
-  void CalculateFullBackup(FILETIME* lp_stCurrentFileTime);
-  void UpdateValues(FILETIME* lp_stCurrentFileTime);
+  void CalculateFullBackup(FILETIME* current_file_time);
+  void UpdateValues(FILETIME* current_file_time);
 
   BOOL DoFullBackup() {
-    return m_boolNextFullBackup;
+    return next_full_backup_;
   }
 
   void SetTimeOfLastBackup(FILETIME* file_time);
   void SetBackupsSinceFullSource(DWORD count);
 
-  virtual bool Save(picojson::object& entryObject);
-  virtual bool Load(picojson::object& entryObject);
+  virtual bool Save(picojson::object& entry_object);
+  virtual bool Load(picojson::object& entry_object);
 
  protected:
 
-  BOOL m_boolOnlyNewAndModified;
-  DWORD m_dwordCopyFullSourceEveryValue;
-  DWORD m_dwordCopyFullSourceEveryType;
+  BOOL only_new_and_modified_;
+  DWORD copy_full_source_every_value_;
+  DWORD copy_full_source_every_type_;
 
   // local, precalculated value
-  BOOL m_boolNextFullBackup;
+  BOOL next_full_backup_;
 
 
  private:
@@ -118,4 +118,4 @@ class AdvancedFilter {
   std::weak_ptr<ProgressState> job_progress_target_;
 };
 
-typedef AdvancedFilter* LPADVANCEDFILTER;
+using AdvancedFilterPointer = AdvancedFilter*;

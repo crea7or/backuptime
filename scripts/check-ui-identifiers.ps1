@@ -6,7 +6,9 @@ $patterns = @(
     '\b(?:command_id|control_id)\s*==\s*(?:0x[0-9a-fA-F]+|[0-9]+)\b',
     '\bid\s*==\s*(?:0x[0-9a-fA-F]+|[0-9]{3,})\b',
     '\bAppendMenu\s*\([^\n]*,\s*[0-9]+\s*,',
-    '\bCreate\s*\([^\n]*,\s*&[A-Za-z_][A-Za-z_0-9]*\s*,\s*[0-9]+\s*\)'
+    '\bCreate\s*\([^\n]*,\s*&[A-Za-z_][A-Za-z_0-9]*\s*,\s*[0-9]+\s*\)',
+    '\b(?:GetString|GetMenu|ShowMenu|GetCombobox|GetArray|Warning|Question|Text)\(\s*(?:0x[0-9a-fA-F]+|[0-9]+)\s*[,)]',
+    '\b0x[0-9a-fA-F]{4}\s*,\s*(?:IDC_|IDOK|IDCANCEL)'
 )
 $sourcePaths = @()
 Push-Location $RepositoryPath

@@ -10,164 +10,165 @@ static char THIS_FILE[] = __FILE__;
 #define new DEBUG_NEW
 #endif
 
-inline WEEK_DAYS operator|(WEEK_DAYS a, WEEK_DAYS b) {
-  return static_cast<WEEK_DAYS>(static_cast<uint8_t>(a) | static_cast<uint8_t>(b));
+inline WeekDays operator|(WeekDays a, WeekDays b) {
+  return static_cast<WeekDays>(static_cast<uint8_t>(a) | static_cast<uint8_t>(b));
 }
 
-inline WEEK_DAYS operator&(WEEK_DAYS a, WEEK_DAYS b) {
-  return static_cast<WEEK_DAYS>(static_cast<uint8_t>(a) & static_cast<uint8_t>(b));
+inline WeekDays operator&(WeekDays a, WeekDays b) {
+  return static_cast<WeekDays>(static_cast<uint8_t>(a) & static_cast<uint8_t>(b));
 }
 
-inline WEEK_DAYS operator~(WEEK_DAYS a) {
-  return static_cast<WEEK_DAYS>(~static_cast<uint8_t>(a));
+inline WeekDays operator~(WeekDays a) {
+  return static_cast<WeekDays>(~static_cast<uint8_t>(a));
 }
 
 EventTime::EventTime() : Event(TYPE_EVENT_TIME) {
   // eventActivationTime is the current time
-  lastActivationTime.data = 0;
-  periodicitySelected = PERIODICITY::NO_PERIODICITY;
-  weekDaysFilter = WEEK_DAYS::NO_WEEK_FILTER;
-  periodicityValue = 10;
+  last_activation_time_.data_ = 0;
+  periodicity_selected_ = Periodicity::NO_PERIODICITY;
+  week_days_filter_ = WeekDays::NO_WEEK_FILTER;
+  periodicity_value_ = 10;
 }
 
 EventTime::~EventTime() {
 }
 
-LPENTRY EventTime::GetNewCopy() {
-  LPEVENTTIME entryPtr = new EventTime;
-  *entryPtr = *this;
-  return entryPtr;
+EntryPointer EventTime::GetNewCopy() {
+  EventTimePointer entry = new EventTime;
+  *entry = *this;
+  return entry;
 }
 
-WEEK_DAYS EventTime::GetWeekDays() const {
-  return weekDaysFilter;
+WeekDays EventTime::GetWeekDays() const {
+  return week_days_filter_;
 }
 
-void EventTime::SetWeekDays(const WEEK_DAYS days) {
-  weekDaysFilter = days;
+void EventTime::SetWeekDays(const WeekDays days) {
+  week_days_filter_ = days;
 }
 
-BOOL EventTime::GetWeekDaysFilter(const WEEK_DAYS days) const {
-  return (weekDaysFilter & days) != WEEK_DAYS::NO_WEEK_FILTER;
+BOOL EventTime::GetWeekDaysFilter(const WeekDays days) const {
+  return (week_days_filter_ & days) != WeekDays::NO_WEEK_FILTER;
 }
 
-void EventTime::SetWeekDaysFilter(const WEEK_DAYS days, BOOL value) {
+void EventTime::SetWeekDaysFilter(const WeekDays days, BOOL value) {
   if (value) {
-    weekDaysFilter = weekDaysFilter | days;
+    week_days_filter_ = week_days_filter_ | days;
   } else {
-    weekDaysFilter = weekDaysFilter & (~days);
+    week_days_filter_ = week_days_filter_ & (~days);
   }
 }
 
-PERIODICITY EventTime::GetPeriodicity() const {
-  return periodicitySelected;
+Periodicity EventTime::GetPeriodicity() const {
+  return periodicity_selected_;
 }
 
 uint32_t EventTime::GetPeriodicityValue() const {
-  return periodicityValue;
+  return periodicity_value_;
 }
 
-void EventTime::SetSelectedPeriodicity(PERIODICITY period) {
-  periodicitySelected = period;
+void EventTime::SetSelectedPeriodicity(Periodicity period) {
+  periodicity_selected_ = period;
 }
 
 void EventTime::SetPeriodicityValue(uint32_t value) {
-  periodicityValue = value;
+  periodicity_value_ = value;
 }
 
-BOOL EventTime::ConfigurePeriodicity(BOOL enabled, PERIODICITY period, uint32_t value) {
+BOOL EventTime::ConfigurePeriodicity(BOOL enabled, Periodicity period, uint32_t value) {
   if (!enabled) {
-    periodicitySelected = PERIODICITY::NO_PERIODICITY;
-    periodicityValue = 1;
+    periodicity_selected_ = Periodicity::NO_PERIODICITY;
+    periodicity_value_ = 1;
     return TRUE;
   }
-  if (period < PERIODICITY::YEARS || period > PERIODICITY::MINUTES || value == 0 || value > 65000) {
+  if (period < Periodicity::YEARS || period > Periodicity::MINUTES || value == 0 || value > 65000) {
     return FALSE;
   }
-  periodicitySelected = period;
-  periodicityValue = (period == PERIODICITY::YEARS || period == PERIODICITY::MONTHS) ? 1 : value;
+  periodicity_selected_ = period;
+  periodicity_value_ = (period == Periodicity::YEARS || period == Periodicity::MONTHS) ? 1 : value;
   return TRUE;
 }
 
-void EventTime::SetActivationTime(const uint64_t eventTimeSeconds) {
-  eventActivationTime.SetFromMinutes(eventTimeSeconds / 60);
+void EventTime::SetActivationTime(const uint64_t event_time_seconds) {
+  event_activation_time_.SetFromMinutes(event_time_seconds / 60);
 }
 
 void EventTime::SetActivationTime(const CompactTime& time) {
-  eventActivationTime = time;
+  event_activation_time_ = time;
   SYSTEMTIME st(time.ToSystemTime());
-  CEHelper::GetTimeDateFormat(&st, NULL, NULL, &description, LOCALE_SSHORTDATE, TRUE);
+  CEHelper::GetTimeDateFormat(&st, NULL, NULL, &description_, LOCALE_SSHORTDATE, TRUE);
 }
 
 CompactTime EventTime::GetActivationTime() const {
-  return eventActivationTime;
+  return event_activation_time_;
 }
 
-bool EventTime::Save(picojson::object& entryObject) {
-  Event::Save(entryObject);
+bool EventTime::Save(picojson::object& entry_object) {
+  Event::Save(entry_object);
 
-  entryObject["event_activation_time"] = picojson::value((int64_t)eventActivationTime.GetInMinutes());
-  entryObject["week_days_filter"] = picojson::value((int64_t)weekDaysFilter);
-  entryObject["periodicity_selected"] = picojson::value((int64_t)periodicitySelected);
-  entryObject["periodicity_value"] = picojson::value((int64_t)periodicityValue);
+  entry_object["event_activation_time"] = picojson::value((int64_t)event_activation_time_.GetInMinutes());
+  entry_object["week_days_filter"] = picojson::value((int64_t)week_days_filter_);
+  entry_object["periodicity_selected"] = picojson::value((int64_t)periodicity_selected_);
+  entry_object["periodicity_value"] = picojson::value((int64_t)periodicity_value_);
 
   return true;
 }
 
-bool EventTime::Load(picojson::object& entryObject) {
-  const int64_t minutes = picojson::getInt64(entryObject, "event_activation_time", -1);
-  const int64_t days = picojson::getInt64(entryObject, "week_days_filter", 0);
-  const int64_t period = picojson::getInt64(entryObject, "periodicity_selected", 0);
-  const int64_t value = picojson::getInt64(entryObject, "periodicity_value", 0);
+bool EventTime::Load(picojson::object& entry_object) {
+  const int64_t minutes = picojson::getInt64(entry_object, "event_activation_time", -1);
+  const int64_t days = picojson::getInt64(entry_object, "week_days_filter", 0);
+  const int64_t period = picojson::getInt64(entry_object, "periodicity_selected", 0);
+  const int64_t value = picojson::getInt64(entry_object, "periodicity_value", 0);
   CompactTime activation(0);
   if (minutes < 0 || !activation.SetFromMinutes(static_cast<uint64_t>(minutes)) || days < 0 || days > 127 || period < 0 ||
-      period > static_cast<int64_t>(PERIODICITY::MINUTES) || value < 0 || value > MAXDWORD || (period != 0 && value == 0) ||
-      (period > 0 && period <= static_cast<int64_t>(PERIODICITY::MONTHS) && value != 1) || !Event::Load(entryObject)) {
+      period > static_cast<int64_t>(Periodicity::MINUTES) || value < 0 || value > MAXDWORD || (period != 0 && value == 0) ||
+      (period > 0 && period <= static_cast<int64_t>(Periodicity::MONTHS) && value != 1) || !Event::Load(entry_object)) {
     return false;
   }
-  eventActivationTime = activation;
-  weekDaysFilter = static_cast<WEEK_DAYS>(days);
-  periodicitySelected = static_cast<PERIODICITY>(period);
-  periodicityValue = static_cast<uint32_t>(value);
+  event_activation_time_ = activation;
+  week_days_filter_ = static_cast<WeekDays>(days);
+  periodicity_selected_ = static_cast<Periodicity>(period);
+  periodicity_value_ = static_cast<uint32_t>(value);
 
   return true;
 }
 
-BOOL EventTime::Check(const EVENT_DATA& eventData, EVENT_RESULT& triggerResult) {
+BOOL EventTime::Check(const EventData& event_data, EventResult& trigger_result) {
   BOOL result = FALSE;
-  if (!eventData.time.IsValid() || !eventActivationTime.IsValid() || eventData.time.GetInMinutes() < eventActivationTime.GetInMinutes() ||
-      static_cast<uint8_t>(periodicitySelected) > static_cast<uint8_t>(PERIODICITY::MINUTES) ||
-      (periodicitySelected != PERIODICITY::NO_PERIODICITY && periodicityValue == 0) ||
-      ((periodicitySelected == PERIODICITY::MONTHS || periodicitySelected == PERIODICITY::YEARS) && periodicityValue != 1)) {
+  if (!event_data.time.IsValid() || !event_activation_time_.IsValid() ||
+      event_data.time.GetInMinutes() < event_activation_time_.GetInMinutes() ||
+      static_cast<uint8_t>(periodicity_selected_) > static_cast<uint8_t>(Periodicity::MINUTES) ||
+      (periodicity_selected_ != Periodicity::NO_PERIODICITY && periodicity_value_ == 0) ||
+      ((periodicity_selected_ == Periodicity::MONTHS || periodicity_selected_ == Periodicity::YEARS) && periodicity_value_ != 1)) {
     return FALSE;
   }
 
   // avoid double check
-  if (lastActivationTime != eventData.time) {
+  if (last_activation_time_ != event_data.time) {
     // check for week day filter - pass if match
-    if (CheckForWeekDay(eventData.time.GetDayOfWeek())) {
-      if (periodicitySelected != PERIODICITY::NO_PERIODICITY) {
+    if (CheckForWeekDay(event_data.time.GetDayOfWeek())) {
+      if (periodicity_selected_ != Periodicity::NO_PERIODICITY) {
         // if periodicity countable
-        if (periodicitySelected == PERIODICITY::DAYS || periodicitySelected == PERIODICITY::HOURS ||
-            periodicitySelected == PERIODICITY::MINUTES) {
-          uint64_t period = eventData.time.GetInMinutes() - eventActivationTime.GetInMinutes();
+        if (periodicity_selected_ == Periodicity::DAYS || periodicity_selected_ == Periodicity::HOURS ||
+            periodicity_selected_ == Periodicity::MINUTES) {
+          uint64_t period = event_data.time.GetInMinutes() - event_activation_time_.GetInMinutes();
           uint64_t periodicity = GetPeriodicityMinutes();
           // if divides without reminder - activate
           if (periodicity != 0 && period % periodicity == 0) {
-            lastActivationTime = eventData.time;
+            last_activation_time_ = event_data.time;
             result = TRUE;
           }
         } else {
           // compare that the year or month is not the same and others are the same
-          if (CompareTimes(eventData.time, eventActivationTime)) {
-            lastActivationTime = eventData.time;
+          if (CompareTimes(event_data.time, event_activation_time_)) {
+            last_activation_time_ = event_data.time;
             result = TRUE;
           }
         }
       } else {
         // no periodicity, just compare times and activate if they are match
-        if (eventData.time == eventActivationTime) {
-          lastActivationTime = eventData.time;
+        if (event_data.time == event_activation_time_) {
+          last_activation_time_ = event_data.time;
           result = TRUE;
         }
       }
@@ -175,7 +176,7 @@ BOOL EventTime::Check(const EVENT_DATA& eventData, EVENT_RESULT& triggerResult) 
   }
 
   if (result) {
-    FillResult(triggerResult);
+    FillResult(trigger_result);
   }
 
   return result;
@@ -184,47 +185,47 @@ BOOL EventTime::Check(const EVENT_DATA& eventData, EVENT_RESULT& triggerResult) 
 // get period in the number of minutes
 uint64_t EventTime::GetPeriodicityMinutes() const {
   uint64_t result = 0;
-  if (periodicitySelected == PERIODICITY::DAYS) {
-    result = uint64_t(60) * 24 * periodicityValue;
-  } else if (periodicitySelected == PERIODICITY::HOURS) {
-    result = uint64_t(60) * periodicityValue;
-  } else if (periodicitySelected == PERIODICITY::MINUTES) {
-    result = periodicityValue;
+  if (periodicity_selected_ == Periodicity::DAYS) {
+    result = uint64_t(60) * 24 * periodicity_value_;
+  } else if (periodicity_selected_ == Periodicity::HOURS) {
+    result = uint64_t(60) * periodicity_value_;
+  } else if (periodicity_selected_ == Periodicity::MINUTES) {
+    result = periodicity_value_;
   }
   return result;
 }
 
-BOOL EventTime::CheckForWeekDay(const uint32_t dayToCheck) const {
-  if (weekDaysFilter != WEEK_DAYS::NO_WEEK_FILTER) {
-    return (weekDaysFilter & static_cast<WEEK_DAYS>(1 << dayToCheck)) != WEEK_DAYS::NO_WEEK_FILTER;
+BOOL EventTime::CheckForWeekDay(const uint32_t day_to_check) const {
+  if (week_days_filter_ != WeekDays::NO_WEEK_FILTER) {
+    return (week_days_filter_ & static_cast<WeekDays>(1 << day_to_check)) != WeekDays::NO_WEEK_FILTER;
   } else {
     return TRUE;
   }
 }
 
 // compate two compact times including check for periodicity in years and months
-BOOL EventTime::CompareTimes(const CompactTime& timeSrc, const CompactTime& timeDst) const {
+BOOL EventTime::CompareTimes(const CompactTime& time_src, const CompactTime& time_dst) const {
   // compare in order of higher frequency
-  if (timeSrc.GetMinute() != timeDst.GetMinute()) {
+  if (time_src.GetMinute() != time_dst.GetMinute()) {
     return FALSE;
   }
 
-  if (timeSrc.GetHour() != timeDst.GetHour()) {
+  if (time_src.GetHour() != time_dst.GetHour()) {
     return FALSE;
   }
 
-  if (timeSrc.GetDay() != timeDst.GetDay()) {
+  if (time_src.GetDay() != time_dst.GetDay()) {
     return FALSE;
   }
 
   // if not months - chekc month
-  if (periodicitySelected != PERIODICITY::MONTHS) {
-    if (timeSrc.GetMonth() != timeDst.GetMonth()) {
+  if (periodicity_selected_ != Periodicity::MONTHS) {
+    if (time_src.GetMonth() != time_dst.GetMonth()) {
       return FALSE;
     }
     // if not months and not years
-    if (periodicitySelected != PERIODICITY::YEARS) {
-      if (timeSrc.GetYear() != timeDst.GetYear()) {
+    if (periodicity_selected_ != Periodicity::YEARS) {
+      if (time_src.GetYear() != time_dst.GetYear()) {
         return FALSE;
       }
     }

@@ -10,117 +10,117 @@ static char THIS_FILE[] = __FILE__;
 #define new DEBUG_NEW
 #endif
 
-Entry::Entry(TYPE_ENTRY entryType) {
-  readOnly = FALSE;
-  active = FALSE;
-  type = entryType;
-  Core()->GetLanguage()->GetString(0x80, BYTE(type), &itemName);
+Entry::Entry(EntryType entry_type) {
+  read_only_ = FALSE;
+  active_ = FALSE;
+  type_ = entry_type;
+  Core()->GetLanguage()->GetString(LNG_GROUP_ENTRY_NAMES, BYTE(type_), &item_name_);
 }
 
 Entry::~Entry() {
 }
 
-BOOL Entry::CompareAlias(LPCWSTR lp_strAlias) {
-  return alias.CompareNoCase(lp_strAlias) == 0 ? TRUE : FALSE;
+BOOL Entry::CompareAlias(LPCWSTR alias) {
+  return alias_.CompareNoCase(alias) == 0 ? TRUE : FALSE;
 }
 
-Entry& Entry::operator=(const Entry& l_ceListEntry) {
-  readOnly = l_ceListEntry.readOnly;
-  active = l_ceListEntry.active;
-  info = l_ceListEntry.info;
-  alias = l_ceListEntry.alias;
-  type = l_ceListEntry.type;
-  description = l_ceListEntry.description;
-  service_action_id = l_ceListEntry.service_action_id;
+Entry& Entry::operator=(const Entry& list_entry) {
+  read_only_ = list_entry.read_only_;
+  active_ = list_entry.active_;
+  info_ = list_entry.info_;
+  alias_ = list_entry.alias_;
+  type_ = list_entry.type_;
+  description_ = list_entry.description_;
+  service_action_id_ = list_entry.service_action_id_;
   return *this;
 }
 
-bool Entry::Save(picojson::object& entryObject) {
-  return Save(entryObject, FIELD_ALL);
+bool Entry::Save(picojson::object& entry_object) {
+  return Save(entry_object, FIELD_ALL);
 }
 
-bool Entry::Save(picojson::object& entryObject, const ENTRY_FIELDS fileds) {
-  if ((fileds & FIELD_READONLY) > 0) {
-    entryObject["read_only"] = picojson::value(readOnly ? true : false);
+bool Entry::Save(picojson::object& entry_object, const EntryFields fields) {
+  if ((fields & FIELD_READONLY) > 0) {
+    entry_object["read_only"] = picojson::value(read_only_ ? true : false);
   }
-  if ((fileds & FIELD_ACTIVE) > 0) {
-    entryObject["active"] = picojson::value(active ? true : false);
+  if ((fields & FIELD_ACTIVE) > 0) {
+    entry_object["active"] = picojson::value(active_ ? true : false);
   }
-  if (alias.GetLength() > 0 && (fileds & FIELD_ALIAS) > 0) {
-    entryObject["alias"] = picojson::value(StringUtils::ToUtf8(alias));
+  if (alias_.GetLength() > 0 && (fields & FIELD_ALIAS) > 0) {
+    entry_object["alias"] = picojson::value(StringUtils::ToUtf8(alias_));
   }
-  if (info.GetLength() > 0 && (fileds & FIELD_INFO) > 0) {
-    entryObject["info"] = picojson::value(StringUtils::ToUtf8(info));
+  if (info_.GetLength() > 0 && (fields & FIELD_INFO) > 0) {
+    entry_object["info"] = picojson::value(StringUtils::ToUtf8(info_));
   }
-  if (description.GetLength() > 0 && (fileds & FIELD_DESCRIPTION) > 0) {
-    entryObject["description"] = picojson::value(StringUtils::ToUtf8(description));
+  if (description_.GetLength() > 0 && (fields & FIELD_DESCRIPTION) > 0) {
+    entry_object["description"] = picojson::value(StringUtils::ToUtf8(description_));
   }
   return true;
 }
 
-bool Entry::Load(picojson::object& entryObject) {
-  if (!picojson::ValidateEntryFields(entryObject)) {
+bool Entry::Load(picojson::object& entry_object) {
+  if (!picojson::ValidateEntryFields(entry_object)) {
     return false;
   }
-  readOnly = picojson::getBool(entryObject, "read_only", false);
-  active = picojson::getBool(entryObject, "active", false);
-  alias = picojson::getWstring(entryObject, "alias", L"").c_str();
-  info = picojson::getWstring(entryObject, "info", L"").c_str();
-  description = picojson::getWstring(entryObject, "description", L"").c_str();
+  read_only_ = picojson::getBool(entry_object, "read_only", false);
+  active_ = picojson::getBool(entry_object, "active", false);
+  alias_ = picojson::getWstring(entry_object, "alias", L"").c_str();
+  info_ = picojson::getWstring(entry_object, "info", L"").c_str();
+  description_ = picojson::getWstring(entry_object, "description", L"").c_str();
   return true;
 }
 
-void Entry::SetActive(const BOOL l_boolActive) {
-  active = l_boolActive;
+void Entry::SetActive(const BOOL active) {
+  active_ = active;
 }
 
 BOOL Entry::IsActive() {
-  return active;
+  return active_;
 }
 
-void Entry::SetReadOnly(const BOOL l_boolReadOnly) {
-  readOnly = l_boolReadOnly;
+void Entry::SetReadOnly(const BOOL read_only) {
+  read_only_ = read_only;
 }
 
-Entry::Entry(const Entry& l_ceListEntry) {
-  *this = l_ceListEntry;
+Entry::Entry(const Entry& list_entry) {
+  *this = list_entry;
 }
 
 LPCWSTR Entry::GetAlias() {
-  return alias.GetString();
+  return alias_.GetString();
 }
 
-void Entry::SetAlias(LPCWSTR lp_strNewTaskAlias) {
-  alias = lp_strNewTaskAlias;
+void Entry::SetAlias(LPCWSTR new_task_alias) {
+  alias_ = new_task_alias;
 }
 
 LPCWSTR Entry::GetDescription() {
-  return description.GetString();
+  return description_.GetString();
 }
 
-void Entry::SetDescription(LPCWSTR lp_strNewDescription) {
-  description = lp_strNewDescription;
+void Entry::SetDescription(LPCWSTR new_description) {
+  description_ = new_description;
 }
 
 LPCWSTR Entry::GetInfo() {
-  return info.GetString();
+  return info_.GetString();
 }
 
-void Entry::SetInfo(LPCWSTR lp_strInfo) {
-  info = lp_strInfo;
+void Entry::SetInfo(LPCWSTR info) {
+  info_ = info;
 }
 
-TYPE_ENTRY Entry::GetType() {
-  return type;
+EntryType Entry::GetType() {
+  return type_;
 }
 
 BOOL Entry::IsReadOnly() {
-  return readOnly;
+  return read_only_;
 }
 
-BOOL Entry::IsValid(Entry* entryPtr) {
+BOOL Entry::IsValid(Entry* entry) {
   BOOL result = FALSE;
-  if (dynamic_cast<LPENTRY>(entryPtr) != NULL) {
+  if (dynamic_cast<EntryPointer>(entry) != NULL) {
     result = TRUE;
   }
   return result;

@@ -16,13 +16,13 @@ ActionShowMessage::ActionShowMessage() : Action(TYPE_ACTION_SHOWMESSAGE) {
 ActionShowMessage::~ActionShowMessage() {
 }
 
-LPENTRY ActionShowMessage::GetNewCopy() {
-  LPACTIONSHOWMESSAGE entryPtr = new ActionShowMessage;
-  *entryPtr = *this;
-  return entryPtr;
+EntryPointer ActionShowMessage::GetNewCopy() {
+  ActionShowMessagePointer entry = new ActionShowMessage;
+  *entry = *this;
+  return entry;
 }
 
 BOOL ActionShowMessage::StartAction(const Job*) {
   RequestMainWindow();
-  return DisplayMessage(info) != 0;
+  return DisplayMessage(info_) != 0;
 }

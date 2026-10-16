@@ -37,34 +37,32 @@ CString CEHelper::ASCIItoUNICODE(LPCSTR text) {
   return wide;
 }
 
-LPSTR CEHelper::UNICODEtoASCII(CString* lp_csUnicode, UINT l_uCodePage) {
-  LPSTR lp_strNewASCII = NULL;
+LPSTR CEHelper::UNICODEtoASCII(CString* unicode_text, UINT code_page) {
+  LPSTR new_ascii = NULL;
 
-  int l_intSize = WideCharToMultiByte(l_uCodePage, NULL, LPCWSTR(*lp_csUnicode), lp_csUnicode->GetLength(), NULL, NULL, NULL, NULL);
+  int size = WideCharToMultiByte(code_page, NULL, LPCWSTR(*unicode_text), unicode_text->GetLength(), NULL, NULL, NULL, NULL);
 
-  if (l_intSize > 0) {
-    lp_strNewASCII = LPSTR(malloc(l_intSize + 1));
-    memset(lp_strNewASCII, 0, l_intSize + 1);
-    l_intSize =
-        WideCharToMultiByte(l_uCodePage, NULL, LPCWSTR(*lp_csUnicode), lp_csUnicode->GetLength(), lp_strNewASCII, l_intSize, NULL, NULL);
+  if (size > 0) {
+    new_ascii = LPSTR(malloc(size + 1));
+    memset(new_ascii, 0, size + 1);
+    size = WideCharToMultiByte(code_page, NULL, LPCWSTR(*unicode_text), unicode_text->GetLength(), new_ascii, size, NULL, NULL);
   }
 
-  return lp_strNewASCII;
+  return new_ascii;
 }
 
 #endif
 
-void CEHelper::GetTDFormat(CTime* lp_mfcTime, CString* lp_csResult, BOOL l_boolNoSec) {
-  SYSTEMTIME l_stSysTime;
-  lp_mfcTime->GetAsSystemTime(l_stSysTime);
-  CEHelper::GetTimeAndDateFormat(&l_stSysTime, NULL, NULL, lp_csResult, l_boolNoSec);
+void CEHelper::GetTDFormat(CTime* time, CString* result, BOOL no_sec) {
+  SYSTEMTIME sys_time;
+  time->GetAsSystemTime(sys_time);
+  CEHelper::GetTimeAndDateFormat(&sys_time, NULL, NULL, result, no_sec);
 }
 
-void CEHelper::GetTimeAndDateFormat(
-    SYSTEMTIME* lp_stSystemTime, LPCWSTR lp_strFormatTime, LPCWSTR lp_strFormatDate, CString* lp_csResult, BOOL l_boolNoSec) {
-  LCTYPE l_ctypeTimeDate = LOCALE_SSHORTDATE;
-  lp_csResult->Empty();
-  GetTimeDateFormat(lp_stSystemTime, lp_strFormatTime, lp_strFormatDate, lp_csResult, l_ctypeTimeDate, l_boolNoSec);
+void CEHelper::GetTimeAndDateFormat(SYSTEMTIME* system_time, LPCWSTR format_time, LPCWSTR format_date, CString* result, BOOL no_sec) {
+  LCTYPE time_date = LOCALE_SSHORTDATE;
+  result->Empty();
+  GetTimeDateFormat(system_time, format_time, format_date, result, time_date, no_sec);
 }
 
 void CEHelper::GetTimeDateFormat(
@@ -129,31 +127,31 @@ DWORD CEHelper::RecommendMemoryBufferSize() {
   return static_cast<DWORD>(recommendation);
 }
 
-LPBYTE CEHelper::AllocateBuffer(DWORD64 l_dword64ItemSize, LPDWORD lp_dwordBufferSize) {
-  LPBYTE lp_byteBuffer = NULL;
-  *lp_dwordBufferSize = RecommendMemoryBufferSize();
-  if (l_dword64ItemSize < *lp_dwordBufferSize) {
-    *lp_dwordBufferSize = DWORD(l_dword64ItemSize);
+LPBYTE CEHelper::AllocateBuffer(DWORD64 item_size, LPDWORD buffer_size) {
+  LPBYTE buffer = NULL;
+  *buffer_size = RecommendMemoryBufferSize();
+  if (item_size < *buffer_size) {
+    *buffer_size = DWORD(item_size);
   }
-  lp_byteBuffer = LPBYTE(VirtualAlloc(NULL, *lp_dwordBufferSize, MEM_COMMIT, PAGE_READWRITE));
-  return lp_byteBuffer;
+  buffer = LPBYTE(VirtualAlloc(NULL, *buffer_size, MEM_COMMIT, PAGE_READWRITE));
+  return buffer;
 }
 
-void CEHelper::FreeBuffer(LPBYTE lp_byteBuffer) {
-  VirtualFree(lp_byteBuffer, 0, MEM_RELEASE);
+void CEHelper::FreeBuffer(LPBYTE buffer) {
+  VirtualFree(buffer, 0, MEM_RELEASE);
 }
 
-int CEHelper::CountTheSymbols(LPCWSTR lp_strString, TCHAR l_charSymbol) {
-  int l_intResult = 0;
-  int l_intSize = size_utils::CheckedSize<int>(_tcslen(lp_strString));
-  if (l_intSize > 0) {
-    for (int cnt = 0; cnt < l_intSize; cnt++) {
-      if (lp_strString[cnt] == l_charSymbol) {
-        l_intResult++;
+int CEHelper::CountTheSymbols(LPCWSTR string, TCHAR symbol) {
+  int result = 0;
+  int size = size_utils::CheckedSize<int>(_tcslen(string));
+  if (size > 0) {
+    for (int cnt = 0; cnt < size; cnt++) {
+      if (string[cnt] == symbol) {
+        result++;
       }
     }
   }
-  return l_intResult;
+  return result;
 }
 
 void CEHelper::PlayBeep() {
@@ -193,228 +191,223 @@ BOOL CEHelper::DeleteStringFromRegistry(HKEY root, LPCWSTR subkey, LPCWSTR value
   return result == ERROR_SUCCESS || result == ERROR_FILE_NOT_FOUND;
 }
 
-void CEHelper::ArrayToCombo(CComboBox* lp_ctrlComboBox,
-                            std::vector<CString>* lp_csaPaths,
-                            std::vector<void*>* lp_ptrArray,
-                            LPCWSTR lp_strSelect) {
-  int l_intAdded = 0;
-  CString l_csIn, l_csOut;
-  for (int cnt = 0; cnt < lp_csaPaths->size(); cnt++) {
-    l_intAdded = lp_ctrlComboBox->AddString((*lp_csaPaths)[cnt]);
-    if (lp_ptrArray != NULL) {
-      lp_ctrlComboBox->SetItemDataPtr(l_intAdded, (*lp_ptrArray)[cnt]);
+void CEHelper::ArrayToCombo(CComboBox* combo_box, std::vector<CString>* paths, std::vector<void*>* array, LPCWSTR select) {
+  int added = 0;
+  CString input_text, output_text;
+  for (int cnt = 0; cnt < paths->size(); cnt++) {
+    added = combo_box->AddString((*paths)[cnt]);
+    if (array != NULL) {
+      combo_box->SetItemDataPtr(added, (*array)[cnt]);
     }
   }
-  if (lp_strSelect != NULL) {
-    lp_ctrlComboBox->SelectString(-1, lp_strSelect);
+  if (select != NULL) {
+    combo_box->SelectString(-1, select);
   } else {
-    lp_ctrlComboBox->SetCurSel(0);
+    combo_box->SetCurSel(0);
   }
 }
 
-void CEHelper::CompleteSlash(CString* lp_csString) {
-  if (lp_csString->GetLength() > 1) {
-    if (lp_csString->GetAt(lp_csString->GetLength() - 1) != TCHAR(92)) {
-      *lp_csString += TCHAR(92);
+void CEHelper::CompleteSlash(CString* text_output) {
+  if (text_output->GetLength() > 1) {
+    if (text_output->GetAt(text_output->GetLength() - 1) != TCHAR(92)) {
+      *text_output += TCHAR(92);
     }
   }
 }
 
-void CEHelper::RemoveSlash(CString* lp_csString) {
-  if (lp_csString->GetLength() > 1) {
-    if (lp_csString->GetAt(lp_csString->GetLength() - 1) == TCHAR(92)) {
-      lp_csString->Delete((lp_csString->GetLength() - 1));
+void CEHelper::RemoveSlash(CString* text_output) {
+  if (text_output->GetLength() > 1) {
+    if (text_output->GetAt(text_output->GetLength() - 1) == TCHAR(92)) {
+      text_output->Delete((text_output->GetLength() - 1));
     }
   }
 }
 
-void CEHelper::RemoveForwardSlash(CString* lp_csString) {
-  if (lp_csString->GetLength() > 1) {
-    if (lp_csString->GetAt(0) == TCHAR(92)) {
-      lp_csString->Delete(0);
+void CEHelper::RemoveForwardSlash(CString* text_output) {
+  if (text_output->GetLength() > 1) {
+    if (text_output->GetAt(0) == TCHAR(92)) {
+      text_output->Delete(0);
     }
   }
 }
 
-void CEHelper::MakeBytesSizeString(CString* lp_csString, DWORD64 l_dword64) {
-  lp_csString->Empty();
-  long double l_doubleValue = long double(__int64(l_dword64));
-  float l_floatValue;
-  CString l_csValue, l_csType = _T( " b" );
-  if (l_doubleValue > 999999999999) {
-    l_doubleValue /= 1099511627776;
-    l_csType = _T( " Tb" );
+void CEHelper::MakeBytesSizeString(CString* text_output, DWORD64 byte_count) {
+  text_output->Empty();
+  long double numeric_value = static_cast<long double>(static_cast<__int64>(byte_count));
+  float scaled_value;
+  CString formatted_value, type = _T( " b" );
+  if (numeric_value > 999999999999) {
+    numeric_value /= 1099511627776;
+    type = _T( " Tb" );
   }
-  if (l_doubleValue > 999999999) {
-    l_doubleValue /= 1073741824;
-    l_csType = _T( " Gb" );
+  if (numeric_value > 999999999) {
+    numeric_value /= 1073741824;
+    type = _T( " Gb" );
   }
-  if (l_doubleValue > 999999) {
-    l_doubleValue /= 1048576;
-    l_csType = _T( " Mb" );
+  if (numeric_value > 999999) {
+    numeric_value /= 1048576;
+    type = _T( " Mb" );
   }
-  if (l_doubleValue > 999) {
-    l_doubleValue /= 1024;
-    l_csType = _T( " Kb" );
+  if (numeric_value > 999) {
+    numeric_value /= 1024;
+    type = _T( " Kb" );
   }
-  l_floatValue = float(l_doubleValue);
-  l_csValue.Format(_T( "%f" ), l_floatValue);
-  if (l_csValue.GetLength() > 5) {
-    l_csValue = l_csValue.Left(5);
+  scaled_value = float(numeric_value);
+  formatted_value.Format(_T( "%f" ), scaled_value);
+  if (formatted_value.GetLength() > 5) {
+    formatted_value = formatted_value.Left(5);
   }
-  l_csValue += l_csType;
-  *lp_csString = l_csValue;
+  formatted_value += type;
+  *text_output = formatted_value;
 }
 
-void CEHelper::MakeTimeSizeString(CString* lp_csString, DWORD l_dwordTime) {
-  lp_csString->Empty();
-  DWORD l_dwordSec = l_dwordTime / 1000;
-  DWORD l_dwordVal;
-  CString l_csValue, l_csTmp;
-  if (l_dwordSec > 3600) {
-    l_dwordVal = l_dwordSec / 3600;
-    l_dwordSec = l_dwordSec - (l_dwordVal * 3600);
-    l_csValue.Format(_T( "%d:" ), l_dwordVal);
-    *lp_csString += l_csValue;
+void CEHelper::MakeTimeSizeString(CString* text_output, DWORD time) {
+  text_output->Empty();
+  DWORD sec = time / 1000;
+  DWORD val;
+  CString formatted_value, temporary_text;
+  if (sec > 3600) {
+    val = sec / 3600;
+    sec = sec - (val * 3600);
+    formatted_value.Format(_T( "%d:" ), val);
+    *text_output += formatted_value;
   }
 
-  if ((l_dwordSec > 60) || (l_csValue.IsEmpty() == FALSE)) {
-    l_dwordVal = l_dwordSec / 60;
-    l_dwordSec = l_dwordSec - (l_dwordVal * 60);
-    l_csValue.Format(_T( "%d:" ), l_dwordVal);
-    *lp_csString += l_csValue;
+  if ((sec > 60) || (formatted_value.IsEmpty() == FALSE)) {
+    val = sec / 60;
+    sec = sec - (val * 60);
+    formatted_value.Format(_T( "%d:" ), val);
+    *text_output += formatted_value;
   }
 
-  l_csValue.Format(_T( "%d" ), l_dwordSec);
-  *lp_csString += l_csValue;
-  float l_fl = float(l_dwordTime - ((l_dwordTime / 1000) * 1000));
-  l_csValue.Format(_T( ".%f" ), l_fl);
+  formatted_value.Format(_T( "%d" ), sec);
+  *text_output += formatted_value;
+  float scaled_value = float(time - ((time / 1000) * 1000));
+  formatted_value.Format(_T( ".%f" ), scaled_value);
 
-  if (l_csValue.GetLength() > 3) {
-    l_csTmp = l_csValue.Left(3);
-    l_csValue = l_csTmp;
-    *lp_csString += l_csValue;
+  if (formatted_value.GetLength() > 3) {
+    temporary_text = formatted_value.Left(3);
+    formatted_value = temporary_text;
+    *text_output += formatted_value;
   }
 }
 
-DWORD64 CEHelper::MakeDword64(DWORD l_dwordLow, DWORD l_dwordHigh) {
-  DWORD64 l_dword64 = l_dwordHigh;
-  l_dword64 = l_dword64 << 32;
-  l_dword64 |= l_dwordLow;
-  return l_dword64;
+DWORD64 CEHelper::MakeDword64(DWORD low, DWORD high) {
+  DWORD64 byte_count = high;
+  byte_count = byte_count << 32;
+  byte_count |= low;
+  return byte_count;
 }
 
-BOOL CEHelper::GetHexFromText(LPCSTR lp_strStr, DWORD l_dwordBytes, DWORD& l_dwordOutput) {
-  BYTE l_tcharChar;
-  l_dwordOutput = 0;
-  DWORD l_dwordMult = 0x10;
-  l_dwordMult <<= ((l_dwordBytes - 1) * 8);
+BOOL CEHelper::GetHexFromText(LPCSTR text, DWORD bytes, DWORD& output) {
+  BYTE character;
+  output = 0;
+  DWORD multiplier = 0x10;
+  multiplier <<= ((bytes - 1) * 8);
   do {
-    l_tcharChar = *lp_strStr;
-    if ((l_tcharChar < 48) || (l_tcharChar > 102) || ((l_tcharChar > 57) && (l_tcharChar < 65)) ||
-        ((l_tcharChar > 70) && (l_tcharChar < 97))) {
+    character = *text;
+    if ((character < 48) || (character > 102) || ((character > 57) && (character < 65)) || ((character > 70) && (character < 97))) {
       return FALSE;
     }
-    l_tcharChar -= 48;
-    if (l_tcharChar > 9) {
-      l_tcharChar &= (~32);
-      l_tcharChar -= 7;
+    character -= 48;
+    if (character > 9) {
+      character &= (~32);
+      character -= 7;
     }
-    l_dwordOutput = l_dwordOutput + (l_tcharChar * l_dwordMult);
-    l_dwordMult >>= 4;
-    lp_strStr++;
-  } while (l_dwordMult > 0);
+    output = output + (character * multiplier);
+    multiplier >>= 4;
+    text++;
+  } while (multiplier > 0);
   return TRUE;
 }
 
-BOOL CEHelper::GetHexFromText(LPCWSTR lp_strStr, DWORD l_dwordBytes, DWORD& l_dwordOutput) {
-  TCHAR l_tcharChar;
-  l_dwordOutput = 0;
-  DWORD l_dwordMult = 0x10;
-  l_dwordMult <<= ((l_dwordBytes - 1) * 8);
+BOOL CEHelper::GetHexFromText(LPCWSTR text, DWORD bytes, DWORD& output) {
+  TCHAR character;
+  output = 0;
+  DWORD multiplier = 0x10;
+  multiplier <<= ((bytes - 1) * 8);
   do {
-    l_tcharChar = *lp_strStr;
-    if ((l_tcharChar < 48) || (l_tcharChar > 102) || ((l_tcharChar > 57) && (l_tcharChar < 65)) ||
-        ((l_tcharChar > 70) && (l_tcharChar < 97))) {
+    character = *text;
+    if ((character < 48) || (character > 102) || ((character > 57) && (character < 65)) || ((character > 70) && (character < 97))) {
       return FALSE;
     }
-    l_tcharChar -= 48;
-    if (l_tcharChar > 9) {
-      l_tcharChar &= (~32);
-      l_tcharChar -= 7;
+    character -= 48;
+    if (character > 9) {
+      character &= (~32);
+      character -= 7;
     }
-    l_dwordOutput = l_dwordOutput + (l_tcharChar * l_dwordMult);
-    l_dwordMult >>= 4;
-    lp_strStr++;
-  } while (l_dwordMult > 0);
+    output = output + (character * multiplier);
+    multiplier >>= 4;
+    text++;
+  } while (multiplier > 0);
   return TRUE;
 }
 
-BOOL CEHelper::GetTextFromHex(CString* lp_csStr, DWORD l_dwordBytes, DWORD l_dwordInput) {
-  BYTE l_tcharChar;
-  DWORD l_dwordValue, l_dwordMask = 0xF0;
-  lp_csStr->Empty();
-  l_dwordBytes <<= 1;
-  l_dwordMask <<= ((l_dwordBytes - 2) * 4);
-  for (; l_dwordBytes > 0; l_dwordBytes--) {
-    l_dwordValue = l_dwordInput & l_dwordMask;
-    l_dwordValue >>= ((l_dwordBytes - 1) * 4);
-    l_tcharChar = LOBYTE(l_dwordValue);
-    l_tcharChar += 48;
-    if (l_tcharChar > 57) {
-      l_tcharChar += 7;
+BOOL CEHelper::GetTextFromHex(CString* text_output, DWORD bytes, DWORD input) {
+  BYTE character;
+  DWORD value, mask = 0xF0;
+  text_output->Empty();
+  bytes <<= 1;
+  mask <<= ((bytes - 2) * 4);
+  for (; bytes > 0; bytes--) {
+    value = input & mask;
+    value >>= ((bytes - 1) * 4);
+    character = LOBYTE(value);
+    character += 48;
+    if (character > 57) {
+      character += 7;
     }
-    *lp_csStr += TCHAR(l_tcharChar);
-    l_dwordMask >>= 0x04;
+    *text_output += TCHAR(character);
+    mask >>= 0x04;
   }
   return TRUE;
 }
 
-void CEHelper::PN(DWORD l_dwordNumber) {
-  CString l_csString;
-  l_csString.Format(_T( "%d" ), l_dwordNumber);
-  AfxMessageBox(l_csString);
+void CEHelper::PN(DWORD number) {
+  CString text;
+  text.Format(_T( "%d" ), number);
+  AfxMessageBox(text);
 }
 
-void CEHelper::PrintArray(std::vector<CString>* lp_csString) {
-  CString l_csString;
-  for (int cnt = 0; cnt < lp_csString->size(); cnt++) {
-    l_csString += (*lp_csString)[cnt];
-    l_csString += _T( "\r\n" );
+void CEHelper::PrintArray(std::vector<CString>* text_output) {
+  CString text;
+  for (int cnt = 0; cnt < text_output->size(); cnt++) {
+    text += (*text_output)[cnt];
+    text += _T( "\r\n" );
   }
-  AfxMessageBox(l_csString);
+  AfxMessageBox(text);
 }
 
-BOOL CEHelper::CompareStringsByMask(CString* lp_csString, LPCWSTR lp_strMask, BOOL l_boolNoCase) {
+BOOL CEHelper::CompareStringsByMask(CString* text_output, LPCWSTR mask, BOOL no_case) {
   BOOL result = FALSE;
-  TCHAR l_tcharCharSrc, l_tcharMask;
-  DWORD l_dwordLengthSrc = lp_csString->GetLength();
-  DWORD l_dwordLengthMask = DWORD(_tcslen(lp_strMask));
-  if (l_dwordLengthSrc >= l_dwordLengthMask) {
-    l_dwordLengthSrc = l_dwordLengthMask;
+  TCHAR source_character, mask_character;
+  DWORD length_src = text_output->GetLength();
+  DWORD length_mask = DWORD(_tcslen(mask));
+  if (length_src >= length_mask) {
+    length_src = length_mask;
   } else {
     return result;
   }
-  for (DWORD l_dwordIter = 0; l_dwordIter < l_dwordLengthSrc; l_dwordIter++) {
+  for (DWORD iter = 0; iter < length_src; iter++) {
     result = FALSE;
-    l_tcharCharSrc = lp_csString->GetAt(l_dwordIter);
-    if (lp_strMask[l_dwordIter] == 42) {
+    source_character = text_output->GetAt(iter);
+    if (mask[iter] == 42) {
       result = TRUE;
       continue;
     }
-    if (lp_strMask[l_dwordIter] == 35) {
-      if (l_tcharCharSrc < 48 || l_tcharCharSrc > 57) {
+    if (mask[iter] == 35) {
+      if (source_character < 48 || source_character > 57) {
         break;
       } else {
         result = TRUE;
         continue;
       }
     }
-    if (l_boolNoCase) {
-      l_tcharMask = BYTE(lp_strMask[l_dwordIter] & 32);
-      l_tcharCharSrc |= l_tcharMask;
+    if (no_case) {
+      mask_character = BYTE(mask[iter] & 32);
+      source_character |= mask_character;
     }
-    if (l_tcharCharSrc != lp_strMask[l_dwordIter]) {
+    if (source_character != mask[iter]) {
       break;
     }
 
@@ -423,21 +416,21 @@ BOOL CEHelper::CompareStringsByMask(CString* lp_csString, LPCWSTR lp_strMask, BO
   return result;
 }
 
-void CEHelper::DeleteForceSpaces(CString* lp_csString) {
-  while (lp_csString->GetLength() > 0) {
-    if (lp_csString->GetAt(0) == 32) {
-      lp_csString->Delete(0);
+void CEHelper::DeleteForceSpaces(CString* text_output) {
+  while (text_output->GetLength() > 0) {
+    if (text_output->GetAt(0) == 32) {
+      text_output->Delete(0);
     } else {
       break;
     }
   };
 }
 
-void CEHelper::DeleteBackwardSpaces(CString* lp_csString) {
-  int cnt = lp_csString->GetLength();
+void CEHelper::DeleteBackwardSpaces(CString* text_output) {
+  int cnt = text_output->GetLength();
   while (cnt > 0) {
-    if (lp_csString->GetAt(cnt - 1) == 32) {
-      lp_csString->Delete(cnt - 1);
+    if (text_output->GetAt(cnt - 1) == 32) {
+      text_output->Delete(cnt - 1);
       cnt--;
     } else {
       break;
@@ -445,14 +438,14 @@ void CEHelper::DeleteBackwardSpaces(CString* lp_csString) {
   };
 }
 
-BOOL CEHelper::GetProfileBinary(LPCWSTR lp_strSection, LPCWSTR lp_strValue, LPBYTE lp_byteData, UINT l_uintBytes) {
+BOOL CEHelper::GetProfileBinary(LPCWSTR section, LPCWSTR value, LPBYTE data, UINT bytes) {
   UINT allocated_size = 0;
   LPBYTE allocated = nullptr;
-  if (!AfxGetApp()->GetProfileBinary(lp_strSection, lp_strValue, &allocated, &allocated_size))
+  if (!AfxGetApp()->GetProfileBinary(section, value, &allocated, &allocated_size))
     return FALSE;
   std::unique_ptr<BYTE[]> buffer(allocated);
-  if (!lp_byteData || allocated_size == 0 || allocated_size != l_uintBytes)
+  if (!data || allocated_size == 0 || allocated_size != bytes)
     return FALSE;
-  memcpy(lp_byteData, buffer.get(), allocated_size);
+  memcpy(data, buffer.get(), allocated_size);
   return TRUE;
 }

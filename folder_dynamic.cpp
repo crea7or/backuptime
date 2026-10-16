@@ -11,57 +11,57 @@ static char THIS_FILE[] = __FILE__;
 #endif
 
 FolderDynamic::FolderDynamic() : FilesFolder(NULL) {
-  type = TYPE_FOLDER_DYNAMIC;
+  type_ = TYPE_FOLDER_DYNAMIC;
 }
 
 FolderDynamic::~FolderDynamic() {
 }
 
-LPENTRY FolderDynamic::GetNewCopy() {
-  LPFOLDERDYNAMIC entryPtr = new FolderDynamic;
-  *entryPtr = *this;
-  return entryPtr;
+EntryPointer FolderDynamic::GetNewCopy() {
+  FolderDynamicPointer entry = new FolderDynamic;
+  *entry = *this;
+  return entry;
 }
 
 LPCWSTR FolderDynamic::GetConfiguration() {
-  return m_csConfiguration;
+  return configuration_;
 }
 
-void FolderDynamic::SetConfiguration(LPCWSTR lp_strConfig) {
-  m_csConfiguration = lp_strConfig;
+void FolderDynamic::SetConfiguration(LPCWSTR config) {
+  configuration_ = config;
 }
 
-bool FolderDynamic::Save(picojson::object& entryObject) {
-  if (!FilesFolder::Save(entryObject)) {
+bool FolderDynamic::Save(picojson::object& entry_object) {
+  if (!FilesFolder::Save(entry_object)) {
     return false;
   }
 
-  if (m_csConfiguration.GetLength()) {
-    entryObject["configuration"] = picojson::value(StringUtils::ToUtf8(m_csConfiguration.GetString()));
+  if (configuration_.GetLength()) {
+    entry_object["configuration"] = picojson::value(StringUtils::ToUtf8(configuration_.GetString()));
   }
 
   return true;
 }
 
-bool FolderDynamic::Load(picojson::object& entryObject) {
-  if (!FilesFolder::Load(entryObject)) {
+bool FolderDynamic::Load(picojson::object& entry_object) {
+  if (!FilesFolder::Load(entry_object)) {
     return false;
   }
 
-  m_csConfiguration = picojson::getWstring(entryObject, "configuration", L"").c_str();
+  configuration_ = picojson::getWstring(entry_object, "configuration", L"").c_str();
 
   return true;
 }
 
 LPCWSTR FolderDynamic::GetAlias() {
-  CTime l_mfcTime;
-  CString l_csConfiguration;
-  l_mfcTime = CurrentTime();
-  alias = description;
-  CEHelper::CompleteSlash(&alias);
-  l_csConfiguration = l_mfcTime.Format(m_csConfiguration);
-  CEFile::ReplaceBadSymbols(&l_csConfiguration);
-  alias += l_csConfiguration;
+  CTime time;
+  CString configuration;
+  time = CurrentTime();
+  alias_ = description_;
+  CEHelper::CompleteSlash(&alias_);
+  configuration = time.Format(configuration_);
+  CEFile::ReplaceBadSymbols(&configuration);
+  alias_ += configuration;
   return Entry::GetAlias();
 }
 

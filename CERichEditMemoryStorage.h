@@ -12,48 +12,48 @@ class CERichEditMemoryStorage : public EDITSTREAM {
     enModeStreamOut = 1,
   };
 
-  CERichEditMemoryStorage(LPBYTE lp_byteBuffer, DWORD l_dwordBufferSize, DWORD l_dwordMode = enModeStreamIn);
+  CERichEditMemoryStorage(LPBYTE buffer, DWORD buffer_size, DWORD mode = enModeStreamIn);
   virtual ~CERichEditMemoryStorage();
 
-  static DWORD CALLBACK OutCallback(DWORD_PTR l_dwordCookie, LPBYTE lp_byteBuffer, LONG l_longBytes, LONG* lp_longWritten);
-  static DWORD CALLBACK InCallback(DWORD_PTR l_dwordCookie, LPBYTE lp_byteBuffer, LONG l_longBytes, LONG* lp_longWritten);
+  static DWORD CALLBACK OutCallback(DWORD_PTR cookie, LPBYTE buffer, LONG byte_count, LONG* bytes_written);
+  static DWORD CALLBACK InCallback(DWORD_PTR cookie, LPBYTE buffer, LONG byte_count, LONG* bytes_written);
 
   void ClearValues();
   void ClearBuffer();
-  void AllocateBuffer(DWORD l_dwordMessageTextSize);
-  void AddBuffer(LPBYTE lp_byteBufferToAdd, DWORD l_dwordAddBufferSize);
+  void AllocateBuffer(DWORD message_text_size);
+  void AddBuffer(LPBYTE buffer_to_add, DWORD add_buffer_size);
 
-  void SetBuffer(LPBYTE lp_byteBuffer) {
+  void SetBuffer(LPBYTE buffer) {
     owned_buffer_.clear();
-    mp_byteBuffer = lp_byteBuffer;
+    buffer_ = buffer;
   }
 
   LPBYTE GetBuffer() {
-    return owned_buffer_.empty() ? mp_byteBuffer : owned_buffer_.data();
+    return owned_buffer_.empty() ? buffer_ : owned_buffer_.data();
   }
 
-  void SetBufferSize(DWORD l_dwordBufferSize) {
-    m_dwordBufferSize = l_dwordBufferSize;
+  void SetBufferSize(DWORD buffer_size) {
+    buffer_size_ = buffer_size;
   }
 
   DWORD GetBufferSize() {
-    return m_dwordBufferSize;
+    return buffer_size_;
   }
 
-  void SetCopiedSize(DWORD l_dwordCopied) {
-    m_dwordCopied = l_dwordCopied;
+  void SetCopiedSize(DWORD copied) {
+    copied_ = copied;
   }
 
   DWORD GetCopiedSize() {
-    return m_dwordCopied;
+    return copied_;
   }
 
  protected:
 
-  DWORD m_dwordCopied;
-  DWORD m_dwordBufferSize;
-  LPBYTE mp_byteBuffer;
+  DWORD copied_;
+  DWORD buffer_size_;
+  LPBYTE buffer_;
   std::vector<BYTE> owned_buffer_;
 };
 
-typedef CERichEditMemoryStorage* LPRICHEDITMEMORYSTORAGE;
+using CERichEditMemoryStoragePointer = CERichEditMemoryStorage*;

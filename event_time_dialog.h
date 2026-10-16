@@ -14,30 +14,30 @@ class EventTimeDialog : public CEDialog {
 
  public:
 
-  EventTimeDialog(LPEVENTTIME, CWnd* pParent = NULL);  // standard constructor
+  EventTimeDialog(EventTimePointer, CWnd* parent_window = NULL);  // standard constructor
 
   // Dialog Data
   //{{AFX_DATA(EventTimeDialog)
   enum { IDD = IDD_06_EVENT_TIME };
 
-  CButtonST m_ctrlButtonHelp06;
-  CDateTimeCtrl m_mfcDateTimeCtrl;
-  CECheckStatic m_ctrlPeriodicity;
-  CECheckStatic m_ctrlDaysOfWeek;
-  CString m_csAlias;
-  CString m_csDescription;
-  BOOL m_boolFriday;
-  BOOL m_boolMonday;
-  BOOL m_boolSunday;
-  BOOL m_boolSaturday;
-  BOOL m_boolThursday;
-  BOOL m_boolTuesday;
-  BOOL m_boolWednesday;
-  CTime m_mfcTimeCtrl;
-  CTime m_mfcDateCtrl;
-  int m_intDaysCount;
-  int m_intHoursCount;
-  int m_intMinutesCount;
+  CButtonST button_help06_;
+  CDateTimeCtrl date_time_ctrl_;
+  CECheckStatic periodicity_;
+  CECheckStatic days_of_week_;
+  CString alias_;
+  CString description_;
+  BOOL friday_;
+  BOOL monday_;
+  BOOL sunday_;
+  BOOL saturday_;
+  BOOL thursday_;
+  BOOL tuesday_;
+  BOOL wednesday_;
+  CTime time_ctrl_;
+  CTime date_ctrl_;
+  int days_count_;
+  int hours_count_;
+  int minutes_count_;
   //}}AFX_DATA
 
 
@@ -47,23 +47,23 @@ class EventTimeDialog : public CEDialog {
 
  protected:
 
-  virtual void DoDataExchange(CDataExchange* pDX);  // DDX/DDV support
-                                                    //}}AFX_VIRTUAL
+  void DoDataExchange(CDataExchange* data_exchange) override;  // DDX/DDV support
+                                                               //}}AFX_VIRTUAL
 
   // Implementation
 
  protected:
 
-  LPEVENTTIME mp_ceEvent;
-  CString m_csOldAlias;
-  int m_intPereodicitySelection;
+  EventTimePointer event_;
+  CString old_alias_;
+  int periodicity_selection_;
 
   // Generated message map functions
   //{{AFX_MSG(EventTimeDialog)
-  virtual BOOL OnInitDialog();
-  virtual void OnCancel();
-  virtual void OnOK();
-  afx_msg void OnButtonHelp();
+  BOOL OnInitDialog() override;
+  void OnCancel() override;
+  void OnOK() override;
+  afx_msg void OnButtonHelp() override;
   //}}AFX_MSG
   DECLARE_MESSAGE_MAP()
 };

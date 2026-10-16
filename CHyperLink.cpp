@@ -12,21 +12,21 @@ static char THIS_FILE[] = __FILE__;
 #endif
 
 CHyperLink::CHyperLink() {
-  m_crLinkColour = RGB(0, 0, 238);       // Blue
-  m_crVisitedColour = RGB(85, 26, 139);  // Purple
-  m_boolVisited = FALSE;                 // Hasn't been visited yet.
-  m_boolUnderline = TRUE;                // Underline the link?
-  m_boolAdjustToFit = TRUE;              // Resize the window to fit the text?
+  link_colour_ = RGB(0, 0, 238);       // Blue
+  visited_colour_ = RGB(85, 26, 139);  // Purple
+  visited_ = FALSE;                    // Hasn't been visited yet.
+  underline_ = TRUE;                   // Underline the link?
+  adjust_to_fit_ = TRUE;               // Resize the window to fit the text?
 }
 
 CHyperLink::~CHyperLink() {
-  if ((HFONT)m_Font)
-    m_Font.DeleteObject();
+  if ((HFONT)font_)
+    font_.DeleteObject();
 }
 
 BEGIN_MESSAGE_MAP(CHyperLink, CStatic)
 //{{AFX_MSG_MAP( CHyperLink )
-ON_CONTROL_REFLECT(STN_CLICKED, OnClicked)
+ON_CONTROL_REFLECT(STN_CLICKED, &CHyperLink::OnClicked)
 ON_WM_CTLCOLOR_REFLECT()
 ON_WM_SETCURSOR()
 //}}AFX_MSG_MAP
@@ -35,66 +35,66 @@ END_MESSAGE_MAP()
 /////////////////////////////////////////////////////////////////////////////
 // CHyperLink message handlers
 
-BOOL CHyperLink::PreTranslateMessage(MSG* pMsg) {
+BOOL CHyperLink::PreTranslateMessage(MSG* message) {
   //   m_ctrlToolTip.RelayEvent( pMsg );
-  return CStatic::PreTranslateMessage(pMsg);
+  return CStatic::PreTranslateMessage(message);
 }
 
-HBRUSH CHyperLink::CtlColor(CDC* pDC, UINT) {
+HBRUSH CHyperLink::CtlColor(CDC* device_context, UINT) {
   //	ASSERT( nCtlColor == CTLCOLOR_STATIC );
 
   // Set the approriate colour
-  if (m_boolVisited)
-    pDC->SetTextColor(m_crVisitedColour);
+  if (visited_)
+    device_context->SetTextColor(visited_colour_);
   else
-    pDC->SetTextColor(m_crLinkColour);
+    device_context->SetTextColor(link_colour_);
 
   // Set underline font if required
-  if (m_boolUnderline) {
+  if (underline_) {
 
-    if (!(HFONT)m_Font) {  // Create font only once.
+    if (!(HFONT)font_) {  // Create font only once.
       LOGFONT lf;
       GetFont()->GetLogFont(&lf);
       lf.lfUnderline = TRUE;
-      m_Font.CreateFontIndirect(&lf);
+      font_.CreateFontIndirect(&lf);
     }
 
-    pDC->SelectObject(&m_Font);
+    device_context->SelectObject(&font_);
   }
 
   // transparent text.
-  pDC->SetBkMode(TRANSPARENT);
+  device_context->SetBkMode(TRANSPARENT);
   return (HBRUSH)GetStockObject(NULL_BRUSH);
 }
 
 BOOL CHyperLink::OnSetCursor(CWnd* /*pWnd*/, UINT /*nHitTest*/, UINT /*message*/) {
-  ::SetCursor(m_hLinkCursor);
+  ::SetCursor(link_cursor_);
   return TRUE;
 }
 
 void CHyperLink::PreSubclassWindow() {
   // We want to get mouse clicks via STN_CLICKED
-  DWORD dwStyle = GetStyle();
-  ::SetWindowLong(m_hWnd, GWL_STYLE, dwStyle | SS_NOTIFY);
+  DWORD dw_style = GetStyle();
+  ::SetWindowLong(m_hWnd, GWL_STYLE, dw_style | SS_NOTIFY);
 
   // Set the URL as the window text
-  if (m_strURL.IsEmpty()) {
-    GetWindowText(m_strURL);
+  if (url_.IsEmpty()) {
+    GetWindowText(url_);
   }
 
   // Check that the window text isn't empty. If it is, set it as the URL.
-  CString strWndText;
-  GetWindowText(strWndText);
-  if (strWndText.IsEmpty()) {
-    ASSERT(!m_strURL.IsEmpty());  // Window and URL both empty. DUH!
-    SetWindowText(m_strURL);
+  CString str_wnd_text;
+  GetWindowText(str_wnd_text);
+  if (str_wnd_text.IsEmpty()) {
+    ASSERT(!url_.IsEmpty());  // Window and URL both empty. DUH!
+    SetWindowText(url_);
   }
 
   // Adjust size of window to fit URL if necessary
   PositionWindow();
 
   // Load up the ( standard ) hyperlink cursor
-  m_hLinkCursor = AfxGetApp()->LoadStandardCursor(IDC_ARROW);
+  link_cursor_ = AfxGetApp()->LoadStandardCursor(IDC_ARROW);
 
   // Create the tooltip
   //  CRect rect;
@@ -108,8 +108,8 @@ void CHyperLink::PreSubclassWindow() {
 /////////////////////////////////////////////////////////////////////////////
 // CHyperLink operations
 
-void CHyperLink::SetURL(CString strURL) {
-  m_strURL = strURL;
+void CHyperLink::SetURL(CString str_url) {
+  url_ = str_url;
   PositionWindow();
   //    m_ctrlToolTip.UpdateTipText( strURL, this, TOOLTIP_ID );
 }
@@ -123,43 +123,43 @@ void CHyperLink::SetURL(CString strURL) {
 // Suggested by Pål K. Tønder
 
 void CHyperLink::PositionWindow() {
-  if (!m_boolAdjustToFit)
+  if (!adjust_to_fit_)
     return;
 
   // Get the current window position
   CRect rect;
   GetWindowRect(rect);
 
-  CWnd* pParent = GetParent();
-  if (pParent)
-    pParent->ScreenToClient(rect);
+  CWnd* parent_window = GetParent();
+  if (parent_window)
+    parent_window->ScreenToClient(rect);
 
   // Get the size of the window text
-  CString strWndText;
-  GetWindowText(strWndText);
+  CString str_wnd_text;
+  GetWindowText(str_wnd_text);
 
-  CDC* pDC = GetDC();
-  CSize Extent = pDC->GetTextExtent(strWndText);
-  ReleaseDC(pDC);
+  CDC* device_context = GetDC();
+  CSize extent = device_context->GetTextExtent(str_wnd_text);
+  ReleaseDC(device_context);
 
   // Get the text justification via the window style
-  DWORD dwStyle = GetStyle();
+  DWORD dw_style = GetStyle();
 
   // Recalc the window size and position based on the text justification
-  if (dwStyle & SS_CENTERIMAGE) {
-    rect.DeflateRect(0, (rect.Height() - Extent.cy) / 2);
+  if (dw_style & SS_CENTERIMAGE) {
+    rect.DeflateRect(0, (rect.Height() - extent.cy) / 2);
   } else {
-    rect.bottom = rect.top + Extent.cy;
+    rect.bottom = rect.top + extent.cy;
   }
 
-  if (dwStyle & SS_CENTER) {
-    rect.DeflateRect((rect.Width() - Extent.cx) / 2, 0);
+  if (dw_style & SS_CENTER) {
+    rect.DeflateRect((rect.Width() - extent.cx) / 2, 0);
   } else {
-    if (dwStyle & SS_RIGHT) {
-      rect.left = rect.right - Extent.cx;
+    if (dw_style & SS_RIGHT) {
+      rect.left = rect.right - extent.cx;
     } else  // SS_LEFT = 0, so we can't test for it explicitly
     {
-      rect.right = rect.left + Extent.cx;
+      rect.right = rect.left + extent.cx;
     }
   }
   // Move the window
@@ -167,12 +167,12 @@ void CHyperLink::PositionWindow() {
 }
 
 void CHyperLink::OnClicked() {
-  INT_PTR result = reinterpret_cast<INT_PTR>(GotoURL(m_strURL, SW_SHOW));
-  m_boolVisited = (result > HINSTANCE_ERROR);
-  if (!m_boolVisited) {
+  INT_PTR result = reinterpret_cast<INT_PTR>(GotoURL(url_, SW_SHOW));
+  visited_ = (result > HINSTANCE_ERROR);
+  if (!visited_) {
     MessageBeep(MB_ICONEXCLAMATION);  // Unable to follow link
   } else {
-    m_boolVisited = TRUE;
+    visited_ = TRUE;
     Invalidate();
   }
 }

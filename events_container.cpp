@@ -16,36 +16,36 @@ EventsContainer::EventsContainer() {
 EventsContainer::~EventsContainer() {
 }
 
-LPENTRY EventsContainer::GetNew(const TYPE_ENTRY entryType) {
-  LPENTRY entryPtr = NULL;
-  switch (entryType) {
+EntryPointer EventsContainer::GetNew(const EntryType entry_type) {
+  EntryPointer entry = NULL;
+  switch (entry_type) {
     case TYPE_EVENT_SYSTEM:
-      entryPtr = new EventSystem;
+      entry = new EventSystem;
       break;
     case TYPE_EVENT_TIME:
-      entryPtr = new EventTime;
+      entry = new EventTime;
       break;
     case TYPE_EVENT_DEVICE:
-      entryPtr = new EventDevice;
+      entry = new EventDevice;
       break;
   }
-  return entryPtr;
+  return entry;
 }
 
-BOOL EventsContainer::Check(const EVENT_DATA& eventData, EVENT_RESULT& triggerResult, Event** matched, CompactTime* previous) {
+BOOL EventsContainer::Check(const EventData& event_data, EventResult& trigger_result, Event** matched, CompactTime* previous) {
   if (matched) {
     *matched = nullptr;
   }
   BOOL result = FALSE;
-  LPEVENT eventPtr = dynamic_cast<LPEVENT>(GetFirstEntry());
-  while (eventPtr != NULL) {
-    if (eventPtr->GetType() == eventData.type) {
-      triggerResult.Reset();
-      const CompactTime old_activation = eventPtr->GetLastActivationTime();
-      result = eventPtr->Check(eventData, triggerResult);
+  EventPointer event = dynamic_cast<EventPointer>(GetFirstEntry());
+  while (event != NULL) {
+    if (event->GetType() == event_data.type) {
+      trigger_result.Reset();
+      const CompactTime old_activation = event->GetLastActivationTime();
+      result = event->Check(event_data, trigger_result);
       if (result) {
         if (matched) {
-          *matched = eventPtr;
+          *matched = event;
         }
         if (previous) {
           *previous = old_activation;
@@ -54,7 +54,7 @@ BOOL EventsContainer::Check(const EVENT_DATA& eventData, EVENT_RESULT& triggerRe
         break;
       }
     }
-    eventPtr = dynamic_cast<LPEVENT>(GetNextEntry());
+    event = dynamic_cast<EventPointer>(GetNextEntry());
   }
   return result;
 }

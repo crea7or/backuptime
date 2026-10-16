@@ -49,163 +49,163 @@
 #include "../schedules_container.h"
 
 int Entry::GetListItem() {
-  return ui_state_.row;
+  return ui_state_.row_;
 }
 
-void Entry::SetListItem(const int l_intListItem) {
-  ui_state_.row = l_intListItem;
+void Entry::SetListItem(const int list_item) {
+  ui_state_.row_ = list_item;
 }
 
 LPCWSTR Entry::GetItemName() {
-  return itemName.GetString();
+  return item_name_.GetString();
 }
 
-void AbstractContainer::AddListCtrlColumns(LPELISTCTRL listCtrlPtr, const BOOL twoColumns) {
-  m_boolTwoColumns = twoColumns;
-  listCtrlPtr->CtrlSetContainer(this);
+void AbstractContainer::AddListCtrlColumns(CEListCtrlPointer list_ctrl, const BOOL two_columns) {
+  two_columns_ = two_columns;
+  list_ctrl->CtrlSetContainer(this);
 
-  DWORD l_dwordFlags = LVS_EX_FULLROWSELECT;
-  if (Core()->GetInterfaceSet()->listCtrlGrid) {
-    l_dwordFlags |= LVS_EX_GRIDLINES;
+  DWORD flags = LVS_EX_FULLROWSELECT;
+  if (Core()->GetInterfaceSet()->list_grid_) {
+    flags |= LVS_EX_GRIDLINES;
   }
-  listCtrlPtr->SetExtendedStyle(l_dwordFlags);
-  listCtrlPtr->SetImageList(Core()->GetImages()->GetSmallImagesList(), LVSIL_SMALL);
+  list_ctrl->SetExtendedStyle(flags);
+  list_ctrl->SetImageList(Core()->GetImages()->GetSmallImagesList(), LVSIL_SMALL);
 }
 
-void AbstractContainer::AddItemsToListCtrl(const LPELISTCTRL listCtrlPtr, const BOOL l_boolOnlyNew) {
-  listCtrlPtr->CtrlSetContainer(this);
-  int l_intSize = GetEntriesCount();
-  LPENTRY entryPtr;
-  for (int cnt = 0; cnt < l_intSize; cnt++) {
-    entryPtr = entries[cnt].get();
-    if (l_boolOnlyNew) {
-      if (entryPtr->GetListItem() == -1) {
-        listCtrlPtr->CtrlAddItem(entryPtr);
+void AbstractContainer::AddItemsToListCtrl(const CEListCtrlPointer list_ctrl, const BOOL only_new) {
+  list_ctrl->CtrlSetContainer(this);
+  int size = GetEntriesCount();
+  EntryPointer entry;
+  for (int cnt = 0; cnt < size; cnt++) {
+    entry = entries_[cnt].get();
+    if (only_new) {
+      if (entry->GetListItem() == -1) {
+        list_ctrl->CtrlAddItem(entry);
       }
     } else {
-      listCtrlPtr->CtrlAddItem(entryPtr);
+      list_ctrl->CtrlAddItem(entry);
     }
   }
 }
 
-BOOL AbstractContainer::EditEntry(const LPELISTCTRL listCtrlPtr, DWORD l_dwordValue) {
+BOOL AbstractContainer::EditEntry(const CEListCtrlPointer list_ctrl, DWORD value) {
   BOOL result = FALSE;
-  LPENTRY entryPtr = GetEntryFromList(listCtrlPtr);
-  if (entryPtr != NULL) {
-    if (entryPtr->Edit(l_dwordValue)) {
-      listCtrlPtr->RedrawItems(0, listCtrlPtr->GetItemCount());
+  EntryPointer entry = GetEntryFromList(list_ctrl);
+  if (entry != NULL) {
+    if (entry->Edit(value)) {
+      list_ctrl->RedrawItems(0, list_ctrl->GetItemCount());
     }
   }
   return result;
 }
 
-int AbstractContainer::AddNew(const TYPE_ENTRY entryType, DWORD l_dwordValue, const LPELISTCTRL listCtrlPtr) {
-  int l_intReturn = -1;
-  LPENTRY entryPtr = GetNew(entryType);
-  if (entryPtr != NULL) {
-    if (entryPtr->Edit(l_dwordValue)) {
-      l_intReturn = AddAndList(entryPtr, listCtrlPtr);
+int AbstractContainer::AddNew(const EntryType entry_type, DWORD value, const CEListCtrlPointer list_ctrl) {
+  int result = -1;
+  EntryPointer entry = GetNew(entry_type);
+  if (entry != NULL) {
+    if (entry->Edit(value)) {
+      result = AddAndList(entry, list_ctrl);
     } else {
-      delete entryPtr;
+      delete entry;
     }
   }
-  return l_intReturn;
+  return result;
 }
 
-int AbstractContainer::AddAndList(const LPENTRY entryPtr, const LPELISTCTRL listCtrlPtr) {
-  int l_intReturn = -1;
-  l_intReturn = AddEntry(entryPtr);
-  if (listCtrlPtr != NULL) {
-    listCtrlPtr->CtrlAddItem(entryPtr);
-    listCtrlPtr->MakeLastVisible();
+int AbstractContainer::AddAndList(const EntryPointer entry, const CEListCtrlPointer list_ctrl) {
+  int result = -1;
+  result = AddEntry(entry);
+  if (list_ctrl != NULL) {
+    list_ctrl->CtrlAddItem(entry);
+    list_ctrl->MakeLastVisible();
   }
-  return l_intReturn;
+  return result;
 }
 
-BOOL AbstractContainer::AddNewCopy(const LPENTRY entryPtr, const LPELISTCTRL listCtrlPtr) {
+BOOL AbstractContainer::AddNewCopy(const EntryPointer entry, const CEListCtrlPointer list_ctrl) {
   BOOL result = FALSE;
-  CString l_csText;
-  LPENTRY lp_ceNewEntry = entryPtr->GetNewCopy();
-  if (lp_ceNewEntry)
-    lp_ceNewEntry->service_action_id.clear();
-  if (lp_ceNewEntry != NULL) {
-    Core()->GetLanguage()->GetString(0x00, 0x27, &l_csText);
-    l_csText += _T( " " );
-    l_csText += lp_ceNewEntry->GetAlias();
-    lp_ceNewEntry->SetAlias(l_csText);
-    if (lp_ceNewEntry->Edit()) {
-      AddAndList(lp_ceNewEntry, listCtrlPtr);
+  CString text;
+  EntryPointer new_entry = entry->GetNewCopy();
+  if (new_entry)
+    new_entry->service_action_id_.clear();
+  if (new_entry != NULL) {
+    Core()->GetLanguage()->GetString(LNG_MESSAGE_COPY_OF, &text);
+    text += _T( " " );
+    text += new_entry->GetAlias();
+    new_entry->SetAlias(text);
+    if (new_entry->Edit()) {
+      AddAndList(new_entry, list_ctrl);
       result = TRUE;
     } else {
-      delete lp_ceNewEntry;
+      delete new_entry;
     }
   }
   return result;
 }
 
-BOOL AbstractContainer::DeleteEntryPlus(const LPELISTCTRL listCtrlPtr) {
-  BOOL l_boolReturn = FALSE;
-  LPENTRY entryPtr = GetEntryFromList(listCtrlPtr);
-  CString l_csLogText, l_csText;
-  if (entryPtr != NULL) {
-    Core()->GetLanguage()->GetString(0x01, 0x01, &l_csText);
-    l_csLogText.Format(l_csText, entryPtr->GetItemName(), entryPtr->GetAlias());
-    if (Core()->GetLanguage()->Question(l_csLogText)) {
-      listCtrlPtr->CtrlDeleteItem(entryPtr);
-      DeleteEntry(entryPtr);
-      l_boolReturn = TRUE;
+BOOL AbstractContainer::DeleteEntryPlus(const CEListCtrlPointer list_ctrl) {
+  BOOL success = FALSE;
+  EntryPointer entry = GetEntryFromList(list_ctrl);
+  CString log_text, text;
+  if (entry != NULL) {
+    Core()->GetLanguage()->GetString(LNG_QUESTION_DELETE, &text);
+    log_text.Format(text, entry->GetItemName(), entry->GetAlias());
+    if (Core()->GetLanguage()->Question(log_text)) {
+      list_ctrl->CtrlDeleteItem(entry);
+      DeleteEntry(entry);
+      success = TRUE;
     }
   } else {
-    Core()->GetLanguage()->Warning(0x05);
+    Core()->GetLanguage()->Warning(LNG_MESSAGE_NO_ITEMS_SELECTED);
   }
-  return l_boolReturn;
+  return success;
 }
 
-BOOL AbstractContainer::IsSelectedReadOnly(const LPELISTCTRL listCtrlPtr) {
-  BOOL l_boolReturn = TRUE;
-  LPENTRY entryPtr = GetEntryFromList(listCtrlPtr);
-  if (entryPtr != NULL) {
-    l_boolReturn = entryPtr->IsReadOnly();
+BOOL AbstractContainer::IsSelectedReadOnly(const CEListCtrlPointer list_ctrl) {
+  BOOL success = TRUE;
+  EntryPointer entry = GetEntryFromList(list_ctrl);
+  if (entry != NULL) {
+    success = entry->IsReadOnly();
   }
-  return l_boolReturn;
+  return success;
 }
 
-LPENTRY AbstractContainer::GetEntryFromList(const LPELISTCTRL listCtrlPtr) {
-  LPENTRY entryPtr = NULL;
-  int l_intListItem;
-  if (listCtrlPtr->GetSelectedItem(l_intListItem) == 1) {
-    entryPtr = reinterpret_cast<LPENTRY>(listCtrlPtr->GetItemData(l_intListItem));
+EntryPointer AbstractContainer::GetEntryFromList(const CEListCtrlPointer list_ctrl) {
+  EntryPointer entry = NULL;
+  int list_item;
+  if (list_ctrl->GetSelectedItem(list_item) == 1) {
+    entry = reinterpret_cast<EntryPointer>(list_ctrl->GetItemData(list_item));
   }
-  return entryPtr;
+  return entry;
 }
 
 LPCWSTR AbstractContainer::GetEntrysNamesList() {
-  m_csEntrysNamesList.Empty();
-  LPENTRY entryPtr;
-  entryPtr = GetFirstEntry();
-  while (entryPtr != NULL) {
-    if (!m_csEntrysNamesList.IsEmpty()) {
-      m_csEntrysNamesList += _T( ", " );
+  entry_names_.Empty();
+  EntryPointer entry;
+  entry = GetFirstEntry();
+  while (entry != NULL) {
+    if (!entry_names_.IsEmpty()) {
+      entry_names_ += _T( ", " );
     }
-    m_csEntrysNamesList += entryPtr->GetAlias();
-    entryPtr = GetNextEntry();
+    entry_names_ += entry->GetAlias();
+    entry = GetNextEntry();
   }
-  return m_csEntrysNamesList;
+  return entry_names_;
 }
 
-BOOL Action::GetListDispInfo(LVITEM* listItemPtr) {
+BOOL Action::GetListDispInfo(LVITEM* list_item) {
   BOOL result = TRUE;
-  if (listItemPtr->mask & LVIF_TEXT) {
-    switch (listItemPtr->iSubItem) {
+  if (list_item->mask & LVIF_TEXT) {
+    switch (list_item->iSubItem) {
       case 0:  // Title
-        listItemPtr->pszText = LPWSTR(LPCWSTR(alias));
+        list_item->pszText = LPWSTR(LPCWSTR(alias_));
         break;
       default:
-        listItemPtr->pszText = LPWSTR(LPCWSTR(description));
+        list_item->pszText = LPWSTR(LPCWSTR(description_));
     }
   }
-  if (listItemPtr->mask & LVIF_IMAGE) {
-    listItemPtr->iImage = GetImage();
+  if (list_item->mask & LVIF_IMAGE) {
+    list_item->iImage = GetImage();
   }
   return result;
 }
@@ -218,25 +218,25 @@ int Schedule::GetImage() {
   }
 }
 
-BOOL Schedule::GetListDispInfo(LVITEM* listItemPtr) {
+BOOL Schedule::GetListDispInfo(LVITEM* list_item) {
   BOOL result = FALSE;
-  if (listItemPtr->mask & LVIF_TEXT) {
-    switch (listItemPtr->iSubItem) {
+  if (list_item->mask & LVIF_TEXT) {
+    switch (list_item->iSubItem) {
       case 0:  // Title
-        listItemPtr->pszText = LPWSTR(LPCWSTR(alias));
+        list_item->pszText = LPWSTR(LPCWSTR(alias_));
         break;
       case 1:  // Actions
-        listItemPtr->pszText = LPWSTR(m_ceActions.GetEntrysNamesList());
+        list_item->pszText = LPWSTR(actions_.GetEntrysNamesList());
         break;
       case 2:  // Events
-        listItemPtr->pszText = LPWSTR(m_ceEvents.GetEntrysNamesList());
+        list_item->pszText = LPWSTR(events_.GetEntrysNamesList());
         break;
       case 3:
-        listItemPtr->pszText = LPWSTR(LPCWSTR(info));
+        list_item->pszText = LPWSTR(LPCWSTR(info_));
     }
   }
-  if (listItemPtr->mask & LVIF_IMAGE) {
-    listItemPtr->iImage = GetImage();
+  if (list_item->mask & LVIF_IMAGE) {
+    list_item->iImage = GetImage();
   }
   return result;
 }
@@ -245,8 +245,8 @@ BOOL Schedule::Edit(DWORD) {
   Schedule working_copy(*this);
   using Binding = AdvancedFilter::ProgressBinding;
   std::vector<std::pair<Binding, Binding>> origins;
-  for (int i = 0; i < m_ceActions.GetEntriesCount(); ++i) {
-    AdvancedFilter* original = dynamic_cast<AdvancedFilter*>(m_ceActions.GetEntry(i));
+  for (int i = 0; i < actions_.GetEntriesCount(); ++i) {
+    AdvancedFilter* original = dynamic_cast<AdvancedFilter*>(actions_.GetEntry(i));
     AdvancedFilter* draft = dynamic_cast<AdvancedFilter*>(working_copy.GetActions()->GetEntry(i));
     if (original && draft) {
       origins.emplace_back(draft->CaptureProgress(), original->CaptureProgress());
@@ -267,7 +267,7 @@ BOOL Schedule::Edit(DWORD) {
     }
     *this = working_copy;
     for (const auto& survivor : survivors) {
-      dynamic_cast<AdvancedFilter*>(m_ceActions.GetEntry(survivor.first))->RestoreProgress(survivor.second);
+      dynamic_cast<AdvancedFilter*>(actions_.GetEntry(survivor.first))->RestoreProgress(survivor.second);
     }
     return TRUE;
   }
@@ -279,15 +279,15 @@ INT_PTR Schedule::RunEditor(Schedule* working_copy) {
   return dialog.DoModal();
 }
 
-BOOL Event::GetListDispInfo(LVITEM* listItemPtr) {
+BOOL Event::GetListDispInfo(LVITEM* list_item) {
   BOOL result = FALSE;
-  if (listItemPtr->mask & LVIF_TEXT) {
-    switch (listItemPtr->iSubItem) {
+  if (list_item->mask & LVIF_TEXT) {
+    switch (list_item->iSubItem) {
       case 0:  // Title
-        listItemPtr->pszText = LPWSTR(LPCWSTR(alias));
+        list_item->pszText = LPWSTR(LPCWSTR(alias_));
         break;
       case 1:  // Descr
-        listItemPtr->pszText = LPWSTR(LPCWSTR(description));
+        list_item->pszText = LPWSTR(LPCWSTR(description_));
         break;
     }
   }
@@ -298,19 +298,19 @@ int EventTime::GetImage() {
   return ICON_EVENT_TIME;
 }
 
-BOOL EventTime::GetListDispInfo(LVITEM* listItemPtr) {
+BOOL EventTime::GetListDispInfo(LVITEM* list_item) {
   BOOL result = FALSE;
-  result = Event::GetListDispInfo(listItemPtr);
-  if (listItemPtr->mask & LVIF_IMAGE) {
-    listItemPtr->iImage = GetImage();
+  result = Event::GetListDispInfo(list_item);
+  if (list_item->mask & LVIF_IMAGE) {
+    list_item->iImage = GetImage();
   }
   return result;
 }
 
 BOOL EventTime::Edit(DWORD) {
   BOOL result = FALSE;
-  EventTimeDialog l_mfcDiaog(this);
-  if (l_mfcDiaog.DoModal() == IDOK) {
+  EventTimeDialog dialog(this);
+  if (dialog.DoModal() == IDOK) {
     result = TRUE;
   }
   return result;
@@ -320,19 +320,19 @@ int EventDevice::GetImage() {
   return ICON_EVENT_DEVICE;
 }
 
-BOOL EventDevice::GetListDispInfo(LVITEM* listItemPtr) {
+BOOL EventDevice::GetListDispInfo(LVITEM* list_item) {
   BOOL result = FALSE;
-  result = Event::GetListDispInfo(listItemPtr);
-  if (listItemPtr->mask & LVIF_IMAGE) {
-    listItemPtr->iImage = GetImage();
+  result = Event::GetListDispInfo(list_item);
+  if (list_item->mask & LVIF_IMAGE) {
+    list_item->iImage = GetImage();
   }
   return result;
 }
 
 BOOL EventDevice::Edit(DWORD) {
   BOOL result = FALSE;
-  EventDeviceDialog l_mfcDiaog(this);
-  if (l_mfcDiaog.DoModal() == IDOK) {
+  EventDeviceDialog dialog(this);
+  if (dialog.DoModal() == IDOK) {
     result = TRUE;
   }
   return result;
@@ -342,11 +342,11 @@ int EventSystem::GetImage() {
   return ICON_EVENT_SYSTEM;
 }
 
-BOOL EventSystem::GetListDispInfo(LVITEM* listItemPtr) {
+BOOL EventSystem::GetListDispInfo(LVITEM* list_item) {
   BOOL result = FALSE;
-  result = Event::GetListDispInfo(listItemPtr);
-  if (listItemPtr->mask & LVIF_IMAGE) {
-    listItemPtr->iImage = GetImage();
+  result = Event::GetListDispInfo(list_item);
+  if (list_item->mask & LVIF_IMAGE) {
+    list_item->iImage = GetImage();
   }
   return result;
 }
@@ -355,38 +355,38 @@ int FilesFolder::GetImage() {
   return ICON_FOLDER;
 }
 
-BOOL FilesFolder::GetListDispInfo(LVITEM* listItemPtr) {
+BOOL FilesFolder::GetListDispInfo(LVITEM* list_item) {
   BOOL result = TRUE;
-  if (listItemPtr->mask & LVIF_TEXT) {
-    switch (listItemPtr->iSubItem) {
+  if (list_item->mask & LVIF_TEXT) {
+    switch (list_item->iSubItem) {
       case 0:  // Title
-        listItemPtr->pszText = LPWSTR(GetAlias());
+        list_item->pszText = LPWSTR(GetAlias());
         break;
       case 1:  // Filters
-        listItemPtr->pszText = LPWSTR(m_ceFilters.GetEntrysNamesList());
+        list_item->pszText = LPWSTR(filters_.GetEntrysNamesList());
         break;
       case 2:  // Size
-        listItemPtr->pszText = LPWSTR(LPCWSTR(info));
+        list_item->pszText = LPWSTR(LPCWSTR(info_));
         break;
     }
   }
-  if (listItemPtr->mask & LVIF_IMAGE) {
-    listItemPtr->iImage = GetImage();
+  if (list_item->mask & LVIF_IMAGE) {
+    list_item->iImage = GetImage();
   }
   return result;
 }
 
-BOOL FilesFolder::Edit(DWORD l_dwordValue) {
+BOOL FilesFolder::Edit(DWORD value) {
   BOOL result = FALSE;
-  if (l_dwordValue == 0) {
-    FolderDialog l_ceDlg(this);
-    if (l_ceDlg.DoModal() == IDOK) {
+  if (value == 0) {
+    FolderDialog dlg(this);
+    if (dlg.DoModal() == IDOK) {
       result = TRUE;
     }
-  } else if (l_dwordValue == 1) {
-    CString l_csFolder;
-    if (CEFile::PickTheFolder(AfxGetMainWnd(), &l_csFolder)) {
-      SetAlias(l_csFolder);
+  } else if (value == 1) {
+    CString folder;
+    if (CEFile::PickTheFolder(AfxGetMainWnd(), &folder)) {
+      SetAlias(folder);
       result = TRUE;
     }
   }
@@ -403,19 +403,19 @@ int FolderDynamic::GetImage() {
   return ICON_FOLDER_DYNAMIC;
 }
 
-BOOL FolderDynamic::Edit(DWORD l_dwordValue) {
+BOOL FolderDynamic::Edit(DWORD value) {
   BOOL result = FALSE;
-  CEDialog* dialogPtr = NULL;
-  if (l_dwordValue == 0) {
-    dialogPtr = new FolderDialog(this);
-  } else if (l_dwordValue == 1) {
-    dialogPtr = new FolderDynamicDialog(this);
+  CEDialog* dialog = NULL;
+  if (value == 0) {
+    dialog = new FolderDialog(this);
+  } else if (value == 1) {
+    dialog = new FolderDynamicDialog(this);
   }
-  if (dialogPtr != NULL) {
-    if (dialogPtr->DoModal() == IDOK) {
+  if (dialog != NULL) {
+    if (dialog->DoModal() == IDOK) {
       result = TRUE;
     }
-    delete dialogPtr;
+    delete dialog;
     Calculate();
   }
   return result;
@@ -425,19 +425,19 @@ int FolderCustom::GetImage() {
   return ICON_FOLDER_CUSTOM;
 }
 
-BOOL FolderCustom::Edit(DWORD l_dwordValue) {
+BOOL FolderCustom::Edit(DWORD value) {
   BOOL result = FALSE;
-  CEDialog* dialogPtr = NULL;
-  if (l_dwordValue == 0) {
-    dialogPtr = new FolderDialog(this);
-  } else if (l_dwordValue == 1) {
-    dialogPtr = new FolderCustomDialog(this);
+  CEDialog* dialog = NULL;
+  if (value == 0) {
+    dialog = new FolderDialog(this);
+  } else if (value == 1) {
+    dialog = new FolderCustomDialog(this);
   }
-  if (dialogPtr != NULL) {
-    if (dialogPtr->DoModal() == IDOK) {
+  if (dialog != NULL) {
+    if (dialog->DoModal() == IDOK) {
       result = TRUE;
     }
-    delete dialogPtr;
+    delete dialog;
     Calculate();
   }
   return result;
@@ -447,25 +447,25 @@ int Filter::GetImage() {
   return ICON_FILTER;
 }
 
-BOOL Filter::GetListDispInfo(LVITEM* listItemPtr) {
+BOOL Filter::GetListDispInfo(LVITEM* list_item) {
   BOOL result = TRUE;
-  if (listItemPtr->mask & LVIF_TEXT) {
-    switch (listItemPtr->iSubItem) {
+  if (list_item->mask & LVIF_TEXT) {
+    switch (list_item->iSubItem) {
       case 0:
-        listItemPtr->pszText = LPWSTR(LPCWSTR(alias));
+        list_item->pszText = LPWSTR(LPCWSTR(alias_));
         break;
     }
   }
-  if (listItemPtr->mask & LVIF_IMAGE) {
-    listItemPtr->iImage = GetImage();
+  if (list_item->mask & LVIF_IMAGE) {
+    list_item->iImage = GetImage();
   }
   return result;
 }
 
 BOOL Filter::Edit(DWORD) {
   BOOL result = FALSE;
-  FilterDialog l_mfcDialog(this);
-  if (l_mfcDialog.DoModal() == IDOK) {
+  FilterDialog dialog(this);
+  if (dialog.DoModal() == IDOK) {
     result = TRUE;
   }
   return result;
@@ -533,8 +533,8 @@ INT_PTR ActionSync::RunEditor(ActionSync* draft) {
 
 BOOL ActionExecute::Edit(DWORD) {
   BOOL result = FALSE;
-  ActionExecuteDialog l_mfcDialog(this);
-  if (l_mfcDialog.DoModal() == IDOK) {
+  ActionExecuteDialog dialog(this);
+  if (dialog.DoModal() == IDOK) {
     result = TRUE;
   }
   return result;
@@ -542,8 +542,8 @@ BOOL ActionExecute::Edit(DWORD) {
 
 BOOL ActionPlaySound::Edit(DWORD) {
   BOOL result = FALSE;
-  ActionPlaySoundDialog l_mfcDialog(this);
-  if (l_mfcDialog.DoModal() == IDOK) {
+  ActionPlaySoundDialog dialog(this);
+  if (dialog.DoModal() == IDOK) {
     result = TRUE;
   }
   return result;
@@ -551,8 +551,8 @@ BOOL ActionPlaySound::Edit(DWORD) {
 
 BOOL ActionShowMessage::Edit(DWORD) {
   BOOL result = FALSE;
-  ActionShowMessageDialog l_mfcDialog(this);
-  if (l_mfcDialog.DoModal() == IDOK) {
+  ActionShowMessageDialog dialog(this);
+  if (dialog.DoModal() == IDOK) {
     result = TRUE;
   }
   return result;
@@ -560,8 +560,8 @@ BOOL ActionShowMessage::Edit(DWORD) {
 
 BOOL ActionPause::Edit(DWORD) {
   BOOL result = FALSE;
-  ActionPauseDialog l_mfcDialog(this);
-  if (l_mfcDialog.DoModal() == IDOK) {
+  ActionPauseDialog dialog(this);
+  if (dialog.DoModal() == IDOK) {
     result = TRUE;
   }
   return result;
@@ -569,218 +569,218 @@ BOOL ActionPause::Edit(DWORD) {
 
 BOOL ActionPower::Edit(DWORD) {
   BOOL result = FALSE;
-  ActionPowerDialog l_mfcDialog(this);
-  if (l_mfcDialog.DoModal() == IDOK) {
+  ActionPowerDialog dialog(this);
+  if (dialog.DoModal() == IDOK) {
     result = TRUE;
   }
   return result;
 }
 
-void ActionsContainer::AddListCtrlColumns(CEListCtrl* listCtrlPtr, const BOOL twoColumns) {
-  AbstractContainer::AddListCtrlColumns(listCtrlPtr, twoColumns);
-  int l_intListCtrlSize;
-  CRect l_mfcRect;
-  listCtrlPtr->GetClientRect(l_mfcRect);
-  if (twoColumns) {
-    l_intListCtrlSize = l_mfcRect.Width() / 3;
+void ActionsContainer::AddListCtrlColumns(CEListCtrl* list_ctrl, const BOOL two_columns) {
+  AbstractContainer::AddListCtrlColumns(list_ctrl, two_columns);
+  int list_ctrl_size;
+  CRect rect;
+  list_ctrl->GetClientRect(rect);
+  if (two_columns) {
+    list_ctrl_size = rect.Width() / 3;
   } else {
-    l_intListCtrlSize = l_mfcRect.Width() / 4;
+    list_ctrl_size = rect.Width() / 4;
   }
-  CString l_csString;
+  CString text;
 
-  LVCOLUMN l_stColumn;
-  l_stColumn.mask = LVCF_TEXT | LVCF_WIDTH;
-  l_stColumn.cx = l_intListCtrlSize;
-  Core()->GetLanguage()->GetString(0x82, 0x00, &l_csString);
-  l_stColumn.pszText = LPWSTR(LPCWSTR(l_csString));
-  listCtrlPtr->InsertColumn(0, &l_stColumn);
+  LVCOLUMN column;
+  column.mask = LVCF_TEXT | LVCF_WIDTH;
+  column.cx = list_ctrl_size;
+  Core()->GetLanguage()->GetString(LNG_ACTION_COLUMNS_ACTION_ALIAS, &text);
+  column.pszText = LPWSTR(LPCWSTR(text));
+  list_ctrl->InsertColumn(0, &column);
 
-  l_stColumn.cx = l_mfcRect.Width() - l_intListCtrlSize;
-  Core()->GetLanguage()->GetString(0x82, 0x01, &l_csString);
-  l_stColumn.pszText = LPWSTR(LPCWSTR(l_csString));
-  listCtrlPtr->InsertColumn(1, &l_stColumn);
+  column.cx = rect.Width() - list_ctrl_size;
+  Core()->GetLanguage()->GetString(LNG_ACTION_COLUMNS_ACTION_DESCRIPTION, &text);
+  column.pszText = LPWSTR(LPCWSTR(text));
+  list_ctrl->InsertColumn(1, &column);
 }
 
-void ActionsContainer::SetColumnsWidth(LPELISTCTRL listCtrlPtr, int l_intWidth) {
-  int l_intListCtrlSize;
-  if (m_boolTwoColumns) {
-    l_intListCtrlSize = l_intWidth / 3;
+void ActionsContainer::SetColumnsWidth(CEListCtrlPointer list_ctrl, int width) {
+  int list_ctrl_size;
+  if (two_columns_) {
+    list_ctrl_size = width / 3;
   } else {
-    l_intListCtrlSize = l_intWidth / 4;
+    list_ctrl_size = width / 4;
   }
 
-  listCtrlPtr->SetColumnWidth(0, l_intListCtrlSize);
-  listCtrlPtr->SetColumnWidth(1, l_intWidth - l_intListCtrlSize);
+  list_ctrl->SetColumnWidth(0, list_ctrl_size);
+  list_ctrl->SetColumnWidth(1, width - list_ctrl_size);
 }
 
-void ActionsContainer::MoveUpAction(const LPELISTCTRL listCtrlPtr) {
-  LPENTRY entryPtr = GetEntryFromList(listCtrlPtr);
-  if (entryPtr != NULL) {
-    int index = SearchBy(entryPtr);
+void ActionsContainer::MoveUpAction(const CEListCtrlPointer list_ctrl) {
+  EntryPointer entry = GetEntryFromList(list_ctrl);
+  if (entry != NULL) {
+    int index = SearchBy(entry);
     if (index > 0) {
-      std::swap(entries[index - 1], entries[index]);
-      listCtrlPtr->CtrlMoveUpItem(entryPtr);
+      std::swap(entries_[index - 1], entries_[index]);
+      list_ctrl->CtrlMoveUpItem(entry);
     }
   }
 }
 
-void EventsContainer::AddListCtrlColumns(CEListCtrl* listCtrlPtr, const BOOL twoColumns) {
-  AbstractContainer::AddListCtrlColumns(listCtrlPtr);
-  int l_intListCtrlSize;
-  CRect l_mfcRect;
-  listCtrlPtr->GetClientRect(l_mfcRect);
-  if (twoColumns) {
-    l_intListCtrlSize = l_mfcRect.Width() / 3;
+void EventsContainer::AddListCtrlColumns(CEListCtrl* list_ctrl, const BOOL two_columns) {
+  AbstractContainer::AddListCtrlColumns(list_ctrl);
+  int list_ctrl_size;
+  CRect rect;
+  list_ctrl->GetClientRect(rect);
+  if (two_columns) {
+    list_ctrl_size = rect.Width() / 3;
   } else {
-    l_intListCtrlSize = l_mfcRect.Width() / 4;
+    list_ctrl_size = rect.Width() / 4;
   }
-  CString l_csString;
-  LVCOLUMN l_stColumn;
-  l_stColumn.mask = LVCF_TEXT | LVCF_WIDTH;
-  l_stColumn.cx = l_intListCtrlSize;
-  Core()->GetLanguage()->GetString(0x84, 0x00, &l_csString);
-  l_stColumn.pszText = LPWSTR(LPCWSTR(l_csString));
-  listCtrlPtr->InsertColumn(0, &l_stColumn);
-  if (!twoColumns) {
-    l_stColumn.cx = l_intListCtrlSize;
+  CString text;
+  LVCOLUMN column;
+  column.mask = LVCF_TEXT | LVCF_WIDTH;
+  column.cx = list_ctrl_size;
+  Core()->GetLanguage()->GetString(LNG_EVENT_COLUMNS_EVENT_ALIAS, &text);
+  column.pszText = LPWSTR(LPCWSTR(text));
+  list_ctrl->InsertColumn(0, &column);
+  if (!two_columns) {
+    column.cx = list_ctrl_size;
   } else {
-    l_stColumn.cx = l_mfcRect.Width() - l_intListCtrlSize;
+    column.cx = rect.Width() - list_ctrl_size;
   }
-  Core()->GetLanguage()->GetString(0x84, 0x01, &l_csString);
-  l_stColumn.pszText = LPWSTR(LPCWSTR(l_csString));
-  listCtrlPtr->InsertColumn(1, &l_stColumn);
-  if (!twoColumns) {
-    l_stColumn.cx = l_mfcRect.Width() - (l_intListCtrlSize * 2);
-    Core()->GetLanguage()->GetString(0x84, 0x02, &l_csString);
-    l_stColumn.pszText = LPWSTR(LPCWSTR(l_csString));
-    listCtrlPtr->InsertColumn(2, &l_stColumn);
+  Core()->GetLanguage()->GetString(LNG_EVENT_COLUMNS_EVENT_INFO, &text);
+  column.pszText = LPWSTR(LPCWSTR(text));
+  list_ctrl->InsertColumn(1, &column);
+  if (!two_columns) {
+    column.cx = rect.Width() - (list_ctrl_size * 2);
+    Core()->GetLanguage()->GetString(LNG_EVENT_COLUMNS_EVENT_DESCRIPTION, &text);
+    column.pszText = LPWSTR(LPCWSTR(text));
+    list_ctrl->InsertColumn(2, &column);
   }
 }
 
-void EventsContainer::SetColumnsWidth(LPELISTCTRL listCtrlPtr, int l_intWidth) {
-  int listCtrlSize = l_intWidth / 3;
-  listCtrlPtr->SetColumnWidth(0, listCtrlSize);
-  listCtrlPtr->SetColumnWidth(1, l_intWidth - listCtrlSize);
+void EventsContainer::SetColumnsWidth(CEListCtrlPointer list_ctrl, int width) {
+  int list_ctrl_size = width / 3;
+  list_ctrl->SetColumnWidth(0, list_ctrl_size);
+  list_ctrl->SetColumnWidth(1, width - list_ctrl_size);
 }
 
-void FoldersContainer::AddListCtrlColumns(LPELISTCTRL listCtrlPtr, const BOOL) {
-  AbstractContainer::AddListCtrlColumns(listCtrlPtr);
+void FoldersContainer::AddListCtrlColumns(CEListCtrlPointer list_ctrl, const BOOL) {
+  AbstractContainer::AddListCtrlColumns(list_ctrl);
 
-  int l_intListCtrlSize, l_intWidth;
-  CRect l_mfcRect;
-  listCtrlPtr->GetClientRect(l_mfcRect);
-  l_intWidth = l_mfcRect.Width();
-  l_intListCtrlSize = l_intWidth / 5;
+  int list_ctrl_size, width;
+  CRect rect;
+  list_ctrl->GetClientRect(rect);
+  width = rect.Width();
+  list_ctrl_size = width / 5;
 
-  CString l_csString;
-  LVCOLUMN l_stColumn;
-  l_stColumn.mask = LVCF_TEXT | LVCF_WIDTH;
-  l_stColumn.cx = l_intListCtrlSize * 3;
-  Core()->GetLanguage()->GetString(0x85, 0x00, &l_csString);
-  l_stColumn.pszText = LPWSTR(LPCWSTR(l_csString));
-  listCtrlPtr->InsertColumn(0, &l_stColumn);
+  CString text;
+  LVCOLUMN column;
+  column.mask = LVCF_TEXT | LVCF_WIDTH;
+  column.cx = list_ctrl_size * 3;
+  Core()->GetLanguage()->GetString(LNG_FOLDER_COLUMNS_FOLDER_NAME, &text);
+  column.pszText = LPWSTR(LPCWSTR(text));
+  list_ctrl->InsertColumn(0, &column);
 
-  l_stColumn.cx = l_intListCtrlSize;
-  Core()->GetLanguage()->GetString(0x85, 0x01, &l_csString);
-  l_stColumn.pszText = LPWSTR(LPCWSTR(l_csString));
-  listCtrlPtr->InsertColumn(1, &l_stColumn);
+  column.cx = list_ctrl_size;
+  Core()->GetLanguage()->GetString(LNG_FOLDER_COLUMNS_FILTERS, &text);
+  column.pszText = LPWSTR(LPCWSTR(text));
+  list_ctrl->InsertColumn(1, &column);
 
-  l_stColumn.cx = l_mfcRect.Width() - (l_intListCtrlSize * 4);
-  Core()->GetLanguage()->GetString(0x85, 0x02, &l_csString);
-  l_stColumn.pszText = LPWSTR(LPCWSTR(l_csString));
-  listCtrlPtr->InsertColumn(2, &l_stColumn);
+  column.cx = rect.Width() - (list_ctrl_size * 4);
+  Core()->GetLanguage()->GetString(LNG_FOLDER_COLUMNS_SIZE, &text);
+  column.pszText = LPWSTR(LPCWSTR(text));
+  list_ctrl->InsertColumn(2, &column);
 
-  SetColumnsWidth(listCtrlPtr, l_intWidth);
+  SetColumnsWidth(list_ctrl, width);
 }
 
-void FoldersContainer::SetColumnsWidth(LPELISTCTRL listCtrlPtr, int l_intWidth) {
-  int l_intListCtrlSize, l_intNewWidth;
-  l_intNewWidth = l_intWidth - 64;
-  l_intListCtrlSize = l_intNewWidth / 4;
-  listCtrlPtr->SetColumnWidth(0, (l_intListCtrlSize * 3));
-  listCtrlPtr->SetColumnWidth(1, (l_intNewWidth - (l_intListCtrlSize * 3)));
-  listCtrlPtr->SetColumnWidth(2, 64);
+void FoldersContainer::SetColumnsWidth(CEListCtrlPointer list_ctrl, int width) {
+  int list_ctrl_size, new_width;
+  new_width = width - 64;
+  list_ctrl_size = new_width / 4;
+  list_ctrl->SetColumnWidth(0, (list_ctrl_size * 3));
+  list_ctrl->SetColumnWidth(1, (new_width - (list_ctrl_size * 3)));
+  list_ctrl->SetColumnWidth(2, 64);
 }
 
-void FiltersContainer::AddListCtrlColumns(CEListCtrl* listCtrlPtr, const BOOL /*twoColumns*/) {
-  AbstractContainer::AddListCtrlColumns(listCtrlPtr);
+void FiltersContainer::AddListCtrlColumns(CEListCtrl* list_ctrl, const BOOL /*twoColumns*/) {
+  AbstractContainer::AddListCtrlColumns(list_ctrl);
 
-  int l_intListCtrlSize;
-  CRect l_mfcRect;
-  listCtrlPtr->GetClientRect(l_mfcRect);
-  l_intListCtrlSize = l_mfcRect.Width();
+  int list_ctrl_size;
+  CRect rect;
+  list_ctrl->GetClientRect(rect);
+  list_ctrl_size = rect.Width();
 
-  CString l_csString;
-  LVCOLUMN l_stColumn;
-  l_stColumn.mask = LVCF_TEXT | LVCF_WIDTH;
-  l_stColumn.cx = l_intListCtrlSize;
-  Core()->GetLanguage()->GetString(0x86, 0x00, &l_csString);
-  l_stColumn.pszText = LPWSTR(LPCWSTR(l_csString));
-  listCtrlPtr->InsertColumn(0, &l_stColumn);
+  CString text;
+  LVCOLUMN column;
+  column.mask = LVCF_TEXT | LVCF_WIDTH;
+  column.cx = list_ctrl_size;
+  Core()->GetLanguage()->GetString(LNG_FILTER_COLUMNS_FILTER_MASK, &text);
+  column.pszText = LPWSTR(LPCWSTR(text));
+  list_ctrl->InsertColumn(0, &column);
 }
 
-void FiltersContainer::SetColumnsWidth(LPELISTCTRL listCtrlPtr, int l_intWidth) {
-  listCtrlPtr->SetColumnWidth(0, l_intWidth);
+void FiltersContainer::SetColumnsWidth(CEListCtrlPointer list_ctrl, int width) {
+  list_ctrl->SetColumnWidth(0, width);
 }
 
-int FiltersContainer::AddNew(const TYPE_ENTRY entryType, const DWORD l_dwordValue, const LPELISTCTRL listCtrlPtr) {
-  int l_intReturn = -1;
-  if (entryType == TYPE_FILTER) {
-    LPFILTER lp_ceFilter = new Filter;
-    FilterDialog l_mfcDialog(lp_ceFilter);
-    if (l_mfcDialog.DoModal() == IDOK) {
-      if (SearchBy(lp_ceFilter->GetAlias()) != -1) {
-        Core()->GetLanguage()->Warning(0x06, lp_ceFilter->GetAlias());
-        delete lp_ceFilter;
-        lp_ceFilter = NULL;
+int FiltersContainer::AddNew(const EntryType entry_type, const DWORD value, const CEListCtrlPointer list_ctrl) {
+  int result = -1;
+  if (entry_type == TYPE_FILTER) {
+    FilterPointer filter = new Filter;
+    FilterDialog dialog(filter);
+    if (dialog.DoModal() == IDOK) {
+      if (SearchBy(filter->GetAlias()) != -1) {
+        Core()->GetLanguage()->Warning(LNG_MESSAGE_THE_ITEM_ALREADY_EXIST, filter->GetAlias());
+        delete filter;
+        filter = NULL;
       } else {
-        l_intReturn = AddAndList(lp_ceFilter, listCtrlPtr);
+        result = AddAndList(filter, list_ctrl);
       }
     } else {
-      delete lp_ceFilter;
-      lp_ceFilter = NULL;
+      delete filter;
+      filter = NULL;
     }
   } else {
-    l_intReturn = AbstractContainer::AddNew(entryType, l_dwordValue, listCtrlPtr);
+    result = AbstractContainer::AddNew(entry_type, value, list_ctrl);
   }
-  return l_intReturn;
+  return result;
 }
 
-void SchedulesContainer::AddListCtrlColumns(LPELISTCTRL listCtrlPtr, const BOOL /*twoColumns*/) {
-  AbstractContainer::AddListCtrlColumns(listCtrlPtr);
+void SchedulesContainer::AddListCtrlColumns(CEListCtrlPointer list_ctrl, const BOOL /*twoColumns*/) {
+  AbstractContainer::AddListCtrlColumns(list_ctrl);
 
-  int l_intListCtrlSize;
-  CRect l_mfcRect;
-  listCtrlPtr->GetClientRect(l_mfcRect);
-  l_intListCtrlSize = l_mfcRect.Width() / 4;
-  CString l_csString;
+  int list_ctrl_size;
+  CRect rect;
+  list_ctrl->GetClientRect(rect);
+  list_ctrl_size = rect.Width() / 4;
+  CString text;
 
-  LVCOLUMN l_stColumn;
-  l_stColumn.mask = LVCF_TEXT | LVCF_WIDTH;
-  l_stColumn.cx = l_intListCtrlSize;
-  Core()->GetLanguage()->GetString(0x81, 0x00, &l_csString);
-  l_stColumn.pszText = LPWSTR(LPCWSTR(l_csString));
-  listCtrlPtr->InsertColumn(0, &l_stColumn);
-  l_stColumn.cx = l_intListCtrlSize;
-  Core()->GetLanguage()->GetString(0x81, 0x01, &l_csString);
-  l_stColumn.pszText = LPWSTR(LPCWSTR(l_csString));
-  listCtrlPtr->InsertColumn(1, &l_stColumn);
-  l_stColumn.cx = l_intListCtrlSize;
-  Core()->GetLanguage()->GetString(0x81, 0x02, &l_csString);
-  l_stColumn.pszText = LPWSTR(LPCWSTR(l_csString));
-  listCtrlPtr->InsertColumn(2, &l_stColumn);
-  l_stColumn.cx = l_mfcRect.Width() - (l_intListCtrlSize * 3);
-  Core()->GetLanguage()->GetString(0x81, 0x03, &l_csString);
-  l_stColumn.pszText = LPWSTR(LPCWSTR(l_csString));
-  listCtrlPtr->InsertColumn(3, &l_stColumn);
+  LVCOLUMN column;
+  column.mask = LVCF_TEXT | LVCF_WIDTH;
+  column.cx = list_ctrl_size;
+  Core()->GetLanguage()->GetString(LNG_SCHEDULE_COLUMNS_SCHEDULE_ALIAS, &text);
+  column.pszText = LPWSTR(LPCWSTR(text));
+  list_ctrl->InsertColumn(0, &column);
+  column.cx = list_ctrl_size;
+  Core()->GetLanguage()->GetString(LNG_SCHEDULE_COLUMNS_SCHEDULE_ACTIONS, &text);
+  column.pszText = LPWSTR(LPCWSTR(text));
+  list_ctrl->InsertColumn(1, &column);
+  column.cx = list_ctrl_size;
+  Core()->GetLanguage()->GetString(LNG_SCHEDULE_COLUMNS_SCHEDULE_EVENTS, &text);
+  column.pszText = LPWSTR(LPCWSTR(text));
+  list_ctrl->InsertColumn(2, &column);
+  column.cx = rect.Width() - (list_ctrl_size * 3);
+  Core()->GetLanguage()->GetString(LNG_SCHEDULE_COLUMNS_LAST_ACTIVATION_TIME, &text);
+  column.pszText = LPWSTR(LPCWSTR(text));
+  list_ctrl->InsertColumn(3, &column);
 }
 
-void SchedulesContainer::SetColumnsWidth(LPELISTCTRL listCtrlPtr, int l_intWidth) {
-  int l_intListCtrlSize = l_intWidth / 4;
-  listCtrlPtr->SetColumnWidth(0, l_intListCtrlSize);
-  listCtrlPtr->SetColumnWidth(1, l_intListCtrlSize);
-  listCtrlPtr->SetColumnWidth(2, l_intListCtrlSize);
-  listCtrlPtr->SetColumnWidth(3, l_intWidth - (l_intListCtrlSize * 3));
+void SchedulesContainer::SetColumnsWidth(CEListCtrlPointer list_ctrl, int width) {
+  int list_ctrl_size = width / 4;
+  list_ctrl->SetColumnWidth(0, list_ctrl_size);
+  list_ctrl->SetColumnWidth(1, list_ctrl_size);
+  list_ctrl->SetColumnWidth(2, list_ctrl_size);
+  list_ctrl->SetColumnWidth(3, width - (list_ctrl_size * 3));
 }
 
 int Action::GetImage() {

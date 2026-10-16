@@ -8,61 +8,61 @@
 #include "entry.h"
 #include "time_utils.h"
 
-struct EVENT_DATA {
-  EVENT_DATA() {
+struct EventData {
+  EventData() {
     type = TYPE_NULL;
     message = 0;
   }
 
-  TYPE_ENTRY type;
+  EntryType type;
   CompactTime time;
 
   UINT message;
-  std::wstring messageData;
-  std::wstring messageDataName;
+  std::wstring message_data;
+  std::wstring message_data_name;
 };
 
-struct EVENT_RESULT {
-  EVENT_RESULT() {
+struct EventResult {
+  EventResult() {
     Reset();
   }
 
   void Reset() {
     type = TYPE_NULL;
     time = CompactTime();
-    eventData.clear();
-    eventName.clear();
+    event_data.clear();
+    event_name.clear();
   }
 
-  std::wstring eventName;
-  std::wstring eventData;
-  TYPE_ENTRY type;
+  std::wstring event_name;
+  std::wstring event_data;
+  EntryType type;
   CompactTime time;
 };
 
 class Event : public Entry {
  public:
 
-  Event(TYPE_ENTRY entryType = TYPE_NULL);
-  virtual ~Event();
+  Event(EntryType entry_type = TYPE_NULL);
+  ~Event() override;
 
-  LPENTRY GetNewCopy() = 0;
-  BOOL GetListDispInfo(LVITEM* listItemPtr);
-  virtual int GetImage() = 0;
+  EntryPointer GetNewCopy() override = 0;
+  BOOL GetListDispInfo(LVITEM* list_item) override;
+  int GetImage() override = 0;
 
   // results is filled by event that triggered
-  virtual BOOL Check(const EVENT_DATA&, EVENT_RESULT&) = 0;
+  virtual BOOL Check(const EventData&, EventResult&) = 0;
 
-  void SetLastActivationTime(const CompactTime& eventTime);
+  void SetLastActivationTime(const CompactTime& event_time);
   CompactTime GetLastActivationTime() const;
 
-  virtual bool Save(picojson::object& entryObject);
-  virtual bool Load(picojson::object& entryObject);
+  bool Save(picojson::object& entry_object) override;
+  bool Load(picojson::object& entry_object) override;
 
  protected:
 
-  void FillResult(EVENT_RESULT& triggerResult);
-  CompactTime lastActivationTime;
+  void FillResult(EventResult& trigger_result);
+  CompactTime last_activation_time_;
 };
 
-typedef Event* LPEVENT;
+using EventPointer = Event*;

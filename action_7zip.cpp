@@ -15,72 +15,72 @@ static char THIS_FILE[] = __FILE__;
 #endif
 
 Action7zip::Action7zip() : Action(TYPE_ACTION_7ZIP) {
-  m_dword64CopiedFiles = 0;
-  m_dword64NotCopiedFiles = 0;
-  m_dword64CopiedSize = 0;
+  copied_files_ = 0;
+  skipped_files_ = 0;
+  copied_bytes_ = 0;
 }
 
 Action7zip::~Action7zip() {
 }
 
-Action7zip::Action7zip(const Action7zip& actionObject)  // copy
+Action7zip::Action7zip(const Action7zip& action_object)  // copy
 {
-  *this = actionObject;
+  *this = action_object;
 }
 
-Action7zip& Action7zip::operator=(const Action7zip& actionObject) {
-  Entry::operator=(actionObject);
-  AdvancedFilter::operator=(actionObject);
-  m_dword64CopiedFiles = 0;
-  m_dword64NotCopiedFiles = 0;
-  m_dword64CopiedSize = 0;
+Action7zip& Action7zip::operator=(const Action7zip& action_object) {
+  Entry::operator=(action_object);
+  AdvancedFilter::operator=(action_object);
+  copied_files_ = 0;
+  skipped_files_ = 0;
+  copied_bytes_ = 0;
 
-  m_ceSourceFolders = actionObject.m_ceSourceFolders;
-  m_ceDestinationFolders = actionObject.m_ceDestinationFolders;
+  source_folders_ = action_object.source_folders_;
+  destination_folders_ = action_object.destination_folders_;
 
   return *this;
 }
 
-bool Action7zip::Save(picojson::object& entryObject) {
-  if (!Action::Save(entryObject)) {
+bool Action7zip::Save(picojson::object& entry_object) {
+  if (!Action::Save(entry_object)) {
     return false;
   }
-  if (!AdvancedFilter::Save(entryObject)) {
-    return false;
-  }
-
-  if (!m_ceSourceFolders.Save(entryObject, "source_folders")) {
-    return false;
-  }
-  if (!m_ceDestinationFolders.Save(entryObject, "destination_folders")) {
+  if (!AdvancedFilter::Save(entry_object)) {
     return false;
   }
 
-  return true;
-}
-
-bool Action7zip::Load(picojson::object& entryObject) {
-  if (!Action::Load(entryObject)) {
+  if (!source_folders_.Save(entry_object, "source_folders")) {
     return false;
   }
-  if (!AdvancedFilter::Load(entryObject)) {
-    return false;
-  }
-
-  if (!m_ceSourceFolders.Load(entryObject, "source_folders")) {
-    return false;
-  }
-  if (!m_ceDestinationFolders.Load(entryObject, "destination_folders")) {
+  if (!destination_folders_.Save(entry_object, "destination_folders")) {
     return false;
   }
 
   return true;
 }
 
-LPENTRY Action7zip::GetNewCopy() {
-  LPACTION7ZIP entryPtr = new Action7zip;
-  *entryPtr = *this;
-  return entryPtr;
+bool Action7zip::Load(picojson::object& entry_object) {
+  if (!Action::Load(entry_object)) {
+    return false;
+  }
+  if (!AdvancedFilter::Load(entry_object)) {
+    return false;
+  }
+
+  if (!source_folders_.Load(entry_object, "source_folders")) {
+    return false;
+  }
+  if (!destination_folders_.Load(entry_object, "destination_folders")) {
+    return false;
+  }
+
+  return true;
+}
+
+EntryPointer Action7zip::GetNewCopy() {
+  Action7zipPointer entry = new Action7zip;
+  *entry = *this;
+  return entry;
 }
 
 BOOL Action7zip::StartAction(const Job* job) {
@@ -91,9 +91,9 @@ BOOL Action7zip::StartAction(const Job* job) {
   GetSystemTimeAsFileTime(&now);
   CalculateFullBackup(&now);
   std::wstring name;
-  if (!backup::engine::FormatArchiveName(info.GetString(), &name))
+  if (!backup::engine::FormatArchiveName(info_.GetString(), &name))
     return FALSE;
-  m_dword64CopiedFiles = m_dword64NotCopiedFiles = m_dword64CopiedSize = 0;
+  copied_files_ = skipped_files_ = copied_bytes_ = 0;
   const BOOL copied = backup::engine::ArchiveFiles(
       this, NativeFolders(GetSourceFolders()), NativeFolders(GetDestinationFolders()), name, [this](CE7Zip* archive, LPCWSTR path) {
         return WriteArchive(archive, path);

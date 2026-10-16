@@ -47,16 +47,16 @@ class Fixture {
     const auto relative = L"..\\..\\tests\\host-" + sv::Wide(sv::NewId());
     const DWORD size = GetFullPathNameW(relative.c_str(), MAX_PATH, path, nullptr);
     Check(size && size < MAX_PATH, "bounded absolute fixture");
-    root = path;
-    Check(CreateDirectoryW(root.c_str(), nullptr) != FALSE, "exclusive host fixture");
+    root_ = path;
+    Check(CreateDirectoryW(root_.c_str(), nullptr) != FALSE, "exclusive host fixture");
   }
 
   ~Fixture() {
     std::error_code error;
-    std::filesystem::remove_all(root, error);
+    std::filesystem::remove_all(root_, error);
   }
 
-  std::wstring root;
+  std::wstring root_;
 };
 
 std::string Read(const std::wstring& path) {
@@ -176,34 +176,34 @@ class Platform : public sv::OwnerPlatform {
  public:
 
   bool Inspect(const std::string& owner, sv::TaskFacts* output) override {
-    ++inspections;
-    if (!inspect) {
+    ++inspections_;
+    if (!inspect_) {
       SetLastError(ERROR_LOGON_FAILURE);
       return false;
     }
-    *output = facts;
+    *output = facts_;
     output->owner_sid = owner;
     return true;
   }
 
   std::unique_ptr<sv::TaskRun> Launch(const std::string& owner, const std::string& ticket) override {
-    ++launches;
-    if (!launch) {
+    ++launches_;
+    if (!launch_) {
       SetLastError(ERROR_LOGON_FAILURE);
       return {};
     }
     auto control = std::make_shared<TaskControl>();
     control->ticket = ticket;
     control->owner = owner;
-    tasks.push_back(control);
+    tasks_.push_back(control);
     return std::make_unique<Task>(std::move(control));
   }
 
   bool Quiesce(const std::string& owner) override {
-    ++recoveries;
-    if (!quiesce)
+    ++recoveries_;
+    if (!quiesce_)
       return false;
-    for (auto& control : tasks)
+    for (auto& control : tasks_)
       if (control->owner == owner) {
         control->finished = true;
         if (control->process)
@@ -213,11 +213,11 @@ class Platform : public sv::OwnerPlatform {
   }
 
   bool Verify(const sv::PipePeer& peer, sv::PeerRole role, const std::string& owner) override {
-    if (!verify || !peer.process || peer.caller.sid != owner || peer.caller.elevated_administrator ||
-        (role == sv::PeerRole::session && (!peer.session_id || !active_sessions.count(peer.session_id))))
+    if (!verify_ || !peer.process || peer.caller.sid != owner || peer.caller.elevated_administrator ||
+        (role == sv::PeerRole::session && (!peer.session_id || !active_sessions_.count(peer.session_id))))
       return false;
     if (role == sv::PeerRole::worker)
-      for (auto& control : tasks) {
+      for (auto& control : tasks_) {
         if (control->owner == owner && (!control->process || control->process_id == peer.process_id)) {
           control->process = peer.process;
           control->process_id = peer.process_id;
@@ -228,26 +228,26 @@ class Platform : public sv::OwnerPlatform {
   }
 
   bool Power(const dm::Definition&) override {
-    ++powers;
-    if (on_power)
-      on_power();
+    ++powers_;
+    if (on_power_)
+      on_power_();
     return true;
   }
 
   void FinishAll() {
-    for (auto& control : tasks) {
+    for (auto& control : tasks_) {
       control->finished = true;
       if (control->process)
         SetEvent(control->process.get());
     }
   }
 
-  sv::TaskFacts facts = Facts();
-  bool inspect = true, launch = true, quiesce = true, verify = true;
-  size_t inspections = 0, launches = 0, recoveries = 0, powers = 0;
-  std::vector<std::shared_ptr<TaskControl>> tasks;
-  std::set<DWORD> active_sessions{1, 2};
-  std::function<void()> on_power;
+  sv::TaskFacts facts_ = Facts();
+  bool inspect_ = true, launch_ = true, quiesce_ = true, verify_ = true;
+  size_t inspections_ = 0, launches_ = 0, recoveries_ = 0, powers_ = 0;
+  std::vector<std::shared_ptr<TaskControl>> tasks_;
+  std::set<DWORD> active_sessions_{1, 2};
+  std::function<void()> on_power_;
 };
 
 ct::Response Send(sv::OwnerBroker& broker, const sv::PipePeer& peer, Command command, Object body = {}) {
@@ -265,7 +265,7 @@ Object Session() {
 }
 
 ct::Response Fetch(sv::OwnerBroker& broker, const Peer& peer, const Platform& platform) {
-  return Send(broker, peer.value, Command::get_job, Binding(platform.tasks.back()->ticket));
+  return Send(broker, peer.value, Command::get_job, Binding(platform.tasks_.back()->ticket));
 }
 
 class Clock : public sv::Clock {
@@ -282,12 +282,12 @@ class Store : public sv::CoordinatorStore {
   explicit Store(const std::wstring& path, file_ops::Observer observer = {}) : CoordinatorStore(path, std::move(observer)) {
   }
 
-  bool fail = false;
+  bool fail_ = false;
 
  protected:
 
   BOOL Flush(HANDLE file) override {
-    if (fail) {
+    if (fail_) {
       SetLastError(ERROR_WRITE_FAULT);
       return FALSE;
     }
@@ -342,15 +342,15 @@ void TestPolicies() {
         "s4u never supplies network/efs/file readiness");
   Platform platform;
   sv::OwnerBroker broker(platform, worker_path);
-  platform.facts.display_name = "fixture\\alice";
+  platform.facts_.display_name = "fixture\\alice";
   Check(broker.Ready(alice.sid), "ready enrolled owner");
   Check(broker.OwnerStatus(alice.sid).at("display_name").get<std::string>() == "fixture\\alice",
         "validated task principal supplies owner display name");
-  platform.facts.least_privilege = false;
+  platform.facts_.least_privilege = false;
   Check(!broker.Ready(alice.sid) && GetLastError() == ERROR_ACCESS_DENIED, "unsafe task readiness is explicit");
   Check(!broker.OwnerStatus(alice.sid).count("display_name"), "invalid task cannot retain cached principal presentation");
-  platform.facts = Facts();
-  platform.inspect = false;
+  platform.facts_ = Facts();
+  platform.inspect_ = false;
   Check(!broker.Ready(alice.sid) && GetLastError() == ERROR_LOGON_FAILURE, "credential/task lookup fails without fallback");
 
   const auto trusted = std::set<std::string>{"S-1-5-18", "S-1-5-32-544"};
@@ -405,7 +405,7 @@ void TestPolicies() {
         "256-bit capabilities use bounded strict encoding");
   Fixture fixture;
   sv::ProtectedPaths pins;
-  Check(!pins.Pin(fixture.root, true, {}), "untrusted directory owner fails before service activation");
+  Check(!pins.Pin(fixture.root_, true, {}), "untrusted directory owner fails before service activation");
   HANDLE raw = nullptr;
   Check(OpenProcessToken(GetCurrentProcess(), TOKEN_QUERY, &raw), "query-only token fixture");
   ct::CallerIdentity current;
@@ -422,11 +422,11 @@ void TestWorkerProtocol() {
   Platform platform;
   sv::OwnerBroker broker(platform, worker_path);
   auto job = Job({Definition(dm::Kind::pause)});
-  auto worker = broker.Prepare(job, fixture.root + L"\\file-actions.lease");
-  Check(worker && platform.launches == 0, "prepare has no task effects");
-  Check(worker->Start() && platform.launches == 1, "launch occurs after worker start");
+  auto worker = broker.Prepare(job, fixture.root_ + L"\\file-actions.lease");
+  Check(worker && platform.launches_ == 0, "prepare has no task effects");
+  Check(worker->Start() && platform.launches_ == 1, "launch occurs after worker start");
   Peer peer, foreign(bob);
-  const auto ticket = platform.tasks[0]->ticket;
+  const auto ticket = platform.tasks_[0]->ticket;
   Check(Send(broker, foreign.value, Command::get_job, Binding(ticket)).status == Status::not_found, "foreign ticket rejected");
   Check(Send(broker, peer.value, Command::get_job, Binding(sv::NewId())).status == Status::not_found, "unknown ticket rejected");
   auto response = Fetch(broker, peer, platform);
@@ -460,9 +460,9 @@ void TestWorkerProtocol() {
   auto elevated = peer.value;
   elevated.caller.elevated_administrator = true;
   Check(Send(broker, elevated, Command::get_job, Binding(ticket)).status == Status::not_found, "elevated worker denied");
-  platform.verify = false;
+  platform.verify_ = false;
   Check(Fetch(broker, peer, platform).status == Status::not_found, "image/token verification required every request");
-  platform.verify = true;
+  platform.verify_ = true;
   auto completed = received;
   completed.status = sv::JobStatus::succeeded;
   completed.result.success = true;
@@ -480,20 +480,20 @@ void TestWorkerProtocol() {
   platform.FinishAll();
   Check(worker->Finished() && worker->Join().success, "result delivered only after task/process termination");
 
-  auto cancelled = broker.Prepare(job, fixture.root + L"\\file-actions.lease");
+  auto cancelled = broker.Prepare(job, fixture.root_ + L"\\file-actions.lease");
   Check(cancelled && cancelled->Start(), "late cancelled worker fixture");
   cancelled->Cancel();
   Peer late;
   Check(Fetch(broker, late, platform).status == Status::not_found, "cancelled-before-connect worker cannot fetch executable snapshot");
   platform.FinishAll();
   Check(cancelled->Finished() && cancelled->Join().cancelled, "late worker terminates without execution");
-  platform.launch = false;
-  auto failure = broker.Prepare(job, fixture.root + L"\\file-actions.lease");
+  platform.launch_ = false;
+  auto failure = broker.Prepare(job, fixture.root_ + L"\\file-actions.lease");
   Check(failure && failure->Start() && failure->Finished() && failure->Join().error == ERROR_LOGON_FAILURE,
         "launch credentials error retained as terminal outcome");
-  platform.launch = true;
-  platform.facts.arguments = L"arbitrary";
-  Check(!broker.Prepare(job, fixture.root + L"\\file-actions.lease"), "task revalidated before admission");
+  platform.launch_ = true;
+  platform.facts_.arguments = L"arbitrary";
+  Check(!broker.Prepare(job, fixture.root_ + L"\\file-actions.lease"), "task revalidated before admission");
   std::cout << "host capabilities primary worker binding results and launch failures passed\n";
 }
 
@@ -505,7 +505,7 @@ void TestSessions() {
     return now;
   });
   auto job = Job({Definition(dm::Kind::message, {{"info", Value(std::string("owner message"))}})});
-  auto worker = broker.Prepare(job, fixture.root + L"\\file-actions.lease");
+  auto worker = broker.Prepare(job, fixture.root_ + L"\\file-actions.lease");
   Check(worker && worker->Start(), "session worker fixture");
   Peer peer, owner_ui(alice, 1), other_ui(bob, 1), second_ui(alice, 2);
   Check(Fetch(broker, peer, platform).status == Status::ok, "session worker authenticated");
@@ -515,7 +515,7 @@ void TestSessions() {
         "distinct authenticated session registration");
   Peer duplicate(alice, 1);
   Check(Send(broker, duplicate.value, Command::hello, Session()).status == Status::busy, "duplicate same-session agent excluded");
-  const auto ticket = platform.tasks[0]->ticket;
+  const auto ticket = platform.tasks_[0]->ticket;
   auto request = Binding(ticket);
   request["index"] = Value(int64_t{0});
   auto pending = Send(broker, peer.value, Command::run, request);
@@ -539,12 +539,12 @@ void TestSessions() {
   platform.FinishAll();
   Check(worker->Finished(), "session fixture terminated");
 
-  auto offline_worker = broker.Prepare(job, fixture.root + L"\\file-actions.lease");
+  auto offline_worker = broker.Prepare(job, fixture.root_ + L"\\file-actions.lease");
   Check(offline_worker && offline_worker->Start(), "offline worker");
   Peer offline_peer;
   Check(Fetch(broker, offline_peer, platform).status == Status::ok, "offline peer binding");
   now += 3100;
-  auto offline = Binding(platform.tasks.back()->ticket);
+  auto offline = Binding(platform.tasks_.back()->ticket);
   offline["index"] = Value(int64_t{0});
   const auto denied = Send(broker, offline_peer.value, Command::run, offline);
   Check(denied.status == Status::ok && denied.body.at("done").get<bool>() && !denied.body.at("success").get<bool>() &&
@@ -553,11 +553,11 @@ void TestSessions() {
   platform.FinishAll();
 
   Check(Send(broker, owner_ui.value, Command::hello, Session()).status == Status::ok, "session reconnect");
-  auto cancelled_worker = broker.Prepare(job, fixture.root + L"\\file-actions.lease");
+  auto cancelled_worker = broker.Prepare(job, fixture.root_ + L"\\file-actions.lease");
   Check(cancelled_worker && cancelled_worker->Start(), "cancelled session fixture");
   Peer cancelled_peer;
   Check(Fetch(broker, cancelled_peer, platform).status == Status::ok, "cancelled peer binding");
-  auto cancel_request = Binding(platform.tasks.back()->ticket);
+  auto cancel_request = Binding(platform.tasks_.back()->ticket);
   cancel_request["index"] = Value(int64_t{0});
   Check(!Send(broker, cancelled_peer.value, Command::run, cancel_request).body.at("done").get<bool>(), "request initially pending");
   auto shown = Send(broker, owner_ui.value, Command::subscribe, Session());
@@ -574,7 +574,7 @@ void TestPowerAndRecovery() {
   Platform platform;
   Clock clock;
   sv::DeviceProvider devices;
-  Store store(fixture.root);
+  Store store(fixture.root_);
   auto schedule = Owned({Definition(dm::Kind::power, {{"operation", Value(int64_t{2})}})});
   sv::JobRecord prototype;
   prototype.snapshot = schedule;
@@ -606,19 +606,20 @@ void TestPowerAndRecovery() {
   broker.SetPowerAdmission([&](const std::string& job, size_t index) {
     return coordinator.AdmitPower(job, index);
   });
-  platform.on_power = [&] {
-    const auto persisted = Disk(fixture.root);
+  platform.on_power_ = [&] {
+    const auto persisted = Disk(fixture.root_);
     Check(persisted.jobs.at(id).power_intents == std::vector<std::string>{schedule.action_ids()[0]},
           "power intent persisted before backend call");
   };
-  auto body = Binding(platform.tasks.back()->ticket);
+  auto body = Binding(platform.tasks_.back()->ticket);
   body["index"] = Value(int64_t{0});
   auto result = Send(broker, peer.value, Command::run, body);
-  Check(result.status == Status::ok && result.body.at("success").get<bool>() && platform.powers == 1, "approved power backend called once");
-  Check(
-      Send(broker, peer.value, Command::run, body).body.at("success").get<bool>() && platform.powers == 1 && !coordinator.AdmitPower(id, 0),
-      "lost power response never replays native effect");
-  auto state = Disk(fixture.root);
+  Check(result.status == Status::ok && result.body.at("success").get<bool>() && platform.powers_ == 1,
+        "approved power backend called once");
+  Check(Send(broker, peer.value, Command::run, body).body.at("success").get<bool>() && platform.powers_ == 1 &&
+            !coordinator.AdmitPower(id, 0),
+        "lost power response never replays native effect");
+  auto state = Disk(fixture.root_);
   std::string encoded;
   Check(sv::SaveState(state, &encoded), "power state encoding");
   for (int variant = 0; variant < 3; ++variant) {
@@ -637,7 +638,7 @@ void TestPowerAndRecovery() {
 
   // Fresh accepted job: a storage fault must prevent the privileged effect.
   Fixture failure_fixture;
-  Store failing(failure_fixture.root);
+  Store failing(failure_fixture.root_);
   Platform failure_platform;
   sv::DeviceProvider failure_devices;
   sv::OwnerBroker failure_broker(failure_platform, worker_path, {grant});
@@ -650,37 +651,37 @@ void TestPowerAndRecovery() {
   failure_broker.SetPowerAdmission([&](const std::string& job, size_t index) {
     return failure_coordinator.AdmitPower(job, index);
   });
-  auto fault_request = Binding(failure_platform.tasks.back()->ticket);
+  auto fault_request = Binding(failure_platform.tasks_.back()->ticket);
   fault_request["index"] = Value(int64_t{0});
-  failing.fail = true;
+  failing.fail_ = true;
   auto denied = Send(failure_broker, failure_peer.value, Command::run, fault_request);
-  Check(denied.status == Status::ok && !denied.body.at("success").get<bool>() && failure_platform.powers == 0 &&
-            Disk(failure_fixture.root).jobs.begin()->second.power_intents.empty(),
+  Check(denied.status == Status::ok && !denied.body.at("success").get<bool>() && failure_platform.powers_ == 0 &&
+            Disk(failure_fixture.root_).jobs.begin()->second.power_intents.empty(),
         "unpublished power intent never reaches backend");
-  failing.fail = false;
+  failing.fail_ = false;
   failure_platform.FinishAll();
   Check(failure_coordinator.Stop(), "fault worker joined");
 
   Platform recover;
   sv::OwnerBroker recovery(recover, worker_path);
   auto accepted = Job({Definition(dm::Kind::pause)});
-  Check(!recovery.Recover(accepted, L"lease") && recover.recoveries == 1 && recover.launches == 0,
+  Check(!recovery.Recover(accepted, L"lease") && recover.recoveries_ == 1 && recover.launches_ == 0,
         "recovery stops validated old tasks without replay");
-  recover.quiesce = false;
+  recover.quiesce_ = false;
   bool rejected = false;
   try {
     recovery.Recover(accepted, L"lease");
   } catch (...) {
     rejected = true;
   }
-  Check(rejected && recover.launches == 0, "unknown old worker lifetime blocks startup");
+  Check(rejected && recover.launches_ == 0, "unknown old worker lifetime blocks startup");
   std::cout << "host single-use power intent atomicity grants and fail-closed task recovery passed\n";
 }
 
 class Funnel {
  public:
 
-  std::atomic_bool external{false};
+  std::atomic_bool external_{false};
 
   struct Pending {
     ct::Request request;
@@ -693,8 +694,8 @@ class Funnel {
       pending->request = request;
       auto future = pending->response.get_future();
       {
-        std::lock_guard<std::mutex> lock(mutex);
-        queue.push_back(pending);
+        std::lock_guard<std::mutex> lock(mutex_);
+        queue_.push_back(pending);
       }
       if (future.wait_for(std::chrono::seconds(3)) != std::future_status::ready)
         return false;
@@ -706,28 +707,28 @@ class Funnel {
   bool Pump(sv::OwnerBroker& broker, const sv::PipePeer& peer) {
     std::shared_ptr<Pending> pending;
     {
-      std::lock_guard<std::mutex> lock(mutex);
-      if (queue.empty())
+      std::lock_guard<std::mutex> lock(mutex_);
+      if (queue_.empty())
         return false;
-      pending = queue.front();
-      queue.pop_front();
+      pending = queue_.front();
+      queue_.pop_front();
     }
     pending->response.set_value(broker.Handle(peer, ct::Serialize(pending->request)));
     if (pending->request.command == Command::run)
-      external.store(true);
+      external_.store(true);
     return true;
   }
 
  private:
 
-  std::mutex mutex;
-  std::deque<std::shared_ptr<Pending>> queue;
+  std::mutex mutex_;
+  std::deque<std::shared_ptr<Pending>> queue_;
 };
 
 void TestOwnerEngine() {
   for (bool profile_failure : {false, true}) {
     Fixture fixture;
-    const auto source = fixture.root + L"\\source", target = fixture.root + L"\\target";
+    const auto source = fixture.root_ + L"\\source", target = fixture.root_ + L"\\target";
     Check(CreateDirectoryW(source.c_str(), nullptr) && CreateDirectoryW(target.c_str(), nullptr), "owner file fixtures");
     Write(source + L"\\source.txt", "original source bytes");
     Write(target + L"\\extra.txt", "target extra");
@@ -740,7 +741,7 @@ void TestOwnerEngine() {
     Platform platform;
     Clock clock;
     sv::DeviceProvider devices;
-    Store store(fixture.root);
+    Store store(fixture.root_);
     sv::OwnerBroker broker(platform, worker_path);
     sv::Coordinator coordinator(store, broker, clock, devices);
     auto schedule = Owned({sync});
@@ -749,7 +750,7 @@ void TestOwnerEngine() {
           "accepted owner native engine fixture");
     Peer peer;
     Funnel funnel;
-    const auto ticket = platform.tasks.back()->ticket;
+    const auto ticket = platform.tasks_.back()->ticket;
     const auto exchange = funnel.Exchange();
     std::atomic<size_t> runtimes{0};
     auto task = std::async(std::launch::async, [&] {
@@ -798,10 +799,10 @@ class Cancel : public en::Cancellation {
  public:
 
   bool IsCancelled() const override {
-    return value;
+    return value_;
   }
 
-  bool value = false;
+  bool value_ = false;
 };
 
 void TestCoordinatedOwnerStop() {
@@ -810,8 +811,8 @@ void TestCoordinatedOwnerStop() {
     Platform platform;
     Clock clock;
     sv::DeviceProvider devices;
-    Store store(fixture.root);
-    const auto source = fixture.root + L"\\source", target = fixture.root + L"\\target";
+    Store store(fixture.root_);
+    const auto source = fixture.root_ + L"\\source", target = fixture.root_ + L"\\target";
     Check(CreateDirectoryW(source.c_str(), nullptr) && CreateDirectoryW(target.c_str(), nullptr), "shutdown file fixtures");
     Write(source + L"\\source.txt", "source to preserve");
     Write(target + L"\\source.txt", "previous target");
@@ -837,7 +838,7 @@ void TestCoordinatedOwnerStop() {
     broker.SetDrain([&] {
       funnel.Pump(broker, peer.value);
     });
-    const auto ticket = platform.tasks.back()->ticket;
+    const auto ticket = platform.tasks_.back()->ticket;
     std::atomic_bool reached{false};
 
     class Runtime : public sv::OwnerRuntime {
@@ -873,7 +874,7 @@ void TestCoordinatedOwnerStop() {
         return std::make_unique<Runtime>(ticket, exchange, reached, kind);
       });
     });
-    platform.tasks.back()->finished_probe = [&] {
+    platform.tasks_.back()->finished_probe = [&] {
       if (owner.wait_for(std::chrono::milliseconds(0)) != std::future_status::ready)
         return false;
       SetEvent(peer.value.process.get());
@@ -890,25 +891,25 @@ void TestCoordinatedOwnerStop() {
           coordinator.Stop();
         } catch (...) {}
         broker.SetDrain({});
-        for (auto& task : platform.tasks)
+        for (auto& task : platform.tasks_)
           task->finished_probe = {};
         platform.FinishAll();
       }
     } cleanup{coordinator, broker, platform};
 
     const auto until = GetTickCount64() + 5000;
-    while (!(kind == 2 ? funnel.external.load() : reached.load()) && GetTickCount64() < until) {
+    while (!(kind == 2 ? funnel.external_.load() : reached.load()) && GetTickCount64() < until) {
       funnel.Pump(broker, peer.value);
       std::this_thread::sleep_for(std::chrono::milliseconds(1));
     }
-    Check(kind == 2 ? funnel.external.load() : reached.load(), "worker reached transfer/wait/prompt before stop");
+    Check(kind == 2 ? funnel.external_.load() : reached.load(), "worker reached transfer/wait/prompt before stop");
     const auto start = GetTickCount64();
     Check(coordinator.Stop() && GetTickCount64() - start < 3000, "stop drains private control channel while joining owner");
     Check(owner.wait_for(std::chrono::seconds(1)) == std::future_status::ready, "owner terminated before successful stop");
-    for (auto& task : platform.tasks)
+    for (auto& task : platform.tasks_)
       task->finished_probe = {};
     Check(owner.get() == ERROR_CANCELLED && coordinator.ActiveWorkers() == 0 &&
-              coordinator.Jobs(alice)[0].status == sv::JobStatus::cancelled && Disk(fixture.root).jobs.begin()->second.result.cancelled,
+              coordinator.Jobs(alice)[0].status == sv::JobStatus::cancelled && Disk(fixture.root_).jobs.begin()->second.result.cancelled,
           "cancelled owner outcome durably published before stop success");
     Check(Read(source + L"\\source.txt") == "source to preserve" && Read(target + L"\\source.txt") == "previous target" &&
               Read(target + L"\\extra.txt") == "extra to preserve",
@@ -922,7 +923,7 @@ void TestReadinessViews() {
   Platform platform;
   Clock clock;
   sv::DeviceProvider devices;
-  Store store(fixture.root);
+  Store store(fixture.root_);
   sv::OwnerBroker broker(platform, worker_path);
   sv::Coordinator coordinator(store, broker, clock, devices);
   Check(coordinator.Start() && coordinator.Put(alice, Owned({Definition(dm::Kind::pause)}), 0) == sv::CoordinatorResult::ok &&
@@ -937,12 +938,12 @@ void TestReadinessViews() {
   auto send = [&](const ct::CallerIdentity& caller, Command command, Object body = {}) {
     return dispatcher.Handle(caller, ct::Serialize({sv::NewId(), command, std::move(body)}));
   };
-  const auto before_queries = platform.inspections;
+  const auto before_queries = platform.inspections_;
   const auto hello = send(alice, Command::hello);
   Check(hello.status == Status::ok && hello.body.at("owner_status").get<Object>().at("ready").get<bool>() &&
             queried == std::vector<std::string>{alice.sid},
         "hello queries only authenticated owner's enrollment");
-  Check(platform.inspections == before_queries, "UI readiness query performs no Task Scheduler lookup");
+  Check(platform.inspections_ == before_queries, "UI readiness query performs no Task Scheduler lookup");
   queried.clear();
   const auto own = send(alice, Command::list);
   const auto& owners = own.body.at("owner_status").get<Object>();
@@ -954,7 +955,7 @@ void TestReadinessViews() {
   administrator.elevated_administrator = true;
   Check(send(administrator, Command::list).body.at("owner_status").get<Object>().size() == 2 && queried.size() == 2,
         "elevated admin sees original owners' readiness");
-  platform.inspect = false;
+  platform.inspect_ = false;
   Check(!broker.Ready(alice.sid), "trusted readiness refresh observes enrollment failure");
   queried.clear();
   const auto captured = send(alice, Command::list, {{"cursor", own.body.at("cursor")}});
@@ -979,7 +980,7 @@ void TestSessionAndProcessAdapters() {
   });
   Cancel cancel;
   Check(runtime.ExternalAction(process, cancel) && executions == 1, "process routes to owner-only backend");
-  cancel.value = true;
+  cancel.value_ = true;
   Check(!runtime.ExternalAction(process, cancel) && executions == 1 && GetLastError() == ERROR_CANCELLED,
         "cancelled process never launches");
   auto accepted = Job({Definition(dm::Kind::pause)});
@@ -1190,11 +1191,11 @@ int ChildPowerCrash(const std::wstring& root) {
   broker.SetPowerAdmission([&](const std::string& job, size_t index) {
     return coordinator.AdmitPower(job, index);
   });
-  platform.on_power = [&] {
+  platform.on_power_ = [&] {
     Write(root + L"\\unexpected-effect", "must never execute");
     ExitProcess(99);
   };
-  auto body = Binding(platform.tasks.back()->ticket);
+  auto body = Binding(platform.tasks_.back()->ticket);
   body["index"] = Value(int64_t{0});
   armed = true;
   Send(broker, peer.value, Command::run, body);
@@ -1207,7 +1208,7 @@ void TestPowerCrashAndDeadlines() {
     uint64_t now = 100;
     bool armed = false;
     Peer peer;
-    Store store(fixture.root, [&](file_ops::Checkpoint checkpoint, const std::wstring&) {
+    Store store(fixture.root_, [&](file_ops::Checkpoint checkpoint, const std::wstring&) {
       if (armed && checkpoint == file_ops::Checkpoint::output_published) {
         if (peer_exits)
           SetEvent(peer.value.process.get());
@@ -1230,14 +1231,14 @@ void TestPowerCrashAndDeadlines() {
     broker.SetPowerAdmission([&](const std::string& id, size_t index) {
       return coordinator.AdmitPower(id, index);
     });
-    auto body = Binding(platform.tasks.back()->ticket);
+    auto body = Binding(platform.tasks_.back()->ticket);
     body["index"] = Value(int64_t{0});
     body["deadline"] = Value(int64_t{500});
     armed = true;
     const auto result = Send(broker, peer.value, Command::run, body);
-    Check(result.status == Status::ok && !result.body.at("success").get<bool>() && platform.powers == 0 &&
+    Check(result.status == Status::ok && !result.body.at("success").get<bool>() && platform.powers_ == 0 &&
               result.body.at("error").get<int64_t>() == (peer_exits ? ERROR_PROCESS_ABORTED : ERROR_TIMEOUT) &&
-              Disk(fixture.root).jobs.begin()->second.power_intents.size() == 1,
+              Disk(fixture.root_).jobs.begin()->second.power_intents.size() == 1,
           "expired/disconnected owner after commit cannot invoke broker power");
     armed = false;
     platform.FinishAll();
@@ -1246,7 +1247,7 @@ void TestPowerCrashAndDeadlines() {
   Fixture fixture;
   const auto schedule = Owned({Definition(dm::Kind::power, {{"operation", Value(int64_t{2})}})});
   {
-    Store seed(fixture.root);
+    Store seed(fixture.root_);
     sv::CoordinatorState state;
     Check(seed.Open(&state), "power crash store seed");
     state.schedules.emplace(schedule.identity().schedule_id, sv::ScheduleState{schedule, {}});
@@ -1255,7 +1256,7 @@ void TestPowerCrashAndDeadlines() {
   }
   wchar_t executable[MAX_PATH] = {};
   Check(GetModuleFileNameW(nullptr, executable, MAX_PATH), "power crash test image");
-  std::wstring command = L"\"" + std::wstring(executable) + L"\" --power-crash \"" + fixture.root + L"\"";
+  std::wstring command = L"\"" + std::wstring(executable) + L"\" --power-crash \"" + fixture.root_ + L"\"";
   STARTUPINFOW startup = {};
   startup.cb = sizeof(startup);
   PROCESS_INFORMATION process = {};
@@ -1270,23 +1271,23 @@ void TestPowerCrashAndDeadlines() {
   DWORD code = 0;
   GetExitCodeProcess(process.hProcess, &code);
   CloseHandle(process.hProcess);
-  Check(
-      wait == WAIT_OBJECT_0 && code == 73 && GetFileAttributesW((fixture.root + L"\\unexpected-effect").c_str()) == INVALID_FILE_ATTRIBUTES,
-      "child dies after durable power intent and before mocked backend");
+  Check(wait == WAIT_OBJECT_0 && code == 73 &&
+            GetFileAttributesW((fixture.root_ + L"\\unexpected-effect").c_str()) == INVALID_FILE_ATTRIBUTES,
+        "child dies after durable power intent and before mocked backend");
   {
-    Store store(fixture.root);
+    Store store(fixture.root_);
     Platform platform;
     Clock clock;
     sv::DeviceProvider devices;
     sv::OwnerBroker broker(platform, worker_path, {Grant(schedule)});
     sv::Coordinator coordinator(store, broker, clock, devices);
     Check(coordinator.Start() && coordinator.Jobs(alice).size() == 1 && coordinator.Jobs(alice)[0].status == sv::JobStatus::interrupted &&
-              coordinator.Jobs(alice)[0].power_intents == std::vector<std::string>{schedule.action_ids()[0]} && platform.recoveries == 1 &&
-              platform.launches == 0 && platform.powers == 0,
+              coordinator.Jobs(alice)[0].power_intents == std::vector<std::string>{schedule.action_ids()[0]} && platform.recoveries_ == 1 &&
+              platform.launches_ == 0 && platform.powers_ == 0,
           "recovery retains spent power intent and never replays uncertain action");
     Check(!coordinator.AdmitPower(coordinator.Jobs(alice)[0].job_id, 0) && coordinator.Stop(),
           "interrupted action cannot regain power admission");
-    auto state = Disk(fixture.root);
+    auto state = Disk(fixture.root_);
     std::string bytes;
     Check(sv::SaveState(state, &bytes), "old codec fixture");
     Value encoded;

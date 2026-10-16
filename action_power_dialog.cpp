@@ -9,74 +9,73 @@
 static char THIS_FILE[] = __FILE__;
 #endif
 
-#define THIS_WND 0x19
 
-DWORD gControls019[] = {0x1900,
-                        IDC_19_STATIC_00,
-                        0x0200,
-                        IDOK,
-                        0x0201,
-                        IDCANCEL,
-                        0x0202,
-                        IDC_19_STATIC_01,
-                        0x0203,
-                        IDC_19_STATIC_02,
-                        0x1901,
-                        IDC_19_CHECK_FORCE,
-                        0x1902,
-                        IDC_19_CHECK_HIBERNATE,
-                        0};
+DWORD g_controls019[] = {LNG_POWER_OPERATION,
+                         IDC_19_STATIC_00,
+                         LNG_COMMON_OK,
+                         IDOK,
+                         LNG_COMMON_CANCEL,
+                         IDCANCEL,
+                         LNG_COMMON_ALIAS,
+                         IDC_19_STATIC_01,
+                         LNG_COMMON_DESCRIPTION,
+                         IDC_19_STATIC_02,
+                         LNG_POWER_FORCE_OPERATION,
+                         IDC_19_CHECK_FORCE,
+                         LNG_POWER_HIBERNATE_MODE,
+                         IDC_19_CHECK_HIBERNATE,
+                         0};
 
-DWORD gToolTips019[] = {0xA000, IDC_19_BUTTON_HELP, 0};
+DWORD g_tool_tips019[] = {LNG_TOOLTIP_COMMON_HELP_BUTTON, IDC_19_BUTTON_HELP, 0};
 
-ActionPowerDialog::ActionPowerDialog(LPACTIONPOWER lp_ceAction, CWnd* pParent /*=NULL*/)
-    : ActionDialog(DO_NOT_USE_INFO, lp_ceAction, ActionPowerDialog::IDD, pParent) {
-  mp_dwordToolTips = gToolTips019;
+ActionPowerDialog::ActionPowerDialog(ActionPowerPointer action, CWnd* parent_window /*=NULL*/)
+    : ActionDialog(DO_NOT_USE_INFO, action, ActionPowerDialog::IDD, parent_window) {
+  tool_tips_ = g_tool_tips019;
   //{{AFX_DATA_INIT(ActionPowerDialog)
   // NOTE: the ClassWizard will add member initialization here
   //}}AFX_DATA_INIT
-  mp_ceAction = lp_ceAction;
+  action_ = action;
 }
 
-void ActionPowerDialog::DoDataExchange(CDataExchange* pDX) {
-  ActionDialog::DoDataExchange(pDX);
+void ActionPowerDialog::DoDataExchange(CDataExchange* data_exchange) {
+  ActionDialog::DoDataExchange(data_exchange);
   //{{AFX_DATA_MAP(ActionPowerDialog)
-  DDX_Control(pDX, IDC_19_BUTTON_HELP, m_ctrlButtonHelp19);
-  DDX_Control(pDX, IDC_19_CHECK_HIBERNATE, m_ctrlButtonHibernate);
-  DDX_Control(pDX, IDC_19_CHECK_FORCE, m_ctrlButtonForce);
-  DDX_Control(pDX, IDC_19_COMBO, m_mfcComboCtrl);
+  DDX_Control(data_exchange, IDC_19_BUTTON_HELP, button_help19_);
+  DDX_Control(data_exchange, IDC_19_CHECK_HIBERNATE, button_hibernate_);
+  DDX_Control(data_exchange, IDC_19_CHECK_FORCE, button_force_);
+  DDX_Control(data_exchange, IDC_19_COMBO, combo_ctrl_);
   //}}AFX_DATA_MAP
 }
 
 
 BEGIN_MESSAGE_MAP(ActionPowerDialog, ActionDialog)
 //{{AFX_MSG_MAP(ActionPowerDialog)
-ON_BN_CLICKED(IDC_19_BUTTON_HELP, OnButtonHelp)
+ON_BN_CLICKED(IDC_19_BUTTON_HELP, &ActionPowerDialog::OnButtonHelp)
 //}}AFX_MSG_MAP
 END_MESSAGE_MAP()
 
 BOOL ActionPowerDialog::OnInitDialog() {
   ActionDialog::OnInitDialog();
 
-  Core()->GetLanguage()->OnInitWindow(this, gControls019);
+  Core()->GetLanguage()->OnInitWindow(this, g_controls019);
 
-  std::vector<CString> l_csaArray;
-  Core()->GetLanguage()->GetArray(0x88, &l_csaArray);
-  CEHelper::ArrayToCombo(&m_mfcComboCtrl, &l_csaArray);
+  std::vector<CString> array;
+  Core()->GetLanguage()->GetArray(LNG_GROUP_POWER_OPERATIONS, &array);
+  CEHelper::ArrayToCombo(&combo_ctrl_, &array);
 
-  m_ctrlButtonHelp19.SetIcon(IDI_ICON_HELP_SMALL);
+  button_help19_.SetIcon(IDI_ICON_HELP_SMALL);
 
   if (HibernationAvailable()) {
-    m_ctrlButtonHibernate.SetInvert(TRUE);
-    m_ctrlButtonHibernate.AddControlToList(IDC_19_COMBO);
-    m_ctrlButtonHibernate.AddControlToList(IDC_19_STATIC_00);
-    m_ctrlButtonHibernate.SetCheck(mp_ceAction->IsHibernate());
+    button_hibernate_.SetInvert(TRUE);
+    button_hibernate_.AddControlToList(IDC_19_COMBO);
+    button_hibernate_.AddControlToList(IDC_19_STATIC_00);
+    button_hibernate_.SetCheck(action_->IsHibernate());
   } else {
-    m_ctrlButtonHibernate.EnableWindow(FALSE);
+    button_hibernate_.EnableWindow(FALSE);
   }
 
-  m_ctrlButtonForce.SetCheck(mp_ceAction->IsForce());
-  m_mfcComboCtrl.SetCurSel(mp_ceAction->GetOperation());
+  button_force_.SetCheck(action_->IsForce());
+  combo_ctrl_.SetCurSel(action_->GetOperation());
 
   return TRUE;
 }
@@ -99,9 +98,9 @@ void ActionPowerDialog::OnButtonHelp() {
 
 void ActionPowerDialog::OnOK() {
   if (CheckAndSaveAlias()) {
-    mp_ceAction->SetHibernate(m_ctrlButtonHibernate.GetCheck());
-    mp_ceAction->SetForce(m_ctrlButtonForce.GetCheck());
-    mp_ceAction->SetOperation(m_mfcComboCtrl.GetCurSel());
+    action_->SetHibernate(button_hibernate_.GetCheck());
+    action_->SetForce(button_force_.GetCheck());
+    action_->SetOperation(combo_ctrl_.GetCurSel());
     ActionDialog::OnOK();
   }
 }

@@ -9,7 +9,7 @@ class CButtonST : public CButton {
  public:
 
   CButtonST();
-  virtual ~CButtonST();
+  ~CButtonST() override;
 
  public:
 
@@ -19,12 +19,12 @@ class CButtonST : public CButton {
 
  public:
 
-  virtual void DrawItem(LPDRAWITEMSTRUCT lpDrawItemStruct);
+  void DrawItem(LPDRAWITEMSTRUCT lp_draw_item_struct) override;
   //   virtual BOOL PreTranslateMessage( MSG* pMsg );
 
  protected:
 
-  virtual void PreSubclassWindow();
+  void PreSubclassWindow() override;
   virtual LRESULT DefWindowProc(UINT message, WPARAM wParam, LPARAM lParam);
   //}}AFX_VIRTUAL
 
@@ -33,34 +33,34 @@ class CButtonST : public CButton {
  public:
 
   void DeleteIcon();
-  void SetIcon(int nIconInId);
+  void SetIcon(int n_icon_in_id);
 
  protected:
 
   //{{AFX_MSG( CButtonST )
-  afx_msg void OnCaptureChanged(CWnd* pWnd);
-  afx_msg void OnKillFocus(CWnd* pNewWnd);
-  afx_msg void OnMouseMove(UINT nFlags, CPoint point);
+  afx_msg void OnCaptureChanged(CWnd* window);
+  afx_msg void OnKillFocus(CWnd* new_window);
+  afx_msg void OnMouseMove(UINT flags, CPoint point);
   //}}AFX_MSG
 
   DECLARE_MESSAGE_MAP()
 
  private:
 
-  void DrawTheIcon(CDC* pDC, CString* title, RECT* rcItem, CRect* captionRect, BOOL IsPressed, BOOL IsDisabled);
-  HICON CreateGrayscaleIcon(HICON hIcon);
+  void DrawTheIcon(CDC* device_context, CString* title, RECT* rc_item, CRect* caption_rect, BOOL is_pressed, BOOL is_disabled);
+  HICON CreateGrayscaleIcon(HICON h_icon);
 
-  BOOL m_MouseOnButton;
-  BOOL m_boolIsDefault;
+  BOOL mouse_on_button_;
+  BOOL is_default_;
 
-  HICON m_hIconIn;
-  HICON m_hIconGray;
+  HICON icon_in_;
+  HICON icon_gray_;
   /*    HBITMAP m_hBmpIn;
       HBITMAP m_hBmpGray;*/
 
-  BYTE m_cyIcon;
-  BYTE m_cxIcon;
+  BYTE icon_height_;
+  BYTE icon_width_;
 
-  COLORREF m_crColorBg;
-  COLORREF m_crColorFg;
+  COLORREF color_bg_;
+  COLORREF color_fg_;
 };

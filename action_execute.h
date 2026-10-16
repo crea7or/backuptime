@@ -7,24 +7,24 @@ class ActionExecute : public Action {
  public:
 
   ActionExecute();
-  virtual ~ActionExecute();
+  ~ActionExecute() override;
 
-  LPENTRY GetNewCopy();
+  EntryPointer GetNewCopy() override;
 
-  virtual BOOL StartAction(const Job*);
-  virtual BOOL Edit(DWORD);
+  BOOL StartAction(const Job*) override;
+  BOOL Edit(DWORD) override;
 
   LPCWSTR GetArguments();
   void SetArguments(LPCWSTR);
 
-  virtual bool Save(picojson::object& entryObject);
-  virtual bool Load(picojson::object& entryObject);
+  bool Save(picojson::object& entry_object) override;
+  bool Load(picojson::object& entry_object) override;
 
  protected:
 
   virtual HINSTANCE LaunchProcess();
 
-  std::wstring m_csArguments;
+  std::wstring arguments_;
 };
 
-typedef ActionExecute* LPACTIONEXECUTE;
+using ActionExecutePointer = ActionExecute*;

@@ -10,16 +10,16 @@ class CAboutDlg : public CEDialog {
 
   CAboutDlg();
 
-  CHyperLink m_ctrlWebPage;
-  CHyperLink m_ctrlPurchasePage;
-  CHyperLink m_ctrlSupportEmail;
-  CHyperLink m_ctrlInfoPage;
+  CHyperLink web_page_;
+  CHyperLink purchase_page_;
+  CHyperLink support_email_;
+  CHyperLink info_page_;
 
   // Dialog Data
   //{{AFX_DATA(CAboutDlg)
   enum { IDD = IDD_04_ABOUTBOX };
 
-  CButtonST m_ctrlButtonHelp04;
+  CButtonST help_button_;
   //}}AFX_DATA
 
   // ClassWizard generated virtual function overrides
@@ -27,16 +27,16 @@ class CAboutDlg : public CEDialog {
 
  protected:
 
-  virtual void DoDataExchange(CDataExchange* pDX);  // DDX/DDV support
-                                                    //}}AFX_VIRTUAL
+  void DoDataExchange(CDataExchange* data_exchange) override;  // DDX/DDV support
+                                                               //}}AFX_VIRTUAL
 
   // Implementation
 
  protected:
 
   //{{AFX_MSG(CAboutDlg)
-  virtual BOOL OnInitDialog();
-  afx_msg void OnButtonHelp();
+  BOOL OnInitDialog() override;
+  afx_msg void OnButtonHelp() override;
   //}}AFX_MSG
   DECLARE_MESSAGE_MAP()
 };

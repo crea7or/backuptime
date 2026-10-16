@@ -10,16 +10,16 @@ class MessageDialog : public CEResizeDialog {
 
  public:
 
-  MessageDialog(LPMESSAGE lp_ceMessage, CWnd* pParent = NULL);  // standard constructor
+  MessageDialog(MessagePointer message_entry, CWnd* parent_window = NULL);  // standard constructor
 
   // Dialog Data
   //{{AFX_DATA(MessageDialog)
   enum { IDD = IDD_0B_MESSAGE };
 
-  CButtonST m_ctrlButtonHelp0B;
-  CStatic m_ctrlStaticTime;
-  CStatic m_ctrlStaticText;
-  CStatic m_ctrlStaticIcon;
+  CButtonST button_help0_b_;
+  CStatic static_time_;
+  CStatic static_text_;
+  CStatic static_icon_;
   //}}AFX_DATA
 
 
@@ -29,20 +29,20 @@ class MessageDialog : public CEResizeDialog {
 
  protected:
 
-  virtual void DoDataExchange(CDataExchange* pDX);  // DDX/DDV support
-                                                    //}}AFX_VIRTUAL
+  void DoDataExchange(CDataExchange* data_exchange) override;  // DDX/DDV support
+                                                               //}}AFX_VIRTUAL
 
   // Implementation
 
  protected:
 
-  LPMESSAGE mp_ceMessage;
-  virtual void ReCalculateLayout();
+  MessagePointer message_;
+  void ReCalculateLayout() override;
 
   // Generated message map functions
   //{{AFX_MSG(MessageDialog)
-  virtual BOOL OnInitDialog();
-  afx_msg void OnButtonHelp();
+  BOOL OnInitDialog() override;
+  afx_msg void OnButtonHelp() override;
   //}}AFX_MSG
   DECLARE_MESSAGE_MAP()
 };

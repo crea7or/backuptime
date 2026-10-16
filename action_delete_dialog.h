@@ -9,16 +9,16 @@ class ActionDeleteDialog : public ActionDialog {
 
  public:
 
-  ActionDeleteDialog(LPACTIONDELETE lp_ceAction, CWnd* pParent = NULL);  // standard constructor
+  ActionDeleteDialog(ActionDeletePointer action, CWnd* parent_window = NULL);  // standard constructor
 
   // Dialog Data
   //{{AFX_DATA(ActionDeleteDialog)
   enum { IDD = IDD_18_ACTION_DELETE };
 
-  CEListCtrl m_ctrlListSource;
-  CButtonST m_ctrlButtonHelp18;
-  BOOL m_boolDeleteFolders;
-  BOOL m_boolDeleteReadOnly;
+  CEListCtrl list_source_;
+  CButtonST button_help18_;
+  BOOL delete_folders_;
+  BOOL delete_read_only_;
   //}}AFX_DATA
 
 
@@ -28,29 +28,29 @@ class ActionDeleteDialog : public ActionDialog {
 
  protected:
 
-  virtual void DoDataExchange(CDataExchange* pDX);  // DDX/DDV support
-                                                    //}}AFX_VIRTUAL
+  void DoDataExchange(CDataExchange* data_exchange) override;  // DDX/DDV support
+                                                               //}}AFX_VIRTUAL
 
   // Implementation
 
  protected:
 
-  LPACTIONDELETE mp_ceAction;
+  ActionDeletePointer action_;
   void ChangeSourceSelection();
-  void ReCalculateLayout();
+  void ReCalculateLayout() override;
 
 
   // Generated message map functions
   //{{AFX_MSG(ActionDeleteDialog)
-  virtual void OnOK();
-  virtual BOOL OnInitDialog();
-  afx_msg void OnButtonHelp();
-  afx_msg void OnDblclkListSource(NMHDR* pNMHDR, LRESULT* pResult);
+  void OnOK() override;
+  BOOL OnInitDialog() override;
+  afx_msg void OnButtonHelp() override;
+  afx_msg void OnDblclkListSource(NMHDR* notification, LRESULT* result);
   afx_msg void OnSourceAdd();
   afx_msg void OnSourceEdit();
   afx_msg void OnSourceDelete();
-  afx_msg void OnItemchangedListSource(NMHDR* pNMHDR, LRESULT* pResult);
-  afx_msg void OnRclickListSource(NMHDR* pNMHDR, LRESULT* pResult);
+  afx_msg void OnItemchangedListSource(NMHDR* notification, LRESULT* result);
+  afx_msg void OnRclickListSource(NMHDR* notification, LRESULT* result);
   afx_msg void OnAddSourceCustom();
   //}}AFX_MSG
   DECLARE_MESSAGE_MAP()

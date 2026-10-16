@@ -13,61 +13,61 @@ static char THIS_FILE[] = __FILE__;
 #endif
 
 ActionDelete::ActionDelete() : Action(TYPE_ACTION_DELETE) {
-  m_dword64CopiedFiles = 0;
-  m_dword64NotCopiedFiles = 0;
-  m_dword64CopiedSize = 0;
-  m_boolDeleteFolders = TRUE;
-  m_boolDeleteReadOnly = TRUE;
+  copied_files_ = 0;
+  skipped_files_ = 0;
+  copied_bytes_ = 0;
+  delete_folders_ = TRUE;
+  delete_read_only_ = TRUE;
 }
 
 ActionDelete::~ActionDelete() {
 }
 
-bool ActionDelete::Save(picojson::object& entryObject) {
-  if (!Action::Save(entryObject)) {
+bool ActionDelete::Save(picojson::object& entry_object) {
+  if (!Action::Save(entry_object)) {
     return false;
   }
 
-  entryObject["delete_folders"] = picojson::value(m_boolDeleteFolders ? true : false);
-  entryObject["delete_read_only"] = picojson::value(m_boolDeleteReadOnly ? true : false);
+  entry_object["delete_folders"] = picojson::value(delete_folders_ ? true : false);
+  entry_object["delete_read_only"] = picojson::value(delete_read_only_ ? true : false);
 
-  if (!m_ceSourceFolders.Save(entryObject, "source_folders")) {
-    return false;
-  }
-
-  return true;
-}
-
-bool ActionDelete::Load(picojson::object& entryObject) {
-  if (!Action::Load(entryObject)) {
-    return false;
-  }
-
-  m_boolDeleteFolders = (BOOL)picojson::getBool(entryObject, "delete_folders", false);
-  m_boolDeleteReadOnly = (BOOL)picojson::getBool(entryObject, "delete_read_only", false);
-
-  if (!m_ceSourceFolders.Load(entryObject, "source_folders")) {
+  if (!source_folders_.Save(entry_object, "source_folders")) {
     return false;
   }
 
   return true;
 }
 
-LPENTRY ActionDelete::GetNewCopy() {
-  LPACTIONDELETE entryPtr = new ActionDelete;
-  *entryPtr = *this;
-  return entryPtr;
+bool ActionDelete::Load(picojson::object& entry_object) {
+  if (!Action::Load(entry_object)) {
+    return false;
+  }
+
+  delete_folders_ = (BOOL)picojson::getBool(entry_object, "delete_folders", false);
+  delete_read_only_ = (BOOL)picojson::getBool(entry_object, "delete_read_only", false);
+
+  if (!source_folders_.Load(entry_object, "source_folders")) {
+    return false;
+  }
+
+  return true;
+}
+
+EntryPointer ActionDelete::GetNewCopy() {
+  ActionDeletePointer entry = new ActionDelete;
+  *entry = *this;
+  return entry;
 }
 
 BOOL ActionDelete::StartAction(const Job* job) {
   file_ops::Operation operation(job);
   if (!operation)
     return FALSE;
-  m_dword64CopiedFiles = 0;
-  m_dword64NotCopiedFiles = 0;
-  m_dword64CopiedSize = 0;
+  copied_files_ = 0;
+  skipped_files_ = 0;
+  copied_bytes_ = 0;
   const BOOL success =
-      backup::engine::DeleteFiles(this, NativeFolders(GetSourceFolders()), m_boolDeleteFolders, m_boolDeleteReadOnly) ? TRUE : FALSE;
+      backup::engine::DeleteFiles(this, NativeFolders(GetSourceFolders()), delete_folders_, delete_read_only_) ? TRUE : FALSE;
   if (!success)
     ReportFailure(L"");
   return success && !file_ops::Cancelled();

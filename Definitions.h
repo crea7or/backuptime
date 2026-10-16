@@ -3,112 +3,112 @@
 
 #pragma pack(push, 1)
 
-typedef struct NET_BIT_FLAGS {
-  NET_BIT_FLAGS() {
-    m_unBitFlags.m_dwordBitFlags = 0;
+typedef struct BitFlags {
+  BitFlags() {
+    un_bit_flags.bit_flags = 0;
   }
 
   union {
     struct {
-      BYTE m_byteFlagsOne;
-      BYTE m_byteFlagsTwo;
-      BYTE m_byteFlagsThree;
-      BYTE m_byteFlagsFour;
-    } m_unBitByteFlags;
+      BYTE flags_one;
+      BYTE flags_two;
+      BYTE flags_three;
+      BYTE flags_four;
+    } un_bit_byte_flags;
 
-    DWORD m_dwordBitFlags;
-  } m_unBitFlags;
+    DWORD bit_flags;
+  } un_bit_flags;
 
   // Implementation
 
   // Flags
   DWORD GetFlags() {
-    return m_unBitFlags.m_dwordBitFlags;
+    return un_bit_flags.bit_flags;
   }
 
-  void SetFlags(DWORD l_dwordFlags) {
-    m_unBitFlags.m_dwordBitFlags = l_dwordFlags;
+  void SetFlags(DWORD flags) {
+    un_bit_flags.bit_flags = flags;
   }
 
-  BOOL GetFlag(DWORD l_dwordFlag) {
-    if ((m_unBitFlags.m_dwordBitFlags & l_dwordFlag) > 0) {
+  BOOL GetFlag(DWORD flag) {
+    if ((un_bit_flags.bit_flags & flag) > 0) {
       return TRUE;
     } else {
       return FALSE;
     }
   }
 
-  void SetFlag(DWORD l_dwordFlag, BOOL l_boolSet) {
-    if (l_boolSet) {
-      m_unBitFlags.m_dwordBitFlags |= l_dwordFlag;
+  void SetFlag(DWORD flag, BOOL set) {
+    if (set) {
+      un_bit_flags.bit_flags |= flag;
     } else {
-      m_unBitFlags.m_dwordBitFlags &= ~l_dwordFlag;
+      un_bit_flags.bit_flags &= ~flag;
     }
   }
 
   BYTE GetByteFlags() {
-    return m_unBitFlags.m_unBitByteFlags.m_byteFlagsOne;
+    return un_bit_flags.un_bit_byte_flags.flags_one;
   }
 
-  void SetByteFlags(BYTE l_byteFlag) {
-    m_unBitFlags.m_unBitByteFlags.m_byteFlagsOne = l_byteFlag;
+  void SetByteFlags(BYTE flag) {
+    un_bit_flags.un_bit_byte_flags.flags_one = flag;
   }
 
-  BOOL GetByteFlag(BYTE l_byteFlag) {
-    if ((m_unBitFlags.m_unBitByteFlags.m_byteFlagsOne & l_byteFlag) > 0) {
+  BOOL GetByteFlag(BYTE flag) {
+    if ((un_bit_flags.un_bit_byte_flags.flags_one & flag) > 0) {
       return TRUE;
     } else {
       return FALSE;
     }
   }
 
-  void SetByteFlag(BYTE l_byteFlag, BOOL l_boolSet) {
-    if (l_boolSet) {
-      m_unBitFlags.m_unBitByteFlags.m_byteFlagsOne |= l_byteFlag;
+  void SetByteFlag(BYTE flag, BOOL set) {
+    if (set) {
+      un_bit_flags.un_bit_byte_flags.flags_one |= flag;
     } else {
-      m_unBitFlags.m_unBitByteFlags.m_byteFlagsOne &= ~l_byteFlag;
+      un_bit_flags.un_bit_byte_flags.flags_one &= ~flag;
     }
   }
 
   BYTE GetByteFlagOne() {
-    return m_unBitFlags.m_unBitByteFlags.m_byteFlagsOne;
+    return un_bit_flags.un_bit_byte_flags.flags_one;
   }
 
   BYTE GetByteFlagTwo() {
-    return m_unBitFlags.m_unBitByteFlags.m_byteFlagsTwo;
+    return un_bit_flags.un_bit_byte_flags.flags_two;
   }
 
   BYTE GetByteFlagThree() {
-    return m_unBitFlags.m_unBitByteFlags.m_byteFlagsThree;
+    return un_bit_flags.un_bit_byte_flags.flags_three;
   }
 
   BYTE GetByteFlagFour() {
-    return m_unBitFlags.m_unBitByteFlags.m_byteFlagsFour;
+    return un_bit_flags.un_bit_byte_flags.flags_four;
   }
 
-  void SetByteFlagOne(BYTE l_byteFlagsOne) {
-    m_unBitFlags.m_unBitByteFlags.m_byteFlagsOne = l_byteFlagsOne;
+  void SetByteFlagOne(BYTE flags_one) {
+    un_bit_flags.un_bit_byte_flags.flags_one = flags_one;
   }
 
-  void SetByteFlagTwo(BYTE l_byteFlagsTwo) {
-    m_unBitFlags.m_unBitByteFlags.m_byteFlagsTwo = l_byteFlagsTwo;
+  void SetByteFlagTwo(BYTE flags_two) {
+    un_bit_flags.un_bit_byte_flags.flags_two = flags_two;
   }
 
-  void SetByteFlagThree(BYTE l_byteFlagsThree) {
-    m_unBitFlags.m_unBitByteFlags.m_byteFlagsThree = l_byteFlagsThree;
+  void SetByteFlagThree(BYTE flags_three) {
+    un_bit_flags.un_bit_byte_flags.flags_three = flags_three;
   }
 
-  void SetByteFlagFour(BYTE l_byteFlagsFour) {
-    m_unBitFlags.m_unBitByteFlags.m_byteFlagsFour = l_byteFlagsFour;
+  void SetByteFlagFour(BYTE flags_four) {
+    un_bit_flags.un_bit_byte_flags.flags_four = flags_four;
   }
 
-} NET_BIT_FLAGS, *LPNET_BIT_FLAGS;
+} BitFlags, *BitFlagsPointer;
 
 #pragma pack(pop)
 
 ////////////////////////////
 
-enum enFILTERS_FLAGS {
+enum FilterFlag {
   enFILTERS_FOLDERS = 0x01,
   enFILTERS_HIDDEN = 0x02,
   enFILTERS_SYSTEM = 0x04,

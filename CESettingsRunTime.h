@@ -8,25 +8,25 @@ class CESettingsRunTime : public CESettings {
  public:
 
   CESettingsRunTime();
-  virtual ~CESettingsRunTime();
+  ~CESettingsRunTime() override;
 
-  virtual BOOL SaveSettings();
-  virtual BOOL LoadSettings();
+  BOOL SaveSettings() override;
+  BOOL LoadSettings() override;
 
   // RunTime
-  OSVERSIONINFO m_stOSVersionInfo;
-  BOOL m_boolSystemNT;
-  CFont* mp_cDialogFont;
-  CString m_csAppPath;
-  CString m_csComputerName;
-  CString m_csUserName;
-  CString m_csUserDataFolder;
-  HWND m_hSystemTrayWnd;
-  CString m_csExePath;
-  CString m_csMyDocumentsPath;
-  BOOL m_boolPrivelegiesForShutdown;
-  BOOL m_boolSilentForShutdown;
-  bool client_only = false;
+  OSVERSIONINFO os_version_info_;
+  BOOL system_nt_;
+  CFont* dialog_font_;
+  CString application_path_;
+  CString computer_name_;
+  CString user_name_;
+  CString user_data_folder_;
+  HWND system_tray_wnd_;
+  CString executable_path_;
+  CString my_documents_path_;
+  BOOL shutdown_privilege_available_;
+  BOOL shutdown_in_progress_;
+  bool client_only_ = false;
   // BOOL m_boolWindows8andLater;
 
  protected:

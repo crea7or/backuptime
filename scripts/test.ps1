@@ -38,6 +38,7 @@ if ($focusedSuites.Count -gt 1) {
 $repoPath = Split-Path $PSScriptRoot -Parent
 & (Join-Path $PSScriptRoot 'test-ui-identifiers.ps1')
 & (Join-Path $PSScriptRoot 'check-ui-identifiers.ps1')
+& (Join-Path $PSScriptRoot 'test-language-identifiers.ps1')
 & (Join-Path $PSScriptRoot 'test-resources.ps1')
 & (Join-Path $PSScriptRoot 'check-resources.ps1')
 & (Join-Path $PSScriptRoot 'build.ps1') -Configuration $Configuration -PlatformToolset $PlatformToolset

@@ -11,16 +11,16 @@ class ActionPowerDialog : public ActionDialog {
 
  public:
 
-  ActionPowerDialog(LPACTIONPOWER lp_ceAction, CWnd* pParent = NULL);  // standard constructor
+  ActionPowerDialog(ActionPowerPointer action, CWnd* parent_window = NULL);  // standard constructor
 
   // Dialog Data
   //{{AFX_DATA(ActionPowerDialog)
   enum { IDD = IDD_19_ACTION_POWER };
 
-  CButtonST m_ctrlButtonHelp19;
-  CEAdvButton m_ctrlButtonHibernate;
-  CButton m_ctrlButtonForce;
-  CComboBox m_mfcComboCtrl;
+  CButtonST button_help19_;
+  CEAdvButton button_hibernate_;
+  CButton button_force_;
+  CComboBox combo_ctrl_;
   //}}AFX_DATA
 
 
@@ -30,21 +30,21 @@ class ActionPowerDialog : public ActionDialog {
 
  protected:
 
-  virtual void DoDataExchange(CDataExchange* pDX);  // DDX/DDV support
-                                                    //}}AFX_VIRTUAL
+  void DoDataExchange(CDataExchange* data_exchange) override;  // DDX/DDV support
+                                                               //}}AFX_VIRTUAL
 
   // Implementation
 
  protected:
 
-  LPACTIONPOWER mp_ceAction;
+  ActionPowerPointer action_;
   virtual BOOL HibernationAvailable() const;
 
   // Generated message map functions
   //{{AFX_MSG(ActionPowerDialog)
-  virtual BOOL OnInitDialog();
-  afx_msg void OnButtonHelp();
-  virtual void OnOK();
+  BOOL OnInitDialog() override;
+  afx_msg void OnButtonHelp() override;
+  void OnOK() override;
   //}}AFX_MSG
   DECLARE_MESSAGE_MAP()
 };

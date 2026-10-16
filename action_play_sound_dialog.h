@@ -9,13 +9,13 @@ class ActionPlaySoundDialog : public ActionDialog {
 
  public:
 
-  ActionPlaySoundDialog(LPACTIONPLAYSOUND lp_ceAction, CWnd* pParent = NULL);  // standard constructor
+  ActionPlaySoundDialog(ActionPlaySoundPointer action, CWnd* parent_window = NULL);  // standard constructor
 
   // Dialog Data
   //{{AFX_DATA(ActionPlaySoundDialog)
   enum { IDD = IDD_12_ACTION_PLAYSOUND };
 
-  CButtonST m_ctrlButtonHelp12;
+  CButtonST button_help12_;
   //}}AFX_DATA
 
 
@@ -25,21 +25,21 @@ class ActionPlaySoundDialog : public ActionDialog {
 
  protected:
 
-  virtual void DoDataExchange(CDataExchange* pDX);  // DDX/DDV support
-                                                    //}}AFX_VIRTUAL
+  void DoDataExchange(CDataExchange* data_exchange) override;  // DDX/DDV support
+                                                               //}}AFX_VIRTUAL
 
   // Implementation
 
  protected:
 
-  LPACTIONPLAYSOUND mp_ceAction;
+  ActionPlaySoundPointer action_;
 
   // Generated message map functions
   //{{AFX_MSG(ActionPlaySoundDialog)
   afx_msg void OnBrowse();
-  virtual void OnOK();
-  virtual BOOL OnInitDialog();
-  afx_msg void OnButtonHelp();
+  void OnOK() override;
+  BOOL OnInitDialog() override;
+  afx_msg void OnButtonHelp() override;
   //}}AFX_MSG
   DECLARE_MESSAGE_MAP()
 };

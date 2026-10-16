@@ -9,19 +9,19 @@ class Action7zipDialog : public ActionDialog {
 
  public:
 
-  Action7zipDialog(LPACTION7ZIP lp_ceAction, CWnd* pParent = NULL);  // standard constructor
+  Action7zipDialog(Action7zipPointer action, CWnd* parent_window = NULL);  // standard constructor
 
   // Dialog Data
   //{{AFX_DATA(Action7zipDialog)
   enum { IDD = IDD_16_ACTION_7ZIP };
 
-  CButtonST m_ctrlButtonHelp16;
-  CEListCtrl m_ctrlListSource;
-  CEListCtrl m_ctrlListDestination;
-  CEAdvButton m_ctrlOnlyNewButton;
-  CComboBox m_ctrlComboBoxFullType;
-  BOOL m_boolOnlyNewModified;
-  DWORD m_dwordFullEveryValue;
+  CButtonST button_help16_;
+  CEListCtrl list_source_;
+  CEListCtrl list_destination_;
+  CEAdvButton only_new_button_;
+  CComboBox combo_box_full_type_;
+  BOOL only_new_modified_;
+  DWORD full_every_value_;
   //}}AFX_DATA
 
 
@@ -31,39 +31,39 @@ class Action7zipDialog : public ActionDialog {
 
  protected:
 
-  virtual void DoDataExchange(CDataExchange* pDX);  // DDX/DDV support
-                                                    //}}AFX_VIRTUAL
+  void DoDataExchange(CDataExchange* data_exchange) override;  // DDX/DDV support
+                                                               //}}AFX_VIRTUAL
 
   // Implementation
 
  protected:
 
-  LPACTION7ZIP mp_ceAction;
+  Action7zipPointer action_;
   void ChangeDestinationSelection();
   void ChangeSourceSelection();
   void ShowPreview();
-  void ReCalculateLayout();
+  void ReCalculateLayout() override;
 
   // Generated message map functions
   //{{AFX_MSG(Action7zipDialog)
-  virtual BOOL OnInitDialog();
+  BOOL OnInitDialog() override;
   afx_msg void DestinationAdd();
   afx_msg void SourceAdd();
   afx_msg void SourceFolderEdit();
-  virtual void OnOK();
-  afx_msg void DblClickListSource(NMHDR* pNMHDR, LRESULT* pResult);
-  afx_msg void DblClickListDestination(NMHDR* pNMHDR, LRESULT* pResult);
+  void OnOK() override;
+  afx_msg void DblClickListSource(NMHDR* notification, LRESULT* result);
+  afx_msg void DblClickListDestination(NMHDR* notification, LRESULT* result);
   afx_msg void SourceDelete();
   afx_msg void DestinationDelete();
-  afx_msg void OnButtonHelp();
+  afx_msg void OnButtonHelp() override;
   afx_msg void DestinationAddDynamic();
   afx_msg void DestinationEdit();
   afx_msg void OnChangeZipName();
-  afx_msg void OnChangeDestination(NMHDR* pNMHDR, LRESULT* pResult);
-  afx_msg void OnChangeSource(NMHDR* pNMHDR, LRESULT* pResult);
+  afx_msg void OnChangeDestination(NMHDR* notification, LRESULT* result);
+  afx_msg void OnChangeSource(NMHDR* notification, LRESULT* result);
   afx_msg void OnButtonSourceCustom();
-  afx_msg void OnRclickListSource(NMHDR* pNMHDR, LRESULT* pResult);
-  afx_msg void OnRclickListDestination(NMHDR* pNMHDR, LRESULT* pResult);
+  afx_msg void OnRclickListSource(NMHDR* notification, LRESULT* result);
+  afx_msg void OnRclickListDestination(NMHDR* notification, LRESULT* result);
   //}}AFX_MSG
   DECLARE_MESSAGE_MAP()
 };

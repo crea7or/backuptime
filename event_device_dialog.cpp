@@ -12,56 +12,56 @@
 static char THIS_FILE[] = __FILE__;
 #endif
 
-#define THIS_WND 0x20
 
-DWORD gControls020[] = {0x0200, IDOK, 0x0201, IDCANCEL, 0x0202, IDC_20_STATIC_03, 0x0203, IDC_20_STATIC_04, 0};
+DWORD g_controls020[] = {
+    LNG_COMMON_OK, IDOK, LNG_COMMON_CANCEL, IDCANCEL, LNG_COMMON_ALIAS, IDC_20_STATIC_03, LNG_COMMON_DESCRIPTION, IDC_20_STATIC_04, 0};
 
-DWORD gToolTips020[] = {0xA000, IDC_20_BUTTON_HELP, 0};
+DWORD g_tool_tips020[] = {LNG_TOOLTIP_COMMON_HELP_BUTTON, IDC_20_BUTTON_HELP, 0};
 
-EventDeviceDialog::EventDeviceDialog(LPEVENTDEVICE editEventPtr, CWnd* pParent) : CEDialog(EventDeviceDialog::IDD, pParent) {
-  mp_dwordToolTips = gToolTips020;
-  eventPtr = editEventPtr;
+EventDeviceDialog::EventDeviceDialog(EventDevicePointer edit_event, CWnd* parent_window) : CEDialog(EventDeviceDialog::IDD, parent_window) {
+  tool_tips_ = g_tool_tips020;
+  event_ = edit_event;
   //{{AFX_DATA_INIT( EventDeviceDialog )
   //}}AFX_DATA_INIT
-  eventAlias = eventPtr->GetAlias();
-  eventDescription = eventPtr->GetDescription();
-  oldAlias = eventAlias;
-  deviceNameMask = eventPtr->GetDeviceName();
+  event_alias_ = event_->GetAlias();
+  event_description_ = event_->GetDescription();
+  old_alias_ = event_alias_;
+  device_name_mask_ = event_->GetDeviceName();
 
-  checkNameMask = !deviceNameMask.IsEmpty();
-  checkDeviceConnected = eventPtr->GetStateFilter(DEVICE_STATE::CONNECTED);
-  checkDeviceDisconnected = eventPtr->GetStateFilter(DEVICE_STATE::DISCONNECTED);
+  check_name_mask_ = !device_name_mask_.IsEmpty();
+  check_device_connected_ = event_->GetStateFilter(DeviceState::CONNECTED);
+  check_device_disconnected_ = event_->GetStateFilter(DeviceState::DISCONNECTED);
 }
 
-void EventDeviceDialog::DoDataExchange(CDataExchange* pDX) {
-  CEDialog::DoDataExchange(pDX);
+void EventDeviceDialog::DoDataExchange(CDataExchange* data_exchange) {
+  CEDialog::DoDataExchange(data_exchange);
   //{{AFX_DATA_MAP( EventDeviceDialog )
-  DDX_Control(pDX, IDC_20_BUTTON_HELP, helpButton);
-  DDX_Control(pDX, IDC_20_EDIT_NAME, nameFilterControl);
-  DDX_Text(pDX, IDC_20_EDIT_NAME, deviceNameMask);
-  DDX_Text(pDX, IDC_EDIT_ALIAS, eventAlias);
-  DDX_Text(pDX, IDC_EDIT_DESCRIPTION, eventDescription);
-  DDX_Check(pDX, IDC_20_CHECK_NAME, checkNameMask);
-  DDX_Check(pDX, IDC_20_CHECK_CONNECTED, checkDeviceConnected);
-  DDX_Check(pDX, IDC_20_CHECK_DISCONNECTED, checkDeviceDisconnected);
+  DDX_Control(data_exchange, IDC_20_BUTTON_HELP, help_button_);
+  DDX_Control(data_exchange, IDC_20_EDIT_NAME, name_filter_control_);
+  DDX_Text(data_exchange, IDC_20_EDIT_NAME, device_name_mask_);
+  DDX_Text(data_exchange, IDC_EDIT_ALIAS, event_alias_);
+  DDX_Text(data_exchange, IDC_EDIT_DESCRIPTION, event_description_);
+  DDX_Check(data_exchange, IDC_20_CHECK_NAME, check_name_mask_);
+  DDX_Check(data_exchange, IDC_20_CHECK_CONNECTED, check_device_connected_);
+  DDX_Check(data_exchange, IDC_20_CHECK_DISCONNECTED, check_device_disconnected_);
   //}}AFX_DATA_MAP
 }
 
 BEGIN_MESSAGE_MAP(EventDeviceDialog, CEDialog)
 //{{AFX_MSG_MAP( EventDeviceDialog )
-ON_BN_CLICKED(IDC_20_BUTTON_HELP, OnButtonHelp)
-ON_BN_CLICKED(IDC_20_CHECK_NAME, OnCheckNameFilter)
+ON_BN_CLICKED(IDC_20_BUTTON_HELP, &EventDeviceDialog::OnButtonHelp)
+ON_BN_CLICKED(IDC_20_CHECK_NAME, &EventDeviceDialog::OnCheckNameFilter)
 //}}AFX_MSG_MAP
 END_MESSAGE_MAP()
 
 BOOL EventDeviceDialog::OnInitDialog() {
   CEDialog::OnInitDialog();
 
-  Core()->GetLanguage()->OnInitWindow(this, gControls020);
+  Core()->GetLanguage()->OnInitWindow(this, g_controls020);
 
   OnCheckNameFilter();
 
-  helpButton.SetIcon(IDI_ICON_HELP_SMALL);
+  help_button_.SetIcon(IDI_ICON_HELP_SMALL);
 
   return TRUE;
 }
@@ -74,32 +74,32 @@ void EventDeviceDialog::OnOK() {
   if (!UpdateData())
     return;
 
-  if (oldAlias != eventAlias && eventAlias.IsEmpty()) {
-    if (deviceNameMask.IsEmpty()) {
-      eventAlias = L"Device detector";
+  if (old_alias_ != event_alias_ && event_alias_.IsEmpty()) {
+    if (device_name_mask_.IsEmpty()) {
+      event_alias_ = L"Device detector";
     } else {
-      eventAlias = deviceNameMask;
+      event_alias_ = device_name_mask_;
     }
   }
-  eventPtr->SetAlias(eventAlias);
-  eventPtr->SetDescription(eventDescription);
+  event_->SetAlias(event_alias_);
+  event_->SetDescription(event_description_);
 
-  if (checkNameMask) {
-    eventPtr->SetDeviceName(deviceNameMask);
+  if (check_name_mask_) {
+    event_->SetDeviceName(device_name_mask_);
   } else {
-    eventPtr->SetDeviceName(L"");
+    event_->SetDeviceName(L"");
   }
 
   // flags always set/reset no need to clear
-  eventPtr->SetStateFilter(DEVICE_STATE::CONNECTED, checkDeviceConnected);
-  eventPtr->SetStateFilter(DEVICE_STATE::DISCONNECTED, checkDeviceDisconnected);
+  event_->SetStateFilter(DeviceState::CONNECTED, check_device_connected_);
+  event_->SetStateFilter(DeviceState::DISCONNECTED, check_device_disconnected_);
 
   CEDialog::OnOK();
 }
 
 void EventDeviceDialog::OnCheckNameFilter() {
   UpdateData();
-  nameFilterControl.EnableWindow(checkNameMask);
+  name_filter_control_.EnableWindow(check_name_mask_);
 }
 
 void EventDeviceDialog::OnButtonHelp() {

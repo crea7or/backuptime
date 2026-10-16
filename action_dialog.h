@@ -5,21 +5,21 @@
 #include "action.h"
 #include "resource.h"
 
-enum ACTION_DLG_FLAG { CLEAN_USE = 0, DO_NOT_USE_INFO = 1 };
+enum ActionDialogFlags { CLEAN_USE = 0, DO_NOT_USE_INFO = 1 };
 
 class ActionDialog : public CEResizeDialog {
   // Construction
 
  public:
 
-  ActionDialog(ACTION_DLG_FLAG l_enFlags, LPACTION lp_ceAction, UINT l_uintDlgID, CWnd* pParent = NULL);  // standard constructor
+  ActionDialog(ActionDialogFlags flags, ActionPointer action, UINT dialog_id, CWnd* parent_window = NULL);  // standard constructor
 
   // Dialog Data
   //{{AFX_DATA( ActionDialog )
   // NOTE: the ClassWizard will add data members here
-  CString m_csAlias;
-  CString m_csDescription;
-  CString m_csInfo;
+  CString alias_;
+  CString description_;
+  CString info_;
   //}}AFX_DATA
 
 
@@ -29,18 +29,18 @@ class ActionDialog : public CEResizeDialog {
 
  protected:
 
-  virtual void DoDataExchange(CDataExchange* pDX);  // DDX/DDV support
-                                                    //}}AFX_VIRTUAL
+  void DoDataExchange(CDataExchange* data_exchange) override;  // DDX/DDV support
+                                                               //}}AFX_VIRTUAL
 
   // Implementation
 
  protected:
 
-  void ReCalculateLayout() {};
+  void ReCalculateLayout() override {};
 
-  LPACTION mp_ceSmplAction;
+  ActionPointer action_;
   BOOL CheckAndSaveAlias();
-  ACTION_DLG_FLAG m_enFlags;
+  ActionDialogFlags flags_;
 
   // Generated message map functions
   //{{AFX_MSG( ActionDialog )

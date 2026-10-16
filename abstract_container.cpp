@@ -13,15 +13,15 @@ static char THIS_FILE[] = __FILE__;
 #endif
 
 AbstractContainer::AbstractContainer() {
-  m_boolUserAccess = TRUE;
-  m_boolTwoColumns = FALSE;
+  user_access_ = TRUE;
+  two_columns_ = FALSE;
 }
 
 AbstractContainer::~AbstractContainer() {
 }
 
-AbstractContainer::AbstractContainer(const AbstractContainer& l_ceAbstractContainer) {
-  *this = l_ceAbstractContainer;
+AbstractContainer::AbstractContainer(const AbstractContainer& abstract_container) {
+  *this = abstract_container;
 }
 
 AbstractContainer& AbstractContainer::operator=(const AbstractContainer& other) {
@@ -29,62 +29,62 @@ AbstractContainer& AbstractContainer::operator=(const AbstractContainer& other) 
     return *this;
   }
   std::vector<std::unique_ptr<Entry>> copies;
-  copies.reserve(other.entries.size());
-  for (const auto& entry : other.entries) {
+  copies.reserve(other.entries_.size());
+  for (const auto& entry : other.entries_) {
     copies.push_back(std::unique_ptr<Entry>(entry->GetNewCopy()));
   }
-  entries.swap(copies);
+  entries_.swap(copies);
   entry_iterator_ = 0;
-  m_boolUserAccess = other.m_boolUserAccess;
-  m_boolTwoColumns = other.m_boolTwoColumns;
+  user_access_ = other.user_access_;
+  two_columns_ = other.two_columns_;
   return *this;
 }
 
-BOOL AbstractContainer::DeleteEntry(const LPENTRY entryPtr) {
-  BOOL l_boolReturn = FALSE;
-  int cnt = SearchBy(entryPtr);
-  CString l_csLogText, l_csText;
+BOOL AbstractContainer::DeleteEntry(const EntryPointer entry) {
+  BOOL success = FALSE;
+  int cnt = SearchBy(entry);
+  CString log_text, text;
   if (cnt != -1) {
-    Core()->GetLanguage()->GetString(0x00, 0x02, &l_csText);
-    l_csLogText.Format(l_csText, entryPtr->GetItemName(), entryPtr->GetAlias());
+    Core()->GetLanguage()->GetString(LNG_MESSAGE_SUCCESSFULLY_DELETED, &text);
+    log_text.Format(text, entry->GetItemName(), entry->GetAlias());
 
-    entries.erase(entries.begin() + cnt);
+    entries_.erase(entries_.begin() + cnt);
 
-    Core()->GetMessages()->AddMessage(l_csLogText, MICON_INFO);
-    l_boolReturn = TRUE;
+    Core()->GetMessages()->AddMessage(log_text, MICON_INFO);
+    success = TRUE;
   }
-  return l_boolReturn;
+  return success;
 }
 
-int AbstractContainer::SearchBy(const LPENTRY entryPtr) {
-  int l_intResult = -1;
-  int l_intSize = GetEntriesCount();
-  for (int cnt = 0; cnt < l_intSize; cnt++) {
-    if (entries[cnt].get() == entryPtr) {
-      l_intResult = cnt;
+int AbstractContainer::SearchBy(const EntryPointer entry) {
+  int result = -1;
+  int size = GetEntriesCount();
+  for (int cnt = 0; cnt < size; cnt++) {
+    if (entries_[cnt].get() == entry) {
+      result = cnt;
       break;
     }
   }
-  return l_intResult;
+  return result;
 }
 
-int AbstractContainer::SearchBy(LPCWSTR lp_strAlias) {
-  int l_intSize = GetEntriesCount();
-  for (int cnt = 0; cnt < l_intSize; cnt++) {
-    if (entries[cnt]->CompareAlias(lp_strAlias)) {
+int AbstractContainer::SearchBy(LPCWSTR alias) {
+  int size = GetEntriesCount();
+  for (int cnt = 0; cnt < size; cnt++) {
+    if (entries_[cnt]->CompareAlias(alias)) {
       return cnt;
     }
   }
   return -1;
 }
 
-LPENTRY AbstractContainer::GetByAlias(LPCWSTR lp_strAlias) {
-  LPENTRY entryPtr;
-  int l_intSize = GetEntriesCount();
-  for (int cnt = 0; cnt < l_intSize; cnt++) {
-    entryPtr = entries[cnt].get();
-    if (entryPtr->CompareAlias(lp_strAlias)) {
-      return entryPtr;
+EntryPointer AbstractContainer::GetByAlias(LPCWSTR alias) {
+  EntryPointer entry;
+  int size = GetEntriesCount();
+  for (int cnt = 0; cnt < size; cnt++) {
+    entry = entries_[cnt].get();
+    if (entry->CompareAlias(alias)) {
+      return entry;
     }
   }
   return NULL;
@@ -110,43 +110,43 @@ bool AbstractContainer::Load(picojson::object& container_object, const LPSTR nam
       return false;
     }
     picojson::object object = type == TYPE_MESSAGE ? input : definition.Save();
-    std::unique_ptr<Entry> entry(GetNew(static_cast<TYPE_ENTRY>(type)));
+    std::unique_ptr<Entry> entry(GetNew(static_cast<EntryType>(type)));
     if (!entry || !entry->Load(object)) {
       return false;
     }
     loaded.push_back(std::move(entry));
   }
-  entries.swap(loaded);
+  entries_.swap(loaded);
   entry_iterator_ = 0;
   return true;
 }
 
 bool AbstractContainer::Save(picojson::object& container_object, const LPSTR name) {
-  picojson::array jsonArray;
-  for (const auto& entry : entries) {
-    picojson::object entryObject;
-    entryObject["type"] = picojson::value(static_cast<int64_t>(entry->GetType()));
-    if (!entry->Save(entryObject)) {
+  picojson::array json_array;
+  for (const auto& entry : entries_) {
+    picojson::object entry_object;
+    entry_object["type"] = picojson::value(static_cast<int64_t>(entry->GetType()));
+    if (!entry->Save(entry_object)) {
       return false;
     }
     if (entry->GetType() != TYPE_MESSAGE) {
       backup::domain::Definition definition;
-      if (!backup::domain::Definition::Load(entryObject, &definition)) {
+      if (!backup::domain::Definition::Load(entry_object, &definition)) {
         return false;
       }
-      entryObject = definition.Save();
+      entry_object = definition.Save();
     }
-    jsonArray.push_back(picojson::value(entryObject));
+    json_array.push_back(picojson::value(entry_object));
   }
 
-  container_object[name].set<picojson::value::array>(jsonArray);
+  container_object[name].set<picojson::value::array>(json_array);
 
   return true;
 }
 
-BOOL AbstractContainer::IsValid(AbstractContainer* containerPtr) {
+BOOL AbstractContainer::IsValid(AbstractContainer* container) {
   BOOL result = FALSE;
-  if (dynamic_cast<LPABSTRACTCONTAINER>(containerPtr) != NULL) {
+  if (dynamic_cast<AbstractContainerPointer>(container) != NULL) {
     result = TRUE;
   }
   return result;

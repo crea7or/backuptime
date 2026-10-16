@@ -9,21 +9,21 @@ class Filter : public Entry {
  public:
 
   Filter();
-  virtual ~Filter();
+  ~Filter() override;
 
-  Filter& operator=(const Filter& l_ceListEntry);
-  Filter(const Filter& l_ceListEntry);
+  Filter& operator=(const Filter& list_entry);
+  Filter(const Filter& list_entry);
 
-  LPENTRY GetNewCopy();
-  BOOL Edit(DWORD = 0);
+  EntryPointer GetNewCopy() override;
+  BOOL Edit(DWORD = 0) override;
 
-  virtual BOOL GetListDispInfo(LVITEM* listItemPtr);
-  virtual int GetImage();
-  BOOL Match(LPCWSTR lp_strFilename);
-  BOOL CheckExtension(LPCWSTR lp_strExt);
+  BOOL GetListDispInfo(LVITEM* list_item) override;
+  int GetImage() override;
+  BOOL Match(LPCWSTR filename);
+  BOOL CheckExtension(LPCWSTR ext);
 
   // load not required
-  virtual bool Save(picojson::object& entryObject);
+  bool Save(picojson::object& entry_object) override;
 };
 
-typedef Filter* LPFILTER;
+using FilterPointer = Filter*;

@@ -10,33 +10,33 @@ class MessagesContainer : public AbstractContainer {
  public:
 
   MessagesContainer();
-  virtual ~MessagesContainer();
+  ~MessagesContainer() override;
 
-  void AddMessage(LPCWSTR lp_strMessage, const TYPE_MESSAGE_ICON entryType = MICON_INFO);
-  void AddListCtrlColumns(CEListCtrl* listCtrlPtr, const BOOL twoColumns = TRUE);
-  virtual void SetColumnsWidth(LPELISTCTRL, int = 0);
-  virtual LPENTRY GetNew(const TYPE_ENTRY);
+  void AddMessage(LPCWSTR message_text, const MessageIconType entry_type = MICON_INFO);
+  void AddListCtrlColumns(CEListCtrl* list_ctrl, const BOOL two_columns = TRUE) override;
+  void SetColumnsWidth(CEListCtrlPointer, int = 0) override;
+  EntryPointer GetNew(const EntryType) override;
 
   std::recursive_mutex* GetCriticalSection() {
     return &mutex_;
   }
 
-  void CleanUp(const LPELISTCTRL);
-  void AutoAdd(const LPELISTCTRL lp_mfcList);
+  void CleanUp(const CEListCtrlPointer);
+  void AutoAdd(const CEListCtrlPointer list);
 
-  BOOL MessagesContainer::IsUpdated() {
-    return m_boolUpdated;
+  BOOL IsUpdated() {
+    return updated_;
   }
 
-  void MessagesContainer::ResetUpdated() {
-    m_boolUpdated = FALSE;
+  void ResetUpdated() {
+    updated_ = FALSE;
   }
 
  protected:
 
-  BOOL m_boolUpdated;
-  int m_intLastIndex;
+  BOOL updated_;
+  int last_index_;
   std::recursive_mutex mutex_;
 };
 
-typedef MessagesContainer* LPMESSAGESCONTAINER;
+using MessagesContainerPointer = MessagesContainer*;

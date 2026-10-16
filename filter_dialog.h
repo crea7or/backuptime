@@ -10,17 +10,17 @@ class FilterDialog : public CEDialog {
 
  public:
 
-  FilterDialog(LPFILTER lp_ceFilter, CWnd* pParent = NULL);  // standard constructor
+  FilterDialog(FilterPointer filter, CWnd* parent_window = NULL);  // standard constructor
 
   // Dialog Data
   //{{AFX_DATA(CEFilterDlg)
   enum { IDD = IDD_0A_FILTER };
 
-  CButtonST m_ctrlButtonHelp0A;
-  CString m_csMask;
+  CButtonST button_help0_a_;
+  CString mask_;
   //}}AFX_DATA
 
-  LPFILTER mp_ceFilter;
+  FilterPointer filter_;
 
   // Overrides
   // ClassWizard generated virtual function overrides
@@ -28,8 +28,8 @@ class FilterDialog : public CEDialog {
 
  protected:
 
-  virtual void DoDataExchange(CDataExchange* pDX);  // DDX/DDV support
-                                                    //}}AFX_VIRTUAL
+  void DoDataExchange(CDataExchange* data_exchange) override;  // DDX/DDV support
+                                                               //}}AFX_VIRTUAL
 
   // Implementation
 
@@ -37,10 +37,10 @@ class FilterDialog : public CEDialog {
 
   // Generated message map functions
   //{{AFX_MSG(CEFilterDlg)
-  virtual void OnOK();
-  virtual void OnCancel();
-  virtual BOOL OnInitDialog();
-  afx_msg void OnButtonHelp();
+  void OnOK() override;
+  void OnCancel() override;
+  BOOL OnInitDialog() override;
+  afx_msg void OnButtonHelp() override;
   //}}AFX_MSG
   DECLARE_MESSAGE_MAP()
 };

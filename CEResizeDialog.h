@@ -8,7 +8,7 @@ class CEResizeDialog : public CEDialog {
 
  public:
 
-  CEResizeDialog(UINT l_uintDlgID, CWnd* pParent = NULL);  // standard constructor
+  CEResizeDialog(UINT dialog_id, CWnd* parent_window = NULL);  // standard constructor
 
   // Dialog Data
   //{{AFX_DATA(CEResizeDialog)
@@ -22,44 +22,44 @@ class CEResizeDialog : public CEDialog {
 
  protected:
 
-  virtual void DoDataExchange(CDataExchange* pDX);  // DDX/DDV support
-                                                    //}}AFX_VIRTUAL
+  void DoDataExchange(CDataExchange* data_exchange) override;  // DDX/DDV support
+                                                               //}}AFX_VIRTUAL
 
   // Implementation
 
  protected:
 
-  void SetWindowSettingsStructure(WINDOW_SETTINGS* lp_stWindowSettings) {
-    mp_stWindowSettings = lp_stWindowSettings;
+  void SetWindowSettingsStructure(WindowPlacement* window_settings) {
+    window_settings_ = window_settings;
   };
 
-  WINDOW_SETTINGS* mp_stWindowSettings;
+  WindowPlacement* window_settings_;
 
   void SetWindowRectangle();
-  void GetNewOffset(int& l_intDx, int& l_intDy);
-  CWnd* GetAddControl(UINT l_uintID, CRect*);
-  void MoveSizeControl(UINT l_uintID, int l_intDx, int l_intDy, int l_intDxW, int l_intDyH);
-  void MoveSizeWidth(UINT l_uintID, int l_intDxW);
-  void MoveSizeTop(UINT l_uintID, int l_intDy);
-  void MoveSizeLeft(UINT l_uintID, int l_intDx);
-  void MoveSizeTopWidth(UINT l_uintID, int l_intDy, int l_intDxW);
-  void MoveSizePos(UINT l_uintID, int l_intDx, int l_intDy);
-  void MoveSizeSize(UINT l_uintID, int l_intDx, int l_intDy);
+  void GetNewOffset(int& horizontal_offset, int& vertical_offset);
+  CWnd* GetAddControl(UINT control_id, CRect*);
+  void MoveSizeControl(UINT control_id, int horizontal_offset, int vertical_offset, int width_change, int height_change);
+  void MoveSizeWidth(UINT control_id, int width_change);
+  void MoveSizeTop(UINT control_id, int vertical_offset);
+  void MoveSizeLeft(UINT control_id, int horizontal_offset);
+  void MoveSizeTopWidth(UINT control_id, int vertical_offset, int width_change);
+  void MoveSizePos(UINT control_id, int horizontal_offset, int vertical_offset);
+  void MoveSizeSize(UINT control_id, int horizontal_offset, int vertical_offset);
 
   void InvalidateAllControls();
 
   void CleanWnds() {
-    m_caWnds.clear();
+    wnds_.clear();
   };
 
-  std::vector<CWnd*> m_caWnds;
+  std::vector<CWnd*> wnds_;
 
   // Generated message map functions
   //{{AFX_MSG(CEResizeDialog)
-  virtual BOOL OnInitDialog();
-  virtual void OnOK();
-  virtual void OnCancel();
-  afx_msg void OnSize(UINT nType, int cx, int cy);
+  BOOL OnInitDialog() override;
+  void OnOK() override;
+  void OnCancel() override;
+  afx_msg void OnSize(UINT n_type, int cx, int cy);
   afx_msg void OnClose();
   //}}AFX_MSG
   DECLARE_MESSAGE_MAP()

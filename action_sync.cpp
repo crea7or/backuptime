@@ -15,10 +15,10 @@
 #include "item_root.h"
 
 ActionSync::ActionSync() {
-  type = TYPE_ACTION_SYNC;
-  Core()->GetLanguage()->GetString(0x80, 0x33, &alias);
-  Core()->GetLanguage()->GetString(0x80, 0x34, &description);
-  itemName = alias;
+  type_ = TYPE_ACTION_SYNC;
+  Core()->GetLanguage()->GetString(LNG_ENTRY_NAMES_SYNC_FILES, &alias_);
+  Core()->GetLanguage()->GetString(LNG_ENTRY_NAMES_ONE_WAY_SYNCHRONIZATION_FROM_ONE_SOURCE_FOLDER_TO_ONE, &description_);
+  item_name_ = alias_;
   SetOptionOnlyNewAndModified(TRUE);
 }
 
@@ -27,12 +27,12 @@ ActionSync::ActionSync(const ActionSync& other) : ActionSync() {
 }
 
 bool ActionSync::HasSingleFolderPair() const {
-  return m_ceSourceFolders.GetEntriesCount() == 1 && m_ceDestinationFolders.GetEntriesCount() == 1 &&
-         dynamic_cast<const FilesFolder*>(m_ceSourceFolders.GetEntry(0)) &&
-         dynamic_cast<const FilesFolder*>(m_ceDestinationFolders.GetEntry(0));
+  return source_folders_.GetEntriesCount() == 1 && destination_folders_.GetEntriesCount() == 1 &&
+         dynamic_cast<const FilesFolder*>(source_folders_.GetEntry(0)) &&
+         dynamic_cast<const FilesFolder*>(destination_folders_.GetEntry(0));
 }
 
-LPENTRY ActionSync::GetNewCopy() {
+EntryPointer ActionSync::GetNewCopy() {
   return new ActionSync(*this);
 }
 

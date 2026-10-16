@@ -12,37 +12,37 @@ ItemsContainer::~ItemsContainer() {
 }
 
 DWORD64 ItemsContainer::GetFilesSize() {
-  DWORD64 l_dword64Size = 0;
-  int l_intCount = GetSize();
-  for (int cnt = 0; cnt < l_intCount; cnt++) {
-    l_dword64Size += root_folders_[cnt]->GetSize();
+  DWORD64 size = 0;
+  int count = GetSize();
+  for (int cnt = 0; cnt < count; cnt++) {
+    size += root_folders_[cnt]->GetSize();
   }
-  return l_dword64Size;
+  return size;
 }
 
 DWORD64 ItemsContainer::GetMostHighSize() {
-  DWORD64 l_dword64Size = 0;
-  int l_intCount = GetSize();
-  for (int cnt = 0; cnt < l_intCount; cnt++) {
-    root_folders_[cnt]->GetMostHighSize(&l_dword64Size);
+  DWORD64 size = 0;
+  int count = GetSize();
+  for (int cnt = 0; cnt < count; cnt++) {
+    root_folders_[cnt]->GetMostHighSize(&size);
   }
-  return l_dword64Size;
+  return size;
 }
 
-DWORD64 ItemsContainer::GetTypesCount(const TYPE_ITEM entryType) {
-  DWORD64 l_dword64Count = 0;
-  int l_intCount = GetSize();
-  for (int cnt = 0; cnt < l_intCount; cnt++) {
-    l_dword64Count += root_folders_[cnt]->GetTypesCount(entryType);
+DWORD64 ItemsContainer::GetTypesCount(const ItemType entry_type) {
+  DWORD64 count_output = 0;
+  int count = GetSize();
+  for (int cnt = 0; cnt < count; cnt++) {
+    count_output += root_folders_[cnt]->GetTypesCount(entry_type);
   }
-  return l_dword64Count;
+  return count_output;
 }
 
-BOOL ItemsContainer::AddFolder(backup::engine::FolderSource* lp_ceFolder, BOOL l_boolEnum) {
+BOOL ItemsContainer::AddFolder(backup::engine::FolderSource* folder, BOOL enumerate) {
   std::unique_ptr<ItemRoot> item(new ItemRoot);
-  ItemRoot* itemRootPtr = item.get();
+  ItemRoot* item_root = item.get();
   root_folders_.push_back(std::move(item));
-  return itemRootPtr->SetUp(lp_ceFolder, l_boolEnum);
+  return item_root->SetUp(folder, enumerate);
 }
 
 BOOL ItemsContainer::ValidateDestinations(ItemsContainer* targets) {

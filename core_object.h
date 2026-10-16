@@ -35,30 +35,30 @@ class CoreObject {
     return client_only_;
   }
 
-  LPLANGUAGESCONTAINER GetLanguage() {
-    return &m_ceLanguagesContainer;
+  LanguagesContainerPointer GetLanguage() {
+    return &languages_container_;
   };
 
-  LPACTIONSCONTAINER GetActions() {
+  ActionsContainerPointer GetActions() {
     return actions_.get();
   };
 
-  LPEVENTSCONTAINER GetEvents() {
+  EventsContainerPointer GetEvents() {
     return events_.get();
   };
 
-  LPSCHEDULESCONTAINER GetSchedules() {
+  SchedulesContainerPointer GetSchedules() {
     return schedules_.get();
   };
 
-  LPMESSAGESCONTAINER GetMessages() {
+  MessagesContainerPointer GetMessages() {
     return messages_.get();
   };
 
-  BOOL SerializeContainer(LPCWSTR lp_strFilename, LPABSTRACTCONTAINER containerPtr, BOOL l_boolStore = TRUE);
+  BOOL SerializeContainer(LPCWSTR filename, AbstractContainerPointer container, BOOL store = TRUE);
 
-  LPIMAGES GetImages() {
-    return &m_ceImages;
+  ImagesPointer GetImages() {
+    return &images_;
   };
 
   HICON GetMainIcon() {
@@ -66,27 +66,27 @@ class CoreObject {
   };
 
   CESettingsRunTime* GetRunTimeSet() {
-    return &m_ceSettingsRunTime;
+    return &runtime_settings_;
   };
 
   CESettingsInterface* GetInterfaceSet() {
-    return &m_ceSettingsInterface;
+    return &interface_settings_;
   };
 
   CESettingsSystem* GetSystemSet() {
-    return &m_ceSettingsSystem;
+    return &system_settings_;
   };
 
   CESettingsWindows* GetWindowsSet() {
-    return &m_ceSettingsWindows;
+    return &window_settings_;
   };
 
   int GetActiveWorksCount() {
-    return jobsContainer.GetSize();
+    return jobs_.GetSize();
   };
 
-  LPJOBSCONTAINER GetJobs() {
-    return &jobsContainer;
+  JobsContainerPointer GetJobs() {
+    return &jobs_;
   };
 
  protected:
@@ -103,23 +103,23 @@ class CoreObject {
   virtual void OnPersistenceCheckpoint(file_ops::Checkpoint, const std::wstring&) {
   }
 
-  CESettingsWindows m_ceSettingsWindows;
-  CESettingsRunTime m_ceSettingsRunTime;
-  CESettingsInterface m_ceSettingsInterface;
-  CESettingsSystem m_ceSettingsSystem;
+  CESettingsWindows window_settings_;
+  CESettingsRunTime runtime_settings_;
+  CESettingsInterface interface_settings_;
+  CESettingsSystem system_settings_;
 
-  Images m_ceImages;
-  LanguagesContainer m_ceLanguagesContainer;
+  Images images_;
+  LanguagesContainer languages_container_;
 
   std::unique_ptr<SchedulesContainer> schedules_;
   std::unique_ptr<ActionsContainer> actions_;
   std::unique_ptr<EventsContainer> events_;
   std::unique_ptr<MessagesContainer> messages_;
 
-  JobsContainer jobsContainer;
+  JobsContainer jobs_;
   std::mutex persistence_mutex_;
   std::set<std::wstring> failed_load_paths_;
   bool client_only_ = false;
 };
 
-typedef CoreObject* LPCORE;
+using CoreObjectPointer = CoreObject*;

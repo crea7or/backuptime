@@ -37,9 +37,9 @@ std::wstring DirectoryKey(const std::wstring& path) {
 }
 }  // namespace
 
-ItemRoot::ItemRoot(backup::engine::FolderSource* lp_ceOwnerFolder) : ItemFolder(NULL) {
-  mp_ceOwnerFolder = lp_ceOwnerFolder;
-  m_enType = TYPE_ITEM_ROOT;
+ItemRoot::ItemRoot(backup::engine::FolderSource* owner_folder) : ItemFolder(NULL) {
+  owner_folder_ = owner_folder;
+  type_ = TYPE_ITEM_ROOT;
 }
 
 ItemRoot::~ItemRoot() {
@@ -138,7 +138,7 @@ BOOL ItemRoot::SetUp(backup::engine::FolderSource* folder, BOOL enumerate) {
   locked_directories_.clear();
   ready_ = FALSE;
   selected_path_.clear();
-  mp_ceOwnerFolder = folder;
+  owner_folder_ = folder;
   std::wstring path;
   if (!folder || !AbsolutePath(folder->Path(), &path)) {
     return FALSE;
@@ -185,44 +185,44 @@ BOOL ItemRoot::SetUp(backup::engine::FolderSource* folder, BOOL enumerate) {
 }
 
 DWORD64 ItemRoot::GetSize() {
-  DWORD64 l_dword64Size = 0;
-  size_t l_intCount = items_.size();
-  for (size_t cnt = 0; cnt < l_intCount; cnt++) {
-    l_dword64Size += items_[cnt]->GetSize();
+  DWORD64 size = 0;
+  size_t count = items_.size();
+  for (size_t cnt = 0; cnt < count; cnt++) {
+    size += items_[cnt]->GetSize();
   }
-  return l_dword64Size;
+  return size;
 }
 
-DWORD64 ItemRoot::GetTypesCount(const TYPE_ITEM entryType) {
-  DWORD64 l_dword64Count = 0;
-  size_t l_intCount = items_.size();
-  for (size_t cnt = 0; cnt < l_intCount; cnt++) {
-    if (items_[cnt]->GetType() == entryType) {
-      l_dword64Count++;
+DWORD64 ItemRoot::GetTypesCount(const ItemType entry_type) {
+  DWORD64 count_output = 0;
+  size_t count = items_.size();
+  for (size_t cnt = 0; cnt < count; cnt++) {
+    if (items_[cnt]->GetType() == entry_type) {
+      count_output++;
     }
   }
-  return l_dword64Count;
+  return count_output;
 }
 
-BOOL ItemRoot::RemoveItemsLocaly(const TYPE_ITEM entryType, BOOL l_boolRemoveReadOnly, backup::engine::Transfer* lp_ceActionDelete) {
+BOOL ItemRoot::RemoveItemsLocaly(const ItemType entry_type, BOOL remove_read_only, backup::engine::Transfer* action_delete) {
   if (!ready_) {
     return FALSE;
   }
   BOOL result = TRUE;
-  size_t l_intCount = items_.size();
-  while (l_intCount > 0) {
-    l_intCount--;
-    if (items_[l_intCount]->GetType() == entryType) {
+  size_t count = items_.size();
+  while (count > 0) {
+    count--;
+    if (items_[count]->GetType() == entry_type) {
       std::wstring path;
-      items_[l_intCount]->GetPath(&path);
-      lp_ceActionDelete->OnFileCheckpoint(file_ops::Checkpoint::before_delete, path.c_str());
-      if (entryType == TYPE_ITEM_FOLDER) {
+      items_[count]->GetPath(&path);
+      action_delete->OnFileCheckpoint(file_ops::Checkpoint::before_delete, path.c_str());
+      if (entry_type == TYPE_ITEM_FOLDER) {
         // Parent handles remain held. Removing a replaced final junction removes
         // the link itself; no further traversal occurs after releasing this leaf.
         UnlockDirectory(path.c_str());
-        lp_ceActionDelete->OnFileCheckpoint(file_ops::Checkpoint::directory_unlocked, path.c_str());
+        action_delete->OnFileCheckpoint(file_ops::Checkpoint::directory_unlocked, path.c_str());
       }
-      if (!items_[l_intCount]->RemoveLocaly(l_boolRemoveReadOnly, lp_ceActionDelete)) {
+      if (!items_[count]->RemoveLocaly(remove_read_only, action_delete)) {
         return FALSE;
       }
     }
@@ -231,18 +231,18 @@ BOOL ItemRoot::RemoveItemsLocaly(const TYPE_ITEM entryType, BOOL l_boolRemoveRea
 }
 
 backup::engine::SelectionFilter* ItemRoot::GetFilters() {
-  backup::engine::SelectionFilter* l_ceFiltersContainer = NULL;
+  backup::engine::SelectionFilter* filters_container = NULL;
   if (GetOwner() != NULL) {
-    l_ceFiltersContainer = GetOwner()->Filter();
+    filters_container = GetOwner()->Filter();
   }
-  return l_ceFiltersContainer;
+  return filters_container;
 }
 
-void ItemRoot::GetMostHighSize(DWORD64* lp_dword64size) {
-  size_t l_intCount = items_.size();
-  for (size_t cnt = 0; cnt < l_intCount; cnt++) {
-    if (items_[cnt]->GetSize() > *lp_dword64size) {
-      *lp_dword64size = items_[cnt]->GetSize();
+void ItemRoot::GetMostHighSize(DWORD64* size_output) {
+  size_t count = items_.size();
+  for (size_t cnt = 0; cnt < count; cnt++) {
+    if (items_[cnt]->GetSize() > *size_output) {
+      *size_output = items_[cnt]->GetSize();
     }
   }
 }
@@ -253,7 +253,7 @@ BOOL ItemRoot::CreateLocaly(LPCWSTR folder_name_ptr) {
   }
   BOOL result = TRUE;
   if (folder_name_ptr == NULL) {
-    folder_name_ptr = m_csName.c_str();
+    folder_name_ptr = name_.c_str();
   }
   if (!backup::engine::IsDrive(folder_name_ptr)) {
     result = file_ops::EnsureDirectory(folder_name_ptr, this) ? TRUE : FALSE;
@@ -264,32 +264,32 @@ BOOL ItemRoot::CreateLocaly(LPCWSTR folder_name_ptr) {
   return result;
 }
 
-BOOL ItemRoot::ActionCopy(ItemRoot* itemRootPtr, backup::engine::Transfer* lp_ceAction) {
+BOOL ItemRoot::ActionCopy(ItemRoot* item_root, backup::engine::Transfer* action) {
   if (!ready_) {
     return FALSE;
   }
   BOOL result = TRUE;
-  size_t l_intCount = items_.size();
-  for (size_t cnt = 0; cnt < l_intCount; cnt++) {
+  size_t count = items_.size();
+  for (size_t cnt = 0; cnt < count; cnt++) {
     if (file_ops::Cancelled())
       return FALSE;
-    if (!items_[cnt]->ActionCopy(itemRootPtr, lp_ceAction)) {
+    if (!items_[cnt]->ActionCopy(item_root, action)) {
       result = FALSE;
     }
   }
   return result;
 }
 
-BOOL ItemRoot::ActionZip(const LP7ZIP lp_ce7ZipFile, backup::engine::Transfer* lp_ceAction) {
+BOOL ItemRoot::ActionZip(const ArchivePointer archive, backup::engine::Transfer* action) {
   if (!ready_) {
     return FALSE;
   }
   BOOL result = TRUE;
-  size_t l_intCount = items_.size();
-  for (size_t cnt = 0; cnt < l_intCount; cnt++) {
+  size_t count = items_.size();
+  for (size_t cnt = 0; cnt < count; cnt++) {
     if (file_ops::Cancelled())
       return FALSE;
-    if (!items_[cnt]->ActionZip(lp_ce7ZipFile, lp_ceAction)) {
+    if (!items_[cnt]->ActionZip(archive, action)) {
       result = FALSE;
     }
   }

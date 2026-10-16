@@ -8,26 +8,26 @@ class CESettingsDlg : public CEDialog {
 
  public:
 
-  CESettingsDlg(CWnd* pParent = NULL);  // standard constructor
+  CESettingsDlg(CWnd* parent_window = NULL);  // standard constructor
 
   // Dialog Data
   //{{AFX_DATA(CESettingsDlg)
   enum { IDD = IDD_0C_SETTINGS };
 
-  CEAdvButton m_ctrlBeepCheckbox;
-  CButtonST m_ctrlButtonHelp0C;
-  CComboBox m_mfcLanguageCtrl;
-  BOOL checkFoldersSize;
-  BOOL runMinimized;
-  BOOL listCtrlGrid;
-  BOOL startAtBoot;
-  BOOL systemTrayIcon;
-  int entriesInLog;
-  BOOL askBeforeExit;
-  BOOL beepOnErrors;
-  BOOL beepOnSpeaker;
-  BOOL checkForUpdates;
-  BOOL includeCopiedFilesInLog;
+  CEAdvButton beep_checkbox_;
+  CButtonST help_button_;
+  CComboBox language_ctrl_;
+  BOOL check_folders_size_;
+  BOOL run_minimized_;
+  BOOL list_grid_;
+  BOOL start_at_boot_;
+  BOOL system_tray_icon_;
+  int entries_in_log_;
+  BOOL ask_before_exit_;
+  BOOL beep_on_errors_;
+  BOOL beep_on_speaker_;
+  BOOL check_for_updates_;
+  BOOL include_copied_files_in_log_;
   //}}AFX_DATA
 
 
@@ -37,8 +37,8 @@ class CESettingsDlg : public CEDialog {
 
  protected:
 
-  virtual void DoDataExchange(CDataExchange* pDX);  // DDX/DDV support
-                                                    //}}AFX_VIRTUAL
+  void DoDataExchange(CDataExchange* data_exchange) override;  // DDX/DDV support
+                                                               //}}AFX_VIRTUAL
 
   // Implementation
 
@@ -46,10 +46,10 @@ class CESettingsDlg : public CEDialog {
 
   // Generated message map functions
   //{{AFX_MSG(CESettingsDlg)
-  virtual BOOL OnInitDialog();
-  virtual void OnOK();
+  BOOL OnInitDialog() override;
+  void OnOK() override;
   afx_msg void SelectLanguage();
-  afx_msg void OnButtonHelp();
+  afx_msg void OnButtonHelp() override;
   //}}AFX_MSG
   DECLARE_MESSAGE_MAP()
 };

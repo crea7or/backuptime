@@ -11,38 +11,38 @@ class Action7zip : public Action, public AdvancedFilter, public backup::engine::
  public:
 
   Action7zip();
-  virtual ~Action7zip();
+  ~Action7zip() override;
 
-  Action7zip& operator=(const Action7zip& actionObject);
-  Action7zip(const Action7zip& actionObject);
+  Action7zip& operator=(const Action7zip& action_object);
+  Action7zip(const Action7zip& action_object);
 
-  LPENTRY GetNewCopy();
+  EntryPointer GetNewCopy() override;
 
-  BOOL StartAction(const Job*);
-  BOOL Edit(DWORD);
+  BOOL StartAction(const Job*) override;
+  BOOL Edit(DWORD) override;
 
-  LPFOLDERSCONTAINER Action7zip::GetSourceFolders() {
-    return &m_ceSourceFolders;
+  FoldersContainerPointer Action7zip::GetSourceFolders() {
+    return &source_folders_;
   }
 
-  LPFOLDERSCONTAINER Action7zip::GetDestinationFolders() {
-    return &m_ceDestinationFolders;
+  FoldersContainerPointer Action7zip::GetDestinationFolders() {
+    return &destination_folders_;
   }
 
   void CountFileCopied() override {
-    m_dword64CopiedFiles++;
+    copied_files_++;
   }
 
   void CountFileNotCopied() override {
-    m_dword64NotCopiedFiles++;
+    skipped_files_++;
   }
 
-  void AddCopiedSize(DWORD64 l_dword64Size) override {
-    m_dword64CopiedSize += l_dword64Size;
+  void AddCopiedSize(DWORD64 size) override {
+    copied_bytes_ += size;
   }
 
-  virtual bool Save(picojson::object& entryObject);
-  virtual bool Load(picojson::object& entryObject);
+  bool Save(picojson::object& entry_object) override;
+  bool Load(picojson::object& entry_object) override;
 
   backup::engine::TransferOptions Options() override {
     backup::engine::TransferOptions options;
@@ -53,7 +53,7 @@ class Action7zip : public Action, public AdvancedFilter, public backup::engine::
   }
 
   backup::engine::TransferStatistics Statistics() const override {
-    return {m_dword64CopiedFiles, m_dword64NotCopiedFiles, m_dword64CopiedSize};
+    return {copied_files_, skipped_files_, copied_bytes_};
   }
 
   void ReportEvent(const backup::engine::Report& report) override {
@@ -66,13 +66,13 @@ class Action7zip : public Action, public AdvancedFilter, public backup::engine::
   // Override the final writer for controlled adapter tests without loading a DLL.
   virtual BOOL WriteArchive(CE7Zip* archive, LPCWSTR path);
 
-  FoldersContainer m_ceSourceFolders;
-  FoldersContainer m_ceDestinationFolders;
+  FoldersContainer source_folders_;
+  FoldersContainer destination_folders_;
 
 
-  DWORD64 m_dword64CopiedFiles;
-  DWORD64 m_dword64NotCopiedFiles;
-  DWORD64 m_dword64CopiedSize;
+  DWORD64 copied_files_;
+  DWORD64 skipped_files_;
+  DWORD64 copied_bytes_;
 };
 
-typedef Action7zip* LPACTION7ZIP;
+using Action7zipPointer = Action7zip*;

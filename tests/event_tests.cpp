@@ -50,23 +50,23 @@ std::string Saved(Entry* entry) {
   return picojson::value(object).serialize();
 }
 
-void CheckConfiguredModel(Event* event, TYPE_ENTRY type) {
+void CheckConfiguredModel(Event* event, EntryType type) {
   Require(event && event->GetType() == type && std::wstring(event->GetAlias()) == L"event \u0416 \u4f60\u597d" &&
               std::wstring(event->GetInfo()) == L"info\r\n\u0414\u0430\u043d\u043d\u044b\u0435" &&
               std::wstring(event->GetDescription()) == L"description \u4f60\u597d" && event->IsActive() && event->IsReadOnly() &&
               event->GetLastActivationTime() == Calendar(2040, 6, 1, 23, 59),
           "configured common fields/activation differ from independent expectations");
   if (auto* timer = dynamic_cast<EventTime*>(event))
-    Require(timer->GetActivationTime() == Calendar(2040, 5, 30, 23, 59) && timer->GetWeekDays() == WEEK_DAYS::FRIDAY &&
-                timer->GetPeriodicity() == PERIODICITY::HOURS && timer->GetPeriodicityValue() == 7,
+    Require(timer->GetActivationTime() == Calendar(2040, 5, 30, 23, 59) && timer->GetWeekDays() == WeekDays::FRIDAY &&
+                timer->GetPeriodicity() == Periodicity::HOURS && timer->GetPeriodicityValue() == 7,
             "configured timer calendar/weekday/interval");
   if (auto* device = dynamic_cast<EventDevice*>(event))
-    Require(device->GetDeviceName() == L"backup \u0416*" && device->GetStateFilter(DEVICE_STATE::CONNECTED) &&
-                device->GetStateFilter(DEVICE_STATE::DISCONNECTED),
+    Require(device->GetDeviceName() == L"backup \u0416*" && device->GetStateFilter(DeviceState::CONNECTED) &&
+                device->GetStateFilter(DeviceState::DISCONNECTED),
             "configured device name/states");
 }
 
-void CheckModel(TYPE_ENTRY type, int image) {
+void CheckModel(EntryType type, int image) {
   Scenario();
   EventsContainer factory;
   std::unique_ptr<Entry> entry(factory.GetNew(type));
@@ -81,13 +81,13 @@ void CheckModel(TYPE_ENTRY type, int image) {
   event->SetLastActivationTime(Calendar(2040, 6, 1, 23, 59));
   if (auto* timer = dynamic_cast<EventTime*>(event)) {
     timer->SetActivationTime(Calendar(2040, 5, 30, 23, 59));
-    timer->SetWeekDays(WEEK_DAYS::FRIDAY);
-    Require(timer->ConfigurePeriodicity(TRUE, PERIODICITY::HOURS, 7), "time model configuration");
+    timer->SetWeekDays(WeekDays::FRIDAY);
+    Require(timer->ConfigurePeriodicity(TRUE, Periodicity::HOURS, 7), "time model configuration");
   }
   if (auto* device = dynamic_cast<EventDevice*>(event)) {
     device->SetDeviceName(L"backup \u0416*");
-    device->SetStateFilter(DEVICE_STATE::CONNECTED, TRUE);
-    device->SetStateFilter(DEVICE_STATE::DISCONNECTED, TRUE);
+    device->SetStateFilter(DeviceState::CONNECTED, TRUE);
+    device->SetStateFilter(DeviceState::DISCONNECTED, TRUE);
   }
   // Setting the activation calendar also formats the timer description.
   event->SetDescription(L"description \u4f60\u597d");
@@ -102,12 +102,12 @@ void CheckModel(TYPE_ENTRY type, int image) {
   cloned_event->SetLastActivationTime(Calendar(2041, 1, 1));
   if (auto* timer = dynamic_cast<EventTime*>(clone.get())) {
     timer->SetActivationTime(Calendar(2042, 1, 1));
-    timer->SetWeekDays(WEEK_DAYS::SUNDAY);
-    timer->ConfigurePeriodicity(FALSE, PERIODICITY::MINUTES, 0);
+    timer->SetWeekDays(WeekDays::SUNDAY);
+    timer->ConfigurePeriodicity(FALSE, Periodicity::MINUTES, 0);
   }
   if (auto* device = dynamic_cast<EventDevice*>(clone.get())) {
     device->SetDeviceName(L"changed mask");
-    device->SetStates(DEVICE_STATE::NO_STATE);
+    device->SetStates(DeviceState::NO_STATE);
   }
   Require(Saved(event) == before, "clone modification changed original");
   picojson::object object;
@@ -129,14 +129,14 @@ void CheckModel(TYPE_ENTRY type, int image) {
 
 void CheckTime(EventTime& event, const CompactTime& time, bool expected) {
   Scenario();
-  EVENT_DATA input;
+  EventData input;
   input.type = TYPE_EVENT_TIME;
   input.time = time;
-  EVENT_RESULT result;
+  EventResult result;
   const CompactTime previous = event.GetLastActivationTime();
   Require((event.Check(input, result) != FALSE) == expected, "time decision differs from expected boundary");
   if (expected) {
-    Require(result.type == TYPE_EVENT_TIME && result.time == time && result.eventName == event.GetAlias() && result.eventData.empty() &&
+    Require(result.type == TYPE_EVENT_TIME && result.time == time && result.event_name == event.GetAlias() && result.event_data.empty() &&
                 event.GetLastActivationTime() == time,
             "successful time event lost result/activation");
   } else {
@@ -165,12 +165,12 @@ void TestTime() {
   CheckTime(seconds, start, true);
 
   struct Repeat {
-    PERIODICITY type;
+    Periodicity type;
     uint32_t value;
     uint64_t minutes;
   };
 
-  const Repeat repeats[] = {{PERIODICITY::MINUTES, 7, 7}, {PERIODICITY::HOURS, 3, 180}, {PERIODICITY::DAYS, 2, 2880}};
+  const Repeat repeats[] = {{Periodicity::MINUTES, 7, 7}, {Periodicity::HOURS, 3, 180}, {Periodicity::DAYS, 2, 2880}};
   for (const auto& repeat : repeats) {
     EventTime timer;
     timer.SetActivationTime(start);
@@ -189,7 +189,7 @@ void TestTime() {
 
   EventTime monthly;
   monthly.SetActivationTime(Calendar(2028, 1, 31, 13, 15));
-  monthly.ConfigurePeriodicity(TRUE, PERIODICITY::MONTHS, 1);
+  monthly.ConfigurePeriodicity(TRUE, Periodicity::MONTHS, 1);
   CheckTime(monthly, Calendar(2027, 12, 31, 13, 15), false);
   CheckTime(monthly, Calendar(2028, 1, 31, 13, 15), true);
   CheckTime(monthly, Calendar(2028, 2, 29, 13, 15), false);
@@ -201,7 +201,7 @@ void TestTime() {
 
   EventTime yearly;
   yearly.SetActivationTime(Calendar(2028, 2, 29, 23, 59));
-  yearly.ConfigurePeriodicity(TRUE, PERIODICITY::YEARS, 1);
+  yearly.ConfigurePeriodicity(TRUE, Periodicity::YEARS, 1);
   CheckTime(yearly, Calendar(2024, 2, 29, 23, 59), false);
   CheckTime(yearly, Calendar(2028, 2, 29, 23, 59), true);
   CheckTime(yearly, Calendar(2029, 2, 28, 23, 59), false);
@@ -217,33 +217,33 @@ void TestTime() {
   for (unsigned int selected = 0; selected < 7; ++selected) {
     EventTime weekly;
     weekly.SetActivationTime(sunday);
-    weekly.ConfigurePeriodicity(TRUE, PERIODICITY::DAYS, 1);
-    const auto day = static_cast<WEEK_DAYS>(1U << selected);
+    weekly.ConfigurePeriodicity(TRUE, Periodicity::DAYS, 1);
+    const auto day = static_cast<WeekDays>(1U << selected);
     weekly.SetWeekDaysFilter(day, TRUE);
     Require(weekly.GetWeekDaysFilter(day) && weekly.GetWeekDays() == day, "enable weekday bit");
     for (unsigned int current = 0; current < 7; ++current)
       CheckTime(weekly, Shift(sunday, uint64_t(current) * 1440), current == selected);
     weekly.SetWeekDaysFilter(day, FALSE);
-    Require(!weekly.GetWeekDaysFilter(day) && weekly.GetWeekDays() == WEEK_DAYS::NO_WEEK_FILTER, "disable weekday bit");
+    Require(!weekly.GetWeekDaysFilter(day) && weekly.GetWeekDays() == WeekDays::NO_WEEK_FILTER, "disable weekday bit");
     CheckTime(weekly, Shift(sunday, 7 * 1440), true);
   }
 
   EventTime filtered_once;
   filtered_once.SetActivationTime(sunday);
-  filtered_once.SetWeekDays(WEEK_DAYS::MONDAY);
+  filtered_once.SetWeekDays(WeekDays::MONDAY);
   CheckTime(filtered_once, sunday, false);
-  filtered_once.SetWeekDays(WEEK_DAYS::NO_WEEK_FILTER);
+  filtered_once.SetWeekDays(WeekDays::NO_WEEK_FILTER);
   CheckTime(filtered_once, sunday, true);
 
   EventTime combined;
   combined.SetActivationTime(sunday);
-  combined.ConfigurePeriodicity(TRUE, PERIODICITY::DAYS, 1);
-  combined.SetWeekDaysFilter(WEEK_DAYS::MONDAY, TRUE);
-  combined.SetWeekDaysFilter(WEEK_DAYS::FRIDAY, TRUE);
+  combined.ConfigurePeriodicity(TRUE, Periodicity::DAYS, 1);
+  combined.SetWeekDaysFilter(WeekDays::MONDAY, TRUE);
+  combined.SetWeekDaysFilter(WeekDays::FRIDAY, TRUE);
   CheckTime(combined, Shift(sunday, 1440), true);
   CheckTime(combined, Shift(sunday, 5 * 1440), true);
-  combined.SetWeekDaysFilter(WEEK_DAYS::MONDAY, FALSE);
-  Require(combined.GetWeekDays() == WEEK_DAYS::FRIDAY, "clearing weekday bit removed other selections");
+  combined.SetWeekDaysFilter(WeekDays::MONDAY, FALSE);
+  Require(combined.GetWeekDays() == WeekDays::FRIDAY, "clearing weekday bit removed other selections");
   CheckTime(combined, Shift(sunday, 8 * 1440), false);
   CheckTime(combined, Shift(sunday, 12 * 1440), true);
 
@@ -253,43 +253,43 @@ void TestTime() {
   invalid.SetActivationTime(CompactTime(0));
   CheckTime(invalid, start, false);
   invalid.SetActivationTime(start);
-  invalid.SetSelectedPeriodicity(static_cast<PERIODICITY>(255));
+  invalid.SetSelectedPeriodicity(static_cast<Periodicity>(255));
   CheckTime(invalid, start, false);
-  for (const auto period : {PERIODICITY::YEARS, PERIODICITY::MONTHS, PERIODICITY::DAYS, PERIODICITY::HOURS, PERIODICITY::MINUTES}) {
+  for (const auto period : {Periodicity::YEARS, Periodicity::MONTHS, Periodicity::DAYS, Periodicity::HOURS, Periodicity::MINUTES}) {
     invalid.SetSelectedPeriodicity(period);
     invalid.SetPeriodicityValue(0);
     CheckTime(invalid, start, false);
-    if (period == PERIODICITY::MONTHS || period == PERIODICITY::YEARS) {
+    if (period == Periodicity::MONTHS || period == Periodicity::YEARS) {
       invalid.SetPeriodicityValue(2);
       CheckTime(invalid, start, false);
     }
   }
 
   EventTime configured;
-  for (const auto period : {PERIODICITY::YEARS, PERIODICITY::MONTHS, PERIODICITY::DAYS, PERIODICITY::HOURS, PERIODICITY::MINUTES}) {
+  for (const auto period : {Periodicity::YEARS, Periodicity::MONTHS, Periodicity::DAYS, Periodicity::HOURS, Periodicity::MINUTES}) {
     Scenario();
     Require(configured.ConfigurePeriodicity(TRUE, period, 65000) && configured.GetPeriodicity() == period &&
-                configured.GetPeriodicityValue() == ((period == PERIODICITY::YEARS || period == PERIODICITY::MONTHS) ? 1U : 65000U),
+                configured.GetPeriodicityValue() == ((period == Periodicity::YEARS || period == Periodicity::MONTHS) ? 1U : 65000U),
             "repeat configuration upper bound/normalization");
   }
   for (const auto value : {uint32_t(0), uint32_t(65001), uint32_t(MAXDWORD)}) {
     Scenario();
     const auto before = Saved(&configured);
-    Require(!configured.ConfigurePeriodicity(TRUE, PERIODICITY::MINUTES, value) && Saved(&configured) == before,
+    Require(!configured.ConfigurePeriodicity(TRUE, Periodicity::MINUTES, value) && Saved(&configured) == before,
             "invalid interval accepted or changed settings");
   }
-  for (const auto period : {PERIODICITY::NO_PERIODICITY, static_cast<PERIODICITY>(255)}) {
+  for (const auto period : {Periodicity::NO_PERIODICITY, static_cast<Periodicity>(255)}) {
     Scenario();
     const auto before = Saved(&configured);
     Require(!configured.ConfigurePeriodicity(TRUE, period, 1) && Saved(&configured) == before, "invalid repeat mode changed settings");
   }
   Scenario();
-  Require(configured.ConfigurePeriodicity(FALSE, PERIODICITY::MINUTES, 0) && configured.GetPeriodicity() == PERIODICITY::NO_PERIODICITY &&
+  Require(configured.ConfigurePeriodicity(FALSE, Periodicity::MINUTES, 0) && configured.GetPeriodicity() == Periodicity::NO_PERIODICITY &&
               configured.GetPeriodicityValue() == 1,
           "disabled repetition retained old repeat");
 
   configured.SetActivationTime(start);
-  configured.ConfigurePeriodicity(TRUE, PERIODICITY::HOURS, 3);
+  configured.ConfigurePeriodicity(TRUE, Periodicity::HOURS, 3);
   const auto before = Saved(&configured);
   picojson::object valid;
   configured.Save(valid);
@@ -314,7 +314,7 @@ void TestTime() {
     malformed[field.key] = picojson::value(field.value);
     Require(!configured.Load(malformed) && Saved(&configured) == before, "malformed time field loaded or mutated settings");
   }
-  for (const auto period : {PERIODICITY::YEARS, PERIODICITY::MONTHS}) {
+  for (const auto period : {Periodicity::YEARS, Periodicity::MONTHS}) {
     Scenario();
     auto malformed = valid;
     malformed["periodicity_selected"] = picojson::value(static_cast<int64_t>(period));
@@ -323,49 +323,50 @@ void TestTime() {
   }
 }
 
-EVENT_DATA DeviceInput(UINT message, const std::wstring& drive = L"E:\\", const std::wstring& name = L"backup volume") {
-  EVENT_DATA input;
+EventData DeviceInput(UINT message, const std::wstring& drive = L"E:\\", const std::wstring& name = L"backup volume") {
+  EventData input;
   input.type = TYPE_EVENT_DEVICE;
   input.message = message;
-  input.messageData = drive;
-  input.messageDataName = name;
+  input.message_data = drive;
+  input.message_data_name = name;
   return input;
 }
 
-void CheckDevice(EventDevice& device, const EVENT_DATA& input, bool expected) {
+void CheckDevice(EventDevice& device, const EventData& input, bool expected) {
   Scenario();
-  EVENT_RESULT result;
+  EventResult result;
   result.type = TYPE_EVENT_TIME;
-  result.eventData = L"stale drive";
-  result.eventName = L"stale name";
+  result.event_data = L"stale drive";
+  result.event_name = L"stale name";
   const auto previous = device.GetLastActivationTime();
   Require((device.Check(input, result) != FALSE) == expected, "device decision differs from expected filter/context");
   if (expected) {
-    Require(result.type == TYPE_EVENT_DEVICE && result.eventData == input.messageData && result.eventName == device.GetAlias() &&
+    Require(result.type == TYPE_EVENT_DEVICE && result.event_data == input.message_data && result.event_name == device.GetAlias() &&
                 result.time.IsValid() && result.time == device.GetLastActivationTime(),
             "device result/activation/context incorrect");
   } else {
-    Require(result.type == TYPE_NULL && result.eventName.empty() && result.eventData.empty() && device.GetLastActivationTime() == previous,
-            "unmatched device retained stale result or changed activation");
+    Require(
+        result.type == TYPE_NULL && result.event_name.empty() && result.event_data.empty() && device.GetLastActivationTime() == previous,
+        "unmatched device retained stale result or changed activation");
   }
 }
 
 void TestDevice() {
   EventDevice device;
-  Require(device.GetStates() == DEVICE_STATE::NO_STATE && device.GetDeviceName().IsEmpty(), "default device filters");
+  Require(device.GetStates() == DeviceState::NO_STATE && device.GetDeviceName().IsEmpty(), "default device filters");
   CheckDevice(device, DeviceInput(DBT_DEVICEARRIVAL), false);
   CheckDevice(device, DeviceInput(DBT_DEVICEREMOVECOMPLETE), false);
-  device.SetStateFilter(DEVICE_STATE::CONNECTED, TRUE);
-  Require(device.GetStateFilter(DEVICE_STATE::CONNECTED) && !device.GetStateFilter(DEVICE_STATE::DISCONNECTED), "connect filter bit");
+  device.SetStateFilter(DeviceState::CONNECTED, TRUE);
+  Require(device.GetStateFilter(DeviceState::CONNECTED) && !device.GetStateFilter(DeviceState::DISCONNECTED), "connect filter bit");
   CheckDevice(device, DeviceInput(DBT_DEVICEARRIVAL), true);
   CheckDevice(device, DeviceInput(DBT_DEVICEARRIVAL), true);  // Separate arrivals may occur within one minute.
   CheckDevice(device, DeviceInput(DBT_DEVICEREMOVECOMPLETE), false);
-  device.SetStateFilter(DEVICE_STATE::DISCONNECTED, TRUE);
-  device.SetStateFilter(DEVICE_STATE::CONNECTED, FALSE);
-  Require(!device.GetStateFilter(DEVICE_STATE::CONNECTED) && device.GetStateFilter(DEVICE_STATE::DISCONNECTED), "disconnect filter bit");
+  device.SetStateFilter(DeviceState::DISCONNECTED, TRUE);
+  device.SetStateFilter(DeviceState::CONNECTED, FALSE);
+  Require(!device.GetStateFilter(DeviceState::CONNECTED) && device.GetStateFilter(DeviceState::DISCONNECTED), "disconnect filter bit");
   CheckDevice(device, DeviceInput(DBT_DEVICEARRIVAL), false);
   CheckDevice(device, DeviceInput(DBT_DEVICEREMOVECOMPLETE), true);
-  device.SetStateFilter(DEVICE_STATE::CONNECTED, TRUE);
+  device.SetStateFilter(DeviceState::CONNECTED, TRUE);
   device.SetDeviceName(L"BACKUP*");
   CheckDevice(device, DeviceInput(DBT_DEVICEARRIVAL), true);
   CheckDevice(device, DeviceInput(DBT_DEVICEREMOVECOMPLETE), true);
@@ -384,7 +385,7 @@ void TestDevice() {
   CheckDevice(device, wrong_type, false);
   for (const auto message : {UINT(0), UINT(DBT_DEVICEQUERYREMOVE), UINT(DBT_DEVNODES_CHANGED)})
     CheckDevice(device, DeviceInput(message), false);
-  device.SetStates(DEVICE_STATE::NO_STATE);
+  device.SetStates(DeviceState::NO_STATE);
   CheckDevice(device, DeviceInput(DBT_DEVICEARRIVAL), false);
   CheckDevice(device, DeviceInput(DBT_DEVICEREMOVECOMPLETE), false);
 }
@@ -410,12 +411,12 @@ void TestDispatcher() {
   dispatcher.Prime(volume.dbcv_unitmask);
   Require(reads == std::vector<std::wstring>({L"A:\\", L"Z:\\"}), "prime missed drive-mask endpoints");
   auto removed = dispatcher.ReadNotification(DBT_DEVICEREMOVECOMPLETE, header);
-  Require(removed.size() == 2 && removed[0].messageData == L"A:\\" && removed[1].messageData == L"Z:\\" &&
-              removed[0].messageDataName == label && removed[1].messageDataName == label && reads.size() == 2,
+  Require(removed.size() == 2 && removed[0].message_data == L"A:\\" && removed[1].message_data == L"Z:\\" &&
+              removed[0].message_data_name == label && removed[1].message_data_name == label && reads.size() == 2,
           "removal lost primed label or queried departed drive");
   Scenario();
   removed = dispatcher.ReadNotification(DBT_DEVICEREMOVECOMPLETE, header);
-  Require(removed.size() == 2 && removed[0].messageDataName.empty() && removed[1].messageDataName.empty() && reads.size() == 2,
+  Require(removed.size() == 2 && removed[0].message_data_name.empty() && removed[1].message_data_name.empty() && reads.size() == 2,
           "consumed removal labels retained or queried");
 
   Scenario();
@@ -425,14 +426,14 @@ void TestDispatcher() {
   Require(arrived.size() == 26 && reads.size() == 28, "arrival mask lost a drive");
   for (size_t index = 0; index < arrived.size(); ++index) {
     const auto path = std::wstring(1, static_cast<wchar_t>(L'A' + index)) + L":\\";
-    Require(arrived[index].type == TYPE_EVENT_DEVICE && arrived[index].message == DBT_DEVICEARRIVAL && arrived[index].messageData == path &&
-                arrived[index].messageDataName == label && reads[index + 2] == path,
+    Require(arrived[index].type == TYPE_EVENT_DEVICE && arrived[index].message == DBT_DEVICEARRIVAL &&
+                arrived[index].message_data == path && arrived[index].message_data_name == label && reads[index + 2] == path,
             "arrival type/message/ordering/label");
   }
   removed = dispatcher.ReadNotification(DBT_DEVICEREMOVECOMPLETE, header);
   Require(removed.size() == 26 && reads.size() == 28, "removal mask lost a drive or read labels");
   for (const auto& input : removed)
-    Require(input.type == TYPE_EVENT_DEVICE && input.message == DBT_DEVICEREMOVECOMPLETE && input.messageDataName == label,
+    Require(input.type == TYPE_EVENT_DEVICE && input.message == DBT_DEVICEREMOVECOMPLETE && input.message_data_name == label,
             "removal type/message/cached label");
 
   volume.dbcv_unitmask = DWORD(1) << 4;
@@ -442,21 +443,21 @@ void TestDispatcher() {
   label = L"new label";
   dispatcher.ReadNotification(DBT_DEVICEARRIVAL, header);
   removed = dispatcher.ReadNotification(DBT_DEVICEREMOVECOMPLETE, header);
-  Require(removed.size() == 1 && removed[0].messageDataName == label, "repeat arrival did not replace cached label");
+  Require(removed.size() == 1 && removed[0].message_data_name == label, "repeat arrival did not replace cached label");
   Scenario();
   dispatcher.ReadNotification(DBT_DEVICEARRIVAL, header);
   readable = false;
   auto failed = dispatcher.ReadNotification(DBT_DEVICEARRIVAL, header);
   const size_t after_failure = reads.size();
   removed = dispatcher.ReadNotification(DBT_DEVICEREMOVECOMPLETE, header);
-  Require(failed.size() == 1 && failed[0].messageDataName.empty() && removed.size() == 1 && removed[0].messageDataName.empty() &&
+  Require(failed.size() == 1 && failed[0].message_data_name.empty() && removed.size() == 1 && removed[0].message_data_name.empty() &&
               reads.size() == after_failure,
           "unreadable arrival retained previous device label");
   Scenario();
   dispatcher.Prime(volume.dbcv_unitmask);
   const auto after_prime = reads.size();
   removed = dispatcher.ReadNotification(DBT_DEVICEREMOVECOMPLETE, header);
-  Require(removed.size() == 1 && removed[0].messageDataName.empty() && reads.size() == after_prime, "failed prime fabricated label");
+  Require(removed.size() == 1 && removed[0].message_data_name.empty() && reads.size() == after_prime, "failed prime fabricated label");
 
   readable = true;
   label = L"retained through invalid notifications";
@@ -489,7 +490,7 @@ void TestDispatcher() {
   volume.dbcv_unitmask = DWORD(1) << 4;
   const auto before_removal = reads.size();
   removed = dispatcher.ReadNotification(DBT_DEVICEREMOVECOMPLETE, header);
-  Require(removed.size() == 1 && removed[0].messageDataName == label && reads.size() == before_removal,
+  Require(removed.size() == 1 && removed[0].message_data_name == label && reads.size() == before_removal,
           "rejected notifications changed cached labels");
 }
 
@@ -507,11 +508,11 @@ void TestSystem() {
   Require(system.GetEvent() == WM_ENDSESSION, "system selector clone changed original");
   for (const auto message : {UINT(0), UINT(WM_ENDSESSION), UINT(WM_QUERYENDSESSION), UINT(DBT_DEVICEARRIVAL)}) {
     Scenario();
-    EVENT_DATA input;
+    EventData input;
     input.type = TYPE_EVENT_SYSTEM;
     input.message = message;
     input.time = Calendar(2041, 1, 1);
-    EVENT_RESULT result;
+    EventResult result;
     Require(!system.Check(input, result) && system.GetLastActivationTime() == Calendar(2040, 6, 1),
             "unsupported system event triggered or changed activation");
   }
@@ -520,14 +521,14 @@ void TestSystem() {
 void TestContainer() {
   event_name = "container";
   Scenario();
-  EVENT_DATA input;
-  Require(input.type == TYPE_NULL && input.message == 0 && input.messageData.empty() && input.messageDataName.empty(), "input defaults");
-  EVENT_RESULT result;
+  EventData input;
+  Require(input.type == TYPE_NULL && input.message == 0 && input.message_data.empty() && input.message_data_name.empty(), "input defaults");
+  EventResult result;
   result.type = TYPE_EVENT_DEVICE;
-  result.eventData = L"stale drive";
-  result.eventName = L"stale name";
+  result.event_data = L"stale drive";
+  result.event_name = L"stale name";
   result.Reset();
-  Require(result.type == TYPE_NULL && result.eventData.empty() && result.eventName.empty() && result.time.IsValid(), "result reset");
+  Require(result.type == TYPE_NULL && result.event_data.empty() && result.event_name.empty() && result.time.IsValid(), "result reset");
   EventsContainer events;
   Event* matched = nullptr;
   CompactTime previous(0);
@@ -535,7 +536,7 @@ void TestContainer() {
 
   events.AddEntry(new EventSystem);
   auto device = std::make_unique<EventDevice>();
-  device->SetStateFilter(DEVICE_STATE::CONNECTED, TRUE);
+  device->SetStateFilter(DeviceState::CONNECTED, TRUE);
   device->SetAlias(L"device");
   auto* device_ptr = device.get();
   events.AddEntry(device.release());
@@ -555,14 +556,14 @@ void TestContainer() {
   events.AddEntry(second.release());
 
   Scenario();
-  Require(events.Check(DeviceInput(DBT_DEVICEARRIVAL), result, &matched) && matched == device_ptr && result.eventData == L"E:\\" &&
+  Require(events.Check(DeviceInput(DBT_DEVICEARRIVAL), result, &matched) && matched == device_ptr && result.event_data == L"E:\\" &&
               first_ptr->GetLastActivationTime() == old && second_ptr->GetLastActivationTime() == old,
           "device dispatch crossed event types");
   Scenario();
   input.type = TYPE_EVENT_TIME;
   input.time = start;
   Require(events.Check(input, result, &matched, &previous) && matched == first_ptr && previous == old && result.time == start &&
-              result.eventName == L"first timer" && result.eventData.empty() && second_ptr->GetLastActivationTime() == old,
+              result.event_name == L"first timer" && result.event_data.empty() && second_ptr->GetLastActivationTime() == old,
           "first match ordering/previous activation/result reset");
   Scenario();
   first_ptr->SetLastActivationTime(previous);  // Same rollback used when job admission fails.
@@ -570,7 +571,7 @@ void TestContainer() {
           "rejected submission could not retry same minute");
   Scenario();
   Require(
-      events.Check(input, result, &matched, &previous) && matched == second_ptr && previous == old && result.eventName == L"second timer",
+      events.Check(input, result, &matched, &previous) && matched == second_ptr && previous == old && result.event_name == L"second timer",
       "failed candidate prevented later time match");
   Scenario();
   Require(!events.Check(input, result, &matched) && !matched, "exhausted one-shot events retriggered or retained matched pointer");
@@ -614,7 +615,7 @@ void RunEventTests() {
   event_name = "registry";
 
   struct EventCase {
-    TYPE_ENTRY type;
+    EntryType type;
     const char* name;
     int image;
     void (*run)();
@@ -626,7 +627,7 @@ void RunEventTests() {
   EventsContainer factory;
   size_t discovered = 0;
   for (int id = 0; id <= 0xFF; ++id) {
-    std::unique_ptr<Entry> entry(factory.GetNew(static_cast<TYPE_ENTRY>(id)));
+    std::unique_ptr<Entry> entry(factory.GetNew(static_cast<EntryType>(id)));
     if (!entry)
       continue;
     Require(dynamic_cast<Event*>(entry.get()) && std::any_of(std::begin(cases),

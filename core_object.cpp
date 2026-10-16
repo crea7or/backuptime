@@ -91,8 +91,8 @@ CoreObject::CoreObject() {
 }
 
 CoreObject::~CoreObject() {
-  jobsContainer.CancelAll();
-  jobsContainer.WaitForAll();
+  jobs_.CancelAll();
+  jobs_.WaitForAll();
   schedules_.reset();
   actions_.reset();
   messages_.reset();
@@ -112,13 +112,13 @@ BOOL CoreObject::SaveSettings() {
 }
 
 BOOL CoreObject::SaveProfileSettings() {
-  BOOL result = m_ceSettingsInterface.SaveSettings();
-  result = m_ceSettingsSystem.SaveSettings() && result;
-  return m_ceSettingsWindows.SaveSettings() && result;
+  BOOL result = interface_settings_.SaveSettings();
+  result = system_settings_.SaveSettings() && result;
+  return window_settings_.SaveSettings() && result;
 }
 
 BOOL CoreObject::LoadRuntimeSettings() {
-  return m_ceSettingsRunTime.LoadSettings();
+  return runtime_settings_.LoadSettings();
 }
 
 void CoreObject::StartupError(LPCWSTR message) {
@@ -126,26 +126,26 @@ void CoreObject::StartupError(LPCWSTR message) {
 }
 
 BOOL CoreObject::Start() {
-  m_ceSettingsRunTime.client_only = client_only_;
+  runtime_settings_.client_only_ = client_only_;
   BOOL result = FALSE;
   // Settings loading
-  m_ceSettingsInterface.LoadSettings();
-  m_ceSettingsSystem.LoadSettings();
-  m_ceSettingsWindows.LoadSettings();
+  interface_settings_.LoadSettings();
+  system_settings_.LoadSettings();
+  window_settings_.LoadSettings();
 
   if (!LoadRuntimeSettings()) {
     return FALSE;
   }
 
-  CString l_csMessage;
-  std::vector<CString> l_csaArray;
-  m_ceLanguagesContainer.GetLanguagesList();
-  m_ceLanguagesContainer.GetNames(&l_csaArray);
-  if (l_csaArray.size() > 0) {
-    if (GetLanguage()->ActivateLanguage(m_ceSettingsInterface.m_csLanguage)) {
+  CString message;
+  std::vector<CString> array;
+  languages_container_.GetLanguagesList();
+  languages_container_.GetNames(&array);
+  if (array.size() > 0) {
+    if (GetLanguage()->ActivateLanguage(interface_settings_.language_)) {
       result = TRUE;
     } else {
-      if (GetLanguage()->ActivateLanguage(l_csaArray[0])) {
+      if (GetLanguage()->ActivateLanguage(array[0])) {
         result = TRUE;
       } else {
         StartupError(_T("Can not activate language"));
@@ -158,34 +158,34 @@ BOOL CoreObject::Start() {
   }
 
   // create actions source container
-  LPACTION lp_ceAction;
-  lp_ceAction = new ActionCopy;
-  GetActions()->AddEntry(lp_ceAction);
-  lp_ceAction = new ActionSync;
-  GetActions()->AddEntry(lp_ceAction);
-  lp_ceAction = new Action7zip;
-  GetActions()->AddEntry(lp_ceAction);
-  lp_ceAction = new ActionExecute;
-  GetActions()->AddEntry(lp_ceAction);
-  lp_ceAction = new ActionShowMessage;
-  GetActions()->AddEntry(lp_ceAction);
-  lp_ceAction = new ActionPlaySound;
-  GetActions()->AddEntry(lp_ceAction);
-  lp_ceAction = new ActionPause;
-  GetActions()->AddEntry(lp_ceAction);
-  lp_ceAction = new ActionDelete;
-  GetActions()->AddEntry(lp_ceAction);
-  if (client_only_ || GetRunTimeSet()->m_boolPrivelegiesForShutdown) {
-    lp_ceAction = new ActionPower;
-    GetActions()->AddEntry(lp_ceAction);
+  ActionPointer action;
+  action = new ActionCopy;
+  GetActions()->AddEntry(action);
+  action = new ActionSync;
+  GetActions()->AddEntry(action);
+  action = new Action7zip;
+  GetActions()->AddEntry(action);
+  action = new ActionExecute;
+  GetActions()->AddEntry(action);
+  action = new ActionShowMessage;
+  GetActions()->AddEntry(action);
+  action = new ActionPlaySound;
+  GetActions()->AddEntry(action);
+  action = new ActionPause;
+  GetActions()->AddEntry(action);
+  action = new ActionDelete;
+  GetActions()->AddEntry(action);
+  if (client_only_ || GetRunTimeSet()->shutdown_privilege_available_) {
+    action = new ActionPower;
+    GetActions()->AddEntry(action);
   }
 
   // create events source container
-  LPEVENT lp_ceEvent;
-  lp_ceEvent = new EventTime();
-  GetEvents()->AddEntry(lp_ceEvent);
-  lp_ceEvent = new EventDevice();
-  GetEvents()->AddEntry(lp_ceEvent);
+  EventPointer event;
+  event = new EventTime();
+  GetEvents()->AddEntry(event);
+  event = new EventDevice();
+  GetEvents()->AddEntry(event);
   // ystem event is not yet ready
   // lp_ceEvent = new EventSystem();
   // GetEvents()->AddEntry( lp_ceEvent );
@@ -256,13 +256,13 @@ BOOL CoreObject::ClosePersistence(HANDLE file) {
   return CloseHandle(file);
 }
 
-BOOL CoreObject::SerializeContainer(LPCWSTR filename, LPABSTRACTCONTAINER container, BOOL store) {
+BOOL CoreObject::SerializeContainer(LPCWSTR filename, AbstractContainerPointer container, BOOL store) {
   std::unique_lock<std::recursive_mutex> message_lock(*GetMessages()->GetCriticalSection(), std::defer_lock);
   if (container == GetMessages()) {
     message_lock.lock();
   }
   std::lock_guard<std::mutex> persistence_lock(persistence_mutex_);
-  CString path = GetRunTimeSet()->m_csUserDataFolder;
+  CString path = GetRunTimeSet()->user_data_folder_;
   CEHelper::CompleteSlash(&path);
   path += filename;
   path += L".json";

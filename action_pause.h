@@ -7,24 +7,24 @@ class ActionPause : public Action {
  public:
 
   ActionPause();
-  virtual ~ActionPause();
+  ~ActionPause() override;
 
-  LPENTRY GetNewCopy();
+  EntryPointer GetNewCopy() override;
 
-  virtual BOOL StartAction(const Job*);
-  virtual BOOL Edit(DWORD);
+  BOOL StartAction(const Job*) override;
+  BOOL Edit(DWORD) override;
 
   DWORD GetPause();
   void SetPause(DWORD);
 
-  virtual bool Save(picojson::object& entryObject);
-  virtual bool Load(picojson::object& entryObject);
+  bool Save(picojson::object& entry_object) override;
+  bool Load(picojson::object& entry_object) override;
 
  protected:
 
   virtual void WaitInterval(DWORD milliseconds);
 
-  DWORD m_dwordMilliseconds;
+  DWORD milliseconds_;
 };
 
-typedef ActionPause* LPACTIONPAUSE;
+using ActionPausePointer = ActionPause*;

@@ -9,17 +9,17 @@ class CEUpdaterDlg : public CDialog {
 
  public:
 
-  CEUpdaterDlg(CWnd* pParent = NULL);  // standard constructor
+  CEUpdaterDlg(CWnd* parent_window = NULL);  // standard constructor
 
   // Dialog Data
   //{{AFX_DATA(CEUpdaterDlg)
   enum { IDD = IDD_3F_UPDATER };
 
-  CButtonST m_ctrlButtonHelp;
-  CButtonST m_ctrlButtonBrowse;
-  CString m_csPath;
-  CERichEditCtrl m_ctrlRichEditMessage;
-  BOOL checkForUpdates;
+  CButtonST help_button_;
+  CButtonST button_browse_;
+  CString path_;
+  CERichEditCtrl rich_edit_message_;
+  BOOL check_for_updates_;
   //}}AFX_DATA
 
 
@@ -29,32 +29,32 @@ class CEUpdaterDlg : public CDialog {
 
  protected:
 
-  virtual void DoDataExchange(CDataExchange* pDX);  // DDX/DDV support
-                                                    //}}AFX_VIRTUAL
+  void DoDataExchange(CDataExchange* data_exchange) override;  // DDX/DDV support
+                                                               //}}AFX_VIRTUAL
 
  public:
 
-  void SetMessage(LPBYTE lp_byteMessage, DWORD l_dwordMessageSize) {
-    mp_byteMessage = lp_byteMessage;
-    m_dwordMessageSize = l_dwordMessageSize;
+  void SetMessage(LPBYTE message, DWORD message_size) {
+    message_ = message;
+    message_size_ = message_size;
   };
 
   // Implementation
 
  protected:
 
-  CString m_csFileName;
-  LPBYTE mp_byteMessage;
-  DWORD m_dwordMessageSize;
+  CString file_name_;
+  LPBYTE message_;
+  DWORD message_size_;
   virtual void ExplainDownload();
 
   // Generated message map functions
   //{{AFX_MSG(CEUpdaterDlg)
-  virtual BOOL OnInitDialog();
-  virtual void OnCancel();
+  BOOL OnInitDialog() override;
+  void OnCancel() override;
   afx_msg void OnButtonHelp();
   afx_msg void OnButtonBrowse();
-  virtual void OnOK();
+  void OnOK() override;
   //}}AFX_MSG
   DECLARE_MESSAGE_MAP()
 };

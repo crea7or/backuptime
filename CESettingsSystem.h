@@ -8,21 +8,21 @@ class CESettingsSystem : public CESettings {
  public:
 
   CESettingsSystem();
-  virtual ~CESettingsSystem();
+  ~CESettingsSystem() override;
 
-  virtual BOOL SaveSettings();
-  virtual BOOL LoadSettings();
+  BOOL SaveSettings() override;
+  BOOL LoadSettings() override;
 
-  BOOL checkFoldersSize;
-  BOOL entriesInLog;
-  BOOL beepOnErrors;
-  BOOL beepOnSpeaker;
-  BOOL includeCopiedFilesInLog;
+  BOOL check_folders_size_;
+  BOOL entries_in_log_;
+  BOOL beep_on_errors_;
+  BOOL beep_on_speaker_;
+  BOOL include_copied_files_in_log_;
 
-  DWORD m_dwordBuild;
-  DWORD m_dwordCheckedTime;
-  DWORD m_dwordAppBuild;
-  DWORD m_dwordCheckedBuild;
+  DWORD build_;
+  DWORD checked_time_;
+  DWORD app_build_;
+  DWORD checked_build_;
 
-  CString m_csUpdateSavePath;
+  CString update_save_path_;
 };

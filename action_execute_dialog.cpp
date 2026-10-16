@@ -9,60 +9,68 @@
 static char THIS_FILE[] = __FILE__;
 #endif
 
-#define THIS_WND 0x14
 
-DWORD gControls014[] = {
-    0x1400, IDC_14_STATIC_00, 0x0200, IDOK, 0x0201, IDCANCEL, 0x020A, IDC_14_BUTTON_BROWSE, 0x1401, IDC_14_STATIC_01, 0};
+DWORD g_controls014[] = {LNG_EXECUTE_SELECT_THE_PATH_TO_THE_EXECUTABLE_FILE,
+                         IDC_14_STATIC_00,
+                         LNG_COMMON_OK,
+                         IDOK,
+                         LNG_COMMON_CANCEL,
+                         IDCANCEL,
+                         LNG_COMMON_BROWSE,
+                         IDC_14_BUTTON_BROWSE,
+                         LNG_EXECUTE_ENTER_THE_ARGUMENTS_FOR_THE_EXECUTABLE_FILE,
+                         IDC_14_STATIC_01,
+                         0};
 
-DWORD gToolTips014[] = {0xA000, IDC_14_BUTTON_HELP, 0};
+DWORD g_tool_tips014[] = {LNG_TOOLTIP_COMMON_HELP_BUTTON, IDC_14_BUTTON_HELP, 0};
 
-ActionExecuteDialog::ActionExecuteDialog(LPACTIONEXECUTE lp_ceAction, CWnd* pParent /*=NULL*/)
-    : ActionDialog(CLEAN_USE, lp_ceAction, ActionExecuteDialog::IDD, pParent) {
-  mp_dwordToolTips = gToolTips014;
+ActionExecuteDialog::ActionExecuteDialog(ActionExecutePointer action, CWnd* parent_window /*=NULL*/)
+    : ActionDialog(CLEAN_USE, action, ActionExecuteDialog::IDD, parent_window) {
+  tool_tips_ = g_tool_tips014;
   //{{AFX_DATA_INIT(ActionExecuteDialog)
   //}}AFX_DATA_INIT
-  mp_ceAction = lp_ceAction;
-  m_csArguments = mp_ceAction->GetArguments();
+  action_ = action;
+  arguments_ = action_->GetArguments();
 }
 
-void ActionExecuteDialog::DoDataExchange(CDataExchange* pDX) {
-  ActionDialog::DoDataExchange(pDX);
+void ActionExecuteDialog::DoDataExchange(CDataExchange* data_exchange) {
+  ActionDialog::DoDataExchange(data_exchange);
   //{{AFX_DATA_MAP(ActionExecuteDialog)
-  DDX_Control(pDX, IDC_14_BUTTON_HELP, m_ctrlButtonHelp14);
-  DDX_Text(pDX, IDC_14_EDIT_ARGUMENTS, m_csArguments);
-  DDV_MaxChars(pDX, m_csArguments, 256);
+  DDX_Control(data_exchange, IDC_14_BUTTON_HELP, button_help14_);
+  DDX_Text(data_exchange, IDC_14_EDIT_ARGUMENTS, arguments_);
+  DDV_MaxChars(data_exchange, arguments_, 256);
   //}}AFX_DATA_MAP
 }
 
 
 BEGIN_MESSAGE_MAP(ActionExecuteDialog, ActionDialog)
 //{{AFX_MSG_MAP(ActionExecuteDialog)
-ON_BN_CLICKED(IDC_14_BUTTON_BROWSE, Browse)
-ON_BN_CLICKED(IDC_14_BUTTON_HELP, OnButtonHelp)
+ON_BN_CLICKED(IDC_14_BUTTON_BROWSE, &ActionExecuteDialog::Browse)
+ON_BN_CLICKED(IDC_14_BUTTON_HELP, &ActionExecuteDialog::OnButtonHelp)
 //}}AFX_MSG_MAP
 END_MESSAGE_MAP()
 
 void ActionExecuteDialog::OnOK() {
   if (CheckAndSaveAlias()) {
-    mp_ceAction->SetArguments(m_csArguments);
+    action_->SetArguments(arguments_);
     ActionDialog::OnOK();
   }
 }
 
 void ActionExecuteDialog::Browse() {
-  CString l_csExec;
-  if (CEFile::PickTheFile(this, &l_csExec, _T( "All files\0*.*\0" ))) {
-    m_csInfo = l_csExec;
-    SetDlgItemText(IDC_EDIT_INFO, m_csInfo);
+  CString exec;
+  if (CEFile::PickTheFile(this, &exec, _T( "All files\0*.*\0" ))) {
+    info_ = exec;
+    SetDlgItemText(IDC_EDIT_INFO, info_);
   }
 }
 
 BOOL ActionExecuteDialog::OnInitDialog() {
   ActionDialog::OnInitDialog();
 
-  Core()->GetLanguage()->OnInitWindow(this, gControls014);
+  Core()->GetLanguage()->OnInitWindow(this, g_controls014);
 
-  m_ctrlButtonHelp14.SetIcon(IDI_ICON_HELP_SMALL);
+  button_help14_.SetIcon(IDI_ICON_HELP_SMALL);
 
   return TRUE;
 }

@@ -41,21 +41,21 @@ using test_support::Profile;
 class Runtime : public CESettingsRunTime {
  public:
 
-  std::wstring root;
-  bool fail = false;
-  int privilege_calls = 0;
+  std::wstring root_;
+  bool fail_ = false;
+  int privilege_calls_ = 0;
 
  protected:
 
   HRESULT ReadKnownFolder(int folder, CString* path) override {
-    if (fail)
+    if (fail_)
       return E_FAIL;
-    *path = (root + ((folder & 0xFF) == CSIDL_APPDATA ? L"\\AppData" : L"\\Documents")).c_str();
+    *path = (root_ + ((folder & 0xFF) == CSIDL_APPDATA ? L"\\AppData" : L"\\Documents")).c_str();
     return S_OK;
   }
 
   BOOL EnableShutdownPrivilege() override {
-    ++privilege_calls;
+    ++privilege_calls_;
     return FALSE;
   }
 };
@@ -63,30 +63,30 @@ class Runtime : public CESettingsRunTime {
 class Startup : public CoreObject {
  public:
 
-  std::wstring root;
-  bool runtime_ok = true;
-  BOOL power = FALSE;
-  BOOL profile_ok = TRUE;
-  int runtime_calls = 0;
-  int profile_calls = 0;
-  std::vector<std::wstring> errors;
+  std::wstring root_;
+  bool runtime_ok_ = true;
+  BOOL power_ = FALSE;
+  BOOL profile_ok_ = TRUE;
+  int runtime_calls_ = 0;
+  int profile_calls_ = 0;
+  std::vector<std::wstring> errors_;
 
  protected:
 
   BOOL LoadRuntimeSettings() override {
-    ++runtime_calls;
-    GetRunTimeSet()->m_csUserDataFolder = root.c_str();
-    GetRunTimeSet()->m_boolPrivelegiesForShutdown = power;
-    return runtime_ok;
+    ++runtime_calls_;
+    GetRunTimeSet()->user_data_folder_ = root_.c_str();
+    GetRunTimeSet()->shutdown_privilege_available_ = power_;
+    return runtime_ok_;
   }
 
   BOOL SaveProfileSettings() override {
-    ++profile_calls;
-    return profile_ok;
+    ++profile_calls_;
+    return profile_ok_;
   }
 
   void StartupError(LPCWSTR message) override {
-    errors.emplace_back(message);
+    errors_.emplace_back(message);
   }
 };
 
@@ -106,23 +106,23 @@ void TestStartup(const std::wstring& root) {
   Require(!invalid.IsOwner(), "failed instance mutex admitted application");
   Scenario();
   Runtime runtime;
-  runtime.root = root;
-  Require(runtime.LoadSettings() && runtime.privilege_calls == 1 && !runtime.m_boolPrivelegiesForShutdown &&
-              runtime.m_csUserDataFolder == (root + L"\\AppData\\CEZEO software\\BackUpTime\\").c_str() &&
-              runtime.m_csMyDocumentsPath == (root + L"\\Documents").c_str() &&
-              runtime.m_csExePath == runtime.m_csAppPath + L"BackUp.exe" && CEFile::IsExist(runtime.m_csUserDataFolder),
+  runtime.root_ = root;
+  Require(runtime.LoadSettings() && runtime.privilege_calls_ == 1 && !runtime.shutdown_privilege_available_ &&
+              runtime.user_data_folder_ == (root + L"\\AppData\\CEZEO software\\BackUpTime\\").c_str() &&
+              runtime.my_documents_path_ == (root + L"\\Documents").c_str() &&
+              runtime.executable_path_ == runtime.application_path_ + L"BackUp.exe" && CEFile::IsExist(runtime.user_data_folder_),
           "runtime known folders/executable/privilege boundary");
   Scenario();
   Runtime missing;
-  missing.root = root;
-  missing.fail = true;
-  Require(!missing.LoadSettings() && missing.m_csUserDataFolder.IsEmpty(), "missing known-folder provider did not fail safely");
+  missing.root_ = root;
+  missing.fail_ = true;
+  Require(!missing.LoadSettings() && missing.user_data_folder_.IsEmpty(), "missing known-folder provider did not fail safely");
   for (BOOL power : {FALSE, TRUE}) {
     Scenario();
     Startup startup;
-    startup.root = Directory(root + (power ? L"\\with-power" : L"\\without-power"));
-    startup.power = power;
-    Require(startup.Start() && startup.errors.empty() && startup.runtime_calls == 1 &&
+    startup.root_ = Directory(root + (power ? L"\\with-power" : L"\\without-power"));
+    startup.power_ = power;
+    Require(startup.Start() && startup.errors_.empty() && startup.runtime_calls_ == 1 &&
                 startup.GetActions()->GetEntriesCount() == (power ? 9 : 8) && startup.GetEvents()->GetEntriesCount() == 2,
             "startup catalogs/privilege policy");
     Require(startup.GetActions()->GetEntry(0)->GetType() == TYPE_ACTION_COPY &&
@@ -130,62 +130,62 @@ void TestStartup(const std::wstring& root) {
                 startup.GetEvents()->GetEntry(0)->GetType() == TYPE_EVENT_TIME &&
                 startup.GetEvents()->GetEntry(1)->GetType() == TYPE_EVENT_DEVICE,
             "startup catalog ordering");
-    const TYPE_ENTRY actions[] = {TYPE_ACTION_COPY,
-                                  TYPE_ACTION_SYNC,
-                                  TYPE_ACTION_7ZIP,
-                                  TYPE_ACTION_EXECUTE,
-                                  TYPE_ACTION_SHOWMESSAGE,
-                                  TYPE_ACTION_PLAYSOUND,
-                                  TYPE_ACTION_PAUSE,
-                                  TYPE_ACTION_DELETE,
-                                  TYPE_ACTION_POWER};
+    const EntryType actions[] = {TYPE_ACTION_COPY,
+                                 TYPE_ACTION_SYNC,
+                                 TYPE_ACTION_7ZIP,
+                                 TYPE_ACTION_EXECUTE,
+                                 TYPE_ACTION_SHOWMESSAGE,
+                                 TYPE_ACTION_PLAYSOUND,
+                                 TYPE_ACTION_PAUSE,
+                                 TYPE_ACTION_DELETE,
+                                 TYPE_ACTION_POWER};
     for (int index = 0; index < startup.GetActions()->GetEntriesCount(); ++index)
       Require(startup.GetActions()->GetEntry(index)->GetType() == actions[index], "complete startup action catalog/order");
   }
   Scenario();
   Startup failed;
-  failed.root = root;
-  failed.runtime_ok = false;
+  failed.root_ = root;
+  failed.runtime_ok_ = false;
   Require(!failed.Start() && failed.GetActions()->GetEntriesCount() == 0, "runtime failure continued startup");
   Scenario();
   Require(AfxGetApp()->WriteProfileString(L"Interface Settings", L"m_csLanguage", L"missing-language"), "language fallback fixture");
   Startup fallback;
-  fallback.root = Directory(root + L"\\fallback");
-  Require(fallback.Start() && fallback.errors.empty(), "missing preferred language did not fall back");
+  fallback.root_ = Directory(root + L"\\fallback");
+  Require(fallback.Start() && fallback.errors_.empty(), "missing preferred language did not fall back");
   Scenario();
   Startup corrupt;
-  corrupt.root = Directory(root + L"\\corrupt");
-  const auto corrupt_path = corrupt.root + L"\\schedules.json";
+  corrupt.root_ = Directory(root + L"\\corrupt");
+  const auto corrupt_path = corrupt.root_ + L"\\schedules.json";
   test_support::Write(corrupt_path, "{");
-  Require(!corrupt.Start() && corrupt.errors.size() == 1 && !corrupt.SaveSettings() && test_support::Read(corrupt_path) == "{",
+  Require(!corrupt.Start() && corrupt.errors_.size() == 1 && !corrupt.SaveSettings() && test_support::Read(corrupt_path) == "{",
           "corrupt startup data loaded or overwritten");
   Scenario();
   Startup save;
-  save.root = Directory(root + L"\\save");
-  save.GetRunTimeSet()->m_csUserDataFolder = save.root.c_str();
-  save.profile_ok = FALSE;
-  Require(!save.SaveSettings() && save.profile_calls == 1 && CEFile::IsExist((save.root + L"\\schedules.json").c_str()) &&
-              CEFile::IsExist((save.root + L"\\messages.json").c_str()),
+  save.root_ = Directory(root + L"\\save");
+  save.GetRunTimeSet()->user_data_folder_ = save.root_.c_str();
+  save.profile_ok_ = FALSE;
+  Require(!save.SaveSettings() && save.profile_calls_ == 1 && CEFile::IsExist((save.root_ + L"\\schedules.json").c_str()) &&
+              CEFile::IsExist((save.root_ + L"\\messages.json").c_str()),
           "profile failure skipped independent JSON saves or reported success");
-  save.profile_ok = TRUE;
+  save.profile_ok_ = TRUE;
   Require(save.SaveSettings(), "settings save recovery");
   Scenario();
   Startup client;
   client.SetClientOnly();
-  client.root = Directory(root + L"\\service-client");
-  const auto legacy_schedules = client.root + L"\\schedules.json", legacy_messages = client.root + L"\\messages.json";
+  client.root_ = Directory(root + L"\\service-client");
+  const auto legacy_schedules = client.root_ + L"\\schedules.json", legacy_messages = client.root_ + L"\\messages.json";
   test_support::Write(legacy_schedules, "legacy data preserved");
   test_support::Write(legacy_messages, "legacy history preserved");
   Require(client.Start() && client.ClientOnly() && client.GetSchedules()->GetEntriesCount() == 0 &&
-              client.GetActions()->GetEntriesCount() == 9 && client.SaveSettings() && client.profile_calls == 1 &&
+              client.GetActions()->GetEntriesCount() == 9 && client.SaveSettings() && client.profile_calls_ == 1 &&
               test_support::Read(legacy_schedules) == "legacy data preserved" &&
               test_support::Read(legacy_messages) == "legacy history preserved",
           "service client startup/save touched legacy data or hid policy-gated power editor");
   Scenario();
   Runtime client_runtime;
-  client_runtime.root = root;
-  client_runtime.client_only = true;
-  Require(client_runtime.LoadSettings() && client_runtime.privilege_calls == 0 && !client_runtime.m_boolPrivelegiesForShutdown,
+  client_runtime.root_ = root;
+  client_runtime.client_only_ = true;
+  Require(client_runtime.LoadSettings() && client_runtime.privilege_calls_ == 0 && !client_runtime.shutdown_privilege_available_,
           "service client enabled local shutdown privilege");
   Scenario();
   const auto original = CEFile::GetCurrentFolder();
@@ -201,8 +201,8 @@ void TestStartup(const std::wstring& root) {
   const auto empty = Directory(root + L"\\no-languages");
   Require(SetCurrentDirectory(empty.c_str()), "empty language directory fixture");
   Startup no_language;
-  no_language.root = root;
-  Require(!no_language.Start() && no_language.errors.size() == 1, "missing languages did not report startup failure");
+  no_language.root_ = root;
+  Require(!no_language.Start() && no_language.errors_.size() == 1, "missing languages did not report startup failure");
 }
 
 CompactTime FixedTime() {
@@ -214,42 +214,42 @@ CompactTime FixedTime() {
 class UISchedule : public Schedule {
  public:
 
-  int calls = 0;
-  bool accept = true;
-  bool fail = false;
+  int calls_ = 0;
+  bool accept_ = true;
+  bool fail_ = false;
 
  protected:
 
   BOOL SubmitJob() override {
-    ++calls;
-    if (fail)
+    ++calls_;
+    if (fail_)
       throw std::runtime_error("injected UI admission exception");
-    return accept;
+    return accept_;
   }
 };
 
 class MainWindow : public CBackUpDlg {
  public:
 
-  int saves = 0, polls = 0, stops = 0, minimized = 0, shown = 0, questions = 0;
-  int jobs = 0;
-  BOOL confirm = FALSE;
-  bool reenter = false;
-  std::wstring help;
-  int tray_adds = 0, tray_modifies = 0, tray_deletes = 0;
-  HWND shell = reinterpret_cast<HWND>(1);
+  int saves_ = 0, polls_ = 0, stops_ = 0, minimized_ = 0, shown_ = 0, questions_ = 0;
+  int jobs_ = 0;
+  BOOL confirm_ = FALSE;
+  bool reenter_ = false;
+  std::wstring help_;
+  int tray_adds_ = 0, tray_modifies_ = 0, tray_deletes_ = 0;
+  HWND shell_ = reinterpret_cast<HWND>(1);
 
   ~MainWindow() override {
     if (::IsWindow(GetSafeHwnd())) {
-      m_mfcListCtrlSchedules.DeleteAllItems();
-      m_mfcListCtrlActions.DeleteAllItems();
-      m_mfcListCtrlLog.DeleteAllItems();
+      schedules_list_.DeleteAllItems();
+      actions_list_.DeleteAllItems();
+      messages_list_.DeleteAllItems();
       DestroyWindow();
     }
   }
 
   void Tab(int index) {
-    m_mfcTabCtrl.SetCurSel(index);
+    tab_ctrl_.SetCurSel(index);
     ChangeTab(index);
   }
 
@@ -278,7 +278,7 @@ class MainWindow : public CBackUpDlg {
   }
 
   bool TimerAllowed() const {
-    return m_boolAllowTimer != FALSE;
+    return allow_timer_ != FALSE;
   }
 
   void Help() {
@@ -296,78 +296,78 @@ class MainWindow : public CBackUpDlg {
     // outside this hidden coordinator fixture.
     CEResizeDialog::OnInitDialog();
     for (int index = 0; index < 3; ++index)
-      m_mfcTabCtrl.InsertItem(index, L"fixture tab");
-    Core()->GetSchedules()->AddListCtrlColumns(&m_mfcListCtrlSchedules, FALSE);
-    Core()->GetSchedules()->AddItemsToListCtrl(&m_mfcListCtrlSchedules);
-    Core()->GetActions()->AddListCtrlColumns(&m_mfcListCtrlActions, FALSE);
-    Core()->GetActions()->AddItemsToListCtrl(&m_mfcListCtrlActions);
-    Core()->GetMessages()->AddListCtrlColumns(&m_mfcListCtrlLog, FALSE);
+      tab_ctrl_.InsertItem(index, L"fixture tab");
+    Core()->GetSchedules()->AddListCtrlColumns(&schedules_list_, FALSE);
+    Core()->GetSchedules()->AddItemsToListCtrl(&schedules_list_);
+    Core()->GetActions()->AddListCtrlColumns(&actions_list_, FALSE);
+    Core()->GetActions()->AddItemsToListCtrl(&actions_list_);
+    Core()->GetMessages()->AddListCtrlColumns(&messages_list_, FALSE);
     device_events_ = DeviceEventDispatcher([](const std::wstring&, std::wstring* name) {
       *name = L"fixture volume";
       return true;
     });
-    m_intTimer = 0;
-    m_boolTrayIconType = FALSE;
+    timer_ = 0;
+    tray_icon_type_ = FALSE;
     Tab(0);
     return TRUE;
   }
 
   BOOL SaveApplicationSettings() override {
-    ++saves;
+    ++saves_;
     return TRUE;
   }
 
-  EVENT_DATA ReadTimerEvent() override {
-    EVENT_DATA data;
+  EventData ReadTimerEvent() override {
+    EventData data;
     data.type = TYPE_EVENT_TIME;
     data.time = FixedTime();
     return data;
   }
 
   void PollUpdater() override {
-    ++polls;
-    if (reenter) {
-      reenter = false;
+    ++polls_;
+    if (reenter_) {
+      reenter_ = false;
       Tick();
     }
   }
 
   void StopUpdater() override {
-    ++stops;
+    ++stops_;
   }
 
   int JobCount() override {
-    return jobs;
+    return jobs_;
   }
 
   BOOL ConfirmBusyExit() override {
-    ++questions;
-    return confirm;
+    ++questions_;
+    return confirm_;
   }
 
   void MinimizeAppWindow() override {
-    ++minimized;
+    ++minimized_;
   }
 
   void ShowAppWindow() override {
-    ++shown;
+    ++shown_;
   }
 
   void OpenHelpPage(LPCWSTR path) override {
-    help = path;
+    help_ = path;
   }
 
   HWND ShellTrayWindow() override {
-    return shell;
+    return shell_;
   }
 
   void UpdateTray(DWORD command, HICON, LPCWSTR) override {
     if (command == NIM_ADD)
-      ++tray_adds;
+      ++tray_adds_;
     if (command == NIM_MODIFY)
-      ++tray_modifies;
+      ++tray_modifies_;
     if (command == NIM_DELETE)
-      ++tray_deletes;
+      ++tray_deletes_;
   }
 };
 
@@ -387,8 +387,8 @@ void Open(Dialog* window) {
 class UpdatePrompt : public CEUpdaterDlg {
  public:
 
-  bool reject = false;
-  int explanations = 0;
+  bool reject_ = false;
+  int explanations_ = 0;
 
   ~UpdatePrompt() override {
     if (::IsWindow(GetSafeHwnd()))
@@ -411,51 +411,51 @@ class UpdatePrompt : public CEUpdaterDlg {
 
   void DoDataExchange(CDataExchange* data) override {
     CEUpdaterDlg::DoDataExchange(data);
-    if (reject && data->m_bSaveAndValidate)
+    if (reject_ && data->m_bSaveAndValidate)
       AfxThrowUserException();
   }
 
   void ExplainDownload() override {
-    ++explanations;
+    ++explanations_;
   }
 };
 
 void TestUpdateAndAbout(const std::wstring& root) {
   Scenario();
   Require(AfxInitRichEditEx(), "RichEdit startup");
-  Core()->GetSystemSet()->m_csUpdateSavePath = L"C:\\fixture";
-  Core()->GetInterfaceSet()->checkForUpdates = TRUE;
+  Core()->GetSystemSet()->update_save_path_ = L"C:\\fixture";
+  Core()->GetInterfaceSet()->check_for_updates_ = TRUE;
   UpdatePrompt prompt;
   Open(&prompt);
   prompt.SetDlgItemText(IDC_3F_PATH, L"rejected path");
   prompt.CheckDlgButton(IDC_3F_CHECK_FOR_UPDATES, BST_UNCHECKED);
-  prompt.reject = true;
+  prompt.reject_ = true;
   prompt.Apply();
-  Require(prompt.explanations == 0 && prompt.Result() != IDOK && prompt.m_csPath == L"rejected path" &&
-              Core()->GetSystemSet()->m_csUpdateSavePath == L"C:\\fixture" && Core()->GetInterfaceSet()->checkForUpdates,
+  Require(prompt.explanations_ == 0 && prompt.Result() != IDOK && prompt.path_ == L"rejected path" &&
+              Core()->GetSystemSet()->update_save_path_ == L"C:\\fixture" && Core()->GetInterfaceSet()->check_for_updates_,
           "invalid updater settings published or showed notice");
-  prompt.reject = false;
+  prompt.reject_ = false;
   prompt.SetDlgItemText(IDC_3F_PATH, root.c_str());
   prompt.Apply();
-  Require(prompt.explanations == 1 && Core()->GetSystemSet()->m_csUpdateSavePath == root.c_str(), "update prompt accepted path");
+  Require(prompt.explanations_ == 1 && Core()->GetSystemSet()->update_save_path_ == root.c_str(), "update prompt accepted path");
   Scenario();
-  Core()->GetInterfaceSet()->checkForUpdates = TRUE;
+  Core()->GetInterfaceSet()->check_for_updates_ = TRUE;
   {
     UpdatePrompt invalid_cancel;
     Open(&invalid_cancel);
     invalid_cancel.SetDlgItemText(IDC_3F_PATH, L"invalid draft");
     invalid_cancel.CheckDlgButton(IDC_3F_CHECK_FOR_UPDATES, BST_UNCHECKED);
-    invalid_cancel.reject = true;
+    invalid_cancel.reject_ = true;
     invalid_cancel.Cancel();
-    Require(invalid_cancel.Result() == IDCANCEL && Core()->GetSystemSet()->m_csUpdateSavePath == root.c_str() &&
-                Core()->GetInterfaceSet()->checkForUpdates,
+    Require(invalid_cancel.Result() == IDCANCEL && Core()->GetSystemSet()->update_save_path_ == root.c_str() &&
+                Core()->GetInterfaceSet()->check_for_updates_,
             "invalid updater draft trapped cancel or changed settings");
   }
   UpdatePrompt cancel;
   Open(&cancel);
   cancel.CheckDlgButton(IDC_3F_CHECK_FOR_UPDATES, BST_UNCHECKED);
   cancel.Cancel();
-  Require(!Core()->GetInterfaceSet()->checkForUpdates, "updater opt-out preference not retained on cancel");
+  Require(!Core()->GetInterfaceSet()->check_for_updates_, "updater opt-out preference not retained on cancel");
   Scenario();
   CAboutDlg about;
   Open(&about);
@@ -605,37 +605,34 @@ void TestMainWindow() {
   MainWindow window;
   Open(&window);
   Scenario();
-  Require(window.Current() == &window.m_mfcListCtrlSchedules && window.GetDlgItem(IDC_03_BUTTON_NEW)->IsWindowEnabled(),
-          "schedule tab selection");
+  Require(window.Current() == &window.schedules_list_ && window.GetDlgItem(IDC_03_BUTTON_NEW)->IsWindowEnabled(), "schedule tab selection");
   window.Tab(1);
-  Require(window.Current() == &window.m_mfcListCtrlActions && !window.GetDlgItem(IDC_03_BUTTON_NEW)->IsWindowEnabled(),
-          "action tab selection");
+  Require(window.Current() == &window.actions_list_ && !window.GetDlgItem(IDC_03_BUTTON_NEW)->IsWindowEnabled(), "action tab selection");
   window.Tab(2);
-  Require(window.Current() == &window.m_mfcListCtrlLog && !window.GetDlgItem(IDC_03_BUTTON_NEW)->IsWindowEnabled(),
-          "message tab selection");
+  Require(window.Current() == &window.messages_list_ && !window.GetDlgItem(IDC_03_BUTTON_NEW)->IsWindowEnabled(), "message tab selection");
   Scenario();
   window.Tab(0);
-  window.m_mfcListCtrlSchedules.SetItemState(0, LVIS_SELECTED, LVIS_SELECTED);
+  window.schedules_list_.SetItemState(0, LVIS_SELECTED, LVIS_SELECTED);
   window.Selection();
   Require(window.GetDlgItem(IDC_03_BUTTON_RUNNOW)->IsWindowEnabled(), "selected active schedule cannot run");
   window.Run();
-  Require(timer_schedule->calls == 1 && window.saves == 1, "run-now command did not submit/save");
+  Require(timer_schedule->calls_ == 1 && window.saves_ == 1, "run-now command did not submit/save");
   timer_schedule->SetActive(FALSE);
   window.Selection();
   Require(!window.GetDlgItem(IDC_03_BUTTON_RUNNOW)->IsWindowEnabled(), "inactive schedule run button enabled");
   Scenario();
   timer_schedule->SetActive(TRUE);
-  timer_schedule->accept = false;
-  window.reenter = true;
+  timer_schedule->accept_ = false;
+  window.reenter_ = true;
   window.Tick();
-  Require(window.polls == 1 && window.TimerAllowed() && timer_ptr->GetLastActivationTime().IsEmpty(),
+  Require(window.polls_ == 1 && window.TimerAllowed() && timer_ptr->GetLastActivationTime().IsEmpty(),
           "timer reentrancy/admission rollback");
-  timer_schedule->accept = true;
+  timer_schedule->accept_ = true;
   window.Tick();
-  Require(window.polls == 2 && timer_ptr->GetLastActivationTime() == FixedTime(), "fixed timer retry not dispatched");
+  Require(window.polls_ == 2 && timer_ptr->GetLastActivationTime() == FixedTime(), "fixed timer retry not dispatched");
   Scenario();
   timer_ptr->SetLastActivationTime(CompactTime(0));
-  timer_schedule->fail = true;
+  timer_schedule->fail_ = true;
   bool threw = false;
   try {
     window.Tick();
@@ -643,7 +640,7 @@ void TestMainWindow() {
     threw = true;
   }
   Require(threw && window.TimerAllowed() && timer_ptr->GetLastActivationTime().IsEmpty(), "timer exception disabled future checks");
-  timer_schedule->fail = false;
+  timer_schedule->fail_ = false;
   window.Tick();
   Require(timer_ptr->GetLastActivationTime() == FixedTime(), "timer could not retry after exception");
   CString status;
@@ -653,60 +650,60 @@ void TestMainWindow() {
   auto device_schedule = std::make_unique<UISchedule>();
   device_schedule->SetDeleteAfterEvent(TRUE);
   auto device = std::make_unique<EventDevice>();
-  device->SetStateFilter(DEVICE_STATE::CONNECTED, TRUE);
+  device->SetStateFilter(DeviceState::CONNECTED, TRUE);
   device->SetDeviceName(L"fixture*");
   device_schedule->GetEvents()->AddEntry(device.release());
-  Core()->GetSchedules()->AddAndList(device_schedule.release(), &window.m_mfcListCtrlSchedules);
+  Core()->GetSchedules()->AddAndList(device_schedule.release(), &window.schedules_list_);
   DEV_BROADCAST_VOLUME volume = {};
   volume.dbcv_size = sizeof(volume);
   volume.dbcv_devicetype = DBT_DEVTYP_VOLUME;
   volume.dbcv_unitmask = DWORD(1) << 4;
   const auto* header = reinterpret_cast<const DEV_BROADCAST_HDR*>(&volume);
-  const int saves = window.saves;
+  const int saves = window.saves_;
   window.Device(DBT_DEVICEARRIVAL, header);
-  Require(Core()->GetSchedules()->GetEntriesCount() == 1 && window.m_mfcListCtrlSchedules.GetItemCount() == 1 && window.saves == saves + 1,
+  Require(Core()->GetSchedules()->GetEntriesCount() == 1 && window.schedules_list_.GetItemCount() == 1 && window.saves_ == saves + 1,
           "device dispatch did not detach/delete/save one-shot schedule");
   window.Device(DBT_DEVICEARRIVAL, nullptr);
-  Require(window.saves == saves + 1, "invalid device notification dispatched");
+  Require(window.saves_ == saves + 1, "invalid device notification dispatched");
   Scenario();
   auto active = std::make_unique<UISchedule>();
   auto inactive = std::make_unique<UISchedule>();
   auto* active_ptr = active.get();
   auto* inactive_ptr = inactive.get();
   inactive->SetActive(FALSE);
-  Core()->GetSchedules()->AddAndList(active.release(), &window.m_mfcListCtrlSchedules);
-  Core()->GetSchedules()->AddAndList(inactive.release(), &window.m_mfcListCtrlSchedules);
+  Core()->GetSchedules()->AddAndList(active.release(), &window.schedules_list_);
+  Core()->GetSchedules()->AddAndList(inactive.release(), &window.schedules_list_);
   window.RunAll();
-  Require(active_ptr->calls == 1 && inactive_ptr->calls == 0, "run-all did not respect inactive schedules");
+  Require(active_ptr->calls_ == 1 && inactive_ptr->calls_ == 0, "run-all did not respect inactive schedules");
   Scenario();
-  Core()->GetInterfaceSet()->systemTrayIcon = TRUE;
-  Core()->GetRunTimeSet()->m_hSystemTrayWnd = nullptr;
-  window.jobs = 1;
+  Core()->GetInterfaceSet()->system_tray_icon_ = TRUE;
+  Core()->GetRunTimeSet()->system_tray_wnd_ = nullptr;
+  window.jobs_ = 1;
   window.Tick();
-  Require(window.tray_adds == 1 && window.tray_modifies == 1, "tray restart/working state not published");
-  window.jobs = 0;
+  Require(window.tray_adds_ == 1 && window.tray_modifies_ == 1, "tray restart/working state not published");
+  window.jobs_ = 0;
   window.Tick();
-  Require(window.tray_modifies == 2, "idle tray state not published");
+  Require(window.tray_modifies_ == 2, "idle tray state not published");
   window.Tick();
-  Require(window.tray_adds == 1 && window.tray_modifies == 2, "unchanged tray state was republished");
+  Require(window.tray_adds_ == 1 && window.tray_modifies_ == 2, "unchanged tray state was republished");
   Scenario();
   MSG message = {};
   message.message = WM_KEYDOWN;
   message.wParam = VK_ESCAPE;
-  Require(window.PreTranslateMessage(&message) && window.minimized == 1, "escape minimize routing");
+  Require(window.PreTranslateMessage(&message) && window.minimized_ == 1, "escape minimize routing");
   message.message = MSG_SHOWWINDOW;
-  Require(window.PreTranslateMessage(&message) && window.shown == 1, "show-window routing");
+  Require(window.PreTranslateMessage(&message) && window.shown_ == 1, "show-window routing");
   window.Help();
-  Require(window.help == L"ms-its:backuptime.chm::/html/main-window.html", "help route");
+  Require(window.help_ == L"ms-its:backuptime.chm::/html/main-window.html", "help route");
   Scenario();
-  window.jobs = 1;
-  const int before_exit = window.saves;
-  Require(!window.Exit() && window.questions == 1 && window.TimerAllowed() && window.stops == 0 && window.saves == before_exit,
+  window.jobs_ = 1;
+  const int before_exit = window.saves_;
+  Require(!window.Exit() && window.questions_ == 1 && window.TimerAllowed() && window.stops_ == 0 && window.saves_ == before_exit,
           "busy exit rejection stopped service/timer or saved");
-  window.confirm = TRUE;
-  Require(window.Exit() && !window.TimerAllowed() && window.stops == 1 && window.saves == before_exit + 1,
+  window.confirm_ = TRUE;
+  Require(window.Exit() && !window.TimerAllowed() && window.stops_ == 1 && window.saves_ == before_exit + 1,
           "accepted shutdown did not stop updater/save");
-  Require(window.tray_deletes == 1, "shutdown did not remove tray icon");
+  Require(window.tray_deletes_ == 1, "shutdown did not remove tray icon");
 }
 }  // namespace
 
@@ -714,22 +711,22 @@ void RunApplicationTests() {
   struct Restore {
     CESettingsSystem system = *Core()->GetSystemSet();
     CESettingsInterface ui = *Core()->GetInterfaceSet();
-    BOOL silent = Core()->GetRunTimeSet()->m_boolSilentForShutdown;
-    HWND tray = Core()->GetRunTimeSet()->m_hSystemTrayWnd;
+    BOOL silent = Core()->GetRunTimeSet()->shutdown_in_progress_;
+    HWND tray = Core()->GetRunTimeSet()->system_tray_wnd_;
 
     ~Restore() {
       *Core()->GetSystemSet() = system;
       *Core()->GetInterfaceSet() = ui;
-      Core()->GetRunTimeSet()->m_boolSilentForShutdown = silent;
-      Core()->GetRunTimeSet()->m_hSystemTrayWnd = tray;
+      Core()->GetRunTimeSet()->shutdown_in_progress_ = silent;
+      Core()->GetRunTimeSet()->system_tray_wnd_ = tray;
     }
   } restore;
 
-  Core()->GetSystemSet()->beepOnErrors = FALSE;
-  Core()->GetInterfaceSet()->checkForUpdates = FALSE;
-  Core()->GetInterfaceSet()->systemTrayIcon = FALSE;
-  Core()->GetInterfaceSet()->runMinimized = FALSE;
-  Core()->GetRunTimeSet()->m_boolSilentForShutdown = FALSE;
+  Core()->GetSystemSet()->beep_on_errors_ = FALSE;
+  Core()->GetInterfaceSet()->check_for_updates_ = FALSE;
+  Core()->GetInterfaceSet()->system_tray_icon_ = FALSE;
+  Core()->GetInterfaceSet()->run_minimized_ = FALSE;
+  Core()->GetRunTimeSet()->shutdown_in_progress_ = FALSE;
   const auto root = test_support::UniqueDirectory(L"application");
   scenarios = 0;
   TestStartup(root);

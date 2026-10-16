@@ -9,21 +9,21 @@ class ActionCopyDialog : public ActionDialog {
 
  public:
 
-  ActionCopyDialog(LPACTIONCOPY lp_ceAction, CWnd* pParent = NULL);  // standard constructor
+  ActionCopyDialog(ActionCopyPointer action, CWnd* parent_window = NULL);  // standard constructor
 
   // Dialog Data
   //{{AFX_DATA( ActionCopyDialog )
   enum { IDD = IDD_10_ACTION_COPY };
 
-  CEAdvButton m_ctrlOnlyNewButton;
-  CComboBox m_ctrlComboBoxFullType;
-  CButtonST m_ctrlButtonHelp10;
-  CEListCtrl m_ctrlListSource;
-  CEListCtrl m_ctrlListDestination;
-  BOOL m_boolOnlyNewModified;
+  CEAdvButton only_new_button_;
+  CComboBox combo_box_full_type_;
+  CButtonST button_help10_;
+  CEListCtrl list_source_;
+  CEListCtrl list_destination_;
+  BOOL only_new_modified_;
   BOOL verify_;
   BOOL allow_decrypted_;
-  DWORD m_dwordFullEveryValue;
+  DWORD full_every_value_;
   //}}AFX_DATA
 
 
@@ -33,37 +33,37 @@ class ActionCopyDialog : public ActionDialog {
 
  protected:
 
-  virtual void DoDataExchange(CDataExchange* pDX);  // DDX/DDV support
-                                                    //}}AFX_VIRTUAL
+  void DoDataExchange(CDataExchange* data_exchange) override;  // DDX/DDV support
+                                                               //}}AFX_VIRTUAL
 
   // Implementation
 
  protected:
 
-  LPACTIONCOPY mp_ceAction;
+  ActionCopyPointer action_;
   void ChangeDestinationSelection();
   void ChangeSourceSelection();
-  void ReCalculateLayout();
+  void ReCalculateLayout() override;
 
   // Generated message map functions
   //{{AFX_MSG( ActionCopyDialog )
-  virtual BOOL OnInitDialog();
+  BOOL OnInitDialog() override;
   afx_msg void DestinationAdd();
   afx_msg void SourceAdd();
   afx_msg void SourceFolderEdit();
-  virtual void OnOK();
-  afx_msg void DblClickListSource(NMHDR* pNMHDR, LRESULT* pResult);
-  afx_msg void DblClickListDestination(NMHDR* pNMHDR, LRESULT* pResult);
+  void OnOK() override;
+  afx_msg void DblClickListSource(NMHDR* notification, LRESULT* result);
+  afx_msg void DblClickListDestination(NMHDR* notification, LRESULT* result);
   afx_msg void SourceDelete();
   afx_msg void DestinationDelete();
-  afx_msg void OnButtonHelp();
+  afx_msg void OnButtonHelp() override;
   afx_msg void DestinationAddDynamic();
   afx_msg void DestinationEdit();
-  afx_msg void OnChangeDestination(NMHDR* pNMHDR, LRESULT* pResult);
-  afx_msg void OnChangeSource(NMHDR* pNMHDR, LRESULT* pResult);
+  afx_msg void OnChangeDestination(NMHDR* notification, LRESULT* result);
+  afx_msg void OnChangeSource(NMHDR* notification, LRESULT* result);
   afx_msg void OnButtonSourceCustom();
-  afx_msg void OnRclickListSource(NMHDR* pNMHDR, LRESULT* pResult);
-  afx_msg void OnRclickListDestination(NMHDR* pNMHDR, LRESULT* pResult);
+  afx_msg void OnRclickListSource(NMHDR* notification, LRESULT* result);
+  afx_msg void OnRclickListDestination(NMHDR* notification, LRESULT* result);
   //}}AFX_MSG
   DECLARE_MESSAGE_MAP()
 };

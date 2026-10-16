@@ -55,7 +55,7 @@ class ServiceView {
 
  private:
 
-  CString Text(BYTE id) const;
+  CString Text(WORD id) const;
   CString OwnerName(const std::string& sid) const;
   void Render();
   void ClearRows();

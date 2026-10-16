@@ -6,35 +6,35 @@
 #include <shlwapi.h>
 
 Filter::Filter() : Entry(TYPE_FILTER) {
-  readOnly = FALSE;
+  read_only_ = FALSE;
 }
 
 Filter::~Filter() {
 }
 
-Filter& Filter::operator=(const Filter& l_ceEntry) {
-  Entry::operator=(l_ceEntry);
+Filter& Filter::operator=(const Filter& entry) {
+  Entry::operator=(entry);
   return *this;
 }
 
-BOOL Filter::CheckExtension(LPCWSTR lp_strExtension) {
-  return CompareAlias(lp_strExtension);
+BOOL Filter::CheckExtension(LPCWSTR extension) {
+  return CompareAlias(extension);
 }
 
-Filter::Filter(const Filter& l_ceEntry) {
-  *this = l_ceEntry;
+Filter::Filter(const Filter& entry) {
+  *this = entry;
 }
 
-LPENTRY Filter::GetNewCopy() {
-  LPFILTER entryPtr = new Filter;
-  *entryPtr = *this;
-  return entryPtr;
+EntryPointer Filter::GetNewCopy() {
+  FilterPointer entry = new Filter;
+  *entry = *this;
+  return entry;
 }
 
-bool Filter::Save(picojson::object& entryObject) {
-  return Entry::Save(entryObject, FIELD_ALIAS);
+bool Filter::Save(picojson::object& entry_object) {
+  return Entry::Save(entry_object, FIELD_ALIAS);
 }
 
-BOOL Filter::Match(LPCWSTR lp_strFilename) {
-  return PathMatchSpec(lp_strFilename, GetAlias());
+BOOL Filter::Match(LPCWSTR filename) {
+  return PathMatchSpec(filename, GetAlias());
 }

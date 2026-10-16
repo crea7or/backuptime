@@ -13,7 +13,7 @@ class ActionSync : public ActionCopy {
   ActionSync();
   ActionSync(const ActionSync& other);
   ActionSync& operator=(const ActionSync& other) = default;
-  LPENTRY GetNewCopy() override;
+  EntryPointer GetNewCopy() override;
   BOOL StartAction(const Job*) override;
   BOOL Edit(DWORD = 0) override;
   bool Save(picojson::object& object) override;

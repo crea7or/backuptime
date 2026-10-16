@@ -13,7 +13,7 @@ class Job : public backup::engine::Cancellation {
  public:
 
   Job();
-  ~Job();
+  ~Job() override;
 
   void StartActions();
   void Report(const backup::engine::Report& report) const;
@@ -22,29 +22,29 @@ class Job : public backup::engine::Cancellation {
     cancelled_.store(true);
   }
 
-  bool IsCancelled() const {
+  bool IsCancelled() const override {
     return cancelled_.load();
   }
 
-  void SetThreadClass(CWinThread* lp_mfcThread);
+  void SetThreadClass(CWinThread* thread);
   CWinThread* GetThreadClass();
   LPCWSTR GetScheduleName() const;
   const ActionsContainer* GetActions() const;
-  void SetActive(const BOOL l_boolActive);
+  void SetActive(const BOOL active);
   BOOL GetActive();
 
-  void SetSchedule(Schedule* schedulePtr);
+  void SetSchedule(Schedule* schedule);
 
-  EVENT_RESULT* GetEventResult();
+  EventResult* GetEventResult();
 
  protected:
 
-  EVENT_RESULT triggerResult;
+  EventResult trigger_result_;
   std::atomic<bool> active_;
   std::atomic<bool> cancelled_{false};
   std::unique_ptr<CWinThread> thread_;
-  CString m_csName;
-  ActionsContainer m_ceActionsContainer;
+  CString name_;
+  ActionsContainer actions_container_;
 };
 
-typedef Job* LPJOB;
+using JobPointer = Job*;

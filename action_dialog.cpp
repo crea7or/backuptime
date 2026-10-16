@@ -9,27 +9,27 @@
 static char THIS_FILE[] = __FILE__;
 #endif
 
-ActionDialog::ActionDialog(ACTION_DLG_FLAG l_enFlags, LPACTION lp_ceAction, UINT l_uintDlgID, CWnd* pParent /*=NULL*/)
-    : CEResizeDialog(l_uintDlgID, pParent) {
+ActionDialog::ActionDialog(ActionDialogFlags flags, ActionPointer action, UINT dialog_id, CWnd* parent_window /*=NULL*/)
+    : CEResizeDialog(dialog_id, parent_window) {
   //{{AFX_DATA_INIT(ActionDialog)
   //}}AFX_DATA_INIT
-  m_enFlags = l_enFlags;
-  mp_ceSmplAction = lp_ceAction;
-  m_csAlias = mp_ceSmplAction->GetAlias();
-  m_csDescription = mp_ceSmplAction->GetDescription();
-  m_csInfo = mp_ceSmplAction->GetInfo();
+  flags_ = flags;
+  action_ = action;
+  alias_ = action_->GetAlias();
+  description_ = action_->GetDescription();
+  info_ = action_->GetInfo();
 }
 
-void ActionDialog::DoDataExchange(CDataExchange* pDX) {
-  CEResizeDialog::DoDataExchange(pDX);
+void ActionDialog::DoDataExchange(CDataExchange* data_exchange) {
+  CEResizeDialog::DoDataExchange(data_exchange);
   //{{AFX_DATA_MAP(ActionDialog)
-  DDX_Text(pDX, IDC_EDIT_ALIAS, m_csAlias);
-  DDV_MaxChars(pDX, m_csAlias, 32);
-  DDX_Text(pDX, IDC_EDIT_DESCRIPTION, m_csDescription);
-  DDV_MaxChars(pDX, m_csDescription, 256);
-  if ((m_enFlags & DO_NOT_USE_INFO) == 0) {
-    DDX_Text(pDX, IDC_EDIT_INFO, m_csInfo);
-    DDV_MaxChars(pDX, m_csInfo, 256);
+  DDX_Text(data_exchange, IDC_EDIT_ALIAS, alias_);
+  DDV_MaxChars(data_exchange, alias_, 32);
+  DDX_Text(data_exchange, IDC_EDIT_DESCRIPTION, description_);
+  DDV_MaxChars(data_exchange, description_, 256);
+  if ((flags_ & DO_NOT_USE_INFO) == 0) {
+    DDX_Text(data_exchange, IDC_EDIT_INFO, info_);
+    DDV_MaxChars(data_exchange, info_, 256);
   }
   //}}AFX_DATA_MAP
 }
@@ -44,13 +44,13 @@ BOOL ActionDialog::CheckAndSaveAlias() {
   BOOL result = FALSE;
   if (!UpdateData())
     return FALSE;
-  if (!m_csAlias.IsEmpty()) {
-    mp_ceSmplAction->SetAlias(m_csAlias);
-    mp_ceSmplAction->SetDescription(m_csDescription);
-    mp_ceSmplAction->SetInfo(m_csInfo);
+  if (!alias_.IsEmpty()) {
+    action_->SetAlias(alias_);
+    action_->SetDescription(description_);
+    action_->SetInfo(info_);
     result = TRUE;
   } else {
-    Core()->GetLanguage()->Warning(0x03);
+    Core()->GetLanguage()->Warning(LNG_MESSAGE_ALIAS_CANNOT_BE_EMPTY);
   }
   return result;
 }

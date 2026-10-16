@@ -3,8 +3,8 @@
 
 #include "cesettings.h"
 
-CESettings::CESettings(LPCWSTR lp_strSection) {
-  m_csSection = lp_strSection;
+CESettings::CESettings(LPCWSTR section) {
+  section_ = section;
 }
 
 CESettings::~CESettings() {

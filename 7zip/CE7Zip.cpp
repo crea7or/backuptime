@@ -31,7 +31,7 @@ DEFINE_GUID(CLSID_CFormat7z, 0x23170F69, 0x40C1, 0x278A, 0x10, 0x00, 0x00, 0x01,
 
 using namespace NWindows;
 
-typedef UINT32(WINAPI* CreateObjectFunc)(const GUID* clsID, const GUID* interfaceID, void** outObject);
+typedef UINT32(WINAPI* CreateObjectFunc)(const GUID* cls_id, const GUID* interface_id, void** out_object);
 
 namespace {
 HRESULT IoError(LPCWSTR stage, LPCWSTR path) {
@@ -263,40 +263,40 @@ class CArchiveUpdateCallback : public IArchiveUpdateCallback2, public ICryptoGet
 
   // IProgress
   STDMETHOD(SetTotal)(UInt64 size);
-  STDMETHOD(SetCompleted)(const UInt64* completeValue);
+  STDMETHOD(SetCompleted)(const UInt64* complete_value);
 
   // IUpdateCallback2
   STDMETHOD(EnumProperties)(IEnumSTATPROPSTG** enumerator);
-  STDMETHOD(GetUpdateItemInfo)(UInt32 index, Int32* newData, Int32* newProperties, UInt32* indexInArchive);
-  STDMETHOD(GetProperty)(UInt32 index, PROPID propID, PROPVARIANT* value);
-  STDMETHOD(GetStream)(UInt32 index, ISequentialInStream** inStream);
-  STDMETHOD(SetOperationResult)(Int32 operationResult);
+  STDMETHOD(GetUpdateItemInfo)(UInt32 index, Int32* new_data, Int32* new_properties, UInt32* index_in_archive);
+  STDMETHOD(GetProperty)(UInt32 index, PROPID prop_id, PROPVARIANT* value);
+  STDMETHOD(GetStream)(UInt32 index, ISequentialInStream** in_stream);
+  STDMETHOD(SetOperationResult)(Int32 operation_result);
   STDMETHOD(GetVolumeSize)(UInt32 index, UInt64* size);
-  STDMETHOD(GetVolumeStream)(UInt32 index, ISequentialOutStream** volumeStream);
-  STDMETHOD(CryptoGetTextPassword2)(Int32* passwordIsDefined, BSTR* password);
+  STDMETHOD(GetVolumeStream)(UInt32 index, ISequentialOutStream** volume_stream);
+  STDMETHOD(CryptoGetTextPassword2)(Int32* password_is_defined, BSTR* password);
 
  public:
 
-  CRecordVector<UInt64> VolumesSizes;
-  UString VolName;
-  UString VolExt;
+  CRecordVector<UInt64> volumes_sizes_;
+  UString vol_name_;
+  UString vol_ext_;
 
-  UString DirPrefix;
-  const CObjectVector<CDirItem>* DirItems;
+  UString dir_prefix_;
+  const CObjectVector<CDirItem>* dir_items_;
 
-  bool PasswordIsDefined;
-  UString Password;
-  bool AskPassword;
+  bool password_is_defined_;
+  UString password_;
+  bool ask_password_;
 
-  bool m_NeedBeClosed = false;
+  bool need_be_closed_ = false;
 
-  UStringVector FailedFiles;
-  CRecordVector<HRESULT> FailedCodes;
-  CE7Zip* Owner = nullptr;
-  std::shared_ptr<std::atomic<bool>> StreamFailed;
-  std::atomic<bool> OperationFailed{false};
+  UStringVector failed_files_;
+  CRecordVector<HRESULT> failed_codes_;
+  CE7Zip* owner_ = nullptr;
+  std::shared_ptr<std::atomic<bool>> stream_failed_;
+  std::atomic<bool> operation_failed_{false};
 
-  CArchiveUpdateCallback() : PasswordIsDefined(false), AskPassword(false), DirItems(0) {};
+  CArchiveUpdateCallback() : password_is_defined_(false), ask_password_(false), dir_items_(0) {};
 
   ~CArchiveUpdateCallback() {
     Finilize();
@@ -304,71 +304,74 @@ class CArchiveUpdateCallback : public IArchiveUpdateCallback2, public ICryptoGet
 
   HRESULT Finilize();
 
-  void Init(const CObjectVector<CDirItem>* dirItems, CE7Zip* owner) {
-    DirItems = dirItems;
-    m_NeedBeClosed = false;
-    FailedFiles.Clear();
-    FailedCodes.Clear();
-    Owner = owner;
-    StreamFailed.reset(new std::atomic<bool>(false));
-    OperationFailed = false;
+  void Init(const CObjectVector<CDirItem>* dir_items, CE7Zip* owner) {
+    dir_items_ = dir_items;
+    need_be_closed_ = false;
+    failed_files_.Clear();
+    failed_codes_.Clear();
+    owner_ = owner;
+    stream_failed_.reset(new std::atomic<bool>(false));
+    operation_failed_ = false;
   }
 };
 
 STDMETHODIMP CArchiveUpdateCallback::SetTotal(UInt64 /* size */) {
-  return Owner->Cancelled() ? E_ABORT : S_OK;
+  return owner_->Cancelled() ? E_ABORT : S_OK;
 }
 
 STDMETHODIMP CArchiveUpdateCallback::SetCompleted(const UInt64* /* completeValue */) {
-  return Owner->Cancelled() ? E_ABORT : S_OK;
+  return owner_->Cancelled() ? E_ABORT : S_OK;
 }
 
 STDMETHODIMP CArchiveUpdateCallback::EnumProperties(IEnumSTATPROPSTG** /* enumerator */) {
   return E_NOTIMPL;
 }
 
-STDMETHODIMP CArchiveUpdateCallback::GetUpdateItemInfo(UInt32 /* index */, Int32* newData, Int32* newProperties, UInt32* indexInArchive) {
-  if (newData != NULL)
-    *newData = BoolToInt(true);
-  if (newProperties != NULL)
-    *newProperties = BoolToInt(true);
-  if (indexInArchive != NULL)
-    *indexInArchive = (UInt32)-1;
+STDMETHODIMP CArchiveUpdateCallback::GetUpdateItemInfo(UInt32 /* index */,
+                                                       Int32* new_data,
+                                                       Int32* new_properties,
+                                                       UInt32* index_in_archive) {
+  if (new_data != NULL)
+    *new_data = BoolToInt(true);
+  if (new_properties != NULL)
+    *new_properties = BoolToInt(true);
+  if (index_in_archive != NULL)
+    *index_in_archive = (UInt32)-1;
   return S_OK;
 }
 
-STDMETHODIMP CArchiveUpdateCallback::GetProperty(UInt32 index, PROPID propID, PROPVARIANT* value) {
+STDMETHODIMP CArchiveUpdateCallback::GetProperty(UInt32 index, PROPID prop_id, PROPVARIANT* value) {
   NWindows::NCOM::CPropVariant prop;
 
-  if (propID == kpidIsAnti) {
+  if (prop_id == kpidIsAnti) {
     prop = false;
     prop.Detach(value);
     return S_OK;
   }
 
   {
-    const CDirItem& dirItem = (*DirItems)[index];
-    switch (propID) {
+    const CDirItem& dir_item = (*dir_items_)[index];
+    switch (prop_id) {
       case kpidPath:
-        prop = dirItem.Name;
+        prop = dir_item.name;
         break;
       case kpidIsDir:
-        prop = dirItem.isDir();
+        prop = dir_item.isDir();
         break;
       case kpidSize:
-        prop = dirItem.Size;
+        prop = dir_item.size;
         break;
       case kpidAttrib:
-        prop = dirItem.Attrib;
+        prop = dir_item.attrib;
         break;
       case kpidCTime:
-        prop = dirItem.CTime;
+        prop = dir_item.c_time;
         break;
       case kpidATime:
-        prop = dirItem.ATime;
+        prop = dir_item.a_time;
         break;
       case kpidMTime:
-        prop = dirItem.MTime;
+        prop = dir_item.m_time;
         break;
     }
   }
@@ -377,9 +380,9 @@ STDMETHODIMP CArchiveUpdateCallback::GetProperty(UInt32 index, PROPID propID, PR
 }
 
 HRESULT CArchiveUpdateCallback::Finilize() {
-  if (m_NeedBeClosed) {
+  if (need_be_closed_) {
     //		PrintNewLine();
-    m_NeedBeClosed = false;
+    need_be_closed_ = false;
   }
   return S_OK;
 }
@@ -392,31 +395,31 @@ HRESULT CArchiveUpdateCallback::Finilize() {
 //	PrintString(name);
 //}
 
-STDMETHODIMP CArchiveUpdateCallback::GetStream(UInt32 index, ISequentialInStream** inStream) {
-  if (!inStream) {
+STDMETHODIMP CArchiveUpdateCallback::GetStream(UInt32 index, ISequentialInStream** in_stream) {
+  if (!in_stream) {
     return E_POINTER;
   }
-  *inStream = nullptr;
-  if (index >= static_cast<UInt32>(DirItems->Size())) {
-    *StreamFailed = true;
+  *in_stream = nullptr;
+  if (index >= static_cast<UInt32>(dir_items_->Size())) {
+    *stream_failed_ = true;
     return E_INVALIDARG;
   }
   RINOK(Finilize());
 
-  const CDirItem& dirItem = (*DirItems)[index];
+  const CDirItem& dir_item = (*dir_items_)[index];
   //	GetStream2(dirItem.Name);
 
-  if (dirItem.isDir())
+  if (dir_item.isDir())
     return S_OK;
 
   try {
-    UString path = DirPrefix + dirItem.FullPath;
-    ArchiveInputStream* inStreamSpec = new ArchiveInputStream(Owner, path, dirItem.Identity, StreamFailed);
-    CMyComPtr<ISequentialInStream> inStreamLoc(inStreamSpec);
-    if (!inStreamSpec->Ready()) {
-      DWORD sysError = ::GetLastError();
-      FailedCodes.Add(sysError);
-      FailedFiles.Add(path);
+    UString path = dir_prefix_ + dir_item.full_path;
+    ArchiveInputStream* in_stream_spec = new ArchiveInputStream(owner_, path, dir_item.identity, stream_failed_);
+    CMyComPtr<ISequentialInStream> in_stream_loc(in_stream_spec);
+    if (!in_stream_spec->Ready()) {
+      DWORD sys_error = ::GetLastError();
+      failed_codes_.Add(sys_error);
+      failed_files_.Add(path);
       // if (systemError == ERROR_SHARING_VIOLATION)
       //			{
       //				PrintNewLine();
@@ -426,45 +429,45 @@ STDMETHODIMP CArchiveUpdateCallback::GetStream(UInt32 index, ISequentialInStream
       //			}
       // return sysError;
     }
-    *inStream = inStreamLoc.Detach();
+    *in_stream = in_stream_loc.Detach();
   } catch (...) {
-    *StreamFailed = true;
+    *stream_failed_ = true;
     return E_OUTOFMEMORY;
   }
   return S_OK;
 }
 
-STDMETHODIMP CArchiveUpdateCallback::SetOperationResult(Int32 operationResult) {
-  m_NeedBeClosed = true;
-  if (operationResult != NArchive::NUpdate::NOperationResult::kOK) {
-    OperationFailed = true;
+STDMETHODIMP CArchiveUpdateCallback::SetOperationResult(Int32 operation_result) {
+  need_be_closed_ = true;
+  if (operation_result != NArchive::NUpdate::NOperationResult::kOK) {
+    operation_failed_ = true;
   }
   return S_OK;
 }
 
 STDMETHODIMP CArchiveUpdateCallback::GetVolumeSize(UInt32 index, UInt64* size) {
-  if (VolumesSizes.Size() == 0)
+  if (volumes_sizes_.Size() == 0)
     return S_FALSE;
-  if (index >= (UInt32)VolumesSizes.Size())
-    index = VolumesSizes.Size() - 1;
-  *size = VolumesSizes[index];
+  if (index >= (UInt32)volumes_sizes_.Size())
+    index = volumes_sizes_.Size() - 1;
+  *size = volumes_sizes_[index];
   return S_OK;
 }
 
-STDMETHODIMP CArchiveUpdateCallback::GetVolumeStream(UInt32, ISequentialOutStream** volumeStream) {
+STDMETHODIMP CArchiveUpdateCallback::GetVolumeStream(UInt32, ISequentialOutStream** volume_stream) {
   // The action supports a single owned output. Never create unguarded side
   // volumes in the working directory if a compressor requests this interface.
-  *StreamFailed = true;
-  if (!volumeStream) {
+  *stream_failed_ = true;
+  if (!volume_stream) {
     return E_POINTER;
   }
-  *volumeStream = nullptr;
+  *volume_stream = nullptr;
   return E_NOTIMPL;
 }
 
-STDMETHODIMP CArchiveUpdateCallback::CryptoGetTextPassword2(Int32* passwordIsDefined, BSTR* password) {
-  if (!PasswordIsDefined) {
-    if (AskPassword) {
+STDMETHODIMP CArchiveUpdateCallback::CryptoGetTextPassword2(Int32* password_is_defined, BSTR* password) {
+  if (!password_is_defined_) {
+    if (ask_password_) {
       // You can ask real password here from user
       // Password = GetPassword(OutStream);
       // PasswordIsDefined = true;
@@ -472,23 +475,23 @@ STDMETHODIMP CArchiveUpdateCallback::CryptoGetTextPassword2(Int32* passwordIsDef
       return E_ABORT;
     }
   }
-  *passwordIsDefined = BoolToInt(PasswordIsDefined);
-  return StringToBstr(Password, password);
+  *password_is_defined = BoolToInt(password_is_defined_);
+  return StringToBstr(password_, password);
 }
 
 BOOL CE7Zip::AddFileToArchive(LPCWSTR name, LPCWSTR path) {
   CDirItem item;
-  if (!path || !file_ops::ReadIdentity(path, &item.Identity) || (item.Identity.dwFileAttributes & FILE_ATTRIBUTE_REPARSE_POINT)) {
+  if (!path || !file_ops::ReadIdentity(path, &item.identity) || (item.identity.dwFileAttributes & FILE_ATTRIBUTE_REPARSE_POINT)) {
     return FALSE;
   }
-  item.Attrib = item.Identity.dwFileAttributes;
-  item.Size = (UInt64(item.Identity.nFileSizeHigh) << 32) | item.Identity.nFileSizeLow;
-  item.CTime = item.Identity.ftCreationTime;
-  item.ATime = item.Identity.ftLastAccessTime;
-  item.MTime = item.Identity.ftLastWriteTime;
-  item.Name = name;
-  item.FullPath = path;
-  dirItems.Add(item);
+  item.attrib = item.identity.dwFileAttributes;
+  item.size = (UInt64(item.identity.nFileSizeHigh) << 32) | item.identity.nFileSizeLow;
+  item.c_time = item.identity.ftCreationTime;
+  item.a_time = item.identity.ftLastAccessTime;
+  item.m_time = item.identity.ftLastWriteTime;
+  item.name = name;
+  item.full_path = path;
+  dir_items_.Add(item);
   return TRUE;
 }
 
@@ -497,7 +500,7 @@ BOOL CE7Zip::CloseArhive(LPCWSTR path, LPCWSTR library_path) {
     SetLastError(ERROR_INVALID_PARAMETER);
     return FALSE;
   }
-  m_csName = path;
+  name_ = path;
   {
     std::lock_guard<std::mutex> lock(failure_mutex_);
     failure_ = {};
@@ -515,10 +518,10 @@ BOOL CE7Zip::CloseArhive(LPCWSTR path, LPCWSTR library_path) {
   if (!output_exists && GetLastError() != ERROR_FILE_NOT_FOUND && GetLastError() != ERROR_PATH_NOT_FOUND) {
     return FALSE;
   }
-  for (int i = 0; i < dirItems.Size(); ++i) {
+  for (int i = 0; i < dir_items_.Size(); ++i) {
     std::wstring source;
-    if (!file_ops::OrdinaryPath(dirItems[i].FullPath, &source) || source == target ||
-        (output_exists && file_ops::SameFile(dirItems[i].Identity, old_output))) {
+    if (!file_ops::OrdinaryPath(dir_items_[i].full_path, &source) || source == target ||
+        (output_exists && file_ops::SameFile(dir_items_[i].identity, old_output))) {
       return FALSE;
     }
   }
@@ -596,10 +599,11 @@ HRESULT CE7Zip::EncodeWithCompressor(IOutStream* output, IOutArchive* compressor
   }
   CArchiveUpdateCallback* callback = new CArchiveUpdateCallback;
   CMyComPtr<IArchiveUpdateCallback2> retained(callback);
-  callback->Init(&dirItems, this);
-  const HRESULT result = compressor->UpdateItems(output, dirItems.Size(), retained);
+  callback->Init(&dir_items_, this);
+  const HRESULT result = compressor->UpdateItems(output, dir_items_.Size(), retained);
   const HRESULT finalized = callback->Finilize();
-  return result == S_OK && finalized == S_OK && callback->FailedFiles.Size() == 0 && !*callback->StreamFailed && !callback->OperationFailed
+  return result == S_OK && finalized == S_OK && callback->failed_files_.Size() == 0 && !*callback->stream_failed_ &&
+                 !callback->operation_failed_
              ? S_OK
              : E_FAIL;
 }

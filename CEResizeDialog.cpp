@@ -10,15 +10,15 @@
 static char THIS_FILE[] = __FILE__;
 #endif
 
-CEResizeDialog::CEResizeDialog(UINT l_uintDlgID, CWnd* pParent) : CEDialog(l_uintDlgID, pParent) {
-  mp_stWindowSettings = NULL;
+CEResizeDialog::CEResizeDialog(UINT dialog_id, CWnd* parent_window) : CEDialog(dialog_id, parent_window) {
+  window_settings_ = NULL;
   //{{AFX_DATA_INIT(CEResizeDialog)
   // NOTE: the ClassWizard will add member initialization here
   //}}AFX_DATA_INIT
 }
 
-void CEResizeDialog::DoDataExchange(CDataExchange* pDX) {
-  CEDialog::DoDataExchange(pDX);
+void CEResizeDialog::DoDataExchange(CDataExchange* data_exchange) {
+  CEDialog::DoDataExchange(data_exchange);
   //{{AFX_DATA_MAP(CEResizeDialog)
   // NOTE: the ClassWizard will add DDX and DDV calls here
   //}}AFX_DATA_MAP
@@ -35,29 +35,29 @@ END_MESSAGE_MAP()
 BOOL CEResizeDialog::OnInitDialog() {
   CEDialog::OnInitDialog();
 
-  GetWindowRect(m_mfcMainWindowRect);
-  m_intMinHeight = m_mfcMainWindowRect.Height();
-  m_intMinWidth = m_mfcMainWindowRect.Width();
+  GetWindowRect(main_window_rect_);
+  min_height_ = main_window_rect_.Height();
+  min_width_ = main_window_rect_.Width();
 
-  if (mp_stWindowSettings != NULL) {
-    if (mp_stWindowSettings->m_byteValid > 0) {
-      MoveWindow(mp_stWindowSettings->m_intXpos,
-                 mp_stWindowSettings->m_intYpos,
-                 std::max(m_intMinWidth, mp_stWindowSettings->m_intXwidth),
-                 std::max(m_intMinHeight, mp_stWindowSettings->m_intYheight),
+  if (window_settings_ != NULL) {
+    if (window_settings_->valid > 0) {
+      MoveWindow(window_settings_->x,
+                 window_settings_->y,
+                 std::max(min_width_, window_settings_->width),
+                 std::max(min_height_, window_settings_->height),
                  FALSE);
     }
   }
 
-  m_boolAllowResize = TRUE;
+  allow_resize_ = TRUE;
   ReCalculateLayout();
 
   return TRUE;
 }
 
-void CEResizeDialog::OnSize(UINT nType, int cx, int cy) {
-  CEDialog::OnSize(nType, cx, cy);
-  if ((nType != SIZE_MINIMIZED) && (m_boolAllowResize == TRUE)) {
+void CEResizeDialog::OnSize(UINT n_type, int cx, int cy) {
+  CEDialog::OnSize(n_type, cx, cy);
+  if ((n_type != SIZE_MINIMIZED) && (allow_resize_ == TRUE)) {
     if (cx != 0 && cy != 0) {
       ReCalculateLayout();
     }
@@ -78,72 +78,73 @@ void CEResizeDialog::OnCancel() {
   CEDialog::OnCancel();
 }
 
-void CEResizeDialog::GetNewOffset(int& l_intDx, int& l_intDy) {
-  CRect l_mfcRectCtrl;
-  l_mfcRectCtrl = m_mfcMainWindowRect;
+void CEResizeDialog::GetNewOffset(int& horizontal_offset, int& vertical_offset) {
+  CRect rect_ctrl;
+  rect_ctrl = main_window_rect_;
   SetWindowRectangle();
 
   CleanWnds();
 
-  l_intDx = m_mfcMainWindowRect.Width() - l_mfcRectCtrl.Width();
-  l_intDy = m_mfcMainWindowRect.Height() - l_mfcRectCtrl.Height();
+  horizontal_offset = main_window_rect_.Width() - rect_ctrl.Width();
+  vertical_offset = main_window_rect_.Height() - rect_ctrl.Height();
 }
 
 void CEResizeDialog::SetWindowRectangle() {
-  GetWindowRect(m_mfcMainWindowRect);
+  GetWindowRect(main_window_rect_);
   if (IsOnScreen()) {
-    if (mp_stWindowSettings != NULL) {
-      mp_stWindowSettings->m_byteValid = 1;
-      mp_stWindowSettings->m_intXpos = m_mfcMainWindowRect.left;
-      mp_stWindowSettings->m_intXwidth = m_mfcMainWindowRect.Width();
-      mp_stWindowSettings->m_intYpos = m_mfcMainWindowRect.top;
-      mp_stWindowSettings->m_intYheight = m_mfcMainWindowRect.Height();
+    if (window_settings_ != NULL) {
+      window_settings_->valid = 1;
+      window_settings_->x = main_window_rect_.left;
+      window_settings_->width = main_window_rect_.Width();
+      window_settings_->y = main_window_rect_.top;
+      window_settings_->height = main_window_rect_.Height();
     }
   }
 }
 
-CWnd* CEResizeDialog::GetAddControl(UINT l_uintID, CRect* lp_mfcRect) {
-  CWnd* mfcWndPtr;
-  mfcWndPtr = GetDlgItem(l_uintID);
-  mfcWndPtr->GetWindowRect(*lp_mfcRect);
-  ScreenToClient(*lp_mfcRect);
-  m_caWnds.push_back(mfcWndPtr);
-  return mfcWndPtr;
+CWnd* CEResizeDialog::GetAddControl(UINT control_id, CRect* rect) {
+  CWnd* mfc_wnd;
+  mfc_wnd = GetDlgItem(control_id);
+  mfc_wnd->GetWindowRect(*rect);
+  ScreenToClient(*rect);
+  wnds_.push_back(mfc_wnd);
+  return mfc_wnd;
 }
 
-void CEResizeDialog::MoveSizeControl(UINT l_uintID, int l_intDx, int l_intDy, int l_intDxW, int l_intDyH) {
-  CRect l_mfcRect;
-  CWnd* mfcWndPtr = GetAddControl(l_uintID, &l_mfcRect);
-  mfcWndPtr->MoveWindow(l_mfcRect.left + l_intDx, l_mfcRect.top + l_intDy, l_mfcRect.Width() + l_intDxW, l_mfcRect.Height() + l_intDyH);
+void CEResizeDialog::MoveSizeControl(UINT control_id, int horizontal_offset, int vertical_offset, int width_change, int height_change) {
+  CRect rect;
+  CWnd* mfc_wnd = GetAddControl(control_id, &rect);
+  mfc_wnd->MoveWindow(
+      rect.left + horizontal_offset, rect.top + vertical_offset, rect.Width() + width_change, rect.Height() + height_change);
 }
 
 void CEResizeDialog::InvalidateAllControls() {
-  size_t l_intSize = m_caWnds.size();
-  for (size_t l_intIndex = 0; l_intIndex < l_intSize; l_intIndex++) {
-    m_caWnds[l_intIndex]->Invalidate();
+  size_t size = wnds_.size();
+  for (size_t index = 0; index < size; index++) {
+    wnds_[index]->Invalidate();
   }
 }
 
-void CEResizeDialog::MoveSizeTop(UINT l_uintID, int l_intDy) {
-  MoveSizeControl(l_uintID, 0, l_intDy, 0, 0);
+void CEResizeDialog::MoveSizeTop(UINT control_id, int vertical_offset) {
+  MoveSizeControl(control_id, 0, vertical_offset, 0, 0);
 }
 
-void CEResizeDialog::MoveSizePos(UINT l_uintID, int l_intDx, int l_intDy) {
-  MoveSizeControl(l_uintID, l_intDx, l_intDy, 0, 0);
+void CEResizeDialog::MoveSizePos(UINT control_id, int horizontal_offset, int vertical_offset) {
+  MoveSizeControl(control_id, horizontal_offset, vertical_offset, 0, 0);
 }
 
-void CEResizeDialog::MoveSizeWidth(UINT l_uintID, int l_intDxW) {
-  MoveSizeControl(l_uintID, 0, 0, l_intDxW, 0);
+void CEResizeDialog::MoveSizeWidth(UINT control_id, int width_change) {
+  MoveSizeControl(control_id, 0, 0, width_change, 0);
 }
 
-void CEResizeDialog::MoveSizeSize(UINT l_uintID, int l_intDxW, int l_intDyH) {
-  MoveSizeControl(l_uintID, 0, 0, l_intDxW, l_intDyH);
+void CEResizeDialog::MoveSizeSize(UINT control_id, int width_change, int height_change) {
+  MoveSizeControl(control_id, 0, 0, width_change, height_change);
 }
 
-void CEResizeDialog::MoveSizeTopWidth(UINT l_uintID, int l_intDy, int l_intDxW) {
-  MoveSizeControl(l_uintID, 0, l_intDy, l_intDxW, 0);
+void CEResizeDialog::MoveSizeTopWidth(UINT control_id, int vertical_offset, int width_change) {
+  MoveSizeControl(control_id, 0, vertical_offset, width_change, 0);
 }
 
-void CEResizeDialog::MoveSizeLeft(UINT l_uintID, int l_intDx) {
-  MoveSizeControl(l_uintID, l_intDx, 0, 0, 0);
+void CEResizeDialog::MoveSizeLeft(UINT control_id, int horizontal_offset) {
+  MoveSizeControl(control_id, horizontal_offset, 0, 0, 0);
 }

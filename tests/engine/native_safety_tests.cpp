@@ -118,18 +118,18 @@ void CheckUnchangedProgress(AdvancedFilter* filter, const FILETIME& time) {
 class ControlledArchive : public Action7zip {
  public:
 
-  bool succeed = true;
-  int writes = 0;
-  int queued_files = -1;
-  std::vector<int> destination_counts;
+  bool succeed_ = true;
+  int writes_ = 0;
+  int queued_files_ = -1;
+  std::vector<int> destination_counts_;
 
  protected:
 
   BOOL WriteArchive(CE7Zip* archive, LPCWSTR path) override {
-    ++writes;
-    queued_files = archive->GetFileCount();
-    destination_counts.push_back(queued_files);
-    if (!succeed) {
+    ++writes_;
+    queued_files_ = archive->GetFileCount();
+    destination_counts_.push_back(queued_files_);
+    if (!succeed_) {
       return FALSE;
     }
     WriteFixture(path, "controlled archive writer fixture");
@@ -221,28 +221,28 @@ class FixtureCompressor : public IOutArchive, public CMyUnknownImp {
 class FaultArchive : public CE7Zip {
  public:
 
-  ArchiveFault fault = ArchiveFault::none;
-  std::wstring source, foreign;
-  int write_calls = 0;
-  file_ops::Observer observe;
-  bool threaded = false;
+  ArchiveFault fault_ = ArchiveFault::none;
+  std::wstring source_, foreign_;
+  int write_calls_ = 0;
+  file_ops::Observer observe_;
+  bool threaded_ = false;
 
  protected:
 
   HRESULT EncodeArchive(IOutStream* output, LPCWSTR) override {
-    if (fault == ArchiveFault::exception) {
+    if (fault_ == ArchiveFault::exception) {
       UInt32 written = 0;
       output->Write("partial", 7, &written);
       throw std::runtime_error("injected adapter interruption");
     }
-    if (fault == ArchiveFault::missing_source || fault == ArchiveFault::replaced_source) {
-      Check(DeleteFile(source.c_str()), "archive missing/replaced source fixture");
-      if (fault == ArchiveFault::replaced_source) {
-        WriteFixture(source, "replacement source must survive");
+    if (fault_ == ArchiveFault::missing_source || fault_ == ArchiveFault::replaced_source) {
+      Check(DeleteFile(source_.c_str()), "archive missing/replaced source fixture");
+      if (fault_ == ArchiveFault::replaced_source) {
+        WriteFixture(source_, "replacement source must survive");
       }
     }
-    CMyComPtr<IOutArchive> compressor(new FixtureCompressor(fault));
-    if (threaded) {
+    CMyComPtr<IOutArchive> compressor(new FixtureCompressor(fault_));
+    if (threaded_) {
       HRESULT result = E_FAIL;
       std::thread worker([&] {
         result = EncodeWithCompressor(output, compressor);
@@ -254,7 +254,7 @@ class FaultArchive : public CE7Zip {
   }
 
   BOOL ReadInput(HANDLE file, void* data, DWORD size, DWORD* read) override {
-    if (fault == ArchiveFault::read_failure) {
+    if (fault_ == ArchiveFault::read_failure) {
       *read = 0;
       SetLastError(ERROR_READ_FAULT);
       return FALSE;
@@ -263,22 +263,25 @@ class FaultArchive : public CE7Zip {
   }
 
   BOOL WriteOutput(HANDLE file, const void* data, DWORD size, DWORD* written) override {
-    ++write_calls;
-    if (fault == ArchiveFault::zero_write) {
+    ++write_calls_;
+    if (fault_ == ArchiveFault::zero_write) {
       *written = 0;
       return TRUE;
     }
-    if (fault == ArchiveFault::write_failure && write_calls > 1) {
+    if (fault_ == ArchiveFault::write_failure && write_calls_ > 1) {
       *written = 0;
       SetLastError(ERROR_DISK_FULL);
       return FALSE;
     }
     return CE7Zip::WriteOutput(
-        file, data, fault == ArchiveFault::short_write || fault == ArchiveFault::write_failure ? std::min<DWORD>(3, size) : size, written);
+        file,
+        data,
+        fault_ == ArchiveFault::short_write || fault_ == ArchiveFault::write_failure ? std::min<DWORD>(3, size) : size,
+        written);
   }
 
   BOOL FlushOutput(HANDLE file) override {
-    if (fault == ArchiveFault::flush) {
+    if (fault_ == ArchiveFault::flush) {
       SetLastError(ERROR_WRITE_FAULT);
       return FALSE;
     }
@@ -287,16 +290,16 @@ class FaultArchive : public CE7Zip {
 
   BOOL CloseOutput(HANDLE file) override {
     const BOOL closed = CE7Zip::CloseOutput(file);
-    return fault == ArchiveFault::close ? FALSE : closed;
+    return fault_ == ArchiveFault::close ? FALSE : closed;
   }
 
   void OnFileCheckpoint(file_ops::Checkpoint point, const std::wstring& path) override {
-    if (fault == ArchiveFault::foreign_temp && point == file_ops::Checkpoint::temporary_name) {
+    if (fault_ == ArchiveFault::foreign_temp && point == file_ops::Checkpoint::temporary_name) {
       WriteFixture(path, "foreign temporary must survive");
-      foreign = path;
+      foreign_ = path;
     }
-    if (observe)
-      observe(point, path);
+    if (observe_)
+      observe_(point, path);
   }
 };
 
@@ -341,8 +344,8 @@ void TestAtomicArchivePublication() {
       Check(SetFileAttributes(output.c_str(), FILE_ATTRIBUTE_READONLY | FILE_ATTRIBUTE_HIDDEN), "archive readonly target");
     }
     FaultArchive archive;
-    archive.fault = faults[i];
-    archive.source = source;
+    archive.fault_ = faults[i];
+    archive.source_ = source;
     Check(archive.AddFileToArchive(L"input.txt", source.c_str()), "archive source snapshot");
     FilesFolder folder(root.c_str());
     ItemRoot guards;
@@ -377,8 +380,8 @@ void TestAtomicArchivePublication() {
     if (faults[i] == ArchiveFault::replaced_source) {
       Check(ReadFixture(source) == "replacement source must survive", "archive modified a replaced source");
     }
-    if (!archive.foreign.empty()) {
-      Check(ReadFixture(archive.foreign) == "foreign temporary must survive", "archive cleaned an unowned temporary");
+    if (!archive.foreign_.empty()) {
+      Check(ReadFixture(archive.foreign_) == "foreign temporary must survive", "archive cleaned an unowned temporary");
     } else {
       WIN32_FIND_DATA found = {};
       const HANDLE find = FindFirstFile((root + L"\\bts*.tmp").c_str(), &found);
@@ -408,11 +411,11 @@ void CheckNoOwnedTemporaries(const std::wstring& directory) {
 class ObservedDelete : public ActionDelete {
  public:
 
-  std::function<void(file_ops::Checkpoint, const std::wstring&)> observe;
+  std::function<void(file_ops::Checkpoint, const std::wstring&)> observe_;
 
   void OnFileCheckpoint(file_ops::Checkpoint point, const std::wstring& path) override {
-    if (observe) {
-      observe(point, path);
+    if (observe_) {
+      observe_(point, path);
     }
   }
 };
@@ -440,7 +443,7 @@ void TestDeleteIdentitySafety() {
     ObservedDelete remove;
     AddBackupFolder(remove.GetSourceFolders(), root);
     bool visited = false;
-    remove.observe = [&](file_ops::Checkpoint point, const std::wstring& path) {
+    remove.observe_ = [&](file_ops::Checkpoint point, const std::wstring& path) {
       if (visited || path != selected) {
         return;
       }
@@ -518,11 +521,11 @@ void TestDeleteIdentitySafety() {
 class ObservedCopy : public ActionCopy {
  public:
 
-  std::function<void(file_ops::Checkpoint, const std::wstring&)> observe;
+  std::function<void(file_ops::Checkpoint, const std::wstring&)> observe_;
 
   void OnFileCheckpoint(file_ops::Checkpoint point, const std::wstring& path) override {
-    if (observe) {
-      observe(point, path);
+    if (observe_) {
+      observe_(point, path);
     }
   }
 };
@@ -564,7 +567,7 @@ void TestNativeCopySafety() {
   AddBackupFolder(substituted.GetSourceFolders(), source + L"\\payload.txt");
   AddBackupFolder(substituted.GetDestinationFolders(), target);
   std::wstring foreign;
-  substituted.observe = [&](file_ops::Checkpoint point, const std::wstring& path) {
+  substituted.observe_ = [&](file_ops::Checkpoint point, const std::wstring& path) {
     if (point == file_ops::Checkpoint::temporary_copied) {
       Check(DeleteFile(path.c_str()), "copy temporary substitution");
       WriteFixture(path, "foreign temporary");
@@ -574,7 +577,7 @@ void TestNativeCopySafety() {
   Check(!substituted.StartAction(nullptr) && !foreign.empty() && ReadFixture(foreign) == "foreign temporary" &&
             ReadFixture(target + L"\\payload.txt") == "target edit",
         "copy published/cleaned a substituted temporary");
-  substituted.observe = file_ops::Observer();
+  substituted.observe_ = file_ops::Observer();
   const HANDLE locked = CreateFile((target + L"\\payload.txt").c_str(), GENERIC_READ, FILE_SHARE_READ, nullptr, OPEN_EXISTING, 0, nullptr);
   Check(locked != INVALID_HANDLE_VALUE, "native copy locked target");
   const BOOL replaced = substituted.StartAction(nullptr);
@@ -640,13 +643,13 @@ void TestNativeCopySafety() {
 class ObservedSync : public ActionSync {
  public:
 
-  std::function<void(Checkpoint, const std::wstring&)> observe;
+  std::function<void(Checkpoint, const std::wstring&)> observe_;
 
  protected:
 
   void OnCheckpoint(Checkpoint point, const std::wstring& path) override {
-    if (observe) {
-      observe(point, path);
+    if (observe_) {
+      observe_(point, path);
     }
   }
 };
@@ -711,7 +714,7 @@ void TestBoundedAndCancelledOperations() {
     Job job;
     AddBackupFolder(sync.GetSourceFolders(), source);
     AddBackupFolder(sync.GetDestinationFolders(), target);
-    sync.observe = [&](file_ops::Checkpoint point, const std::wstring&) {
+    sync.observe_ = [&](file_ops::Checkpoint point, const std::wstring&) {
       if (point == checkpoints[i])
         job.RequestCancel();
     };
@@ -721,7 +724,7 @@ void TestBoundedAndCancelledOperations() {
           "cancelled mirror advanced progress or pruned target");
     if (i < 4)
       Check(ReadFixture(target + L"\\data.txt") == "old backup", "cancelled copy published incomplete output");
-    sync.observe = nullptr;
+    sync.observe_ = nullptr;
     Check(sync.StartAction(nullptr) && ReadFixture(target + L"\\data.txt") == "new source data" &&
               !CEFile::IsExist((target + L"\\obsolete").c_str()),
           "cancelled mirror could not be retried");
@@ -733,7 +736,7 @@ void TestBoundedAndCancelledOperations() {
   ObservedDelete remove;
   Job removing;
   AddBackupFolder(remove.GetSourceFolders(), deletion);
-  remove.observe = [&](file_ops::Checkpoint point, const std::wstring&) {
+  remove.observe_ = [&](file_ops::Checkpoint point, const std::wstring&) {
     if (point == file_ops::Checkpoint::before_disposition)
       removing.RequestCancel();
   };
@@ -785,7 +788,7 @@ void TestFileResourceBudgets() {
   Check(ReadFixture(copied + L"\\file.txt:empty").empty(), "empty alternate stream lost");
   Check(SetFileAttributes((copied + L"\\file.txt").c_str(), FILE_ATTRIBUTE_NORMAL), "resource failure target attributes");
   WriteFixture(copied + L"\\file.txt", "previous backup");
-  copy.observe = [](file_ops::Checkpoint point, const std::wstring&) {
+  copy.observe_ = [](file_ops::Checkpoint point, const std::wstring&) {
     if (point == file_ops::Checkpoint::copy_progress)
       throw std::bad_alloc();
   };
@@ -889,7 +892,7 @@ void TestCompactManifest() {
   std::cout << "manifest record bytes: previous " << sizeof(WIN32_FIND_DATA) + sizeof(BY_HANDLE_FILE_INFORMATION) << ", compact "
             << stats.record_bytes << "; 160-file copy " << std::chrono::duration_cast<std::chrono::milliseconds>(copied - start).count()
             << " ms, unchanged " << std::chrono::duration_cast<std::chrono::milliseconds>(unchanged - copied).count() << " ms\n";
-  sync.observe = [&](ActionSync::Checkpoint point, const std::wstring&) {
+  sync.observe_ = [&](ActionSync::Checkpoint point, const std::wstring&) {
     if (point == ActionSync::Checkpoint::before_prune)
       WriteFixture(source + L"\\file-159", "changed source after copy");
   };
@@ -969,7 +972,7 @@ void TestSyncFileOwnership() {
     SeedBackupProgress(&sync, baseline);
     bool visited = false;
     std::wstring substituted;
-    sync.observe = [&](ActionSync::Checkpoint point, const std::wstring& path) {
+    sync.observe_ = [&](ActionSync::Checkpoint point, const std::wstring& path) {
       if (visited) {
         return;
       }
@@ -1078,7 +1081,7 @@ void TestSyncPruningSafety() {
     }
     SeedBackupProgress(&sync, baseline);
     bool visited = false;
-    sync.observe = [&](ActionSync::Checkpoint point, const std::wstring& path) {
+    sync.observe_ = [&](ActionSync::Checkpoint point, const std::wstring& path) {
       if (visited) {
         return;
       }
@@ -1142,7 +1145,7 @@ void TestSyncPruningSafety() {
 class CopyLinkCollision {
  public:
 
-  explicit CopyLinkCollision(const std::wstring& referent) : referent(referent) {
+  explicit CopyLinkCollision(const std::wstring& referent) : referent_(referent) {
     Check(active == nullptr, "nested copy API collision fixture");
     active = this;
   }
@@ -1152,14 +1155,14 @@ class CopyLinkCollision {
   }
 
   static BOOL WINAPI Copy(LPCWSTR source, LPCWSTR destination, LPPROGRESS_ROUTINE progress, LPVOID context, LPBOOL cancel, DWORD flags) {
-    active->called = true;
-    active->flags = flags;
-    return CopyFileExW(source, flags & COPY_FILE_COPY_SYMLINK ? destination : active->referent.c_str(), progress, context, cancel, flags);
+    active->called_ = true;
+    active->flags_ = flags;
+    return CopyFileExW(source, flags & COPY_FILE_COPY_SYMLINK ? destination : active->referent_.c_str(), progress, context, cancel, flags);
   }
 
-  std::wstring referent;
-  DWORD flags = 0;
-  bool called = false;
+  std::wstring referent_;
+  DWORD flags_ = 0;
+  bool called_ = false;
 
  private:
 
@@ -1199,8 +1202,8 @@ void TestExclusiveNativeCopy() {
       Check(!file_ops::CopyRegular(
                 source, target, nullptr, FALSE, FALSE, &guards, observe, false, false, allow_decrypted, CopyLinkCollision::Copy),
             "foreign temporary collision unexpectedly succeeded");
-      Check(collision.called && ((collision.flags & COPY_FILE_ALLOW_DECRYPTED_DESTINATION) != 0) == allow_decrypted &&
-                !(collision.flags & COPY_FILE_OPEN_SOURCE_FOR_WRITE),
+      Check(collision.called_ && ((collision.flags_ & COPY_FILE_ALLOW_DECRYPTED_DESTINATION) != 0) == allow_decrypted &&
+                !(collision.flags_ & COPY_FILE_OPEN_SOURCE_FOR_WRITE),
             "exclusive copy changed EFS policy or requested source writes");
       const auto failure = file_ops::GetFailureDiagnostic();
       Check(failure.stage && wcscmp(failure.stage, L"native_copy_or_flush") == 0 &&
@@ -1249,7 +1252,7 @@ void TestExclusiveNativeCopy() {
   AddBackupFolder(sync.GetDestinationFolders(), sync_target);
   int attempts = 0;
   std::wstring collision_name;
-  sync.observe = [&](file_ops::Checkpoint point, const std::wstring& path) {
+  sync.observe_ = [&](file_ops::Checkpoint point, const std::wstring& path) {
     if (point == file_ops::Checkpoint::temporary_name) {
       ++attempts;
       if (collision_name.empty()) {
@@ -1524,7 +1527,7 @@ void TestInterruptedCopyCleanup() {
     AddBackupFolder(sync.GetDestinationFolders(), to);
     {
       Job job;
-      sync.observe = [&](file_ops::Checkpoint point, const std::wstring& path) {
+      sync.observe_ = [&](file_ops::Checkpoint point, const std::wstring& path) {
         if (point == file_ops::Checkpoint::temporary_copied) {
           temporary = path;
           reader.reset(new MappedReader(path));
@@ -1548,7 +1551,7 @@ void TestInterruptedCopyCleanup() {
     reader->CheckBytes("authoritative input");
     Check(ReadFixture(to + L"\\file.txt") == "old output" && ReadFixture(to + L"\\extra.txt") == "must survive failed run",
           "interrupted copy changed old output or pruned extras");
-    sync.observe = file_ops::Observer();
+    sync.observe_ = file_ops::Observer();
     sync.SetReplaceReadOnly(TRUE);
     Check(sync.StartAction(nullptr) && ReadFixture(to + L"\\file.txt") == "authoritative input" &&
               GetFileAttributes((to + L"\\extra.txt").c_str()) == INVALID_FILE_ATTRIBUTES,
@@ -1655,7 +1658,7 @@ void TestCommittedPublication() {
     Check(guards.LockDirectory(archive_root.c_str()), "post-commit archive guard");
     archive.SetDestinationGuard(&guards);
     std::unique_ptr<file_ops::DirectoryBudget> budget;
-    archive.observe = [&](file_ops::Checkpoint point, const std::wstring&) {
+    archive.observe_ = [&](file_ops::Checkpoint point, const std::wstring&) {
       if (point == file_ops::Checkpoint::output_published)
         budget.reset(new file_ops::DirectoryBudget(0));
     };
@@ -1684,8 +1687,8 @@ void TestCommittedPublication() {
     ObservedCopy copy;
     ObservedSync mirror;
     ActionCopy* action = sync ? static_cast<ActionCopy*>(&mirror) : &copy;
-    copy.observe = observe;
-    mirror.observe = observe;
+    copy.observe_ = observe;
+    mirror.observe_ = observe;
     AddBackupFolder(action->GetSourceFolders(), from);
     AddBackupFolder(action->GetDestinationFolders(), to);
     Check(!action->StartAction(nullptr), "post-commit action failure reported success");
@@ -1771,8 +1774,8 @@ void TestArchiveIsolation() {
   AddBackupFolder(action.GetSourceFolders(), source);
   AddBackupFolder(action.GetDestinationFolders(), first);
   AddBackupFolder(action.GetDestinationFolders(), second);
-  Check(action.StartAction(nullptr) && action.destination_counts == std::vector<int>({2, 2}), "archive source sets accumulated");
-  Check(action.StartAction(nullptr) && action.destination_counts == std::vector<int>({2, 2, 2, 2}), "archive state persisted across runs");
+  Check(action.StartAction(nullptr) && action.destination_counts_ == std::vector<int>({2, 2}), "archive source sets accumulated");
+  Check(action.StartAction(nullptr) && action.destination_counts_ == std::vector<int>({2, 2, 2, 2}), "archive state persisted across runs");
 
   const std::wstring output = base + L"\\existing.7z";
   const std::string original = "preserve existing archive";
@@ -1797,7 +1800,7 @@ void TestArchiveIsolation() {
       CreateJunction(overlap, second);
     }
     AddBackupFolder(unsafe.GetDestinationFolders(), overlap);
-    Check(!unsafe.StartAction(nullptr) && unsafe.destination_counts.empty() && !CEFile::IsExist(safe.c_str()),
+    Check(!unsafe.StartAction(nullptr) && unsafe.destination_counts_.empty() && !CEFile::IsExist(safe.c_str()),
           "archive mutated a destination before rejecting overlap or junction");
     Check(ReadFixture(source + L"\\one.txt") == "first file" && ReadFixture(source + L"\\two.txt") == "second file",
           "archive destination preflight changed source bytes");
@@ -1869,11 +1872,13 @@ void TestBackupResults() {
   AddBackupFolder(invalid_archive.GetSourceFolders(), source);
   AddBackupFolder(invalid_archive.GetDestinationFolders(), invalid_destination);
   SeedBackupProgress(&invalid_archive, baseline);
-  Check(!invalid_archive.StartAction(nullptr) && invalid_archive.writes == 0, "failed archive directory creation succeeded");
+  Check(!invalid_archive.StartAction(nullptr) && invalid_archive.writes_ == 0, "failed archive directory creation succeeded");
   CheckUnchangedProgress(&invalid_archive, baseline);
 
   const HANDLE blocked_directory = CreateFile(
       source.c_str(), GENERIC_WRITE, 0, nullptr, OPEN_EXISTING, FILE_FLAG_BACKUP_SEMANTICS | FILE_FLAG_OPEN_REPARSE_POINT, nullptr);
+  if (blocked_directory == INVALID_HANDLE_VALUE)
+    file_ops::Fail(L"fixture_block_enumeration", source, GetLastError());
   Check(blocked_directory != INVALID_HANDLE_VALUE, "blocked enumeration fixture");
   ActionCopy enumeration;
   AddBackupFolder(enumeration.GetSourceFolders(), source);
@@ -1963,26 +1968,26 @@ void TestBackupResults() {
   ControlledArchive empty_archive;
   AddBackupFolder(empty_archive.GetSourceFolders(), empty_source);
   AddBackupFolder(empty_archive.GetDestinationFolders(), base + L"\\empty-archive-target");
-  Check(empty_archive.StartAction(nullptr) && empty_archive.writes == 1 && empty_archive.queued_files == 0,
+  Check(empty_archive.StartAction(nullptr) && empty_archive.writes_ == 1 && empty_archive.queued_files_ == 0,
         "configured empty archive source failed");
 
   ControlledArchive failed_archive;
   AddBackupFolder(failed_archive.GetSourceFolders(), source);
   AddBackupFolder(failed_archive.GetDestinationFolders(), base + L"\\archive-target");
   SeedBackupProgress(&failed_archive, baseline);
-  failed_archive.succeed = false;
-  Check(!failed_archive.StartAction(nullptr) && failed_archive.writes == 1 && failed_archive.queued_files == 2,
+  failed_archive.succeed_ = false;
+  Check(!failed_archive.StartAction(nullptr) && failed_archive.writes_ == 1 && failed_archive.queued_files_ == 2,
         "archive writer failure ignored");
   CheckUnchangedProgress(&failed_archive, baseline);
-  failed_archive.succeed = true;
-  Check(failed_archive.StartAction(nullptr) && failed_archive.queued_files == 2, "controlled archive success failed");
+  failed_archive.succeed_ = true;
+  Check(failed_archive.StartAction(nullptr) && failed_archive.queued_files_ == 2, "controlled archive success failed");
   Check(BackupTicks(failed_archive.GetTimeOfLastBackup()) > BackupTicks(baseline), "successful archive did not advance progress");
   ControlledArchive multi_destination;
   AddBackupFolder(multi_destination.GetSourceFolders(), source);
   AddBackupFolder(multi_destination.GetDestinationFolders(), invalid_destination);
   AddBackupFolder(multi_destination.GetDestinationFolders(), base + L"\\archive-partial");
   SeedBackupProgress(&multi_destination, baseline);
-  Check(!multi_destination.StartAction(nullptr) && multi_destination.writes == 0,
+  Check(!multi_destination.StartAction(nullptr) && multi_destination.writes_ == 0,
         "archive preflight mutated a destination after invalid input");
   CheckUnchangedProgress(&multi_destination, baseline);
   std::cout << "missing/locked sources, metadata/enumeration/destination failures, partial results and progress integrity passed\n";
@@ -2194,7 +2199,7 @@ void TestFileFidelityOptions() {
   int staged = 0;
   ObservedSync unchanged;
   unchanged.ActionSync::operator=(sync);
-  unchanged.observe = [&](file_ops::Checkpoint point, const std::wstring&) {
+  unchanged.observe_ = [&](file_ops::Checkpoint point, const std::wstring&) {
     if (point == file_ops::Checkpoint::temporary_name)
       ++staged;
   };
@@ -2291,8 +2296,8 @@ void TestThreadedArchiveDiagnostics() {
     WriteFixture(target, "previous archive");
     file_ops::Operation operation(nullptr);
     FaultArchive archive;
-    archive.fault = fault;
-    archive.threaded = true;
+    archive.fault_ = fault;
+    archive.threaded_ = true;
     Check(archive.AddFileToArchive(L"source", source.c_str()) && !archive.CloseArhive(target.c_str()), "threaded archive failure fixture");
     SetLastError(ERROR_SUCCESS);
     const auto failure = file_ops::GetFailureDiagnostic();

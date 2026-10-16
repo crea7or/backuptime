@@ -15,62 +15,70 @@
 static char THIS_FILE[] = __FILE__;
 #endif
 
-#define THIS_WND 0x3F
 
-DWORD gControls03F[] = {
-    0x3F00, IDC_3F_STATIC_00, 0x3F01, IDC_3F_STATIC_01, 0x3FFF, IDC_3F_CHECK_FOR_UPDATES, 0x3F02, IDOK, 0x0200, IDCANCEL, 0};
+DWORD g_controls03_f[] = {LNG_UPDATE_MESSAGE_FROM_CEZEO_SOFTWARE,
+                          IDC_3F_STATIC_00,
+                          LNG_UPDATE_SAVE_TO,
+                          IDC_3F_STATIC_01,
+                          LNG_UPDATE_CHECK_FOR_UPDATES,
+                          IDC_3F_CHECK_FOR_UPDATES,
+                          LNG_UPDATE_DOWNLOAD,
+                          IDOK,
+                          LNG_COMMON_OK,
+                          IDCANCEL,
+                          0};
 
-DWORD gToolTips03F[] = {
-    //	0xA000, IDC_04_BUTTON_HELP,
+DWORD g_tool_tips03_f[] = {
+    //	LNG_TOOLTIP_COMMON_HELP_BUTTON, IDC_04_BUTTON_HELP,
     0};
 
-CEUpdaterDlg::CEUpdaterDlg(CWnd* pParent /*=NULL*/) : CDialog(CEUpdaterDlg::IDD, pParent) {
-  mp_byteMessage = nullptr;
-  m_dwordMessageSize = 0;
+CEUpdaterDlg::CEUpdaterDlg(CWnd* parent_window /*=NULL*/) : CDialog(CEUpdaterDlg::IDD, parent_window) {
+  message_ = nullptr;
+  message_size_ = 0;
   //{{AFX_DATA_INIT(CEUpdaterDlg)
   //}}AFX_DATA_INIT
-  m_csPath = Core()->GetSystemSet()->m_csUpdateSavePath;
-  if (m_csPath.IsEmpty()) {
-    if (Core()->GetRunTimeSet()->m_csMyDocumentsPath.IsEmpty()) {
-      m_csPath = _T( "C:\\" );
+  path_ = Core()->GetSystemSet()->update_save_path_;
+  if (path_.IsEmpty()) {
+    if (Core()->GetRunTimeSet()->my_documents_path_.IsEmpty()) {
+      path_ = _T( "C:\\" );
     } else {
-      m_csPath = Core()->GetRunTimeSet()->m_csMyDocumentsPath;
+      path_ = Core()->GetRunTimeSet()->my_documents_path_;
     }
   }
-  checkForUpdates = Core()->GetInterfaceSet()->checkForUpdates;
+  check_for_updates_ = Core()->GetInterfaceSet()->check_for_updates_;
 }
 
-void CEUpdaterDlg::DoDataExchange(CDataExchange* pDX) {
-  CDialog::DoDataExchange(pDX);
+void CEUpdaterDlg::DoDataExchange(CDataExchange* data_exchange) {
+  CDialog::DoDataExchange(data_exchange);
   //{{AFX_DATA_MAP(CEUpdaterDlg)
-  DDX_Control(pDX, IDC_3F_BUTTON_HELP, m_ctrlButtonHelp);
-  DDX_Control(pDX, IDC_3F_BUTTON_BROWSE, m_ctrlButtonBrowse);
-  DDX_Text(pDX, IDC_3F_PATH, m_csPath);
-  DDV_MaxChars(pDX, m_csPath, 250);
-  DDX_Control(pDX, IDC_3F_MESSAGE, m_ctrlRichEditMessage);
-  DDX_Check(pDX, IDC_3F_CHECK_FOR_UPDATES, checkForUpdates);
+  DDX_Control(data_exchange, IDC_3F_BUTTON_HELP, help_button_);
+  DDX_Control(data_exchange, IDC_3F_BUTTON_BROWSE, button_browse_);
+  DDX_Text(data_exchange, IDC_3F_PATH, path_);
+  DDV_MaxChars(data_exchange, path_, 250);
+  DDX_Control(data_exchange, IDC_3F_MESSAGE, rich_edit_message_);
+  DDX_Check(data_exchange, IDC_3F_CHECK_FOR_UPDATES, check_for_updates_);
   //}}AFX_DATA_MAP
 }
 
 BEGIN_MESSAGE_MAP(CEUpdaterDlg, CDialog)
 //{{AFX_MSG_MAP(CEUpdaterDlg)
-ON_BN_CLICKED(IDC_3F_BUTTON_HELP, OnButtonHelp)
-ON_BN_CLICKED(IDC_3F_BUTTON_BROWSE, OnButtonBrowse)
+ON_BN_CLICKED(IDC_3F_BUTTON_HELP, &CEUpdaterDlg::OnButtonHelp)
+ON_BN_CLICKED(IDC_3F_BUTTON_BROWSE, &CEUpdaterDlg::OnButtonBrowse)
 //}}AFX_MSG_MAP
 END_MESSAGE_MAP()
 
 BOOL CEUpdaterDlg::OnInitDialog() {
   CDialog::OnInitDialog();
 
-  Core()->GetLanguage()->OnInitWindow(this, gControls03F);
+  Core()->GetLanguage()->OnInitWindow(this, g_controls03_f);
 
-  CFont* lp_mfcFont = GetFont();
-  lp_mfcFont->GetLogFont(&Core()->GetInterfaceSet()->m_stFontStyleText);
+  CFont* font = GetFont();
+  font->GetLogFont(&Core()->GetInterfaceSet()->font_style_text_);
 
-  m_ctrlRichEditMessage.InitRichEdit();
+  rich_edit_message_.InitRichEdit();
 
-  CERichEditMemoryStorage l_ceRichEditBuffer(mp_byteMessage, m_dwordMessageSize, CERichEditMemoryStorage::enModeStreamIn);
-  m_ctrlRichEditMessage.StreamIn(SF_RTF, l_ceRichEditBuffer);
+  CERichEditMemoryStorage rich_edit_buffer(message_, message_size_, CERichEditMemoryStorage::enModeStreamIn);
+  rich_edit_message_.StreamIn(SF_RTF, rich_edit_buffer);
 
   SetForegroundWindow();
 
@@ -79,8 +87,8 @@ BOOL CEUpdaterDlg::OnInitDialog() {
 
 void CEUpdaterDlg::OnCancel() {
   if (UpdateData()) {
-    Core()->GetSystemSet()->m_csUpdateSavePath = m_csPath;
-    Core()->GetInterfaceSet()->checkForUpdates = checkForUpdates;
+    Core()->GetSystemSet()->update_save_path_ = path_;
+    Core()->GetInterfaceSet()->check_for_updates_ = check_for_updates_;
   }
   CDialog::OnCancel();
 }
@@ -90,10 +98,10 @@ void CEUpdaterDlg::OnButtonHelp() {
 
 void CEUpdaterDlg::OnButtonBrowse() {
   UpdateData();
-  CString l_csFolder;
-  if (CEFile::PickTheFolder(this, &l_csFolder)) {
-    m_csPath = l_csFolder;
-    GetDlgItem(IDC_3F_PATH)->SetWindowText(l_csFolder);
+  CString folder;
+  if (CEFile::PickTheFolder(this, &folder)) {
+    path_ = folder;
+    GetDlgItem(IDC_3F_PATH)->SetWindowText(folder);
   }
 }
 
@@ -101,12 +109,12 @@ void CEUpdaterDlg::OnOK() {
   if (!UpdateData())
     return;
   ExplainDownload();
-  Core()->GetSystemSet()->m_csUpdateSavePath = m_csPath;
-  Core()->GetInterfaceSet()->checkForUpdates = checkForUpdates;
+  Core()->GetSystemSet()->update_save_path_ = path_;
+  Core()->GetInterfaceSet()->check_for_updates_ = check_for_updates_;
 
   CDialog::OnOK();
 }
 
 void CEUpdaterDlg::ExplainDownload() {
-  Core()->GetLanguage()->Warning(0x29, MB_ICONINFORMATION);
+  Core()->GetLanguage()->Warning(LNG_MESSAGE_UPDATE_WILL_BE_DOWNLOADED_IN_THE_BACKGROUD_YOU_MAY, MB_ICONINFORMATION);
 }

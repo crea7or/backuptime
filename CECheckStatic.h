@@ -28,7 +28,7 @@ class CECheckStatic : public CStatic {
 
  protected:
 
-  virtual BOOL OnCommand(WPARAM wParam, LPARAM lParam);
+  BOOL OnCommand(WPARAM wParam, LPARAM lParam) override;
   //}}AFX_VIRTUAL
 
  public:
@@ -42,7 +42,7 @@ class CECheckStatic : public CStatic {
 
  public:
 
-  virtual ~CECheckStatic();
+  ~CECheckStatic() override;
   BOOL Init();  // Though shalt always call this before using my class.
                 // Generated message map functions
 
@@ -51,11 +51,11 @@ class CECheckStatic : public CStatic {
   //{{AFX_MSG(CECheckStatic)
   //}}AFX_MSG
 
-  CButton m_ctrlCheckBox;
-  CRect m_rcStatic;
+  CButton check_box_;
+  CRect rc_static_;
 
-  std::vector<int> m_caItemsList;
-  std::vector<int> m_caIDsList;
+  std::vector<int> items_list_;
+  std::vector<int> control_ids_;
 
   DECLARE_MESSAGE_MAP()
 };

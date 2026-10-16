@@ -10,15 +10,15 @@ class SchedulesContainer : public AbstractContainer {
  public:
 
   SchedulesContainer();
-  virtual ~SchedulesContainer();
+  ~SchedulesContainer() override;
 
-  BOOL Check(const EVENT_DATA& eventData, const std::function<void(Schedule*)>& before_delete = std::function<void(Schedule*)>());
+  BOOL Check(const EventData& event_data, const std::function<void(Schedule*)>& before_delete = std::function<void(Schedule*)>());
 
-  void AddListCtrlColumns(LPELISTCTRL listCtrlPtr, const BOOL twoColumns = TRUE);
-  virtual void SetColumnsWidth(LPELISTCTRL, int = 0);
-  virtual LPENTRY GetNew(const TYPE_ENTRY);
+  void AddListCtrlColumns(CEListCtrlPointer list_ctrl, const BOOL two_columns = TRUE) override;
+  void SetColumnsWidth(CEListCtrlPointer, int = 0) override;
+  EntryPointer GetNew(const EntryType) override;
 
-  BOOL IsActive(const LPELISTCTRL);
+  BOOL IsActive(const CEListCtrlPointer);
 };
 
-typedef SchedulesContainer* LPSCHEDULESCONTAINER;
+using SchedulesContainerPointer = SchedulesContainer*;

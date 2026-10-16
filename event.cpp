@@ -9,44 +9,44 @@ static char THIS_FILE[] = __FILE__;
 #define new DEBUG_NEW
 #endif
 
-Event::Event(TYPE_ENTRY entryType) : Entry(entryType) {
-  Core()->GetLanguage()->GetString(0x80, BYTE(entryType + 0), &alias);
-  Core()->GetLanguage()->GetString(0x80, BYTE(entryType + 1), &description);
+Event::Event(EntryType entry_type) : Entry(entry_type) {
+  Core()->GetLanguage()->GetString(LNG_GROUP_ENTRY_NAMES, BYTE(entry_type + 0), &alias_);
+  Core()->GetLanguage()->GetString(LNG_GROUP_ENTRY_NAMES, BYTE(entry_type + 1), &description_);
 }
 
 Event::~Event() {
 }
 
 void Event::SetLastActivationTime(const CompactTime& time) {
-  lastActivationTime = time;
+  last_activation_time_ = time;
 }
 
 CompactTime Event::GetLastActivationTime() const {
-  return lastActivationTime;
+  return last_activation_time_;
 }
 
-bool Event::Save(picojson::object& entryObject) {
-  if (!Entry::Save(entryObject)) {
+bool Event::Save(picojson::object& entry_object) {
+  if (!Entry::Save(entry_object)) {
     return false;
   }
 
-  entryObject["last_activation_time"] = picojson::value((int64_t)lastActivationTime.GetInMinutes());
+  entry_object["last_activation_time"] = picojson::value((int64_t)last_activation_time_.GetInMinutes());
 
   return true;
 }
 
-bool Event::Load(picojson::object& entryObject) {
-  if (!Entry::Load(entryObject)) {
+bool Event::Load(picojson::object& entry_object) {
+  if (!Entry::Load(entry_object)) {
     return false;
   }
 
-  lastActivationTime.SetFromMinutes((uint64_t)picojson::getInt64(entryObject, "last_activation_time", 0));
+  last_activation_time_.SetFromMinutes((uint64_t)picojson::getInt64(entry_object, "last_activation_time", 0));
 
   return true;
 }
 
-void Event::FillResult(EVENT_RESULT& triggerResult) {
-  triggerResult.type = type;
-  triggerResult.time = lastActivationTime;
-  triggerResult.eventName = GetAlias();
+void Event::FillResult(EventResult& trigger_result) {
+  trigger_result.type = type_;
+  trigger_result.time = last_activation_time_;
+  trigger_result.event_name = GetAlias();
 }

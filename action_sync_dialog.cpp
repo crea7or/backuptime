@@ -22,25 +22,44 @@ class SyncSourceFolderDialog : public FolderDialog {
   }
 };
 
-DWORD controls[] = {0x4000, IDC_10_STATIC_00,
-                    0x4001, IDC_10_STATIC_01,
-                    0x0200, IDOK,
-                    0x0201, IDCANCEL,
-                    0x0202, IDC_10_STATIC_02,
-                    0x0203, IDC_10_STATIC_03,
-                    0x4002, IDC_10_BUTTON_SOURCE_ADD,
-                    0x4002, IDC_10_BUTTON_DESTINATION_ADD,
-                    0x020D, IDC_10_BUTTON_SOURCE_CUSTOM,
-                    0x020D, IDC_40_TARGET_CUSTOM,
-                    0x0206, IDC_10_BUTTON_SOURCE_EDIT,
-                    0x0209, IDC_10_BUTTON_DESTINATION_ADD_DYNAMIC,
-                    0x4003, IDC_10_CHECK_ONLY_NEW_MODIFIED,
-                    0x4004, IDC_40_DELETE_EXTRA,
-                    0x4005, IDC_40_READ_ONLY,
-                    0x4006, IDC_40_EXPLANATION,
-                    0x4007, IDC_10_BUTTON_HELP,
-                    0x4008, IDC_COPY_VERIFY,
-                    0x4009, IDC_COPY_ALLOW_DECRYPTED,
+DWORD controls[] = {LNG_SYNC_SOURCE_FOLDER_ONE,
+                    IDC_10_STATIC_00,
+                    LNG_SYNC_TARGET_FOLDER_ONE,
+                    IDC_10_STATIC_01,
+                    LNG_COMMON_OK,
+                    IDOK,
+                    LNG_COMMON_CANCEL,
+                    IDCANCEL,
+                    LNG_COMMON_ALIAS,
+                    IDC_10_STATIC_02,
+                    LNG_COMMON_DESCRIPTION,
+                    IDC_10_STATIC_03,
+                    LNG_SYNC_BROWSE,
+                    IDC_10_BUTTON_SOURCE_ADD,
+                    LNG_SYNC_BROWSE,
+                    IDC_10_BUTTON_DESTINATION_ADD,
+                    LNG_COMMON_ADD_CUSTOM,
+                    IDC_10_BUTTON_SOURCE_CUSTOM,
+                    LNG_COMMON_ADD_CUSTOM,
+                    IDC_40_TARGET_CUSTOM,
+                    LNG_COMMON_SET_UP,
+                    IDC_10_BUTTON_SOURCE_EDIT,
+                    LNG_COMMON_ADD_DYNAMIC,
+                    IDC_10_BUTTON_DESTINATION_ADD_DYNAMIC,
+                    LNG_SYNC_COPY_ONLY_NEW_OR_MODIFIED_FILES,
+                    IDC_10_CHECK_ONLY_NEW_MODIFIED,
+                    LNG_SYNC_DELETE_TARGET_ITEMS_ABSENT_FROM_SOURCE_MIRROR,
+                    IDC_40_DELETE_EXTRA,
+                    LNG_SYNC_REPLACE_DELETE_READ_ONLY_TARGET_FILES,
+                    IDC_40_READ_ONLY,
+                    LNG_SYNC_ONE_WAY_SOURCE_CONTENTS_REPLACE_TARGET_SOURCE_IS_NEVER,
+                    IDC_40_EXPLANATION,
+                    LNG_SYNC_HELP,
+                    IDC_10_BUTTON_HELP,
+                    LNG_SYNC_VERIFY_CONTENTS_BEFORE_SKIPPING_FILES,
+                    IDC_COPY_VERIFY,
+                    LNG_SYNC_ALLOW_UNENCRYPTED_COPIES_OF_ENCRYPTED_FILES,
+                    IDC_COPY_ALLOW_DECRYPTED,
                     0};
 }  // namespace
 
@@ -52,7 +71,7 @@ ActionSyncDialog::ActionSyncDialog(ActionSync* action, CWnd* parent)
       read_only_(action->GetReplaceReadOnly()),
       verify_(action->GetVerifyContents()),
       allow_decrypted_(action->GetAllowDecryptedDestination()) {
-  SetWindowSettingsStructure(&Core()->GetWindowsSet()->sync_editor);
+  SetWindowSettingsStructure(&Core()->GetWindowsSet()->sync_editor_);
 }
 
 void ActionSyncDialog::DoDataExchange(CDataExchange* data) {
@@ -67,13 +86,13 @@ void ActionSyncDialog::DoDataExchange(CDataExchange* data) {
 }
 
 BEGIN_MESSAGE_MAP(ActionSyncDialog, ActionDialog)
-ON_BN_CLICKED(IDC_10_BUTTON_SOURCE_ADD, OnSourceBrowse)
-ON_BN_CLICKED(IDC_10_BUTTON_DESTINATION_ADD, OnTargetBrowse)
-ON_BN_CLICKED(IDC_10_BUTTON_SOURCE_CUSTOM, OnSourceCustom)
-ON_BN_CLICKED(IDC_40_TARGET_CUSTOM, OnTargetCustom)
-ON_BN_CLICKED(IDC_10_BUTTON_DESTINATION_ADD_DYNAMIC, OnTargetDynamic)
-ON_BN_CLICKED(IDC_10_BUTTON_SOURCE_EDIT, OnSourceSettings)
-ON_BN_CLICKED(IDC_10_BUTTON_HELP, OnButtonHelp)
+ON_BN_CLICKED(IDC_10_BUTTON_SOURCE_ADD, &ActionSyncDialog::OnSourceBrowse)
+ON_BN_CLICKED(IDC_10_BUTTON_DESTINATION_ADD, &ActionSyncDialog::OnTargetBrowse)
+ON_BN_CLICKED(IDC_10_BUTTON_SOURCE_CUSTOM, &ActionSyncDialog::OnSourceCustom)
+ON_BN_CLICKED(IDC_40_TARGET_CUSTOM, &ActionSyncDialog::OnTargetCustom)
+ON_BN_CLICKED(IDC_10_BUTTON_DESTINATION_ADD_DYNAMIC, &ActionSyncDialog::OnTargetDynamic)
+ON_BN_CLICKED(IDC_10_BUTTON_SOURCE_EDIT, &ActionSyncDialog::OnSourceSettings)
+ON_BN_CLICKED(IDC_10_BUTTON_HELP, &ActionSyncDialog::OnButtonHelp)
 END_MESSAGE_MAP()
 
 BOOL ActionSyncDialog::OnInitDialog() {
@@ -118,7 +137,7 @@ void ActionSyncDialog::Browse(BOOL source) {
   ReplaceFolder(source, std::move(folder));
 }
 
-void ActionSyncDialog::Configure(BOOL source, TYPE_ENTRY type) {
+void ActionSyncDialog::Configure(BOOL source, EntryType type) {
   FoldersContainer* folders = source ? action_->GetSourceFolders() : action_->GetDestinationFolders();
   std::unique_ptr<FilesFolder> folder;
   if (folders->GetEntriesCount() == 1 && folders->GetEntry(0)->GetType() == type) {
@@ -167,14 +186,14 @@ void ActionSyncDialog::OnOK() {
   if (!UpdateData()) {
     return;
   }
-  if (!action_->HasSingleFolderPair() || m_csAlias.IsEmpty()) {
+  if (!action_->HasSingleFolderPair() || alias_.IsEmpty()) {
     CString message;
-    Core()->GetLanguage()->GetString(0x40, 0x12, &message);
+    Core()->GetLanguage()->GetString(LNG_SYNC_SELECT_EXACTLY_ONE_SOURCE_FOLDER_AND_ONE_TARGET_FOLDER, &message);
     MessageBox(message, nullptr, MB_OK | MB_ICONEXCLAMATION);
     return;
   }
-  action_->SetAlias(m_csAlias);
-  action_->SetDescription(m_csDescription);
+  action_->SetAlias(alias_);
+  action_->SetDescription(description_);
   action_->SetOptionOnlyNewAndModified(only_changed_);
   action_->SetDeleteExtra(delete_extra_);
   action_->SetReplaceReadOnly(read_only_);

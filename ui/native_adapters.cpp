@@ -14,21 +14,21 @@ backup::engine::Folders NativeFolders(FoldersContainer* folders) {
   return result;
 }
 
-BOOL ItemsContainer::AddFoldersContainer(LPFOLDERSCONTAINER containerPtr, BOOL l_boolEnum) {
-  BOOL result = containerPtr->GetEntriesCount() > 0;
-  LPENTRY entryPtr;
-  LPFOLDER lp_ceFolder;
-  entryPtr = containerPtr->GetFirstEntry();
-  while (entryPtr != NULL) {
-    lp_ceFolder = dynamic_cast<LPFOLDER>(entryPtr);
-    if (lp_ceFolder != NULL) {
-      if (!AddFolder(lp_ceFolder, l_boolEnum)) {
+BOOL ItemsContainer::AddFoldersContainer(FoldersContainerPointer container, BOOL enumerate) {
+  BOOL result = container->GetEntriesCount() > 0;
+  EntryPointer entry;
+  FilesFolderPointer folder;
+  entry = container->GetFirstEntry();
+  while (entry != NULL) {
+    folder = dynamic_cast<FilesFolderPointer>(entry);
+    if (folder != NULL) {
+      if (!AddFolder(folder, enumerate)) {
         result = FALSE;
       }
     } else {
       result = FALSE;
     }
-    entryPtr = containerPtr->GetNextEntry();
+    entry = container->GetNextEntry();
   }
   return result;
 }

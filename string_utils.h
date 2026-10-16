@@ -45,8 +45,8 @@ inline std::wstring string2wstring( const std::string& value )
 */
 
 // escape strings
-std::string EscapeAsciiString(const std::string& toEscape);
-std::wstring EscapeWideString(const std::wstring& toEscape);
+std::string EscapeAsciiString(const std::string& to_escape);
+std::wstring EscapeWideString(const std::wstring& to_escape);
 
 bool CompareNoCase(const std::wstring& first, const std::wstring& second);
 

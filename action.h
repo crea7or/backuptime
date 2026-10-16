@@ -11,33 +11,33 @@ class Job;
 class Action : public Entry {
  public:
 
-  Action(TYPE_ENTRY entryType = TYPE_NULL);
-  virtual ~Action();
+  Action(EntryType entry_type = TYPE_NULL);
+  ~Action() override;
 
-  virtual LPENTRY GetNewCopy() = 0;
+  EntryPointer GetNewCopy() override = 0;
   virtual BOOL StartAction(const Job*) = 0;
   void ReportNative(const backup::engine::Report& report);
-  virtual BOOL GetListDispInfo(LVITEM* listItemPtr);
+  BOOL GetListDispInfo(LVITEM* list_item) override;
 
-  virtual int GetImage();
+  int GetImage() override;
 
   DWORD GetActionErrors() {
-    return m_dwordActionErrors;
+    return action_errors_;
   }
 
   void ResetActionErrors() {
-    m_dwordActionErrors = 0;
+    action_errors_ = 0;
   }
 
   void AddActionError() {
-    if (m_dwordActionErrors < 0xFFFFFFFF) {
-      m_dwordActionErrors++;
+    if (action_errors_ < 0xFFFFFFFF) {
+      action_errors_++;
     }
   }
 
  private:
 
-  DWORD m_dwordActionErrors;
+  DWORD action_errors_;
 };
 
-typedef Action* LPACTION;
+using ActionPointer = Action*;

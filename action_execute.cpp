@@ -17,46 +17,46 @@ ActionExecute::~ActionExecute() {
 }
 
 LPCWSTR ActionExecute::GetArguments() {
-  return m_csArguments.c_str();
+  return arguments_.c_str();
 }
 
 void ActionExecute::SetArguments(LPCWSTR arguments) {
-  m_csArguments = arguments;
+  arguments_ = arguments;
 }
 
-bool ActionExecute::Save(picojson::object& entryObject) {
-  if (!Action::Save(entryObject)) {
+bool ActionExecute::Save(picojson::object& entry_object) {
+  if (!Action::Save(entry_object)) {
     return false;
   }
 
-  if (m_csArguments.length() > 0) {
-    entryObject["arguments"] = picojson::value(StringUtils::ToUtf8(m_csArguments));
+  if (arguments_.length() > 0) {
+    entry_object["arguments"] = picojson::value(StringUtils::ToUtf8(arguments_));
   }
 
   return true;
 }
 
-bool ActionExecute::Load(picojson::object& entryObject) {
-  if (!Action::Load(entryObject)) {
+bool ActionExecute::Load(picojson::object& entry_object) {
+  if (!Action::Load(entry_object)) {
     return false;
   }
 
-  m_csArguments = picojson::getWstring(entryObject, "arguments", L"").c_str();
+  arguments_ = picojson::getWstring(entry_object, "arguments", L"").c_str();
 
   return true;
 }
 
-LPENTRY ActionExecute::GetNewCopy() {
-  LPACTIONEXECUTE entryPtr = new ActionExecute;
-  *entryPtr = *this;
-  return entryPtr;
+EntryPointer ActionExecute::GetNewCopy() {
+  ActionExecutePointer entry = new ActionExecute;
+  *entry = *this;
+  return entry;
 }
 
 BOOL ActionExecute::StartAction(const Job*) {
   const INT_PTR launched = reinterpret_cast<INT_PTR>(LaunchProcess());
   if (launched <= 32) {
     backup::engine::Report report{backup::engine::EventCode::failed};
-    report.source = info.GetString();
+    report.source = info_.GetString();
     report.stage = L"process_start";
     report.error = launched ? static_cast<DWORD>(launched) : ERROR_GEN_FAILURE;
     ReportNative(report);

@@ -20,12 +20,12 @@ class CEAdvButton : public CButton {
 
  public:
 
-  void AddControlToList(const int l_intID);
+  void AddControlToList(const int control_id);
   void ClearList();
-  void SetCheck(const int nCheck);
+  void SetCheck(const int n_check);
 
-  void SetMonitorAdvButtonsInside(const BOOL l_boolMonitor) {
-    m_boolMonitorAdvButtonsInside = l_boolMonitor;
+  void SetMonitorAdvButtonsInside(const BOOL monitor) {
+    monitor_adv_buttons_inside_ = monitor;
   }
 
   //	void SetCheck( const BOOL l_boolCheck );
@@ -42,25 +42,25 @@ class CEAdvButton : public CButton {
 
  public:
 
-  virtual ~CEAdvButton();
+  ~CEAdvButton() override;
 
-  void SetInvert(BOOL l_boolInvert) {
-    m_boolInvert = l_boolInvert;
+  void SetInvert(BOOL invert) {
+    invert_ = invert;
   };
 
   // Generated message map functions
 
  protected:
 
-  void EnableList(BOOL l_boolEnable);
-  BOOL m_boolInvert;
-  BOOL m_boolMonitorAdvButtonsInside;
+  void EnableList(BOOL enable);
+  BOOL invert_;
+  BOOL monitor_adv_buttons_inside_;
 
   //{{AFX_MSG(CEAdvButton)
   afx_msg BOOL OnClicked();
   //}}AFX_MSG
 
-  std::vector<int> m_caIDs;
+  std::vector<int> control_ids_;
 
   DECLARE_MESSAGE_MAP()
 };

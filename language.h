@@ -4,39 +4,46 @@
 #include <utility>
 #include <vector>
 
+#include "language_ids.h"
+
 class Language {
  public:
 
-  Language(LPCWSTR lp_strPath = NULL);
+  Language(LPCWSTR path = NULL);
   ~Language();
 
   CString GetName();
-  void GetName(CString* lp_csName);
+  void GetName(CString* name);
   BOOL LoadLanguage();
   BOOL UnloadLanguage();
-  BOOL GetString(const BYTE l_byteHigh, const BYTE l_byteLow, CString* lp_csResult);
-  BYTE GetArray(const BYTE l_byteHigh, CMenu* lp_cMenu, std::vector<CString>* lp_csResultArray);
+  BOOL GetString(const BYTE high, const BYTE low, CString* result);
+
+  BOOL GetString(WORD id, CString* result) {
+    return GetString(HIBYTE(id), LOBYTE(id), result);
+  }
+
+  BYTE GetArray(const BYTE high, CMenu* c_menu, std::vector<CString>* result_array);
 
  private:
 
   int GetLinesCount();
-  BOOL ParseLine(LPCWSTR lp_strDataLine, BYTE& l_byteHigh, BYTE& l_byteLow);
-  BOOL HexTextToInt(LPCWSTR lp_strHexText, DWORD& l_dwordOutput, DWORD l_dwordDigits);
-  int MakeArrayOfLines(std::vector<CString>* lp_csaLineArray, LPCWSTR lp_strText, DWORD l_dwordSizeInBytes);
+  BOOL ParseLine(LPCWSTR data_line, BYTE& high, BYTE& low);
+  BOOL HexTextToInt(LPCWSTR hex_text, DWORD& output, DWORD digits);
+  int MakeArrayOfLines(std::vector<CString>* line_array, LPCWSTR text, DWORD size_in_bytes);
 
-  struct ELanguageLine {
-    BYTE m_byteHigh;
-    BYTE m_byteLow;
-    CString m_csData;
+  struct LineRecord {
+    BYTE high;
+    BYTE low;
+    CString data;
   };
 
-  BOOL m_boolLoaded;
-  CString m_csLanguagePath;
-  CString m_csLanguageName;
+  BOOL loaded_;
+  CString language_path_;
+  CString language_name_;
 
-  std::vector<ELanguageLine> lines_;
+  std::vector<LineRecord> lines_;
   // Sorted (language ID, line index) pairs preserve file order and first duplicates.
   std::vector<std::pair<WORD, size_t>> line_index_;
 };
 
-typedef Language* LPLANGUAGE;
+using LanguagePointer = Language*;

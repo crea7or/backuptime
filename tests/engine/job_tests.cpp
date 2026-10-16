@@ -18,23 +18,23 @@ using backup::engine::Report;
 class Signal {
  public:
 
-  Signal() : handle(CreateEvent(nullptr, TRUE, FALSE, nullptr)) {
-    Check(handle != nullptr, "signal creation");
+  Signal() : handle_(CreateEvent(nullptr, TRUE, FALSE, nullptr)) {
+    Check(handle_ != nullptr, "signal creation");
   }
 
   ~Signal() {
-    CloseHandle(handle);
+    CloseHandle(handle_);
   }
 
   void Set() {
-    Check(SetEvent(handle), "signal set");
+    Check(SetEvent(handle_), "signal set");
   }
 
   bool Wait(DWORD timeout = 3000) {
-    return WaitForSingleObject(handle, timeout) == WAIT_OBJECT_0;
+    return WaitForSingleObject(handle_, timeout) == WAIT_OBJECT_0;
   }
 
-  HANDLE handle;
+  HANDLE handle_;
 };
 
 std::wstring Directory() {
@@ -103,11 +103,11 @@ class Runtime : public backup::engine::WindowsRuntime {
   }
 
   void Emit(const Report& value) override {
-    if (throw_report)
+    if (throw_report_)
       throw std::runtime_error("report sink unavailable");
-    reports.push_back(value);
+    reports_.push_back(value);
     if (value.code == EventCode::action_finished)
-      usage = file_ops::GetResourceUsage();
+      usage_ = file_ops::GetResourceUsage();
     SetLastError(ERROR_BUSY);  // Reporting must not overwrite native evidence.
   }
 
@@ -116,8 +116,8 @@ class Runtime : public backup::engine::WindowsRuntime {
   }
 
   bool WriteArchive(CE7Zip* archive, LPCWSTR path) override {
-    archive_counts.push_back(archive->GetFileCount());
-    if (archive_failure) {
+    archive_counts_.push_back(archive->GetFileCount());
+    if (archive_failure_) {
       SetLastError(ERROR_DISK_FULL);
       return false;
     }
@@ -128,17 +128,17 @@ class Runtime : public backup::engine::WindowsRuntime {
   bool ExternalAction(const Definition& action, const Cancellation& cancellation) override {
     ULONG_PTR context = 0;
     Check(SUCCEEDED(CoGetContextToken(&context)), "engine worker has COM state");
-    external_calls.push_back(action.kind());
-    return external ? external(action, cancellation) : !cancellation.IsCancelled();
+    external_calls_.push_back(action.kind());
+    return external_ ? external_(action, cancellation) : !cancellation.IsCancelled();
   }
 
   bool Wait(DWORD milliseconds, const Cancellation& cancellation) override {
-    waits.push_back(milliseconds);
+    waits_.push_back(milliseconds);
     return WindowsRuntime::Wait(0, cancellation);
   }
 
   bool ArchiveName(const Definition& action, std::wstring* name) override {
-    if (unsafe_archive_name) {
+    if (unsafe_archive_name_) {
       *name = L"..\\escape.7z";
       return true;
     }
@@ -146,18 +146,18 @@ class Runtime : public backup::engine::WindowsRuntime {
   }
 
   void Checkpoint(size_t index, file_ops::Checkpoint point, const std::wstring& path) override {
-    if (observe)
-      observe(index, point, path);
+    if (observe_)
+      observe_(index, point, path);
   }
 
-  std::vector<Report> reports;
-  std::vector<Kind> external_calls;
-  std::vector<DWORD> waits;
-  std::vector<int> archive_counts;
-  file_ops::ResourceUsage usage = {};
-  std::function<bool(const Definition&, const Cancellation&)> external;
-  std::function<void(size_t, file_ops::Checkpoint, const std::wstring&)> observe;
-  bool throw_report = false, archive_failure = false, unsafe_archive_name = false;
+  std::vector<Report> reports_;
+  std::vector<Kind> external_calls_;
+  std::vector<DWORD> waits_;
+  std::vector<int> archive_counts_;
+  file_ops::ResourceUsage usage_ = {};
+  std::function<bool(const Definition&, const Cancellation&)> external_;
+  std::function<void(size_t, file_ops::Checkpoint, const std::wstring&)> observe_;
+  bool throw_report_ = false, archive_failure_ = false, unsafe_archive_name_ = false;
 };
 
 JobResult Run(const Definition& schedule, Runtime& runtime) {
@@ -192,8 +192,8 @@ void TestFactoryAndSnapshot() {
   Check(job.Start(), "snapshot start");
   const auto result = job.Join();
   Check(result.success && result.actions.size() == 9 &&
-            runtime.external_calls == std::vector<Kind>({Kind::execute, Kind::sound, Kind::message, Kind::power}) &&
-            runtime.waits == std::vector<DWORD>{23} && runtime.archive_counts == std::vector<int>({1, 1}),
+            runtime.external_calls_ == std::vector<Kind>({Kind::execute, Kind::sound, Kind::message, Kind::power}) &&
+            runtime.waits_ == std::vector<DWORD>{23} && runtime.archive_counts_ == std::vector<int>({1, 1}),
         "all nine actions dispatched through explicit backends in order");
   for (const auto& action : result.actions)
     Check(action.success && !action.error, "successful action results");
@@ -201,14 +201,15 @@ void TestFactoryAndSnapshot() {
             Read(base + L"\\copy-second\\data") == "authoritative" && Read(base + L"\\archive\\Untitled.7z") == "mock archive" &&
             Read(base + L"\\archive-second\\Untitled.7z") == "mock archive" && !CEFile::IsExist((source + L"\\data").c_str()),
         "snapshot file effects and copy-before-delete");
-  Check(runtime.usage.directory_handles == 0 && runtime.usage.copy_stream_handles == 0, "worker released guards before completion report");
+  Check(runtime.usage_.directory_handles == 0 && runtime.usage_.copy_stream_handles == 0,
+        "worker released guards before completion report");
   size_t finished = 0;
-  for (const auto& report : runtime.reports)
+  for (const auto& report : runtime.reports_)
     if (report.code == EventCode::action_finished)
       Check(report.action_index == finished++, "ordered progress events");
-  Check(finished == 9 && runtime.reports.back().code == EventCode::job_finished && runtime.reports.back().success, "terminal job report");
+  Check(finished == 9 && runtime.reports_.back().code == EventCode::job_finished && runtime.reports_.back().success, "terminal job report");
   std::vector<EventCode> summaries;
-  for (const auto& report : runtime.reports)
+  for (const auto& report : runtime.reports_)
     if (report.code == EventCode::copy_summary || report.code == EventCode::archive_summary || report.code == EventCode::delete_summary) {
       summaries.push_back(report.code);
       Check(report.success && report.statistics.copied == 1 && report.statistics.failed == 0 && report.statistics.bytes == 13 &&
@@ -236,30 +237,30 @@ void TestFailureAndDiagnostics() {
       first = FileAction(Kind::copy, base + L"\\missing", target);
     if (scenario == 1) {
       first = External(Kind::execute);
-      runtime.external = [](const Definition&, const Cancellation&) {
+      runtime.external_ = [](const Definition&, const Cancellation&) {
         SetLastError(ERROR_ACCESS_DENIED);
         return false;
       };
     }
     if (scenario == 2) {
       first = External(Kind::execute);
-      runtime.external = [](const Definition&, const Cancellation&) -> bool {
+      runtime.external_ = [](const Definition&, const Cancellation&) -> bool {
         throw std::runtime_error("backend failure");
       };
     }
     if (scenario == 3) {
       first = FileAction(Kind::archive, source, target);
-      runtime.archive_failure = true;
+      runtime.archive_failure_ = true;
     }
     if (scenario == 4) {
       first = FileAction(Kind::archive, source, target);
-      runtime.unsafe_archive_name = true;
+      runtime.unsafe_archive_name_ = true;
     }
     const auto result = Run(Schedule({first, FileAction(Kind::remove, source), External(Kind::power)}), runtime);
     Check(!result.success && result.actions.size() == 1 && !result.actions[0].success && result.error && !result.actions[0].stage.empty(),
           "first failure stops chain with structured evidence");
     Check(Read(source + L"\\keep") == "source must survive" &&
-              runtime.external_calls.size() == static_cast<size_t>(scenario == 1 || scenario == 2),
+              runtime.external_calls_.size() == static_cast<size_t>(scenario == 1 || scenario == 2),
           "failure suppresses delete and power");
     if (scenario == 1)
       Check(result.error == ERROR_ACCESS_DENIED, "logging did not replace backend error");
@@ -271,7 +272,7 @@ void TestFailureAndDiagnostics() {
       Check(result.error == ERROR_INVALID_NAME && !CEFile::IsExist(target.c_str()), "unsafe host archive name rejected before writes");
   }
   Runtime reporting;
-  reporting.throw_report = true;
+  reporting.throw_report_ = true;
   auto result = Run(Schedule({External(Kind::execute)}), reporting);
   Check(result.success && result.reporting_failed && result.actions.size() == 1,
         "report sink failure remains explicit and preserves execution outcome");
@@ -300,7 +301,7 @@ void TestFailureAndDiagnostics() {
             Read(source + L"\\keep") == "authoritative source",
         "native path, attributes and error survive worker cleanup without later deletion");
   bool reported = false;
-  for (const auto& report : locked.reports)
+  for (const auto& report : locked.reports_)
     if (report.code == EventCode::action_finished) {
       reported = true;
       Check(!report.success && report.source == locked_path && report.error == result.error &&
@@ -316,14 +317,14 @@ void TestCancellationAndLifetime() {
   cancelled.RequestCancel();
   Check(cancelled.Start(), "pre-cancelled start");
   auto result = cancelled.Join();
-  Check(!result.success && result.cancelled && result.error == ERROR_CANCELLED && result.actions.empty() && runtime.waits.empty(),
+  Check(!result.success && result.cancelled && result.error == ERROR_CANCELLED && result.actions.empty() && runtime.waits_.empty(),
         "pre-cancelled job has no effects");
   EngineJob empty(Schedule({}), runtime);
   empty.RequestCancel();
   Check(empty.Start() && empty.Join().cancelled, "empty pre-cancelled job");
   Signal entered, finished;
   Runtime blocking;
-  blocking.external = [&](const Definition&, const Cancellation& token) {
+  blocking.external_ = [&](const Definition&, const Cancellation& token) {
     entered.Set();
     const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(3);
     while (!token.IsCancelled() && std::chrono::steady_clock::now() < deadline)
@@ -334,7 +335,7 @@ void TestCancellationAndLifetime() {
   auto job = std::make_unique<EngineJob>(Schedule({External(Kind::execute), External(Kind::power)}), blocking);
   Check(job->Start() && entered.Wait(), "controlled worker entered");
   job.reset();
-  Check(finished.Wait(0) && blocking.external_calls.size() == 1, "destructor cancelled and joined before releasing snapshot");
+  Check(finished.Wait(0) && blocking.external_calls_.size() == 1, "destructor cancelled and joined before releasing snapshot");
   const auto base = Directory(), source = base + L"\\source", target = base + L"\\target";
   Check(CEFile::CreateFolder(source.c_str()), "queued source");
   Write(source + L"\\keep", "source");
@@ -350,7 +351,7 @@ void TestCancellationAndLifetime() {
       std::this_thread::yield();
     Check(waiting.Finished(), "queued cancellation completed before lease release");
     result = waiting.Join();
-    Check(!result.success && result.cancelled && queued.external_calls.empty() && !CEFile::IsExist(target.c_str()),
+    Check(!result.success && result.cancelled && queued.external_calls_.empty() && !CEFile::IsExist(target.c_str()),
           "queued cancellation has no writes or later actions");
   }
 }
@@ -361,7 +362,7 @@ void TestWorkerAdmission() {
   std::vector<std::unique_ptr<EngineJob>> jobs;
   for (size_t i = 0; i < EngineJob::WorkerLimit(); ++i) {
     auto runtime = std::make_unique<Runtime>();
-    runtime->external = [&](const Definition&, const Cancellation& cancellation) {
+    runtime->external_ = [&](const Definition&, const Cancellation& cancellation) {
       const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(5);
       while (!cancellation.IsCancelled() && std::chrono::steady_clock::now() < deadline)
         if (release.Wait(25))
@@ -378,7 +379,7 @@ void TestWorkerAdmission() {
   Check(!retry.Start() && !retry.Start() && !retry.Finished(), "rejected engine admission retains owned snapshot for retry");
   jobs[0]->RequestCancel();
   Check(!jobs[0]->Join().success, "cancelled worker joined before slot reuse");
-  Check(retry.Start() && retry.Join().success && retry_runtime.external_calls.size() == 1,
+  Check(retry.Start() && retry.Join().success && retry_runtime.external_calls_.size() == 1,
         "worker admission recovers without duplicate execution");
   release.Set();
   for (size_t i = 1; i < jobs.size(); ++i)
@@ -418,7 +419,7 @@ void TestProgressAndCancellation() {
   const auto previous = progress->GetTimeOfLastBackup();
   EngineJob* current = nullptr;
   Runtime cancelling;
-  cancelling.observe = [&](size_t, file_ops::Checkpoint point, const std::wstring&) {
+  cancelling.observe_ = [&](size_t, file_ops::Checkpoint point, const std::wstring&) {
     if (point == file_ops::Checkpoint::temporary_copied)
       current->RequestCancel();
   };
@@ -432,7 +433,7 @@ void TestProgressAndCancellation() {
             Ticks(progress->GetTimeOfLastBackup()) == Ticks(previous),
         "cancelled copy preserves source, target, pruning and live progress");
   Runtime throwing;
-  throwing.throw_report = true;
+  throwing.throw_report_ = true;
   EngineJob reported(Schedule({FileAction(Kind::copy, source, base + L"\\reported")}), throwing);
   Check(reported.Start() && reported.Join().reporting_failed, "native per-file reporting failures are retained");
   auto owner = std::make_shared<AdvancedFilter>();

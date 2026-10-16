@@ -4,7 +4,7 @@
 class CESettings {
  public:
 
-  CESettings(LPCWSTR lp_strSection);
+  CESettings(LPCWSTR section);
   virtual ~CESettings();
 
   virtual BOOL SaveSettings() = 0;
@@ -12,5 +12,5 @@ class CESettings {
 
  protected:
 
-  CString m_csSection;
+  CString section_;
 };

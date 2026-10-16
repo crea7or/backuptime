@@ -16,13 +16,13 @@ class ItemsContainer {
 
   BOOL ValidateDestinations(ItemsContainer* targets);
   DWORD64 GetFilesSize();
-  DWORD64 GetTypesCount(const TYPE_ITEM entryType);
+  DWORD64 GetTypesCount(const ItemType entry_type);
   DWORD64 GetMostHighSize();
-  BOOL AddFolder(backup::engine::FolderSource*, BOOL l_boolEnum = TRUE);
-  BOOL AddFoldersContainer(FoldersContainer* containerPtr, BOOL l_boolEnum = TRUE);
+  BOOL AddFolder(backup::engine::FolderSource*, BOOL enumerate = TRUE);
+  BOOL AddFoldersContainer(FoldersContainer* container, BOOL enumerate = TRUE);
 
-  LPITEMROOT GetAt(const int l_intIndex) {
-    return root_folders_.at(l_intIndex).get();
+  ItemRootPointer GetAt(const int index) {
+    return root_folders_.at(index).get();
   }
 
   int GetSize() {
@@ -34,4 +34,4 @@ class ItemsContainer {
   std::vector<std::unique_ptr<ItemRoot>> root_folders_;
 };
 
-typedef ItemsContainer* LPITEMSCONTAINER;
+using ItemsContainerPointer = ItemsContainer*;

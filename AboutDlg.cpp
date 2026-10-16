@@ -14,89 +14,88 @@
 static char THIS_FILE[] = __FILE__;
 #endif
 
-#define THIS_WND 0x04
 
-DWORD gControls004[] = {0x0400,
-                        IDC_04_STATIC_00,
-                        0x0200,
-                        IDOK,
-                        0x0401,
-                        IDC_04_STATIC_01,
-                        0x0402,
-                        IDC_04_STATIC_02,
-                        0x0403,
-                        IDC_04_STATIC_03,
-                        0x0404,
-                        IDC_04_STATIC_PURCHASE,
-                        0x0405,
-                        IDC_04_STATIC_05,
-                        0};
+DWORD g_controls004[] = {LNG_ABOUT_BACKUPTIME_BACKUP_SCHEDULER_AND_REMINDER,
+                         IDC_04_STATIC_00,
+                         LNG_COMMON_OK,
+                         IDOK,
+                         LNG_ABOUT_CORPORATE_WEBSITE,
+                         IDC_04_STATIC_01,
+                         LNG_ABOUT_PRODUCT_WEBSITE,
+                         IDC_04_STATIC_02,
+                         LNG_ABOUT_TECHNICAL_SUPPORT,
+                         IDC_04_STATIC_03,
+                         LNG_ABOUT_PURCHASE_BACKUPTIME_ONLINE,
+                         IDC_04_STATIC_PURCHASE,
+                         LNG_ABOUT_WARNING_THIS_PRODUCT_IS_PROTECTED_BY_COPYRIGHT_LAW_AND,
+                         IDC_04_STATIC_05,
+                         0};
 
-DWORD gToolTips004[] = {0xA000,
-                        IDC_04_BUTTON_HELP,
-                        0xA001,
-                        IDC_04_STATIC_WEB,
-                        0xA001,
-                        IDC_04_STATIC_INFO,
-                        0xA002,
-                        IDC_04_STATIC_EMAIL,
-                        0xA003,
-                        IDC_04_STATIC_REGINFO,
-                        0};
+DWORD g_tool_tips004[] = {LNG_TOOLTIP_COMMON_HELP_BUTTON,
+                          IDC_04_BUTTON_HELP,
+                          LNG_TOOLTIP_COMMON_VISIT_THE_WEBSITE,
+                          IDC_04_STATIC_WEB,
+                          LNG_TOOLTIP_COMMON_VISIT_THE_WEBSITE,
+                          IDC_04_STATIC_INFO,
+                          LNG_TOOLTIP_COMMON_CLICK_FOR_TECHNICAL_SUPPORT,
+                          IDC_04_STATIC_EMAIL,
+                          LNG_TOOLTIP_COMMON_REGISTRATION_INFO,
+                          IDC_04_STATIC_REGINFO,
+                          0};
 
 CAboutDlg::CAboutDlg() : CEDialog(CAboutDlg::IDD) {
   //{{AFX_DATA_INIT(CAboutDlg)
   //}}AFX_DATA_INIT
-  mp_dwordToolTips = gToolTips004;
+  tool_tips_ = g_tool_tips004;
 }
 
-void CAboutDlg::DoDataExchange(CDataExchange* pDX) {
-  CEDialog::DoDataExchange(pDX);
+void CAboutDlg::DoDataExchange(CDataExchange* data_exchange) {
+  CEDialog::DoDataExchange(data_exchange);
   //{{AFX_DATA_MAP(CAboutDlg)
-  DDX_Control(pDX, IDC_04_BUTTON_HELP, m_ctrlButtonHelp04);
+  DDX_Control(data_exchange, IDC_04_BUTTON_HELP, help_button_);
   //}}AFX_DATA_MAP
-  DDX_Control(pDX, IDC_04_STATIC_WEB, m_ctrlWebPage);
-  DDX_Control(pDX, IDC_04_STATIC_EMAIL, m_ctrlSupportEmail);
-  DDX_Control(pDX, IDC_04_STATIC_PURCHASE, m_ctrlPurchasePage);
-  DDX_Control(pDX, IDC_04_STATIC_INFO, m_ctrlInfoPage);
+  DDX_Control(data_exchange, IDC_04_STATIC_WEB, web_page_);
+  DDX_Control(data_exchange, IDC_04_STATIC_EMAIL, support_email_);
+  DDX_Control(data_exchange, IDC_04_STATIC_PURCHASE, purchase_page_);
+  DDX_Control(data_exchange, IDC_04_STATIC_INFO, info_page_);
 }
 
 BEGIN_MESSAGE_MAP(CAboutDlg, CEDialog)
 //{{AFX_MSG_MAP(CAboutDlg)
-ON_BN_CLICKED(IDC_04_BUTTON_HELP, OnButtonHelp)
+ON_BN_CLICKED(IDC_04_BUTTON_HELP, &CAboutDlg::OnButtonHelp)
 //}}AFX_MSG_MAP
 END_MESSAGE_MAP()
 
 BOOL CAboutDlg::OnInitDialog() {
   CEDialog::OnInitDialog();
 
-  Core()->GetLanguage()->OnInitWindow(this, gControls004);
+  Core()->GetLanguage()->OnInitWindow(this, g_controls004);
 
   SetDlgItemText(IDC_04_STATIC_WEB, BACKUPTIME_CORP_PAGE);
   SetDlgItemText(IDC_04_STATIC_INFO, BACKUPTIME_INFO_PAGE);
   SetDlgItemText(IDC_04_STATIC_EMAIL, BACKUPTIME_SUPPORT);
 
-  m_ctrlWebPage.SetURL(BACKUPTIME_CORP_PAGE);
-  m_ctrlWebPage.SetLinkCursor(LoadCursor(AfxGetInstanceHandle(), MAKEINTRESOURCE(IDC_CURSOR_HAND)));
+  web_page_.SetURL(BACKUPTIME_CORP_PAGE);
+  web_page_.SetLinkCursor(LoadCursor(AfxGetInstanceHandle(), MAKEINTRESOURCE(IDC_CURSOR_HAND)));
 
-  m_ctrlPurchasePage.SetURL(BACKUPTIME_REG_PAGE);
-  m_ctrlPurchasePage.SetLinkCursor(LoadCursor(AfxGetInstanceHandle(), MAKEINTRESOURCE(IDC_CURSOR_HAND)));
+  purchase_page_.SetURL(BACKUPTIME_REG_PAGE);
+  purchase_page_.SetLinkCursor(LoadCursor(AfxGetInstanceHandle(), MAKEINTRESOURCE(IDC_CURSOR_HAND)));
 
-  m_ctrlInfoPage.SetURL(BACKUPTIME_INFO_PAGE);
-  m_ctrlInfoPage.SetLinkCursor(LoadCursor(AfxGetInstanceHandle(), MAKEINTRESOURCE(IDC_CURSOR_HAND)));
+  info_page_.SetURL(BACKUPTIME_INFO_PAGE);
+  info_page_.SetLinkCursor(LoadCursor(AfxGetInstanceHandle(), MAKEINTRESOURCE(IDC_CURSOR_HAND)));
 
-  CString l_csSubj;
-  l_csSubj.Format(BACKUPTIME_SUPPORT, BACKUPTIME);
-  m_ctrlSupportEmail.SetURL(l_csSubj);
-  m_ctrlSupportEmail.SetLinkCursor(LoadCursor(AfxGetInstanceHandle(), MAKEINTRESOURCE(IDC_CURSOR_HAND)));
+  CString subject;
+  subject.Format(BACKUPTIME_SUPPORT, BACKUPTIME);
+  support_email_.SetURL(subject);
+  support_email_.SetLinkCursor(LoadCursor(AfxGetInstanceHandle(), MAKEINTRESOURCE(IDC_CURSOR_HAND)));
 
-  CString l_csTemp, l_csText;
-  Core()->GetLanguage()->GetString(0x00, 0x12, &l_csTemp);
-  l_csText.Format(l_csTemp, BUILDCOUNT_NUM);
-  SetDlgItemText(IDC_04_STATIC_BUILD, l_csText);
+  CString temporary_text, text;
+  Core()->GetLanguage()->GetString(LNG_MESSAGE_BUILD, &temporary_text);
+  text.Format(temporary_text, BUILDCOUNT_NUM);
+  SetDlgItemText(IDC_04_STATIC_BUILD, text);
   SetDlgItemText(IDC_04_STATIC_VERSION, BACKUPTIME);
 
-  m_ctrlButtonHelp04.SetIcon(IDI_ICON_HELP_SMALL);
+  help_button_.SetIcon(IDI_ICON_HELP_SMALL);
 
   return TRUE;
 }

@@ -33,8 +33,8 @@ void DeviceEventDispatcher::Prime(DWORD drives) {
   }
 }
 
-std::vector<EVENT_DATA> DeviceEventDispatcher::ReadNotification(UINT message, const DEV_BROADCAST_HDR* header) {
-  std::vector<EVENT_DATA> events;
+std::vector<EventData> DeviceEventDispatcher::ReadNotification(UINT message, const DEV_BROADCAST_HDR* header) {
+  std::vector<EventData> events;
   if ((message != DBT_DEVICEARRIVAL && message != DBT_DEVICEREMOVECOMPLETE) || !header ||
       header->dbch_size < sizeof(DEV_BROADCAST_VOLUME) || header->dbch_devicetype != DBT_DEVTYP_VOLUME) {
     return events;
@@ -48,20 +48,20 @@ std::vector<EVENT_DATA> DeviceEventDispatcher::ReadNotification(UINT message, co
       continue;
     }
     const wchar_t letter = static_cast<wchar_t>(L'A' + index);
-    EVENT_DATA data;
+    EventData data;
     data.type = TYPE_EVENT_DEVICE;
     data.message = message;
-    data.messageData = std::wstring(1, letter) + L":\\";
+    data.message_data = std::wstring(1, letter) + L":\\";
     if (message == DBT_DEVICEARRIVAL) {
-      if (reader_(data.messageData, &data.messageDataName)) {
-        names_[letter] = data.messageDataName;
+      if (reader_(data.message_data, &data.message_data_name)) {
+        names_[letter] = data.message_data_name;
       } else {
         names_.erase(letter);
       }
     } else {
       const auto cached = names_.find(letter);
       if (cached != names_.end()) {
-        data.messageDataName = cached->second;
+        data.message_data_name = cached->second;
         names_.erase(cached);
       }
     }
@@ -76,108 +76,108 @@ static char THIS_FILE[] = __FILE__;
 #define new DEBUG_NEW
 #endif
 
-inline DEVICE_STATE operator|(DEVICE_STATE a, DEVICE_STATE b) {
-  return static_cast<DEVICE_STATE>(static_cast<uint8_t>(a) | static_cast<uint8_t>(b));
+inline DeviceState operator|(DeviceState a, DeviceState b) {
+  return static_cast<DeviceState>(static_cast<uint8_t>(a) | static_cast<uint8_t>(b));
 }
 
-inline DEVICE_STATE operator&(DEVICE_STATE a, DEVICE_STATE b) {
-  return static_cast<DEVICE_STATE>(static_cast<uint8_t>(a) & static_cast<uint8_t>(b));
+inline DeviceState operator&(DeviceState a, DeviceState b) {
+  return static_cast<DeviceState>(static_cast<uint8_t>(a) & static_cast<uint8_t>(b));
 }
 
-inline DEVICE_STATE operator~(DEVICE_STATE a) {
-  return static_cast<DEVICE_STATE>(~static_cast<uint8_t>(a));
+inline DeviceState operator~(DeviceState a) {
+  return static_cast<DeviceState>(~static_cast<uint8_t>(a));
 }
 
 EventDevice::EventDevice() : Event(TYPE_EVENT_DEVICE) {
-  deviceState = DEVICE_STATE::NO_STATE;
+  device_state_ = DeviceState::NO_STATE;
 }
 
 EventDevice::~EventDevice() {
 }
 
-LPENTRY EventDevice::GetNewCopy() {
-  LPEVENTDEVICE entryPtr = new EventDevice;
-  *entryPtr = *this;
-  return entryPtr;
+EntryPointer EventDevice::GetNewCopy() {
+  EventDevicePointer entry = new EventDevice;
+  *entry = *this;
+  return entry;
 }
 
-DEVICE_STATE EventDevice::GetStates() const {
-  return deviceState;
+DeviceState EventDevice::GetStates() const {
+  return device_state_;
 }
 
-void EventDevice::SetStates(const DEVICE_STATE stat) {
-  deviceState = stat;
+void EventDevice::SetStates(const DeviceState stat) {
+  device_state_ = stat;
 }
 
-BOOL EventDevice::GetStateFilter(const DEVICE_STATE stat) const {
-  return (deviceState & stat) != DEVICE_STATE::NO_STATE;
+BOOL EventDevice::GetStateFilter(const DeviceState stat) const {
+  return (device_state_ & stat) != DeviceState::NO_STATE;
 }
 
-void EventDevice::SetStateFilter(const DEVICE_STATE stat, BOOL value) {
+void EventDevice::SetStateFilter(const DeviceState stat, BOOL value) {
   if (value) {
-    deviceState = deviceState | stat;
+    device_state_ = device_state_ | stat;
   } else {
-    deviceState = deviceState & (~stat);
+    device_state_ = device_state_ & (~stat);
   }
 }
 
 CString EventDevice::GetDeviceName() const {
-  return CString(deviceNameMask.c_str());
+  return CString(device_name_mask_.c_str());
 }
 
 void EventDevice::SetDeviceName(const CString& name) {
-  deviceNameMask = name.GetString();
+  device_name_mask_ = name.GetString();
 }
 
-BOOL EventDevice::Check(const EVENT_DATA& eventData, EVENT_RESULT& triggerResult) {
-  triggerResult.Reset();
+BOOL EventDevice::Check(const EventData& event_data, EventResult& trigger_result) {
+  trigger_result.Reset();
   BOOL result = FALSE;
 
-  if (eventData.type != TYPE_EVENT_DEVICE || eventData.messageData.size() != 3 || eventData.messageData[0] < L'A' ||
-      eventData.messageData[0] > L'Z' || eventData.messageData[1] != L':' || eventData.messageData[2] != L'\\') {
+  if (event_data.type != TYPE_EVENT_DEVICE || event_data.message_data.size() != 3 || event_data.message_data[0] < L'A' ||
+      event_data.message_data[0] > L'Z' || event_data.message_data[1] != L':' || event_data.message_data[2] != L'\\') {
     return FALSE;
   }
 
   // valid only for these events
-  if ((eventData.message == DBT_DEVICEARRIVAL && GetStateFilter(DEVICE_STATE::CONNECTED)) ||
-      (eventData.message == DBT_DEVICEREMOVECOMPLETE && GetStateFilter(DEVICE_STATE::DISCONNECTED))) {
-    if (deviceNameMask.length() > 0) {
+  if ((event_data.message == DBT_DEVICEARRIVAL && GetStateFilter(DeviceState::CONNECTED)) ||
+      (event_data.message == DBT_DEVICEREMOVECOMPLETE && GetStateFilter(DeviceState::DISCONNECTED))) {
+    if (device_name_mask_.length() > 0) {
       // check drive in driveLetter
       // check the matching
-      if (PathMatchSpec(eventData.messageDataName.c_str(), deviceNameMask.c_str())) {
-        triggerResult.eventData = eventData.messageData;
+      if (PathMatchSpec(event_data.message_data_name.c_str(), device_name_mask_.c_str())) {
+        trigger_result.event_data = event_data.message_data;
       }
     } else {
-      triggerResult.eventData = eventData.messageData;
+      trigger_result.event_data = event_data.message_data;
     }
   }
-  if (triggerResult.eventData.size() > 0) {
-    lastActivationTime = CompactTime();
-    FillResult(triggerResult);
+  if (trigger_result.event_data.size() > 0) {
+    last_activation_time_ = CompactTime();
+    FillResult(trigger_result);
     result = TRUE;
   }
 
   return result;
 }
 
-bool EventDevice::Save(picojson::object& entryObject) {
-  if (!Event::Save(entryObject)) {
+bool EventDevice::Save(picojson::object& entry_object) {
+  if (!Event::Save(entry_object)) {
     return false;
   }
 
-  entryObject["device_name_mask"] = picojson::value(StringUtils::ToUtf8(deviceNameMask));
-  entryObject["device_state"] = picojson::value((int64_t)deviceState);
+  entry_object["device_name_mask"] = picojson::value(StringUtils::ToUtf8(device_name_mask_));
+  entry_object["device_state"] = picojson::value((int64_t)device_state_);
 
   return true;
 }
 
-bool EventDevice::Load(picojson::object& entryObject) {
-  if (!Event::Load(entryObject)) {
+bool EventDevice::Load(picojson::object& entry_object) {
+  if (!Event::Load(entry_object)) {
     return false;
   }
 
-  deviceNameMask = picojson::getWstring(entryObject, "device_name_mask", L"").c_str();
-  deviceState = (DEVICE_STATE)picojson::getInt64(entryObject, "device_state", 0);
+  device_name_mask_ = picojson::getWstring(entry_object, "device_name_mask", L"").c_str();
+  device_state_ = (DeviceState)picojson::getInt64(entry_object, "device_state", 0);
 
   return true;
 }

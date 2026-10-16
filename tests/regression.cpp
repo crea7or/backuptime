@@ -51,7 +51,7 @@ class RegressionApp : public CWinApp {
 
   int DoMessageBox(LPCTSTR prompt, UINT type, UINT prompt_id) override {
     if (auto* capture = test_support::ValidationMessages::Current()) {
-      capture->texts.emplace_back(prompt);
+      capture->texts_.emplace_back(prompt);
       return IDOK;
     }
     return CWinApp::DoMessageBox(prompt, type, prompt_id);
@@ -69,7 +69,7 @@ void Check(bool condition, const char* message) {
 class TestEntry : public Entry {
  public:
 
-  explicit TestEntry(int value) : value(value) {
+  explicit TestEntry(int value) : value_(value) {
     ++live_count;
   }
 
@@ -90,14 +90,14 @@ class TestEntry : public Entry {
   }
 
   Entry* GetNewCopy() override {
-    if (fail_copy) {
+    if (fail_copy_) {
       throw std::runtime_error("injected clone failure");
     }
-    return new TestEntry(value);
+    return new TestEntry(value_);
   }
 
-  int value;
-  bool fail_copy = false;
+  int value_;
+  bool fail_copy_ = false;
   static int live_count;
 };
 
@@ -106,15 +106,15 @@ int TestEntry::live_count = 0;
 class TestContainer : public AbstractContainer {
  public:
 
-  Entry* GetNew(TYPE_ENTRY) override {
+  Entry* GetNew(EntryType) override {
     return new TestEntry(0);
   }
 
-  void SetColumnsWidth(LPELISTCTRL, int) override {
+  void SetColumnsWidth(CEListCtrlPointer, int) override {
   }
 
   void EraseFirst() {
-    entries.erase(entries.begin());
+    entries_.erase(entries_.begin());
   }
 };
 
@@ -181,7 +181,7 @@ void TestOwnership() {
     Check(source.GetNextEntry() == source.GetEntry(1), "copy changed source iterator");
     copy = copy;
     Check(copy.GetEntriesCount() == 2 && TestEntry::live_count == 4, "self-assignment destroyed entries");
-    static_cast<TestEntry*>(source.GetEntry(1))->fail_copy = true;
+    static_cast<TestEntry*>(source.GetEntry(1))->fail_copy_ = true;
     bool copy_failed = false;
     try {
       copy = source;
@@ -217,16 +217,17 @@ void TestLanguage() {
   Language language(path);
   Check(language.LoadLanguage() != FALSE, "load language fixture");
   CString text;
-  Check(language.GetString(1, 1, &text) && text == L"first", "first duplicate ID must win");
-  Check(!language.GetString(0xFF, 0xFF, &text), "missing ID lookup");
+  Check(language.GetString(LNG_QUESTION_DELETE, &text) && text == L"first", "first duplicate ID must win");
+  Check(!language.GetString(LNG_INVALID_KEY, &text), "missing ID lookup");
   std::vector<CString> group;
-  Check(language.GetArray(1, nullptr, &group) == 3 && group[0] == L"second" && group[1] == L"first", "menu/file order changed");
+  Check(language.GetArray(LNG_GROUP_QUESTION, nullptr, &group) == 3 && group[0] == L"second" && group[1] == L"first",
+        "menu/file order changed");
   language.UnloadLanguage();
-  Check(!language.GetString(1, 1, &text), "unloaded index stayed live");
+  Check(!language.GetString(LNG_QUESTION_DELETE, &text), "unloaded index stayed live");
   WriteLanguage(path,
                 L"\xFEFF"
                 L"Test\r\n01 01: replacement\r\n01 02: b\r\n01 03: c\r\n01 04: d\r\n");
-  Check(language.LoadLanguage() && language.GetString(1, 1, &text) && text == L"replacement", "reload index stayed stale");
+  Check(language.LoadLanguage() && language.GetString(LNG_QUESTION_DELETE, &text) && text == L"replacement", "reload index stayed stale");
   {
     std::ofstream output(path, std::ios::binary | std::ios::app);
     output.put('x');
@@ -268,8 +269,8 @@ void TestStreams() {
 }
 
 void TestJobsAndMessages() {
-  Core()->GetSystemSet()->beepOnErrors = FALSE;
-  Core()->GetSystemSet()->entriesInLog = 2;
+  Core()->GetSystemSet()->beep_on_errors_ = FALSE;
+  Core()->GetSystemSet()->entries_in_log_ = 2;
   MessagesContainer messages;
   messages.AddMessage(L"first");
   messages.AddMessage(L"second");
@@ -279,7 +280,7 @@ void TestJobsAndMessages() {
     messages.CleanUp(nullptr);
   }
   Check(messages.GetEntriesCount() == 2 && CString(messages.GetEntry(0)->GetDescription()) == L"second", "log prefix trim");
-  Core()->GetSystemSet()->entriesInLog = -1;
+  Core()->GetSystemSet()->entries_in_log_ = -1;
   messages.CleanUp(nullptr);
   Check(messages.GetEntriesCount() == 0, "negative log limit");
   Schedule schedule;
@@ -430,9 +431,9 @@ void TestCalendarAndEvents() {
     event.Save(saved);
     EventTime loaded;
     Check(loaded.Load(saved) && loaded.GetActivationTime() == calendar, "saved event hour changed");
-    EVENT_DATA data;
+    EventData data;
     data.time = calendar;
-    EVENT_RESULT result;
+    EventResult result;
     Check(loaded.Check(data, result) && !loaded.Check(data, result), "one-shot event duplicate/omitted");
   }
   const CompactTime maximum = CalendarTime(2993, 12, 31, 23, 59);
@@ -451,10 +452,10 @@ void TestCalendarAndEvents() {
   EventTime periodic;
   const CompactTime start = CalendarTime(2026, 10, 12, 13, 15);
   periodic.SetActivationTime(start);
-  periodic.SetSelectedPeriodicity(PERIODICITY::MINUTES);
+  periodic.SetSelectedPeriodicity(Periodicity::MINUTES);
   periodic.SetPeriodicityValue(60);
-  EVENT_DATA data;
-  EVENT_RESULT result;
+  EventData data;
+  EventResult result;
   data.time = CalendarTime(2026, 10, 12, 12, 15);
   Check(!periodic.Check(data, result), "future event fired before its start");
   data.time = CalendarTime(2026, 10, 12, 14, 14);
@@ -475,14 +476,14 @@ void TestCalendarAndEvents() {
   saved["periodicity_value"] = picojson::value(int64_t(1));
   saved["periodicity_selected"] = picojson::value(int64_t(256));
   Check(!invalid.Load(saved), "invalid periodic enum wrapped on load");
-  saved["periodicity_selected"] = picojson::value(int64_t(PERIODICITY::DAYS));
+  saved["periodicity_selected"] = picojson::value(int64_t(Periodicity::DAYS));
   saved["periodicity_value"] = picojson::value(int64_t(MAXDWORD));
   Check(invalid.Load(saved), "valid large periodic interval rejected");
   data.time = CalendarTime(2026, 10, 13, 13, 15);
   Check(!invalid.Check(data, result), "large day interval multiplication overflowed");
   saved["event_activation_time"] = picojson::value((std::numeric_limits<int64_t>::max)());
   Check(!invalid.Load(saved), "unrepresentable activation date loaded");
-  periodic.SetSelectedPeriodicity(PERIODICITY::YEARS);
+  periodic.SetSelectedPeriodicity(Periodicity::YEARS);
   periodic.SetPeriodicityValue(1);
   data.time = CalendarTime(2025, 10, 12, 13, 15);
   Check(!periodic.Check(data, result), "yearly event fired before start");
@@ -593,8 +594,8 @@ class FailedSaveAction : public ActionPause {
 void TestPersistence() {
   const std::wstring directory = FixtureDirectory(L"persistence");
   const std::wstring path = directory + L"\\schedules.json";
-  const CString old_directory = Core()->GetRunTimeSet()->m_csUserDataFolder;
-  Core()->GetRunTimeSet()->m_csUserDataFolder = directory.c_str();
+  const CString old_directory = Core()->GetRunTimeSet()->user_data_folder_;
+  Core()->GetRunTimeSet()->user_data_folder_ = directory.c_str();
   SchedulesContainer schedules;
   Schedule* schedule = new Schedule;
   schedule->SetAlias(L"backup \u0414\u0430\u043d\u043d\u044b\u0435 \u65e5\u672c\u8a9e");
@@ -669,7 +670,7 @@ void TestPersistence() {
     FindClose(temporary);
   }
   Check(temporary == INVALID_HANDLE_VALUE, "failed save left temporary files");
-  Core()->GetRunTimeSet()->m_csUserDataFolder = old_directory;
+  Core()->GetRunTimeSet()->user_data_folder_ = old_directory;
   CESettingsSystem settings;
   settings.LoadSettings();
   Check(settings.SaveSettings(), "disposable profile save failed");
@@ -686,48 +687,51 @@ enum class PersistenceFault { none, short_write, write, zero, oversized, flush, 
 class FaultPersistence : public CoreObject {
  public:
 
-  PersistenceFault fault = PersistenceFault::none;
-  int calls = 0;
-  std::wstring foreign;
-  file_ops::Observer observe;
+  PersistenceFault fault_ = PersistenceFault::none;
+  int calls_ = 0;
+  std::wstring foreign_;
+  file_ops::Observer observe_;
 
  protected:
 
   BOOL WritePersistence(HANDLE file, const void* data, DWORD size, DWORD* written) override {
-    if (fault == PersistenceFault::exception) {
+    if (fault_ == PersistenceFault::exception) {
       throw std::runtime_error("interrupted persistence");
     }
-    if (fault == PersistenceFault::zero || fault == PersistenceFault::oversized) {
-      *written = fault == PersistenceFault::zero ? 0 : size + 1;
+    if (fault_ == PersistenceFault::zero || fault_ == PersistenceFault::oversized) {
+      *written = fault_ == PersistenceFault::zero ? 0 : size + 1;
       return TRUE;
     }
-    if (fault == PersistenceFault::write && calls++ > 0) {
+    if (fault_ == PersistenceFault::write && calls_++ > 0) {
       SetLastError(ERROR_DISK_FULL);
       return FALSE;
     }
     return CoreObject::WritePersistence(
-        file, data, fault == PersistenceFault::short_write || fault == PersistenceFault::write ? std::min<DWORD>(7, size) : size, written);
+        file,
+        data,
+        fault_ == PersistenceFault::short_write || fault_ == PersistenceFault::write ? std::min<DWORD>(7, size) : size,
+        written);
   }
 
   BOOL FlushPersistence(HANDLE file) override {
-    return fault == PersistenceFault::flush ? FALSE : CoreObject::FlushPersistence(file);
+    return fault_ == PersistenceFault::flush ? FALSE : CoreObject::FlushPersistence(file);
   }
 
   BOOL ClosePersistence(HANDLE file) override {
     const BOOL closed = CoreObject::ClosePersistence(file);
-    return fault == PersistenceFault::close ? FALSE : closed;
+    return fault_ == PersistenceFault::close ? FALSE : closed;
   }
 
   void OnPersistenceCheckpoint(file_ops::Checkpoint point, const std::wstring& path) override {
-    if (point == file_ops::Checkpoint::temporary_name && fault == PersistenceFault::foreign_name) {
+    if (point == file_ops::Checkpoint::temporary_name && fault_ == PersistenceFault::foreign_name) {
       WriteFixture(path, "foreign file");
-      foreign = path;
+      foreign_ = path;
     }
     if (point == file_ops::Checkpoint::temporary_copied) {
       Check(!DeleteFile(path.c_str()), "owned persistence temporary was replaceable");
     }
-    if (observe)
-      observe(point, path);
+    if (observe_)
+      observe_(point, path);
   }
 };
 
@@ -741,33 +745,33 @@ void TestOwnedPersistence() {
     const std::string old = "{\"schedules\":[]}";
     WriteFixture(path, old);
     FaultPersistence core;
-    core.fault = static_cast<PersistenceFault>(scenario);
-    core.GetRunTimeSet()->m_csUserDataFolder = directory.c_str();
+    core.fault_ = static_cast<PersistenceFault>(scenario);
+    core.GetRunTimeSet()->user_data_folder_ = directory.c_str();
     SchedulesContainer schedules;
     Schedule* schedule = new Schedule;
     schedule->SetAlias(L"new configuration");
     schedules.AddEntry(schedule);
-    const HANDLE locked = core.fault == PersistenceFault::locked_target
+    const HANDLE locked = core.fault_ == PersistenceFault::locked_target
                               ? CreateFile(path.c_str(), GENERIC_READ, FILE_SHARE_READ, nullptr, OPEN_EXISTING, 0, nullptr)
                               : INVALID_HANDLE_VALUE;
-    Check(core.fault != PersistenceFault::locked_target || locked != INVALID_HANDLE_VALUE, "persistence target lock");
+    Check(core.fault_ != PersistenceFault::locked_target || locked != INVALID_HANDLE_VALUE, "persistence target lock");
     const BOOL saved = core.SerializeContainer(L"schedules", &schedules, TRUE);
     if (locked != INVALID_HANDLE_VALUE)
       CloseHandle(locked);
-    const bool success = core.fault == PersistenceFault::none || core.fault == PersistenceFault::short_write;
+    const bool success = core.fault_ == PersistenceFault::none || core.fault_ == PersistenceFault::short_write;
     Check((saved != FALSE) == success, ("owned persistence scenario " + std::to_string(scenario)).c_str());
     if (!success)
       Check(ReadFixture(path) == old, "failed persistence damaged last configuration");
-    if (!core.foreign.empty()) {
-      Check(ReadFixture(core.foreign) == "foreign file", "persistence removed foreign temporary");
-      Check(DeleteFile(core.foreign.c_str()), "foreign fixture cleanup");
+    if (!core.foreign_.empty()) {
+      Check(ReadFixture(core.foreign_) == "foreign file", "persistence removed foreign temporary");
+      Check(DeleteFile(core.foreign_.c_str()), "foreign fixture cleanup");
     }
     WIN32_FIND_DATA found = {};
     const HANDLE find = FindFirstFile((directory + L"\\bts*.tmp").c_str(), &found);
     if (find != INVALID_HANDLE_VALUE)
       FindClose(find);
     Check(find == INVALID_HANDLE_VALUE, "persistence leaked owned temporary");
-    core.fault = PersistenceFault::none;
+    core.fault_ = PersistenceFault::none;
     Check(core.SerializeContainer(L"schedules", &schedules, TRUE), "persistence recovery save");
     SchedulesContainer loaded;
     Check(core.SerializeContainer(L"schedules", &loaded, FALSE) && loaded.GetEntriesCount() == 1 &&
@@ -780,14 +784,14 @@ void TestOwnedPersistence() {
 class ContextSchedule : public Schedule {
  public:
 
-  void SetContext(const EVENT_RESULT& result) {
-    triggerResult = result;
+  void SetContext(const EventResult& result) {
+    trigger_result_ = result;
   }
 };
 
 FolderCustom* DeviceFolder(const wchar_t* suffix) {
   FolderCustom* folder = new FolderCustom;
-  folder->SetCustomType(CUSTOM_FOLDER_TYPE::EVENT_RESULT);
+  folder->SetCustomType(CustomFolderType::EVENT_RESULT);
   folder->SetConfiguration(suffix);
   return folder;
 }
@@ -796,10 +800,10 @@ void TestCustomPaths() {
   FolderCustom folder;
   const std::wstring long_value(5000, L'x');
   Check(SetEnvironmentVariable(L"BACKUPTIME_REGRESSION_PATH", long_value.c_str()), "environment fixture");
-  folder.SetCustomType(CUSTOM_FOLDER_TYPE::REGISTRY);
-  Check(folder.MakePreview(CUSTOM_FOLDER_TYPE::ENVIRONMENT, nullptr, L"%BACKUPTIME_REGRESSION_PATH%", 0) == long_value.c_str(),
+  folder.SetCustomType(CustomFolderType::REGISTRY);
+  Check(folder.MakePreview(CustomFolderType::ENVIRONMENT, nullptr, L"%BACKUPTIME_REGRESSION_PATH%", 0) == long_value.c_str(),
         "long environment expansion or preview mode failed");
-  folder.SetCustomType(CUSTOM_FOLDER_TYPE::REGISTRY);
+  folder.SetCustomType(CustomFolderType::REGISTRY);
   folder.SetHkey(2);
   picojson::object object;
   folder.Save(object);
@@ -817,17 +821,17 @@ void TestCustomPaths() {
             RegSetValueEx(key, L"number", 0, REG_DWORD, reinterpret_cast<const BYTE*>(&number), sizeof(number)) == ERROR_SUCCESS,
         "registry fixtures write");
   RegCloseKey(key);
-  const CString plain = folder.MakePreview(CUSTOM_FOLDER_TYPE::REGISTRY, L"plain", key_name.c_str(), 0);
-  const CString large = folder.MakePreview(CUSTOM_FOLDER_TYPE::REGISTRY, L"expanded", key_name.c_str(), 0);
-  const CString rejected = folder.MakePreview(CUSTOM_FOLDER_TYPE::REGISTRY, L"number", key_name.c_str(), 0);
+  const CString plain = folder.MakePreview(CustomFolderType::REGISTRY, L"plain", key_name.c_str(), 0);
+  const CString large = folder.MakePreview(CustomFolderType::REGISTRY, L"expanded", key_name.c_str(), 0);
+  const CString rejected = folder.MakePreview(CustomFolderType::REGISTRY, L"number", key_name.c_str(), 0);
   RegDeleteKey(HKEY_CURRENT_USER, key_name.c_str());
   SetEnvironmentVariable(L"BACKUPTIME_REGRESSION_PATH", nullptr);
   Check(plain == L"path" && large == long_value.c_str() && rejected.IsEmpty(), "registry size/type/termination handling");
 
   ContextSchedule schedule;
-  EVENT_RESULT context;
+  EventResult context;
   context.type = TYPE_EVENT_DEVICE;
-  context.eventData = L"X:\\";
+  context.event_data = L"X:\\";
   schedule.SetContext(context);
   ActionCopy* copy = new ActionCopy;
   copy->GetSourceFolders()->AddEntry(DeviceFolder(L"copy-source"));
@@ -873,7 +877,7 @@ void TestCustomPaths() {
   Check(CString(absent->GetAlias()).IsEmpty(), "device suffix escaped root");
   absent->SetConfiguration(L"C:\\elsewhere");
   Check(CString(absent->GetAlias()).IsEmpty(), "device suffix redirected root");
-  Check(folder.MakePreview(CUSTOM_FOLDER_TYPE::EVENT_RESULT, nullptr, L"payload", 0) == L"EVENT_RESULT_DISK:\\payload",
+  Check(folder.MakePreview(CustomFolderType::EVENT_RESULT, nullptr, L"payload", 0) == L"EVENT_RESULT_DISK:\\payload",
         "editor event preview placeholder missing");
   std::cout << "long environment/registry paths, root round trip and independent job context passed\n";
 }
@@ -1001,7 +1005,7 @@ class CountingResultAction : public ActionPause {
   CountingResultAction(std::shared_ptr<int> calls, BOOL result) : calls_(calls), result_(result) {
   }
 
-  LPENTRY GetNewCopy() override {
+  EntryPointer GetNewCopy() override {
     return new CountingResultAction(*this);
   }
 
@@ -1072,18 +1076,18 @@ void TestActionFailureChain() {
 class ControlledArchive : public Action7zip {
  public:
 
-  bool succeed = true;
-  int writes = 0;
-  int queued_files = -1;
-  std::vector<int> destination_counts;
+  bool succeed_ = true;
+  int writes_ = 0;
+  int queued_files_ = -1;
+  std::vector<int> destination_counts_;
 
  protected:
 
   BOOL WriteArchive(CE7Zip* archive, LPCWSTR path) override {
-    ++writes;
-    queued_files = archive->GetFileCount();
-    destination_counts.push_back(queued_files);
-    if (!succeed) {
+    ++writes_;
+    queued_files_ = archive->GetFileCount();
+    destination_counts_.push_back(queued_files_);
+    if (!succeed_) {
       return FALSE;
     }
     WriteFixture(path, "controlled archive writer fixture");
@@ -1094,10 +1098,10 @@ class ControlledArchive : public Action7zip {
 class ControlledUpdater : public CEUpdaterService {
  public:
 
-  std::atomic<bool> entered{false};
-  std::atomic<bool> finished{false};
-  bool fail = false;
-  bool complete = false;
+  std::atomic<bool> entered_{false};
+  std::atomic<bool> finished_{false};
+  bool fail_ = false;
+  bool complete_ = false;
 
   bool Start() {
     return StartWorker();
@@ -1111,14 +1115,14 @@ class ControlledUpdater : public CEUpdaterService {
 
   void RunWorker() override {
     Check(AfxGetThread() != nullptr, "updater worker lacks MFC thread state");
-    entered = true;
-    if (fail) {
+    entered_ = true;
+    if (fail_) {
       throw std::runtime_error("controlled updater error");
     }
-    if (!complete) {
+    if (!complete_) {
       WaitForStop(INFINITE);
     }
-    finished = true;
+    finished_ = true;
   }
 };
 
@@ -1133,16 +1137,16 @@ class FailedStartJobs : public JobsContainer {
 class SubmittedSchedule : public Schedule {
  public:
 
-  bool reject = false;
-  bool throw_start = false;
+  bool reject_ = false;
+  bool throw_start_ = false;
 
  protected:
 
   BOOL SubmitJob() override {
-    if (throw_start) {
+    if (throw_start_) {
       throw std::runtime_error("controlled job submission failure");
     }
-    if (reject) {
+    if (reject_) {
       FailedStartJobs jobs;
       return jobs.StartNew(this);
     }
@@ -1175,8 +1179,8 @@ class SnapshotAction : public ActionPause {
 class EditedSchedule : public Schedule {
  public:
 
-  INT_PTR editor_result = IDCANCEL;
-  bool original_unchanged = false;
+  INT_PTR editor_result_ = IDCANCEL;
+  bool original_unchanged_ = false;
 
  protected:
 
@@ -1190,54 +1194,54 @@ class EditedSchedule : public Schedule {
     draft->GetActions()->DeleteAll();
     draft->GetEvents()->DeleteAll();
     draft->GetEvents()->AddEntry(new EventDevice);
-    original_unchanged = CString(GetAlias()) == old_alias && GetActions()->GetEntriesCount() == old_actions;
-    return editor_result;
+    original_unchanged_ = CString(GetAlias()) == old_alias && GetActions()->GetEntriesCount() == old_actions;
+    return editor_result_;
   }
 };
 
 class MockProcess : public ActionExecute {
  public:
 
-  INT_PTR status = 0;
+  INT_PTR status_ = 0;
 
  protected:
 
   HINSTANCE LaunchProcess() override {
-    return reinterpret_cast<HINSTANCE>(status);
+    return reinterpret_cast<HINSTANCE>(status_);
   }
 };
 
 class MockPower : public ActionPower {
  public:
 
-  bool prepare = true;
-  bool succeed = true;
-  UINT flags = 0;
-  DWORD reason = 0;
-  int exits = 0;
-  int hibernates = 0;
-  BOOL forced_hibernate = FALSE;
+  bool prepare_ = true;
+  bool succeed_ = true;
+  UINT flags_ = 0;
+  DWORD reason_ = 0;
+  int exits_ = 0;
+  int hibernates_ = 0;
+  BOOL forced_hibernate_ = FALSE;
 
  protected:
 
   BOOL PreparePowerAction() override {
-    if (prepare) {
-      Core()->GetRunTimeSet()->m_boolSilentForShutdown = TRUE;
+    if (prepare_) {
+      Core()->GetRunTimeSet()->shutdown_in_progress_ = TRUE;
     }
-    return prepare;
+    return prepare_;
   }
 
   BOOL RequestExit(UINT requested, DWORD why) override {
-    flags = requested;
-    reason = why;
-    ++exits;
-    return succeed;
+    flags_ = requested;
+    reason_ = why;
+    ++exits_;
+    return succeed_;
   }
 
   BOOL RequestHibernate(BOOL force) override {
-    forced_hibernate = force;
-    ++hibernates;
-    return succeed;
+    forced_hibernate_ = force;
+    ++hibernates_;
+    return succeed_;
   }
 };
 
@@ -1260,7 +1264,7 @@ class ValidationScheduleDialog : public ScheduleDialog {
   explicit ValidationScheduleDialog(Schedule* schedule) : ScheduleDialog(schedule) {
   }
 
-  int rejected = 0;
+  int rejected_ = 0;
 
   void Apply() {
     OnOK();
@@ -1274,7 +1278,7 @@ class ValidationScheduleDialog : public ScheduleDialog {
 
   void DoDataExchange(CDataExchange* data) override {
     if (data->m_bSaveAndValidate) {
-      ++rejected;
+      ++rejected_;
       AfxThrowUserException();
     }
   }
@@ -1302,10 +1306,10 @@ void TestUiAndActions() {
   volume.dbcv_unitmask = (DWORD(1) << 4) | (DWORD(1) << 25);
   const auto* header = reinterpret_cast<const DEV_BROADCAST_HDR*>(&volume);
   auto arrivals = dispatcher.ReadNotification(DBT_DEVICEARRIVAL, header);
-  Check(arrivals.size() == 2 && arrivals[0].messageData == L"E:\\" && arrivals[1].messageData == L"Z:\\",
+  Check(arrivals.size() == 2 && arrivals[0].message_data == L"E:\\" && arrivals[1].message_data == L"Z:\\",
         "multi-volume arrival lost drive");
   auto removals = dispatcher.ReadNotification(DBT_DEVICEREMOVECOMPLETE, header);
-  Check(removals.size() == 2 && removals[0].messageDataName == L"backup volume" && removals[1].messageDataName == L"backup volume",
+  Check(removals.size() == 2 && removals[0].message_data_name == L"backup volume" && removals[1].message_data_name == L"backup volume",
         "device removal lost cached name");
   int reads = 0;
   DeviceEventDispatcher cached([&](const std::wstring&, std::wstring* name) {
@@ -1315,7 +1319,7 @@ void TestUiAndActions() {
   });
   cached.Prime(DWORD(1) << 4);
   auto initial_removal = cached.ReadNotification(DBT_DEVICEREMOVECOMPLETE, header);
-  Check(reads == 1 && initial_removal[0].messageDataName == L"startup volume" && initial_removal[1].messageDataName.empty(),
+  Check(reads == 1 && initial_removal[0].message_data_name == L"startup volume" && initial_removal[1].message_data_name.empty(),
         "removal queried a departed volume");
   Check(dispatcher.ReadNotification(DBT_DEVICEARRIVAL, nullptr).empty(), "null device notification accepted");
   volume.dbcv_size = sizeof(DEV_BROADCAST_HDR);
@@ -1329,28 +1333,28 @@ void TestUiAndActions() {
   Check(dispatcher.ReadNotification(DBT_DEVICEARRIVAL, header).empty(), "non-volume device notification accepted");
 
   EventDevice device;
-  device.SetStateFilter(DEVICE_STATE::DISCONNECTED, TRUE);
+  device.SetStateFilter(DeviceState::DISCONNECTED, TRUE);
   device.SetDeviceName(L"backup*");
-  EVENT_RESULT event_result;
-  Check(device.Check(removals[0], event_result) && event_result.eventData == L"E:\\", "cached removal did not trigger name mask");
-  Check(!device.Check(arrivals[0], event_result) && event_result.eventData.empty(), "stale device result triggered wrong state");
-  EVENT_DATA invalid = removals[0];
-  invalid.messageData = L"..\\";
+  EventResult event_result;
+  Check(device.Check(removals[0], event_result) && event_result.event_data == L"E:\\", "cached removal did not trigger name mask");
+  Check(!device.Check(arrivals[0], event_result) && event_result.event_data.empty(), "stale device result triggered wrong state");
+  EventData invalid = removals[0];
+  invalid.message_data = L"..\\";
   Check(!device.Check(invalid, event_result), "invalid device context triggered");
   invalid = removals[0];
   invalid.type = TYPE_EVENT_TIME;
   Check(!device.Check(invalid, event_result), "wrong event type triggered device action");
 
   EventTime periodic;
-  Check(periodic.ConfigurePeriodicity(TRUE, PERIODICITY::MINUTES, 3), "periodic configuration");
-  Check(periodic.ConfigurePeriodicity(FALSE, PERIODICITY::MINUTES, 0) && periodic.GetPeriodicity() == PERIODICITY::NO_PERIODICITY &&
+  Check(periodic.ConfigurePeriodicity(TRUE, Periodicity::MINUTES, 3), "periodic configuration");
+  Check(periodic.ConfigurePeriodicity(FALSE, Periodicity::MINUTES, 0) && periodic.GetPeriodicity() == Periodicity::NO_PERIODICITY &&
             periodic.GetPeriodicityValue() == 1,
         "disabled periodicity retained old repeat");
-  Check(!periodic.ConfigurePeriodicity(TRUE, PERIODICITY::NO_PERIODICITY, 3) &&
-            !periodic.ConfigurePeriodicity(TRUE, PERIODICITY::MINUTES, 0) &&
-            !periodic.ConfigurePeriodicity(TRUE, PERIODICITY::DAYS, 65001) && periodic.GetPeriodicity() == PERIODICITY::NO_PERIODICITY,
+  Check(!periodic.ConfigurePeriodicity(TRUE, Periodicity::NO_PERIODICITY, 3) &&
+            !periodic.ConfigurePeriodicity(TRUE, Periodicity::MINUTES, 0) &&
+            !periodic.ConfigurePeriodicity(TRUE, Periodicity::DAYS, 65001) && periodic.GetPeriodicity() == Periodicity::NO_PERIODICITY,
         "invalid periodic input mutated event");
-  Check(periodic.ConfigurePeriodicity(TRUE, PERIODICITY::HOURS, 7) && periodic.GetPeriodicityValue() == 7, "periodicity re-enable");
+  Check(periodic.ConfigurePeriodicity(TRUE, Periodicity::HOURS, 7) && periodic.GetPeriodicityValue() == 7, "periodicity re-enable");
 
   EditedSchedule editing;
   editing.SetAlias(L"original schedule");
@@ -1358,11 +1362,11 @@ void TestUiAndActions() {
   editing.GetEvents()->AddEntry(new EventTime);
   picojson::object before, after;
   editing.Save(before);
-  Check(!editing.Edit() && editing.original_unchanged, "cancelled editor modified original while open");
+  Check(!editing.Edit() && editing.original_unchanged_, "cancelled editor modified original while open");
   editing.Save(after);
   Check(picojson::value(before).serialize() == picojson::value(after).serialize(), "cancelled editor retained draft mutations");
-  editing.editor_result = IDOK;
-  Check(editing.Edit() && editing.original_unchanged && CString(editing.GetAlias()) == L"edited schedule" &&
+  editing.editor_result_ = IDOK;
+  Check(editing.Edit() && editing.original_unchanged_ && CString(editing.GetAlias()) == L"edited schedule" &&
             CString(editing.GetDescription()) == L"edited description" && !editing.IsActive() && editing.IsDeleteAfterEvent() &&
             editing.GetActions()->GetEntriesCount() == 0 && editing.GetEvents()->GetEntry(0)->GetType() == TYPE_EVENT_DEVICE,
         "accepted editor did not publish its draft");
@@ -1378,21 +1382,21 @@ void TestUiAndActions() {
     auto resource = HiddenDialogTemplate(ScheduleDialog::IDD);
     Check(dialog.CreateIndirect(reinterpret_cast<LPCDLGTEMPLATE>(resource.data()), &host), "hidden validation dialog");
     Check(!dialog.IsWindowVisible(), "validation regression showed a dialog");
-    dialog.m_boolActive = FALSE;
+    dialog.active_ = FALSE;
     dialog.Apply();
-    Check(dialog.rejected == 1 && original.IsActive() && ::IsWindow(dialog.GetSafeHwnd()), "dialog ignored failed validation");
+    Check(dialog.rejected_ == 1 && original.IsActive() && ::IsWindow(dialog.GetSafeHwnd()), "dialog ignored failed validation");
     dialog.DestroyWindow();
   }
   {
     EventTime repeated;
-    Check(repeated.ConfigurePeriodicity(TRUE, PERIODICITY::MINUTES, 3), "dialog periodic fixture");
+    Check(repeated.ConfigurePeriodicity(TRUE, Periodicity::MINUTES, 3), "dialog periodic fixture");
     PeriodicDialog dialog(&repeated);
     auto resource = HiddenDialogTemplate(EventTimeDialog::IDD);
     Check(dialog.CreateIndirect(reinterpret_cast<LPCDLGTEMPLATE>(resource.data()), &host), "hidden periodic dialog");
     Check(!dialog.IsWindowVisible(), "periodic regression showed a dialog");
-    dialog.m_ctrlPeriodicity.SetCheck(FALSE);
+    dialog.periodicity_.SetCheck(FALSE);
     dialog.Apply();
-    Check(repeated.GetPeriodicity() == PERIODICITY::NO_PERIODICITY, "unchecked dialog periodicity retained repeat");
+    Check(repeated.GetPeriodicity() == Periodicity::NO_PERIODICITY, "unchecked dialog periodicity retained repeat");
     if (::IsWindow(dialog.GetSafeHwnd())) {
       dialog.DestroyWindow();
     }
@@ -1403,12 +1407,12 @@ void TestUiAndActions() {
   auto completed = std::make_shared<std::atomic<int>>(0);
   for (int i = 0; i < 3; ++i) {
     auto* schedule = new SubmittedSchedule;
-    schedule->reject = i == 1;
+    schedule->reject_ = i == 1;
     schedule->SetAlias(L"delete after trigger");
     schedule->SetDeleteAfterEvent(TRUE);
     auto* trigger = new EventDevice;
     trigger->SetLastActivationTime(CompactTime(0));
-    trigger->SetStateFilter(DEVICE_STATE::DISCONNECTED, TRUE);
+    trigger->SetStateFilter(DeviceState::DISCONNECTED, TRUE);
     schedule->GetEvents()->AddEntry(trigger);
     schedule->GetActions()->AddEntry(new SnapshotAction(completed));
     schedules.AddAndList(schedule, &list);
@@ -1422,8 +1426,8 @@ void TestUiAndActions() {
         "accepted trigger deletion skipped neighbors or deleted rejected job");
   auto* rejected = static_cast<SubmittedSchedule*>(schedules.GetEntry(0));
   Check(!rejected->StartActions(), "rejected job reported accepted");
-  const uint64_t previous = static_cast<Event*>(rejected->GetEvents()->GetEntry(0))->GetLastActivationTime().data;
-  rejected->throw_start = true;
+  const uint64_t previous = static_cast<Event*>(rejected->GetEvents()->GetEntry(0))->GetLastActivationTime().data_;
+  rejected->throw_start_ = true;
   bool caught = false;
   try {
     schedules.Check(removals[0], detach);
@@ -1431,10 +1435,10 @@ void TestUiAndActions() {
     caught = true;
   }
   Check(caught && schedules.GetEntriesCount() == 1 &&
-            static_cast<Event*>(rejected->GetEvents()->GetEntry(0))->GetLastActivationTime().data == previous,
+            static_cast<Event*>(rejected->GetEvents()->GetEntry(0))->GetLastActivationTime().data_ == previous,
         "failed submission consumed trigger or schedule");
-  rejected->throw_start = false;
-  rejected->reject = false;
+  rejected->throw_start_ = false;
+  rejected->reject_ = false;
   Check(schedules.Check(removals[0], detach) && schedules.GetEntriesCount() == 0 && list.GetItemCount() == 0 && detached == 3,
         "accepted retry did not delete one-shot schedule");
   Core()->GetJobs()->WaitForAll();
@@ -1443,8 +1447,8 @@ void TestUiAndActions() {
   auto* timed_schedule = new SubmittedSchedule;
   timed_schedule->SetAlias(L"delete after trigger");
   timed_schedule->SetDeleteAfterEvent(TRUE);
-  timed_schedule->reject = true;
-  EVENT_DATA tick;
+  timed_schedule->reject_ = true;
+  EventData tick;
   tick.type = TYPE_EVENT_TIME;
   auto* timed_event = new EventTime;
   timed_event->SetActivationTime(tick.time);
@@ -1453,7 +1457,7 @@ void TestUiAndActions() {
   schedules.AddAndList(timed_schedule, &list);
   Check(!schedules.Check(tick, detach) && timed_event->GetLastActivationTime().IsEmpty() && CString(timed_schedule->GetInfo()).IsEmpty(),
         "rejected worker consumed a time event or advanced schedule progress");
-  timed_schedule->reject = false;
+  timed_schedule->reject_ = false;
   Check(schedules.Check(tick, detach) && schedules.GetEntriesCount() == 0 && detached == 4,
         "time event could not retry in the same minute after rejected submission");
   Core()->GetJobs()->WaitForAll();
@@ -1466,12 +1470,12 @@ void TestUiAndActions() {
   std::cout << "accepted schedule deletion and retry passed\n";
   process.SetInfo(L"mock program");
   for (INT_PTR status : {INT_PTR(0), INT_PTR(2), INT_PTR(32)}) {
-    process.status = status;
+    process.status_ = status;
     Check(!process.StartAction(nullptr), "ShellExecute error succeeded");
   }
-  process.status = 33;
+  process.status_ = 33;
   Check(process.StartAction(nullptr), "ShellExecute success failed");
-  process.status = (INT_PTR(1) << 40) | 33;
+  process.status_ = (INT_PTR(1) << 40) | 33;
   Check(process.StartAction(nullptr), "x64 ShellExecute result truncated");
 
   MockPower power;
@@ -1479,25 +1483,25 @@ void TestUiAndActions() {
     power.SetOperation(operation);
     power.SetForce(TRUE);
     const UINT expected_flags = (operation == 0 ? EWX_SHUTDOWN : operation == 1 ? EWX_REBOOT : EWX_LOGOFF) | EWX_FORCE;
-    Check(power.StartAction(nullptr) && power.flags == expected_flags && power.reason != 0 && power.reason != EWX_FORCE,
+    Check(power.StartAction(nullptr) && power.flags_ == expected_flags && power.reason_ != 0 && power.reason_ != EWX_FORCE,
           "power force flag passed as shutdown reason");
     power.SetForce(FALSE);
-    Check(power.StartAction(nullptr) && !(power.flags & EWX_FORCE), "power non-force action retained force");
+    Check(power.StartAction(nullptr) && !(power.flags_ & EWX_FORCE), "power non-force action retained force");
   }
-  power.succeed = false;
-  Check(!power.StartAction(nullptr) && !Core()->GetRunTimeSet()->m_boolSilentForShutdown, "power failure retained silent shutdown");
+  power.succeed_ = false;
+  Check(!power.StartAction(nullptr) && !Core()->GetRunTimeSet()->shutdown_in_progress_, "power failure retained silent shutdown");
   power.SetHibernate(TRUE);
   power.SetForce(TRUE);
-  power.succeed = true;
-  Check(power.StartAction(nullptr) && power.hibernates == 1 && power.forced_hibernate, "hibernate request flags/result");
-  power.succeed = false;
-  Check(!power.StartAction(nullptr) && !Core()->GetRunTimeSet()->m_boolSilentForShutdown, "hibernate failure ignored");
-  power.prepare = false;
-  const int previous_calls = power.hibernates + power.exits;
-  Check(!power.StartAction(nullptr) && power.hibernates + power.exits == previous_calls, "failed power preparation executed operation");
-  power.prepare = true;
+  power.succeed_ = true;
+  Check(power.StartAction(nullptr) && power.hibernates_ == 1 && power.forced_hibernate_, "hibernate request flags/result");
+  power.succeed_ = false;
+  Check(!power.StartAction(nullptr) && !Core()->GetRunTimeSet()->shutdown_in_progress_, "hibernate failure ignored");
+  power.prepare_ = false;
+  const int previous_calls = power.hibernates_ + power.exits_;
+  Check(!power.StartAction(nullptr) && power.hibernates_ + power.exits_ == previous_calls, "failed power preparation executed operation");
+  power.prepare_ = true;
   power.SetOperation(3);
-  Check(!power.StartAction(nullptr) && power.hibernates + power.exits == previous_calls, "invalid power operation executed");
+  Check(!power.StartAction(nullptr) && power.hibernates_ + power.exits_ == previous_calls, "invalid power operation executed");
 
   CERichEditCtrl rich;
   std::cout << "mocked process and power requests passed\n";
@@ -1505,21 +1509,17 @@ void TestUiAndActions() {
   const std::wstring unicode = L"\u041f\u0440\u0438\u0432\u0435\u0442 \u4f60\u597d \xd83d\xde00\r\nsecond line\r\n";
   rich.SetWindowText(unicode.c_str());
   rich.SetSel(1, 3);
-  LPBYTE text = nullptr;
-  DWORD bytes = 0;
-  Check(rich.RtfToTxt(text, bytes) && bytes == unicode.size() * sizeof(wchar_t) &&
-            std::wstring(reinterpret_cast<LPCWSTR>(text), bytes / sizeof(wchar_t)) == unicode &&
-            reinterpret_cast<LPCWSTR>(text)[bytes / 2] == 0,
-        "rich-edit UTF-16/CRLF conversion corrupted text");
-  free(text);
+  std::wstring text = L"previous value";
+  Check(rich.RtfToTxt(&text) && text == unicode && text.c_str()[text.size()] == 0, "rich-edit UTF-16/CRLF conversion corrupted text");
   LONG start = 0, end = 0;
   rich.GetSel(start, end);
   Check(start == 1 && end == 3, "rich-edit conversion changed selection");
   rich.SetWindowText(L"");
-  Check(rich.RtfToTxt(text, bytes) && text && bytes == 0 && reinterpret_cast<LPCWSTR>(text)[0] == 0, "empty rich-edit conversion failed");
-  free(text);
+  Check(rich.RtfToTxt(&text) && text.empty(), "empty rich-edit conversion failed");
+  Check(!rich.RtfToTxt(nullptr), "null rich-edit output accepted");
   rich.DestroyWindow();
-  Check(!rich.RtfToTxt(text, bytes) && !text && bytes == 0, "invalid rich-edit window converted text");
+  text = L"stale output";
+  Check(!rich.RtfToTxt(&text) && text.empty(), "invalid rich-edit window retained stale output");
   list.DestroyWindow();
   host.DestroyWindow();
   std::cout << "accepted trigger deletion, job retry, cancelled/committed edits, cached devices, periodic toggles, mocked actions and "
@@ -1529,11 +1529,11 @@ void TestUiAndActions() {
 class ObservedDelete : public ActionDelete {
  public:
 
-  std::function<void(file_ops::Checkpoint, const std::wstring&)> observe;
+  std::function<void(file_ops::Checkpoint, const std::wstring&)> observe_;
 
   void OnFileCheckpoint(file_ops::Checkpoint point, const std::wstring& path) override {
-    if (observe) {
-      observe(point, path);
+    if (observe_) {
+      observe_(point, path);
     }
   }
 };
@@ -1561,7 +1561,7 @@ void TestDeleteIdentitySafety() {
     ObservedDelete remove;
     AddBackupFolder(remove.GetSourceFolders(), root);
     bool visited = false;
-    remove.observe = [&](file_ops::Checkpoint point, const std::wstring& path) {
+    remove.observe_ = [&](file_ops::Checkpoint point, const std::wstring& path) {
       if (visited || path != selected) {
         return;
       }
@@ -1639,11 +1639,11 @@ void TestDeleteIdentitySafety() {
 class ObservedCopy : public ActionCopy {
  public:
 
-  std::function<void(file_ops::Checkpoint, const std::wstring&)> observe;
+  std::function<void(file_ops::Checkpoint, const std::wstring&)> observe_;
 
   void OnFileCheckpoint(file_ops::Checkpoint point, const std::wstring& path) override {
-    if (observe) {
-      observe(point, path);
+    if (observe_) {
+      observe_(point, path);
     }
   }
 };
@@ -1685,7 +1685,7 @@ void TestNativeCopySafety() {
   AddBackupFolder(substituted.GetSourceFolders(), source + L"\\payload.txt");
   AddBackupFolder(substituted.GetDestinationFolders(), target);
   std::wstring foreign;
-  substituted.observe = [&](file_ops::Checkpoint point, const std::wstring& path) {
+  substituted.observe_ = [&](file_ops::Checkpoint point, const std::wstring& path) {
     if (point == file_ops::Checkpoint::temporary_copied) {
       Check(DeleteFile(path.c_str()), "copy temporary substitution");
       WriteFixture(path, "foreign temporary");
@@ -1695,7 +1695,7 @@ void TestNativeCopySafety() {
   Check(!substituted.StartAction(nullptr) && !foreign.empty() && ReadFixture(foreign) == "foreign temporary" &&
             ReadFixture(target + L"\\payload.txt") == "target edit",
         "copy published/cleaned a substituted temporary");
-  substituted.observe = file_ops::Observer();
+  substituted.observe_ = file_ops::Observer();
   const HANDLE locked = CreateFile((target + L"\\payload.txt").c_str(), GENERIC_READ, FILE_SHARE_READ, nullptr, OPEN_EXISTING, 0, nullptr);
   Check(locked != INVALID_HANDLE_VALUE, "native copy locked target");
   const BOOL replaced = substituted.StartAction(nullptr);
@@ -1761,13 +1761,13 @@ void TestNativeCopySafety() {
 class ObservedSync : public ActionSync {
  public:
 
-  std::function<void(Checkpoint, const std::wstring&)> observe;
+  std::function<void(Checkpoint, const std::wstring&)> observe_;
 
  protected:
 
   void OnCheckpoint(Checkpoint point, const std::wstring& path) override {
-    if (observe) {
-      observe(point, path);
+    if (observe_) {
+      observe_(point, path);
     }
   }
 };
@@ -1848,7 +1848,7 @@ void TestBoundedAndCancelledOperations() {
     Job job;
     AddBackupFolder(sync.GetSourceFolders(), source);
     AddBackupFolder(sync.GetDestinationFolders(), target);
-    sync.observe = [&](file_ops::Checkpoint point, const std::wstring&) {
+    sync.observe_ = [&](file_ops::Checkpoint point, const std::wstring&) {
       if (point == checkpoints[i])
         job.RequestCancel();
     };
@@ -1858,7 +1858,7 @@ void TestBoundedAndCancelledOperations() {
           "cancelled mirror advanced progress or pruned target");
     if (i < 4)
       Check(ReadFixture(target + L"\\data.txt") == "old backup", "cancelled copy published incomplete output");
-    sync.observe = nullptr;
+    sync.observe_ = nullptr;
     Check(sync.StartAction(nullptr) && ReadFixture(target + L"\\data.txt") == "new source data" &&
               !CEFile::IsExist((target + L"\\obsolete").c_str()),
           "cancelled mirror could not be retried");
@@ -1870,7 +1870,7 @@ void TestBoundedAndCancelledOperations() {
   ObservedDelete remove;
   Job removing;
   AddBackupFolder(remove.GetSourceFolders(), deletion);
-  remove.observe = [&](file_ops::Checkpoint point, const std::wstring&) {
+  remove.observe_ = [&](file_ops::Checkpoint point, const std::wstring&) {
     if (point == file_ops::Checkpoint::before_disposition)
       removing.RequestCancel();
   };
@@ -1922,7 +1922,7 @@ void TestFileResourceBudgets() {
   Check(ReadFixture(copied + L"\\file.txt:empty").empty(), "empty alternate stream lost");
   Check(SetFileAttributes((copied + L"\\file.txt").c_str(), FILE_ATTRIBUTE_NORMAL), "resource failure target attributes");
   WriteFixture(copied + L"\\file.txt", "previous backup");
-  copy.observe = [](file_ops::Checkpoint point, const std::wstring&) {
+  copy.observe_ = [](file_ops::Checkpoint point, const std::wstring&) {
     if (point == file_ops::Checkpoint::copy_progress)
       throw std::bad_alloc();
   };
@@ -2026,7 +2026,7 @@ void TestCompactManifest() {
   std::cout << "manifest record bytes: previous " << sizeof(WIN32_FIND_DATA) + sizeof(BY_HANDLE_FILE_INFORMATION) << ", compact "
             << stats.record_bytes << "; 160-file copy " << std::chrono::duration_cast<std::chrono::milliseconds>(copied - start).count()
             << " ms, unchanged " << std::chrono::duration_cast<std::chrono::milliseconds>(unchanged - copied).count() << " ms\n";
-  sync.observe = [&](ActionSync::Checkpoint point, const std::wstring&) {
+  sync.observe_ = [&](ActionSync::Checkpoint point, const std::wstring&) {
     if (point == ActionSync::Checkpoint::before_prune)
       WriteFixture(source + L"\\file-159", "changed source after copy");
   };
@@ -2106,7 +2106,7 @@ void TestSyncFileOwnership() {
     SeedBackupProgress(&sync, baseline);
     bool visited = false;
     std::wstring substituted;
-    sync.observe = [&](ActionSync::Checkpoint point, const std::wstring& path) {
+    sync.observe_ = [&](ActionSync::Checkpoint point, const std::wstring& path) {
       if (visited) {
         return;
       }
@@ -2215,7 +2215,7 @@ void TestSyncPruningSafety() {
     }
     SeedBackupProgress(&sync, baseline);
     bool visited = false;
-    sync.observe = [&](ActionSync::Checkpoint point, const std::wstring& path) {
+    sync.observe_ = [&](ActionSync::Checkpoint point, const std::wstring& path) {
       if (visited) {
         return;
       }
@@ -2279,7 +2279,7 @@ void TestSyncPruningSafety() {
 class SyncEditor : public ActionSync {
  public:
 
-  INT_PTR result = IDCANCEL;
+  INT_PTR result_ = IDCANCEL;
 
  protected:
 
@@ -2287,7 +2287,7 @@ class SyncEditor : public ActionSync {
     draft->SetDeleteExtra(FALSE);
     draft->SetAlias(L"edited sync");
     draft->GetSourceFolders()->GetEntry(0)->SetAlias(L"C:\\draft only");
-    return result;
+    return result_;
   }
 };
 
@@ -2305,32 +2305,32 @@ class HiddenSyncDialog : public ActionSyncDialog {
 class ProgressSyncEditor : public ActionSync {
  public:
 
-  INT_PTR result = IDOK;
-  std::function<void(ActionSync*)> edit;
+  INT_PTR result_ = IDOK;
+  std::function<void(ActionSync*)> edit_;
 
-  LPENTRY GetNewCopy() override {
+  EntryPointer GetNewCopy() override {
     return new ProgressSyncEditor(*this);
   }
 
  protected:
 
   INT_PTR RunEditor(ActionSync* draft) override {
-    edit(draft);
-    return result;
+    edit_(draft);
+    return result_;
   }
 };
 
 class ProgressScheduleEditor : public Schedule {
  public:
 
-  INT_PTR result = IDOK;
-  std::function<void(Schedule*)> edit;
+  INT_PTR result_ = IDOK;
+  std::function<void(Schedule*)> edit_;
 
  protected:
 
   INT_PTR RunEditor(Schedule* draft) override {
-    edit(draft);
-    return result;
+    edit_(draft);
+    return result_;
   }
 };
 
@@ -2374,7 +2374,7 @@ void TestSyncOptionsAndEditing() {
   worker.BindJobProgress(action);
   FILETIME completed = BackupTime(BackupTicks(baseline) + 10000000);
   FILETIME later = BackupTime(BackupTicks(completed) + 10000000);
-  action.edit = [&](ActionSync* draft) {
+  action.edit_ = [&](ActionSync* draft) {
     draft->SetAlias(L"accepted options");
     draft->SetDeleteExtra(FALSE);
     worker.UpdateValues(&completed);
@@ -2383,14 +2383,14 @@ void TestSyncOptionsAndEditing() {
         "accepted sync edit rolled back completed job progress");
   worker.UpdateValues(&later);
   Check(BackupTicks(action.GetTimeOfLastBackup()) == BackupTicks(later), "accepted sync edit detached existing job publication");
-  action.result = IDCANCEL;
-  action.edit = [&](ActionSync* draft) {
+  action.result_ = IDCANCEL;
+  action.edit_ = [&](ActionSync* draft) {
     draft->SetDeleteExtra(TRUE);
   };
   Check(!action.Edit() && !action.GetDeleteExtra() && BackupTicks(action.GetTimeOfLastBackup()) == BackupTicks(later),
         "cancelled sync edit changed options/progress");
-  action.result = IDOK;
-  action.edit = [&](ActionSync* draft) {
+  action.result_ = IDOK;
+  action.edit_ = [&](ActionSync* draft) {
     draft->GetSourceFolders()->DeleteAll();
     draft->GetSourceFolders()->AddEntry(new ActionPause);
   };
@@ -2422,12 +2422,12 @@ void TestSyncOptionsAndEditing() {
   auto* first_worker = dynamic_cast<ActionSync*>(job_actions->GetEntry(1));
   auto* removed_worker = dynamic_cast<ActionSync*>(job_actions->GetEntry(2));
   Check(first_worker && removed_worker, "editor progress job fixture");
-  original->edit = [&](ActionSync* draft) {
+  original->edit_ = [&](ActionSync* draft) {
     draft->SetAlias(L"nested edit");
     draft->SetDeleteExtra(FALSE);
     first_worker->UpdateValues(&completed);
   };
-  schedule.edit = [&](Schedule* draft) {
+  schedule.edit_ = [&](Schedule* draft) {
     auto* surviving = dynamic_cast<ProgressSyncEditor*>(draft->GetActions()->GetEntry(1));
     Check(surviving && surviving->Edit(), "nested sync edit fixture");
     CWnd host;
@@ -2458,9 +2458,9 @@ void TestSyncOptionsAndEditing() {
   Check(BackupTicks(surviving->GetTimeOfLastBackup()) == BackupTicks(later) &&
             BackupTicks(duplicate->GetTimeOfLastBackup()) == BackupTicks(baseline),
         "schedule edit detached surviving worker or redirected removed worker");
-  schedule.result = IDCANCEL;
+  schedule.result_ = IDCANCEL;
   FILETIME after_cancel = BackupTime(BackupTicks(later) + 10000000);
-  schedule.edit = [&](Schedule* draft) {
+  schedule.edit_ = [&](Schedule* draft) {
     draft->GetActions()->DeleteAll();
     first_worker->UpdateValues(&after_cancel);
   };
@@ -2668,9 +2668,9 @@ void TestFileSync() {
   event_sync->GetSourceFolders()->AddEntry(DeviceFolder(source.substr(3).c_str()));
   event_sync->GetDestinationFolders()->AddEntry(DeviceFolder((base + L"\\job-target").substr(3).c_str()));
   schedule.GetActions()->AddEntry(event_sync);
-  EVENT_RESULT context;
+  EventResult context;
   context.type = TYPE_EVENT_DEVICE;
-  context.eventData = source.substr(0, 3);
+  context.event_data = source.substr(0, 3);
   schedule.SetContext(context);
   Job job;
   job.SetSchedule(&schedule);
@@ -2684,7 +2684,7 @@ void TestFileSync() {
   AddBackupFolder(editor.GetDestinationFolders(), target);
   Check(!editor.Edit() && editor.GetDeleteExtra() && CString(editor.GetSourceFolders()->GetEntry(0)->GetAlias()) == source.c_str(),
         "sync cancel retained draft");
-  editor.result = IDOK;
+  editor.result_ = IDOK;
   Check(editor.Edit() && !editor.GetDeleteExtra() && CString(editor.GetAlias()) == L"edited sync",
         "sync editor did not publish accepted draft");
   CWnd host;
@@ -2773,7 +2773,7 @@ void TestFileFidelityOptions() {
   int staged = 0;
   ObservedSync unchanged;
   unchanged.ActionSync::operator=(sync);
-  unchanged.observe = [&](file_ops::Checkpoint point, const std::wstring&) {
+  unchanged.observe_ = [&](file_ops::Checkpoint point, const std::wstring&) {
     if (point == file_ops::Checkpoint::temporary_name)
       ++staged;
   };
@@ -2811,10 +2811,10 @@ void TestFileFidelityOptions() {
   CWnd host;
   Check(host.CreateEx(0, AfxRegisterWndClass(0), L"hidden fidelity host", WS_OVERLAPPED, CRect(0, 0, 600, 600), nullptr, 0),
         "fidelity host");
-  const auto old_window = Core()->GetWindowsSet()->m_stActionCopyEditor;
-  Core()->GetWindowsSet()->m_stActionCopyEditor.m_byteValid = 1;
-  Core()->GetWindowsSet()->m_stActionCopyEditor.m_intXwidth = 1;
-  Core()->GetWindowsSet()->m_stActionCopyEditor.m_intYheight = 1;
+  const auto old_window = Core()->GetWindowsSet()->action_copy_editor_;
+  Core()->GetWindowsSet()->action_copy_editor_.valid = 1;
+  Core()->GetWindowsSet()->action_copy_editor_.width = 1;
+  Core()->GetWindowsSet()->action_copy_editor_.height = 1;
   HiddenCopyFidelityDialog dialog(&copy);
   auto resource = HiddenDialogTemplate(ActionCopyDialog::IDD);
   Check(dialog.CreateIndirect(reinterpret_cast<LPCDLGTEMPLATE>(resource.data()), &host), "copy fidelity editor");
@@ -2833,7 +2833,7 @@ void TestFileFidelityOptions() {
   Check(copy.GetVerifyContents() && copy.GetAllowDecryptedDestination(), "copy editor lost fidelity options");
   if (::IsWindow(dialog.GetSafeHwnd()))
     dialog.DestroyWindow();
-  Core()->GetWindowsSet()->m_stActionCopyEditor = old_window;
+  Core()->GetWindowsSet()->action_copy_editor_ = old_window;
   HiddenSyncDialog sync_dialog(&sync);
   auto sync_resource = HiddenDialogTemplate(ActionSyncDialog::IDD);
   Check(sync_dialog.CreateIndirect(reinterpret_cast<LPCDLGTEMPLATE>(sync_resource.data()), &host), "sync fidelity editor");
@@ -2909,26 +2909,26 @@ void TestUpdaterAndHttp() {
     ControlledUpdater updater;
     Check(updater.Start() && !updater.Start(), "duplicate updater worker accepted");
     const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(3);
-    while (!updater.entered && std::chrono::steady_clock::now() < deadline) {
+    while (!updater.entered_ && std::chrono::steady_clock::now() < deadline) {
       std::this_thread::yield();
     }
-    Check(updater.entered, "updater worker did not start");
+    Check(updater.entered_, "updater worker did not start");
     updater.Shutdown();
-    Check(updater.finished && !updater.Start(), "updater shutdown did not join or prevented restart incorrectly");
+    Check(updater.finished_ && !updater.Start(), "updater shutdown did not join or prevented restart incorrectly");
     updater.Shutdown();
   }
   {
     ControlledUpdater updater;
-    updater.fail = true;
+    updater.fail_ = true;
     Check(updater.Start(), "failed updater start");
     updater.Shutdown();
   }
   {
     ControlledUpdater updater;
-    updater.complete = true;
+    updater.complete_ = true;
     Check(updater.Start(), "completed updater start");
     updater.Shutdown();
-    Check(updater.finished, "completed updater join failed");
+    Check(updater.finished_, "completed updater join failed");
   }
   CEUpdaterService idle;
   idle.Shutdown();
@@ -3019,31 +3019,31 @@ class FixtureCompressor : public IOutArchive, public CMyUnknownImp {
 class FaultArchive : public CE7Zip {
  public:
 
-  ArchiveFault fault = ArchiveFault::none;
-  std::wstring source, foreign;
-  int write_calls = 0;
-  file_ops::Observer observe;
+  ArchiveFault fault_ = ArchiveFault::none;
+  std::wstring source_, foreign_;
+  int write_calls_ = 0;
+  file_ops::Observer observe_;
 
  protected:
 
   HRESULT EncodeArchive(IOutStream* output, LPCWSTR) override {
-    if (fault == ArchiveFault::exception) {
+    if (fault_ == ArchiveFault::exception) {
       UInt32 written = 0;
       output->Write("partial", 7, &written);
       throw std::runtime_error("injected adapter interruption");
     }
-    if (fault == ArchiveFault::missing_source || fault == ArchiveFault::replaced_source) {
-      Check(DeleteFile(source.c_str()), "archive missing/replaced source fixture");
-      if (fault == ArchiveFault::replaced_source) {
-        WriteFixture(source, "replacement source must survive");
+    if (fault_ == ArchiveFault::missing_source || fault_ == ArchiveFault::replaced_source) {
+      Check(DeleteFile(source_.c_str()), "archive missing/replaced source fixture");
+      if (fault_ == ArchiveFault::replaced_source) {
+        WriteFixture(source_, "replacement source must survive");
       }
     }
-    CMyComPtr<IOutArchive> compressor(new FixtureCompressor(fault));
+    CMyComPtr<IOutArchive> compressor(new FixtureCompressor(fault_));
     return EncodeWithCompressor(output, compressor);
   }
 
   BOOL ReadInput(HANDLE file, void* data, DWORD size, DWORD* read) override {
-    if (fault == ArchiveFault::read_failure) {
+    if (fault_ == ArchiveFault::read_failure) {
       *read = 0;
       SetLastError(ERROR_READ_FAULT);
       return FALSE;
@@ -3052,22 +3052,25 @@ class FaultArchive : public CE7Zip {
   }
 
   BOOL WriteOutput(HANDLE file, const void* data, DWORD size, DWORD* written) override {
-    ++write_calls;
-    if (fault == ArchiveFault::zero_write) {
+    ++write_calls_;
+    if (fault_ == ArchiveFault::zero_write) {
       *written = 0;
       return TRUE;
     }
-    if (fault == ArchiveFault::write_failure && write_calls > 1) {
+    if (fault_ == ArchiveFault::write_failure && write_calls_ > 1) {
       *written = 0;
       SetLastError(ERROR_DISK_FULL);
       return FALSE;
     }
     return CE7Zip::WriteOutput(
-        file, data, fault == ArchiveFault::short_write || fault == ArchiveFault::write_failure ? std::min<DWORD>(3, size) : size, written);
+        file,
+        data,
+        fault_ == ArchiveFault::short_write || fault_ == ArchiveFault::write_failure ? std::min<DWORD>(3, size) : size,
+        written);
   }
 
   BOOL FlushOutput(HANDLE file) override {
-    if (fault == ArchiveFault::flush) {
+    if (fault_ == ArchiveFault::flush) {
       SetLastError(ERROR_WRITE_FAULT);
       return FALSE;
     }
@@ -3076,16 +3079,16 @@ class FaultArchive : public CE7Zip {
 
   BOOL CloseOutput(HANDLE file) override {
     const BOOL closed = CE7Zip::CloseOutput(file);
-    return fault == ArchiveFault::close ? FALSE : closed;
+    return fault_ == ArchiveFault::close ? FALSE : closed;
   }
 
   void OnFileCheckpoint(file_ops::Checkpoint point, const std::wstring& path) override {
-    if (fault == ArchiveFault::foreign_temp && point == file_ops::Checkpoint::temporary_name) {
+    if (fault_ == ArchiveFault::foreign_temp && point == file_ops::Checkpoint::temporary_name) {
       WriteFixture(path, "foreign temporary must survive");
-      foreign = path;
+      foreign_ = path;
     }
-    if (observe)
-      observe(point, path);
+    if (observe_)
+      observe_(point, path);
   }
 };
 
@@ -3130,8 +3133,8 @@ void TestAtomicArchivePublication() {
       Check(SetFileAttributes(output.c_str(), FILE_ATTRIBUTE_READONLY | FILE_ATTRIBUTE_HIDDEN), "archive readonly target");
     }
     FaultArchive archive;
-    archive.fault = faults[i];
-    archive.source = source;
+    archive.fault_ = faults[i];
+    archive.source_ = source;
     Check(archive.AddFileToArchive(L"input.txt", source.c_str()), "archive source snapshot");
     FilesFolder folder(root.c_str());
     ItemRoot guards;
@@ -3166,8 +3169,8 @@ void TestAtomicArchivePublication() {
     if (faults[i] == ArchiveFault::replaced_source) {
       Check(ReadFixture(source) == "replacement source must survive", "archive modified a replaced source");
     }
-    if (!archive.foreign.empty()) {
-      Check(ReadFixture(archive.foreign) == "foreign temporary must survive", "archive cleaned an unowned temporary");
+    if (!archive.foreign_.empty()) {
+      Check(ReadFixture(archive.foreign_) == "foreign temporary must survive", "archive cleaned an unowned temporary");
     } else {
       WIN32_FIND_DATA found = {};
       const HANDLE find = FindFirstFile((root + L"\\bts*.tmp").c_str(), &found);
@@ -3196,7 +3199,7 @@ void CheckNoOwnedTemporaries(const std::wstring& directory) {
 class CopyLinkCollision {
  public:
 
-  explicit CopyLinkCollision(const std::wstring& referent) : referent(referent) {
+  explicit CopyLinkCollision(const std::wstring& referent) : referent_(referent) {
     Check(active == nullptr, "nested copy API collision fixture");
     active = this;
   }
@@ -3206,14 +3209,14 @@ class CopyLinkCollision {
   }
 
   static BOOL WINAPI Copy(LPCWSTR source, LPCWSTR destination, LPPROGRESS_ROUTINE progress, LPVOID context, LPBOOL cancel, DWORD flags) {
-    active->called = true;
-    active->flags = flags;
-    return CopyFileExW(source, flags & COPY_FILE_COPY_SYMLINK ? destination : active->referent.c_str(), progress, context, cancel, flags);
+    active->called_ = true;
+    active->flags_ = flags;
+    return CopyFileExW(source, flags & COPY_FILE_COPY_SYMLINK ? destination : active->referent_.c_str(), progress, context, cancel, flags);
   }
 
-  std::wstring referent;
-  DWORD flags = 0;
-  bool called = false;
+  std::wstring referent_;
+  DWORD flags_ = 0;
+  bool called_ = false;
 
  private:
 
@@ -3253,8 +3256,8 @@ void TestExclusiveNativeCopy() {
       Check(!file_ops::CopyRegular(
                 source, target, nullptr, FALSE, FALSE, &guards, observe, false, false, allow_decrypted, CopyLinkCollision::Copy),
             "foreign temporary collision unexpectedly succeeded");
-      Check(collision.called && ((collision.flags & COPY_FILE_ALLOW_DECRYPTED_DESTINATION) != 0) == allow_decrypted &&
-                !(collision.flags & COPY_FILE_OPEN_SOURCE_FOR_WRITE),
+      Check(collision.called_ && ((collision.flags_ & COPY_FILE_ALLOW_DECRYPTED_DESTINATION) != 0) == allow_decrypted &&
+                !(collision.flags_ & COPY_FILE_OPEN_SOURCE_FOR_WRITE),
             "exclusive copy changed EFS policy or requested source writes");
       const auto failure = file_ops::GetFailureDiagnostic();
       Check(failure.stage && wcscmp(failure.stage, L"native_copy_or_flush") == 0 &&
@@ -3303,7 +3306,7 @@ void TestExclusiveNativeCopy() {
   AddBackupFolder(sync.GetDestinationFolders(), sync_target);
   int attempts = 0;
   std::wstring collision_name;
-  sync.observe = [&](file_ops::Checkpoint point, const std::wstring& path) {
+  sync.observe_ = [&](file_ops::Checkpoint point, const std::wstring& path) {
     if (point == file_ops::Checkpoint::temporary_name) {
       ++attempts;
       if (collision_name.empty()) {
@@ -3545,7 +3548,7 @@ void TestSharedReaderPublication() {
       Check(action->StartAction(nullptr) && ReadFixture(target) == "authoritative input", "shared reader blocked Copy/Sync publication");
     } else if (kind == 2) {
       FaultPersistence core;
-      core.GetRunTimeSet()->m_csUserDataFolder = to.c_str();
+      core.GetRunTimeSet()->user_data_folder_ = to.c_str();
       SchedulesContainer schedules;
       Schedule* schedule = new Schedule;
       schedule->SetAlias(L"reader-safe persistence");
@@ -3586,7 +3589,7 @@ void TestInterruptedCopyCleanup() {
     AddBackupFolder(sync.GetDestinationFolders(), to);
     {
       Job job;
-      sync.observe = [&](file_ops::Checkpoint point, const std::wstring& path) {
+      sync.observe_ = [&](file_ops::Checkpoint point, const std::wstring& path) {
         if (point == file_ops::Checkpoint::temporary_copied) {
           temporary = path;
           reader.reset(new MappedReader(path));
@@ -3610,7 +3613,7 @@ void TestInterruptedCopyCleanup() {
     reader->CheckBytes("authoritative input");
     Check(ReadFixture(to + L"\\file.txt") == "old output" && ReadFixture(to + L"\\extra.txt") == "must survive failed run",
           "interrupted copy changed old output or pruned extras");
-    sync.observe = file_ops::Observer();
+    sync.observe_ = file_ops::Observer();
     sync.SetReplaceReadOnly(TRUE);
     Check(sync.StartAction(nullptr) && ReadFixture(to + L"\\file.txt") == "authoritative input" &&
               GetFileAttributes((to + L"\\extra.txt").c_str()) == INVALID_FILE_ATTRIBUTES,
@@ -3710,9 +3713,9 @@ void TestCommittedPublication() {
   WriteFixture(persistence + L"\\schedules.json", "old configuration");
   {
     FaultPersistence core;
-    core.GetRunTimeSet()->m_csUserDataFolder = persistence.c_str();
+    core.GetRunTimeSet()->user_data_folder_ = persistence.c_str();
     std::unique_ptr<file_ops::DirectoryBudget> budget;
-    core.observe = [&](file_ops::Checkpoint point, const std::wstring&) {
+    core.observe_ = [&](file_ops::Checkpoint point, const std::wstring&) {
       if (point == file_ops::Checkpoint::output_published)
         budget.reset(new file_ops::DirectoryBudget(0));
     };
@@ -3741,7 +3744,7 @@ void TestCommittedPublication() {
     Check(guards.LockDirectory(archive_root.c_str()), "post-commit archive guard");
     archive.SetDestinationGuard(&guards);
     std::unique_ptr<file_ops::DirectoryBudget> budget;
-    archive.observe = [&](file_ops::Checkpoint point, const std::wstring&) {
+    archive.observe_ = [&](file_ops::Checkpoint point, const std::wstring&) {
       if (point == file_ops::Checkpoint::output_published)
         budget.reset(new file_ops::DirectoryBudget(0));
     };
@@ -3770,8 +3773,8 @@ void TestCommittedPublication() {
     ObservedCopy copy;
     ObservedSync mirror;
     ActionCopy* action = sync ? static_cast<ActionCopy*>(&mirror) : &copy;
-    copy.observe = observe;
-    mirror.observe = observe;
+    copy.observe_ = observe;
+    mirror.observe_ = observe;
     AddBackupFolder(action->GetSourceFolders(), from);
     AddBackupFolder(action->GetDestinationFolders(), to);
     Check(!action->StartAction(nullptr), "post-commit action failure reported success");
@@ -3803,8 +3806,8 @@ void TestArchiveIsolation() {
   AddBackupFolder(action.GetSourceFolders(), source);
   AddBackupFolder(action.GetDestinationFolders(), first);
   AddBackupFolder(action.GetDestinationFolders(), second);
-  Check(action.StartAction(nullptr) && action.destination_counts == std::vector<int>({2, 2}), "archive source sets accumulated");
-  Check(action.StartAction(nullptr) && action.destination_counts == std::vector<int>({2, 2, 2, 2}), "archive state persisted across runs");
+  Check(action.StartAction(nullptr) && action.destination_counts_ == std::vector<int>({2, 2}), "archive source sets accumulated");
+  Check(action.StartAction(nullptr) && action.destination_counts_ == std::vector<int>({2, 2, 2, 2}), "archive state persisted across runs");
 
   const std::wstring output = base + L"\\existing.7z";
   const std::string original = "preserve existing archive";
@@ -3829,7 +3832,7 @@ void TestArchiveIsolation() {
       CreateJunction(overlap, second);
     }
     AddBackupFolder(unsafe.GetDestinationFolders(), overlap);
-    Check(!unsafe.StartAction(nullptr) && unsafe.destination_counts.empty() && !CEFile::IsExist(safe.c_str()),
+    Check(!unsafe.StartAction(nullptr) && unsafe.destination_counts_.empty() && !CEFile::IsExist(safe.c_str()),
           "archive mutated a destination before rejecting overlap or junction");
     Check(ReadFixture(source + L"\\one.txt") == "first file" && ReadFixture(source + L"\\two.txt") == "second file",
           "archive destination preflight changed source bytes");
@@ -3901,11 +3904,13 @@ void TestBackupResults() {
   AddBackupFolder(invalid_archive.GetSourceFolders(), source);
   AddBackupFolder(invalid_archive.GetDestinationFolders(), invalid_destination);
   SeedBackupProgress(&invalid_archive, baseline);
-  Check(!invalid_archive.StartAction(nullptr) && invalid_archive.writes == 0, "failed archive directory creation succeeded");
+  Check(!invalid_archive.StartAction(nullptr) && invalid_archive.writes_ == 0, "failed archive directory creation succeeded");
   CheckUnchangedProgress(&invalid_archive, baseline);
 
   const HANDLE blocked_directory = CreateFile(
       source.c_str(), GENERIC_WRITE, 0, nullptr, OPEN_EXISTING, FILE_FLAG_BACKUP_SEMANTICS | FILE_FLAG_OPEN_REPARSE_POINT, nullptr);
+  if (blocked_directory == INVALID_HANDLE_VALUE)
+    file_ops::Fail(L"fixture_block_enumeration", source, GetLastError());
   Check(blocked_directory != INVALID_HANDLE_VALUE, "blocked enumeration fixture");
   ActionCopy enumeration;
   AddBackupFolder(enumeration.GetSourceFolders(), source);
@@ -4006,26 +4011,26 @@ void TestBackupResults() {
   ControlledArchive empty_archive;
   AddBackupFolder(empty_archive.GetSourceFolders(), empty_source);
   AddBackupFolder(empty_archive.GetDestinationFolders(), base + L"\\empty-archive-target");
-  Check(empty_archive.StartAction(nullptr) && empty_archive.writes == 1 && empty_archive.queued_files == 0,
+  Check(empty_archive.StartAction(nullptr) && empty_archive.writes_ == 1 && empty_archive.queued_files_ == 0,
         "configured empty archive source failed");
 
   ControlledArchive failed_archive;
   AddBackupFolder(failed_archive.GetSourceFolders(), source);
   AddBackupFolder(failed_archive.GetDestinationFolders(), base + L"\\archive-target");
   SeedBackupProgress(&failed_archive, baseline);
-  failed_archive.succeed = false;
-  Check(!failed_archive.StartAction(nullptr) && failed_archive.writes == 1 && failed_archive.queued_files == 2,
+  failed_archive.succeed_ = false;
+  Check(!failed_archive.StartAction(nullptr) && failed_archive.writes_ == 1 && failed_archive.queued_files_ == 2,
         "archive writer failure ignored");
   CheckUnchangedProgress(&failed_archive, baseline);
-  failed_archive.succeed = true;
-  Check(failed_archive.StartAction(nullptr) && failed_archive.queued_files == 2, "controlled archive success failed");
+  failed_archive.succeed_ = true;
+  Check(failed_archive.StartAction(nullptr) && failed_archive.queued_files_ == 2, "controlled archive success failed");
   Check(BackupTicks(failed_archive.GetTimeOfLastBackup()) > BackupTicks(baseline), "successful archive did not advance progress");
   ControlledArchive multi_destination;
   AddBackupFolder(multi_destination.GetSourceFolders(), source);
   AddBackupFolder(multi_destination.GetDestinationFolders(), invalid_destination);
   AddBackupFolder(multi_destination.GetDestinationFolders(), base + L"\\archive-partial");
   SeedBackupProgress(&multi_destination, baseline);
-  Check(!multi_destination.StartAction(nullptr) && multi_destination.writes == 0,
+  Check(!multi_destination.StartAction(nullptr) && multi_destination.writes_ == 0,
         "archive preflight mutated a destination after invalid input");
   CheckUnchangedProgress(&multi_destination, baseline);
   std::cout << "missing/locked sources, metadata/enumeration/destination failures, partial results and progress integrity passed\n";
@@ -4115,8 +4120,8 @@ class MemorySampler {
     }
   }
 
-  size_t private_bytes = 0, working_set = 0;
-  DWORD handles = 0;
+  size_t private_bytes_ = 0, working_set_ = 0;
+  DWORD handles_ = 0;
 
  private:
 
@@ -4126,12 +4131,12 @@ class MemorySampler {
     PROCESS_MEMORY_COUNTERS_EX info = {};
     info.cb = sizeof(info);
     if (query_(GetCurrentProcess(), reinterpret_cast<PROCESS_MEMORY_COUNTERS*>(&info), sizeof(info))) {
-      private_bytes = std::max(private_bytes, static_cast<size_t>(info.PrivateUsage));
-      working_set = std::max(working_set, static_cast<size_t>(info.WorkingSetSize));
+      private_bytes_ = std::max(private_bytes_, static_cast<size_t>(info.PrivateUsage));
+      working_set_ = std::max(working_set_, static_cast<size_t>(info.WorkingSetSize));
     }
     DWORD current = 0;
     if (GetProcessHandleCount(GetCurrentProcess(), &current))
-      handles = std::max(handles, current);
+      handles_ = std::max(handles_, current);
   }
 
   HMODULE library_ = nullptr;
@@ -4196,8 +4201,8 @@ void BenchmarkFileOperations() {
       std::cout << "filebench," << layouts[layout] << ',' << phases[phase] << ','
                 << std::chrono::duration_cast<std::chrono::microseconds>(elapsed).count() << ',' << scans.retained_records << ','
                 << scans.metadata_reads << ',' << scans.record_bytes << ',' << resources.peak_directory_handles << ','
-                << resources.peak_copy_stream_handles << ',' << memory.handles << ',' << memory.private_bytes << ',' << memory.working_set
-                << '\n';
+                << resources.peak_copy_stream_handles << ',' << memory.handles_ << ',' << memory.private_bytes_ << ','
+                << memory.working_set_ << '\n';
     }
   }
   const std::wstring cancel_target = base + L"\\cancelled";
@@ -4209,7 +4214,7 @@ void BenchmarkFileOperations() {
   AddBackupFolder(cancelled.GetDestinationFolders(), cancel_target);
   Job job;
   int callbacks = 0;
-  cancelled.observe = [&](file_ops::Checkpoint point, const std::wstring&) {
+  cancelled.observe_ = [&](file_ops::Checkpoint point, const std::wstring&) {
     if (point == file_ops::Checkpoint::copy_progress && ++callbacks >= 2)
       job.RequestCancel();
   };
@@ -4225,8 +4230,8 @@ void BenchmarkFileOperations() {
   const auto resources = file_ops::GetResourceUsage();
   std::cout << "filebench,cancellation,during-copy," << std::chrono::duration_cast<std::chrono::microseconds>(elapsed).count() << ','
             << scans.retained_records << ',' << scans.metadata_reads << ',' << scans.record_bytes << ',' << resources.peak_directory_handles
-            << ',' << resources.peak_copy_stream_handles << ',' << memory.handles << ',' << memory.private_bytes << ','
-            << memory.working_set << '\n';
+            << ',' << resources.peak_copy_stream_handles << ',' << memory.handles_ << ',' << memory.private_bytes_ << ','
+            << memory.working_set_ << '\n';
 }
 
 std::wstring CrashDirectory(const char* id) {
@@ -4258,7 +4263,7 @@ void CheckCrashRecovery(const char* id) {
   FindClose(find);
   Check(ReadFixture(abandoned) == "partial", "crash temporary contents changed");
   FaultPersistence core;
-  core.GetRunTimeSet()->m_csUserDataFolder = directory.c_str();
+  core.GetRunTimeSet()->user_data_folder_ = directory.c_str();
   SchedulesContainer schedules;
   Check(core.SerializeContainer(L"schedules", &schedules, FALSE) && core.SerializeContainer(L"schedules", &schedules, TRUE) &&
             ReadFixture(abandoned) == "partial",
@@ -4388,9 +4393,9 @@ int main(int argc, char** argv) {
     Check(Core()->GetLanguage()->ActivateLanguage(L"English") != FALSE, "English language activation");
     Core()->GetSystemSet()->LoadSettings();
     Core()->GetInterfaceSet()->LoadSettings();
-    Core()->GetInterfaceSet()->m_stFontStyleText = LOGFONT{};
+    Core()->GetInterfaceSet()->font_style_text_ = LOGFONT{};
     Core()->GetWindowsSet()->LoadSettings();
-    Core()->GetSystemSet()->checkFoldersSize = FALSE;
+    Core()->GetSystemSet()->check_folders_size_ = FALSE;
     if (argc > 1) {
       const std::string mode(argv[1]);
       if (mode == "--file-benchmark")

@@ -9,14 +9,14 @@ class ActionPauseDialog : public ActionDialog {
 
  public:
 
-  ActionPauseDialog(LPACTIONPAUSE lp_ceAction, CWnd* pParent = NULL);  // standard constructor
+  ActionPauseDialog(ActionPausePointer action, CWnd* parent_window = NULL);  // standard constructor
 
   // Dialog Data
   //{{AFX_DATA(ActionPauseDialog)
   enum { IDD = IDD_17_ACTION_PAUSE };
 
-  CButtonST m_ctrlButtonHelp17;
-  DWORD m_dwordMilliseconds;
+  CButtonST button_help17_;
+  DWORD milliseconds_;
   //}}AFX_DATA
 
 
@@ -26,21 +26,21 @@ class ActionPauseDialog : public ActionDialog {
 
  protected:
 
-  virtual void DoDataExchange(CDataExchange* pDX);  // DDX/DDV support
-                                                    //}}AFX_VIRTUAL
+  void DoDataExchange(CDataExchange* data_exchange) override;  // DDX/DDV support
+                                                               //}}AFX_VIRTUAL
 
   // Implementation
 
  protected:
 
-  LPACTIONPAUSE mp_ceAction;
+  ActionPausePointer action_;
 
 
   // Generated message map functions
   //{{AFX_MSG(ActionPauseDialog)
-  virtual void OnOK();
-  virtual BOOL OnInitDialog();
-  afx_msg void OnButtonHelp();
+  void OnOK() override;
+  BOOL OnInitDialog() override;
+  afx_msg void OnButtonHelp() override;
   //}}AFX_MSG
   DECLARE_MESSAGE_MAP()
 };

@@ -117,7 +117,7 @@ void TestActionEditor() {
     dialog.SetDlgItemText(IDC_EDIT_DESCRIPTION, L"rejected description");
     dialog.reject = true;
     dialog.Apply();
-    Require(dialog.rejected == 1 && dialog.m_csAlias == L"rejected alias" && dialog.m_csDescription == L"rejected description" &&
+    Require(dialog.rejected == 1 && dialog.alias_ == L"rejected alias" && dialog.description_ == L"rejected description" &&
                 Saved(&model) == before,
             "action editor ignored rejection after field exchange");
     dialog.Cancel();
@@ -144,7 +144,7 @@ void TestActionEditor() {
 class PowerDialog : public ActionPowerDialog {
  public:
 
-  BOOL available = TRUE;
+  BOOL available_ = TRUE;
 
   explicit PowerDialog(ActionPower* action) : ActionPowerDialog(action) {
   }
@@ -152,7 +152,7 @@ class PowerDialog : public ActionPowerDialog {
  protected:
 
   BOOL HibernationAvailable() const override {
-    return available;
+    return available_;
   }
 };
 
@@ -170,15 +170,15 @@ void TestActions() {
   power.SetHibernate(TRUE);
   Editor<PowerDialog> power_editor(&power);
   power_editor.Open();
-  Require(power.IsHibernate() && power_editor.m_ctrlButtonHibernate.GetCheck(), "power initialization consumed hibernate option");
+  Require(power.IsHibernate() && power_editor.button_hibernate_.GetCheck(), "power initialization consumed hibernate option");
   power_editor.Cancel();
   Require(power.IsHibernate(), "cancelled power editor changed hibernate");
   Scenario();
   {
     Editor<PowerDialog> unavailable(&power);
-    unavailable.available = FALSE;
+    unavailable.available_ = FALSE;
     unavailable.Open();
-    Require(!unavailable.m_ctrlButtonHibernate.IsWindowEnabled() && power.IsHibernate(), "unavailable hibernation initialization");
+    Require(!unavailable.button_hibernate_.IsWindowEnabled() && power.IsHibernate(), "unavailable hibernation initialization");
     unavailable.Cancel();
     Require(power.IsHibernate(), "unavailable hibernation cancel changed persisted option");
   }
@@ -186,9 +186,9 @@ void TestActions() {
     Scenario();
     Editor<PowerDialog> options(&power);
     options.Open();
-    options.m_ctrlButtonHibernate.SetCheck(hibernate);
-    options.m_ctrlButtonForce.SetCheck(TRUE);
-    options.m_mfcComboCtrl.SetCurSel(1);
+    options.button_hibernate_.SetCheck(hibernate);
+    options.button_force_.SetCheck(TRUE);
+    options.combo_ctrl_.SetCurSel(1);
     options.Apply();
     Require(power.IsHibernate() == hibernate && power.IsForce() && power.GetOperation() == 1, "power operation/force/hibernate mapping");
   }
@@ -201,11 +201,11 @@ void TestActions() {
   copy_editor.CheckDlgButton(IDC_10_CHECK_ONLY_NEW_MODIFIED, BST_UNCHECKED);
   copy_editor.CheckDlgButton(IDC_COPY_VERIFY, BST_CHECKED);
   copy_editor.CheckDlgButton(IDC_COPY_ALLOW_DECRYPTED, BST_CHECKED);
-  copy_editor.m_ctrlComboBoxFullType.SetCurSel(enTYPE_BACKUPS_HOURS);
+  copy_editor.combo_box_full_type_.SetCurSel(enTYPE_BACKUPS_HOURS);
   copy_editor.SetDlgItemInt(IDC_10_EDIT_FULL_VALUE, 17);
   copy_editor.reject = true;
   copy_editor.Apply();
-  Require(copy_editor.rejected == 1 && copy_editor.verify_ && copy_editor.allow_decrypted_ && copy_editor.m_dwordFullEveryValue == 17 &&
+  Require(copy_editor.rejected == 1 && copy_editor.verify_ && copy_editor.allow_decrypted_ && copy_editor.full_every_value_ == 17 &&
               Saved(&copy) == copy_before,
           "copy policy rejection after DDX published values");
   copy_editor.reject = false;
@@ -218,7 +218,7 @@ void TestActions() {
   Editor<Action7zipDialog> archive_editor(&archive);
   archive_editor.Open();
   archive_editor.CheckDlgButton(IDC_16_CHECK_ONLY_NEW_MODIFIED, BST_UNCHECKED);
-  archive_editor.m_ctrlComboBoxFullType.SetCurSel(enTYPE_BACKUPS_DAYS);
+  archive_editor.combo_box_full_type_.SetCurSel(enTYPE_BACKUPS_DAYS);
   archive_editor.SetDlgItemInt(IDC_16_EDIT_FULL_VALUE, 23);
   archive_editor.Apply();
   Require(!archive.GetOptionOnlyNewAndModified() && archive.GetOptionCopyFullSourceEveryType() == enTYPE_BACKUPS_DAYS &&
@@ -243,7 +243,7 @@ void TestActions() {
   mirror.CheckDlgButton(IDC_COPY_ALLOW_DECRYPTED, BST_CHECKED);
   mirror.reject = true;
   mirror.Apply();
-  Require(mirror.rejected == 1 && mirror.m_csAlias == L"edited mirror" && Saved(&sync) == mirror_before,
+  Require(mirror.rejected == 1 && mirror.alias_ == L"edited mirror" && Saved(&sync) == mirror_before,
           "sync editor published rejected exchanged fields");
   mirror.reject = false;
   mirror.Apply();
@@ -254,7 +254,7 @@ void TestActions() {
   ActionPause pause;
   Editor<ActionPauseDialog> pause_editor(&pause);
   pause_editor.Open();
-  pause_editor.m_dwordMilliseconds = MAXDWORD;
+  pause_editor.milliseconds_ = MAXDWORD;
   pause_editor.UpdateData(FALSE);
   pause_editor.Apply();
   Require(pause.GetPause() == MAXDWORD, "pause duration DDX truncated");
@@ -262,7 +262,7 @@ void TestActions() {
   ActionExecute execute;
   Editor<ActionExecuteDialog> execute_editor(&execute);
   execute_editor.Open();
-  execute_editor.m_csArguments = L"--name \"\u0416 space\"";
+  execute_editor.arguments_ = L"--name \"\u0416 space\"";
   execute_editor.UpdateData(FALSE);
   execute_editor.Apply();
   Require(std::wstring(execute.GetArguments()) == L"--name \"\u0416 space\"", "execute arguments DDX");
@@ -270,8 +270,8 @@ void TestActions() {
   ActionDelete remove;
   Editor<ActionDeleteDialog> removal(&remove);
   removal.Open();
-  removal.m_boolDeleteFolders = FALSE;
-  removal.m_boolDeleteReadOnly = TRUE;
+  removal.delete_folders_ = FALSE;
+  removal.delete_read_only_ = TRUE;
   removal.UpdateData(FALSE);
   removal.Apply();
   Require(!remove.GetOptionDeleteFolders() && remove.GetOptionDeleteReadOnly(), "delete options DDX");
@@ -280,12 +280,12 @@ void TestActions() {
 void TestFolders() {
   Scenario();
   FolderCustom custom;
-  custom.SetCustomType(CUSTOM_FOLDER_TYPE::REGISTRY);
+  custom.SetCustomType(CustomFolderType::REGISTRY);
   custom.SetConfiguration(L"Software\\BackUpTimeUnitMissing");
   custom.SetDescription(L"folder value");
   custom.SetHkey(2);
   Editor<FolderCustomDialog> registry(&custom);
-  Require(registry.m_csRegistryPath == custom.GetConfiguration(), "registry editor lost persisted configuration at construction");
+  Require(registry.registry_path_ == custom.GetConfiguration(), "registry editor lost persisted configuration at construction");
   registry.Open();
   const auto before = Saved(&custom);
   registry.SetDlgItemText(IDC_0F_EDIT_KEY_PATH, L"rejected path");
@@ -336,9 +336,9 @@ void TestFolders() {
   Scenario();
   Editor<FolderDialog> editor(&folder);
   editor.Open();
-  editor.m_boolFilterFolders = FALSE;
-  editor.m_boolFilterSymLinks = TRUE;
-  editor.m_boolContentOnly = TRUE;
+  editor.filter_folders_ = FALSE;
+  editor.filter_sym_links_ = TRUE;
+  editor.content_only_ = TRUE;
   editor.UpdateData(FALSE);
   editor.reject = true;
   editor.Apply();
@@ -381,24 +381,24 @@ void TestOtherEditors() {
   device.CheckDlgButton(IDC_20_CHECK_NAME, BST_CHECKED);
   device.SetDlgItemText(IDC_20_EDIT_NAME, L"backup*");
   device.Apply();
-  Require(event.GetStateFilter(DEVICE_STATE::DISCONNECTED) && event.GetDeviceName() == L"backup*" &&
+  Require(event.GetStateFilter(DeviceState::DISCONNECTED) && event.GetDeviceName() == L"backup*" &&
               std::wstring(event.GetAlias()) == L"edited device",
           "device editor state/name mapping");
 
   Scenario();
   Editor<CESettingsDlg> settings;
   settings.Open();
-  const BOOL old_grid = Core()->GetInterfaceSet()->listCtrlGrid;
+  const BOOL old_grid = Core()->GetInterfaceSet()->list_grid_;
   settings.CheckDlgButton(IDC_0C_CHECK_SHOW_GRID, old_grid ? BST_UNCHECKED : BST_CHECKED);
   settings.reject = true;
   settings.Apply();
-  Require(settings.rejected == 1 && settings.listCtrlGrid == !old_grid && Core()->GetInterfaceSet()->listCtrlGrid == old_grid,
+  Require(settings.rejected == 1 && settings.list_grid_ == !old_grid && Core()->GetInterfaceSet()->list_grid_ == old_grid,
           "settings ignored rejection after DDX");
   settings.reject = false;
   settings.CheckDlgButton(IDC_0C_CHECK_SHOW_GRID, old_grid ? BST_UNCHECKED : BST_CHECKED);
   settings.SetDlgItemInt(IDC_0C_EDIT_LOG_SIZE, 123);
   settings.Apply();
-  Require(Core()->GetInterfaceSet()->listCtrlGrid == !old_grid && Core()->GetSystemSet()->entriesInLog == 123, "settings field mapping");
+  Require(Core()->GetInterfaceSet()->list_grid_ == !old_grid && Core()->GetSystemSet()->entries_in_log_ == 123, "settings field mapping");
 
   Scenario();
   Schedule schedule;
@@ -417,7 +417,7 @@ void TestOtherEditors() {
   source.AddEntry(pause.release());
   Editor<AddEntriesDialog> selection(&source, &destination);
   selection.Open();
-  selection.m_mfcListCtrl.SetItemState(0, LVIS_SELECTED, LVIS_SELECTED);
+  selection.list_ctrl_.SetItemState(0, LVIS_SELECTED, LVIS_SELECTED);
   selection.Apply();
   Require(destination.GetEntriesCount() == 1 && destination.GetEntry(0) != source.GetEntry(0) &&
               std::wstring(destination.GetEntry(0)->GetAlias()) == L"selected action",
@@ -464,8 +464,8 @@ void TestDependentControls() {
 void TestNativeValidation() {
   for (UINT invalid : {UINT(0), UINT(1048901)}) {
     Scenario();
-    const auto old_limit = Core()->GetSystemSet()->entriesInLog;
-    const auto old_grid = Core()->GetInterfaceSet()->listCtrlGrid;
+    const auto old_limit = Core()->GetSystemSet()->entries_in_log_;
+    const auto old_grid = Core()->GetInterfaceSet()->list_grid_;
     Editor<CESettingsDlg> dialog;
     dialog.Open();
     dialog.CheckDlgButton(IDC_0C_CHECK_SHOW_GRID, old_grid ? BST_UNCHECKED : BST_CHECKED);
@@ -473,10 +473,10 @@ void TestNativeValidation() {
     {
       test_support::ValidationMessages prompts;
       dialog.Apply();
-      Require(prompts.texts.size() == 1 && !prompts.texts.front().empty(), "native log-limit DDV did not reject boundary");
+      Require(prompts.texts_.size() == 1 && !prompts.texts_.front().empty(), "native log-limit DDV did not reject boundary");
     }
-    Require(dialog.listCtrlGrid == !old_grid && Core()->GetInterfaceSet()->listCtrlGrid == old_grid &&
-                Core()->GetSystemSet()->entriesInLog == old_limit,
+    Require(dialog.list_grid_ == !old_grid && Core()->GetInterfaceSet()->list_grid_ == old_grid &&
+                Core()->GetSystemSet()->entries_in_log_ == old_limit,
             "native DDV failure published earlier exchanged fields");
     dialog.Cancel();
   }
@@ -491,45 +491,45 @@ void TestNativeValidation() {
   {
     test_support::ValidationMessages prompts;
     dialog.Apply();
-    Require(prompts.texts.size() == 1, "native full-backup DDV did not reject upper boundary");
+    Require(prompts.texts_.size() == 1, "native full-backup DDV did not reject upper boundary");
   }
-  Require(dialog.m_csAlias == L"rejected native value" && Saved(&copy) == before, "native backup DDV failure published alias/options");
+  Require(dialog.alias_ == L"rejected native value" && Saved(&copy) == before, "native backup DDV failure published alias/options");
   dialog.Cancel();
 }
 
 class CopyEdit : public ActionCopy {
  public:
 
-  std::function<INT_PTR(ActionCopy*)> edit;
+  std::function<INT_PTR(ActionCopy*)> edit_;
 
  protected:
 
   INT_PTR RunCopyEditor(ActionCopy* draft) override {
-    return edit(draft);
+    return edit_(draft);
   }
 };
 
 class ArchiveEdit : public Action7zip {
  public:
 
-  std::function<INT_PTR(Action7zip*)> edit;
+  std::function<INT_PTR(Action7zip*)> edit_;
 
  protected:
 
   INT_PTR RunArchiveEditor(Action7zip* draft) override {
-    return edit(draft);
+    return edit_(draft);
   }
 };
 
 class DeleteEdit : public ActionDelete {
  public:
 
-  std::function<INT_PTR(ActionDelete*)> edit;
+  std::function<INT_PTR(ActionDelete*)> edit_;
 
  protected:
 
   INT_PTR RunDeleteEditor(ActionDelete* draft) override {
-    return edit(draft);
+    return edit_(draft);
   }
 };
 
@@ -560,7 +560,7 @@ void TestNestedEditorDraft() {
     if (auto* destinations = EditorDestinations(&model))
       destinations->AddEntry(new FilesFolder(L"C:\\original-target"));
     const auto before = Saved(&model);
-    model.edit = [&](auto* draft) -> INT_PTR {
+    model.edit_ = [&](auto* draft) -> INT_PTR {
       draft->GetSourceFolders()->GetEntry(0)->SetAlias(L"C:\\edited");
       auto* edited = static_cast<FilesFolder*>(draft->GetSourceFolders()->GetEntry(0));
       edited->GetFilters()->GetEntry(0)->SetAlias(L"*.log");
@@ -614,7 +614,7 @@ void TestEditorProgress() {
   auto* snapshot = dynamic_cast<AdvancedFilter*>(const_cast<Entry*>(worker.GetActions()->GetEntry(0)));
   model.RestoreProgress(original->CaptureProgress());
   FILETIME completed = {12345678, 30000000};
-  model.edit = [&](auto* draft) {
+  model.edit_ = [&](auto* draft) {
     draft->GetSourceFolders()->GetEntry(0)->SetAlias(L"C:\\edited");
     snapshot->UpdateValues(&completed);
     return IDOK;
@@ -628,7 +628,7 @@ void TestEditorProgress() {
   Require(CompareFileTime(&after, &completed) == 0, "editor detached later worker progress");
 
   Scenario();
-  model.edit = [&](auto* draft) {
+  model.edit_ = [&](auto* draft) {
     draft->GetSourceFolders()->DeleteAll();
     ++completed.dwLowDateTime;
     snapshot->UpdateValues(&completed);
@@ -657,8 +657,8 @@ void RunEditorTests() {
 
   Core()->GetSystemSet()->LoadSettings();
   Core()->GetInterfaceSet()->LoadSettings();
-  Core()->GetSystemSet()->checkFoldersSize = FALSE;
-  Core()->GetSystemSet()->beepOnErrors = FALSE;
+  Core()->GetSystemSet()->check_folders_size_ = FALSE;
+  Core()->GetSystemSet()->beep_on_errors_ = FALSE;
   Require(AfxInitRichEditEx(), "RichEdit initialization");
   scenarios = 0;
   TestActions();

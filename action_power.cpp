@@ -23,34 +23,34 @@ ActionPower::ActionPower() : Action(TYPE_ACTION_POWER) {
 ActionPower::~ActionPower() {
 }
 
-bool ActionPower::Save(picojson::object& entryObject) {
-  if (!Action::Save(entryObject)) {
+bool ActionPower::Save(picojson::object& entry_object) {
+  if (!Action::Save(entry_object)) {
     return false;
   }
 
-  entryObject["hibernate"] = picojson::value(m_boolHibernate ? true : false);
-  entryObject["force"] = picojson::value(m_boolForce ? true : false);
-  entryObject["operation"] = picojson::value((int64_t)m_uintOperation);
+  entry_object["hibernate"] = picojson::value(hibernate_ ? true : false);
+  entry_object["force"] = picojson::value(force_ ? true : false);
+  entry_object["operation"] = picojson::value((int64_t)operation_);
 
   return true;
 }
 
-bool ActionPower::Load(picojson::object& entryObject) {
-  if (!Action::Load(entryObject)) {
+bool ActionPower::Load(picojson::object& entry_object) {
+  if (!Action::Load(entry_object)) {
     return false;
   }
 
-  m_boolHibernate = (BOOL)picojson::getBool(entryObject, "hibernate", false);
-  m_boolForce = (BOOL)picojson::getBool(entryObject, "force", false);
-  m_uintOperation = (UINT)picojson::getInt64(entryObject, "operation", 0);
+  hibernate_ = (BOOL)picojson::getBool(entry_object, "hibernate", false);
+  force_ = (BOOL)picojson::getBool(entry_object, "force", false);
+  operation_ = (UINT)picojson::getInt64(entry_object, "operation", 0);
 
   return true;
 }
 
-LPENTRY ActionPower::GetNewCopy() {
-  LPACTIONPOWER entryPtr = new ActionPower;
-  *entryPtr = *this;
-  return entryPtr;
+EntryPointer ActionPower::GetNewCopy() {
+  ActionPowerPointer entry = new ActionPower;
+  *entry = *this;
+  return entry;
 }
 
 BOOL ActionPower::StartAction(const Job* job) {
@@ -67,16 +67,16 @@ BOOL ActionPower::StartAction(const Job* job) {
   if (IsHibernate()) {
     result = RequestHibernate(IsForce());
   } else {
-    UINT l_uintFlag = EWX_SHUTDOWN;
+    UINT flag = EWX_SHUTDOWN;
     if (GetOperation() == 1) {
-      l_uintFlag = EWX_REBOOT;
+      flag = EWX_REBOOT;
     } else if (GetOperation() == 2) {
-      l_uintFlag = EWX_LOGOFF;
+      flag = EWX_LOGOFF;
     }
     if (IsForce()) {
-      l_uintFlag |= EWX_FORCE;
+      flag |= EWX_FORCE;
     }
-    result = RequestExit(l_uintFlag, SHTDN_REASON_MAJOR_APPLICATION | SHTDN_REASON_MINOR_OTHER | SHTDN_REASON_FLAG_PLANNED);
+    result = RequestExit(flag, SHTDN_REASON_MAJOR_APPLICATION | SHTDN_REASON_MINOR_OTHER | SHTDN_REASON_FLAG_PLANNED);
   }
   if (!result) {
     RestorePowerAction();

@@ -102,6 +102,9 @@ Use meaningful shared #define names for application resource, command, control
 and timer IDs. Dispatchers, creators, menus and tests must reference the same
 definitions; never duplicate their numeric literals at call sites. Preserve
 existing serialized/resource values when naming identifiers.
+Localized keys and groups use language_ids.h, including service UI labels and
+legacy binding tables. Keep bilingual resource bytes and persisted native layouts
+compatible. See docs/style-audit.md for framework/vendor/dormant boundaries.
 
 Use the root .clang-format (Google with explicit repository overrides). Keep
 stdafx.h first in translation units for precompiled headers. Follow Google C++

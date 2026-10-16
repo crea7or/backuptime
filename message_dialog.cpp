@@ -9,64 +9,64 @@
 static char THIS_FILE[] = __FILE__;
 #endif
 
-#define THIS_WND 0x0B
 
-DWORD gControls00B[] = {0x0B00, IDC_0B_STATIC, 0x0200, IDOK, 0};
+DWORD g_controls00_b[] = {LNG_MESSAGE_VIEW_MESSAGE_CREATION_TIME, IDC_0B_STATIC, LNG_COMMON_OK, IDOK, 0};
 
-DWORD gToolTips00B[] = {0xA000, IDC_0B_BUTTON_HELP, 0};
+DWORD g_tool_tips00_b[] = {LNG_TOOLTIP_COMMON_HELP_BUTTON, IDC_0B_BUTTON_HELP, 0};
 
-MessageDialog::MessageDialog(LPMESSAGE lp_ceMessage, CWnd* pParent /*=NULL*/) : CEResizeDialog(MessageDialog::IDD, pParent) {
-  SetWindowSettingsStructure(&Core()->GetWindowsSet()->m_stMessageEditor);
-  mp_dwordToolTips = gToolTips00B;
+MessageDialog::MessageDialog(MessagePointer message_entry, CWnd* parent_window /*=NULL*/)
+    : CEResizeDialog(MessageDialog::IDD, parent_window) {
+  SetWindowSettingsStructure(&Core()->GetWindowsSet()->message_editor_);
+  tool_tips_ = g_tool_tips00_b;
   //{{AFX_DATA_INIT(MessageDialog)
   // NOTE: the ClassWizard will add member initialization here
   //}}AFX_DATA_INIT
-  mp_ceMessage = lp_ceMessage;
+  message_ = message_entry;
 }
 
-void MessageDialog::DoDataExchange(CDataExchange* pDX) {
-  CEResizeDialog::DoDataExchange(pDX);
+void MessageDialog::DoDataExchange(CDataExchange* data_exchange) {
+  CEResizeDialog::DoDataExchange(data_exchange);
   //{{AFX_DATA_MAP(MessageDialog)
-  DDX_Control(pDX, IDC_0B_BUTTON_HELP, m_ctrlButtonHelp0B);
-  DDX_Control(pDX, IDC_0B_STATIC_TIME, m_ctrlStaticTime);
-  DDX_Control(pDX, IDC_0B_TEXT, m_ctrlStaticText);
-  DDX_Control(pDX, IDC_0B_ICON, m_ctrlStaticIcon);
+  DDX_Control(data_exchange, IDC_0B_BUTTON_HELP, button_help0_b_);
+  DDX_Control(data_exchange, IDC_0B_STATIC_TIME, static_time_);
+  DDX_Control(data_exchange, IDC_0B_TEXT, static_text_);
+  DDX_Control(data_exchange, IDC_0B_ICON, static_icon_);
   //}}AFX_DATA_MAP
 }
 
 BEGIN_MESSAGE_MAP(MessageDialog, CEResizeDialog)
 //{{AFX_MSG_MAP(MessageDialog)
-ON_BN_CLICKED(IDC_0B_BUTTON_HELP, OnButtonHelp)
+ON_BN_CLICKED(IDC_0B_BUTTON_HELP, &MessageDialog::OnButtonHelp)
 //}}AFX_MSG_MAP
 END_MESSAGE_MAP()
 
 BOOL MessageDialog::OnInitDialog() {
   CEResizeDialog::OnInitDialog();
 
-  Core()->GetLanguage()->OnInitWindow(this, gControls00B);
+  Core()->GetLanguage()->OnInitWindow(this, g_controls00_b);
 
-  UINT l_uintIconIndex;
-  switch (mp_ceMessage->GetIcon()) {
+  UINT icon_index;
+  switch (message_->GetIcon()) {
     case MICON_QUESTION:
-      l_uintIconIndex = IDI_ICON_QUESTION_BIG;
+      icon_index = IDI_ICON_QUESTION_BIG;
       break;
     case MICON_WARNING:
-      l_uintIconIndex = IDI_ICON_WARNING_BIG;
+      icon_index = IDI_ICON_WARNING_BIG;
       break;
     case MICON_ERROR:
-      l_uintIconIndex = IDI_ICON_ERROR_BIG;
+      icon_index = IDI_ICON_ERROR_BIG;
       break;
     default:
-      l_uintIconIndex = IDI_ICON_INFO_BIG;
+      icon_index = IDI_ICON_INFO_BIG;
       break;
   };
-  HICON l_hiconIcon = AfxGetApp()->LoadIcon(l_uintIconIndex);
-  m_ctrlStaticIcon.SetIcon(l_hiconIcon);
-  m_ctrlStaticText.SetWindowText(mp_ceMessage->GetDescription());
-  m_ctrlStaticTime.SetWindowText(mp_ceMessage->GetAlias());
+  HICON hicon_icon = AfxGetApp()->LoadIcon(icon_index);
+  static_icon_.SetIcon(hicon_icon);
+  static_text_.SetWindowText(message_->GetDescription());
+  static_time_.SetWindowText(message_->GetAlias());
 
 
-  m_ctrlButtonHelp0B.SetIcon(IDI_ICON_HELP_SMALL);
+  button_help0_b_.SetIcon(IDI_ICON_HELP_SMALL);
 
   return TRUE;
 }
@@ -81,13 +81,13 @@ void MessageDialog::OnButtonHelp() {
 }
 
 void MessageDialog::ReCalculateLayout() {
-  int l_intDx, l_intDy;
-  GetNewOffset(l_intDx, l_intDy);
+  int horizontal_offset, vertical_offset;
+  GetNewOffset(horizontal_offset, vertical_offset);
 
-  MoveSizeTopWidth(IDC_0B_STATIC_SEPARATOR, l_intDy, l_intDx);
-  MoveSizeLeft(IDC_0B_BUTTON_HELP, l_intDx);
-  MoveSizePos(IDOK, l_intDx, l_intDy);
-  MoveSizeSize(IDC_0B_TEXT, l_intDx, l_intDy);
+  MoveSizeTopWidth(IDC_0B_STATIC_SEPARATOR, vertical_offset, horizontal_offset);
+  MoveSizeLeft(IDC_0B_BUTTON_HELP, horizontal_offset);
+  MoveSizePos(IDOK, horizontal_offset, vertical_offset);
+  MoveSizeSize(IDC_0B_TEXT, horizontal_offset, vertical_offset);
 
   InvalidateAllControls();
 }

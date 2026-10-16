@@ -12,13 +12,14 @@
 static char THIS_FILE[] = __FILE__;
 #endif
 
-CENewScheduleDlg::CENewScheduleDlg(LPSCHEDULE lp_ceSchedule, CWnd* pParent /*=NULL*/) : CEResizeDialog(CENewScheduleDlg::IDD, pParent) {
+CENewScheduleDlg::CENewScheduleDlg(SchedulePointer lp_ceSchedule, CWnd* pParent /*=NULL*/)
+    : CEResizeDialog(CENewScheduleDlg::IDD, pParent) {
   mp_ceSchedule = lp_ceSchedule;
   //{{AFX_DATA_INIT(CENewScheduleDlg)
   m_csAlias = _T("");
   m_csDescription = _T("");
   //}}AFX_DATA_INIT
-  Core()->GetLanguage()->GetString(0x00, 0x26, &m_csAlias);
+  Core()->GetLanguage()->GetString(LNG_MESSAGE_NEW_SCHEDULE, &m_csAlias);
 }
 
 void CENewScheduleDlg::DoDataExchange(CDataExchange* pDX) {

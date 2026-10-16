@@ -16,27 +16,27 @@ class AbstractContainer {
   AbstractContainer();
   virtual ~AbstractContainer();
 
-  AbstractContainer& operator=(const AbstractContainer& l_ceAbstractContainer);
-  AbstractContainer(const AbstractContainer& l_ceAbstractContainer);
+  AbstractContainer& operator=(const AbstractContainer& abstract_container);
+  AbstractContainer(const AbstractContainer& abstract_container);
 
-  LPENTRY GetFirstEntry() {
+  EntryPointer GetFirstEntry() {
     entry_iterator_ = 0;
     return GetNextEntry();
   };
 
-  LPENTRY GetNextEntry() {
-    if (entry_iterator_ < entries.size()) {
-      return entries[entry_iterator_++].get();
+  EntryPointer GetNextEntry() {
+    if (entry_iterator_ < entries_.size()) {
+      return entries_[entry_iterator_++].get();
     }
     return nullptr;
   };
 
-  LPENTRY GetEntry(const int l_intIndex) {
-    return entries.at(l_intIndex).get();
+  EntryPointer GetEntry(const int index) {
+    return entries_.at(index).get();
   };
 
   const Entry* GetEntry(int index) const {
-    return entries.at(index).get();
+    return entries_.at(index).get();
   }
 
   void GetBackIterator() {
@@ -45,64 +45,64 @@ class AbstractContainer {
     }
   };
 
-  virtual int AddEntry(const LPENTRY entryPtr) {
-    std::unique_ptr<Entry> entry(entryPtr);
+  virtual int AddEntry(const EntryPointer observed_entry) {
+    std::unique_ptr<Entry> entry(observed_entry);
     if (!entry) {
       throw std::invalid_argument("An entry cannot be null");
     }
-    if (entries.size() >= static_cast<size_t>(std::numeric_limits<int>::max())) {
+    if (entries_.size() >= static_cast<size_t>(std::numeric_limits<int>::max())) {
       throw std::length_error("Too many entries for the Windows list control");
     }
-    entries.push_back(std::move(entry));
-    return static_cast<int>(entries.size() - 1);
+    entries_.push_back(std::move(entry));
+    return static_cast<int>(entries_.size() - 1);
   };
 
-  BOOL DeleteEntry(const LPENTRY entryPtr);
-  BOOL DeleteEntryPlus(const LPELISTCTRL listCtrlPtr);
+  BOOL DeleteEntry(const EntryPointer entry);
+  BOOL DeleteEntryPlus(const CEListCtrlPointer list_ctrl);
 
-  virtual BOOL EditEntry(const LPELISTCTRL listCtrlPtr, const DWORD l_dwordValue = 0);
-  virtual int AddNew(const TYPE_ENTRY, const DWORD l_dwordValue = 0, const LPELISTCTRL listCtrlPtr = NULL);
-  virtual BOOL AddNewCopy(const LPENTRY entryPtr, const LPELISTCTRL listCtrlPtr = NULL);
-  virtual int AddAndList(const LPENTRY entryPtr, const LPELISTCTRL listCtrlPtr = NULL);
-  virtual void AddListCtrlColumns(LPELISTCTRL listCtrlPtr, const BOOL twoColumns = TRUE);
-  virtual void AddItemsToListCtrl(const LPELISTCTRL listCtrlPtr, const BOOL l_boolOnlyNew = FALSE);
-  virtual void SetColumnsWidth(LPELISTCTRL, int = 0) = 0;
+  virtual BOOL EditEntry(const CEListCtrlPointer list_ctrl, const DWORD value = 0);
+  virtual int AddNew(const EntryType, const DWORD value = 0, const CEListCtrlPointer list_ctrl = NULL);
+  virtual BOOL AddNewCopy(const EntryPointer entry, const CEListCtrlPointer list_ctrl = NULL);
+  virtual int AddAndList(const EntryPointer entry, const CEListCtrlPointer list_ctrl = NULL);
+  virtual void AddListCtrlColumns(CEListCtrlPointer list_ctrl, const BOOL two_columns = TRUE);
+  virtual void AddItemsToListCtrl(const CEListCtrlPointer list_ctrl, const BOOL only_new = FALSE);
+  virtual void SetColumnsWidth(CEListCtrlPointer, int = 0) = 0;
 
-  int SearchBy(const LPENTRY entryPtr);
-  int SearchBy(LPCWSTR lp_strAlias);
-  LPENTRY GetByAlias(LPCWSTR lp_strAlias);
+  int SearchBy(const EntryPointer entry);
+  int SearchBy(LPCWSTR alias);
+  EntryPointer GetByAlias(LPCWSTR alias);
   LPCWSTR GetEntrysNamesList();
-  virtual LPENTRY GetNew(const TYPE_ENTRY) = 0;
+  virtual EntryPointer GetNew(const EntryType) = 0;
 
-  virtual bool Save(picojson::object& entryObject, const LPSTR name);
-  virtual bool Load(picojson::object& entryObject, const LPSTR name);
+  virtual bool Save(picojson::object& entry_object, const LPSTR name);
+  virtual bool Load(picojson::object& entry_object, const LPSTR name);
 
   BOOL GetUserAccess() {
-    return m_boolUserAccess;
+    return user_access_;
   };
 
   int GetEntriesCount() const {
-    return static_cast<int>(entries.size());
+    return static_cast<int>(entries_.size());
   };
 
   void DeleteAll() {
-    entries.clear();
+    entries_.clear();
     entry_iterator_ = 0;
   };
 
-  static BOOL IsSelectedReadOnly(const LPELISTCTRL);
-  static LPENTRY GetEntryFromList(const LPELISTCTRL);
+  static BOOL IsSelectedReadOnly(const CEListCtrlPointer);
+  static EntryPointer GetEntryFromList(const CEListCtrlPointer);
   static BOOL IsValid(AbstractContainer*);
 
  protected:
 
-  BOOL m_boolUserAccess;
-  BOOL m_boolTwoColumns;
-  std::vector<std::unique_ptr<Entry>> entries;
+  BOOL user_access_;
+  BOOL two_columns_;
+  std::vector<std::unique_ptr<Entry>> entries_;
   size_t entry_iterator_ = 0;
-  CString m_csEntrysNamesList;
+  CString entry_names_;
 
-  int m_intEntry;
+  int entry_type_;
 };
 
-typedef AbstractContainer* LPABSTRACTCONTAINER;
+using AbstractContainerPointer = AbstractContainer*;

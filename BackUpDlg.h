@@ -11,26 +11,26 @@ class CBackUpDlg : public CEResizeDialog {
 
  public:
 
-  CBackUpDlg(CWnd* pParent = NULL);  // standard constructor
+  CBackUpDlg(CWnd* parent_window = NULL);  // standard constructor
   ~CBackUpDlg() override;
 
   // Dialog Data
   //{{AFX_DATA(CBackUpDlg)
   enum { IDD = IDD_03_BACKUPTIME };
 
-  CButtonST m_ctrlButtonSettings;
-  CButtonST m_ctrlButtonRun;
-  CButtonST m_ctrlButtonHelp;
-  CButtonST m_ctrlButtonNew;
-  CButtonST m_ctrlButtonEdit;
-  CButtonST m_ctrlButtonDelete;
-  CButtonST m_ctrlButtonAbout;
+  CButtonST button_settings_;
+  CButtonST button_run_;
+  CButtonST help_button_;
+  CButtonST button_new_;
+  CButtonST button_edit_;
+  CButtonST button_delete_;
+  CButtonST button_about_;
 
-  CEListCtrl m_mfcListCtrlSchedules;
-  CEListCtrl m_mfcListCtrlActions;
-  CEListCtrl m_mfcListCtrlLog;
+  CEListCtrl schedules_list_;
+  CEListCtrl actions_list_;
+  CEListCtrl messages_list_;
 
-  CTabCtrl m_mfcTabCtrl;
+  CTabCtrl tab_ctrl_;
   //}}AFX_DATA
 
   // ClassWizard generated virtual function overrides
@@ -38,35 +38,35 @@ class CBackUpDlg : public CEResizeDialog {
 
  public:
 
-  virtual BOOL PreTranslateMessage(MSG* pMsg);
+  BOOL PreTranslateMessage(MSG* message) override;
 
  protected:
 
-  virtual void DoDataExchange(CDataExchange* pDX);  // DDX/DDV support
+  void DoDataExchange(CDataExchange* data_exchange) override;  // DDX/DDV support
   BOOL OnCommand(WPARAM wParam, LPARAM lParam) override;
   //}}AFX_VIRTUAL
 
  public:
 
-  virtual void TrayRightClick();
+  void TrayRightClick() override;
 
   // Implementation
 
  protected:
 
-  BOOL m_boolAccessMessages;
+  BOOL access_messages_;
 
-  void ChangeTab(const int l_intSelected);
+  void ChangeTab(const int selected);
   void ChangeListSelection();
-  void ReCalculateLayout();
+  void ReCalculateLayout() override;
   BOOL OnExitDialog();
   CEListCtrl* GetCurrentListCtrl();
 
-  CEUpdaterService m_ceUpdaterService;
+  CEUpdaterService updater_service_;
   DeviceEventDispatcher device_events_;
-  void DispatchEvent(const EVENT_DATA& data);
+  void DispatchEvent(const EventData& data);
   virtual BOOL SaveApplicationSettings();
-  virtual EVENT_DATA ReadTimerEvent();
+  virtual EventData ReadTimerEvent();
   virtual void PollUpdater();
   virtual void StopUpdater();
   virtual int JobCount();
@@ -82,33 +82,33 @@ class CBackUpDlg : public CEResizeDialog {
 
  protected:
 
-  DWORD m_dwordSelectedListCtrl;
+  DWORD selected_list_;
 
-  UINT_PTR m_intTimer;
-  BOOL m_boolAllowTimer;
-  BOOL m_boolTrayIconType;
+  UINT_PTR timer_;
+  BOOL allow_timer_;
+  BOOL tray_icon_type_;
 
   // Generated message map functions
   //{{AFX_MSG(CBackUpDlg)
-  virtual BOOL OnInitDialog();
+  BOOL OnInitDialog() override;
   //	afx_msg BOOL OnEraseBkgnd(CDC* pDC);
   afx_msg LRESULT OnDeviceChange(WPARAM wParam, LPARAM lParam);
   afx_msg void OnPaint();
   afx_msg void OnButtonNew();
   afx_msg void OnButtonAbout();
-  afx_msg void OnSelectChangeTab(NMHDR* pNMHDR, LRESULT* pResult);
+  afx_msg void OnSelectChangeTab(NMHDR* notification, LRESULT* result);
   afx_msg void OnButtonEdit();
-  afx_msg void OnTimer(UINT_PTR nIDEvent);
-  afx_msg void OnDblClickList(NMHDR* pNMHDR, LRESULT* pResult);
-  afx_msg void OnChangedListItem(NMHDR* pNMHDR, LRESULT* pResult);
+  afx_msg void OnTimer(UINT_PTR timer_id);
+  afx_msg void OnDblClickList(NMHDR* notification, LRESULT* result);
+  afx_msg void OnChangedListItem(NMHDR* notification, LRESULT* result);
   afx_msg void OnButtonDelete();
   afx_msg void OnButtonRunnow();
   afx_msg void OnButtonSetting();
-  afx_msg void OnButtonHelp();
-  virtual void OnOK();
-  virtual void OnCancel();
+  afx_msg void OnButtonHelp() override;
+  void OnOK() override;
+  void OnCancel() override;
   afx_msg BOOL OnQueryEndSession();
-  afx_msg void OnRclickList(NMHDR* pNMHDR, LRESULT* pResult);
+  afx_msg void OnRclickList(NMHDR* notification, LRESULT* result);
   //}}AFX_MSG
   DECLARE_MESSAGE_MAP()
 };

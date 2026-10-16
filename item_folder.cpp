@@ -8,17 +8,17 @@
 #include "item_file.h"
 #include "item_root.h"
 
-ItemFolder::ItemFolder(ItemFolder* lp_ceParentItemFolder) : Item(lp_ceParentItemFolder) {
-  m_enType = TYPE_ITEM_FOLDER;
+ItemFolder::ItemFolder(ItemFolder* parent_item_folder) : Item(parent_item_folder) {
+  type_ = TYPE_ITEM_FOLDER;
 }
 
 ItemFolder::~ItemFolder() {
 }
 
-BOOL ItemFolder::AddItem(const LPITEM itemPtr) {
+BOOL ItemFolder::AddItem(const ItemPointer item) {
   BOOL result = FALSE;
   if (GetParentFolder() != NULL) {
-    GetParentFolder()->AddItem(itemPtr);
+    GetParentFolder()->AddItem(item);
     result = TRUE;
   }
   return result;
@@ -46,33 +46,33 @@ BOOL ItemFolder::RemoveLocaly(BOOL read_only, backup::engine::Transfer* action) 
   return result;
 }
 
-BOOL ItemFolder::EnumLocalFolder(BOOL l_boolEnumerateSubFolders) {
+BOOL ItemFolder::EnumLocalFolder(BOOL enumerate_sub_folders) {
   BOOL result = TRUE;
-  HANDLE l_hHandle;
-  std::wstring l_csRequest;
-  GetPath(&l_csRequest);
-  LPITEMROOT root = dynamic_cast<LPITEMROOT>(GetRoot());
-  if (!root || !root->LockDirectory(l_csRequest.c_str())) {
+  HANDLE handle;
+  std::wstring request;
+  GetPath(&request);
+  ItemRootPointer root = dynamic_cast<ItemRootPointer>(GetRoot());
+  if (!root || !root->LockDirectory(request.c_str())) {
     return FALSE;
   }
   if (GetSnapshot()) {
     BY_HANDLE_FILE_INFORMATION actual = {};
-    if (!file_ops::ReadIdentity(l_csRequest.c_str(), &actual) || !file_ops::SameSnapshot(*GetSnapshot(), actual)) {
+    if (!file_ops::ReadIdentity(request.c_str(), &actual) || !file_ops::SameSnapshot(*GetSnapshot(), actual)) {
       return FALSE;
     }
   }
-  backup::engine::CompleteSlash(&l_csRequest);
-  l_csRequest += L"*.*";
-  WIN32_FIND_DATA l_stFindFileData;
-  LPITEMFOLDER itemPtrFolder;
-  LPITEMFILE itemPtrFile;
-  BOOL l_boolFilterPass;
+  backup::engine::CompleteSlash(&request);
+  request += L"*.*";
+  WIN32_FIND_DATA find_file_data;
+  ItemFolderPointer item_ptr_folder;
+  ItemFilePointer item_ptr_file;
+  BOOL filter_pass;
 
-  LPITEMROOT itemRootPtr = dynamic_cast<LPITEMROOT>(GetRoot());
-  backup::engine::SelectionFilter* lp_ceFilters = itemRootPtr->GetFilters();
+  ItemRootPointer item_root = dynamic_cast<ItemRootPointer>(GetRoot());
+  backup::engine::SelectionFilter* filters = item_root->GetFilters();
 
-  l_hHandle = file_ops::FindFirst(l_csRequest.c_str(), &l_stFindFileData);
-  if (l_hHandle == INVALID_HANDLE_VALUE) {
+  handle = file_ops::FindFirst(request.c_str(), &find_file_data);
+  if (handle == INVALID_HANDLE_VALUE) {
     return GetLastError() == ERROR_FILE_NOT_FOUND;
   }
 
@@ -82,46 +82,46 @@ BOOL ItemFolder::EnumLocalFolder(BOOL l_boolEnumerateSubFolders) {
     ~FindCloser() {
       FindClose(handle);
     }
-  } close_find = {l_hHandle};
+  } close_find = {handle};
 
-  while (l_hHandle != INVALID_HANDLE_VALUE)  // First file find for enumeration
+  while (handle != INVALID_HANDLE_VALUE)  // First file find for enumeration
   {
     if (file_ops::Cancelled())
       return FALSE;
-    if (!backup::engine::IsDots(l_stFindFileData.cFileName)) {
-      if (l_stFindFileData.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) {
-        if (l_boolEnumerateSubFolders && !(l_stFindFileData.dwFileAttributes & FILE_ATTRIBUTE_REPARSE_POINT)) {
-          l_boolFilterPass = TRUE;
-          if (lp_ceFilters != NULL) {
-            if (lp_ceFilters->FilterFolders()) {
-              l_boolFilterPass = lp_ceFilters->Accept(&l_stFindFileData);
+    if (!backup::engine::IsDots(find_file_data.cFileName)) {
+      if (find_file_data.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) {
+        if (enumerate_sub_folders && !(find_file_data.dwFileAttributes & FILE_ATTRIBUTE_REPARSE_POINT)) {
+          filter_pass = TRUE;
+          if (filters != NULL) {
+            if (filters->FilterFolders()) {
+              filter_pass = filters->Accept(&find_file_data);
             }
           }
-          if (l_boolFilterPass) {
-            itemPtrFolder = new ItemFolder(this);
-            itemPtrFolder->SetFindData(&l_stFindFileData);
-            AddItem(itemPtrFolder);
-            if (!itemPtrFolder->CaptureSnapshot(l_stFindFileData) || !itemPtrFolder->EnumLocalFolder()) {
+          if (filter_pass) {
+            item_ptr_folder = new ItemFolder(this);
+            item_ptr_folder->SetFindData(&find_file_data);
+            AddItem(item_ptr_folder);
+            if (!item_ptr_folder->CaptureSnapshot(find_file_data) || !item_ptr_folder->EnumLocalFolder()) {
               result = FALSE;
             }
           }
         }
       } else {
-        l_boolFilterPass = TRUE;
-        if (lp_ceFilters != NULL) {
-          l_boolFilterPass = lp_ceFilters->Accept(&l_stFindFileData);
+        filter_pass = TRUE;
+        if (filters != NULL) {
+          filter_pass = filters->Accept(&find_file_data);
         }
-        if (l_boolFilterPass) {
-          itemPtrFile = new ItemFile(this);
-          itemPtrFile->SetFindData(&l_stFindFileData);
-          AddItem(itemPtrFile);
-          if (!itemPtrFile->CaptureSnapshot(l_stFindFileData)) {
+        if (filter_pass) {
+          item_ptr_file = new ItemFile(this);
+          item_ptr_file->SetFindData(&find_file_data);
+          AddItem(item_ptr_file);
+          if (!item_ptr_file->CaptureSnapshot(find_file_data)) {
             result = FALSE;
           }
         }
       }
     }
-    if (!FindNextFile(l_hHandle, &l_stFindFileData)) {
+    if (!FindNextFile(handle, &find_file_data)) {
       if (GetLastError() != ERROR_NO_MORE_FILES) {
         result = FALSE;
       }
@@ -139,7 +139,7 @@ BOOL ItemFolder::ActionCopy(ItemRoot* destination, backup::engine::Transfer* /*a
 
 BOOL ItemFolder::CreateLocaly(LPCWSTR folder_name_ptr) {
   if (folder_name_ptr == NULL) {
-    folder_name_ptr = m_csName.c_str();
+    folder_name_ptr = name_.c_str();
   }
   ItemRoot guards;
   return file_ops::EnsureDirectory(folder_name_ptr, &guards) ? TRUE : FALSE;

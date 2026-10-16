@@ -11,48 +11,48 @@ static char THIS_FILE[] = __FILE__;
 #endif
 
 ActionPause::ActionPause() : Action(TYPE_ACTION_PAUSE) {
-  m_dwordMilliseconds = 1;
+  milliseconds_ = 1;
 }
 
 ActionPause::~ActionPause() {
 }
 
 DWORD ActionPause::GetPause() {
-  return m_dwordMilliseconds;
+  return milliseconds_;
 }
 
-void ActionPause::SetPause(DWORD l_dwordMilliseconds) {
-  m_dwordMilliseconds = l_dwordMilliseconds;
+void ActionPause::SetPause(DWORD milliseconds) {
+  milliseconds_ = milliseconds;
 }
 
-bool ActionPause::Save(picojson::object& entryObject) {
-  if (!Action::Save(entryObject)) {
+bool ActionPause::Save(picojson::object& entry_object) {
+  if (!Action::Save(entry_object)) {
     return false;
   }
 
-  entryObject["milliseconds"] = picojson::value((int64_t)m_dwordMilliseconds);
+  entry_object["milliseconds"] = picojson::value((int64_t)milliseconds_);
 
   return true;
 }
 
-bool ActionPause::Load(picojson::object& entryObject) {
-  if (!Action::Load(entryObject)) {
+bool ActionPause::Load(picojson::object& entry_object) {
+  if (!Action::Load(entry_object)) {
     return false;
   }
 
-  m_dwordMilliseconds = (UINT)picojson::getInt64(entryObject, "milliseconds", 0);
+  milliseconds_ = (UINT)picojson::getInt64(entry_object, "milliseconds", 0);
 
   return true;
 }
 
-LPENTRY ActionPause::GetNewCopy() {
-  LPACTIONPAUSE entryPtr = new ActionPause;
-  *entryPtr = *this;
-  return entryPtr;
+EntryPointer ActionPause::GetNewCopy() {
+  ActionPausePointer entry = new ActionPause;
+  *entry = *this;
+  return entry;
 }
 
 BOOL ActionPause::StartAction(const Job* job) {
-  DWORD remaining = m_dwordMilliseconds;
+  DWORD remaining = milliseconds_;
   while (remaining) {
     if (job && job->IsCancelled())
       return FALSE;

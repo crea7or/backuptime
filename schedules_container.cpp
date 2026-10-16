@@ -16,21 +16,21 @@ SchedulesContainer::SchedulesContainer() {
 SchedulesContainer::~SchedulesContainer() {
 }
 
-LPENTRY SchedulesContainer::GetNew(const TYPE_ENTRY entryType) {
-  LPENTRY entryPtr = NULL;
-  switch (entryType) {
+EntryPointer SchedulesContainer::GetNew(const EntryType entry_type) {
+  EntryPointer entry = NULL;
+  switch (entry_type) {
     case TYPE_SCHEDULE:
-      entryPtr = new Schedule;
+      entry = new Schedule;
       break;
   }
-  return entryPtr;
+  return entry;
 }
 
-BOOL SchedulesContainer::Check(const EVENT_DATA& eventData, const std::function<void(Schedule*)>& before_delete) {
+BOOL SchedulesContainer::Check(const EventData& event_data, const std::function<void(Schedule*)>& before_delete) {
   BOOL changed = FALSE;
   for (int index = 0; index < GetEntriesCount();) {
     Schedule* schedule = static_cast<Schedule*>(GetEntry(index));
-    if (schedule->IsActive() && schedule->Check(eventData) && schedule->IsDeleteAfterEvent()) {
+    if (schedule->IsActive() && schedule->Check(event_data) && schedule->IsDeleteAfterEvent()) {
       // Jobs own their action/event snapshots. Remove UI observers while the
       // schedule is still alive, then release its container ownership.
       if (before_delete) {
@@ -45,11 +45,11 @@ BOOL SchedulesContainer::Check(const EVENT_DATA& eventData, const std::function<
   return changed;
 }
 
-BOOL SchedulesContainer::IsActive(const LPELISTCTRL listCtrlPtr) {
+BOOL SchedulesContainer::IsActive(const CEListCtrlPointer list_ctrl) {
   BOOL result = FALSE;
-  LPSCHEDULE entryPtr = dynamic_cast<LPSCHEDULE>(GetEntryFromList(listCtrlPtr));
-  if (entryPtr != NULL) {
-    result = entryPtr->IsActive();
+  SchedulePointer entry = dynamic_cast<SchedulePointer>(GetEntryFromList(list_ctrl));
+  if (entry != NULL) {
+    result = entry->IsActive();
   }
   return result;
 }

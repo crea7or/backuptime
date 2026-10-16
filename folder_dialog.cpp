@@ -9,114 +9,127 @@
 static char THIS_FILE[] = __FILE__;
 #endif
 
-#define THIS_WND 0x09
 
-DWORD gControls009[] = {0x0900, IDC_09_STATIC_00,
-                        0x0200, IDOK,
-                        0x0201, IDCANCEL,
-                        0x0204, IDC_09_BUTTON_ADD,
-                        0x0205, IDC_09_BUTTON_DELETE,
-                        0x0206, IDC_09_BUTTON_SETUP,
-                        0x0901, IDC_09_CHECK_SUBFOLDERS,
-                        0x0902, IDC_09_CHECK_ONLY_CONTENT,
-                        0x0903, IDC_09_STATIC_01,
-                        0x0904, IDC_09_STATIC_02,
-                        0x0905, IDC_09_CHECK_FILTER_SYSTEM_FILES,
-                        0x0906, IDC_09_CHECK_FILTER_HIDDEN_FILES,
-                        0x0907, IDC_09_CHECK_FILTER_FOLDER_NAMES,
-                        0x0908, IDC_09_CHECK_FILTER_SYMLINKS,
-                        0};
+DWORD g_controls009[] = {LNG_FOLDER_FOLDER_PATH,
+                         IDC_09_STATIC_00,
+                         LNG_COMMON_OK,
+                         IDOK,
+                         LNG_COMMON_CANCEL,
+                         IDCANCEL,
+                         LNG_COMMON_ADD,
+                         IDC_09_BUTTON_ADD,
+                         LNG_COMMON_DELETE,
+                         IDC_09_BUTTON_DELETE,
+                         LNG_COMMON_SET_UP,
+                         IDC_09_BUTTON_SETUP,
+                         LNG_FOLDER_INCLUDE_SUBFOLDERS,
+                         IDC_09_CHECK_SUBFOLDERS,
+                         LNG_FOLDER_ONLY_CONTENT_OF_THE_FOLDER,
+                         IDC_09_CHECK_ONLY_CONTENT,
+                         LNG_FOLDER_LIST_OF_THE_FILTERS,
+                         IDC_09_STATIC_01,
+                         LNG_FOLDER_WORK_MODE_FOR_FILTERS,
+                         IDC_09_STATIC_02,
+                         LNG_FOLDER_FILTER_SYSTEM_ITEMS,
+                         IDC_09_CHECK_FILTER_SYSTEM_FILES,
+                         LNG_FOLDER_FILTER_HIDDEN_ITEMS,
+                         IDC_09_CHECK_FILTER_HIDDEN_FILES,
+                         LNG_FOLDER_APPLY_FILTERS_TO_FOLDERS,
+                         IDC_09_CHECK_FILTER_FOLDER_NAMES,
+                         LNG_FOLDER_FILTER_SYMLINKS,
+                         IDC_09_CHECK_FILTER_SYMLINKS,
+                         0};
 
-DWORD gToolTips009[] = {0xA000,
-                        IDC_09_BUTTON_HELP,
-                        0xA900,
-                        IDC_09_BUTTON_ADD,
-                        0xA901,
-                        IDC_09_BUTTON_DELETE,
-                        0xA902,
-                        IDC_09_BUTTON_SETUP,
-                        0xA903,
-                        IDC_09_LIST_FILTERS,
-                        0xA904,
-                        IDC_09_COMBO_FILTER_MODE,
-                        0xA905,
-                        IDC_09_CHECK_ONLY_CONTENT,
-                        0xA906,
-                        IDC_09_CHECK_SUBFOLDERS,
-                        0};
+DWORD g_tool_tips009[] = {LNG_TOOLTIP_COMMON_HELP_BUTTON,
+                          IDC_09_BUTTON_HELP,
+                          LNG_TOOLTIP_FOLDER_ADD_FILTER,
+                          IDC_09_BUTTON_ADD,
+                          LNG_TOOLTIP_FOLDER_DELETE_FILTER,
+                          IDC_09_BUTTON_DELETE,
+                          LNG_TOOLTIP_FOLDER_SETUP_FILTER,
+                          IDC_09_BUTTON_SETUP,
+                          LNG_TOOLTIP_FOLDER_LIST_OF_THE_FILTERS,
+                          IDC_09_LIST_FILTERS,
+                          LNG_TOOLTIP_FOLDER_WORK_MODE_FOR_FILTERS,
+                          IDC_09_COMBO_FILTER_MODE,
+                          LNG_TOOLTIP_FOLDER_OPERATE_ONLY_WITH_THE_ITEMS_IN_THIS_FOLDER,
+                          IDC_09_CHECK_ONLY_CONTENT,
+                          LNG_TOOLTIP_FOLDER_INCLUDE_SUBFOLDERS,
+                          IDC_09_CHECK_SUBFOLDERS,
+                          0};
 
-FolderDialog::FolderDialog(LPFOLDER lp_ceFolder, CWnd* pParent /*=NULL*/) : CEResizeDialog(FolderDialog::IDD, pParent) {
-  SetWindowSettingsStructure(&Core()->GetWindowsSet()->m_stFolderEditor);
-  mp_dwordToolTips = gToolTips009;
+FolderDialog::FolderDialog(FilesFolderPointer folder, CWnd* parent_window /*=NULL*/) : CEResizeDialog(FolderDialog::IDD, parent_window) {
+  SetWindowSettingsStructure(&Core()->GetWindowsSet()->folder_editor_);
+  tool_tips_ = g_tool_tips009;
   //{{AFX_DATA_INIT( CEFolderDlg )
   //}}AFX_DATA_INIT
-  original_ = lp_ceFolder;
-  working_.reset(static_cast<FilesFolder*>(lp_ceFolder->GetNewCopy()));
-  mp_ceFolder = working_.get();
-  m_boolContentOnly = mp_ceFolder->GetContent();
-  m_boolSubFolders = mp_ceFolder->GetSubFolders();
+  original_ = folder;
+  working_.reset(static_cast<FilesFolder*>(folder->GetNewCopy()));
+  folder_ = working_.get();
+  content_only_ = folder_->GetContent();
+  sub_folders_ = folder_->GetSubFolders();
 
-  m_boolFilterFolders = mp_ceFolder->GetFilters()->GetFlags()->GetFlag(enFILTERS_FOLDERS);
-  m_boolFilterHidden = mp_ceFolder->GetFilters()->GetFlags()->GetFlag(enFILTERS_HIDDEN);
-  m_boolFilterSystem = mp_ceFolder->GetFilters()->GetFlags()->GetFlag(enFILTERS_SYSTEM);
-  m_boolFilterSymLinks = mp_ceFolder->GetFilters()->GetFlags()->GetFlag(enFILTERS_SYMLINK);
+  filter_folders_ = folder_->GetFilters()->GetFlags()->GetFlag(enFILTERS_FOLDERS);
+  filter_hidden_ = folder_->GetFilters()->GetFlags()->GetFlag(enFILTERS_HIDDEN);
+  filter_system_ = folder_->GetFilters()->GetFlags()->GetFlag(enFILTERS_SYSTEM);
+  filter_sym_links_ = folder_->GetFilters()->GetFlags()->GetFlag(enFILTERS_SYMLINK);
 }
 
-void FolderDialog::DoDataExchange(CDataExchange* pDX) {
-  CEResizeDialog::DoDataExchange(pDX);
+void FolderDialog::DoDataExchange(CDataExchange* data_exchange) {
+  CEResizeDialog::DoDataExchange(data_exchange);
   //{{AFX_DATA_MAP( CEFolderDlg )
-  DDX_Control(pDX, IDC_09_BUTTON_HELP, m_ctrlButtonHelp09);
-  DDX_Control(pDX, IDC_09_COMBO_FILTER_MODE, m_mfcComboCtrl);
-  DDX_Control(pDX, IDC_09_LIST_FOLDER, m_ctrlFolderList);
-  DDX_Control(pDX, IDC_09_LIST_FILTERS, m_ctrlFiltersList);
-  DDX_Check(pDX, IDC_09_CHECK_ONLY_CONTENT, m_boolContentOnly);
-  DDX_Check(pDX, IDC_09_CHECK_SUBFOLDERS, m_boolSubFolders);
-  DDX_Check(pDX, IDC_09_CHECK_FILTER_FOLDER_NAMES, m_boolFilterFolders);
-  DDX_Check(pDX, IDC_09_CHECK_FILTER_HIDDEN_FILES, m_boolFilterHidden);
-  DDX_Check(pDX, IDC_09_CHECK_FILTER_SYSTEM_FILES, m_boolFilterSystem);
-  DDX_Check(pDX, IDC_09_CHECK_FILTER_SYMLINKS, m_boolFilterSymLinks);
+  DDX_Control(data_exchange, IDC_09_BUTTON_HELP, button_help09_);
+  DDX_Control(data_exchange, IDC_09_COMBO_FILTER_MODE, combo_ctrl_);
+  DDX_Control(data_exchange, IDC_09_LIST_FOLDER, folder_list_);
+  DDX_Control(data_exchange, IDC_09_LIST_FILTERS, filters_list_);
+  DDX_Check(data_exchange, IDC_09_CHECK_ONLY_CONTENT, content_only_);
+  DDX_Check(data_exchange, IDC_09_CHECK_SUBFOLDERS, sub_folders_);
+  DDX_Check(data_exchange, IDC_09_CHECK_FILTER_FOLDER_NAMES, filter_folders_);
+  DDX_Check(data_exchange, IDC_09_CHECK_FILTER_HIDDEN_FILES, filter_hidden_);
+  DDX_Check(data_exchange, IDC_09_CHECK_FILTER_SYSTEM_FILES, filter_system_);
+  DDX_Check(data_exchange, IDC_09_CHECK_FILTER_SYMLINKS, filter_sym_links_);
   //}}AFX_DATA_MAP
 }
 
 
 BEGIN_MESSAGE_MAP(FolderDialog, CEResizeDialog)
 //{{AFX_MSG_MAP( CEFolderDlg )
-ON_BN_CLICKED(IDC_09_BUTTON_ADD, Add)
-ON_BN_CLICKED(IDC_09_BUTTON_SETUP, Edit)
-ON_BN_CLICKED(IDC_09_BUTTON_DELETE, Delete)
-ON_NOTIFY(NM_DBLCLK, IDC_09_LIST_FILTERS, OnDblClickListFilters)
-ON_CBN_SELCHANGE(IDC_09_COMBO_FILTER_MODE, OnSelChangeFilterMode)
-ON_BN_CLICKED(IDC_09_BUTTON_HELP, OnButtonHelp)
-ON_BN_CLICKED(IDC_09_CHECK_ONLY_CONTENT, OnCheckOnlyContent)
-ON_BN_CLICKED(IDC_09_CHECK_SUBFOLDERS, OnCheckSubfolders)
-ON_NOTIFY(LVN_ITEMCHANGED, IDC_09_LIST_FILTERS, OnItemchangedListFilters)
-ON_NOTIFY(NM_DBLCLK, IDC_09_LIST_FOLDER, OnDblclkListFolder)
-ON_BN_CLICKED(IDC_09_CHECK_FILTER_FOLDER_NAMES, OnCheckFilterFolderNames)
-ON_BN_CLICKED(IDC_09_CHECK_FILTER_HIDDEN_FILES, OnCheckFilterHiddenFiles)
-ON_BN_CLICKED(IDC_09_CHECK_FILTER_SYSTEM_FILES, OnCheckFilterSystemFiles)
-ON_BN_CLICKED(IDC_09_CHECK_FILTER_SYMLINKS, OnCheckFilterSymLinks)
+ON_BN_CLICKED(IDC_09_BUTTON_ADD, &FolderDialog::Add)
+ON_BN_CLICKED(IDC_09_BUTTON_SETUP, &FolderDialog::Edit)
+ON_BN_CLICKED(IDC_09_BUTTON_DELETE, &FolderDialog::Delete)
+ON_NOTIFY(NM_DBLCLK, IDC_09_LIST_FILTERS, &FolderDialog::OnDblClickListFilters)
+ON_CBN_SELCHANGE(IDC_09_COMBO_FILTER_MODE, &FolderDialog::OnSelChangeFilterMode)
+ON_BN_CLICKED(IDC_09_BUTTON_HELP, &FolderDialog::OnButtonHelp)
+ON_BN_CLICKED(IDC_09_CHECK_ONLY_CONTENT, &FolderDialog::OnCheckOnlyContent)
+ON_BN_CLICKED(IDC_09_CHECK_SUBFOLDERS, &FolderDialog::OnCheckSubfolders)
+ON_NOTIFY(LVN_ITEMCHANGED, IDC_09_LIST_FILTERS, &FolderDialog::OnItemchangedListFilters)
+ON_NOTIFY(NM_DBLCLK, IDC_09_LIST_FOLDER, &FolderDialog::OnDblclkListFolder)
+ON_BN_CLICKED(IDC_09_CHECK_FILTER_FOLDER_NAMES, &FolderDialog::OnCheckFilterFolderNames)
+ON_BN_CLICKED(IDC_09_CHECK_FILTER_HIDDEN_FILES, &FolderDialog::OnCheckFilterHiddenFiles)
+ON_BN_CLICKED(IDC_09_CHECK_FILTER_SYSTEM_FILES, &FolderDialog::OnCheckFilterSystemFiles)
+ON_BN_CLICKED(IDC_09_CHECK_FILTER_SYMLINKS, &FolderDialog::OnCheckFilterSymLinks)
 //}}AFX_MSG_MAP
 END_MESSAGE_MAP()
 
 BOOL FolderDialog::OnInitDialog() {
   CEResizeDialog::OnInitDialog();
 
-  Core()->GetLanguage()->OnInitWindow(this, gControls009);
+  Core()->GetLanguage()->OnInitWindow(this, g_controls009);
 
 
-  m_ceFolders.AddListCtrlColumns(&m_ctrlFolderList, TRUE);
-  m_ctrlFolderList.CtrlAddItem(mp_ceFolder);
+  folders_.AddListCtrlColumns(&folder_list_, TRUE);
+  folder_list_.CtrlAddItem(folder_);
 
-  mp_ceFolder->GetFilters()->AddListCtrlColumns(&m_ctrlFiltersList, TRUE);
-  mp_ceFolder->GetFilters()->AddItemsToListCtrl(&m_ctrlFiltersList);
+  folder_->GetFilters()->AddListCtrlColumns(&filters_list_, TRUE);
+  folder_->GetFilters()->AddItemsToListCtrl(&filters_list_);
 
-  std::vector<CString> l_csaArray;
-  Core()->GetLanguage()->GetArray(0x87, &l_csaArray);
-  CEHelper::ArrayToCombo(&m_mfcComboCtrl, &l_csaArray);
+  std::vector<CString> array;
+  Core()->GetLanguage()->GetArray(LNG_GROUP_FILTER_MODES, &array);
+  CEHelper::ArrayToCombo(&combo_ctrl_, &array);
 
-  m_mfcComboCtrl.SetCurSel(mp_ceFolder->GetFilters()->GetMode());
+  combo_ctrl_.SetCurSel(folder_->GetFilters()->GetMode());
 
-  m_ctrlButtonHelp09.SetIcon(IDI_ICON_HELP_SMALL);
+  button_help09_.SetIcon(IDI_ICON_HELP_SMALL);
 
   ChangeFiltersSelection();
 
@@ -124,50 +137,50 @@ BOOL FolderDialog::OnInitDialog() {
 }
 
 void FolderDialog::Add() {
-  if (mp_ceFolder->GetFilters()->AddNew(TYPE_FILTER, 0, &m_ctrlFiltersList)) {
-    mp_ceFolder->Calculate();
-    m_ctrlFolderList.RedrawItems(0, 1);
+  if (folder_->GetFilters()->AddNew(TYPE_FILTER, 0, &filters_list_)) {
+    folder_->Calculate();
+    folder_list_.RedrawItems(0, 1);
   }
 }
 
 void FolderDialog::Edit() {
-  if (mp_ceFolder->GetFilters()->EditEntry(&m_ctrlFiltersList)) {
-    mp_ceFolder->Calculate();
-    m_ctrlFolderList.RedrawItems(0, 1);
+  if (folder_->GetFilters()->EditEntry(&filters_list_)) {
+    folder_->Calculate();
+    folder_list_.RedrawItems(0, 1);
   }
 }
 
 void FolderDialog::Delete() {
-  if (mp_ceFolder->GetFilters()->DeleteEntryPlus(&m_ctrlFiltersList)) {
-    mp_ceFolder->Calculate();
-    m_ctrlFolderList.RedrawItems(0, 1);
+  if (folder_->GetFilters()->DeleteEntryPlus(&filters_list_)) {
+    folder_->Calculate();
+    folder_list_.RedrawItems(0, 1);
   }
 }
 
-void FolderDialog::OnDblClickListFilters(NMHDR* /*pNMHDR*/, LRESULT* pResult) {
+void FolderDialog::OnDblClickListFilters(NMHDR* /*pNMHDR*/, LRESULT* result) {
   Edit();
-  *pResult = 0;
+  *result = 0;
 }
 
 void FolderDialog::OnOK() {
   if (!UpdateData())
     return;
-  mp_ceFolder->GetFilters()->SetMode(m_mfcComboCtrl.GetCurSel());
-  mp_ceFolder->SetContent(m_boolContentOnly);
-  mp_ceFolder->SetSubFolders(m_boolSubFolders);
-  mp_ceFolder->GetFilters()->GetFlags()->SetFlag(enFILTERS_FOLDERS, m_boolFilterFolders);
-  mp_ceFolder->GetFilters()->GetFlags()->SetFlag(enFILTERS_HIDDEN, m_boolFilterHidden);
-  mp_ceFolder->GetFilters()->GetFlags()->SetFlag(enFILTERS_SYSTEM, m_boolFilterSystem);
-  mp_ceFolder->GetFilters()->GetFlags()->SetFlag(enFILTERS_SYMLINK, m_boolFilterSymLinks);
-  *original_ = *mp_ceFolder;
+  folder_->GetFilters()->SetMode(combo_ctrl_.GetCurSel());
+  folder_->SetContent(content_only_);
+  folder_->SetSubFolders(sub_folders_);
+  folder_->GetFilters()->GetFlags()->SetFlag(enFILTERS_FOLDERS, filter_folders_);
+  folder_->GetFilters()->GetFlags()->SetFlag(enFILTERS_HIDDEN, filter_hidden_);
+  folder_->GetFilters()->GetFlags()->SetFlag(enFILTERS_SYSTEM, filter_system_);
+  folder_->GetFilters()->GetFlags()->SetFlag(enFILTERS_SYMLINK, filter_sym_links_);
+  *original_ = *folder_;
 
   CEResizeDialog::OnOK();
 }
 
 void FolderDialog::OnSelChangeFilterMode() {
-  mp_ceFolder->GetFilters()->SetMode(m_mfcComboCtrl.GetCurSel());
-  mp_ceFolder->Calculate();
-  m_ctrlFolderList.RedrawItems(0, 1);
+  folder_->GetFilters()->SetMode(combo_ctrl_.GetCurSel());
+  folder_->Calculate();
+  folder_list_.RedrawItems(0, 1);
 }
 
 void FolderDialog::OnButtonHelp() {
@@ -181,83 +194,83 @@ void FolderDialog::OnButtonHelp() {
 
 void FolderDialog::OnCheckOnlyContent() {
   UpdateData();
-  mp_ceFolder->SetContent(m_boolContentOnly);
-  mp_ceFolder->Calculate();
-  m_ctrlFolderList.RedrawItems(0, 1);
+  folder_->SetContent(content_only_);
+  folder_->Calculate();
+  folder_list_.RedrawItems(0, 1);
 }
 
 void FolderDialog::OnCheckSubfolders() {
   UpdateData();
-  mp_ceFolder->SetSubFolders(m_boolSubFolders);
-  mp_ceFolder->Calculate();
-  m_ctrlFolderList.RedrawItems(0, 1);
+  folder_->SetSubFolders(sub_folders_);
+  folder_->Calculate();
+  folder_list_.RedrawItems(0, 1);
 }
 
-void FolderDialog::OnItemchangedListFilters(NMHDR* /*pNMHDR*/, LRESULT* pResult) {
+void FolderDialog::OnItemchangedListFilters(NMHDR* /*pNMHDR*/, LRESULT* result) {
   ChangeFiltersSelection();
-  *pResult = 0;
+  *result = 0;
 }
 
 void FolderDialog::ChangeFiltersSelection() {
-  BOOL l_boolEnable = FALSE;
-  LPENTRY entryPtr = mp_ceFolder->GetFilters()->GetEntryFromList(&m_ctrlFiltersList);
-  if (entryPtr != NULL) {
-    l_boolEnable = TRUE;
+  BOOL enable = FALSE;
+  EntryPointer entry = folder_->GetFilters()->GetEntryFromList(&filters_list_);
+  if (entry != NULL) {
+    enable = TRUE;
   }
-  EnableControl(l_boolEnable, IDC_09_BUTTON_SETUP);
-  EnableControl(l_boolEnable, IDC_09_BUTTON_DELETE);
+  EnableControl(enable, IDC_09_BUTTON_SETUP);
+  EnableControl(enable, IDC_09_BUTTON_DELETE);
 }
 
-void FolderDialog::OnDblclkListFolder(NMHDR* /*pNMHDR*/, LRESULT* pResult) {
-  mp_ceFolder->Edit(1);
-  mp_ceFolder->Calculate();
-  *pResult = 0;
+void FolderDialog::OnDblclkListFolder(NMHDR* /*pNMHDR*/, LRESULT* result) {
+  folder_->Edit(1);
+  folder_->Calculate();
+  *result = 0;
 }
 
 void FolderDialog::ReCalculateLayout() {
-  int l_intDx, l_intDy;
-  GetNewOffset(l_intDx, l_intDy);
+  int horizontal_offset, vertical_offset;
+  GetNewOffset(horizontal_offset, vertical_offset);
 
-  MoveSizeWidth(IDC_09_LIST_FOLDER, l_intDx);
-  MoveSizeSize(IDC_09_LIST_FILTERS, l_intDx, l_intDy);
-  MoveSizeTopWidth(IDC_09_COMBO_FILTER_MODE, l_intDy, l_intDx);
-  MoveSizeLeft(IDC_09_BUTTON_HELP, l_intDx);
-  MoveSizeTopWidth(IDC_09_STATIC_SPLITTER, l_intDy, l_intDx);
-  MoveSizePos(IDOK, l_intDx, l_intDy);
-  MoveSizePos(IDCANCEL, l_intDx, l_intDy);
-  MoveSizeTop(IDC_09_STATIC_02, l_intDy);
-  MoveSizeTop(IDC_09_CHECK_FILTER_SYSTEM_FILES, l_intDy);
-  MoveSizeTop(IDC_09_CHECK_FILTER_HIDDEN_FILES, l_intDy);
-  MoveSizeTop(IDC_09_CHECK_FILTER_FOLDER_NAMES, l_intDy);
-  MoveSizeTop(IDC_09_CHECK_FILTER_SYMLINKS, l_intDy);
+  MoveSizeWidth(IDC_09_LIST_FOLDER, horizontal_offset);
+  MoveSizeSize(IDC_09_LIST_FILTERS, horizontal_offset, vertical_offset);
+  MoveSizeTopWidth(IDC_09_COMBO_FILTER_MODE, vertical_offset, horizontal_offset);
+  MoveSizeLeft(IDC_09_BUTTON_HELP, horizontal_offset);
+  MoveSizeTopWidth(IDC_09_STATIC_SPLITTER, vertical_offset, horizontal_offset);
+  MoveSizePos(IDOK, horizontal_offset, vertical_offset);
+  MoveSizePos(IDCANCEL, horizontal_offset, vertical_offset);
+  MoveSizeTop(IDC_09_STATIC_02, vertical_offset);
+  MoveSizeTop(IDC_09_CHECK_FILTER_SYSTEM_FILES, vertical_offset);
+  MoveSizeTop(IDC_09_CHECK_FILTER_HIDDEN_FILES, vertical_offset);
+  MoveSizeTop(IDC_09_CHECK_FILTER_FOLDER_NAMES, vertical_offset);
+  MoveSizeTop(IDC_09_CHECK_FILTER_SYMLINKS, vertical_offset);
 
   InvalidateAllControls();
 }
 
 void FolderDialog::OnCheckFilterFolderNames() {
   UpdateData();
-  mp_ceFolder->GetFilters()->GetFlags()->SetFlag(enFILTERS_FOLDERS, m_boolFilterFolders);
-  mp_ceFolder->Calculate();
-  m_ctrlFolderList.RedrawItems(0, 1);
+  folder_->GetFilters()->GetFlags()->SetFlag(enFILTERS_FOLDERS, filter_folders_);
+  folder_->Calculate();
+  folder_list_.RedrawItems(0, 1);
 }
 
 void FolderDialog::OnCheckFilterSymLinks() {
   UpdateData();
-  mp_ceFolder->GetFilters()->GetFlags()->SetFlag(enFILTERS_SYMLINK, m_boolFilterSymLinks);
-  mp_ceFolder->Calculate();
-  m_ctrlFolderList.RedrawItems(0, 1);
+  folder_->GetFilters()->GetFlags()->SetFlag(enFILTERS_SYMLINK, filter_sym_links_);
+  folder_->Calculate();
+  folder_list_.RedrawItems(0, 1);
 }
 
 void FolderDialog::OnCheckFilterHiddenFiles() {
   UpdateData();
-  mp_ceFolder->GetFilters()->GetFlags()->SetFlag(enFILTERS_HIDDEN, m_boolFilterHidden);
-  mp_ceFolder->Calculate();
-  m_ctrlFolderList.RedrawItems(0, 1);
+  folder_->GetFilters()->GetFlags()->SetFlag(enFILTERS_HIDDEN, filter_hidden_);
+  folder_->Calculate();
+  folder_list_.RedrawItems(0, 1);
 }
 
 void FolderDialog::OnCheckFilterSystemFiles() {
   UpdateData();
-  mp_ceFolder->GetFilters()->GetFlags()->SetFlag(enFILTERS_SYSTEM, m_boolFilterSystem);
-  mp_ceFolder->Calculate();
-  m_ctrlFolderList.RedrawItems(0, 1);
+  folder_->GetFilters()->GetFlags()->SetFlag(enFILTERS_SYSTEM, filter_system_);
+  folder_->Calculate();
+  folder_list_.RedrawItems(0, 1);
 }

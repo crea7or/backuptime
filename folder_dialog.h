@@ -14,27 +14,27 @@ class FolderDialog : public CEResizeDialog {
 
  public:
 
-  FolderDialog(LPFOLDER lp_ceFolder, CWnd* pParent = NULL);  // standard constructor
+  FolderDialog(FilesFolderPointer folder, CWnd* parent_window = NULL);  // standard constructor
 
   // Dialog Data
   //{{AFX_DATA(CEFolderDlg)
   enum { IDD = IDD_09_FOLDER };
 
-  CButtonST m_ctrlButtonHelp09;
-  CComboBox m_mfcComboCtrl;
-  CEListCtrl m_ctrlFolderList;
-  CEListCtrl m_ctrlFiltersList;
-  BOOL m_boolContentOnly;
-  BOOL m_boolSubFolders;
-  BOOL m_boolFilterSymLinks;
-  BOOL m_boolFilterFolders;
-  BOOL m_boolFilterHidden;
-  BOOL m_boolFilterSystem;
+  CButtonST button_help09_;
+  CComboBox combo_ctrl_;
+  CEListCtrl folder_list_;
+  CEListCtrl filters_list_;
+  BOOL content_only_;
+  BOOL sub_folders_;
+  BOOL filter_sym_links_;
+  BOOL filter_folders_;
+  BOOL filter_hidden_;
+  BOOL filter_system_;
   //}}AFX_DATA
 
-  LPFOLDER mp_ceFolder;
+  FilesFolderPointer folder_;
   void ChangeFiltersSelection();
-  void ReCalculateLayout();
+  void ReCalculateLayout() override;
 
   // Overrides
   // ClassWizard generated virtual function overrides
@@ -42,15 +42,15 @@ class FolderDialog : public CEResizeDialog {
 
  protected:
 
-  virtual void DoDataExchange(CDataExchange* pDX);  // DDX/DDV support
-                                                    //}}AFX_VIRTUAL
+  void DoDataExchange(CDataExchange* data_exchange) override;  // DDX/DDV support
+                                                               //}}AFX_VIRTUAL
 
   // Implementation
 
  protected:
 
 
-  FoldersContainer m_ceFolders;
+  FoldersContainer folders_;
   FilesFolder* original_;
   std::unique_ptr<FilesFolder> working_;
 
@@ -59,15 +59,15 @@ class FolderDialog : public CEResizeDialog {
   afx_msg void Add();
   afx_msg void Edit();
   afx_msg void Delete();
-  virtual BOOL OnInitDialog();
-  afx_msg void OnDblClickListFilters(NMHDR* pNMHDR, LRESULT* pResult);
+  BOOL OnInitDialog() override;
+  afx_msg void OnDblClickListFilters(NMHDR* notification, LRESULT* result);
   afx_msg void OnSelChangeFilterMode();
-  virtual void OnOK();
-  afx_msg void OnButtonHelp();
+  void OnOK() override;
+  afx_msg void OnButtonHelp() override;
   afx_msg void OnCheckOnlyContent();
   afx_msg void OnCheckSubfolders();
-  afx_msg void OnItemchangedListFilters(NMHDR* pNMHDR, LRESULT* pResult);
-  afx_msg void OnDblclkListFolder(NMHDR* pNMHDR, LRESULT* pResult);
+  afx_msg void OnItemchangedListFilters(NMHDR* notification, LRESULT* result);
+  afx_msg void OnDblclkListFolder(NMHDR* notification, LRESULT* result);
   afx_msg void OnCheckFilterFolderNames();
   afx_msg void OnCheckFilterHiddenFiles();
   afx_msg void OnCheckFilterSystemFiles();

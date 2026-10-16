@@ -7,16 +7,16 @@ class ActionPlaySound : public Action {
  public:
 
   ActionPlaySound();
-  virtual ~ActionPlaySound();
+  ~ActionPlaySound() override;
 
-  LPENTRY GetNewCopy();
+  EntryPointer GetNewCopy() override;
 
-  virtual BOOL StartAction(const Job*);
-  virtual BOOL Edit(DWORD);
+  BOOL StartAction(const Job*) override;
+  BOOL Edit(DWORD) override;
 
  protected:
 
   virtual BOOL PlayFile(LPCWSTR path, DWORD flags);
 };
 
-typedef ActionPlaySound* LPACTIONPLAYSOUND;
+using ActionPlaySoundPointer = ActionPlaySound*;

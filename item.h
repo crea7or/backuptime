@@ -7,17 +7,17 @@ class ItemRoot;
 #include "7zip/CE7Zip.h"
 #include "engine/transfer.h"
 
-enum TYPE_ITEM { TYPE_ITEM_NULL = 0, TYPE_ITEM_FILE = 1, TYPE_ITEM_FOLDER = 2, TYPE_ITEM_ROOT = 3 };
+enum ItemType { TYPE_ITEM_NULL = 0, TYPE_ITEM_FILE = 1, TYPE_ITEM_FOLDER = 2, TYPE_ITEM_ROOT = 3 };
 
 class Item {
  public:
 
   enum COPY_FLAGS { CCF_ONLY_NEW = 0x0001, CCF_IF_SIZE = 0x0002 };
 
-  Item(ItemFolder* lp_ceParentItemFolder = NULL);
+  Item(ItemFolder* parent_item_folder = NULL);
   virtual ~Item();
 
-  void SetFindData(WIN32_FIND_DATA* lp_stFindFileData);
+  void SetFindData(WIN32_FIND_DATA* find_file_data);
   bool CaptureSnapshot(const WIN32_FIND_DATA& expected);
 
   const BY_HANDLE_FILE_INFORMATION* GetSnapshot() const {
@@ -31,58 +31,58 @@ class Item {
   virtual void SetSize(DWORD64){};
 
   LPCWSTR GetName() {
-    return m_csName.c_str();
+    return name_.c_str();
   };
 
-  void SetName(LPCWSTR lp_strName) {
-    m_csName = lp_strName;
+  void SetName(LPCWSTR name) {
+    name_ = name;
   };
 
   LPCWSTR GetPath() {
-    return m_csPath.c_str();
+    return path_.c_str();
   };
 
-  void SetPath(LPCWSTR lp_strPath) {
-    m_csPath = lp_strPath;
+  void SetPath(LPCWSTR path) {
+    path_ = path;
   };
 
   DWORD GetAttributes() {
-    return m_dwordAttributes;
+    return attributes_;
   };
 
-  void SetAttributes(DWORD l_dwordAttributes) {
-    m_dwordAttributes = l_dwordAttributes;
+  void SetAttributes(DWORD attributes) {
+    attributes_ = attributes;
   };
 
   FILETIME GetLastWriteTime() {
-    return m_ftLastWriteTime;
+    return last_write_time_;
   };
 
-  void SetLastWriteTime(FILETIME l_ftLastWriteTime) {
-    m_ftLastWriteTime = l_ftLastWriteTime;
+  void SetLastWriteTime(FILETIME last_write_time) {
+    last_write_time_ = last_write_time;
   };
 
   ItemFolder* GetParentFolder() {
-    return mp_ceParentItemFolder;
+    return parent_item_folder_;
   };
 
-  void SetParentFolder(ItemFolder* lp_ceParentItemFolder) {
-    mp_ceParentItemFolder = lp_ceParentItemFolder;
+  void SetParentFolder(ItemFolder* parent_item_folder) {
+    parent_item_folder_ = parent_item_folder;
   };
 
-  TYPE_ITEM GetType() {
-    return m_enType;
+  ItemType GetType() {
+    return type_;
   };
 
-  virtual void GetMostHighSize(DWORD64* lp_dword64size) {
-    if (GetSize() > *lp_dword64size) {
-      *lp_dword64size = GetSize();
+  virtual void GetMostHighSize(DWORD64* size_output) {
+    if (GetSize() > *size_output) {
+      *size_output = GetSize();
     }
   }
 
-  void GetPath(std::wstring* lp_csString);
-  void GetPathByRoot(std::wstring* lp_csString, ItemRoot* itemRootPtr);
-  void GetRelativePath(std::wstring* lp_csString);
+  void GetPath(std::wstring* text_output);
+  void GetPathByRoot(std::wstring* text_output, ItemRoot* item_root);
+  void GetRelativePath(std::wstring* text_output);
 
   template <class Text>
   void GetPath(Text* text) {
@@ -105,22 +105,22 @@ class Item {
     *text = path.c_str();
   }
 
-  virtual BOOL ActionZip(const LP7ZIP lp_ce7ZipFile, backup::engine::Transfer* lp_ceAction) = 0;
-  virtual BOOL ActionCopy(ItemRoot* itemRootPtr, backup::engine::Transfer* lp_ceAction) = 0;
+  virtual BOOL ActionZip(const ArchivePointer archive, backup::engine::Transfer* action) = 0;
+  virtual BOOL ActionCopy(ItemRoot* item_root, backup::engine::Transfer* action) = 0;
   virtual BOOL RemoveLocaly(BOOL, backup::engine::Transfer*) = 0;
 
   BOOL IsAccessible();
 
  protected:
 
-  ItemFolder* mp_ceParentItemFolder;
-  FILETIME m_ftLastWriteTime;
-  DWORD m_dwordAttributes;
-  std::wstring m_csName;
-  std::wstring m_csPath;
-  TYPE_ITEM m_enType;
+  ItemFolder* parent_item_folder_;
+  FILETIME last_write_time_;
+  DWORD attributes_;
+  std::wstring name_;
+  std::wstring path_;
+  ItemType type_;
   BY_HANDLE_FILE_INFORMATION snapshot_ = {};
   bool snapshot_valid_ = false;
 };
 
-typedef Item* LPITEM;
+using ItemPointer = Item*;

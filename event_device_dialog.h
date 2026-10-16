@@ -11,17 +11,17 @@ class EventDeviceDialog : public CEDialog {
 
  public:
 
-  EventDeviceDialog(LPEVENTDEVICE, CWnd* pParent = NULL);  // standard constructor
+  EventDeviceDialog(EventDevicePointer, CWnd* parent_window = NULL);  // standard constructor
 
   // Dialog Data
   //{{AFX_DATA(EventDeviceDialog)
   enum { IDD = IDD_20_EVENT_DEVICE };
 
-  CButtonST helpButton;
-  CEdit nameFilterControl;
-  CString eventAlias;
-  CString eventDescription;
-  CString deviceNameMask;
+  CButtonST help_button_;
+  CEdit name_filter_control_;
+  CString event_alias_;
+  CString event_description_;
+  CString device_name_mask_;
   //}}AFX_DATA
 
 
@@ -31,27 +31,27 @@ class EventDeviceDialog : public CEDialog {
 
  protected:
 
-  virtual void DoDataExchange(CDataExchange* pDX);  // DDX/DDV support
-                                                    //}}AFX_VIRTUAL
+  void DoDataExchange(CDataExchange* data_exchange) override;  // DDX/DDV support
+                                                               //}}AFX_VIRTUAL
 
   // Implementation
 
  protected:
 
-  BOOL checkNameMask;
-  BOOL checkDeviceConnected;
-  BOOL checkDeviceDisconnected;
+  BOOL check_name_mask_;
+  BOOL check_device_connected_;
+  BOOL check_device_disconnected_;
 
-  LPEVENTDEVICE eventPtr;
-  CString oldAlias;
+  EventDevicePointer event_;
+  CString old_alias_;
 
   // Generated message map functions
   //{{AFX_MSG(EventDeviceDialog)
-  virtual BOOL OnInitDialog();
-  virtual void OnCancel();
-  virtual void OnOK();
+  BOOL OnInitDialog() override;
+  void OnCancel() override;
+  void OnOK() override;
   afx_msg void OnCheckNameFilter();
-  afx_msg void OnButtonHelp();
+  afx_msg void OnButtonHelp() override;
   //}}AFX_MSG
   DECLARE_MESSAGE_MAP()
 };

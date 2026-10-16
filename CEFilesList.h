@@ -8,15 +8,15 @@ class CEFilesList {
   CEFilesList();
   virtual ~CEFilesList();
 
-  BOOL AddFile(LPITEMFILE lp_ceItem, LPCTSTR lp_strToFileName) = 0;
+  BOOL AddFile(ItemFilePointer lp_ceItem, LPCTSTR lp_strToFileName) = 0;
 
-  void SetRootItem(LPITEMROOT lp_ceRoot) {
+  void SetRootItem(ItemRootPointer lp_ceRoot) {
     mp_ceRootItem = lp_ceRoot;
   }
 
  protected:
 
-  LPITEMROOT mp_ceRootItem;
+  ItemRootPointer mp_ceRootItem;
 };
 
 typedef CEFilesList* LPFILESLIST;

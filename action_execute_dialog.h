@@ -9,14 +9,14 @@ class ActionExecuteDialog : public ActionDialog {
 
  public:
 
-  ActionExecuteDialog(LPACTIONEXECUTE lp_ceAction, CWnd* pParent = NULL);  // standard constructor
+  ActionExecuteDialog(ActionExecutePointer action, CWnd* parent_window = NULL);  // standard constructor
 
   // Dialog Data
   //{{AFX_DATA(ActionExecuteDialog)
   enum { IDD = IDD_14_ACTION_EXECUTE };
 
-  CButtonST m_ctrlButtonHelp14;
-  CString m_csArguments;
+  CButtonST button_help14_;
+  CString arguments_;
   //}}AFX_DATA
 
 
@@ -26,21 +26,21 @@ class ActionExecuteDialog : public ActionDialog {
 
  protected:
 
-  virtual void DoDataExchange(CDataExchange* pDX);  // DDX/DDV support
-                                                    //}}AFX_VIRTUAL
+  void DoDataExchange(CDataExchange* data_exchange) override;  // DDX/DDV support
+                                                               //}}AFX_VIRTUAL
 
   // Implementation
 
  protected:
 
-  LPACTIONEXECUTE mp_ceAction;
+  ActionExecutePointer action_;
 
   // Generated message map functions
   //{{AFX_MSG(ActionExecuteDialog)
-  virtual void OnOK();
+  void OnOK() override;
   afx_msg void Browse();
-  virtual BOOL OnInitDialog();
-  afx_msg void OnButtonHelp();
+  BOOL OnInitDialog() override;
+  afx_msg void OnButtonHelp() override;
   //}}AFX_MSG
   DECLARE_MESSAGE_MAP()
 };

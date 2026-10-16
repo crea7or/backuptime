@@ -28,9 +28,9 @@ class CEMailSlotMessage {
   void AllocateBuffer(const DWORD l_dwordSize);
   void FreeBuffer();
 
-  //	BOOL TextLineToBuffer( LPSTRING lp_csString, LPBYTE lp_byteBuffrer, DWORD l_dwordBufferLength, DWORD& l_dwordNumber );
+  //	BOOL TextLineToBuffer( StringPointer lp_csString, LPBYTE lp_byteBuffrer, DWORD l_dwordBufferLength, DWORD& l_dwordNumber );
   BOOL TextLineToBuffer(LPSTR lp_strString, LPBYTE lp_byteBuffrer, DWORD l_dwordBufferLength, DWORD& l_dwordNumber);
-  BOOL BufferToTextLine(LPSTRING lp_csString, LPBYTE lp_byteBuffrer, DWORD l_dwordBufferLength, DWORD& l_dwordNumber);
+  BOOL BufferToTextLine(StringPointer lp_csString, LPBYTE lp_byteBuffrer, DWORD l_dwordBufferLength, DWORD& l_dwordNumber);
 
   CString m_csMessage;
   CString m_csFrom;

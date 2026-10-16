@@ -47,7 +47,7 @@ class ValidationMessages {
     return current;
   }
 
-  std::vector<std::wstring> texts;
+  std::vector<std::wstring> texts_;
 };
 
 inline std::wstring UniqueToken() {

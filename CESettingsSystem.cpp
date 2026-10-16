@@ -13,47 +13,47 @@ static char THIS_FILE[] = __FILE__;
 #endif
 
 CESettingsSystem::CESettingsSystem() : CESettings(_T( "System Settings" )) {
-  m_dwordBuild = AfxGetApp()->GetProfileInt(m_csSection, _T( "m_dwordBuild" ), BUILDCOUNT_NUM);
+  build_ = AfxGetApp()->GetProfileInt(section_, _T( "m_dwordBuild" ), BUILDCOUNT_NUM);
 // should be read at creation
 #ifndef _DEBUG
-  m_dwordAppBuild = BUILDCOUNT_NUM;
+  app_build_ = BUILDCOUNT_NUM;
 #else
-  m_dwordAppBuild = 45660;
+  app_build_ = 45660;
 #endif
 }
 
 CESettingsSystem::~CESettingsSystem() {
 #ifndef _DEBUG
-  AfxGetApp()->WriteProfileInt(m_csSection, _T( "m_dwordBuild" ), BUILDCOUNT_NUM);
+  AfxGetApp()->WriteProfileInt(section_, _T( "m_dwordBuild" ), BUILDCOUNT_NUM);
 #endif
 }
 
 BOOL CESettingsSystem::SaveSettings() {
   BOOL result = TRUE;
-  result = AfxGetApp()->WriteProfileInt(m_csSection, _T( "checkFoldersSize" ), checkFoldersSize) && result;
-  result = AfxGetApp()->WriteProfileInt(m_csSection, _T( "entriesInLog" ), entriesInLog) && result;
-  result = AfxGetApp()->WriteProfileInt(m_csSection, _T( "beepOnErrors" ), beepOnErrors) && result;
-  result = AfxGetApp()->WriteProfileInt(m_csSection, _T( "beepOnSpeaker" ), beepOnSpeaker) && result;
-  result = AfxGetApp()->WriteProfileString(m_csSection, _T( "m_csUpdateSavePath" ), m_csUpdateSavePath) && result;
-  result = AfxGetApp()->WriteProfileInt(m_csSection, _T( "m_dwordCheckedTime" ), m_dwordCheckedTime) && result;
-  result = AfxGetApp()->WriteProfileInt(m_csSection, _T( "m_dwordCheckedBuild" ), m_dwordCheckedBuild) && result;
-  result = AfxGetApp()->WriteProfileInt(m_csSection, _T( "includeCopiedFilesInLog" ), includeCopiedFilesInLog) && result;
+  result = AfxGetApp()->WriteProfileInt(section_, _T( "checkFoldersSize" ), check_folders_size_) && result;
+  result = AfxGetApp()->WriteProfileInt(section_, _T( "entriesInLog" ), entries_in_log_) && result;
+  result = AfxGetApp()->WriteProfileInt(section_, _T( "beepOnErrors" ), beep_on_errors_) && result;
+  result = AfxGetApp()->WriteProfileInt(section_, _T( "beepOnSpeaker" ), beep_on_speaker_) && result;
+  result = AfxGetApp()->WriteProfileString(section_, _T( "m_csUpdateSavePath" ), update_save_path_) && result;
+  result = AfxGetApp()->WriteProfileInt(section_, _T( "m_dwordCheckedTime" ), checked_time_) && result;
+  result = AfxGetApp()->WriteProfileInt(section_, _T( "m_dwordCheckedBuild" ), checked_build_) && result;
+  result = AfxGetApp()->WriteProfileInt(section_, _T( "includeCopiedFilesInLog" ), include_copied_files_in_log_) && result;
 
   return result;
 }
 
 BOOL CESettingsSystem::LoadSettings() {
-  checkFoldersSize = AfxGetApp()->GetProfileInt(m_csSection, _T( "checkFoldersSize" ), FALSE);
-  entriesInLog = AfxGetApp()->GetProfileInt(m_csSection, _T( "entriesInLog" ), 2048);
-  if (entriesInLog > 1048900) {
-    entriesInLog = 1048900;
+  check_folders_size_ = AfxGetApp()->GetProfileInt(section_, _T( "checkFoldersSize" ), FALSE);
+  entries_in_log_ = AfxGetApp()->GetProfileInt(section_, _T( "entriesInLog" ), 2048);
+  if (entries_in_log_ > 1048900) {
+    entries_in_log_ = 1048900;
   }
-  beepOnErrors = AfxGetApp()->GetProfileInt(m_csSection, _T( "beepOnErrors" ), TRUE);
-  beepOnSpeaker = AfxGetApp()->GetProfileInt(m_csSection, _T( "beepOnSpeaker" ), FALSE);
-  m_csUpdateSavePath = AfxGetApp()->GetProfileString(m_csSection, _T( "m_csUpdateSavePath" ), _T( "" ));
-  m_dwordCheckedTime = AfxGetApp()->GetProfileInt(m_csSection, _T( "m_dwordCheckedTime" ), 0);
-  m_dwordCheckedBuild = AfxGetApp()->GetProfileInt(m_csSection, _T( "m_dwordCheckedBuild" ), 0);
-  includeCopiedFilesInLog = AfxGetApp()->GetProfileInt(m_csSection, _T( "includeCopiedFilesInLog" ), FALSE);
+  beep_on_errors_ = AfxGetApp()->GetProfileInt(section_, _T( "beepOnErrors" ), TRUE);
+  beep_on_speaker_ = AfxGetApp()->GetProfileInt(section_, _T( "beepOnSpeaker" ), FALSE);
+  update_save_path_ = AfxGetApp()->GetProfileString(section_, _T( "m_csUpdateSavePath" ), _T( "" ));
+  checked_time_ = AfxGetApp()->GetProfileInt(section_, _T( "m_dwordCheckedTime" ), 0);
+  checked_build_ = AfxGetApp()->GetProfileInt(section_, _T( "m_dwordCheckedBuild" ), 0);
+  include_copied_files_in_log_ = AfxGetApp()->GetProfileInt(section_, _T( "includeCopiedFilesInLog" ), FALSE);
 
   return TRUE;
 }

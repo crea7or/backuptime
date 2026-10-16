@@ -4,7 +4,7 @@
 #include "picojson_utils.h"
 #include "ui/entry_state.h"
 
-enum TYPE_ENTRY {
+enum EntryType {
   TYPE_NULL = 0x00,
   TYPE_EVENT_TIME = 0x01,  // each event hold two numbers
   // 0x02
@@ -32,7 +32,7 @@ enum TYPE_ENTRY {
 
 };
 
-enum ENTRY_FIELDS : DWORD {
+enum EntryFields : DWORD {
   FIELD_NONE = 0,
   FIELD_ALIAS = 1 << 0,
   FIELD_INFO = 1 << 1,
@@ -45,7 +45,7 @@ enum ENTRY_FIELDS : DWORD {
 class Entry {
  public:
 
-  Entry(TYPE_ENTRY entryType = TYPE_NULL);
+  Entry(EntryType entry_type = TYPE_NULL);
   virtual ~Entry();
 
   // Copy constructor
@@ -53,7 +53,7 @@ class Entry {
   Entry(const Entry& entry);
 
   // Getting display information for CListCtrl
-  virtual BOOL GetListDispInfo(LVITEM* listItemPtr) = 0;
+  virtual BOOL GetListDispInfo(LVITEM* list_item) = 0;
   virtual int GetImage() = 0;
 
   // Getting new object
@@ -62,9 +62,9 @@ class Entry {
   virtual BOOL Edit(DWORD = 0) = 0;
 
   int GetListItem();
-  void SetListItem(const int l_intListItem);
+  void SetListItem(const int list_item);
   // Editor-only origin, never persisted as part of legacy action JSON.
-  std::string service_action_id;
+  std::string service_action_id_;
   BOOL CompareAlias(LPCWSTR);
   virtual LPCWSTR GetAlias();
   void SetAlias(LPCWSTR);
@@ -74,32 +74,32 @@ class Entry {
   void SetInfo(LPCWSTR);
   LPCWSTR GetItemName();
 
-  TYPE_ENTRY GetType();
+  EntryType GetType();
 
   BOOL IsReadOnly();
-  void SetReadOnly(const BOOL l_boolReadOnly);
+  void SetReadOnly(const BOOL read_only);
 
-  void SetActive(const BOOL l_boolActive);
+  void SetActive(const BOOL active);
   BOOL IsActive();
 
-  static BOOL IsValid(Entry* entryPtr);
+  static BOOL IsValid(Entry* entry);
 
-  virtual bool Save(picojson::object& entryObject);
-  virtual bool Save(picojson::object& entryObject, const ENTRY_FIELDS fileds);
-  virtual bool Load(picojson::object& entryObject);
+  virtual bool Save(picojson::object& entry_object);
+  virtual bool Save(picojson::object& entry_object, const EntryFields fields);
+  virtual bool Load(picojson::object& entry_object);
 
  protected:
 
-  TYPE_ENTRY type;
-  BOOL readOnly;
-  BOOL active;
+  EntryType type_;
+  BOOL read_only_;
+  BOOL active_;
 
-  CString alias;
-  CString info;
-  CString itemName;
-  CString description;
+  CString alias_;
+  CString info_;
+  CString item_name_;
+  CString description_;
 
   backup::ui::EntryState ui_state_;
 };
 
-typedef Entry* LPENTRY;
+using EntryPointer = Entry*;

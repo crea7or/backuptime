@@ -39,19 +39,19 @@ class ExecutionTransfer : public Transfer {
   }
 
   void CountFileCopied() override {
-    ++copied;
+    ++copied_;
   }
 
   void CountFileNotCopied() override {
-    ++failed;
+    ++failed_;
   }
 
   void AddCopiedSize(DWORD64 bytes) override {
-    copied_bytes += bytes;
+    copied_bytes_ += bytes;
   }
 
   TransferStatistics Statistics() const override {
-    return {copied, failed, copied_bytes};
+    return {copied_, failed_, copied_bytes_};
   }
 
   void OnFileCheckpoint(file_ops::Checkpoint point, const std::wstring& path) override {
@@ -72,7 +72,7 @@ class ExecutionTransfer : public Transfer {
     SetLastError(error);
   }
 
-  uint64_t copied = 0, failed = 0, copied_bytes = 0;
+  uint64_t copied_ = 0, failed_ = 0, copied_bytes_ = 0;
 
  private:
 
@@ -98,14 +98,14 @@ class ResolvingFolders {
         return file_ops::Fail(L"resolve_folder", path, ERROR_INVALID_NAME);
       // Owner workers must never interpret a persisted path against the broker's
       // working directory or an inherited per-drive current directory.
-      owned.emplace_back(new ResolvedFolder(value, std::move(absolute)));
-      folders.push_back(owned.back().get());
+      owned_.emplace_back(new ResolvedFolder(value, std::move(absolute)));
+      folders_.push_back(owned_.back().get());
     }
     return true;
   }
 
-  std::vector<std::unique_ptr<ResolvedFolder>> owned;
-  Folders folders;
+  std::vector<std::unique_ptr<ResolvedFolder>> owned_;
+  Folders folders_;
 };
 }  // namespace
 
@@ -144,11 +144,11 @@ bool ExecuteFile(const domain::Definition& action,
   bool success = false;
   switch (action.kind()) {
     case domain::Kind::copy:
-      success = CopyFiles(&transfer, sources.folders, targets.folders);
+      success = CopyFiles(&transfer, sources.folders_, targets.folders_);
       break;
     case domain::Kind::remove:
       success = DeleteFiles(&transfer,
-                            sources.folders,
+                            sources.folders_,
                             picojson::getBool(action.fields(), "delete_folders", false),
                             picojson::getBool(action.fields(), "delete_read_only", false));
       break;
@@ -159,21 +159,21 @@ bool ExecuteFile(const domain::Definition& action,
       // Host-generated names are a filename, not a way around destination guards.
       if (name.empty() || name == L"." || name == L".." || name.find_first_of(L"\\/:") != std::wstring::npos)
         return file_ops::Fail(L"archive_name", name, ERROR_INVALID_NAME);
-      success = ArchiveFiles(&transfer, sources.folders, targets.folders, name, [&runtime](CE7Zip* archive, LPCWSTR path) {
+      success = ArchiveFiles(&transfer, sources.folders_, targets.folders_, name, [&runtime](CE7Zip* archive, LPCWSTR path) {
         return runtime.WriteArchive(archive, path) ? TRUE : FALSE;
       });
       break;
     }
     case domain::Kind::sync: {
-      if (sources.folders.size() != 1 || targets.folders.size() != 1)
+      if (sources.folders_.size() != 1 || targets.folders_.size() != 1)
         return file_ops::Fail(L"sync_folders", L"", ERROR_INVALID_PARAMETER);
       std::wstring source, target;
       ScanStatistics local_statistics;
-      success = file_ops::OrdinaryPath(sources.folders[0]->Path(), &source) &&
-                file_ops::OrdinaryPath(targets.folders[0]->Path(), &target) &&
+      success = file_ops::OrdinaryPath(sources.folders_[0]->Path(), &source) &&
+                file_ops::OrdinaryPath(targets.folders_[0]->Path(), &target) &&
                 Synchronize(
                     &transfer,
-                    sources.folders[0],
+                    sources.folders_[0],
                     source,
                     target,
                     [&transfer](file_ops::Checkpoint point, const std::wstring& path) {

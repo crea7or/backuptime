@@ -10,14 +10,16 @@ class AddEntriesDialog : public CEResizeDialog {
 
  public:
 
-  AddEntriesDialog(LPABSTRACTCONTAINER lp_ceSource, LPABSTRACTCONTAINER lp_ceDestination, CWnd* pParent = NULL);  // standard constructor
+  AddEntriesDialog(AbstractContainerPointer source,
+                   AbstractContainerPointer destination,
+                   CWnd* parent_window = NULL);  // standard constructor
 
   // Dialog Data
   //{{AFX_DATA(CEAddEntrysDlg)
   enum { IDD = IDD_08_ADD_ENTRIES };
 
-  CButtonST m_ctrlButtonHelp08;
-  CEListCtrl m_mfcListCtrl;
+  CButtonST button_help08_;
+  CEListCtrl list_ctrl_;
   //}}AFX_DATA
 
 
@@ -27,36 +29,36 @@ class AddEntriesDialog : public CEResizeDialog {
 
  protected:
 
-  virtual void DoDataExchange(CDataExchange* pDX);  // DDX/DDV support
-                                                    //}}AFX_VIRTUAL
+  void DoDataExchange(CDataExchange* data_exchange) override;  // DDX/DDV support
+                                                               //}}AFX_VIRTUAL
 
  public:
 
-  LPENTRY GetAddedAction() {
-    return mp_ceAddedAction;
+  EntryPointer GetAddedAction() {
+    return added_action_;
   }
 
   // Implementation
 
  protected:
 
-  virtual void ReCalculateLayout();
+  void ReCalculateLayout() override;
 
-  BOOL CopyItem(int l_intItem);
-  int m_intAdded;
-  int m_intDublicated;
-  LPENTRY mp_ceAddedAction;
+  BOOL CopyItem(int item_index);
+  int added_;
+  int duplicate_count_;
+  EntryPointer added_action_;
 
-  LPABSTRACTCONTAINER mp_ceSource;
-  LPABSTRACTCONTAINER mp_ceDestination;
+  AbstractContainerPointer source_;
+  AbstractContainerPointer destination_;
 
   // Generated message map functions
   //{{AFX_MSG(CEAddEntrysDlg)
-  virtual void OnOK();
-  virtual BOOL OnInitDialog();
+  void OnOK() override;
+  BOOL OnInitDialog() override;
   afx_msg void NewEntry();
-  afx_msg void OnDblClickList(NMHDR* pNMHDR, LRESULT* pResult);
-  afx_msg void OnButtonHelp();
+  afx_msg void OnDblClickList(NMHDR* notification, LRESULT* result);
+  afx_msg void OnButtonHelp() override;
   //}}AFX_MSG
   DECLARE_MESSAGE_MAP()
 };

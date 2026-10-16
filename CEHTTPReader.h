@@ -11,8 +11,8 @@ class CEHTTPReader {
   CEHTTPReader();
   virtual ~CEHTTPReader();
 
-  DWORD GetInternetFileIntoMemory(LPCWSTR lp_strUrl);
-  DWORD SaveInternetFileToDisk(LPCWSTR lp_strUrl, LPCWSTR lp_strPath);
+  DWORD GetInternetFileIntoMemory(LPCWSTR url);
+  DWORD SaveInternetFileToDisk(LPCWSTR url, LPCWSTR path);
 
   using ChunkReader = std::function<BOOL(LPBYTE, DWORD, LPDWORD)>;
   DWORD ReadResponse(const ChunkReader& reader);
@@ -26,20 +26,20 @@ class CEHTTPReader {
     cancelled_ = cancelled;
   }
 
-  void SetUserAgent(LPCWSTR lp_strAgent) {
-    m_csUserAgent = lp_strAgent;
+  void SetUserAgent(LPCWSTR agent) {
+    user_agent_ = agent;
   }
 
   LPCWSTR GetUserAgent() {
-    return m_csUserAgent;
+    return user_agent_;
   }
 
   void FreeBuffer() {
     buffer_.clear();
   }
 
-  void AllocateBuffer(DWORD l_dwordSize) {
-    buffer_.assign(static_cast<size_t>(l_dwordSize) + 1, BYTE(0));
+  void AllocateBuffer(DWORD size) {
+    buffer_.assign(static_cast<size_t>(size) + 1, BYTE(0));
   }
 
   LPBYTE GetBuffer() {
@@ -53,7 +53,7 @@ class CEHTTPReader {
  protected:
 
   std::vector<BYTE> buffer_;
-  CString m_csUserAgent;
+  CString user_agent_;
   bool read_succeeded_ = false;
   std::function<bool()> cancelled_;
 
@@ -62,4 +62,4 @@ class CEHTTPReader {
   }
 };
 
-typedef CEHTTPReader* LPHTTPREADER;
+using CEHTTPReaderPointer = CEHTTPReader*;

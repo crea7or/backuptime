@@ -12,87 +12,87 @@ FoldersContainer::FoldersContainer() {
 FoldersContainer::~FoldersContainer() {
 }
 
-LPENTRY FoldersContainer::GetNew(const TYPE_ENTRY entryType) {
-  LPENTRY entryPtr = NULL;
-  switch (entryType) {
+EntryPointer FoldersContainer::GetNew(const EntryType entry_type) {
+  EntryPointer entry = NULL;
+  switch (entry_type) {
     case TYPE_FOLDER:
-      entryPtr = new FilesFolder;
+      entry = new FilesFolder;
       break;
     case TYPE_FOLDER_DYNAMIC:
-      entryPtr = new FolderDynamic;
+      entry = new FolderDynamic;
       break;
     case TYPE_FOLDER_CUSTOM:
-      entryPtr = new FolderCustom;
+      entry = new FolderCustom;
       break;
   }
-  return entryPtr;
+  return entry;
 }
 
-void FoldersContainer::SetEventData(const EVENT_RESULT& value) {
-  LPENTRY entryPtr;
-  LPFOLDERCUSTOM folderPtr;
-  entryPtr = GetFirstEntry();
-  while (entryPtr != NULL) {
-    folderPtr = dynamic_cast<LPFOLDERCUSTOM>(entryPtr);
-    if (folderPtr != NULL) {
-      folderPtr->SetEventData(value);
+void FoldersContainer::SetEventData(const EventResult& value) {
+  EntryPointer entry;
+  FolderCustomPointer folder;
+  entry = GetFirstEntry();
+  while (entry != NULL) {
+    folder = dynamic_cast<FolderCustomPointer>(entry);
+    if (folder != NULL) {
+      folder->SetEventData(value);
     }
-    entryPtr = GetNextEntry();
+    entry = GetNextEntry();
   }
 }
 
-void FoldersContainer::ContextMenu(const LPELISTCTRL listCtrlPtr, CWnd* mfcWndPtr) {
-  LPFOLDER lp_ceFolder = dynamic_cast<LPFOLDER>(GetEntryFromList(listCtrlPtr));
-  CMenu mfcMenu;
-  mfcMenu.CreatePopupMenu();
-  POINT l_stPoint;
-  RECT l_stRect;
-  GetCursorPos(&l_stPoint);
-  if (lp_ceFolder != NULL) {
-    l_stPoint.y = 0;
-    listCtrlPtr->GetWindowRect(&l_stRect);
-    l_stPoint.y = l_stRect.top;
-    listCtrlPtr->GetItemRect(lp_ceFolder->GetListItem(), &l_stRect, LVIR_LABEL);
-    l_stPoint.y += l_stRect.bottom + 1;
+void FoldersContainer::ContextMenu(const CEListCtrlPointer list_ctrl, CWnd* mfc_wnd) {
+  FilesFolderPointer folder = dynamic_cast<FilesFolderPointer>(GetEntryFromList(list_ctrl));
+  CMenu mfc_menu;
+  mfc_menu.CreatePopupMenu();
+  POINT point;
+  RECT rect;
+  GetCursorPos(&point);
+  if (folder != NULL) {
+    point.y = 0;
+    list_ctrl->GetWindowRect(&rect);
+    point.y = rect.top;
+    list_ctrl->GetItemRect(folder->GetListItem(), &rect, LVIR_LABEL);
+    point.y += rect.bottom + 1;
   }
 
-  if (Core()->GetLanguage()->GetMenu(0xF3, &mfcMenu)) {
-    CString l_csText;
-    if (lp_ceFolder == NULL) {
-      mfcMenu.EnableMenuItem(ID_FOLDER_COPY, MF_GRAYED);
-      mfcMenu.EnableMenuItem(ID_FOLDER_EDIT, MF_GRAYED);
-      mfcMenu.EnableMenuItem(ID_FOLDER_EDIT_SPECIFIC, MF_GRAYED);
-      mfcMenu.EnableMenuItem(ID_FOLDER_DELETE, MF_GRAYED);
+  if (Core()->GetLanguage()->GetMenu(LNG_GROUP_FOLDER_MENU, &mfc_menu)) {
+    CString text;
+    if (folder == NULL) {
+      mfc_menu.EnableMenuItem(ID_FOLDER_COPY, MF_GRAYED);
+      mfc_menu.EnableMenuItem(ID_FOLDER_EDIT, MF_GRAYED);
+      mfc_menu.EnableMenuItem(ID_FOLDER_EDIT_SPECIFIC, MF_GRAYED);
+      mfc_menu.EnableMenuItem(ID_FOLDER_DELETE, MF_GRAYED);
     } else {
-      if (lp_ceFolder->GetType() == TYPE_FOLDER) {
-        mfcMenu.EnableMenuItem(ID_FOLDER_EDIT_SPECIFIC, MF_GRAYED);
+      if (folder->GetType() == TYPE_FOLDER) {
+        mfc_menu.EnableMenuItem(ID_FOLDER_EDIT_SPECIFIC, MF_GRAYED);
       }
     }
-    mfcWndPtr->SetForegroundWindow();
-    int l_intSelected = TrackPopupMenuEx(
-        mfcMenu.GetSafeHmenu(), TPM_LEFTALIGN | TPM_TOPALIGN | TPM_RETURNCMD, l_stPoint.x, l_stPoint.y, mfcWndPtr->GetSafeHwnd(), NULL);
-    if (l_intSelected) {
-      switch (l_intSelected) {
+    mfc_wnd->SetForegroundWindow();
+    int selected = TrackPopupMenuEx(
+        mfc_menu.GetSafeHmenu(), TPM_LEFTALIGN | TPM_TOPALIGN | TPM_RETURNCMD, point.x, point.y, mfc_wnd->GetSafeHwnd(), NULL);
+    if (selected) {
+      switch (selected) {
         case ID_FOLDER_ADD:
-          AddNew(TYPE_FOLDER, 0, listCtrlPtr);
+          AddNew(TYPE_FOLDER, 0, list_ctrl);
           break;
         case ID_FOLDER_ADD_CUSTOM:
-          AddNew(TYPE_FOLDER_CUSTOM, 1, listCtrlPtr);
+          AddNew(TYPE_FOLDER_CUSTOM, 1, list_ctrl);
           break;
         case ID_FOLDER_ADD_DYNAMIC:
-          AddNew(TYPE_FOLDER_DYNAMIC, 1, listCtrlPtr);
+          AddNew(TYPE_FOLDER_DYNAMIC, 1, list_ctrl);
           break;
         case ID_FOLDER_COPY:
-          AddNewCopy(lp_ceFolder, listCtrlPtr);
+          AddNewCopy(folder, list_ctrl);
           break;
         case ID_FOLDER_EDIT:
-          EditEntry(listCtrlPtr, 0);
+          EditEntry(list_ctrl, 0);
           break;
         case ID_FOLDER_EDIT_SPECIFIC:
-          EditEntry(listCtrlPtr, 1);
+          EditEntry(list_ctrl, 1);
           break;
         case ID_FOLDER_DELETE:
-          DeleteEntryPlus(listCtrlPtr);
+          DeleteEntryPlus(list_ctrl);
           break;
       }
     }

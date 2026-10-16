@@ -10,85 +10,98 @@
 static char THIS_FILE[] = __FILE__;
 #endif
 
-#define THIS_WND 0x0C
 
-DWORD gControls00C[] = {0x0C00, IDC_0C_CHECK_STARTUP,
-                        0x0200, IDOK,
-                        0x0201, IDCANCEL,
-                        0x0C01, IDC_0C_CHECK_SYSTEM_TRAY,
-                        0x0C02, IDC_0C_CHECK_RUN_MINIMISED,
-                        0x0C03, IDC_0C_CHECK_ASK_FOR_EXIT,
-                        0x0C04, IDC_0C_CHECK_SHOW_GRID,
-                        0x0C05, IDC_0C_STATIC_LANGUAGE,
-                        0x0C06, IDC_0C_CHECK_FOLDERS_SIZE,
-                        0x0C07, IDC_0C_STATIC_LOG_SIZE,
-                        0x0C08, IDC_0C_BEEP_ON_ERROR,
-                        0x0C09, IDC_0C_BEEP_ON_SPEAKER,
-                        0x0C0B, IDC_0C_CHECK_UPDATES,
-                        0x0C0C, IDC_0C_CHECK_LOG_SUCCESS,
-                        0};
+DWORD g_controls00_c[] = {LNG_SETTINGS_START_AT_WINDOWS_STARTUP,
+                          IDC_0C_CHECK_STARTUP,
+                          LNG_COMMON_OK,
+                          IDOK,
+                          LNG_COMMON_CANCEL,
+                          IDCANCEL,
+                          LNG_SETTINGS_SHOW_PROGRAM_IN_THE_SYSTEM_TRAY_ONLY,
+                          IDC_0C_CHECK_SYSTEM_TRAY,
+                          LNG_SETTINGS_START_IN_MINIMIZED_WINDOW,
+                          IDC_0C_CHECK_RUN_MINIMISED,
+                          LNG_SETTINGS_ASK_FOR_CONFIRMATION_BEFORE_EXIT,
+                          IDC_0C_CHECK_ASK_FOR_EXIT,
+                          LNG_SETTINGS_SHOW_GRID_IN_THE_LISTS,
+                          IDC_0C_CHECK_SHOW_GRID,
+                          LNG_SETTINGS_INTERFACE_LANGUAGE,
+                          IDC_0C_STATIC_LANGUAGE,
+                          LNG_SETTINGS_CHECK_THE_FOLDERS_SIZE,
+                          IDC_0C_CHECK_FOLDERS_SIZE,
+                          LNG_SETTINGS_NUMBER_OF_MESSAGES_IN_THE_LOG,
+                          IDC_0C_STATIC_LOG_SIZE,
+                          LNG_SETTINGS_BEEP_ON_ERROR,
+                          IDC_0C_BEEP_ON_ERROR,
+                          LNG_SETTINGS_BEEP_VIA_PC_SPEAKER,
+                          IDC_0C_BEEP_ON_SPEAKER,
+                          LNG_SETTINGS_CHECK_FOR_UPDATES_EVERY_WEEK,
+                          IDC_0C_CHECK_UPDATES,
+                          LNG_SETTINGS_INCLUDE_SUCCESS_FILE_COPY_MESSAGES,
+                          IDC_0C_CHECK_LOG_SUCCESS,
+                          0};
 
-DWORD gToolTips00C[] = {0xA000, IDC_0C_BUTTON_HELP, 0};
+DWORD g_tool_tips00_c[] = {LNG_TOOLTIP_COMMON_HELP_BUTTON, IDC_0C_BUTTON_HELP, 0};
 
-CESettingsDlg::CESettingsDlg(CWnd* pParent /*=NULL*/) : CEDialog(CESettingsDlg::IDD, pParent) {
-  mp_dwordToolTips = gToolTips00C;
+CESettingsDlg::CESettingsDlg(CWnd* parent_window /*=NULL*/) : CEDialog(CESettingsDlg::IDD, parent_window) {
+  tool_tips_ = g_tool_tips00_c;
   //{{AFX_DATA_INIT(CESettingsDlg)
   //}}AFX_DATA_INIT
-  checkFoldersSize = Core()->GetSystemSet()->checkFoldersSize;
-  runMinimized = Core()->GetInterfaceSet()->runMinimized;
-  listCtrlGrid = Core()->GetInterfaceSet()->listCtrlGrid;
-  startAtBoot = Core()->GetInterfaceSet()->startAtBoot;
-  systemTrayIcon = Core()->GetInterfaceSet()->systemTrayIcon;
-  entriesInLog = Core()->GetSystemSet()->entriesInLog;
-  askBeforeExit = Core()->GetInterfaceSet()->askBeforeExit;
-  beepOnErrors = Core()->GetSystemSet()->beepOnErrors;
-  beepOnSpeaker = Core()->GetSystemSet()->beepOnSpeaker;
-  checkForUpdates = Core()->GetInterfaceSet()->checkForUpdates;
-  includeCopiedFilesInLog = Core()->GetSystemSet()->includeCopiedFilesInLog;
+  check_folders_size_ = Core()->GetSystemSet()->check_folders_size_;
+  run_minimized_ = Core()->GetInterfaceSet()->run_minimized_;
+  list_grid_ = Core()->GetInterfaceSet()->list_grid_;
+  start_at_boot_ = Core()->GetInterfaceSet()->start_at_boot_;
+  system_tray_icon_ = Core()->GetInterfaceSet()->system_tray_icon_;
+  entries_in_log_ = Core()->GetSystemSet()->entries_in_log_;
+  ask_before_exit_ = Core()->GetInterfaceSet()->ask_before_exit_;
+  beep_on_errors_ = Core()->GetSystemSet()->beep_on_errors_;
+  beep_on_speaker_ = Core()->GetSystemSet()->beep_on_speaker_;
+  check_for_updates_ = Core()->GetInterfaceSet()->check_for_updates_;
+  include_copied_files_in_log_ = Core()->GetSystemSet()->include_copied_files_in_log_;
 }
 
-void CESettingsDlg::DoDataExchange(CDataExchange* pDX) {
-  CEDialog::DoDataExchange(pDX);
+void CESettingsDlg::DoDataExchange(CDataExchange* data_exchange) {
+  CEDialog::DoDataExchange(data_exchange);
   //{{AFX_DATA_MAP(CESettingsDlg)
-  DDX_Control(pDX, IDC_0C_BEEP_ON_ERROR, m_ctrlBeepCheckbox);
-  DDX_Control(pDX, IDC_0C_BUTTON_HELP, m_ctrlButtonHelp0C);
-  DDX_Control(pDX, IDC_0C_COMBO_LANGUAGE, m_mfcLanguageCtrl);
-  DDX_Check(pDX, IDC_0C_CHECK_FOLDERS_SIZE, checkFoldersSize);
-  DDX_Check(pDX, IDC_0C_CHECK_RUN_MINIMISED, runMinimized);
-  DDX_Check(pDX, IDC_0C_CHECK_SHOW_GRID, listCtrlGrid);
-  DDX_Check(pDX, IDC_0C_CHECK_STARTUP, startAtBoot);
-  DDX_Check(pDX, IDC_0C_CHECK_SYSTEM_TRAY, systemTrayIcon);
-  DDX_Text(pDX, IDC_0C_EDIT_LOG_SIZE, entriesInLog);
-  DDV_MinMaxInt(pDX, entriesInLog, 1, 1048900);
-  DDX_Check(pDX, IDC_0C_CHECK_ASK_FOR_EXIT, askBeforeExit);
-  DDX_Check(pDX, IDC_0C_BEEP_ON_ERROR, beepOnErrors);
-  DDX_Check(pDX, IDC_0C_BEEP_ON_SPEAKER, beepOnSpeaker);
-  DDX_Check(pDX, IDC_0C_CHECK_LOG_SUCCESS, includeCopiedFilesInLog);
-  DDX_Check(pDX, IDC_0C_CHECK_UPDATES, checkForUpdates);
+  DDX_Control(data_exchange, IDC_0C_BEEP_ON_ERROR, beep_checkbox_);
+  DDX_Control(data_exchange, IDC_0C_BUTTON_HELP, help_button_);
+  DDX_Control(data_exchange, IDC_0C_COMBO_LANGUAGE, language_ctrl_);
+  DDX_Check(data_exchange, IDC_0C_CHECK_FOLDERS_SIZE, check_folders_size_);
+  DDX_Check(data_exchange, IDC_0C_CHECK_RUN_MINIMISED, run_minimized_);
+  DDX_Check(data_exchange, IDC_0C_CHECK_SHOW_GRID, list_grid_);
+  DDX_Check(data_exchange, IDC_0C_CHECK_STARTUP, start_at_boot_);
+  DDX_Check(data_exchange, IDC_0C_CHECK_SYSTEM_TRAY, system_tray_icon_);
+  DDX_Text(data_exchange, IDC_0C_EDIT_LOG_SIZE, entries_in_log_);
+  DDV_MinMaxInt(data_exchange, entries_in_log_, 1, 1048900);
+  DDX_Check(data_exchange, IDC_0C_CHECK_ASK_FOR_EXIT, ask_before_exit_);
+  DDX_Check(data_exchange, IDC_0C_BEEP_ON_ERROR, beep_on_errors_);
+  DDX_Check(data_exchange, IDC_0C_BEEP_ON_SPEAKER, beep_on_speaker_);
+  DDX_Check(data_exchange, IDC_0C_CHECK_LOG_SUCCESS, include_copied_files_in_log_);
+  DDX_Check(data_exchange, IDC_0C_CHECK_UPDATES, check_for_updates_);
   //}}AFX_DATA_MAP
 }
 
 BEGIN_MESSAGE_MAP(CESettingsDlg, CEDialog)
 //{{AFX_MSG_MAP(CESettingsDlg)
-ON_CBN_SELENDOK(IDC_0C_COMBO_LANGUAGE, SelectLanguage)
-ON_BN_CLICKED(IDC_0C_BUTTON_HELP, OnButtonHelp)
+ON_CBN_SELENDOK(IDC_0C_COMBO_LANGUAGE, &CESettingsDlg::SelectLanguage)
+ON_BN_CLICKED(IDC_0C_BUTTON_HELP, &CESettingsDlg::OnButtonHelp)
 //}}AFX_MSG_MAP
 END_MESSAGE_MAP()
 
 BOOL CESettingsDlg::OnInitDialog() {
   CEDialog::OnInitDialog();
 
-  Core()->GetLanguage()->OnInitWindow(this, gControls00C);
+  Core()->GetLanguage()->OnInitWindow(this, g_controls00_c);
 
-  std::vector<CString> l_csaLanguages;
-  Core()->GetLanguage()->GetNames(&l_csaLanguages);
-  CEHelper::ArrayToCombo(&m_mfcLanguageCtrl, &l_csaLanguages);
-  m_mfcLanguageCtrl.SelectString(-1, Core()->GetInterfaceSet()->m_csLanguage);
+  std::vector<CString> languages;
+  Core()->GetLanguage()->GetNames(&languages);
+  CEHelper::ArrayToCombo(&language_ctrl_, &languages);
+  language_ctrl_.SelectString(-1, Core()->GetInterfaceSet()->language_);
 
-  m_ctrlBeepCheckbox.AddControlToList(IDC_0C_BEEP_ON_SPEAKER);
-  m_ctrlBeepCheckbox.SetCheck(beepOnErrors);
+  beep_checkbox_.AddControlToList(IDC_0C_BEEP_ON_SPEAKER);
+  beep_checkbox_.SetCheck(beep_on_errors_);
 
-  m_ctrlButtonHelp0C.SetIcon(IDI_ICON_HELP_SMALL);
+  help_button_.SetIcon(IDI_ICON_HELP_SMALL);
 
   return TRUE;
 }
@@ -97,32 +110,32 @@ void CESettingsDlg::OnOK() {
   if (!UpdateData(TRUE))
     return;
 
-  Core()->GetSystemSet()->checkFoldersSize = checkFoldersSize;
-  Core()->GetInterfaceSet()->runMinimized = runMinimized;
-  Core()->GetInterfaceSet()->listCtrlGrid = listCtrlGrid;
-  Core()->GetInterfaceSet()->startAtBoot = startAtBoot;
-  Core()->GetInterfaceSet()->systemTrayIcon = systemTrayIcon;
-  Core()->GetSystemSet()->entriesInLog = entriesInLog;
-  Core()->GetInterfaceSet()->askBeforeExit = askBeforeExit;
-  Core()->GetSystemSet()->beepOnErrors = beepOnErrors;
-  Core()->GetSystemSet()->beepOnSpeaker = beepOnSpeaker;
-  Core()->GetInterfaceSet()->checkForUpdates = checkForUpdates;
-  Core()->GetSystemSet()->includeCopiedFilesInLog = includeCopiedFilesInLog;
+  Core()->GetSystemSet()->check_folders_size_ = check_folders_size_;
+  Core()->GetInterfaceSet()->run_minimized_ = run_minimized_;
+  Core()->GetInterfaceSet()->list_grid_ = list_grid_;
+  Core()->GetInterfaceSet()->start_at_boot_ = start_at_boot_;
+  Core()->GetInterfaceSet()->system_tray_icon_ = system_tray_icon_;
+  Core()->GetSystemSet()->entries_in_log_ = entries_in_log_;
+  Core()->GetInterfaceSet()->ask_before_exit_ = ask_before_exit_;
+  Core()->GetSystemSet()->beep_on_errors_ = beep_on_errors_;
+  Core()->GetSystemSet()->beep_on_speaker_ = beep_on_speaker_;
+  Core()->GetInterfaceSet()->check_for_updates_ = check_for_updates_;
+  Core()->GetSystemSet()->include_copied_files_in_log_ = include_copied_files_in_log_;
 
   CEDialog::OnOK();
 }
 
 void CESettingsDlg::SelectLanguage() {
-  CString l_csString;
-  int cnt = m_mfcLanguageCtrl.GetCurSel();
-  m_mfcLanguageCtrl.GetLBText(cnt, l_csString);
-  if (l_csString.Compare(Core()->GetInterfaceSet()->m_csLanguage) != 0) {
-    if (Core()->GetLanguage()->ActivateLanguage(l_csString)) {
-      Core()->GetInterfaceSet()->m_csLanguage = l_csString;
+  CString text;
+  int cnt = language_ctrl_.GetCurSel();
+  language_ctrl_.GetLBText(cnt, text);
+  if (text.Compare(Core()->GetInterfaceSet()->language_) != 0) {
+    if (Core()->GetLanguage()->ActivateLanguage(text)) {
+      Core()->GetInterfaceSet()->language_ = text;
       Core()->GetLanguage()->PrintActiveLanguage();
     } else {
-      Core()->GetLanguage()->ActivateLanguage(Core()->GetInterfaceSet()->m_csLanguage);
-      Core()->GetLanguage()->Warning(0x13);
+      Core()->GetLanguage()->ActivateLanguage(Core()->GetInterfaceSet()->language_);
+      Core()->GetLanguage()->Warning(LNG_MESSAGE_CANNOT_LOAD_THE_NEW_LANGUAGE);
     }
   }
 }

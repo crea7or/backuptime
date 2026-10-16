@@ -9,12 +9,12 @@ static char THIS_FILE[] = __FILE__;
 #define new DEBUG_NEW
 #endif
 
-Action::Action(TYPE_ENTRY entryType) : Entry(entryType) {
-  readOnly = TRUE;
-  m_dwordActionErrors = 0;
+Action::Action(EntryType entry_type) : Entry(entry_type) {
+  read_only_ = TRUE;
+  action_errors_ = 0;
 
-  Core()->GetLanguage()->GetString(0x80, BYTE(entryType + 1), &alias);
-  Core()->GetLanguage()->GetString(0x80, BYTE(entryType + 2), &description);
+  Core()->GetLanguage()->GetString(LNG_GROUP_ENTRY_NAMES, BYTE(entry_type + 1), &alias_);
+  Core()->GetLanguage()->GetString(LNG_GROUP_ENTRY_NAMES, BYTE(entry_type + 2), &description_);
 }
 
 Action::~Action() {

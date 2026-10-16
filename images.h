@@ -31,17 +31,17 @@ class Images {
 
   CImageList* GetSmallImagesList();
   HICON GetIconMain() const;
-  HICON GetIconTray(const BOOL l_boolOn = TRUE) const;
+  HICON GetIconTray(const BOOL on = TRUE) const;
 
  protected:
 
-  CImageList m_mfcSmallImageList;
+  CImageList small_image_list_;
 
-  HICON m_hiMainIcon;
-  HICON m_hiTrayOn;
-  HICON m_hiTrayOff;
+  HICON main_icon_;
+  HICON tray_on_;
+  HICON tray_off_;
 
-  HCURSOR m_hcHand;
+  HCURSOR hand_cursor_;
 };
 
-typedef Images* LPIMAGES;
+using ImagesPointer = Images*;

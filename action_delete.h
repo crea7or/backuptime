@@ -9,49 +9,49 @@ class ActionDelete : public Action, public backup::engine::Transfer {
  public:
 
   ActionDelete();
-  virtual ~ActionDelete();
+  ~ActionDelete() override;
 
-  LPENTRY GetNewCopy();
+  EntryPointer GetNewCopy() override;
 
-  BOOL StartAction(const Job*);
-  BOOL Edit(DWORD);
+  BOOL StartAction(const Job*) override;
+  BOOL Edit(DWORD) override;
 
-  LPFOLDERSCONTAINER GetSourceFolders() {
-    return &m_ceSourceFolders;
+  FoldersContainerPointer GetSourceFolders() {
+    return &source_folders_;
   };
 
   BOOL GetOptionDeleteFolders() {
-    return m_boolDeleteFolders;
+    return delete_folders_;
   };
 
-  void SetOptionDeleteFolders(const BOOL l_boolDeleteFolders) {
-    m_boolDeleteFolders = l_boolDeleteFolders;
+  void SetOptionDeleteFolders(const BOOL delete_folders) {
+    delete_folders_ = delete_folders;
   };
 
   BOOL GetOptionDeleteReadOnly() {
-    return m_boolDeleteReadOnly;
+    return delete_read_only_;
   }
 
-  void SetOptionDeleteReadOnly(const BOOL l_boolDelereReadOnly) {
-    m_boolDeleteReadOnly = l_boolDelereReadOnly;
+  void SetOptionDeleteReadOnly(const BOOL delete_read_only) {
+    delete_read_only_ = delete_read_only;
   }
 
   void CountFileCopied() override {
-    m_dword64CopiedFiles++;
+    copied_files_++;
   }
 
   void CountFileNotCopied() override {
-    m_dword64NotCopiedFiles++;
+    skipped_files_++;
   }
 
-  void AddCopiedSize(DWORD64 l_dword64Size) override {
-    m_dword64CopiedSize += l_dword64Size;
+  void AddCopiedSize(DWORD64 size) override {
+    copied_bytes_ += size;
   }
 
-  virtual bool Save(picojson::object& entryObject);
-  virtual bool Load(picojson::object& entryObject);
+  bool Save(picojson::object& entry_object) override;
+  bool Load(picojson::object& entry_object) override;
 
-  virtual void OnFileCheckpoint(file_ops::Checkpoint, const std::wstring&) {
+  void OnFileCheckpoint(file_ops::Checkpoint, const std::wstring&) override {
   }
 
   backup::engine::TransferOptions Options() override {
@@ -60,7 +60,7 @@ class ActionDelete : public Action, public backup::engine::Transfer {
   }
 
   backup::engine::TransferStatistics Statistics() const override {
-    return {m_dword64CopiedFiles, m_dword64NotCopiedFiles, m_dword64CopiedSize};
+    return {copied_files_, skipped_files_, copied_bytes_};
   }
 
   void ReportEvent(const backup::engine::Report& report) override {
@@ -70,13 +70,13 @@ class ActionDelete : public Action, public backup::engine::Transfer {
  protected:
 
   virtual INT_PTR RunDeleteEditor(ActionDelete* draft);
-  DWORD64 m_dword64CopiedFiles;
-  DWORD64 m_dword64NotCopiedFiles;
-  DWORD64 m_dword64CopiedSize;
+  DWORD64 copied_files_;
+  DWORD64 skipped_files_;
+  DWORD64 copied_bytes_;
 
-  FoldersContainer m_ceSourceFolders;
-  BOOL m_boolDeleteFolders;
-  BOOL m_boolDeleteReadOnly;
+  FoldersContainer source_folders_;
+  BOOL delete_folders_;
+  BOOL delete_read_only_;
 };
 
-typedef ActionDelete* LPACTIONDELETE;
+using ActionDeletePointer = ActionDelete*;

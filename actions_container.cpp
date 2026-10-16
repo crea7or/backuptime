@@ -16,53 +16,53 @@ static char THIS_FILE[] = __FILE__;
 #endif
 
 ActionsContainer::ActionsContainer() {
-  m_boolUserAccess = FALSE;
+  user_access_ = FALSE;
 }
 
 ActionsContainer::~ActionsContainer() {
 }
 
-ActionsContainer& ActionsContainer::operator=(const ActionsContainer& actionObjectsContainer) {
-  AbstractContainer::operator=(actionObjectsContainer);
+ActionsContainer& ActionsContainer::operator=(const ActionsContainer& action_objects_container) {
+  AbstractContainer::operator=(action_objects_container);
   return *this;
 }
 
-ActionsContainer::ActionsContainer(const ActionsContainer& actionObjectsContainer) {
-  *this = actionObjectsContainer;
+ActionsContainer::ActionsContainer(const ActionsContainer& action_objects_container) {
+  *this = action_objects_container;
 }
 
-LPENTRY ActionsContainer::GetNew(const TYPE_ENTRY entryType) {
-  LPENTRY entryPtr = NULL;
-  switch (entryType) {
+EntryPointer ActionsContainer::GetNew(const EntryType entry_type) {
+  EntryPointer entry = NULL;
+  switch (entry_type) {
     case TYPE_ACTION_COPY:
-      entryPtr = new ActionCopy;
+      entry = new ActionCopy;
       break;
     case TYPE_ACTION_SYNC:
-      entryPtr = new ActionSync;
+      entry = new ActionSync;
       break;
     case TYPE_ACTION_EXECUTE:
-      entryPtr = new ActionExecute;
+      entry = new ActionExecute;
       break;
     case TYPE_ACTION_SHOWMESSAGE:
-      entryPtr = new ActionShowMessage;
+      entry = new ActionShowMessage;
       break;
     case TYPE_ACTION_PLAYSOUND:
-      entryPtr = new ActionPlaySound;
+      entry = new ActionPlaySound;
       break;
     case TYPE_ACTION_PAUSE:
-      entryPtr = new ActionPause;
+      entry = new ActionPause;
       break;
     case TYPE_ACTION_7ZIP:
-      entryPtr = new Action7zip;
+      entry = new Action7zip;
       break;
     case TYPE_ACTION_DELETE:
-      entryPtr = new ActionDelete;
+      entry = new ActionDelete;
       break;
     case TYPE_ACTION_POWER:
-      entryPtr = new ActionPower;
+      entry = new ActionPower;
       break;
   }
-  return entryPtr;
+  return entry;
 }
 
 void ActionsContainer::StartActions(const Job* job) {
@@ -87,10 +87,10 @@ void ActionsContainer::StartActions(const Job* job) {
     report.success = completed != FALSE;
     report.action_index = i;
     job->Report(report);
-    m_dwordActionTime = elapsed(action_begin);
+    action_time_ = elapsed(action_begin);
     Report timing{EventCode::action_duration};
     timing.source = action->GetAlias();
-    timing.elapsed = m_dwordActionTime;
+    timing.elapsed = action_time_;
     job->Report(timing);
     if (!completed)
       job->Report({EventCode::chain_stopped});
@@ -98,10 +98,10 @@ void ActionsContainer::StartActions(const Job* job) {
   });
   if (result.cancelled)
     job->Report({EventCode::cancelled});
-  m_dwordScheduleTime = elapsed(begin);
+  schedule_time_ = elapsed(begin);
   Report timing{EventCode::job_duration};
   timing.source = job->GetScheduleName();
-  timing.elapsed = m_dwordScheduleTime;
+  timing.elapsed = schedule_time_;
   job->Report(timing);
   Report finished{EventCode::job_finished};
   finished.source = job->GetScheduleName();

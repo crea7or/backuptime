@@ -18,12 +18,12 @@ ActionPlaySound::ActionPlaySound() : Action(TYPE_ACTION_PLAYSOUND) {
 ActionPlaySound::~ActionPlaySound() {
 }
 
-LPENTRY ActionPlaySound::GetNewCopy() {
-  LPACTIONPLAYSOUND entryPtr = new ActionPlaySound;
-  *entryPtr = *this;
-  return entryPtr;
+EntryPointer ActionPlaySound::GetNewCopy() {
+  ActionPlaySoundPointer entry = new ActionPlaySound;
+  *entry = *this;
+  return entry;
 }
 
 BOOL ActionPlaySound::StartAction(const Job*) {
-  return PlayFile(info, SND_ASYNC | SND_FILENAME);
+  return PlayFile(info_, SND_ASYNC | SND_FILENAME);
 }

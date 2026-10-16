@@ -9,53 +9,52 @@
 static char THIS_FILE[] = __FILE__;
 #endif
 
-#define THIS_WND 0x12
 
-DWORD gControls012[] = {0x1200,
-                        IDC_12_STATIC_00,
-                        0x0200,
-                        IDOK,
-                        0x0201,
-                        IDCANCEL,
-                        0x0202,
-                        IDC_12_STATIC_01,
-                        0x0203,
-                        IDC_12_STATIC_02,
-                        0x020A,
-                        IDC_12_BUTTON_BROWSE,
-                        0};
+DWORD g_controls012[] = {LNG_SOUND_SPECIFY_THE_PATH_TO_THE_SOUND_FILE,
+                         IDC_12_STATIC_00,
+                         LNG_COMMON_OK,
+                         IDOK,
+                         LNG_COMMON_CANCEL,
+                         IDCANCEL,
+                         LNG_COMMON_ALIAS,
+                         IDC_12_STATIC_01,
+                         LNG_COMMON_DESCRIPTION,
+                         IDC_12_STATIC_02,
+                         LNG_COMMON_BROWSE,
+                         IDC_12_BUTTON_BROWSE,
+                         0};
 
-DWORD gToolTips012[] = {0xA000, IDC_12_BUTTON_HELP, 0};
+DWORD g_tool_tips012[] = {LNG_TOOLTIP_COMMON_HELP_BUTTON, IDC_12_BUTTON_HELP, 0};
 
-ActionPlaySoundDialog::ActionPlaySoundDialog(LPACTIONPLAYSOUND lp_ceAction, CWnd* pParent)
-    : ActionDialog(CLEAN_USE, lp_ceAction, ActionPlaySoundDialog::IDD, pParent) {
-  mp_dwordToolTips = gToolTips012;
+ActionPlaySoundDialog::ActionPlaySoundDialog(ActionPlaySoundPointer action, CWnd* parent_window)
+    : ActionDialog(CLEAN_USE, action, ActionPlaySoundDialog::IDD, parent_window) {
+  tool_tips_ = g_tool_tips012;
   //{{AFX_DATA_INIT(ActionPlaySoundDialog)
   // NOTE: the ClassWizard will add member initialization here
   //}}AFX_DATA_INIT
-  mp_ceAction = lp_ceAction;
+  action_ = action;
 }
 
-void ActionPlaySoundDialog::DoDataExchange(CDataExchange* pDX) {
-  ActionDialog::DoDataExchange(pDX);
+void ActionPlaySoundDialog::DoDataExchange(CDataExchange* data_exchange) {
+  ActionDialog::DoDataExchange(data_exchange);
   //{{AFX_DATA_MAP(ActionPlaySoundDialog)
-  DDX_Control(pDX, IDC_12_BUTTON_HELP, m_ctrlButtonHelp12);
+  DDX_Control(data_exchange, IDC_12_BUTTON_HELP, button_help12_);
   //}}AFX_DATA_MAP
 }
 
 
 BEGIN_MESSAGE_MAP(ActionPlaySoundDialog, ActionDialog)
 //{{AFX_MSG_MAP(ActionPlaySoundDialog)
-ON_BN_CLICKED(IDC_12_BUTTON_BROWSE, OnBrowse)
-ON_BN_CLICKED(IDC_12_BUTTON_HELP, OnButtonHelp)
+ON_BN_CLICKED(IDC_12_BUTTON_BROWSE, &ActionPlaySoundDialog::OnBrowse)
+ON_BN_CLICKED(IDC_12_BUTTON_HELP, &ActionPlaySoundDialog::OnButtonHelp)
 //}}AFX_MSG_MAP
 END_MESSAGE_MAP()
 
 void ActionPlaySoundDialog::OnBrowse() {
-  CString l_csExec;
-  if (CEFile::PickTheFile(this, &l_csExec, _T( "Sound files ( *.wav )\0*.wav\0" ))) {
-    m_csInfo = l_csExec;
-    SetDlgItemText(IDC_EDIT_INFO, m_csInfo);
+  CString exec;
+  if (CEFile::PickTheFile(this, &exec, _T( "Sound files ( *.wav )\0*.wav\0" ))) {
+    info_ = exec;
+    SetDlgItemText(IDC_EDIT_INFO, info_);
   }
 }
 
@@ -68,9 +67,9 @@ void ActionPlaySoundDialog::OnOK() {
 BOOL ActionPlaySoundDialog::OnInitDialog() {
   ActionDialog::OnInitDialog();
 
-  Core()->GetLanguage()->OnInitWindow(this, gControls012);
+  Core()->GetLanguage()->OnInitWindow(this, g_controls012);
 
-  m_ctrlButtonHelp12.SetIcon(IDI_ICON_HELP_SMALL);
+  button_help12_.SetIcon(IDI_ICON_HELP_SMALL);
 
   return TRUE;
 }

@@ -7,7 +7,7 @@ class CHyperLink : public CStatic {
  public:
 
   CHyperLink();
-  virtual ~CHyperLink();
+  ~CHyperLink() override;
 
   // Attributes
 
@@ -17,10 +17,10 @@ class CHyperLink : public CStatic {
 
  public:
 
-  void SetURL(CString strURL);
+  void SetURL(CString str_url);
 
-  void SetLinkCursor(HCURSOR hCursor) {
-    m_hLinkCursor = hCursor;
+  void SetLinkCursor(HCURSOR h_cursor) {
+    link_cursor_ = h_cursor;
   }
 
   // Overrides
@@ -29,11 +29,11 @@ class CHyperLink : public CStatic {
 
  public:
 
-  virtual BOOL PreTranslateMessage(MSG* pMsg);
+  BOOL PreTranslateMessage(MSG* message) override;
 
  protected:
 
-  virtual void PreSubclassWindow();
+  void PreSubclassWindow() override;
   //}}AFX_VIRTUAL
 
   // Implementation
@@ -47,22 +47,22 @@ class CHyperLink : public CStatic {
 
  protected:
 
-  COLORREF m_crLinkColour, m_crVisitedColour;  // Hyperlink colours
-  BOOL m_boolVisited;                          // Has it been visited?
-  BOOL m_boolUnderline;                        // underline hyperlink?
-  BOOL m_boolAdjustToFit;                      // Adjust window size to fit text?
-  CString m_strURL;                            // hyperlink URL
-  CFont m_Font;                                // Underline font if necessary
-  HCURSOR m_hLinkCursor;                       // Cursor for hyperlink
-                                               //    CToolTipCtrl m_ctrlToolTip;							// The tooltip
+  COLORREF link_colour_, visited_colour_;  // Hyperlink colours
+  BOOL visited_;                           // Has it been visited?
+  BOOL underline_;                         // underline hyperlink?
+  BOOL adjust_to_fit_;                     // Adjust window size to fit text?
+  CString url_;                            // hyperlink URL
+  CFont font_;                             // Underline font if necessary
+  HCURSOR link_cursor_;                    // Cursor for hyperlink
+                                           //    CToolTipCtrl m_ctrlToolTip;							// The tooltip
 
   // Generated message map functions
 
  protected:
 
   //{{AFX_MSG( CHyperLink )
-  afx_msg HBRUSH CtlColor(CDC* pDC, UINT nCtlColor);
-  afx_msg BOOL OnSetCursor(CWnd* pWnd, UINT nHitTest, UINT message);
+  afx_msg HBRUSH CtlColor(CDC* device_context, UINT n_ctl_color);
+  afx_msg BOOL OnSetCursor(CWnd* window, UINT n_hit_test, UINT message);
   //}}AFX_MSG
   afx_msg void OnClicked();
   DECLARE_MESSAGE_MAP()

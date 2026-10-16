@@ -19,20 +19,20 @@ class ActionsContainer : public AbstractContainer {
  public:
 
   ActionsContainer();
-  virtual ~ActionsContainer();
+  ~ActionsContainer() override;
 
-  ActionsContainer& operator=(const ActionsContainer& actionObjectsContainer);
-  ActionsContainer(const ActionsContainer& actionObjectsContainer);
+  ActionsContainer& operator=(const ActionsContainer& action_objects_container);
+  ActionsContainer(const ActionsContainer& action_objects_container);
 
-  void MoveUpAction(const LPELISTCTRL listCtrlPtr);
+  void MoveUpAction(const CEListCtrlPointer list_ctrl);
 
-  void AddListCtrlColumns(CEListCtrl* listCtrlPtr, const BOOL twoColumns = TRUE);
-  virtual void SetColumnsWidth(LPELISTCTRL, int = 0);
-  void StartActions(const Job* jobPtr);
-  virtual LPENTRY GetNew(const TYPE_ENTRY);
+  void AddListCtrlColumns(CEListCtrl* list_ctrl, const BOOL two_columns = TRUE) override;
+  void SetColumnsWidth(CEListCtrlPointer, int = 0) override;
+  void StartActions(const Job* job);
+  EntryPointer GetNew(const EntryType) override;
 
-  DWORD m_dwordScheduleTime;
-  DWORD m_dwordActionTime;
+  DWORD schedule_time_;
+  DWORD action_time_;
 };
 
-typedef ActionsContainer* LPACTIONSCONTAINER;
+using ActionsContainerPointer = ActionsContainer*;

@@ -12,7 +12,7 @@ static char THIS_FILE[] = __FILE__;
 
 CEAdvButton::CEAdvButton() {
   SetInvert(FALSE);
-  m_boolMonitorAdvButtonsInside = FALSE;
+  monitor_adv_buttons_inside_ = FALSE;
 }
 
 CEAdvButton::~CEAdvButton() {
@@ -20,25 +20,25 @@ CEAdvButton::~CEAdvButton() {
 
 BEGIN_MESSAGE_MAP(CEAdvButton, CButton)
 //{{AFX_MSG_MAP(CEAdvButton)
-ON_CONTROL_REFLECT_EX(BN_CLICKED, OnClicked)
+ON_CONTROL_REFLECT_EX(BN_CLICKED, &CEAdvButton::OnClicked)
 //}}AFX_MSG_MAP
 END_MESSAGE_MAP()
 
-void CEAdvButton::AddControlToList(const int l_intID) {
-  m_caIDs.push_back(l_intID);
+void CEAdvButton::AddControlToList(const int control_id) {
+  control_ids_.push_back(control_id);
 }
 
 void CEAdvButton::ClearList() {
-  m_caIDs.clear();
+  control_ids_.clear();
 }
 
-void CEAdvButton::SetCheck(const int l_intCheck) {
-  if (l_intCheck == 0) {
+void CEAdvButton::SetCheck(const int check) {
+  if (check == 0) {
     EnableList(FALSE);
   } else {
     EnableList(TRUE);
   }
-  CButton::SetCheck(l_intCheck);
+  CButton::SetCheck(check);
 }
 
 /*void CEAdvButton::SetCheck( const BOOL l_boolCheck )
@@ -47,28 +47,28 @@ void CEAdvButton::SetCheck(const int l_intCheck) {
   CButton::SetCheck( l_boolCheck ? 1 : 0 );
 }*/
 
-void CEAdvButton::EnableList(BOOL l_boolEnable) {
-  CWnd* mfcWndPtr;
-  CEAdvButton* lp_ceAdvButton;
+void CEAdvButton::EnableList(BOOL enable) {
+  CWnd* mfc_wnd;
+  CEAdvButton* adv_button;
 
-  if (m_boolInvert) {
-    if (l_boolEnable) {
-      l_boolEnable = FALSE;
+  if (invert_) {
+    if (enable) {
+      enable = FALSE;
     } else {
-      l_boolEnable = TRUE;
+      enable = TRUE;
     }
   }
-  size_t l_intSize = m_caIDs.size();
-  for (size_t cnt = 0; cnt < l_intSize; cnt++) {
-    mfcWndPtr = GetParent()->GetDlgItem(m_caIDs[cnt]);
-    mfcWndPtr->EnableWindow(l_boolEnable);
-    if (m_boolMonitorAdvButtonsInside) {
-      lp_ceAdvButton = dynamic_cast<CEAdvButton*>(mfcWndPtr);
-      if (lp_ceAdvButton != NULL) {
-        if (l_boolEnable) {
-          lp_ceAdvButton->EnableList(lp_ceAdvButton->GetCheck());
+  size_t size = control_ids_.size();
+  for (size_t cnt = 0; cnt < size; cnt++) {
+    mfc_wnd = GetParent()->GetDlgItem(control_ids_[cnt]);
+    mfc_wnd->EnableWindow(enable);
+    if (monitor_adv_buttons_inside_) {
+      adv_button = dynamic_cast<CEAdvButton*>(mfc_wnd);
+      if (adv_button != NULL) {
+        if (enable) {
+          adv_button->EnableList(adv_button->GetCheck());
         } else {
-          lp_ceAdvButton->EnableList(FALSE);  //  hide
+          adv_button->EnableList(FALSE);  //  hide
         }
       }
     }

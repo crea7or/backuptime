@@ -8,7 +8,7 @@
 #pragma region enums and masks
 
 // values can not be changed
-enum class WEEK_DAYS : uint8_t {
+enum class WeekDays : uint8_t {
   // week day bit mask
   // should match the declaration in SYSTEMTIME
   NO_WEEK_FILTER = 0,
@@ -22,7 +22,7 @@ enum class WEEK_DAYS : uint8_t {
 };
 
 // values can not be changed
-enum class PERIODICITY : uint8_t {
+enum class Periodicity : uint8_t {
   MINUTES = 5,
   HOURS = 4,
   DAYS = 3,
@@ -38,48 +38,48 @@ class EventTime : public Event {
  public:
 
   EventTime();
-  virtual ~EventTime();
+  ~EventTime() override;
 
-  LPENTRY GetNewCopy();
+  EntryPointer GetNewCopy() override;
 
-  virtual BOOL GetListDispInfo(LVITEM* listItemPtr);
-  virtual int GetImage();
+  BOOL GetListDispInfo(LVITEM* list_item) override;
+  int GetImage() override;
 
-  virtual BOOL Check(const EVENT_DATA& eventData, EVENT_RESULT& triggerResult);
-  virtual BOOL Edit(DWORD = 0);
+  BOOL Check(const EventData& event_data, EventResult& trigger_result) override;
+  BOOL Edit(DWORD = 0) override;
 
-  void SetActivationTime(const uint64_t eventTimeSeconds);
-  void SetActivationTime(const CompactTime& eventTime);
+  void SetActivationTime(const uint64_t event_time_seconds);
+  void SetActivationTime(const CompactTime& event_time);
   CompactTime GetActivationTime() const;
 
-  BOOL CompareTimes(const CompactTime& time, const CompactTime& timeDst) const;
+  BOOL CompareTimes(const CompactTime& time, const CompactTime& time_dst) const;
 
-  WEEK_DAYS GetWeekDays() const;
-  void SetWeekDays(const WEEK_DAYS days);
-  BOOL GetWeekDaysFilter(const WEEK_DAYS days) const;
-  void SetWeekDaysFilter(const WEEK_DAYS days, BOOL value);
+  WeekDays GetWeekDays() const;
+  void SetWeekDays(const WeekDays days);
+  BOOL GetWeekDaysFilter(const WeekDays days) const;
+  void SetWeekDaysFilter(const WeekDays days, BOOL value);
 
-  PERIODICITY GetPeriodicity() const;
+  Periodicity GetPeriodicity() const;
   uint32_t GetPeriodicityValue() const;
-  void SetSelectedPeriodicity(PERIODICITY period);
+  void SetSelectedPeriodicity(Periodicity period);
   void SetPeriodicityValue(uint32_t value);
-  BOOL ConfigurePeriodicity(BOOL enabled, PERIODICITY period, uint32_t value);
+  BOOL ConfigurePeriodicity(BOOL enabled, Periodicity period, uint32_t value);
 
-  virtual bool Save(picojson::object& entryObject);
-  virtual bool Load(picojson::object& entryObject);
+  bool Save(picojson::object& entry_object) override;
+  bool Load(picojson::object& entry_object) override;
 
  protected:
 
-  BOOL CheckForWeekDay(const uint32_t dayOfWeek) const;
+  BOOL CheckForWeekDay(const uint32_t day_of_week) const;
 
   // get period in the number of minutes
   uint64_t GetPeriodicityMinutes() const;
 
-  CompactTime eventActivationTime;
+  CompactTime event_activation_time_;
 
-  PERIODICITY periodicitySelected;
-  uint32_t periodicityValue;
-  WEEK_DAYS weekDaysFilter;
+  Periodicity periodicity_selected_;
+  uint32_t periodicity_value_;
+  WeekDays week_days_filter_;
 };
 
-typedef EventTime* LPEVENTTIME;
+using EventTimePointer = EventTime*;

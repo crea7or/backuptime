@@ -55,7 +55,7 @@ void RunDomainAdapterTests() {
           "legacy copy defaults and progress");
   Require(sync && !sync->GetAllowDecryptedDestination() && sync->GetVerifyContents(), "new fidelity options retained");
   Require(copy->GetSourceFolders()->GetEntry(2)->GetType() == TYPE_FOLDER_CUSTOM &&
-              static_cast<FolderCustom*>(copy->GetSourceFolders()->GetEntry(2))->GetCustomType() == CUSTOM_FOLDER_TYPE::ENVIRONMENT,
+              static_cast<FolderCustom*>(copy->GetSourceFolders()->GetEntry(2))->GetCustomType() == CustomFolderType::ENVIRONMENT,
           "custom folder policy retained");
   picojson::object saved;
   Require(desktop.Save(saved, "schedules"), "desktop export through domain validation");

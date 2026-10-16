@@ -152,6 +152,12 @@ and uncalculated folder/Delete statistics begin at zero.
 
 ## Phase 7 service client
 
+The semantic style migration retains the existing feature suites as declaration,
+serialization and editor regressions. Additional rich-edit cases cover owned text,
+null output and stale-output clearing. Static assertions protect window-placement
+and packed flag layouts. Script fixtures reject raw UI/localization IDs and check
+the named catalog against both bilingual resource configurations.
+
 - `tests/service_client_tests.cpp` (`-ClientOnly` / `--client`): hidden dialog
   schedules/jobs/history, administrator owner columns/filter, own-only views,
   Unicode revision-checked drafts/action origins, failed/conflicting saves, editor

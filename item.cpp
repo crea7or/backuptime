@@ -8,20 +8,20 @@
 #include "file_operations.h"
 #include "item_folder.h"
 
-Item::Item(ItemFolder* lp_ceParentItemFolder) {
-  m_dwordAttributes = 0;
-  SetParentFolder(lp_ceParentItemFolder);
-  m_enType = TYPE_ITEM_NULL;
+Item::Item(ItemFolder* parent_item_folder) {
+  attributes_ = 0;
+  SetParentFolder(parent_item_folder);
+  type_ = TYPE_ITEM_NULL;
 }
 
 Item::~Item() {
 }
 
-void Item::SetFindData(WIN32_FIND_DATA* lp_stFindFileData) {
-  SetName(lp_stFindFileData->cFileName);
-  SetAttributes(lp_stFindFileData->dwFileAttributes);
-  SetLastWriteTime(lp_stFindFileData->ftLastWriteTime);
-  SetSize((uint64_t(lp_stFindFileData->nFileSizeHigh) << 32) | lp_stFindFileData->nFileSizeLow);
+void Item::SetFindData(WIN32_FIND_DATA* find_file_data) {
+  SetName(find_file_data->cFileName);
+  SetAttributes(find_file_data->dwFileAttributes);
+  SetLastWriteTime(find_file_data->ftLastWriteTime);
+  SetSize((uint64_t(find_file_data->nFileSizeHigh) << 32) | find_file_data->nFileSizeLow);
 }
 
 bool Item::CaptureSnapshot(const WIN32_FIND_DATA& expected) {
@@ -34,42 +34,42 @@ bool Item::CaptureSnapshot(const WIN32_FIND_DATA& expected) {
   return snapshot_valid_;
 }
 
-void Item::GetPath(std::wstring* lp_csString) {
+void Item::GetPath(std::wstring* text_output) {
   if (GetParentFolder() != NULL) {
-    GetParentFolder()->GetPath(lp_csString);
+    GetParentFolder()->GetPath(text_output);
   }
-  backup::engine::CompleteSlash(lp_csString);
-  *lp_csString += GetName();
+  backup::engine::CompleteSlash(text_output);
+  *text_output += GetName();
 }
 
-void Item::GetPathByRoot(std::wstring* lp_csString, ItemRoot* itemRootPtr) {
+void Item::GetPathByRoot(std::wstring* text_output, ItemRoot* item_root) {
   if (GetParentFolder() != NULL) {
-    GetParentFolder()->GetPathByRoot(lp_csString, itemRootPtr);
-    backup::engine::CompleteSlash(lp_csString);
-    *lp_csString += GetName();
+    GetParentFolder()->GetPathByRoot(text_output, item_root);
+    backup::engine::CompleteSlash(text_output);
+    *text_output += GetName();
   } else {
-    backup::engine::CompleteSlash(lp_csString);
-    *lp_csString += itemRootPtr->GetName();
+    backup::engine::CompleteSlash(text_output);
+    *text_output += item_root->GetName();
   }
 }
 
-void Item::GetRelativePath(std::wstring* lp_csString) {
+void Item::GetRelativePath(std::wstring* text_output) {
   if (GetParentFolder() != NULL) {
-    GetParentFolder()->GetRelativePath(lp_csString);
-    backup::engine::CompleteSlash(lp_csString);
-    *lp_csString += GetName();
+    GetParentFolder()->GetRelativePath(text_output);
+    backup::engine::CompleteSlash(text_output);
+    *text_output += GetName();
   }
 }
 
 BOOL Item::IsAccessible() {
   BOOL result = FALSE;
 
-  std::wstring l_csItemName;
-  GetPath(&l_csItemName);
+  std::wstring item_name;
+  GetPath(&item_name);
 
-  m_dwordAttributes = GetFileAttributes(l_csItemName.c_str());
+  attributes_ = GetFileAttributes(item_name.c_str());
 
-  if (m_dwordAttributes != INVALID_FILE_ATTRIBUTES) {
+  if (attributes_ != INVALID_FILE_ATTRIBUTES) {
     result = TRUE;
   }
 

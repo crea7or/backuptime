@@ -70,57 +70,57 @@ std::string Saved(SchedulesContainer* schedules) {
   return picojson::value(object).serialize();
 }
 
-EVENT_RESULT DeviceContext() {
-  EVENT_RESULT result;
+EventResult DeviceContext() {
+  EventResult result;
   result.type = TYPE_EVENT_DEVICE;
   result.time = FixedTime();
-  result.eventName = L"device \u0416";
-  result.eventData = L"X:\\";
+  result.event_name = L"device \u0416";
+  result.event_data = L"X:\\";
   return result;
 }
 
-bool SameResult(const EVENT_RESULT& left, const EVENT_RESULT& right) {
-  return left.type == right.type && left.time == right.time && left.eventName == right.eventName && left.eventData == right.eventData;
+bool SameResult(const EventResult& left, const EventResult& right) {
+  return left.type == right.type && left.time == right.time && left.event_name == right.event_name && left.event_data == right.event_data;
 }
 
 class ControlledSchedule : public Schedule {
  public:
 
   enum class Submission { accept, reject, fail };
-  Submission submission = Submission::accept;
-  int submissions = 0;
-  std::unique_ptr<Job> accepted;
-  std::function<INT_PTR(Schedule*)> edit;
-  std::shared_ptr<bool> destroyed;
+  Submission submission_ = Submission::accept;
+  int submissions_ = 0;
+  std::unique_ptr<Job> accepted_;
+  std::function<INT_PTR(Schedule*)> edit_;
+  std::shared_ptr<bool> destroyed_;
 
   ~ControlledSchedule() override {
-    if (destroyed)
-      *destroyed = true;
+    if (destroyed_)
+      *destroyed_ = true;
   }
 
-  void SetContext(const EVENT_RESULT& value) {
-    triggerResult = value;
+  void SetContext(const EventResult& value) {
+    trigger_result_ = value;
   }
 
   void SetActivation(const CompactTime& value) {
-    lastActivationTime = value;
+    last_activation_time_ = value;
   }
 
  protected:
 
   BOOL SubmitJob() override {
-    ++submissions;
-    if (submission == Submission::fail)
+    ++submissions_;
+    if (submission_ == Submission::fail)
       throw std::runtime_error("injected submission failure");
-    if (submission == Submission::reject)
+    if (submission_ == Submission::reject)
       return FALSE;
-    accepted = std::make_unique<Job>();
-    accepted->SetSchedule(this);
+    accepted_ = std::make_unique<Job>();
+    accepted_->SetSchedule(this);
     return TRUE;
   }
 
   INT_PTR RunEditor(Schedule* draft) override {
-    return edit ? edit(draft) : IDCANCEL;
+    return edit_ ? edit_(draft) : IDCANCEL;
   }
 };
 
@@ -134,8 +134,8 @@ EventTime* AddTimer(Schedule* schedule) {
   return pointer;
 }
 
-EVENT_DATA Tick() {
-  EVENT_DATA tick;
+EventData Tick() {
+  EventData tick;
   tick.type = TYPE_EVENT_TIME;
   tick.time = FixedTime();
   return tick;
@@ -162,7 +162,7 @@ void AddModel(Schedule* schedule) {
   AddTimer(schedule)->SetLastActivationTime(FixedTime());
   auto device = std::make_unique<EventDevice>();
   device->SetAlias(L"second event");
-  device->SetStateFilter(DEVICE_STATE::DISCONNECTED, TRUE);
+  device->SetStateFilter(DeviceState::DISCONNECTED, TRUE);
   schedule->GetEvents()->AddEntry(device.release());
 }
 
@@ -254,20 +254,20 @@ void TestSubmission() {
   const auto baseline = Saved(&schedule);
   Scenario();
   schedule.SetActive(FALSE);
-  Require(!schedule.StartActions() && !schedule.Check(Tick()) && schedule.submissions == 0 && timer->GetLastActivationTime().IsEmpty(),
+  Require(!schedule.StartActions() && !schedule.Check(Tick()) && schedule.submissions_ == 0 && timer->GetLastActivationTime().IsEmpty(),
           "inactive schedule submitted or consumed event");
   schedule.SetActive(TRUE);
   Scenario();
   auto unrelated = Tick();
   unrelated.type = TYPE_EVENT_DEVICE;
-  Require(!schedule.Check(unrelated) && schedule.submissions == 0 && Saved(&schedule) == baseline, "nonmatching event submitted");
+  Require(!schedule.Check(unrelated) && schedule.submissions_ == 0 && Saved(&schedule) == baseline, "nonmatching event submitted");
   Scenario();
-  schedule.submission = ControlledSchedule::Submission::reject;
-  Require(!schedule.Check(Tick()) && schedule.submissions == 1 && Saved(&schedule) == baseline &&
-              schedule.GetEventResult().type == TYPE_NULL && !schedule.accepted,
+  schedule.submission_ = ControlledSchedule::Submission::reject;
+  Require(!schedule.Check(Tick()) && schedule.submissions_ == 1 && Saved(&schedule) == baseline &&
+              schedule.GetEventResult().type == TYPE_NULL && !schedule.accepted_,
           "rejected submission changed activation/info/context");
   Scenario();
-  schedule.submission = ControlledSchedule::Submission::fail;
+  schedule.submission_ = ControlledSchedule::Submission::fail;
   bool threw = false;
   try {
     schedule.Check(Tick());
@@ -277,20 +277,20 @@ void TestSubmission() {
   Require(threw && Saved(&schedule) == baseline && timer->GetLastActivationTime().IsEmpty() && schedule.GetEventResult().type == TYPE_NULL,
           "throwing submission failed to restore event state");
   Scenario();
-  schedule.submission = ControlledSchedule::Submission::accept;
-  Require(schedule.Check(Tick()) && schedule.accepted && timer->GetLastActivationTime() == FixedTime() &&
-              SameResult(schedule.GetEventResult(), *schedule.accepted->GetEventResult()) &&
+  schedule.submission_ = ControlledSchedule::Submission::accept;
+  Require(schedule.Check(Tick()) && schedule.accepted_ && timer->GetLastActivationTime() == FixedTime() &&
+              SameResult(schedule.GetEventResult(), *schedule.accepted_->GetEventResult()) &&
               picojson::getInt64(Object(&schedule), "last_activation_time", 0) == static_cast<int64_t>(FixedTime().GetInMinutes()) &&
               *schedule.GetInfo(),
           "accepted retry lost activation/context/info");
-  const int calls = schedule.submissions;
+  const int calls = schedule.submissions_;
   Scenario();
-  Require(!schedule.Check(Tick()) && schedule.submissions == calls && schedule.GetEventResult().type == TYPE_NULL,
+  Require(!schedule.Check(Tick()) && schedule.submissions_ == calls && schedule.GetEventResult().type == TYPE_NULL,
           "accepted one-shot triggered twice or retained stale context");
   Scenario();
   ControlledSchedule manual;
   manual.SetContext(DeviceContext());
-  Require(manual.StartActions() && manual.submissions == 1 && SameResult(*manual.accepted->GetEventResult(), DeviceContext()),
+  Require(manual.StartActions() && manual.submissions_ == 1 && SameResult(*manual.accepted_->GetEventResult(), DeviceContext()),
           "manual execution required an event or lost supplied context");
 }
 
@@ -302,13 +302,13 @@ void TestOneShotRemoval() {
   std::vector<std::unique_ptr<Job>> snapshots;
   for (int index = 0; index < 5; ++index) {
     auto schedule = std::make_unique<ControlledSchedule>();
-    schedule->destroyed = std::make_shared<bool>(false);
-    destroyed.push_back(schedule->destroyed);
+    schedule->destroyed_ = std::make_shared<bool>(false);
+    destroyed.push_back(schedule->destroyed_);
     schedule->SetAlias((L"schedule " + std::to_wstring(index)).c_str());
     schedule->SetDeleteAfterEvent(index != 3);
     schedule->SetActive(index != 4);
     if (index == 1)
-      schedule->submission = ControlledSchedule::Submission::reject;
+      schedule->submission_ = ControlledSchedule::Submission::reject;
     AddTimer(schedule.get());
     auto action = std::make_unique<ActionPause>();
     action->SetPause(0);
@@ -320,15 +320,15 @@ void TestOneShotRemoval() {
   int detached = 0;
   const auto detach = [&](Schedule* schedule) {
     auto* controlled = static_cast<ControlledSchedule*>(schedule);
-    Require(!*controlled->destroyed && schedules.SearchBy(schedule) >= 0 && controlled->accepted &&
-                controlled->accepted->GetEventResult()->time == FixedTime(),
+    Require(!*controlled->destroyed_ && schedules.SearchBy(schedule) >= 0 && controlled->accepted_ &&
+                controlled->accepted_->GetEventResult()->time == FixedTime(),
             "one-shot owner released before observer detachment/snapshot");
-    snapshots.push_back(std::move(controlled->accepted));
+    snapshots.push_back(std::move(controlled->accepted_));
     ++detached;
   };
   Scenario();
   Require(schedules.Check(Tick(), detach) && detached == 2 && schedules.GetEntriesCount() == 3 && *destroyed[0] && *destroyed[2] &&
-              !*destroyed[1] && !*destroyed[3] && !*destroyed[4] && observers[3]->submissions == 1 && observers[4]->submissions == 0,
+              !*destroyed[1] && !*destroyed[3] && !*destroyed[4] && observers[3]->submissions_ == 1 && observers[4]->submissions_ == 0,
           "deletion skipped neighbor, removed rejected/repeated/inactive schedule or reported wrong change");
   Scenario();
   Require(snapshots.size() == 2 && std::wstring(snapshots[0]->GetScheduleName()) == L"schedule 0" &&
@@ -336,7 +336,7 @@ void TestOneShotRemoval() {
               snapshots[1]->GetEventResult()->time == FixedTime(),
           "accepted job snapshots did not survive one-shot owner destruction");
   Scenario();
-  observers[1]->submission = ControlledSchedule::Submission::accept;
+  observers[1]->submission_ = ControlledSchedule::Submission::accept;
   Require(schedules.Check(Tick(), detach) && detached == 3 && *destroyed[1] && schedules.GetEntriesCount() == 2,
           "one-shot rejected retry not retained/deleted correctly");
   Scenario();
@@ -357,7 +357,7 @@ void TestEditor() {
     ControlledSchedule schedule;
     AddModel(&schedule);
     const auto before = Saved(&schedule);
-    schedule.edit = [&](Schedule* draft) {
+    schedule.edit_ = [&](Schedule* draft) {
       Require(draft != &schedule && draft->GetActions()->GetEntry(0) != schedule.GetActions()->GetEntry(0),
               "editor did not receive deep draft");
       draft->SetAlias(L"edited schedule");
@@ -380,7 +380,7 @@ void TestEditor() {
   ControlledSchedule exceptional;
   AddModel(&exceptional);
   const auto before = Saved(&exceptional);
-  exceptional.edit = [](Schedule* draft) -> INT_PTR {
+  exceptional.edit_ = [](Schedule* draft) -> INT_PTR {
     draft->GetActions()->DeleteAll();
     throw std::runtime_error("injected editor failure");
   };
@@ -403,7 +403,7 @@ void TestEditor() {
   worker.SetSchedule(&live);
   auto* snapshot = dynamic_cast<const ActionCopy*>(worker.GetActions()->GetEntry(0));
   auto complete = BackupTime(1);
-  live.edit = [&](Schedule* draft) {
+  live.edit_ = [&](Schedule* draft) {
     draft->GetActions()->GetEntry(0)->SetAlias(L"edited copy");
     const_cast<ActionCopy*>(snapshot)->UpdateValues(&complete);
     return IDOK;
@@ -415,7 +415,7 @@ void TestEditor() {
   const_cast<ActionCopy*>(snapshot)->UpdateValues(&complete);
   Require(SameTime(surviving->GetTimeOfLastBackup(), complete), "accepted edit detached existing worker publication");
   Scenario();
-  live.edit = [&](Schedule* draft) {
+  live.edit_ = [&](Schedule* draft) {
     draft->GetActions()->GetEntry(0)->SetAlias(L"discarded name");
     complete = BackupTime(3);
     const_cast<ActionCopy*>(snapshot)->UpdateValues(&complete);
@@ -424,7 +424,7 @@ void TestEditor() {
   Require(!live.Edit() && std::wstring(surviving->GetAlias()) == L"edited copy" && SameTime(surviving->GetTimeOfLastBackup(), complete),
           "cancelled edit lost live progress or published draft options");
   Scenario();
-  live.edit = [](Schedule* draft) {
+  live.edit_ = [](Schedule* draft) {
     draft->GetActions()->DeleteAll();
     draft->GetActions()->AddEntry(new ActionCopy);
     return IDOK;
@@ -472,15 +472,15 @@ class ProbeAction : public ActionPause {
       ++trace_->destroyed_copies;
   }
 
-  Result result = Result::success;
-  bool fail_clone = false;
+  Result result_ = Result::success;
+  bool fail_clone_ = false;
 
   Entry* GetNewCopy() override {
-    if (fail_clone)
+    if (fail_clone_)
       throw std::runtime_error("injected action clone failure");
     auto copy = std::make_unique<ProbeAction>(trace_, id_);
     copy->ActionPause::operator=(*this);
-    copy->result = result;
+    copy->result_ = result_;
     copy->copy_ = true;
     return copy.release();
   }
@@ -488,13 +488,13 @@ class ProbeAction : public ActionPause {
   BOOL StartAction(const Job* job) override {
     trace_->order.push_back(id_);
     trace_->observed_job = job;
-    if (result == Result::standard_exception)
+    if (result_ == Result::standard_exception)
       throw std::runtime_error("injected worker action failure");
-    if (result == Result::mfc_exception)
+    if (result_ == Result::mfc_exception)
       throw new CountedException(trace_);
-    if (result == Result::cancel)
+    if (result_ == Result::cancel)
       const_cast<Job*>(job)->RequestCancel();
-    return result != Result::failure;
+    return result_ != Result::failure;
   }
 
  private:
@@ -527,7 +527,7 @@ void TestJobStateAndSnapshot() {
     job.SetSchedule(&source);
     Require(job.GetActions()->GetEntry(0) != source.GetActions()->GetEntry(0), "job retained live action pointer");
     source.SetAlias(L"changed source");
-    source.SetContext(EVENT_RESULT{});
+    source.SetContext(EventResult{});
     source.GetActions()->DeleteAll();
   }
   Require(std::wstring(job.GetScheduleName()) == L"snapshot \u0416 \u4f60\u597d" && SameResult(*job.GetEventResult(), DeviceContext()) &&
@@ -556,7 +556,7 @@ void TestJobStateAndSnapshot() {
   faulty.SetAlias(L"must not publish");
   faulty.GetActions()->AddEntry(new ProbeAction(trace, 1));
   auto bad = std::make_unique<ProbeAction>(trace, 2);
-  bad->fail_clone = true;
+  bad->fail_clone_ = true;
   faulty.GetActions()->AddEntry(bad.release());
   bool threw = false;
   try {
@@ -572,7 +572,7 @@ void TestJobStateAndSnapshot() {
 
 void AddDeviceFolder(FoldersContainer* folders, const wchar_t* suffix) {
   auto folder = std::make_unique<FolderCustom>();
-  folder->SetCustomType(CUSTOM_FOLDER_TYPE::EVENT_RESULT);
+  folder->SetCustomType(CustomFolderType::EVENT_RESULT);
   folder->SetConfiguration(suffix);
   folders->AddEntry(folder.release());
 }
@@ -621,7 +621,7 @@ void TestJobContextAndProgress() {
   Scenario();
   Job reused;
   reused.SetSchedule(&source);
-  source.SetContext(EVENT_RESULT{});
+  source.SetContext(EventResult{});
   reused.SetSchedule(&source);
   auto* reset_actions = const_cast<ActionsContainer*>(reused.GetActions());
   for (int index = 0; index < 2; ++index) {
@@ -657,15 +657,15 @@ void TestJobContextAndProgress() {
 class TestedJobs : public JobsContainer {
  public:
 
-  std::function<void()> destroying;
+  std::function<void()> destroying_;
 
   ~TestedJobs() override {
-    if (destroying)
-      destroying();
+    if (destroying_)
+      destroying_();
   }
 
-  bool refuse_worker = false;
-  int create_calls = 0;
+  bool refuse_worker_ = false;
+  int create_calls_ = 0;
 
   static UINT Run(Job* job) {
     return StartTheThread(job);
@@ -678,12 +678,12 @@ class TestedJobs : public JobsContainer {
  protected:
 
   CWinThread* CreateWorker(Job* job) override {
-    ++create_calls;
-    return refuse_worker ? nullptr : JobsContainer::CreateWorker(job);
+    ++create_calls_;
+    return refuse_worker_ ? nullptr : JobsContainer::CreateWorker(job);
   }
 };
 
-TYPE_MESSAGE_ICON LastIcon() {
+MessageIconType LastIcon() {
   backup::ui::DrainNativeReports(Core());
   auto* log = Core()->GetMessages();
   std::lock_guard<std::recursive_mutex> lock(*log->GetCriticalSection());
@@ -704,7 +704,7 @@ void TestJobExecution() {
     for (int id = 1; id <= 3; ++id) {
       auto action = std::make_unique<ProbeAction>(trace, id);
       if (id == 2)
-        action->result = result;
+        action->result_ = result;
       source.GetActions()->AddEntry(action.release());
     }
     Job job;
@@ -828,17 +828,17 @@ void TestWorkerAdmissionAndLifetime() {
   source.SetAlias(L"harmless worker");
   Scenario();
   TestedJobs failed;
-  failed.refuse_worker = true;
-  Require(!failed.StartNew(nullptr) && failed.create_calls == 0 && failed.GetSize() == 0, "null submission attempted worker creation");
+  failed.refuse_worker_ = true;
+  Require(!failed.StartNew(nullptr) && failed.create_calls_ == 0 && failed.GetSize() == 0, "null submission attempted worker creation");
   auto trace = std::make_shared<Trace>();
   source.GetActions()->AddEntry(new ProbeAction(trace, 1));
-  Require(!failed.StartNew(&source) && failed.create_calls == 1 && failed.GetSize() == 0 && trace->destroyed_copies == 1 &&
+  Require(!failed.StartNew(&source) && failed.create_calls_ == 1 && failed.GetSize() == 0 && trace->destroyed_copies == 1 &&
               LastIcon() == MICON_ERROR,
           "worker creation failure accepted/leaked job or lost diagnostic");
   source.GetActions()->DeleteAll();
   Scenario();
   auto action = std::make_unique<ProbeAction>(trace, 1);
-  action->fail_clone = true;
+  action->fail_clone_ = true;
   source.GetActions()->AddEntry(action.release());
   bool threw = false;
   try {
@@ -846,7 +846,7 @@ void TestWorkerAdmissionAndLifetime() {
   } catch (const std::runtime_error&) {
     threw = true;
   }
-  Require(threw && failed.create_calls == 1 && failed.GetSize() == 0, "snapshot failure created worker or queued partial job");
+  Require(threw && failed.create_calls_ == 1 && failed.GetSize() == 0, "snapshot failure created worker or queued partial job");
   source.GetActions()->DeleteAll();
 
   const auto limit = static_cast<int>(JobsContainer::WorkerLimit());
@@ -858,13 +858,13 @@ void TestWorkerAdmissionAndLifetime() {
   Scenario();
   for (int index = 0; index < limit; ++index)
     Require(workers.StartNew(&source), "worker admission below limit");
-  Require(gate->entered.Wait() && workers.GetSize() == limit && workers.create_calls == limit, "workers did not enter controlled gate");
+  Require(gate->entered.Wait() && workers.GetSize() == limit && workers.create_calls_ == limit, "workers did not enter controlled gate");
   for (int index = 0; index < limit; ++index)
     Require(workers.At(index)->GetActive() && workers.At(index)->GetThreadClass() &&
                 workers.At(index)->GetThreadClass()->m_bAutoDelete == FALSE,
             "worker active state/thread ownership");
   Scenario();
-  Require(!workers.StartNew(&source) && workers.create_calls == limit && workers.GetSize() == limit,
+  Require(!workers.StartNew(&source) && workers.create_calls_ == limit && workers.GetSize() == limit,
           "admission exceeded active worker limit");
   workers.FreeMemory();
   Require(workers.GetSize() == limit && gate->destroyed == 0, "active job reclaimed");
@@ -895,7 +895,7 @@ void TestWorkerAdmissionAndLifetime() {
   Require(owner->StartNew(&source), "destructor worker admission");
   ReleaseOnExit destructor_release{destructor_gate};
   Require(destructor_gate->entered.Wait() && destructor_gate->finished == 0, "destructor fixture did not retain an active worker");
-  owner->destroying = [&] {
+  owner->destroying_ = [&] {
     destructor_started.Set();
   };
   std::atomic<bool> destruction_observed{false};
@@ -914,17 +914,17 @@ void TestWorkerAdmissionAndLifetime() {
 
 void RunSchedulingTests() {
   struct SettingsRestore {
-    BOOL beep = Core()->GetSystemSet()->beepOnErrors;
-    BOOL sizes = Core()->GetSystemSet()->checkFoldersSize;
+    BOOL beep = Core()->GetSystemSet()->beep_on_errors_;
+    BOOL sizes = Core()->GetSystemSet()->check_folders_size_;
 
     ~SettingsRestore() {
-      Core()->GetSystemSet()->beepOnErrors = beep;
-      Core()->GetSystemSet()->checkFoldersSize = sizes;
+      Core()->GetSystemSet()->beep_on_errors_ = beep;
+      Core()->GetSystemSet()->check_folders_size_ = sizes;
     }
   } restore;
 
-  Core()->GetSystemSet()->beepOnErrors = FALSE;
-  Core()->GetSystemSet()->checkFoldersSize = FALSE;
+  Core()->GetSystemSet()->beep_on_errors_ = FALSE;
+  Core()->GetSystemSet()->check_folders_size_ = FALSE;
   RunDomainAdapterTests();
   scenarios = 0;
   group = "schedule model";

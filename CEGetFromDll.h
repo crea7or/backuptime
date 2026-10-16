@@ -5,17 +5,17 @@
 class CEGetFromDll {
  public:
 
-  CEGetFromDll(LPCWSTR lp_strName);
+  CEGetFromDll(LPCWSTR name);
   ~CEGetFromDll();
 
-  void OpenDll(LPCWSTR lp_strName);
+  void OpenDll(LPCWSTR name);
   void CloseDll();
 
-  FARPROC GetProcAddress(LPCSTR lp_strName);
+  FARPROC GetProcAddress(LPCSTR name);
 
  protected:
 
-  HINSTANCE m_hInst;
+  HINSTANCE inst_;
 };
 
-typedef CEGetFromDll* LPRUNFROMDLL;
+using CEGetFromDllPointer = CEGetFromDll*;

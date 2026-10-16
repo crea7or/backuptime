@@ -4,38 +4,38 @@
 
 #include "CESettings.h"
 
-struct WINDOW_SETTINGS {
-  int m_intXpos;
-  int m_intYpos;
-  int m_intXwidth;
-  int m_intYheight;
-  BYTE m_byteValid;
-  BYTE m_byteIsMaximized;
-  BYTE m_byteIsMinimized;
-  BYTE m_byteReserved[32];
+struct WindowPlacement {
+  int x;
+  int y;
+  int width;
+  int height;
+  BYTE valid;
+  BYTE is_maximized;
+  BYTE is_minimized;
+  BYTE reserved[32];
 };
 
 class CESettingsWindows : public CESettings {
  public:
 
   CESettingsWindows();
-  virtual ~CESettingsWindows();
+  ~CESettingsWindows() override;
 
-  virtual BOOL SaveSettings();
-  virtual BOOL LoadSettings();
+  BOOL SaveSettings() override;
+  BOOL LoadSettings() override;
 
-  WINDOW_SETTINGS m_stAddEntrys;
-  WINDOW_SETTINGS m_stSchedulerEditor;
-  WINDOW_SETTINGS m_stActionCopyEditor;
-  WINDOW_SETTINGS sync_editor;
-  WINDOW_SETTINGS m_stAction7ZipEditor;
-  WINDOW_SETTINGS m_stActionDeleteEditor;
-  WINDOW_SETTINGS m_stFolderEditor;
-  WINDOW_SETTINGS m_stMessageEditor;
-  WINDOW_SETTINGS m_stFolderDynamicEditor;
-  WINDOW_SETTINGS m_stFolderCustomEditor;
-  WINDOW_SETTINGS m_stMainWindow;
-  WINDOW_SETTINGS m_stFtpSelectDlg;
+  WindowPlacement add_entries_;
+  WindowPlacement scheduler_editor_;
+  WindowPlacement action_copy_editor_;
+  WindowPlacement sync_editor_;
+  WindowPlacement action7_zip_editor_;
+  WindowPlacement action_delete_editor_;
+  WindowPlacement folder_editor_;
+  WindowPlacement message_editor_;
+  WindowPlacement folder_dynamic_editor_;
+  WindowPlacement folder_custom_editor_;
+  WindowPlacement main_window_;
+  WindowPlacement ftp_select_dlg_;
 };
 
-typedef CESettingsWindows* LPSETTINGSWINDOWS;
+using CESettingsWindowsPointer = CESettingsWindows*;

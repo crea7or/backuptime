@@ -25,82 +25,82 @@ END_MESSAGE_MAP()
 
 BOOL CECheckStatic::Init() {
   // Get the static size
-  GetWindowRect(&m_rcStatic);
-  ScreenToClient(&m_rcStatic);
+  GetWindowRect(&rc_static_);
+  ScreenToClient(&rc_static_);
   // Grab the caption off the static
   // We are going to put it on the button so it is aligned nicely
-  CString l_csCaption;
-  GetWindowText(l_csCaption);
+  CString caption;
+  GetWindowText(caption);
   SetWindowText(NULL);
   // Now figure out how long the string is
-  CDC* lp_cmDC = this->GetDC();
-  CSize l_cmSize = lp_cmDC->GetTextExtent(l_csCaption);
+  CDC* dc = this->GetDC();
+  CSize size = dc->GetTextExtent(caption);
   // Add a bit for the button itself
-  if (l_cmSize.cy < 20) {
-    l_cmSize.cy = 20;
+  if (size.cy < 20) {
+    size.cy = 20;
   }
-  l_cmSize.cx += 10;
-  CRect l_crCheckbox(m_rcStatic.left, m_rcStatic.top, m_rcStatic.left + l_cmSize.cx, m_rcStatic.top + l_cmSize.cy);
-  if (!m_ctrlCheckBox.Create(l_csCaption, WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_CHECKBOX, l_crCheckbox, this, GetDlgCtrlID())) {
+  size.cx += 10;
+  CRect checkbox(rc_static_.left, rc_static_.top, rc_static_.left + size.cx, rc_static_.top + size.cy);
+  if (!check_box_.Create(caption, WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_CHECKBOX, checkbox, this, GetDlgCtrlID())) {
     return FALSE;
   }
-  m_ctrlCheckBox.SetFont(this->GetFont());
-  m_ctrlCheckBox.SetCheck(FALSE);
+  check_box_.SetFont(this->GetFont());
+  check_box_.SetCheck(FALSE);
   // Build a list of dialog item ID's
-  int l_intID;
-  CWnd* lp_ctrlWnd = this;
+  int control_id;
+  CWnd* wnd = this;
   while (TRUE) {
-    lp_ctrlWnd = GetParent()->GetNextDlgTabItem(lp_ctrlWnd, TRUE);
-    l_intID = ::GetDlgCtrlID(lp_ctrlWnd->m_hWnd);
-    for (size_t i = 0; i < m_caIDsList.size(); i++) {
-      if (m_caIDsList[i] == l_intID) {
+    wnd = GetParent()->GetNextDlgTabItem(wnd, TRUE);
+    control_id = ::GetDlgCtrlID(wnd->m_hWnd);
+    for (size_t i = 0; i < control_ids_.size(); i++) {
+      if (control_ids_[i] == control_id) {
         return TRUE;
       }
     }
-    m_caIDsList.push_back(l_intID);
+    control_ids_.push_back(control_id);
   }
 }
 
 BOOL CECheckStatic::GetCheck() {
-  return m_ctrlCheckBox.GetCheck();
+  return check_box_.GetCheck();
 }
 
-void CECheckStatic::AddItem(int l_intID) {
-  m_caItemsList.push_back(l_intID);
+void CECheckStatic::AddItem(int control_id) {
+  items_list_.push_back(control_id);
 }
 
 void CECheckStatic::ClearItems() {
-  m_caItemsList.clear();
+  items_list_.clear();
 }
 
 BOOL CECheckStatic::OnCommand(WPARAM wParam, LPARAM lParam) {
   if (wParam == UINT(GetDlgCtrlID())) {
-    SetCheck(!m_ctrlCheckBox.GetCheck());
+    SetCheck(!check_box_.GetCheck());
     return TRUE;
   }
   return CStatic::OnCommand(wParam, lParam);
 }
 
-void CECheckStatic::SetCheck(BOOL l_boolCheck) {
-  m_ctrlCheckBox.SetCheck(l_boolCheck);
-  size_t l_intArraySize;
-  size_t l_intCounter;
-  CWnd* lp_ctrlWnd;
-  CRect l_cmRect;
-  l_intArraySize = m_caItemsList.size();
-  if (l_intArraySize > 0) {
-    for (l_intCounter = 0; l_intCounter < l_intArraySize; l_intCounter++) {
-      GetParent()->GetDlgItem(m_caItemsList[l_intCounter])->EnableWindow(l_boolCheck);
+void CECheckStatic::SetCheck(BOOL check) {
+  check_box_.SetCheck(check);
+  size_t array_size;
+  size_t counter;
+  CWnd* wnd;
+  CRect rect;
+  array_size = items_list_.size();
+  if (array_size > 0) {
+    for (counter = 0; counter < array_size; counter++) {
+      GetParent()->GetDlgItem(items_list_[counter])->EnableWindow(check);
     }
   } else {
-    l_intArraySize = m_caIDsList.size();
-    for (l_intCounter = 0; l_intCounter < l_intArraySize; l_intCounter++) {
-      lp_ctrlWnd = GetParent()->GetDlgItem(m_caIDsList[l_intCounter]);
+    array_size = control_ids_.size();
+    for (counter = 0; counter < array_size; counter++) {
+      wnd = GetParent()->GetDlgItem(control_ids_[counter]);
       // We grab the rect of the item, put it into client co-ord's and only modify items inside our static box
-      lp_ctrlWnd->GetWindowRect(&l_cmRect);
-      ScreenToClient(&l_cmRect);
-      if (m_rcStatic.PtInRect(l_cmRect.TopLeft()) && m_rcStatic.PtInRect(l_cmRect.BottomRight())) {
-        lp_ctrlWnd->EnableWindow(l_boolCheck);
+      wnd->GetWindowRect(&rect);
+      ScreenToClient(&rect);
+      if (rc_static_.PtInRect(rect.TopLeft()) && rc_static_.PtInRect(rect.BottomRight())) {
+        wnd->EnableWindow(check);
       }
     }
   }

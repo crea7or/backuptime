@@ -11,18 +11,18 @@ static char THIS_FILE[] = __FILE__;
 #endif
 
 CESettingsWindows::CESettingsWindows() : CESettings(_T( "Windows Settings" )) {
-  memset(&m_stMainWindow, 0, sizeof(WINDOW_SETTINGS));
-  memset(&m_stAddEntrys, 0, sizeof(WINDOW_SETTINGS));
-  memset(&m_stSchedulerEditor, 0, sizeof(WINDOW_SETTINGS));
-  memset(&m_stActionCopyEditor, 0, sizeof(WINDOW_SETTINGS));
-  memset(&sync_editor, 0, sizeof(WINDOW_SETTINGS));
-  memset(&m_stActionDeleteEditor, 0, sizeof(WINDOW_SETTINGS));
-  memset(&m_stFolderEditor, 0, sizeof(WINDOW_SETTINGS));
-  memset(&m_stFolderDynamicEditor, 0, sizeof(WINDOW_SETTINGS));
-  memset(&m_stFolderCustomEditor, 0, sizeof(WINDOW_SETTINGS));
-  memset(&m_stMessageEditor, 0, sizeof(WINDOW_SETTINGS));
-  memset(&m_stFtpSelectDlg, 0, sizeof(WINDOW_SETTINGS));
-  memset(&m_stAction7ZipEditor, 0, sizeof(WINDOW_SETTINGS));
+  memset(&main_window_, 0, sizeof(WindowPlacement));
+  memset(&add_entries_, 0, sizeof(WindowPlacement));
+  memset(&scheduler_editor_, 0, sizeof(WindowPlacement));
+  memset(&action_copy_editor_, 0, sizeof(WindowPlacement));
+  memset(&sync_editor_, 0, sizeof(WindowPlacement));
+  memset(&action_delete_editor_, 0, sizeof(WindowPlacement));
+  memset(&folder_editor_, 0, sizeof(WindowPlacement));
+  memset(&folder_dynamic_editor_, 0, sizeof(WindowPlacement));
+  memset(&folder_custom_editor_, 0, sizeof(WindowPlacement));
+  memset(&message_editor_, 0, sizeof(WindowPlacement));
+  memset(&ftp_select_dlg_, 0, sizeof(WindowPlacement));
+  memset(&action7_zip_editor_, 0, sizeof(WindowPlacement));
 }
 
 CESettingsWindows::~CESettingsWindows() {
@@ -30,51 +30,46 @@ CESettingsWindows::~CESettingsWindows() {
 
 BOOL CESettingsWindows::SaveSettings() {
   BOOL result = TRUE;
-  result = AfxGetApp()->WriteProfileBinary(m_csSection, L"sync_editor", reinterpret_cast<LPBYTE>(&sync_editor), sizeof(WINDOW_SETTINGS)) &&
-           result;
-  result = AfxGetApp()->WriteProfileBinary(m_csSection, _T( "m_stMainWindow" ), LPBYTE(&m_stMainWindow), sizeof(WINDOW_SETTINGS)) && result;
-  result = AfxGetApp()->WriteProfileBinary(m_csSection, _T( "m_stAddEntrys" ), LPBYTE(&m_stAddEntrys), sizeof(WINDOW_SETTINGS)) && result;
   result =
-      AfxGetApp()->WriteProfileBinary(m_csSection, _T( "m_stSchedulerEditor" ), LPBYTE(&m_stSchedulerEditor), sizeof(WINDOW_SETTINGS)) &&
+      AfxGetApp()->WriteProfileBinary(section_, L"sync_editor", reinterpret_cast<LPBYTE>(&sync_editor_), sizeof(WindowPlacement)) && result;
+  result = AfxGetApp()->WriteProfileBinary(section_, _T( "m_stMainWindow" ), LPBYTE(&main_window_), sizeof(WindowPlacement)) && result;
+  result = AfxGetApp()->WriteProfileBinary(section_, _T( "m_stAddEntrys" ), LPBYTE(&add_entries_), sizeof(WindowPlacement)) && result;
+  result =
+      AfxGetApp()->WriteProfileBinary(section_, _T( "m_stSchedulerEditor" ), LPBYTE(&scheduler_editor_), sizeof(WindowPlacement)) && result;
+  result = AfxGetApp()->WriteProfileBinary(section_, _T( "m_stActionCopyEditor" ), LPBYTE(&action_copy_editor_), sizeof(WindowPlacement)) &&
+           result;
+  result =
+      AfxGetApp()->WriteProfileBinary(section_, _T( "m_stActionDeleteEditor" ), LPBYTE(&action_delete_editor_), sizeof(WindowPlacement)) &&
+      result;
+  result = AfxGetApp()->WriteProfileBinary(section_, _T( "m_stFolderEditor" ), LPBYTE(&folder_editor_), sizeof(WindowPlacement)) && result;
+  result = AfxGetApp()->WriteProfileBinary(
+               section_, _T( "m_stFolderDynamicEditor" ), LPBYTE(&folder_dynamic_editor_), sizeof(WindowPlacement)) &&
+           result;
+  result =
+      AfxGetApp()->WriteProfileBinary(section_, _T( "m_stFolderCustomEditor" ), LPBYTE(&folder_custom_editor_), sizeof(WindowPlacement)) &&
       result;
   result =
-      AfxGetApp()->WriteProfileBinary(m_csSection, _T( "m_stActionCopyEditor" ), LPBYTE(&m_stActionCopyEditor), sizeof(WINDOW_SETTINGS)) &&
-      result;
-  result = AfxGetApp()->WriteProfileBinary(
-               m_csSection, _T( "m_stActionDeleteEditor" ), LPBYTE(&m_stActionDeleteEditor), sizeof(WINDOW_SETTINGS)) &&
+      AfxGetApp()->WriteProfileBinary(section_, _T( "m_stMessageEditor" ), LPBYTE(&message_editor_), sizeof(WindowPlacement)) && result;
+  result = AfxGetApp()->WriteProfileBinary(section_, _T( "m_stFtpSelectDlg" ), LPBYTE(&ftp_select_dlg_), sizeof(WindowPlacement)) && result;
+  result = AfxGetApp()->WriteProfileBinary(section_, _T( "m_stAction7ZipEditor" ), LPBYTE(&action7_zip_editor_), sizeof(WindowPlacement)) &&
            result;
-  result =
-      AfxGetApp()->WriteProfileBinary(m_csSection, _T( "m_stFolderEditor" ), LPBYTE(&m_stFolderEditor), sizeof(WINDOW_SETTINGS)) && result;
-  result = AfxGetApp()->WriteProfileBinary(
-               m_csSection, _T( "m_stFolderDynamicEditor" ), LPBYTE(&m_stFolderDynamicEditor), sizeof(WINDOW_SETTINGS)) &&
-           result;
-  result = AfxGetApp()->WriteProfileBinary(
-               m_csSection, _T( "m_stFolderCustomEditor" ), LPBYTE(&m_stFolderCustomEditor), sizeof(WINDOW_SETTINGS)) &&
-           result;
-  result = AfxGetApp()->WriteProfileBinary(m_csSection, _T( "m_stMessageEditor" ), LPBYTE(&m_stMessageEditor), sizeof(WINDOW_SETTINGS)) &&
-           result;
-  result =
-      AfxGetApp()->WriteProfileBinary(m_csSection, _T( "m_stFtpSelectDlg" ), LPBYTE(&m_stFtpSelectDlg), sizeof(WINDOW_SETTINGS)) && result;
-  result =
-      AfxGetApp()->WriteProfileBinary(m_csSection, _T( "m_stAction7ZipEditor" ), LPBYTE(&m_stAction7ZipEditor), sizeof(WINDOW_SETTINGS)) &&
-      result;
 
   return result;
 }
 
 BOOL CESettingsWindows::LoadSettings() {
-  CEHelper::GetProfileBinary(m_csSection, L"sync_editor", reinterpret_cast<LPBYTE>(&sync_editor), sizeof(WINDOW_SETTINGS));
-  CEHelper::GetProfileBinary(m_csSection, _T( "m_stMainWindow" ), LPBYTE(&m_stMainWindow), sizeof(WINDOW_SETTINGS));
-  CEHelper::GetProfileBinary(m_csSection, _T( "m_stAddEntrys" ), LPBYTE(&m_stAddEntrys), sizeof(WINDOW_SETTINGS));
-  CEHelper::GetProfileBinary(m_csSection, _T( "m_stSchedulerEditor" ), LPBYTE(&m_stSchedulerEditor), sizeof(WINDOW_SETTINGS));
-  CEHelper::GetProfileBinary(m_csSection, _T( "m_stActionCopyEditor" ), LPBYTE(&m_stActionCopyEditor), sizeof(WINDOW_SETTINGS));
-  CEHelper::GetProfileBinary(m_csSection, _T( "m_stActionDeleteEditor" ), LPBYTE(&m_stActionDeleteEditor), sizeof(WINDOW_SETTINGS));
-  CEHelper::GetProfileBinary(m_csSection, _T( "m_stFolderEditor" ), LPBYTE(&m_stFolderEditor), sizeof(WINDOW_SETTINGS));
-  CEHelper::GetProfileBinary(m_csSection, _T( "m_stFolderDynamicEditor" ), LPBYTE(&m_stFolderDynamicEditor), sizeof(WINDOW_SETTINGS));
-  CEHelper::GetProfileBinary(m_csSection, _T( "m_stFolderCustomEditor" ), LPBYTE(&m_stFolderCustomEditor), sizeof(WINDOW_SETTINGS));
-  CEHelper::GetProfileBinary(m_csSection, _T( "m_stMessageEditor" ), LPBYTE(&m_stMessageEditor), sizeof(WINDOW_SETTINGS));
-  CEHelper::GetProfileBinary(m_csSection, _T( "m_stFtpSelectDlg" ), LPBYTE(&m_stFtpSelectDlg), sizeof(WINDOW_SETTINGS));
-  CEHelper::GetProfileBinary(m_csSection, _T( "m_stAction7ZipEditor" ), LPBYTE(&m_stAction7ZipEditor), sizeof(WINDOW_SETTINGS));
+  CEHelper::GetProfileBinary(section_, L"sync_editor", reinterpret_cast<LPBYTE>(&sync_editor_), sizeof(WindowPlacement));
+  CEHelper::GetProfileBinary(section_, _T( "m_stMainWindow" ), LPBYTE(&main_window_), sizeof(WindowPlacement));
+  CEHelper::GetProfileBinary(section_, _T( "m_stAddEntrys" ), LPBYTE(&add_entries_), sizeof(WindowPlacement));
+  CEHelper::GetProfileBinary(section_, _T( "m_stSchedulerEditor" ), LPBYTE(&scheduler_editor_), sizeof(WindowPlacement));
+  CEHelper::GetProfileBinary(section_, _T( "m_stActionCopyEditor" ), LPBYTE(&action_copy_editor_), sizeof(WindowPlacement));
+  CEHelper::GetProfileBinary(section_, _T( "m_stActionDeleteEditor" ), LPBYTE(&action_delete_editor_), sizeof(WindowPlacement));
+  CEHelper::GetProfileBinary(section_, _T( "m_stFolderEditor" ), LPBYTE(&folder_editor_), sizeof(WindowPlacement));
+  CEHelper::GetProfileBinary(section_, _T( "m_stFolderDynamicEditor" ), LPBYTE(&folder_dynamic_editor_), sizeof(WindowPlacement));
+  CEHelper::GetProfileBinary(section_, _T( "m_stFolderCustomEditor" ), LPBYTE(&folder_custom_editor_), sizeof(WindowPlacement));
+  CEHelper::GetProfileBinary(section_, _T( "m_stMessageEditor" ), LPBYTE(&message_editor_), sizeof(WindowPlacement));
+  CEHelper::GetProfileBinary(section_, _T( "m_stFtpSelectDlg" ), LPBYTE(&ftp_select_dlg_), sizeof(WindowPlacement));
+  CEHelper::GetProfileBinary(section_, _T( "m_stAction7ZipEditor" ), LPBYTE(&action7_zip_editor_), sizeof(WindowPlacement));
 
   return TRUE;
 }

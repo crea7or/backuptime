@@ -5,14 +5,14 @@
 
 #include "items_container.h"
 
-FilesFolder::FilesFolder(LPCWSTR lp_strName) : Entry(TYPE_FOLDER) {
-  m_dword64Size = 0;
-  m_dword64Folders = 0;
-  m_dword64Files = 0;
+FilesFolder::FilesFolder(LPCWSTR name) : Entry(TYPE_FOLDER) {
+  size_ = 0;
+  folders_ = 0;
+  files_ = 0;
   SetContent(FALSE);
   SetSubFolders(TRUE);
-  if (lp_strName != NULL) {
-    SetAlias(lp_strName);
+  if (name != NULL) {
+    SetAlias(name);
     Calculate();
   }
 }
@@ -20,56 +20,56 @@ FilesFolder::FilesFolder(LPCWSTR lp_strName) : Entry(TYPE_FOLDER) {
 FilesFolder::~FilesFolder() {
 }
 
-void FilesFolder::SetSubFolders(const BOOL l_boolSubFolders) {
-  m_boolSubFolders = l_boolSubFolders;
+void FilesFolder::SetSubFolders(const BOOL sub_folders) {
+  sub_folders_ = sub_folders;
 }
 
 BOOL FilesFolder::GetSubFolders() {
-  return m_boolSubFolders;
+  return sub_folders_;
 }
 
-void FilesFolder::SetContent(BOOL l_boolContent) {
-  m_boolContentOnly = l_boolContent;
+void FilesFolder::SetContent(BOOL content) {
+  content_only_ = content;
 }
 
 BOOL FilesFolder::GetContent() {
-  return m_boolContentOnly;
+  return content_only_;
 }
 
-LPFILTERSCONTAINER FilesFolder::GetFilters() {
-  return &m_ceFilters;
+FiltersContainerPointer FilesFolder::GetFilters() {
+  return &filters_;
 }
 
-LPENTRY FilesFolder::GetNewCopy() {
-  LPFOLDER entryPtr = new FilesFolder;
-  *entryPtr = *this;
-  return entryPtr;
+EntryPointer FilesFolder::GetNewCopy() {
+  FilesFolderPointer entry = new FilesFolder;
+  *entry = *this;
+  return entry;
 }
 
-bool FilesFolder::Save(picojson::object& entryObject) {
-  if (!Entry::Save(entryObject, (ENTRY_FIELDS)(FIELD_ALIAS | FIELD_DESCRIPTION))) {
+bool FilesFolder::Save(picojson::object& entry_object) {
+  if (!Entry::Save(entry_object, (EntryFields)(FIELD_ALIAS | FIELD_DESCRIPTION))) {
     return false;
   }
 
-  entryObject["content_only"] = picojson::value(m_boolContentOnly ? true : false);
-  entryObject["sub_folders"] = picojson::value(m_boolSubFolders ? true : false);
+  entry_object["content_only"] = picojson::value(content_only_ ? true : false);
+  entry_object["sub_folders"] = picojson::value(sub_folders_ ? true : false);
 
-  if (!m_ceFilters.Save(entryObject, "filters")) {
+  if (!filters_.Save(entry_object, "filters")) {
     return false;
   }
 
   return true;
 }
 
-bool FilesFolder::Load(picojson::object& entryObject) {
-  if (!Entry::Load(entryObject)) {
+bool FilesFolder::Load(picojson::object& entry_object) {
+  if (!Entry::Load(entry_object)) {
     return false;
   }
 
-  m_boolContentOnly = (BOOL)picojson::getBool(entryObject, "content_only", false);
-  m_boolSubFolders = (BOOL)picojson::getBool(entryObject, "sub_folders", false);
+  content_only_ = (BOOL)picojson::getBool(entry_object, "content_only", false);
+  sub_folders_ = (BOOL)picojson::getBool(entry_object, "sub_folders", false);
 
-  if (!m_ceFilters.Load(entryObject, "filters")) {
+  if (!filters_.Load(entry_object, "filters")) {
     return false;
   }
 
@@ -77,13 +77,13 @@ bool FilesFolder::Load(picojson::object& entryObject) {
 }
 
 void FilesFolder::Calculate() {
-  if (Core()->GetSystemSet()->checkFoldersSize) {
-    CWaitCursor l_mfcCursor;
-    ItemsContainer l_ceItemsContainer;
-    l_ceItemsContainer.AddFolder(this);
-    m_dword64Size = l_ceItemsContainer.GetFilesSize();
-    m_dword64Folders = l_ceItemsContainer.GetTypesCount(TYPE_ITEM_FOLDER);
-    m_dword64Files = l_ceItemsContainer.GetTypesCount(TYPE_ITEM_FILE);
-    CEHelper::MakeBytesSizeString(&info, m_dword64Size);
+  if (Core()->GetSystemSet()->check_folders_size_) {
+    CWaitCursor cursor;
+    ItemsContainer items_container;
+    items_container.AddFolder(this);
+    size_ = items_container.GetFilesSize();
+    folders_ = items_container.GetTypesCount(TYPE_ITEM_FOLDER);
+    files_ = items_container.GetTypesCount(TYPE_ITEM_FILE);
+    CEHelper::MakeBytesSizeString(&info_, size_);
   }
 }

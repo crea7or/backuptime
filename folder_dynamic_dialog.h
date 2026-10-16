@@ -10,15 +10,15 @@ class FolderDynamicDialog : public CEResizeDialog {
 
  public:
 
-  FolderDynamicDialog(LPFOLDERDYNAMIC lp_ceFolder, CWnd* pParent = NULL);  // standard constructor
+  FolderDynamicDialog(FolderDynamicPointer folder, CWnd* parent_window = NULL);  // standard constructor
 
   // Dialog Data
   //{{AFX_DATA(CEFolderDynamicDlg)
   enum { IDD = IDD_0D_DYNAMIC_FOLDER };
 
-  CButtonST m_ctrlButtonHelp0D;
-  CString m_csConfiguration;
-  CString m_csDescription;
+  CButtonST button_help0_d_;
+  CString configuration_;
+  CString description_;
   //}}AFX_DATA
 
 
@@ -28,23 +28,23 @@ class FolderDynamicDialog : public CEResizeDialog {
 
  protected:
 
-  virtual void DoDataExchange(CDataExchange* pDX);  // DDX/DDV support
-                                                    //}}AFX_VIRTUAL
+  void DoDataExchange(CDataExchange* data_exchange) override;  // DDX/DDV support
+                                                               //}}AFX_VIRTUAL
 
   // Implementation
 
  protected:
 
-  LPFOLDERDYNAMIC mp_ceFolder;
-  void ReCalculateLayout();
+  FolderDynamicPointer folder_;
+  void ReCalculateLayout() override;
   void ShowPreview();
 
   // Generated message map functions
   //{{AFX_MSG(CEFolderDynamicDlg)
-  virtual BOOL OnInitDialog();
-  virtual afx_msg void OnButtonHelp();
-  virtual void OnOK();
-  virtual void OnCancel();
+  BOOL OnInitDialog() override;
+  afx_msg void OnButtonHelp() override;
+  void OnOK() override;
+  void OnCancel() override;
   virtual afx_msg void OnButtonBrowse();
   afx_msg void ConfigurationChanged();
   //}}AFX_MSG

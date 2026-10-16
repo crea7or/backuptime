@@ -10,46 +10,38 @@ class CEHelper {
   CEHelper();
   ~CEHelper();
 
-  static void ArrayToCombo(CComboBox* lp_ctrlComboBox,
-                           std::vector<CString>* lp_csaArray,
-                           std::vector<void*>* lp_ptrArray = NULL,
-                           LPCWSTR lp_strSelect = NULL);
-  static void CompleteSlash(CString* lp_csString);
-  static void RemoveSlash(CString* lp_csString);
-  static void RemoveForwardSlash(CString* lp_csString);
-  static int CountTheSymbols(LPCWSTR lp_strString, TCHAR l_charSymbol);
+  static void ArrayToCombo(CComboBox* combo_box, std::vector<CString>* array, std::vector<void*>* item_data = NULL, LPCWSTR select = NULL);
+  static void CompleteSlash(CString* text_output);
+  static void RemoveSlash(CString* text_output);
+  static void RemoveForwardSlash(CString* text_output);
+  static int CountTheSymbols(LPCWSTR string, TCHAR symbol);
   static void PlayBeep();
-  static void GetTDFormat(CTime* lp_mfcTime, CString* lp_csResult, BOOL l_boolNoSec = FALSE);
-  static void GetTimeAndDateFormat(
-      SYSTEMTIME* lp_stSystemTime, LPCWSTR lp_strFormatTime, LPCWSTR lp_strFormatDate, CString* lp_csResult, BOOL l_boolNoSec);
-  static void GetTimeDateFormat(SYSTEMTIME* lp_stSystemTime,
-                                LPCWSTR lp_strFormatTime,
-                                LPCWSTR lp_strFormatDate,
-                                CString* lp_csResult,
-                                LCTYPE l_ctypeTimeDate,
-                                BOOL l_boolNoSec);
-  static void MakeTimeSizeString(CString* lp_csString, DWORD l_dwordTime);
-  static BOOL GetProfileBinary(LPCWSTR lp_strSection, LPCWSTR lp_strValue, LPBYTE lp_byteData, UINT l_uintBytes);
+  static void GetTDFormat(CTime* time, CString* result, BOOL no_sec = FALSE);
+  static void GetTimeAndDateFormat(SYSTEMTIME* system_time, LPCWSTR format_time, LPCWSTR format_date, CString* result, BOOL no_sec);
+  static void GetTimeDateFormat(
+      SYSTEMTIME* system_time, LPCWSTR format_time, LPCWSTR format_date, CString* result, LCTYPE time_date, BOOL no_sec);
+  static void MakeTimeSizeString(CString* text_output, DWORD time);
+  static BOOL GetProfileBinary(LPCWSTR section, LPCWSTR value, LPBYTE data, UINT bytes);
   static DWORD RecommendMemoryBufferSize();
-  static LPBYTE AllocateBuffer(DWORD64 l_dword64ItemSize, LPDWORD lp_dwordBufferSize);
-  static void FreeBuffer(LPBYTE lp_byteBuffer);
-  static void MakeBytesSizeString(CString* lp_csString, DWORD64 l_dword64);
-  static DWORD64 MakeDword64(DWORD l_dwordLow, DWORD l_dwordHigh);
-  static void DeleteForceSpaces(CString* lp_csString);
-  static void DeleteBackwardSpaces(CString* lp_csString);
-  static BOOL CompareStringsByMask(CString* lp_csString, LPCWSTR lp_strMask, BOOL l_boolNoCase = TRUE);
-  static BOOL GetHexFromText(LPCSTR lp_strStr, DWORD l_dwordBytes, DWORD& l_dwordOutput);
-  static BOOL GetHexFromText(LPCWSTR lp_strStr, DWORD l_dwordBytes, DWORD& l_dwordOutput);
-  static BOOL GetTextFromHex(CString* lp_csStr, DWORD l_dwordBytes, DWORD l_dwordInput);
-  static BOOL WriteStringToRegistry(HKEY l_hRootKey, LPCWSTR lp_strSubKey, LPCWSTR lp_strValueName, LPCWSTR lp_strValue);
-  static BOOL DeleteStringFromRegistry(HKEY l_hRootKey, LPCWSTR lp_strSubKey, LPCWSTR lp_strValueName);
+  static LPBYTE AllocateBuffer(DWORD64 item_size, LPDWORD buffer_size);
+  static void FreeBuffer(LPBYTE buffer);
+  static void MakeBytesSizeString(CString* text_output, DWORD64 byte_count);
+  static DWORD64 MakeDword64(DWORD low, DWORD high);
+  static void DeleteForceSpaces(CString* text_output);
+  static void DeleteBackwardSpaces(CString* text_output);
+  static BOOL CompareStringsByMask(CString* text_output, LPCWSTR mask, BOOL no_case = TRUE);
+  static BOOL GetHexFromText(LPCSTR text, DWORD bytes, DWORD& output);
+  static BOOL GetHexFromText(LPCWSTR text, DWORD bytes, DWORD& output);
+  static BOOL GetTextFromHex(CString* text_output, DWORD bytes, DWORD input);
+  static BOOL WriteStringToRegistry(HKEY root_key, LPCWSTR sub_key, LPCWSTR value_name, LPCWSTR value);
+  static BOOL DeleteStringFromRegistry(HKEY root_key, LPCWSTR sub_key, LPCWSTR value_name);
 
 #ifdef _UNICODE
-  static CString CEHelper::ASCIItoUNICODE(LPCSTR lp_strASCII);
-  static LPSTR CEHelper::UNICODEtoASCII(CString* l_csUnicode, UINT l_uCodePage = CP_ACP);  // free string after use!
+  static CString ASCIItoUNICODE(LPCSTR ascii);
+  static LPSTR UNICODEtoASCII(CString* unicode_buffer, UINT code_page = CP_ACP);  // free string after use!
 #endif
 
   // Debug
   static void PN(DWORD);
-  static void PrintArray(std::vector<CString>* lp_csString);
+  static void PrintArray(std::vector<CString>* text_output);
 };

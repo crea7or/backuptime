@@ -8,22 +8,22 @@ class EventSystem : public Event {
  public:
 
   EventSystem();
-  virtual ~EventSystem();
+  ~EventSystem() override;
 
-  LPENTRY GetNewCopy();
-  virtual BOOL Check(const EVENT_DATA&, EVENT_RESULT&);
+  EntryPointer GetNewCopy() override;
+  BOOL Check(const EventData&, EventResult&) override;
 
-  virtual BOOL Edit(DWORD = 0);
+  BOOL Edit(DWORD = 0) override;
 
-  virtual BOOL GetListDispInfo(LVITEM* listItemPtr);
-  virtual int GetImage();
+  BOOL GetListDispInfo(LVITEM* list_item) override;
+  int GetImage() override;
 
   void SetEvent(const UINT);
   UINT GetEvent();
 
  protected:
 
-  UINT m_uintEvent;
+  UINT event_;
 };
 
-typedef EventSystem* LPEVENTSYSTEM;
+using EventSystemPointer = EventSystem*;

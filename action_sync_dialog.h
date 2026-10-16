@@ -27,7 +27,7 @@ class ActionSyncDialog : public ActionDialog {
  private:
 
   void Browse(BOOL source);
-  void Configure(BOOL source, TYPE_ENTRY type);
+  void Configure(BOOL source, EntryType type);
   void ReplaceFolder(BOOL source, std::unique_ptr<FilesFolder> folder);
   ActionSync* action_;
   CEListCtrl source_list_;

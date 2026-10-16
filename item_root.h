@@ -11,15 +11,15 @@
 class ItemRoot : public ItemFolder {
  public:
 
-  ItemRoot(backup::engine::FolderSource* lp_ceFolder = NULL);
-  virtual ~ItemRoot();
+  ItemRoot(backup::engine::FolderSource* folder = NULL);
+  ~ItemRoot() override;
 
-  virtual void GetMostHighSize(DWORD64* lp_dword64size);
-  virtual DWORD64 GetSize();
-  BOOL RemoveItemsLocaly(const TYPE_ITEM entryType, BOOL l_boolRemoveReadOnly, backup::engine::Transfer* lp_ceActionDelete);
-  DWORD64 GetTypesCount(const TYPE_ITEM entryType);
+  void GetMostHighSize(DWORD64* size_output) override;
+  DWORD64 GetSize() override;
+  BOOL RemoveItemsLocaly(const ItemType entry_type, BOOL remove_read_only, backup::engine::Transfer* action_delete);
+  DWORD64 GetTypesCount(const ItemType entry_type);
 
-  BOOL SetUp(backup::engine::FolderSource* lp_ceFolder, BOOL l_boolEnumerate = TRUE);
+  BOOL SetUp(backup::engine::FolderSource* folder, BOOL enumerate = TRUE);
 
   BOOL IsReady() const {
     return ready_;
@@ -31,20 +31,20 @@ class ItemRoot : public ItemFolder {
 
   BOOL LockDirectory(LPCWSTR path);
   void UnlockDirectory(LPCWSTR path);
-  virtual BOOL CreateLocaly(LPCWSTR lp_strFolderName);
-  virtual BOOL ActionZip(const LP7ZIP lp_ce7ZipFile, backup::engine::Transfer* lp_ceAction);
-  virtual BOOL ActionCopy(ItemRoot* itemRootPtr, backup::engine::Transfer* lp_ceAction);
+  BOOL CreateLocaly(LPCWSTR folder_name) override;
+  BOOL ActionZip(const ArchivePointer archive, backup::engine::Transfer* action) override;
+  BOOL ActionCopy(ItemRoot* item_root, backup::engine::Transfer* action) override;
 
   backup::engine::SelectionFilter* GetFilters();
 
  protected:
 
   backup::engine::FolderSource* GetOwner() {
-    return mp_ceOwnerFolder;
+    return owner_folder_;
   };
 
-  virtual BOOL AddItem(const LPITEM itemPtr) {
-    std::unique_ptr<Item> item(itemPtr);
+  BOOL AddItem(const ItemPointer observed_item) override {
+    std::unique_ptr<Item> item(observed_item);
     items_.push_back(std::move(item));
     return TRUE;
   };
@@ -54,10 +54,10 @@ class ItemRoot : public ItemFolder {
   };
 
   std::vector<std::unique_ptr<Item>> items_;
-  backup::engine::FolderSource* mp_ceOwnerFolder;
+  backup::engine::FolderSource* owner_folder_;
   BOOL ready_ = FALSE;
   std::wstring selected_path_;
   std::map<std::wstring, HANDLE> locked_directories_;
 };
 
-typedef ItemRoot* LPITEMROOT;
+using ItemRootPointer = ItemRoot*;

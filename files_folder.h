@@ -7,17 +7,17 @@
 class FilesFolder : public Entry, public backup::engine::FolderSource {
  public:
 
-  FilesFolder(LPCWSTR lp_strName = NULL);
-  virtual ~FilesFolder();
+  FilesFolder(LPCWSTR name = NULL);
+  ~FilesFolder() override;
 
-  virtual BOOL Edit(DWORD l_dwordValue = 0);
+  BOOL Edit(DWORD value = 0) override;
 
-  LPENTRY GetNewCopy();
+  EntryPointer GetNewCopy() override;
 
-  virtual BOOL GetListDispInfo(LVITEM* listItemPtr);
-  virtual int GetImage();
+  BOOL GetListDispInfo(LVITEM* list_item) override;
+  int GetImage() override;
 
-  LPFILTERSCONTAINER GetFilters();
+  FiltersContainerPointer GetFilters();
 
   LPCWSTR Path() override {
     return GetAlias();
@@ -37,22 +37,22 @@ class FilesFolder : public Entry, public backup::engine::FolderSource {
 
   void Calculate();
 
-  void SetContent(const BOOL l_boolContent);
+  void SetContent(const BOOL content);
   BOOL GetContent();
-  void SetSubFolders(const BOOL l_boolSubFolders);
+  void SetSubFolders(const BOOL sub_folders);
   BOOL GetSubFolders();
 
-  virtual bool Save(picojson::object& entryObject);
-  virtual bool Load(picojson::object& entryObject);
+  bool Save(picojson::object& entry_object) override;
+  bool Load(picojson::object& entry_object) override;
 
  protected:
 
-  FiltersContainer m_ceFilters;
-  DWORD64 m_dword64Size;
-  DWORD64 m_dword64Folders;
-  DWORD64 m_dword64Files;
-  BOOL m_boolContentOnly;
-  BOOL m_boolSubFolders;
+  FiltersContainer filters_;
+  DWORD64 size_;
+  DWORD64 folders_;
+  DWORD64 files_;
+  BOOL content_only_;
+  BOOL sub_folders_;
 };
 
-typedef FilesFolder* LPFOLDER;
+using FilesFolderPointer = FilesFolder*;

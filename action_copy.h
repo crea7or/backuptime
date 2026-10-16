@@ -10,40 +10,40 @@ class ActionCopy : public Action, public AdvancedFilter, public backup::engine::
  public:
 
   ActionCopy();
-  virtual ~ActionCopy();
+  ~ActionCopy() override;
 
-  ActionCopy& operator=(const ActionCopy& actionObject);
-  ActionCopy(const ActionCopy& actionObject);
+  ActionCopy& operator=(const ActionCopy& action_object);
+  ActionCopy(const ActionCopy& action_object);
 
-  LPENTRY GetNewCopy();
+  EntryPointer GetNewCopy() override;
 
-  BOOL StartAction(const Job*);
-  BOOL Edit(DWORD);
+  BOOL StartAction(const Job*) override;
+  BOOL Edit(DWORD) override;
 
-  virtual bool Save(picojson::object& entryObject);
-  virtual bool Load(picojson::object& entryObject);
+  bool Save(picojson::object& entry_object) override;
+  bool Load(picojson::object& entry_object) override;
 
-  LPFOLDERSCONTAINER GetSourceFolders() {
-    return &m_ceSourceFolders;
+  FoldersContainerPointer GetSourceFolders() {
+    return &source_folders_;
   }
 
-  LPFOLDERSCONTAINER GetDestinationFolders() {
-    return &m_ceDestinationFolders;
+  FoldersContainerPointer GetDestinationFolders() {
+    return &destination_folders_;
   }
 
   void CountFileCopied() override {
-    m_dword64CopiedFiles++;
+    copied_files_++;
   }
 
   void CountFileNotCopied() override {
-    m_dword64NotCopiedFiles++;
+    skipped_files_++;
   }
 
-  void AddCopiedSize(DWORD64 l_dword64Size) override {
-    m_dword64CopiedSize += l_dword64Size;
+  void AddCopiedSize(DWORD64 size) override {
+    copied_bytes_ += size;
   }
 
-  virtual void OnFileCheckpoint(file_ops::Checkpoint, const std::wstring&) {
+  void OnFileCheckpoint(file_ops::Checkpoint, const std::wstring&) override {
   }
 
   BOOL GetVerifyContents() const {
@@ -73,7 +73,7 @@ class ActionCopy : public Action, public AdvancedFilter, public backup::engine::
   }
 
   backup::engine::TransferStatistics Statistics() const override {
-    return {m_dword64CopiedFiles, m_dword64NotCopiedFiles, m_dword64CopiedSize};
+    return {copied_files_, skipped_files_, copied_bytes_};
   }
 
   void ReportEvent(const backup::engine::Report& report) override {
@@ -84,16 +84,16 @@ class ActionCopy : public Action, public AdvancedFilter, public backup::engine::
 
   virtual INT_PTR RunCopyEditor(ActionCopy* draft);
 
-  BOOL m_boolUnusedOption;
+  BOOL unused_option_;
 
-  DWORD64 m_dword64CopiedFiles;
-  DWORD64 m_dword64NotCopiedFiles;
-  DWORD64 m_dword64CopiedSize;
+  DWORD64 copied_files_;
+  DWORD64 skipped_files_;
+  DWORD64 copied_bytes_;
 
-  FoldersContainer m_ceSourceFolders;
-  FoldersContainer m_ceDestinationFolders;
+  FoldersContainer source_folders_;
+  FoldersContainer destination_folders_;
   BOOL verify_contents_ = FALSE;
   BOOL allow_decrypted_ = FALSE;
 };
 
-typedef ActionCopy* LPACTIONCOPY;
+using ActionCopyPointer = ActionCopy*;

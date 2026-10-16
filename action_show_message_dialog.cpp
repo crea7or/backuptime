@@ -9,31 +9,40 @@
 static char THIS_FILE[] = __FILE__;
 #endif
 
-#define THIS_WND 0x11
 
-DWORD gControls011[] = {0x1100, IDC_11_STATIC_00, 0x0200, IDOK, 0x0201, IDCANCEL, 0x0202, IDC_11_STATIC_01, 0x0203, IDC_11_STATIC_02, 0};
+DWORD g_controls011[] = {LNG_SHOW_MESSAGE_ENTER_THE_MESSAGE_TEXT,
+                         IDC_11_STATIC_00,
+                         LNG_COMMON_OK,
+                         IDOK,
+                         LNG_COMMON_CANCEL,
+                         IDCANCEL,
+                         LNG_COMMON_ALIAS,
+                         IDC_11_STATIC_01,
+                         LNG_COMMON_DESCRIPTION,
+                         IDC_11_STATIC_02,
+                         0};
 
-DWORD gToolTips011[] = {0xA000, IDC_11_BUTTON_HELP, 0};
+DWORD g_tool_tips011[] = {LNG_TOOLTIP_COMMON_HELP_BUTTON, IDC_11_BUTTON_HELP, 0};
 
-ActionShowMessageDialog::ActionShowMessageDialog(LPACTIONSHOWMESSAGE lp_ceAction, CWnd* pParent /*=NULL*/)
-    : ActionDialog(CLEAN_USE, lp_ceAction, ActionShowMessageDialog::IDD, pParent) {
-  mp_dwordToolTips = gToolTips011;
+ActionShowMessageDialog::ActionShowMessageDialog(ActionShowMessagePointer action, CWnd* parent_window /*=NULL*/)
+    : ActionDialog(CLEAN_USE, action, ActionShowMessageDialog::IDD, parent_window) {
+  tool_tips_ = g_tool_tips011;
   //{{AFX_DATA_INIT( ActionShowMessageDialog )
   //}}AFX_DATA_INIT
-  mp_ceAction = lp_ceAction;
+  action_ = action;
 }
 
-void ActionShowMessageDialog::DoDataExchange(CDataExchange* pDX) {
-  ActionDialog::DoDataExchange(pDX);
+void ActionShowMessageDialog::DoDataExchange(CDataExchange* data_exchange) {
+  ActionDialog::DoDataExchange(data_exchange);
   //{{AFX_DATA_MAP( ActionShowMessageDialog )
-  DDX_Control(pDX, IDC_11_BUTTON_HELP, m_ctrlButtonHelp11);
+  DDX_Control(data_exchange, IDC_11_BUTTON_HELP, button_help11_);
   //}}AFX_DATA_MAP
 }
 
 
 BEGIN_MESSAGE_MAP(ActionShowMessageDialog, ActionDialog)
 //{{AFX_MSG_MAP( ActionShowMessageDialog )
-ON_BN_CLICKED(IDC_11_BUTTON_HELP, OnButtonHelp)
+ON_BN_CLICKED(IDC_11_BUTTON_HELP, &ActionShowMessageDialog::OnButtonHelp)
 //}}AFX_MSG_MAP
 END_MESSAGE_MAP()
 
@@ -46,9 +55,9 @@ void ActionShowMessageDialog::OnOK() {
 BOOL ActionShowMessageDialog::OnInitDialog() {
   ActionDialog::OnInitDialog();
 
-  Core()->GetLanguage()->OnInitWindow(this, gControls011);
+  Core()->GetLanguage()->OnInitWindow(this, g_controls011);
 
-  m_ctrlButtonHelp11.SetIcon(IDI_ICON_HELP_SMALL);
+  button_help11_.SetIcon(IDI_ICON_HELP_SMALL);
 
   return TRUE;
 }

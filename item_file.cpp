@@ -7,8 +7,8 @@
 #include "engine/native_helpers.h"
 #include "item_root.h"
 
-ItemFile::ItemFile(ItemFolder* lp_ceParentItemFolder) : Item(lp_ceParentItemFolder) {
-  m_enType = TYPE_ITEM_FILE;
+ItemFile::ItemFile(ItemFolder* parent_item_folder) : Item(parent_item_folder) {
+  type_ = TYPE_ITEM_FILE;
 }
 
 ItemFile::~ItemFile() {
@@ -51,70 +51,69 @@ BOOL ItemFile::ActionCopy(ItemRoot* destination, backup::engine::Transfer* actio
   return result;
 }
 
-BOOL ItemFile::ActionZip(const LP7ZIP lp_ce7ZipFile, backup::engine::Transfer* lp_ceAction) {
-  BOOL result = TRUE, l_boolZipFile = TRUE;
-  std::wstring l_csFullFileName, l_csShortFileName, l_csError, l_csTemp;
-  GetPath(&l_csFullFileName);
-  GetRelativePath(&l_csShortFileName);
+BOOL ItemFile::ActionZip(const ArchivePointer archive, backup::engine::Transfer* action) {
+  BOOL result = TRUE, zip_file = TRUE;
+  std::wstring full_file_name, short_file_name, error_text, temporary_text;
+  GetPath(&full_file_name);
+  GetRelativePath(&short_file_name);
 
   WIN32_FIND_DATA source = {};
-  if (!backup::engine::Status(l_csFullFileName.c_str(), &source) || (source.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY)) {
-    lp_ceAction->CountFileNotCopied();
-    file_ops::Fail(L"archive_source_status", l_csFullFileName);
-    lp_ceAction->ReportFailure(l_csFullFileName);
+  if (!backup::engine::Status(full_file_name.c_str(), &source) || (source.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY)) {
+    action->CountFileNotCopied();
+    file_ops::Fail(L"archive_source_status", full_file_name);
+    action->ReportFailure(full_file_name);
     return FALSE;
   }
 
   // only new or modified?
-  if (lp_ceAction->Options().only_changed) {
-    const FILETIME last_backup = lp_ceAction->Options().last_backup;
+  if (action->Options().only_changed) {
+    const FILETIME last_backup = action->Options().last_backup;
     if (CompareFileTime(&source.ftLastWriteTime, &last_backup) < 0) {
       // file is not so new
       // maybe a full backup?
-      l_boolZipFile = lp_ceAction->Options().full_backup;
+      zip_file = action->Options().full_backup;
     }
   }
 
-  if (l_boolZipFile) {
-    result = lp_ce7ZipFile->AddFileToArchive(l_csShortFileName.c_str(), l_csFullFileName.c_str());
+  if (zip_file) {
+    result = archive->AddFileToArchive(short_file_name.c_str(), full_file_name.c_str());
 
     if (result) {
       // Stats
-      lp_ceAction->CountFileCopied();
-      lp_ceAction->AddCopiedSize((uint64_t(source.nFileSizeHigh) << 32) | source.nFileSizeLow);
+      action->CountFileCopied();
+      action->AddCopiedSize((uint64_t(source.nFileSizeHigh) << 32) | source.nFileSizeLow);
       // Stats
 
-      lp_ceAction->ReportEvent({backup::engine::EventCode::archived, l_csFullFileName, lp_ce7ZipFile->GetArchiveName()});
+      action->ReportEvent({backup::engine::EventCode::archived, full_file_name, archive->GetArchiveName()});
     } else {
       // Stats
-      lp_ceAction->CountFileNotCopied();
+      action->CountFileNotCopied();
       // Stats
 
-      lp_ceAction->ReportFailure(l_csFullFileName);
+      action->ReportFailure(full_file_name);
     }
   }
 
   return result;
 }
 
-BOOL ItemFile::RemoveLocaly(BOOL l_boolRemoveReadOnly, backup::engine::Transfer* lp_ceActionDelete) {
+BOOL ItemFile::RemoveLocaly(BOOL remove_read_only, backup::engine::Transfer* action_delete) {
   std::wstring path;
   GetPath(&path);
   const BY_HANDLE_FILE_INFORMATION* snapshot = GetSnapshot();
-  const DWORD64 l_dword64Size = snapshot ? (DWORD64(snapshot->nFileSizeHigh) << 32) | snapshot->nFileSizeLow : 0;
+  const DWORD64 size = snapshot ? (DWORD64(snapshot->nFileSizeHigh) << 32) | snapshot->nFileSizeLow : 0;
   const BOOL result =
-      snapshot &&
-      file_ops::DeleteSnapshot(
-          path.c_str(), *snapshot, l_boolRemoveReadOnly, [lp_ceActionDelete](file_ops::Checkpoint point, const std::wstring& name) {
-            lp_ceActionDelete->OnFileCheckpoint(point, name);
-          });
+      snapshot && file_ops::DeleteSnapshot(
+                      path.c_str(), *snapshot, remove_read_only, [action_delete](file_ops::Checkpoint point, const std::wstring& name) {
+                        action_delete->OnFileCheckpoint(point, name);
+                      });
   // stats
   if (result) {
-    lp_ceActionDelete->CountFileCopied();
-    lp_ceActionDelete->AddCopiedSize(l_dword64Size);
+    action_delete->CountFileCopied();
+    action_delete->AddCopiedSize(size);
   } else {
-    lp_ceActionDelete->CountFileNotCopied();
-    lp_ceActionDelete->ReportFailure(path);
+    action_delete->CountFileNotCopied();
+    action_delete->ReportFailure(path);
   }
   // stats
 

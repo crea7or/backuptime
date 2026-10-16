@@ -36,9 +36,9 @@
 
 #include "Definitions.h"
 
-typedef CTime* LPTIME;
-typedef CString* LPSTRING;
-typedef CWinThread* LPWINTHREAD;
+using TimePointer = CTime*;
+using StringPointer = CString*;
+using WinThreadPointer = CWinThread*;
 #define BOX AfxMessageBox
 
 
@@ -71,7 +71,7 @@ typedef CWinThread* LPWINTHREAD;
 
 extern std::unique_ptr<CoreObject> core_instance;
 
-inline LPCORE Core() {
+inline CoreObjectPointer Core() {
   return core_instance.get();
 };
 

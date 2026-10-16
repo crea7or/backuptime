@@ -6,7 +6,7 @@ class CENewScheduleDlg : public CEResizeDialog {
 
  public:
 
-  CENewScheduleDlg(LPSCHEDULE lp_ceSchedule, CWnd* pParent = NULL);  // standard constructor
+  CENewScheduleDlg(SchedulePointer lp_ceSchedule, CWnd* pParent = NULL);  // standard constructor
 
   // Dialog Data
   //{{AFX_DATA(CENewScheduleDlg)
@@ -31,7 +31,7 @@ class CENewScheduleDlg : public CEResizeDialog {
 
  protected:
 
-  LPSCHEDULE mp_ceSchedule;
+  SchedulePointer mp_ceSchedule;
 
   // Generated message map functions
   //{{AFX_MSG(CENewScheduleDlg)

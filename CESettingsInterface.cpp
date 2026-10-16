@@ -18,15 +18,15 @@ CESettingsInterface::~CESettingsInterface() {
 
 BOOL CESettingsInterface::SaveSettings() {
   BOOL result = TRUE;
-  result = AfxGetApp()->WriteProfileString(m_csSection, _T( "m_csLanguage" ), m_csLanguage) && result;
-  result = AfxGetApp()->WriteProfileInt(m_csSection, _T( "listCtrlGrid" ), listCtrlGrid) && result;
-  result = AfxGetApp()->WriteProfileInt(m_csSection, _T( "askBeforeExit" ), askBeforeExit) && result;
-  result = AfxGetApp()->WriteProfileInt(m_csSection, _T( "runMinimized" ), runMinimized) && result;
-  result = AfxGetApp()->WriteProfileInt(m_csSection, _T( "startAtBoot" ), startAtBoot) && result;
-  result = AfxGetApp()->WriteProfileInt(m_csSection, _T( "systemTrayIcon" ), systemTrayIcon) && result;
-  result = AfxGetApp()->WriteProfileInt(m_csSection, _T( "checkForUpdates" ), checkForUpdates) && result;
+  result = AfxGetApp()->WriteProfileString(section_, _T( "m_csLanguage" ), language_) && result;
+  result = AfxGetApp()->WriteProfileInt(section_, _T( "listCtrlGrid" ), list_grid_) && result;
+  result = AfxGetApp()->WriteProfileInt(section_, _T( "askBeforeExit" ), ask_before_exit_) && result;
+  result = AfxGetApp()->WriteProfileInt(section_, _T( "runMinimized" ), run_minimized_) && result;
+  result = AfxGetApp()->WriteProfileInt(section_, _T( "startAtBoot" ), start_at_boot_) && result;
+  result = AfxGetApp()->WriteProfileInt(section_, _T( "systemTrayIcon" ), system_tray_icon_) && result;
+  result = AfxGetApp()->WriteProfileInt(section_, _T( "checkForUpdates" ), check_for_updates_) && result;
 
-  return SetStartupRegistration(startAtBoot) && result;
+  return SetStartupRegistration(start_at_boot_) && result;
 }
 
 BOOL CESettingsInterface::SetStartupRegistration(BOOL enabled) {
@@ -34,7 +34,7 @@ BOOL CESettingsInterface::SetStartupRegistration(BOOL enabled) {
     return CEHelper::WriteStringToRegistry(StartupRegistryRoot(),
                                            _T( "Software\\Microsoft\\Windows\\CurrentVersion\\Run" ),
                                            _T( "BackUpTime" ),
-                                           _T( "\"" ) + Core()->GetRunTimeSet()->m_csAppPath + _T( "BackUp.exe\"" ));
+                                           _T( "\"" ) + Core()->GetRunTimeSet()->application_path_ + _T( "BackUp.exe\"" ));
   } else {
     return CEHelper::DeleteStringFromRegistry(
         StartupRegistryRoot(), _T( "Software\\Microsoft\\Windows\\CurrentVersion\\Run" ), _T( "BackUpTime" ));
@@ -49,15 +49,15 @@ BOOL CESettingsInterface::LoadSettings() {
 #ifdef VERSION_RUS
   m_csLanguage = AfxGetApp()->GetProfileString(m_csSection, _T( "m_csLanguage" ), _T( "Russian" ));
 #else
-  m_csLanguage = AfxGetApp()->GetProfileString(m_csSection, _T( "m_csLanguage" ), _T( "English" ));
+  language_ = AfxGetApp()->GetProfileString(section_, _T( "m_csLanguage" ), _T( "English" ));
 #endif
 
-  listCtrlGrid = AfxGetApp()->GetProfileInt(m_csSection, _T( "listCtrlGrid" ), TRUE);
-  runMinimized = AfxGetApp()->GetProfileInt(m_csSection, _T( "runMinimized" ), TRUE);
-  startAtBoot = AfxGetApp()->GetProfileInt(m_csSection, _T( "startAtBoot" ), TRUE);
-  systemTrayIcon = AfxGetApp()->GetProfileInt(m_csSection, _T( "systemTrayIcon" ), TRUE);
-  askBeforeExit = AfxGetApp()->GetProfileInt(m_csSection, _T( "askBeforeExit" ), FALSE);
-  checkForUpdates = AfxGetApp()->GetProfileInt(m_csSection, _T( "checkForUpdates" ), TRUE);
+  list_grid_ = AfxGetApp()->GetProfileInt(section_, _T( "listCtrlGrid" ), TRUE);
+  run_minimized_ = AfxGetApp()->GetProfileInt(section_, _T( "runMinimized" ), TRUE);
+  start_at_boot_ = AfxGetApp()->GetProfileInt(section_, _T( "startAtBoot" ), TRUE);
+  system_tray_icon_ = AfxGetApp()->GetProfileInt(section_, _T( "systemTrayIcon" ), TRUE);
+  ask_before_exit_ = AfxGetApp()->GetProfileInt(section_, _T( "askBeforeExit" ), FALSE);
+  check_for_updates_ = AfxGetApp()->GetProfileInt(section_, _T( "checkForUpdates" ), TRUE);
 
   return TRUE;
 }

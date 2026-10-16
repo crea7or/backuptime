@@ -13,34 +13,34 @@ class CEListCtrl : public CListCtrl {
  public:
 
   CEListCtrl();
-  virtual ~CEListCtrl();
+  ~CEListCtrl() override;
 
-  void SubclassList(UINT l_uintID, CWnd* lp_cWnd);
+  void SubclassList(UINT control_id, CWnd* c_wnd);
 
-  BOOL CtrlAddItem(const LPENTRY);
-  BOOL CtrlDeleteItem(const LPENTRY);
-  BOOL CtrlMoveUpItem(const LPENTRY itemPtr);
-  int GetSelectedItem(int& l_intSelected);
+  BOOL CtrlAddItem(const EntryPointer);
+  BOOL CtrlDeleteItem(const EntryPointer);
+  BOOL CtrlMoveUpItem(const EntryPointer item);
+  int GetSelectedItem(int& selected);
   int GetColumnsCount();
   int GetColumnsSize();
 
-  void AllowAutoResize(const BOOL l_boolResize) {
-    m_boolAllowAutoResize = l_boolResize;
+  void AllowAutoResize(const BOOL resize) {
+    allow_auto_resize_ = resize;
   };
 
   void DeleteAllColumns();
   void CheckColumnsWidth();
-  int FindByData(const DWORD_PTR l_dwordData);
+  int FindByData(const DWORD_PTR language_id);
 
-  void CtrlSetContainer(AbstractContainer* containerPtr) {
-    mp_ceContainer = containerPtr;
+  void CtrlSetContainer(AbstractContainer* container) {
+    container_ = container;
   };
 
   void MakeLastVisible();
 
  protected:
 
-  AbstractContainer* mp_ceContainer;
+  AbstractContainer* container_;
 
   // Overrides
   // ClassWizard generated virtual function overrides
@@ -52,14 +52,14 @@ class CEListCtrl : public CListCtrl {
  public:
 
   virtual BOOL DeleteAllItems();
-  virtual BOOL DeleteItem(int nItem);
+  virtual BOOL DeleteItem(int n_item);
 
  protected:
 
 
-  CRect m_mfcWndRect;
-  BOOL m_boolShowed;
-  BOOL m_boolAllowAutoResize;
+  CRect wnd_rect_;
+  BOOL shown_;
+  BOOL allow_auto_resize_;
 
   //	void SetLastColumnSize( int );
 
@@ -68,8 +68,8 @@ class CEListCtrl : public CListCtrl {
  protected:
 
   //{{AFX_MSG(CEListCtrl)
-  afx_msg void OnGetdispinfo(NMHDR* pNMHDR, LRESULT* pResult);
-  afx_msg void OnSize(UINT nType, int cx, int cy);
+  afx_msg void OnGetdispinfo(NMHDR* notification, LRESULT* result);
+  afx_msg void OnSize(UINT n_type, int cx, int cy);
   afx_msg void OnWindowPosChanging(WINDOWPOS FAR* lpwndpos);
   afx_msg void OnWindowPosChanged(WINDOWPOS FAR* lpwndpos);
   //}}AFX_MSG
@@ -77,4 +77,4 @@ class CEListCtrl : public CListCtrl {
   DECLARE_MESSAGE_MAP()
 };
 
-typedef CEListCtrl* LPELISTCTRL;
+using CEListCtrlPointer = CEListCtrl*;

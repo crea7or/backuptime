@@ -8,19 +8,19 @@ class CESettingsInterface : public CESettings {
  public:
 
   CESettingsInterface();
-  virtual ~CESettingsInterface();
+  ~CESettingsInterface() override;
 
-  virtual BOOL SaveSettings();
-  virtual BOOL LoadSettings();
+  BOOL SaveSettings() override;
+  BOOL LoadSettings() override;
 
-  CString m_csLanguage;
-  BOOL listCtrlGrid;
-  BOOL runMinimized;
-  BOOL askBeforeExit;
-  BOOL startAtBoot;
-  BOOL systemTrayIcon;
-  BOOL checkForUpdates;
-  LOGFONT m_stFontStyleText;
+  CString language_;
+  BOOL list_grid_;
+  BOOL run_minimized_;
+  BOOL ask_before_exit_;
+  BOOL start_at_boot_;
+  BOOL system_tray_icon_;
+  BOOL check_for_updates_;
+  LOGFONT font_style_text_;
 
  protected:
 

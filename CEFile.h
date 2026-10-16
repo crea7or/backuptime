@@ -34,24 +34,24 @@ class CEFile {
   // Constructors
   CEFile();
   ~CEFile();
-  CEFile(HANDLE l_hFile);
-  CEFile(LPCWSTR lp_szFileName, DWORD l_dwordOpenFlags, HANDLE l_hTemplate = NULL);
+  CEFile(HANDLE file_handle);
+  CEFile(LPCWSTR file_name, DWORD open_flags, HANDLE template_file = NULL);
 
   // Attributes
   explicit operator HANDLE() {
-    return m_hFile;
+    return file_handle_;
   }
 
   HANDLE GetHandle() {
-    return m_hFile;
+    return file_handle_;
   }
 
   DWORD64 GetPosition();
-  BOOL SetPosition(LONGLONG l_longlongNewPos, DWORD l_dwordMethod = FILE_CURRENT, LARGE_INTEGER* lp_stPosResult = NULL);
-  BOOL Open(LPCWSTR lp_strFileName, DWORD l_dwordOpenFlags, HANDLE l_hTemplate = NULL);
+  BOOL SetPosition(LONGLONG new_pos, DWORD method = FILE_CURRENT, LARGE_INTEGER* pos_result = NULL);
+  BOOL Open(LPCWSTR file_name, DWORD open_flags, HANDLE template_file = NULL);
 
-  BOOL SeekToEnd(LPDWORD lp_dwordSeek = NULL) {
-    return Seek(0, eFileEnd, lp_dwordSeek);
+  BOOL SeekToEnd(LPDWORD seek = NULL) {
+    return Seek(0, eFileEnd, seek);
   }
 
   BOOL SeekToBegin() {
@@ -59,55 +59,55 @@ class CEFile {
   }
 
   CEFile* Duplicate();
-  BOOL Seek(LONG l_longOffset, DWORD l_dwordFrom, LPDWORD lp_dwordNew = NULL);
-  BOOL SetLength(DWORD l_dwordNewLen);
+  BOOL Seek(LONG offset, DWORD from, LPDWORD position_output = NULL);
+  BOOL SetLength(DWORD new_length);
   DWORD64 GetLength();
-  BOOL GetStatus(WIN32_FIND_DATA* lp_stStatus);
-  BOOL Read(void* lp_voidBufer, DWORD l_dwordCount, LPDWORD lp_dwordRead);
-  BOOL Write(const LPVOID lp_voidBuffer, DWORD l_dwordCount, LPDWORD lp_dwordWritten);
-  BOOL LockRange(DWORD dwPos, DWORD dwCount);
-  BOOL UnlockRange(DWORD dwPos, DWORD dwCount);
+  BOOL GetStatus(WIN32_FIND_DATA* status);
+  BOOL Read(void* buffer, DWORD count, LPDWORD bytes_read);
+  BOOL Write(const LPVOID buffer, DWORD count, LPDWORD bytes_written);
+  BOOL LockRange(DWORD dw_pos, DWORD dw_count);
+  BOOL UnlockRange(DWORD dw_pos, DWORD dw_count);
   BOOL Flush();
   BOOL Close();
   BOOL IsValid();
 
   LPCWSTR GetFileName() {
-    return m_csFileName;
+    return file_name_;
   };
 
-  BOOL SetFileAttributes(DWORD l_dwordAttr);
+  BOOL SetFileAttributes(DWORD attr);
   DWORD GetFileAttributes();
 
-  BOOL GetFileTime(LPFILETIME lpCreationTime, LPFILETIME lpLastAccessTime, LPFILETIME lpLastWriteTime);
-  BOOL SetFileTime(LPFILETIME lpCreationTime, LPFILETIME lpLastAccessTime, LPFILETIME lpLastWriteTime);
+  BOOL GetFileTime(LPFILETIME lp_creation_time, LPFILETIME lp_last_access_time, LPFILETIME lp_last_write_time);
+  BOOL SetFileTime(LPFILETIME lp_creation_time, LPFILETIME lp_last_access_time, LPFILETIME lp_last_write_time);
 
   // Static Operatiors
-  static BOOL CopyFileAttributes(LPCWSTR lp_strFileFrom, LPCWSTR lp_strFileTo);
-  static BOOL CopyFileAttributes(CEFile* lp_strFileFrom, CEFile* lp_strFileTo);
-  static BOOL CopyFolderAttributes(LPCWSTR lp_strFileFrom, LPCWSTR lp_strFileTo);
-  static BOOL ShellCopy(LPCWSTR lp_strFileFrom, LPCWSTR lp_strFileTo);
-  static BOOL ApiCopy(LPCWSTR lp_strFileFrom, LPCWSTR lp_strFileTo);
-  static BOOL IsSameFileTime(FILETIME* lp_strFileFirst, FILETIME* lp_strFileSecond, DWORD l_dwordResolution = 1);
-  static BOOL IsAccessible(LPCWSTR lp_strFilename);
-  static BOOL SetFileAttributes(LPCWSTR lp_strName, DWORD l_dwordAttr);
-  static DWORD GetFileAttributes(LPCWSTR lp_strName);
-  static BOOL Rename(LPCWSTR lpszOldName, LPCWSTR lpszNewName);
-  static BOOL GetCurrentFolder(CString* lp_csStrign);
+  static BOOL CopyFileAttributes(LPCWSTR source_path, LPCWSTR target_path);
+  static BOOL CopyFileAttributes(CEFile* source_path, CEFile* target_path);
+  static BOOL CopyFolderAttributes(LPCWSTR source_path, LPCWSTR target_path);
+  static BOOL ShellCopy(LPCWSTR source_path, LPCWSTR target_path);
+  static BOOL ApiCopy(LPCWSTR source_path, LPCWSTR target_path);
+  static BOOL IsSameFileTime(FILETIME* first_time, FILETIME* second_time, DWORD resolution = 1);
+  static BOOL IsAccessible(LPCWSTR filename);
+  static BOOL SetFileAttributes(LPCWSTR name, DWORD attr);
+  static DWORD GetFileAttributes(LPCWSTR name);
+  static BOOL Rename(LPCWSTR lpsz_old_name, LPCWSTR lpsz_new_name);
+  static BOOL GetCurrentFolder(CString* folder_output);
   static CString GetCurrentFolder();
-  static int GetFilesByMask(std::vector<CString>* lp_csaNames, LPCWSTR lp_strPath, BOOL l_boolFolders = FALSE);
-  static BOOL Remove(LPCWSTR lp_strFileName);
-  static BOOL RemoveFolder(LPCWSTR lpszFolderName);
-  static BOOL GetStatus(LPCWSTR lp_strFileName, WIN32_FIND_DATA* lp_stStatus);
-  static BOOL GetLength(LPCWSTR lp_strFileName, LPDWORD lp_dwordSize);
-  static BOOL GetLength(LPCWSTR lp_strFileName, DWORD64* lp_dword64Size);
-  static BOOL IsExist(LPCWSTR lp_strName);
-  static BOOL DeleteExist(LPCWSTR lp_strName);
-  static BOOL IsDriveName(LPCWSTR lp_strName);
-  static BOOL CreateFolder(LPCWSTR lp_strName);
-  static BOOL PickTheFolder(CWnd* mfcWndPtr, CString* lp_csFolder);
-  static BOOL PickTheFile(CWnd* mfcWndPtr, CString* lp_csFolder, LPCWSTR lp_strMask);
-  static void ReplaceBadSymbols(LPSTRING lp_csString);
-  static BOOL IsDots(LPCWSTR lp_strName);
+  static int GetFilesByMask(std::vector<CString>* names, LPCWSTR path, BOOL folders = FALSE);
+  static BOOL Remove(LPCWSTR file_name);
+  static BOOL RemoveFolder(LPCWSTR lpsz_folder_name);
+  static BOOL GetStatus(LPCWSTR file_name, WIN32_FIND_DATA* status);
+  static BOOL GetLength(LPCWSTR file_name, LPDWORD size);
+  static BOOL GetLength(LPCWSTR file_name, DWORD64* size);
+  static BOOL IsExist(LPCWSTR name);
+  static BOOL DeleteExist(LPCWSTR name);
+  static BOOL IsDriveName(LPCWSTR name);
+  static BOOL CreateFolder(LPCWSTR name);
+  static BOOL PickTheFolder(CWnd* mfc_wnd, CString* folder);
+  static BOOL PickTheFile(CWnd* mfc_wnd, CString* folder, LPCWSTR mask);
+  static void ReplaceBadSymbols(StringPointer text_output);
+  static BOOL IsDots(LPCWSTR name);
 
   struct OPENFILENAMEEX : public OPENFILENAME {
     void* pvReserved;
@@ -117,9 +117,9 @@ class CEFile {
 
  protected:
 
-  HANDLE m_hFile;
-  CString m_csFileName;
-  BOOL m_boolCloseOnDelete;
+  HANDLE file_handle_;
+  CString file_name_;
+  BOOL close_on_delete_;
 };
 
-typedef CEFile* LPFILE;
+using CEFilePointer = CEFile*;

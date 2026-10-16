@@ -13,9 +13,9 @@ static char THIS_FILE[] = __FILE__;
 #endif
 
 CESettingsRunTime::CESettingsRunTime() : CESettings(_T( "RunTime Settings" )) {
-  m_hSystemTrayWnd = nullptr;
-  m_boolPrivelegiesForShutdown = TRUE;
-  m_boolSilentForShutdown = FALSE;
+  system_tray_wnd_ = nullptr;
+  shutdown_privilege_available_ = TRUE;
+  shutdown_in_progress_ = FALSE;
   // m_boolWindows8andLater = FALSE;
 }
 
@@ -29,11 +29,11 @@ BOOL CESettingsRunTime::SaveSettings() {
 BOOL CESettingsRunTime::LoadSettings() {
   BOOL result = FALSE;
 
-  DWORD l_dwordSize = GetCurrentDirectory(0, 0);
-  GetCurrentDirectory(l_dwordSize, m_csAppPath.GetBufferSetLength(l_dwordSize));
-  m_csAppPath.ReleaseBuffer();
-  CEHelper::CompleteSlash(&m_csAppPath);
-  m_csExePath = m_csAppPath + _T( "BackUp.exe" );
+  DWORD size = GetCurrentDirectory(0, 0);
+  GetCurrentDirectory(size, application_path_.GetBufferSetLength(size));
+  application_path_.ReleaseBuffer();
+  CEHelper::CompleteSlash(&application_path_);
+  executable_path_ = application_path_ + _T( "BackUp.exe" );
 
   /*
   DWORD dwVersion = GetVersion();
@@ -49,15 +49,15 @@ BOOL CESettingsRunTime::LoadSettings() {
 
   // End NT check
   // Get local computer name
-  DWORD l_dwordMachineSize = MAX_COMPUTERNAME_LENGTH + 1;
-  GetComputerName(m_csComputerName.GetBufferSetLength(MAX_COMPUTERNAME_LENGTH + 1), &l_dwordMachineSize);
-  m_csComputerName.ReleaseBuffer(-1);
+  DWORD machine_size = MAX_COMPUTERNAME_LENGTH + 1;
+  GetComputerName(computer_name_.GetBufferSetLength(MAX_COMPUTERNAME_LENGTH + 1), &machine_size);
+  computer_name_.ReleaseBuffer(-1);
   // Get User name of local computer
-  DWORD l_dwordUserSize = (UNLEN + 1);
-  BOOL l_boolReturn = GetUserName(m_csUserName.GetBufferSetLength(UNLEN + 1), &l_dwordUserSize);
-  m_csUserName.ReleaseBuffer(-1);
-  if (!l_boolReturn) {
-    m_csUserName = _T( "Default" );
+  DWORD user_size = (UNLEN + 1);
+  BOOL success = GetUserName(user_name_.GetBufferSetLength(UNLEN + 1), &user_size);
+  user_name_.ReleaseBuffer(-1);
+  if (!success) {
+    user_name_ = _T( "Default" );
   }
   // End get user name
   // Complete paths
@@ -70,56 +70,56 @@ BOOL CESettingsRunTime::LoadSettings() {
     }
   }
 
-  AfxGetApp()->WriteProfileString(m_csSection, _T( "m_csUserDataFolder" ), m_csUserDataFolder);
-  AfxGetApp()->WriteProfileString(m_csSection, _T( "m_csExePath" ), m_csExePath);
+  AfxGetApp()->WriteProfileString(section_, _T( "m_csUserDataFolder" ), user_data_folder_);
+  AfxGetApp()->WriteProfileString(section_, _T( "m_csExePath" ), executable_path_);
 
-  CEHelper::CompleteSlash(&m_csUserDataFolder);
+  CEHelper::CompleteSlash(&user_data_folder_);
 
-  m_hSystemTrayWnd = ::FindWindow(_T( "Shell_TrayWnd" ), _T( "" ));
+  system_tray_wnd_ = ::FindWindow(_T( "Shell_TrayWnd" ), _T( "" ));
 
-  m_boolPrivelegiesForShutdown = client_only ? FALSE : EnableShutdownPrivilege();
+  shutdown_privilege_available_ = client_only_ ? FALSE : EnableShutdownPrivilege();
   return result;
 }
 
 BOOL CESettingsRunTime::EnableShutdownPrivilege() {
   BOOL enabled = FALSE;
-  HANDLE hToken;
+  HANDLE h_token;
   TOKEN_PRIVILEGES tkp;
   // Get a token for this process.
-  if (OpenProcessToken(GetCurrentProcess(), TOKEN_ADJUST_PRIVILEGES | TOKEN_QUERY, &hToken)) {
+  if (OpenProcessToken(GetCurrentProcess(), TOKEN_ADJUST_PRIVILEGES | TOKEN_QUERY, &h_token)) {
     if (LookupPrivilegeValue(NULL, SE_SHUTDOWN_NAME, &tkp.Privileges[0].Luid)) {
       tkp.PrivilegeCount = 1;  // one privilege to set
       tkp.Privileges[0].Attributes = SE_PRIVILEGE_ENABLED;
 
       // Get the shutdown privilege for this process.
-      AdjustTokenPrivileges(hToken, FALSE, &tkp, 0, (PTOKEN_PRIVILEGES)NULL, 0);
+      AdjustTokenPrivileges(h_token, FALSE, &tkp, 0, (PTOKEN_PRIVILEGES)NULL, 0);
       // Cannot test the return value of AdjustTokenPrivileges.
       if (GetLastError() == ERROR_SUCCESS) {
         enabled = TRUE;
       }
     }
-    CloseHandle(hToken);
+    CloseHandle(h_token);
   }
   return enabled;
 }
 
 BOOL CESettingsRunTime::CreateFoldersDebug() {
   BOOL result = FALSE;
-  CString l_csAppData;
-  if (!l_csAppData.IsEmpty()) {
-    CEHelper::CompleteSlash(&l_csAppData);
-    l_csAppData += _T( "Users\\" );
-    if (CEFile::CreateFolder(l_csAppData) == FALSE) {
+  CString app_data;
+  if (!app_data.IsEmpty()) {
+    CEHelper::CompleteSlash(&app_data);
+    app_data += _T( "Users\\" );
+    if (CEFile::CreateFolder(app_data) == FALSE) {
       AfxMessageBox(_T( "Cannot create the APPDATA folder" ));
       return FALSE;
     } else {
-      CEHelper::CompleteSlash(&l_csAppData);
-      l_csAppData += m_csUserName;
-      if (CEFile::CreateFolder(l_csAppData) == FALSE) {
+      CEHelper::CompleteSlash(&app_data);
+      app_data += user_name_;
+      if (CEFile::CreateFolder(app_data) == FALSE) {
         AfxMessageBox(_T( "Cannot create the APPDATA folder" ));
         return FALSE;
       } else {
-        m_csUserDataFolder = l_csAppData;
+        user_data_folder_ = app_data;
         result = TRUE;
       }
     }
@@ -130,32 +130,32 @@ BOOL CESettingsRunTime::CreateFoldersDebug() {
 BOOL CESettingsRunTime::CreateFoldersRetail() {
   BOOL result = FALSE;
 
-  CString l_csAppData, l_csFolder;
+  CString app_data, folder;
 
-  HRESULT l_hResult = ReadKnownFolder(CSIDL_APPDATA | CSIDL_FLAG_CREATE, &l_csAppData);
-  if (l_hResult != S_OK) {
-    l_csAppData.Empty();
+  HRESULT result_code = ReadKnownFolder(CSIDL_APPDATA | CSIDL_FLAG_CREATE, &app_data);
+  if (result_code != S_OK) {
+    app_data.Empty();
   }
 
-  l_hResult = ReadKnownFolder(CSIDL_PERSONAL | CSIDL_FLAG_CREATE, &m_csMyDocumentsPath);
-  if (l_hResult != S_OK) {
-    m_csMyDocumentsPath.Empty();
+  result_code = ReadKnownFolder(CSIDL_PERSONAL | CSIDL_FLAG_CREATE, &my_documents_path_);
+  if (result_code != S_OK) {
+    my_documents_path_.Empty();
   }
 
-  if (!l_csAppData.IsEmpty()) {
-    CEHelper::CompleteSlash(&l_csAppData);
-    l_csAppData += _T( "CEZEO software" );
-    if (CEFile::CreateFolder(l_csAppData) == FALSE) {
+  if (!app_data.IsEmpty()) {
+    CEHelper::CompleteSlash(&app_data);
+    app_data += _T( "CEZEO software" );
+    if (CEFile::CreateFolder(app_data) == FALSE) {
       AfxMessageBox(_T( "Cannot create the APPDATA folder" ));
       return FALSE;
     } else {
-      CEHelper::CompleteSlash(&l_csAppData);
-      l_csAppData += _T( "BackUpTime" );
-      if (CEFile::CreateFolder(l_csAppData) == FALSE) {
+      CEHelper::CompleteSlash(&app_data);
+      app_data += _T( "BackUpTime" );
+      if (CEFile::CreateFolder(app_data) == FALSE) {
         AfxMessageBox(_T( "Cannot create the APPDATA folder" ));
         return FALSE;
       } else {
-        m_csUserDataFolder = l_csAppData;
+        user_data_folder_ = app_data;
         result = TRUE;
       }
     }
