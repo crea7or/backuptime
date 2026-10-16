@@ -22,6 +22,7 @@ if ($focusedSuites.Count -gt 1) {
     throw 'Choose only one focused-only switch.'
 }
 $repoPath = Split-Path $PSScriptRoot -Parent
+& (Join-Path $PSScriptRoot 'test-resources.ps1')
 & (Join-Path $PSScriptRoot 'check-resources.ps1')
 & (Join-Path $PSScriptRoot 'build.ps1') -Configuration $Configuration -PlatformToolset $PlatformToolset
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

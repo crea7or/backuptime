@@ -1,5 +1,6 @@
+param([string]$RepositoryPath = (Split-Path $PSScriptRoot -Parent))
 $ErrorActionPreference = 'Stop'
-$repoPath = Split-Path $PSScriptRoot -Parent
+$repoPath = $RepositoryPath
 $count = 0
 foreach ($source in Get-ChildItem -LiteralPath $repoPath -Filter '*.cpp' -File) {
     $content = [IO.File]::ReadAllText($source.FullName)

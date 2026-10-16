@@ -23,7 +23,7 @@ qualification. Active feature groups and executable evidence:
 | Startup/catalog/runtime folders and process-instance ownership | application_tests.cpp TestStartup; regression.cpp TestCoreShutdown |
 | Main-window tabs, selection, run/run-all, timer/device dispatch, shutdown | application_tests.cpp TestMainWindow |
 | Tray working/idle/restart/removal, minimize/show commands, About | TestMainWindow / TestUpdateAndAbout through host boundaries |
-| Help routes and packaged source topics | scripts/check-resources.ps1; TestMainWindow help routing |
+| Help routes and packaged source topics | scripts/check-resources.ps1; scripts/test-resources.ps1 positive/negative checker fixtures; TestMainWindow help routing |
 | Browser/native pickers, actual power/audio/process execution, visible startup/OS registration | application decisions covered above and in action/editor suites; actual OS interaction needs manual qualification |
 
 Unbuilt CEMailSlot/CEFilesList and commented FTP/send-message/import/export stubs
@@ -47,3 +47,7 @@ combo and tooltip assertions supplement the original scalar acceptance tests.
 Disk download tests use patterned short chunks and failures after partial input;
 partial updater files may remain after failure, while cancellation before opening
 preserves existing output. Native disk-full/flush faults are not injected here.
+
+The help checker scans literal routes in top-level C++ files and checks bilingual
+topic existence/project membership. It does not compile CHMs, render HTML, resolve
+redirect targets or discover dynamically constructed URLs.
