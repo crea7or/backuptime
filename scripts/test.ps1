@@ -3,11 +3,17 @@ param(
     [ValidateSet('Debug', 'Release')][string]$Configuration = 'Debug',
     [switch]$ActionsOnly,
     [switch]$EventsOnly,
-    [switch]$SchedulingOnly
+    [switch]$SchedulingOnly,
+    [switch]$FoldersOnly
 )
 $ErrorActionPreference = 'Stop'
-if (($ActionsOnly -and $EventsOnly) -or ($SchedulingOnly -and ($ActionsOnly -or $EventsOnly))) {
-    throw 'Choose only one of -ActionsOnly, -EventsOnly or -SchedulingOnly.'
+$focusedSuites = @()
+if ($ActionsOnly) { $focusedSuites += '--actions' }
+if ($EventsOnly) { $focusedSuites += '--events' }
+if ($SchedulingOnly) { $focusedSuites += '--scheduling' }
+if ($FoldersOnly) { $focusedSuites += '--folders' }
+if ($focusedSuites.Count -gt 1) {
+    throw 'Choose only one focused-only switch.'
 }
 $repoPath = Split-Path $PSScriptRoot -Parent
 & (Join-Path $PSScriptRoot 'build.ps1') -Configuration $Configuration -PlatformToolset $PlatformToolset
@@ -30,11 +36,7 @@ $msbuildPath = & $vswherePath -latest -products '*' -requires Microsoft.Componen
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 Push-Location (Join-Path $repoPath "build\x64\$Configuration")
 try {
-    $testArguments = @()
-    if ($ActionsOnly) { $testArguments += '--actions' }
-    if ($EventsOnly) { $testArguments += '--events' }
-    if ($SchedulingOnly) { $testArguments += '--scheduling' }
-    & (Join-Path $repoPath "build\tests\$Configuration\regression.exe") @testArguments
+    & (Join-Path $repoPath "build\tests\$Configuration\regression.exe") @focusedSuites
     $testResult = $LASTEXITCODE
 } finally { Pop-Location }
 exit $testResult

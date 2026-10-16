@@ -22,6 +22,8 @@ class FolderDynamic : public FilesFolder {
 
  protected:
 
+  virtual CTime CurrentTime() const;
+
   CString m_csConfiguration;
 };
 

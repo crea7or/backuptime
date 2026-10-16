@@ -91,6 +91,11 @@ Actions execute in memory, without native file/process/power/audio effects or
 interactive dialogs. This does not qualify real devices, file providers or the
 archive DLL. Select only one focused-only switch per run.
 
+Use `scripts/test.ps1 -FoldersOnly` (optionally `-Configuration Release`) for
+`tests/folder_tests.cpp`, or `--folders` in the executable. It covers normal,
+dynamic and custom folders, name/attribute filters, cloning/JSON and backup policy.
+It uses a fixed date, isolated environment/HKCU values and disposable size fixtures.
+
 Apply or check the Google-based C/C++ formatting configuration with clang-format
 19 or newer:
 

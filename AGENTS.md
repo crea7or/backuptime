@@ -129,6 +129,9 @@ job snapshots, action-chain outcomes and worker lifecycle. Run it independently
 with scripts/test.ps1 -SchedulingOnly (--scheduling in the executable). Use
 in-memory actions and signalled workers with bounded waits and unwind cleanup;
 keep native action effects and interactive editors out of this unit suite.
+tests/folder_tests.cpp covers all folder/filter factory types and matching rules;
+scripts/test.ps1 -FoldersOnly runs it independently (--folders). Keep date-based
+expectations on the virtual folder clock and use isolated environment/HKCU paths.
 scripts/qualify-files.ps1 runs serial stress, measured file workloads and isolated
 child-process crash/recovery; JSON/CSV and failed logs go under build/qualification.
 Keep requested toolsets, sampled resource peaks, warm-cache data and real runtime/

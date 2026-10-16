@@ -32,6 +32,7 @@
 #include "event_time.h"
 #include "event_time_dialog.h"
 #include "folder_custom.h"
+#include "folder_tests.h"
 #include "item_file.h"
 #include "items_container.h"
 #include "schedule.h"
@@ -4372,6 +4373,8 @@ int main(int argc, char** argv) {
         RunEventTests();
       else if (mode == "--scheduling")
         RunSchedulingTests();
+      else if (mode == "--folders")
+        RunFolderTests();
       else if (mode == "--sync-retry-regression")
         TestInterruptedCopyCleanup();
       else if (mode == "--shared-reader-regression")
@@ -4410,6 +4413,7 @@ int main(int argc, char** argv) {
     RunActionTests();
     RunEventTests();
     RunSchedulingTests();
+    RunFolderTests();
     TestRenameApiContracts();
     TestDispositionApiContracts();
     TestSharedReaderPublication();

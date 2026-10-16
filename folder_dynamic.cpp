@@ -80,11 +80,15 @@ BOOL FolderDynamic::Edit(DWORD l_dwordValue) {
 LPCWSTR FolderDynamic::GetAlias() {
   CTime l_mfcTime;
   CString l_csConfiguration;
-  l_mfcTime = CTime::GetCurrentTime();
+  l_mfcTime = CurrentTime();
   alias = description;
   CEHelper::CompleteSlash(&alias);
   l_csConfiguration = l_mfcTime.Format(m_csConfiguration);
   CEFile::ReplaceBadSymbols(&l_csConfiguration);
   alias += l_csConfiguration;
   return Entry::GetAlias();
+}
+
+CTime FolderDynamic::CurrentTime() const {
+  return CTime::GetCurrentTime();
 }
