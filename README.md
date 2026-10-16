@@ -12,6 +12,8 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build.ps1 -Configura
 
 Outputs and language resources go to `build/x64/Debug` and `build/x64/Release`.
 The release uses static MFC/CRT; Debug needs matching debug runtime libraries.
+`BackUp.Migrate.exe` provides explicit owner-bound legacy import/export; see
+[migration instructions](docs/migration.md). Imports remain disabled for review.
 The build script locates MSBuild through vswhere; configured build hosts can
 invoke `MSBuild BackUp.sln /p:Configuration=Release /p:Platform=x64` directly.
 

@@ -5,6 +5,7 @@
 #include <stdexcept>
 
 #include "coordinator_state.h"
+#include "migration.h"
 
 namespace backup {
 namespace service {
@@ -216,7 +217,7 @@ bool LoadIpcState(const picojson::value& value, CoordinatorState* state) {
       receipt.subject_id = Text(object, "subject_id");
       receipt.administrator = As<bool>(object.at("administrator"));
       receipt.command =
-          static_cast<contracts::Command>(Number(object, "command", 0, static_cast<int64_t>(contracts::Command::export_configuration)));
+          static_cast<contracts::Command>(Number(object, "command", 0, static_cast<int64_t>(contracts::Command::import_configuration)));
       receipt.status = static_cast<contracts::Status>(Number(object, "status", 0, static_cast<int64_t>(contracts::Status::item_too_large)));
       receipt.reply = As<Object>(object.at("reply"));
       if (!contracts::IsMutation(receipt.command) || !contracts::IsStableId(receipt.key.request_id) ||
@@ -240,6 +241,16 @@ bool LoadIpcState(const picojson::value& value, CoordinatorState* state) {
         } else if (field.first == "owner_sid") {
           if (!field.second.is<std::string>() || field.second.get<std::string>() != receipt.owner_sid)
             return false;
+        } else if (receipt.command == contracts::Command::import_configuration && field.first == "source_sha256") {
+          if (!field.second.is<std::string>() || !IsSha256(field.second.get<std::string>()))
+            return false;
+        } else if (receipt.command == contracts::Command::import_configuration && field.first == "schedule_ids") {
+          if (!field.second.is<Array>() || field.second.get<Array>().size() > kMaximumLegacySchedules)
+            return false;
+          std::set<std::string> unique;
+          for (const auto& id : field.second.get<Array>())
+            if (!id.is<std::string>() || !contracts::IsStableId(id.get<std::string>()) || !unique.insert(id.get<std::string>()).second)
+              return false;
         } else
           return false;
       }
@@ -252,8 +263,10 @@ bool LoadIpcState(const picojson::value& value, CoordinatorState* state) {
         if (!receipt.reply.empty())
           return false;
       } else {
-        if (receipt.command == contracts::Command::create || receipt.command == contracts::Command::create_for_owner ||
-            receipt.command == contracts::Command::update)
+        if (receipt.command == contracts::Command::import_configuration)
+          Keys(receipt.reply, {"id", "owner_sid", "source_sha256", "schedule_ids"});
+        else if (receipt.command == contracts::Command::create || receipt.command == contracts::Command::create_for_owner ||
+                 receipt.command == contracts::Command::update)
           Keys(receipt.reply, {"id", "owner_sid", "revision"});
         else
           Keys(receipt.reply, {"id", "owner_sid"});

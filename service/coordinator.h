@@ -4,6 +4,7 @@
 
 #include "coordinator_events.h"
 #include "coordinator_store.h"
+#include "migration.h"
 
 namespace backup {
 namespace service {
@@ -47,6 +48,9 @@ struct Mutation {
   uint64_t expected_revision = 0;
   domain::Definition definition;
   std::vector<std::string> action_ids;
+  LegacyConfiguration legacy;
+  std::string source_sha256;
+  bool owner_confirmed = false;
 };
 
 struct MutationReply {

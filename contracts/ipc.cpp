@@ -48,7 +48,8 @@ bool Utf8(const std::string& text) {
 class StrictContext : public picojson::default_parse_context {
  public:
 
-  StrictContext(picojson::value* value, size_t* nodes, size_t depth = 0) : default_parse_context(value), nodes_(nodes), depth_(depth) {
+  StrictContext(picojson::value* value, size_t* nodes, size_t depth = 0, size_t node_limit = 65536)
+      : default_parse_context(value), nodes_(nodes), depth_(depth), node_limit_(node_limit) {
   }
 
   template <typename Iter>
@@ -66,20 +67,20 @@ class StrictContext : public picojson::default_parse_context {
 
   template <typename Iter>
   bool parse_array_item(picojson::input<Iter>& input, size_t) {
-    if (++*nodes_ > 65536)
+    if (++*nodes_ > node_limit_)
       return false;
     auto& array = out_->get<picojson::array>();
     array.emplace_back();
-    StrictContext child(&array.back(), nodes_, depth_ + 1);
+    StrictContext child(&array.back(), nodes_, depth_ + 1, node_limit_);
     return picojson::_parse(child, input);
   }
 
   template <typename Iter>
   bool parse_object_item(picojson::input<Iter>& input, const std::string& key) {
     auto& object = out_->get<picojson::object>();
-    if (++*nodes_ > 65536 || key.size() > 256 || !Utf8(key) || object.count(key))
+    if (++*nodes_ > node_limit_ || key.size() > 256 || !Utf8(key) || object.count(key))
       return false;
-    StrictContext child(&object[key], nodes_, depth_ + 1);
+    StrictContext child(&object[key], nodes_, depth_ + 1, node_limit_);
     return picojson::_parse(child, input);
   }
 
@@ -87,6 +88,7 @@ class StrictContext : public picojson::default_parse_context {
 
   size_t* nodes_;
   size_t depth_;
+  size_t node_limit_;
 };
 
 const char* const commands[] = {"hello",
@@ -102,7 +104,8 @@ const char* const commands[] = {"hello",
                                 "get_job",
                                 "logs",
                                 "subscribe",
-                                "export"};
+                                "export",
+                                "import"};
 const char* const statuses[] = {"ok",
                                 "invalid",
                                 "unsupported_version",
@@ -130,7 +133,7 @@ bool Envelope(const picojson::value& value, const char* field, const picojson::o
 }  // namespace
 
 bool IsMutation(Command command) {
-  return command >= Command::create && command <= Command::cancel;
+  return (command >= Command::create && command <= Command::cancel) || command == Command::import_configuration;
 }
 
 const char* CommandName(Command command) {
@@ -143,12 +146,13 @@ const char* StatusName(Status status) {
   return index < std::size(statuses) ? statuses[index] : "invalid";
 }
 
-bool ParseJson(const std::string& bytes, picojson::value* value) {
-  if (!value || bytes.empty() || bytes.size() > kMaximumFrame || !Utf8(bytes))
+namespace {
+bool ParseLimited(const std::string& bytes, picojson::value* value, size_t maximum, size_t node_limit) {
+  if (!value || bytes.empty() || bytes.size() > maximum || !Utf8(bytes))
     return false;
   picojson::value candidate;
   size_t nodes = 0;
-  StrictContext context(&candidate, &nodes);
+  StrictContext context(&candidate, &nodes, 0, node_limit);
   std::string error;
   const auto end = picojson::_parse(context, bytes.begin(), bytes.end(), &error);
   if (!error.empty() || std::any_of(end, bytes.end(), [](char c) {
@@ -157,6 +161,15 @@ bool ParseJson(const std::string& bytes, picojson::value* value) {
     return false;
   *value = std::move(candidate);
   return true;
+}
+}  // namespace
+
+bool ParseJson(const std::string& bytes, picojson::value* value) {
+  return ParseLimited(bytes, value, kMaximumFrame, 65536);
+}
+
+bool ParseDocumentJson(const std::string& bytes, picojson::value* value) {
+  return ParseLimited(bytes, value, kMaximumDocument, 1024 * 1024);
 }
 
 Status ParseRequest(const std::string& bytes, Request* request) {

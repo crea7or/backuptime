@@ -190,7 +190,14 @@ Response IpcDispatcher::Handle(const contracts::CallerIdentity& caller, const st
       Mutation mutation;
       mutation.command = request.command;
       mutation.key = {request.request_id, Id(request.body, "epoch"), RequestDigest(request)};
-      if (request.command == Command::create || request.command == Command::create_for_owner) {
+      if (request.command == Command::import_configuration) {
+        Fields(request.body, {"epoch", "owner_sid", "confirm_owner", "source_sha256", "legacy"});
+        mutation.owner_sid = Text(request.body, "owner_sid");
+        mutation.owner_confirmed = As<bool>(request.body.at("confirm_owner"));
+        mutation.source_sha256 = Text(request.body, "source_sha256");
+        if (!ParseLegacy(As<Object>(request.body.at("legacy")), &mutation.legacy))
+          throw std::invalid_argument("legacy configuration");
+      } else if (request.command == Command::create || request.command == Command::create_for_owner) {
         if (request.command == Command::create)
           Fields(request.body, {"epoch", "definition"});
         else

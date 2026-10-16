@@ -121,7 +121,28 @@ MutationReply Coordinator::ExecuteMutation(const contracts::CallerIdentity& call
 
   try {
     CoordinatorResult result = CoordinatorResult::invalid;
-    if (mutation.command == Command::create || mutation.command == Command::create_for_owner) {
+    if (mutation.command == Command::import_configuration) {
+      if (!IsSha256(mutation.source_sha256))
+        result = CoordinatorResult::invalid;
+      else {
+        auto candidate = state_;
+        picojson::array ids;
+        const auto status = AppendLegacy(caller, mutation.owner_sid, mutation.owner_confirmed, mutation.legacy, &candidate, &ids);
+        if (status == Status::ok) {
+          receipt.owner_sid = mutation.owner_sid;
+          receipt.subject_id = NewId();
+          receipt.reply = {{"id", picojson::value(receipt.subject_id)},
+                           {"owner_sid", picojson::value(receipt.owner_sid)},
+                           {"source_sha256", picojson::value(mutation.source_sha256)},
+                           {"schedule_ids", picojson::value(ids)}};
+          return record_only(std::move(candidate)) ? MutationReply{Status::ok, receipt.reply} : MutationReply{};
+        }
+        result = status == Status::not_found  ? CoordinatorResult::not_found
+                 : status == Status::busy     ? CoordinatorResult::busy
+                 : status == Status::conflict ? CoordinatorResult::conflict
+                                              : CoordinatorResult::invalid;
+      }
+    } else if (mutation.command == Command::create || mutation.command == Command::create_for_owner) {
       const bool foreign = mutation.command == Command::create_for_owner;
       if (foreign && !caller.elevated_administrator)
         result = CoordinatorResult::not_found;

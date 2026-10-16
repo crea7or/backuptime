@@ -11,6 +11,7 @@
 #include <stdexcept>
 #include <thread>
 
+#include "../../client/migration_client.h"
 #include "../../client/service_client.h"
 #include "../../service/ipc_pipe.h"
 #include "../../service/windows_identity.h"
@@ -289,7 +290,7 @@ void TestProtocol() {
   Check(!ct::ParseJson(nodes, &object), "node ceiling");
   Check(!ct::ParseJson(std::string(ct::kMaximumFrame + 1, ' '), &object), "frame parser ceiling");
   Check(ct::ParseJson("\"\\ud83d\\ude00\"", &object), "valid surrogate pair");
-  for (int index = 0; index <= static_cast<int>(Command::export_configuration); ++index) {
+  for (int index = 0; index <= static_cast<int>(Command::import_configuration); ++index) {
     request.command = static_cast<Command>(index);
     Check(ct::ParseRequest(ct::Serialize(request), &parsed) == Status::ok && parsed.command == request.command, "all command codecs");
   }
@@ -380,7 +381,7 @@ void TestOwnership() {
   Check(logs.status == Status::ok && !Items(logs).empty(), "owner log available");
   for (const auto& log : Items(logs))
     Check(Text(log.get<Object>(), "owner_sid") == alice.sid, "all log rows owner scoped");
-  for (int index = 0; index <= static_cast<int>(Command::export_configuration); ++index) {
+  for (int index = 0; index <= static_cast<int>(Command::import_configuration); ++index) {
     auto request = h.Request(static_cast<Command>(index));
     request.body["caller"] = Value(bob.sid);
     Check(h.Send(alice, request).status == Status::invalid, "all commands reject unknown identity field");
@@ -541,6 +542,243 @@ void TestDurableReplay() {
           "cached admin response inaccessible after downgrade");
   }
   std::cout << "ipc atomic durable mutation replay passed\n";
+}
+
+Object ImportBody(const Object& legacy, const std::string& owner, bool confirmed = false) {
+  return {{"owner_sid", Value(owner)},
+          {"confirm_owner", Value(confirmed)},
+          {"source_sha256", Value(sv::Sha256(Value(legacy).serialize()))},
+          {"legacy", Value(legacy)}};
+}
+
+void TestLegacyMigration() {
+  Check(sv::Sha256("") == "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855" &&
+            sv::Sha256("abc") == "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
+        "migration manifest SHA-256 vectors");
+  std::ifstream input(L"..\\..\\..\\tests\\fixtures\\domain-legacy.json", std::ios::binary);
+  Check(input.good(), "independent migration compatibility fixture");
+  const std::string bytes{std::istreambuf_iterator<char>(input), std::istreambuf_iterator<char>()};
+  sv::LegacyConfiguration golden;
+  Check(sv::ParseLegacy(bytes, &golden) && golden.schedules.size() == 1 && golden.schedules[0].children("actions").size() == 9,
+        "legacy migration includes every factory action");
+  Check(std::find(golden.review.begin(), golden.review.end(), "administrative_power_grant") != golden.review.end() &&
+            std::find(golden.review.begin(), golden.review.end(), "owner_session_agent") != golden.review.end() &&
+            std::find(golden.review.begin(), golden.review.end(), "owner_profile_hkcu_and_environment") != golden.review.end(),
+        "migration marks power/session/profile setup");
+  Value parsed;
+  Check(ct::ParseJson(bytes, &parsed), "migration fixture JSON");
+  const auto original = golden.schedules[0].Save();
+  for (const char* authority : {"owner_sid",
+                                "identity",
+                                "caller_sid",
+                                "administrator",
+                                "schedule_id",
+                                "action_ids",
+                                "revision",
+                                "actor_sid",
+                                "service_sid",
+                                "broker_sid",
+                                "expected_revision",
+                                "elevated_administrator"}) {
+    auto bad = parsed.get<Object>();
+    bad.at("schedules").get<Array>()[0].get<Object>().at("actions").get<Array>()[0].get<Object>()[authority] = Value(bob.sid);
+    auto unchanged = golden;
+    Check(!sv::ParseLegacy(bad, &unchanged) && Value(unchanged.schedules[0].Save()).serialize() == Value(original).serialize(),
+          "embedded authority rejected without partial output");
+  }
+  Check(!sv::ParseLegacy(std::string("{\"schedules\":[],\"schedules\":[]}"), &golden) &&
+            !sv::ParseLegacy(std::string("{\"schedules\":[]} trailing"), &golden) &&
+            !sv::ParseLegacy(Object{{"schedules", Value(Array{})}, {"owner_sid", Value(alice.sid)}}, &golden),
+        "duplicate/trailing/root ownership rejected");
+
+  Fixture fixture;
+  ct::Request request;
+  ct::Response accepted;
+  {
+    Harness h(fixture.root_);
+    h.host_.blocked_.insert(alice.sid);
+    auto second = Definition("second schedule");
+    auto legacy = parsed.get<Object>();
+    legacy.at("schedules").get<Array>().emplace_back(second);
+    request = h.Request(Command::import_configuration, ImportBody(legacy, alice.sid));
+    Check(h.Call(alice, Command::import_configuration, ImportBody(legacy, bob.sid, true)).status == Status::not_found &&
+              h.Call(admin, Command::import_configuration, ImportBody(legacy, bob.sid)).status == Status::not_found &&
+              h.coordinator_.Schedules(admin).empty(),
+          "foreign owner needs administrator and explicit confirmation");
+    auto broken = legacy;
+    broken.at("schedules").get<Array>()[1].get<Object>()["type"] = Value(int64_t{6});
+    Check(h.Call(alice, Command::import_configuration, ImportBody(broken, alice.sid)).status == Status::invalid &&
+              h.coordinator_.Schedules(alice).empty(),
+          "invalid final schedule does not import first schedule");
+    auto hash = ImportBody(legacy, alice.sid);
+    hash["source_sha256"] = Value(std::string(63, 'a'));
+    Check(h.Call(alice, Command::import_configuration, hash).status == Status::invalid && h.coordinator_.Schedules(admin).empty(),
+          "malformed source digest rejected");
+    accepted = h.Send(alice, request);
+    const auto schedules = h.coordinator_.Schedules(alice);
+    Check(accepted.status == Status::ok && schedules.size() == 2 && h.coordinator_.Schedules(bob).empty() &&
+              accepted.body.at("schedule_ids").get<Array>().size() == 2,
+          "atomic import accepted for authenticated owner without requiring enrollment");
+    auto expected = original;
+    expected["active"] = Value(false);
+    Check(Value(schedules[0].definition().Save()).serialize() == Value(expected).serialize() &&
+              Text(schedules[1].definition().fields(), "alias") == "second schedule" &&
+              schedules[0].identity().schedule_id == accepted.body.at("schedule_ids").get<Array>()[0].get<std::string>(),
+          "all payload/options/filter/action and collection order preserved with execution disabled");
+    Check(h.coordinator_.Pump() && h.host_.controls_.empty() &&
+              h.Call(alice, Command::run, {{"id", Value(schedules[0].identity().schedule_id)}}).status == Status::invalid,
+          "disabled import cannot run manually or on a trigger");
+    Check(Value(h.Send(alice, request).body).serialize() == Value(accepted.body).serialize() && h.coordinator_.Schedules(alice).size() == 2,
+          "same-envelope import replay creates no duplicates");
+    auto changed = request;
+    changed.body["source_sha256"] = Value(std::string(64, 'a'));
+    Check(h.Send(alice, changed).status == Status::request_mismatch, "source hash belongs to exact replay envelope");
+    const auto foreign = h.Call(admin, Command::import_configuration, ImportBody(legacy, bob.sid, true));
+    Check(foreign.status == Status::ok && h.coordinator_.Schedules(bob).size() == 2 && h.coordinator_.Schedules(admin).size() == 4,
+          "explicit administrator import binds every record to selected owner");
+    const auto exported = sv::ExportLegacy(alice, alice.sid, schedules);
+    sv::LegacyConfiguration roundtrip;
+    Check(sv::ParseLegacy(exported, &roundtrip) && roundtrip.schedules.size() == 2 &&
+              Value(roundtrip.schedules[0].Save()).serialize() == Value(expected).serialize(),
+          "owner-scoped legacy export retains data");
+    bool denied = false;
+    try {
+      sv::ExportLegacy(alice, bob.sid, h.coordinator_.Schedules(bob));
+    } catch (const std::invalid_argument&) {
+      denied = true;
+    }
+    Check(denied, "ordinary export cannot cross owner boundary");
+    denied = false;
+    try {
+      sv::ExportLegacy(admin, alice.sid, h.coordinator_.Schedules(admin));
+    } catch (const std::invalid_argument&) {
+      denied = true;
+    }
+    Check(denied, "mixed-owner legacy export is rejected");
+    const auto disk = Disk(fixture.root_);
+    Check(disk.schedules.size() == 4 && !disk.receipts.empty() &&
+              disk.schedules.at(schedules[0].identity().schedule_id).event_minutes[0] == 36543600,
+          "import and receipt durable together with legacy event progress");
+  }
+  {
+    Harness h(fixture.root_);
+    Check(Value(h.Send(alice, request).body).serialize() == Value(accepted.body).serialize() && h.coordinator_.Schedules(admin).size() == 4,
+          "import receipt survives restart without duplicate schedules");
+  }
+  for (int failure : {1, 2}) {
+    Fixture failed;
+    Harness h(failed.root_);
+    auto retry = h.Request(Command::import_configuration, ImportBody(parsed.get<Object>(), alice.sid));
+    h.store_.failure_ = failure;
+    Check(h.Send(alice, retry).status == Status::unavailable && h.coordinator_.Schedules(admin).empty() &&
+              Disk(failed.root_).schedules.empty(),
+          "write/flush import failure leaves no partial collection");
+    h.store_.failure_ = 0;
+    Check(h.Send(alice, retry).status == Status::ok && h.coordinator_.Schedules(alice).size() == 1,
+          "explicit exact import retry after precommit failure");
+  }
+  std::cout << "legacy migration atomic ownership payload/order disabled execution replay and store faults passed\n";
+}
+
+void TestMigrationClient() {
+  namespace client = backup::client;
+  const auto epoch = sv::NewId();
+  const Object legacy{{"schedules", Value(Array{Value(Definition())})}};
+  const auto bytes = Value(legacy).serialize() + "\r\n";
+  const auto draft = client::PrepareMigration(bytes, "original selected path", alice, epoch, alice.sid, false);
+  const auto resumed = client::ResumeMigration(draft.manifest, bytes, alice);
+  Check(ct::Serialize(resumed.request) == ct::Serialize(draft.request) && resumed.count == 1,
+        "manifest resumes exact ID/body/epoch and original source hash");
+  auto informational = draft.manifest;
+  informational["selected_path"] = Value(std::string("C:\\never-opened-on-resume\\not-a-source.json"));
+  Check(ct::Serialize(client::ResumeMigration(informational, bytes, alice).request) == ct::Serialize(draft.request),
+        "selected path is informational and cannot redirect resume source");
+  for (const char* field : {"actor_sid", "administrator", "owner_sid", "source_sha256", "review", "request", "schema_version"}) {
+    auto modified = draft.manifest;
+    modified[field] = Value(std::string("corrupt"));
+    bool rejected = false;
+    try {
+      client::ResumeMigration(modified, bytes, alice);
+    } catch (const std::exception&) {
+      rejected = true;
+    }
+    Check(rejected, "tampered manifest rejected before transport");
+  }
+  for (auto changed : {bob, ct::CallerIdentity{alice.sid, true}}) {
+    bool rejected = false;
+    try {
+      client::ResumeMigration(draft.manifest, bytes, changed);
+    } catch (const std::exception&) {
+      rejected = true;
+    }
+    Check(rejected, "resume refuses actor or elevation changes");
+  }
+  bool rejected = false;
+  try {
+    client::ResumeMigration(draft.manifest, bytes + " ", alice);
+  } catch (const std::exception&) {
+    rejected = true;
+  }
+  Check(rejected, "resume checks exact source bytes even when JSON meaning is unchanged");
+  rejected = false;
+  try {
+    client::PrepareMigration(bytes, "file", admin, epoch, bob.sid, false);
+  } catch (const std::exception&) {
+    rejected = true;
+  }
+  Check(rejected && client::PrepareMigration(bytes, "file", admin, epoch, bob.sid, true).count == 1,
+        "administrator draft requires explicit foreign-owner confirmation");
+  Array large;
+  for (int index = 0; index < 6; ++index) {
+    auto definition = Definition(std::to_string(index));
+    definition["info"] = Value(std::string(200000, 'x'));
+    large.emplace_back(definition);
+  }
+  const auto document = Value(Object{{"schedules", Value(large)}}).serialize();
+  Value parsed;
+  sv::LegacyConfiguration offline;
+  Check(document.size() > ct::kMaximumFrame && !ct::ParseJson(document, &parsed) && ct::ParseDocumentJson(document, &parsed) &&
+            sv::ParseLegacy(document, &offline) && offline.schedules.size() == 6,
+        "larger offline document validation does not weaken IPC frame limits");
+  rejected = false;
+  try {
+    client::PrepareMigration(document, "large file", alice, epoch, alice.sid, false);
+  } catch (const std::exception&) {
+    rejected = true;
+  }
+  Check(rejected, "online import refuses whole oversized input without splitting or partial sends");
+  ct::Response reply{draft.request.request_id,
+                     Status::ok,
+                     {{"id", Value(sv::NewId())},
+                      {"owner_sid", Value(alice.sid)},
+                      {"source_sha256", draft.request.body.at("source_sha256")},
+                      {"schedule_ids", Value(Array{Value(sv::NewId())})}}};
+  Check(client::ValidMigrationReply(draft.request, reply, 1), "checked import acknowledgment");
+  for (const char* field : {"id", "owner_sid", "source_sha256", "schedule_ids"}) {
+    auto bad = reply;
+    bad.body[field] = Value(std::string("invalid"));
+    Check(!client::ValidMigrationReply(draft.request, bad, 1), "malformed import acknowledgment cannot release a draft");
+  }
+  auto duplicate = reply;
+  duplicate.body.at("schedule_ids").get<Array>().push_back(duplicate.body.at("schedule_ids").get<Array>()[0]);
+  Check(!client::ValidMigrationReply(draft.request, duplicate, 2), "duplicate imported IDs rejected");
+  reply.status = Status::request_expired;
+  reply.body.clear();
+  Check(client::ValidMigrationReply(draft.request, reply, 1), "expired outcome is handled without a new request");
+  Fixture fixture;
+  Harness harness(fixture.root_);
+  harness.Add(alice);
+  const auto owned = harness.coordinator_.Schedules(alice)[0];
+  const auto exported = client::LegacyExport(Value(Array{Value(owned.Save())}).serialize(), alice, alice.sid);
+  Check(sv::ParseLegacy(exported, &offline) && offline.schedules.size() == 1, "client owner-scoped legacy export");
+  rejected = false;
+  try {
+    client::LegacyExport(Value(Array{Value(owned.Save())}).serialize(), bob, bob.sid);
+  } catch (const std::exception&) {
+    rejected = true;
+  }
+  Check(rejected, "client refuses foreign-owner rows even in a syntactically valid export");
+  std::cout << "migration client immutable manifests identity/digest/reply checks and bounded export passed\n";
 }
 
 void TestFaultsAndLedger() {
@@ -1235,13 +1473,15 @@ int wmain(int argc, wchar_t** argv) {
     TestOwnership();
     TestSnapshotsAndSubscriptions();
     TestDurableReplay();
+    TestLegacyMigration();
+    TestMigrationClient();
     TestFaultsAndLedger();
     TestNativePipe();
     TestSlowAndFragmentedPipe();
     TestBackpressureAndTrust();
     TestCrashReplay();
     TestServiceClientModel();
-    std::cout << "ipc passed " << checks << " checks across 10 groups; current-token pipes/synthetic owners, VM qualification pending\n";
+    std::cout << "ipc passed " << checks << " checks across 12 groups; current-token pipes/synthetic owners, VM qualification pending\n";
     return 0;
   } catch (const std::exception& error) {
     std::cerr << "ipc regression: " << error.what() << " (win32 " << GetLastError() << ")\n";

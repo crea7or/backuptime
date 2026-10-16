@@ -18,6 +18,7 @@
     <ClCompile Include="service\coordinator_events.cpp" />
     <ClCompile Include="service\coordinator_worker.cpp" />
     <ClCompile Include="service\file_lease.cpp" />
+    <ClCompile Include="service\migration.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="service\coordinator.h" />

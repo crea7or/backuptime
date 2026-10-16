@@ -176,3 +176,21 @@ the named catalog against both bilingual resource configurations.
 - `tests/application_tests.cpp`: service-client startup preserves even unreadable
   legacy JSON, saves only preferences, retains editor catalog and skips shutdown
   privilege adjustment. Native account/SCM/session/provider qualification pending.
+
+## Phase 8 migration
+
+- IPC: every action in the independent legacy fixture, full-collection rejection,
+  authority-field rejection, own/admin/confirmed-owner isolation, payload/filter/
+  action/collection order, disabled imports and manual/trigger refusal, event
+  progress, exact replay/restart, write/flush faults and owner-only exports.
+- Migration client: immutable request manifests, changed actor/elevation/digest/
+  payload/review rejection, informational original paths, oversized online input,
+  separate bounded-document/frame limits, checked replies and foreign export rows.
+- Host: private ACLs and rejection of foreign readers before writes, pinned bundle
+  lifetime, immutable flushed snapshots, hard-link rejection, cross-process native
+  execution-owner exclusion, two-owner atomic offline staging, retained original
+  bytes/attributes/payloads, precommit and committed-publication faults, same-ID
+  replay/mismatch and active/queued/accepted-work refusal.
+- CLI: help and seven exact pre-effect argument rejection cases. No service/task/
+  account installation or credential registration runs on the development host.
+  Actual account/provider/SCM qualification stays pending in plans 49/57.

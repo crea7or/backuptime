@@ -308,3 +308,16 @@ or advance persisted backup progress. tests/service_client_tests.cpp uses hidden
 dialogs/fake service; -ClientOnly / --client selects it. Full IPC tests also cover
 real-dispatcher client replay/snapshot/isolation; task/SCM/account qualification
 remains pending in plan 49. See docs/service-client.md.
+
+BackUp.Migrate.exe performs explicit owner-bound import/export; see docs/migration.md.
+IPC imports contain ownership-free legacy definitions, never broker-side source
+paths. Validate all input before one atomic import/receipt commit and keep imports
+disabled for enrollment/review. Preserve original JSON bytes in private no-follow,
+hash-bound bundles before submission. Pin each bundle through writes/submission;
+refuse foreign readers and linked files. Resume only the saved actor/elevation and
+exact request envelope. Offline staging requires an elevated actor, a protected
+machine root, the shared execution-owner gate and an inactive store with no queued
+or uncertain accepted work. Stable deployment IDs reconcile committed staging;
+never generate a new import after an uncertain outcome. Uninstall/rollback must
+retain these snapshots and backup payloads. No service/task/account changes belong
+in development-host tests. Native migration fixtures use disposable roots.

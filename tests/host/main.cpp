@@ -14,6 +14,7 @@
 #include <stdexcept>
 #include <thread>
 
+#include "../../service/migration_files.h"
 #include "../../service/owner_runtime.h"
 #include "../../service/scm_host.h"
 #include "../../service/windows_host.h"
@@ -1346,11 +1347,200 @@ void TestPinnedTransport() {
   server.Stop();
   std::cout << "host native pinned peer transport passed\n";
 }
+
+DWORD GateProbe(const std::wstring& root) {
+  wchar_t executable[32768] = {};
+  Check(GetModuleFileNameW(nullptr, executable, static_cast<DWORD>(std::size(executable))) != 0, "gate child executable");
+  std::wstring command = L"\"" + std::wstring(executable) + L"\" --gate-probe \"" + root + L"\"";
+  STARTUPINFOW startup = {};
+  startup.cb = sizeof(startup);
+  PROCESS_INFORMATION process = {};
+  Check(CreateProcessW(executable, command.data(), nullptr, nullptr, FALSE, CREATE_NO_WINDOW, nullptr, nullptr, &startup, &process),
+        "disposable gate child launch");
+  CloseHandle(process.hThread);
+  const auto waited = WaitForSingleObject(process.hProcess, 5000);
+  if (waited != WAIT_OBJECT_0) {
+    TerminateProcess(process.hProcess, ERROR_TIMEOUT);
+    WaitForSingleObject(process.hProcess, 5000);
+    CloseHandle(process.hProcess);
+    throw std::runtime_error("disposable gate child timeout");
+  }
+  DWORD result = 0;
+  const bool read = GetExitCodeProcess(process.hProcess, &result) != FALSE;
+  CloseHandle(process.hProcess);
+  Check(read, "gate child exit status");
+  return result;
+}
+
+void TestMigrationFiles() {
+  Fixture fixture;
+  const auto first = fixture.root_ + L"\\first.json", second = fixture.root_ + L"\\second.json";
+  const std::string original = " {\n\"schedules\":[{\"type\":3,\"alias\":\"first\",\"active\":true,\"actions\":[],\"events\":[]}]} \n";
+  const std::string other = "{\"schedules\":[{\"type\":3,\"alias\":\"second\",\"actions\":[],\"events\":[]}]}";
+  Write(first, original);
+  Write(second, other);
+  Write(fixture.root_ + L"\\backup-payload.bin", "retain backup bytes");
+  const auto flags = GetFileAttributesW(first.c_str());
+  Check(sv::ReadMigrationFile(first) == original, "migration reads exact source bytes");
+  const auto directory = sv::PrivateMigrationDirectory(fixture.root_);
+  sv::WriteMigrationFile(directory + L"\\snapshot.json", original);
+  Check(sv::ReadMigrationFile(directory + L"\\snapshot.json") == original, "flushed immutable migration snapshot");
+  {
+    ItemRoot pins;
+    sv::PinMigrationDirectory(directory, &pins);
+    Check(!MoveFileW(directory.c_str(), (directory + L"-moved").c_str()), "bundle directory stays pinned through publication");
+  }
+  const auto current = sv::MigrationCaller();
+  const auto public_sddl = "D:P(A;OICI;FA;;;SY)(A;OICI;FA;;;BA)(A;OICI;FA;;;" + current.sid + ")(A;OICI;GR;;;WD)";
+  PSECURITY_DESCRIPTOR descriptor = nullptr;
+  Check(ConvertStringSecurityDescriptorToSecurityDescriptorA(public_sddl.c_str(), SDDL_REVISION_1, &descriptor, nullptr) &&
+            SetFileSecurityW(directory.c_str(), DACL_SECURITY_INFORMATION | PROTECTED_DACL_SECURITY_INFORMATION, descriptor),
+        "disposable public-reader ACL fixture");
+  LocalFree(descriptor);
+  bool public_rejected = false;
+  try {
+    sv::WriteMigrationFile(directory + L"\\private-only.json", "private configuration");
+  } catch (const std::exception&) {
+    public_rejected = true;
+  }
+  Check(public_rejected && GetFileAttributesW((directory + L"\\private-only.json").c_str()) == INVALID_FILE_ATTRIBUTES,
+        "world-readable snapshot parent is rejected before configuration writes");
+  const auto private_sddl = "D:P(A;OICI;FA;;;SY)(A;OICI;FA;;;BA)(A;OICI;FA;;;" + current.sid + ")";
+  descriptor = nullptr;
+  Check(ConvertStringSecurityDescriptorToSecurityDescriptorA(private_sddl.c_str(), SDDL_REVISION_1, &descriptor, nullptr) &&
+            SetFileSecurityW(directory.c_str(), DACL_SECURITY_INFORMATION | PROTECTED_DACL_SECURITY_INFORMATION, descriptor),
+        "restore disposable private-reader ACL fixture");
+  LocalFree(descriptor);
+  bool rejected = false;
+  try {
+    sv::WriteMigrationFile(directory + L"\\snapshot.json", "replace");
+  } catch (const std::exception&) {
+    rejected = true;
+  }
+  Check(rejected && Read(directory + L"\\snapshot.json") == original, "snapshot cannot overwrite an existing name");
+  rejected = false;
+  try {
+    sv::ReadMigrationFile(first, 8);
+  } catch (const std::exception&) {
+    rejected = true;
+  }
+  Check(rejected && Read(first) == original, "bounded migration read preserves source");
+  auto owner = sv::ExecutionOwner::Acquire(fixture.root_);
+  Check(owner && !sv::ExecutionOwner::Acquire(fixture.root_), "one execution owner per control root");
+  Check(GateProbe(fixture.root_) == ERROR_SHARING_VIOLATION, "execution owner excludes a separate process");
+  owner.reset();
+  Check(sv::ExecutionOwner::Acquire(fixture.root_) != nullptr, "execution ownership releases with handle lifetime");
+  Check(GateProbe(fixture.root_) == ERROR_SUCCESS, "separate process acquires only after owner releases");
+  const auto linked = fixture.root_ + L"\\linked.json";
+  Check(CreateHardLinkW(linked.c_str(), first.c_str(), nullptr) != FALSE, "migration hard-link fixture");
+  rejected = false;
+  try {
+    sv::ReadMigrationFile(linked);
+  } catch (const std::exception&) {
+    rejected = true;
+  }
+  Check(rejected && Read(first) == original && DeleteFileW(linked.c_str()), "migration rejects linked input without touching bytes");
+  Check(DeleteFileW((fixture.root_ + L"\\execution-owner.lock").c_str()) &&
+            CreateHardLinkW((fixture.root_ + L"\\execution-owner.lock").c_str(), first.c_str(), nullptr),
+        "linked execution gate fixture");
+  Check(!sv::ExecutionOwner::Acquire(fixture.root_) && Read(first) == original, "linked gate cannot redirect control writes");
+  Check(DeleteFileW((fixture.root_ + L"\\execution-owner.lock").c_str()), "linked gate fixture cleanup");
+
+  // Actual Windows files/current-token snapshots, trusted synthetic DTO actors;
+  // this does not enroll accounts or qualify administrator/service ACL behavior.
+  const ct::CallerIdentity actor{sv::MigrationCaller().sid, true};
+  const std::vector<sv::MigrationSource> sources{{first, alice.sid, true}, {second, bob.sid, true}};
+  const auto deployment = sv::NewId();
+  const auto failed =
+      sv::StageLegacySources(fixture.root_, sources, actor, deployment, [&](file_ops::Checkpoint point, const std::wstring&) {
+        if (point == file_ops::Checkpoint::temporary_copied)
+          throw std::runtime_error("injected migration precommit failure");
+      });
+  const auto bundle = fixture.root_ + L"\\migration\\" + sv::Wide(deployment);
+  Check(!failed.success && !failed.committed && Read(bundle + L"\\source-0.json") == original &&
+            Read(bundle + L"\\source-1.json") == other &&
+            GetFileAttributesW((fixture.root_ + L"\\state\\coordinator.json").c_str()) == INVALID_FILE_ATTRIBUTES,
+        "precommit failure retains both source snapshots without a partial store");
+  const auto result = sv::StageLegacySources(fixture.root_, sources, actor, deployment);
+  sv::CoordinatorState state;
+  const auto state_path = fixture.root_ + L"\\state\\coordinator.json";
+  const auto state_bytes = Read(state_path);
+  Check(
+      result.success && result.committed && sv::LoadState(state_bytes, &state) && state.schedules.size() == 2 && state.receipts.size() == 2,
+      "offline migration atomically publishes two owner collections and receipts");
+  std::set<std::string> owners;
+  for (const auto& schedule : state.schedules) {
+    owners.insert(schedule.second.schedule.identity().owner_sid);
+    Check(!schedule.second.schedule.definition().fields().at("active").get<bool>(), "offline imports start disabled");
+  }
+  Check(owners == std::set<std::string>{alice.sid, bob.sid} && sv::StageLegacySources(fixture.root_, sources, actor, deployment).success &&
+            Read(state_path) == state_bytes && Read(first) == original && Read(second) == other &&
+            GetFileAttributesW(first.c_str()) == flags && Read(fixture.root_ + L"\\backup-payload.bin") == "retain backup bytes",
+        "explicit offline replay preserves IDs, source attributes and backup payloads");
+  auto wrong = sources;
+  wrong[1].owner_sid = "S-1-5-21-1003";
+  rejected = false;
+  try {
+    sv::StageLegacySources(fixture.root_, wrong, actor, deployment);
+  } catch (const std::exception&) {
+    rejected = true;
+  }
+  Check(rejected && Read(state_path) == state_bytes, "offline replay cannot change selected owner");
+  wrong[1].owner_sid = alice.sid;
+  rejected = false;
+  try {
+    sv::StageLegacySources(fixture.root_, wrong, actor, sv::NewId());
+  } catch (const std::exception&) {
+    rejected = true;
+  }
+  Check(rejected && Read(state_path) == state_bytes, "duplicate owner collections are refused without an ambiguous merge");
+  {
+    sv::CoordinatorStore live(fixture.root_);
+    sv::CoordinatorState loaded;
+    Check(live.Open(&loaded) && !sv::StageLegacySources(fixture.root_, sources, actor, sv::NewId()).success &&
+              Read(state_path) == state_bytes,
+          "active coordinator store prevents offline mutation");
+  }
+  Fixture uncertain;
+  const std::vector<sv::MigrationSource> one{{first, alice.sid, true}};
+  const auto ticket = sv::NewId();
+  const auto committed = sv::StageLegacySources(uncertain.root_, one, actor, ticket, [](file_ops::Checkpoint point, const std::wstring&) {
+    if (point == file_ops::Checkpoint::output_published)
+      throw std::runtime_error("injected lost migration publication reply");
+  });
+  Check(!committed.success && committed.committed && sv::StageLegacySources(uncertain.root_, one, actor, ticket).success,
+        "published migration keeps committed ownership and reconciles exact offline replay");
+  for (bool accepted : {false, true}) {
+    Fixture busy;
+    {
+      sv::CoordinatorStore store(busy.root_);
+      sv::CoordinatorState busy_state;
+      Check(store.Open(&busy_state), "busy migration fixture store");
+      const auto job = Job({Definition(dm::Kind::pause)});
+      if (accepted)
+        busy_state.jobs.emplace(job.job_id, job);
+      else {
+        busy_state.schedules.emplace(job.snapshot.identity().schedule_id, sv::ScheduleState{job.snapshot, {}});
+        busy_state.pending.push_back(job.trigger);
+      }
+      busy_state.sequence = 1;
+      Check(store.Commit(busy_state).success, "durable queued/accepted migration fixture");
+    }
+    const auto before = Read(busy.root_ + L"\\state\\coordinator.json");
+    Check(!sv::StageLegacySources(busy.root_, one, actor, sv::NewId()).success && Read(busy.root_ + L"\\state\\coordinator.json") == before,
+          "offline migration refuses queued or uncertain accepted work without replay or metadata loss");
+  }
+  std::cout << "migration immutable snapshots native gate multi-owner atomic staging faults and replay passed\n";
+}
 }  // namespace
 
 int wmain(int argc, wchar_t** argv) {
   std::cout << std::unitbuf;
   try {
+    if (argc == 3 && std::wstring(argv[1]) == L"--gate-probe") {
+      auto gate = sv::ExecutionOwner::Acquire(argv[2]);
+      return gate ? ERROR_SUCCESS : static_cast<int>(GetLastError());
+    }
     if (argc == 3 && std::wstring(argv[1]) == L"--power-crash")
       return ChildPowerCrash(argv[2]);
     TestPolicies();
@@ -1364,8 +1554,9 @@ int wmain(int argc, wchar_t** argv) {
     TestLifecycle();
     TestPowerCrashAndDeadlines();
     TestPinnedTransport();
+    TestMigrationFiles();
     std::cout << "service host passed " << checks
-              << " checks across 11 groups; current-token fixtures/mock tasks, VM qualification pending\n";
+              << " checks across 12 groups; current-token fixtures/mock tasks, VM qualification pending\n";
     return 0;
   } catch (const std::exception& error) {
     std::cerr << "service host regression: " << error.what() << " (win32 " << GetLastError() << ")\n";

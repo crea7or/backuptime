@@ -16,7 +16,7 @@ if ($AllowLegacyWarnings) { $arguments += '/p:AllowLegacyWarnings=true' }
 & $msbuildPath @arguments
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-foreach ($binaryName in @('BackUp.exe', 'BackUp.Service.exe', 'BackUp.Worker.exe', 'BackUp.Session.exe')) {
+foreach ($binaryName in @('BackUp.exe', 'BackUp.Service.exe', 'BackUp.Worker.exe', 'BackUp.Session.exe', 'BackUp.Migrate.exe')) {
     $binaryPath = Join-Path $repoPath "build\x64\$Configuration\$binaryName"
     $binary = [IO.File]::ReadAllBytes($binaryPath)
     $peOffset = [BitConverter]::ToInt32($binary, 0x3c)
