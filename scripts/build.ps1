@@ -16,6 +16,7 @@ if ($AllowLegacyWarnings) { $arguments += '/p:AllowLegacyWarnings=true' }
 & $msbuildPath @arguments
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
+$componentVersion = $null
 foreach ($binaryName in @('BackUp.exe', 'BackUp.Service.exe', 'BackUp.Worker.exe', 'BackUp.Session.exe', 'BackUp.Migrate.exe')) {
     $binaryPath = Join-Path $repoPath "build\x64\$Configuration\$binaryName"
     $binary = [IO.File]::ReadAllBytes($binaryPath)
@@ -26,5 +27,9 @@ foreach ($binaryName in @('BackUp.exe', 'BackUp.Service.exe', 'BackUp.Worker.exe
     if ([BitConverter]::ToUInt16($binary, $optionalOffset + 48) -ne 10 -or
         [BitConverter]::ToUInt16($binary, $optionalOffset + 50) -ne 0) { throw 'Expected subsystem version 10.00.' }
     Write-Output "Validated AMD64 PE32+ subsystem 10.00: $binaryPath"
+    $version = [Diagnostics.FileVersionInfo]::GetVersionInfo($binaryPath)
+    $identity = '{0}.{1}.{2}.{3}' -f $version.FileMajorPart, $version.FileMinorPart, $version.FileBuildPart, $version.FilePrivatePart
+    if ($version.FilePrivatePart -ne 1 -or ($componentVersion -and $componentVersion -cne $identity)) { throw 'Component deployment versions differ.' }
+    $componentVersion = $identity
 
 }

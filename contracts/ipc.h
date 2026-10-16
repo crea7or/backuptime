@@ -8,6 +8,7 @@
 
 namespace backup {
 namespace contracts {
+constexpr int64_t kProtocolVersion = 1;
 constexpr size_t kMaximumFrame = 1024 * 1024;
 constexpr size_t kMaximumDocument = 16 * 1024 * 1024;
 enum class Command {

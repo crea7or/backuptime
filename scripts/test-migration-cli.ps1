@@ -11,9 +11,12 @@ $cases = @(
     @{ arguments = @('--resume', 'unused', '--owner', 'S-1-5-21-1'); error = 'option does not apply to selected migration mode' },
     @{ arguments = @('--stage', 'unused', '--confirm-owner'); error = 'owner confirmation belongs to the preserved request/source manifest' },
     @{ arguments = @('--export', '--deployment-id', 'unused'); error = 'option does not apply to selected migration mode' },
-    @{ arguments = @('--import', 'unused', '--owner', 'one', '--owner', 'two'); error = 'missing/duplicate migration option' }
+    @{ arguments = @('--import', 'unused', '--owner', 'one', '--owner', 'two'); error = 'missing/duplicate migration option' },
+    @{ arguments = @('--probe', '--journal', 'unused'); error = 'option does not apply to selected migration mode' },
+    @{ arguments = @('--check-store', '--owner', 'unused'); error = 'option does not apply to selected migration mode' },
+    @{ arguments = @('--probe', '--confirm-owner'); error = 'owner confirmation belongs to the preserved request/source manifest' }
 )
-if ($cases.Count -ne 7) { throw 'Migration CLI test catalog changed.' }
+if ($cases.Count -ne 10) { throw 'Migration CLI test catalog changed.' }
 foreach ($case in $cases) {
     $start = New-Object Diagnostics.ProcessStartInfo
     $start.FileName = $binaryPath
@@ -34,4 +37,4 @@ foreach ($case in $cases) {
         }
     } finally { $process.Dispose() }
 }
-Write-Output 'Migration CLI: help and 7 pre-effect argument rejection cases passed; no service queries or machine changes.'
+Write-Output 'Migration CLI: help and 10 pre-effect argument rejection cases passed; no service queries or machine changes.'

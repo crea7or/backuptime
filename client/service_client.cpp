@@ -5,6 +5,8 @@
 #include <set>
 #include <stdexcept>
 
+#include "../contracts/build_identity.h"
+
 namespace backup {
 namespace client {
 namespace {
@@ -112,7 +114,7 @@ bool Model::Hello(const std::atomic_bool& cancelled, Snapshot* next) {
   next->caller = {Text(response.body, "owner_sid"), As<bool>(response.body.at("administrator"))};
   next->epoch = Text(response.body, "epoch");
   if (!contracts::IsOwnerSid(next->caller.sid) || !contracts::IsStableId(next->epoch) ||
-      Number(response.body, "maximum_frame") != contracts::kMaximumFrame)
+      Number(response.body, "maximum_frame") != contracts::kMaximumFrame || Text(response.body, "build") != contracts::BuildIdentity())
     throw std::invalid_argument("hello");
   if (!Same(identity_, next->caller)) {
     identity_ = next->caller;

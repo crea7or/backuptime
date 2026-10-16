@@ -8,6 +8,7 @@
 #include <thread>
 
 #include "BackUpDlg.h"
+#include "contracts/build_identity.h"
 #include "test_support.h"
 #include "ui/service_view.h"
 
@@ -72,6 +73,7 @@ class Fake {
       *response = {request.request_id, Status::ok, {}};
       if (request.command == Command::hello) {
         response->body = {{"owner_sid", Value(actor_.sid)},
+                          {"build", Value(build_)},
                           {"administrator", Value(actor_.elevated_administrator)},
                           {"epoch", Value(epoch_)},
                           {"maximum_frame", Value(int64_t(ct::kMaximumFrame))}};
@@ -216,6 +218,7 @@ class Fake {
   std::mutex mutex_;
   ct::CallerIdentity actor_ = alice;
   std::string epoch_;
+  std::string build_ = ct::BuildIdentity();
   bool offline_ = false, lose_reply_ = false;
   Status reject_ = Status::ok;
   int runs_ = 0, cancels_ = 0;
@@ -757,6 +760,21 @@ void RunServiceClientTests() {
   } restore{updates};
 
   TestViewsAndDrafts();
+  {
+    Fake fake;
+    cl::Model model(fake.Exchange());
+    std::atomic_bool cancelled{false};
+    Check(model.Refresh({}, cancelled), "matching installed build connects");
+    fake.Change([](Fake& server) {
+      server.build_ = "2.0.1.1";
+    });
+    Check(!model.Refresh({}, cancelled) && !model.snapshot().connected && model.snapshot().schedules.empty() &&
+              !model.Mutate(Command::run, {{"id", Value(sv::NewId())}}, cancelled),
+          "build mismatch clears cached rows and prevents mutation");
+    fake.Change([](Fake& server) {
+      Check(server.requests_.empty(), "incompatible client sends no mutation");
+    });
+  }
   TestRunAllStopsOnAmbiguity();
   TestRunAllWithUnreadCompletion();
   TestCommandsAndModalLifetime();

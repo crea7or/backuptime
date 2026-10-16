@@ -192,10 +192,14 @@ preprovisioned tasks, restricted service SID, profile requirements, bounded
 session requests and disabled-by-default power policy. `scripts/test-host.ps1`
 runs the independent host regressions; `scripts/test.ps1 -HostOnly` runs them after
 the full build. These tests install no services/tasks or accounts. Installation,
-legacy-data migration and plan 49 VM qualification remain pending.
+legacy-data migration and protected deployment engineering are now available;
+plan 49 VM qualification remains pending.
 
 The desktop now runs as an asynchronous service client (phase 7). It shows
 owner-scoped schedules/jobs/history, retains revision-checked editor drafts and
 never runs a local scheduler when disconnected. Legacy JSON is preserved for
 explicit migration. See [Service client](docs/service-client.md); service/task
-provisioning and VM qualification remain pending. Run `scripts/test.ps1 -ClientOnly` for hidden-dialog client tests; full runs include them.
+provisioning is implemented behind the explicit disposable-VM installer while VM
+qualification remains pending. Run `scripts/test.ps1 -ClientOnly` for hidden-dialog
+client tests; full runs include them. See [deployment and cutover](docs/deployment.md)
+for package creation, enrollment, upgrade, interrupted migration, rollback and removal.

@@ -14,5 +14,6 @@
   </Link></ItemDefinitionGroup>
   <ItemGroup><ClCompile Include="service\owner_main.cpp" /></ItemGroup>
   <ItemGroup><ProjectReference Include="BackUp.ServiceRuntime.vcxproj"><Project>{61AAEF00-C0EA-4F62-A164-5D3FF98DA741}</Project></ProjectReference></ItemGroup>
+  <ItemGroup><ResourceCompile Include="projects\component-version.rc" /></ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
 </Project>

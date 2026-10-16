@@ -109,10 +109,24 @@ bool TrustedDescriptor(PSECURITY_DESCRIPTOR descriptor, bool directory, const st
 }
 
 bool ProtectedPaths::Pin(const std::wstring& path, bool directory, const std::set<std::string>& writers) {
+  struct PreserveError {
+    DWORD value = ERROR_SUCCESS;
+
+    ~PreserveError() {
+      if (value)
+        SetLastError(value);
+    }
+  } failure;
+
+  file_ops::ResetFailureDiagnostic();
+  const auto failed = [&](const wchar_t* stage, const std::wstring& part, DWORD error) {
+    failure.value = error ? error : ERROR_INVALID_DATA;
+    return file_ops::Fail(stage, part, failure.value);
+  };
   std::wstring ordinary;
   if (!file_ops::OrdinaryPath(path.c_str(), &ordinary) || ordinary.size() < 3 || ordinary[1] != L':' ||
       GetDriveTypeW(ordinary.substr(0, 3).c_str()) == DRIVE_REMOTE)
-    return Fail(ERROR_ACCESS_DENIED);
+    return failed(L"protected_path_syntax", path, ERROR_ACCESS_DENIED);
   std::vector<std::shared_ptr<void>> candidate;
   size_t position = 3;
   for (;;) {
@@ -120,14 +134,14 @@ bool ProtectedPaths::Pin(const std::wstring& path, bool directory, const std::se
     const auto part = last ? ordinary : ordinary.substr(0, position);
     const bool is_directory = !last || directory;
     HANDLE raw = CreateFileW(part.c_str(),
-                             READ_CONTROL | FILE_READ_ATTRIBUTES | (is_directory ? 0 : FILE_READ_DATA),
-                             FILE_SHARE_READ,
+                             READ_CONTROL | FILE_READ_ATTRIBUTES | (is_directory ? FILE_LIST_DIRECTORY : FILE_READ_DATA),
+                             FILE_SHARE_READ | (is_directory ? FILE_SHARE_WRITE : 0),
                              nullptr,
                              OPEN_EXISTING,
                              FILE_FLAG_OPEN_REPARSE_POINT | (is_directory ? FILE_FLAG_BACKUP_SEMANTICS : 0),
                              nullptr);
     if (raw == INVALID_HANDLE_VALUE)
-      return false;
+      return failed(L"protected_path_open", part, GetLastError());
     auto handle = std::shared_ptr<void>(raw, CloseHandle);
     BY_HANDLE_FILE_INFORMATION info = {};
     PSECURITY_DESCRIPTOR descriptor = nullptr;
@@ -140,7 +154,7 @@ bool ProtectedPaths::Pin(const std::wstring& path, bool directory, const std::se
     if (descriptor)
       LocalFree(descriptor);
     if (!valid)
-      return Fail(ERROR_ACCESS_DENIED);
+      return failed(L"protected_path_identity_acl", part, ERROR_ACCESS_DENIED);
     candidate.push_back(std::move(handle));
     if (last)
       break;

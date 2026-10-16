@@ -8,6 +8,7 @@
 #include <stdexcept>
 
 #include "../client/migration_client.h"
+#include "../contracts/build_identity.h"
 #include "migration_files.h"
 #include "windows_host.h"
 
@@ -62,6 +63,8 @@ class Connection {
   Connection() : client_({sv::kServiceName}) {
     const auto local = sv::MigrationCaller();
     const auto hello = Call(ct::Command::hello, {});
+    if (Text(hello.body, "build") != ct::BuildIdentity())
+      throw std::runtime_error("incompatible service build");
     caller = {Text(hello.body, "owner_sid"), As<bool>(hello.body.at("administrator"))};
     epoch = Text(hello.body, "epoch");
     if (caller.sid != local.sid || caller.elevated_administrator != local.elevated_administrator || !ct::IsStableId(epoch))
@@ -168,7 +171,8 @@ struct Arguments {
   bool confirmed = false;
 
   explicit Arguments(int count, wchar_t** arguments) {
-    const std::set<std::wstring> modes{L"--import", L"--resume", L"--export", L"--stage", L"--offline-export"};
+    const std::set<std::wstring> modes{
+        L"--import", L"--resume", L"--export", L"--stage", L"--offline-export", L"--probe", L"--check-store"};
     for (int index = 1; index < count; ++index) {
       const std::wstring key = arguments[index];
       if (key == L"--confirm-owner") {
@@ -179,7 +183,7 @@ struct Arguments {
         if (!mode.empty())
           throw std::invalid_argument("select one migration mode");
         mode = key;
-        if (key != L"--export" && key != L"--offline-export") {
+        if (key != L"--export" && key != L"--offline-export" && key != L"--probe" && key != L"--check-store") {
           if (++index == count)
             throw std::invalid_argument("missing migration source");
           values[key] = arguments[index];
@@ -195,14 +199,14 @@ struct Arguments {
     std::set<std::wstring> allowed{mode};
     if (mode == L"--stage")
       allowed.insert(L"--deployment-id");
-    else if (mode != L"--resume") {
+    else if (mode != L"--resume" && mode != L"--probe" && mode != L"--check-store") {
       allowed.insert(L"--owner");
       allowed.insert(L"--journal");
     }
     for (const auto& value : values)
       if (!allowed.count(value.first))
         throw std::invalid_argument("option does not apply to selected migration mode");
-    if (confirmed && (mode == L"--stage" || mode == L"--resume"))
+    if (confirmed && (mode == L"--stage" || mode == L"--resume" || mode == L"--probe" || mode == L"--check-store"))
       throw std::invalid_argument("owner confirmation belongs to the preserved request/source manifest");
   }
 
@@ -244,6 +248,23 @@ void VerifyMachineRoot(const std::wstring& root) {
 
 int Run(const Arguments& arguments) {
   const auto local = sv::MigrationCaller();
+  if (arguments.mode == L"--check-store") {
+    if (!local.elevated_administrator)
+      throw std::invalid_argument("offline store check requires elevation");
+    const auto root = sv::ServiceDataRoot();
+    VerifyMachineRoot(root);
+    // Installer holds the execution gate. Opening the store is exclusive and
+    // read-only: never recover/replay jobs during a deployment check.
+    sv::CoordinatorStore store(root);
+    sv::CoordinatorState state;
+    if (!store.Open(&state) || !state.pending.empty())
+      throw std::runtime_error("service store is active, invalid or has queued work");
+    for (const auto& job : state.jobs)
+      if (job.second.status == sv::JobStatus::accepted)
+        throw std::runtime_error("service store has uncertain accepted work");
+    std::cout << "Store validated without admission or mutation.\n";
+    return 0;
+  }
   if (arguments.mode == L"--stage") {
     if (!local.elevated_administrator)
       throw std::invalid_argument("offline staging requires elevation");
@@ -294,6 +315,10 @@ int Run(const Arguments& arguments) {
     return 0;
   }
   Connection connection;
+  if (arguments.mode == L"--probe") {
+    std::cout << "Compatible authenticated service: " << ct::BuildIdentity() << '\n';
+    return 0;
+  }
   if (arguments.mode == L"--resume") {
     const auto path = Absolute(arguments.Required(L"--resume"));
     std::wstring directory;
@@ -347,6 +372,7 @@ int wmain(int argc, wchar_t** argv) {
                    "BackUp.Migrate --export --journal directory [--owner SID --confirm-owner]\n"
                    "Elevated deployment only: --stage sources.json --deployment-id UUID\n"
                    "Elevated rollback only: --offline-export --journal directory [--owner SID --confirm-owner]\n"
+                   "Deployment checks: --probe or elevated --check-store\n"
                    "Imports remain disabled. Source files and backup payloads are never replaced.\n";
       return 0;
     }

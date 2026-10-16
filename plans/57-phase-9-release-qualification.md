@@ -1,6 +1,7 @@
 # Plan 57: phase 9 release qualification
 
-Status: pending phase 8.
+Status: pending qualification. Phase 8 engineering (56/59/60) is complete; actual
+service/account/provider and deployment evidence remains pending with plan 49.
 
 Parent: plan 47. Dependencies: plan 56.
 

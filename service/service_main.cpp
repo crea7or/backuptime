@@ -6,6 +6,8 @@
 
 #include <stdexcept>
 
+#include "deployment_state.h"
+#include "migration_files.h"
 #include "scm_host.h"
 #include "windows_host.h"
 
@@ -97,6 +99,10 @@ class NativeHost {
 
   bool Start() {
     if (!ReadHostConfig(&config_, &pins_) || !ValidateControlPaths(config_) || !GrantClientQuery())
+      return false;
+    execution_owner_ = ExecutionOwner::Acquire(config_.root);
+    ProtectedPaths deployment_pins;
+    if (!execution_owner_ || !VerifyDeployment(config_, &deployment_pins))
       return false;
     platform_ = std::make_unique<WindowsOwnerPlatform>(config_);
     broker_ = std::make_unique<OwnerBroker>(*platform_, config_.worker, config_.power_grants);
@@ -203,6 +209,10 @@ class NativeHost {
     broker_.reset();
     platform_.reset();
     store_.reset();
+    // SCM may report STOPPED as soon as this hook returns. Release binary pins
+    // and finally the execution gate here, after all executors/store handles.
+    pins_ = ProtectedPaths();
+    execution_owner_.reset();
     return result;
   }
 
@@ -213,6 +223,7 @@ class NativeHost {
   ServiceLoop& loop_;
   HostConfig config_;
   ProtectedPaths pins_;
+  std::unique_ptr<ExecutionOwner> execution_owner_;
   WindowsClock clock_;
   DeviceProvider provider_;
   Devices devices_;

@@ -181,7 +181,7 @@ Status ParseRequest(const std::string& bytes, Request* request) {
   if (!IsStableId(id))
     return Status::invalid;
   request->request_id = id;
-  if (object->at("version").get<int64_t>() != 1)
+  if (object->at("version").get<int64_t>() != kProtocolVersion)
     return Status::unsupported_version;
   const auto& name = object->at("command").get<std::string>();
   for (size_t i = 0; i < std::size(commands); ++i)
@@ -196,7 +196,8 @@ Status ParseRequest(const std::string& bytes, Request* request) {
 bool ParseResponse(const std::string& bytes, Response* response) {
   picojson::value value;
   const picojson::object* object = nullptr;
-  if (!response || !ParseJson(bytes, &value) || !Envelope(value, "status", &object) || object->at("version").get<int64_t>() != 1)
+  if (!response || !ParseJson(bytes, &value) || !Envelope(value, "status", &object) ||
+      object->at("version").get<int64_t>() != kProtocolVersion)
     return false;
   const auto id = object->at("request_id").get<std::string>();
   if (!id.empty() && !IsStableId(id))
@@ -213,7 +214,7 @@ bool ParseResponse(const std::string& bytes, Response* response) {
 }
 
 std::string Serialize(const Request& request) {
-  return picojson::value(picojson::object{{"version", picojson::value(int64_t{1})},
+  return picojson::value(picojson::object{{"version", picojson::value(kProtocolVersion)},
                                           {"request_id", picojson::value(request.request_id)},
                                           {"command", picojson::value(std::string(CommandName(request.command)))},
                                           {"body", picojson::value(request.body)}})
@@ -221,7 +222,7 @@ std::string Serialize(const Request& request) {
 }
 
 std::string Serialize(const Response& response) {
-  return picojson::value(picojson::object{{"version", picojson::value(int64_t{1})},
+  return picojson::value(picojson::object{{"version", picojson::value(kProtocolVersion)},
                                           {"request_id", picojson::value(response.request_id)},
                                           {"status", picojson::value(std::string(StatusName(response.status)))},
                                           {"body", picojson::value(response.body)}})

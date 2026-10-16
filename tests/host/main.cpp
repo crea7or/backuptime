@@ -14,6 +14,8 @@
 #include <stdexcept>
 #include <thread>
 
+#include "../../contracts/build_identity.h"
+#include "../../service/deployment_state.h"
 #include "../../service/migration_files.h"
 #include "../../service/owner_runtime.h"
 #include "../../service/scm_host.h"
@@ -1412,6 +1414,31 @@ void TestMigrationFiles() {
         "restore disposable private-reader ACL fixture");
   LocalFree(descriptor);
   bool rejected = false;
+  {
+    // Workspace ancestors permit Authenticated Users to write. Trust that group
+    // only for this namespace/sharing fixture, never in production policy.
+    const std::set<std::string> trusted{
+        "S-1-5-18", "S-1-5-32-544", "S-1-5-11", current.sid, "S-1-5-80-956008885-3418522649-1831038044-1853292631-2271478464"};
+    sv::ProtectedPaths pins;
+    Check(pins.Pin(directory, true, trusted), "native host accepts private current-token directory fixture");
+    Check(!MoveFileW(directory.c_str(), (directory + L"-moved").c_str()), "host directory pins participate in delete sharing");
+    sv::CoordinatorStore store(directory);
+    sv::CoordinatorState state;
+    Check(store.Open(&state), "host directory pins permit coordinator child creation");
+    state.sequence = 1;
+    Check(store.Commit(state).success, "host no-delete pins permit guarded child publication");
+    sv::HostConfig config;
+    config.root = directory;
+    config.service_sid = current.sid;
+    Check(!sv::VerifyDeployment(config, nullptr) && GetLastError() == ERROR_INVALID_PARAMETER,
+          "invalid marker pin argument keeps diagnostic");
+    sv::ProtectedPaths missing;
+    const bool accepted = sv::VerifyDeployment(config, &missing);
+    const DWORD error = GetLastError();
+    Check(!accepted && (error == ERROR_FILE_NOT_FOUND || error == ERROR_PATH_NOT_FOUND || error == ERROR_ACCESS_DENIED) &&
+              file_ops::GetFailureDiagnostic().error == error,
+          "missing/untrusted deployment path retains native failure diagnostic through handle cleanup");
+  }
   try {
     sv::WriteMigrationFile(directory + L"\\snapshot.json", "replace");
   } catch (const std::exception&) {
@@ -1543,6 +1570,29 @@ int wmain(int argc, wchar_t** argv) {
     }
     if (argc == 3 && std::wstring(argv[1]) == L"--power-crash")
       return ChildPowerCrash(argv[2]);
+    const Object active{{"schema_version", Value(int64_t{1})},
+                        {"protocol_version", Value(ct::kProtocolVersion)},
+                        {"deployment_id", Value(sv::NewId())},
+                        {"status", Value(std::string("active"))},
+                        {"build", Value(ct::BuildIdentity())},
+                        {"package_sha256", Value(std::string(64, 'a'))}};
+    Check(sv::ActiveDeployment(Value(active).serialize()), "compatible committed deployment admitted");
+    for (const auto& field : active) {
+      auto invalid = active;
+      invalid.erase(field.first);
+      Check(!sv::ActiveDeployment(Value(invalid).serialize()), "incomplete deployment marker refused");
+    }
+    for (const auto& field : {"schema_version", "protocol_version", "deployment_id", "build", "package_sha256"}) {
+      auto invalid = active;
+      invalid[field] = Value(std::string("invalid"));
+      Check(!sv::ActiveDeployment(Value(invalid).serialize()), "invalid deployment compatibility refused");
+    }
+    for (const auto& status : {"pending", "rolled_back", "removed", ""}) {
+      auto invalid = active;
+      invalid["status"] = Value(std::string(status));
+      Check(!sv::ActiveDeployment(Value(invalid).serialize()), "incomplete/removed deployment never admits scheduler");
+    }
+    Check(!sv::ActiveDeployment(Value(active).serialize() + "{}") && !sv::ActiveDeployment("{}"), "strict deployment JSON");
     TestPolicies();
     TestWorkerProtocol();
     TestSessions();

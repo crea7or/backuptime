@@ -194,3 +194,30 @@ the named catalog against both bilingual resource configurations.
 - CLI: help and seven exact pre-effect argument rejection cases. No service/task/
   account installation or credential registration runs on the development host.
   Actual account/provider/SCM qualification stays pending in plans 49/57.
+
+- Deployment workflow: install/upgrade/enroll/rollback/uninstall ordering, failure
+  at each hook, pending/activation and lease lifetime, export-before-removal,
+  stopped rollback, clean-install choice and original-ID recovery requirement.
+- Task setup: fixed principal/action/arguments, least privilege, explicit password/
+  interactive logon, no triggers/conditions/deadline; COM property assignment uses
+  fake objects. Unsafe task descriptors are rejected without registration.
+- Native disposable deployment I/O: immutable snapshots, flushed atomic replace,
+  bounds, exclusive gates, pinned directories, hard-link/junction refusal and
+  unchanged source bytes. Installer defaults to dry run and requires the VM gate.
+- Package: complete five-component resource versions, hash/protocol/build/path/
+  duplicate/x86 rejection including historical archive DLL; native backend private
+  helpers resolve correctly. Host marker tests reject pending/rolled-back/removed,
+  malformed and incompatible states. Client mismatch clears rows/refuses mutation.
+- Actual SCM/task/account enrollment, credential storage, crash/power-loss and
+  Windows provider rights remain unqualified (49/57). No such operations run here.
+- Recovery selection: only protected journal digests authorize retained packages;
+  unmatched hashes never authorize execution, and unsafe ACL/access-denied reads
+  stop selection. Candidate staging precedes replacement; repeated cutover recovery
+  retains a complete tool before publishing the next pending ID.
+- Installer ACLs: service-writable runtime files are distinct from read-only policy/
+  code and administrator-only rollback data; root service rights exclude delete-child,
+  ownership and DACL takeover. Explicit owner/DACL construction and native policy/
+  lock creation/replacement avoid SACL privileges and preserve intended file access.
+- Host namespace pins deny directory moves while allowing checked child-state
+  publication; native failures survive handle cleanup instead of becoming a generic
+  revision error. Workspace ancestor writers are synthetic fixture policy only.

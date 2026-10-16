@@ -321,3 +321,21 @@ or uncertain accepted work. Stable deployment IDs reconcile committed staging;
 never generate a new import after an uncertain outcome. Uninstall/rollback must
 retain these snapshots and backup payloads. No service/task/account changes belong
 in development-host tests. Native migration fixtures use disposable roots.
+
+Phase 8 deployment lives in deployment/; scripts/package.ps1 produces a bounded,
+hash/version-bound release bundle. Installer defaults to a read-only plan; live
+operations require explicit elevated -Apply -DisposableVm until plans 49/57 qualify
+release. Fixed protected roots, serialized deployment and the shared execution gate
+precede replacement; service startup requires an active compatible marker. Keep
+the gate through coordinator/worker destruction. Never combine RecoverPending with
+imports: reconcile the original migration ID first. Rollback/uninstall export latest
+owners and remain stopped; do not restore/replay accepted jobs or delete backup,
+user configuration or journal data. Credentials go only to Task Scheduler in memory,
+never logs/JSON/arguments. Keep native machine hooks out of development-host tests;
+scripts/test-deployment.ps1 injects them and uses disposable file fixtures. See
+docs/deployment.md for real qualification limits and unmanaged legacy preconditions.
+Keep writable runtime state separate from administrator-only installer journals and
+read-only activation/enrollment policy. The service must not replace privileged
+metadata through parent delete-child/ownership/DACL rights or poison tools that
+an elevated rollback can execute. Explicitly assign installer file ownership/ACLs
+at creation; do not rely on a token's default owner or request audit/SACL privilege.

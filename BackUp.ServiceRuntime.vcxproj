@@ -17,6 +17,7 @@
     <ClCompile Include="service\scm_host.cpp" />
     <ClCompile Include="service\session_display.cpp" />
     <ClCompile Include="service\migration_files.cpp" />
+    <ClCompile Include="service\deployment_state.cpp" />
   </ItemGroup>
   <ItemGroup><ProjectReference Include="BackUp.Ipc.vcxproj"><Project>{A964C326-BA6B-4E35-A689-CE2516718734}</Project></ProjectReference></ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />

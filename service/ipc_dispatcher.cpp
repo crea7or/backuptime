@@ -7,6 +7,8 @@
 #include <algorithm>
 #include <stdexcept>
 
+#include "../contracts/build_identity.h"
+
 namespace backup {
 namespace service {
 namespace {
@@ -181,6 +183,7 @@ Response IpcDispatcher::Handle(const contracts::CallerIdentity& caller, const st
     if (request.command == Command::hello) {
       Fields(request.body, {});
       response.body = {{"epoch", Value(coordinator_.RequestEpoch())},
+                       {"build", Value(contracts::BuildIdentity())},
                        {"owner_sid", Value(caller.sid)},
                        {"administrator", Value(caller.elevated_administrator)},
                        {"maximum_frame", Value(int64_t(contracts::kMaximumFrame))}};
