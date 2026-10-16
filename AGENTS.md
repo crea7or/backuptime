@@ -119,6 +119,11 @@ scripts/test.ps1 -ActionsOnly runs it independently (--actions in the executable
 Keep process, power, audio, modal-message and pause-wait backends mocked; file
 action fixtures stay under build/tests. Include new factory action types in the
 test catalog; the suite rejects factory entries with no focused test group.
+tests/event_tests.cpp covers every factory event's model and trigger decisions;
+scripts/test.ps1 -EventsOnly runs it independently (--events in the executable).
+Include new event types in its catalog. Use fixed calendar inputs and synthetic
+device messages with an injected label reader; do not rely on physical hotplug
+or wall-clock boundaries. System events are currently passive placeholders.
 scripts/qualify-files.ps1 runs serial stress, measured file workloads and isolated
 child-process crash/recovery; JSON/CSV and failed logs go under build/qualification.
 Keep requested toolsets, sampled resource peaks, warm-cache data and real runtime/

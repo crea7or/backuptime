@@ -1,9 +1,11 @@
 param(
     [string]$PlatformToolset = 'v143',
     [ValidateSet('Debug', 'Release')][string]$Configuration = 'Debug',
-    [switch]$ActionsOnly
+    [switch]$ActionsOnly,
+    [switch]$EventsOnly
 )
 $ErrorActionPreference = 'Stop'
+if ($ActionsOnly -and $EventsOnly) { throw 'Choose either -ActionsOnly or -EventsOnly.' }
 $repoPath = Split-Path $PSScriptRoot -Parent
 & (Join-Path $PSScriptRoot 'build.ps1') -Configuration $Configuration -PlatformToolset $PlatformToolset
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
@@ -27,6 +29,7 @@ Push-Location (Join-Path $repoPath "build\x64\$Configuration")
 try {
     $testArguments = @()
     if ($ActionsOnly) { $testArguments += '--actions' }
+    if ($EventsOnly) { $testArguments += '--events' }
     & (Join-Path $repoPath "build\tests\$Configuration\regression.exe") @testArguments
     $testResult = $LASTEXITCODE
 } finally { Pop-Location }

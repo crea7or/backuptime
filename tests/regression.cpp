@@ -28,6 +28,7 @@
 #include "action_sync.h"
 #include "action_sync_dialog.h"
 #include "action_tests.h"
+#include "event_tests.h"
 #include "event_time.h"
 #include "event_time_dialog.h"
 #include "folder_custom.h"
@@ -4366,6 +4367,8 @@ int main(int argc, char** argv) {
         BenchmarkFileOperations();
       else if (mode == "--actions")
         RunActionTests();
+      else if (mode == "--events")
+        RunEventTests();
       else if (mode == "--sync-retry-regression")
         TestInterruptedCopyCleanup();
       else if (mode == "--shared-reader-regression")
@@ -4402,6 +4405,7 @@ int main(int argc, char** argv) {
     }
     TestOwnership();
     RunActionTests();
+    RunEventTests();
     TestRenameApiContracts();
     TestDispositionApiContracts();
     TestSharedReaderPublication();

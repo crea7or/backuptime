@@ -60,6 +60,21 @@ mocked. File-action execution uses disposable fixtures, and the archive writer i
 mocked; these tests do not qualify a real archive DLL or external file providers.
 The executable accepts `--actions` when launched from its matching build directory.
 
+Run only the focused suite for all three event types with:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/test.ps1 -EventsOnly
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/test.ps1 -Configuration Release -EventsOnly
+```
+
+`tests/event_tests.cpp` also runs in every full regression run and accepts
+`--events` in the executable. It checks factory completeness, Unicode settings,
+clones, calendar/weekday/repeat decisions, device filters and container dispatch.
+The read-only system event is a placeholder and never triggers. Calendar inputs
+and device notifications are controlled; volume labels come from an injected
+reader. These tests do not qualify physical hotplug, Windows notification delivery
+or interactive event editors. Select either -ActionsOnly or -EventsOnly per run.
+
 Apply or check the Google-based C/C++ formatting configuration with clang-format
 19 or newer:
 
