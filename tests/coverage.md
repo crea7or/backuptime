@@ -221,3 +221,19 @@ the named catalog against both bilingual resource configurations.
 - Host namespace pins deny directory moves while allowing checked child-state
   publication; native failures survive handle cleanup instead of becoming a generic
   revision error. Workspace ancestor writers are synthetic fixture policy only.
+
+## Phase 9 local qualification
+
+- `scripts/test-release-qualification.ps1`: artifact mutation, missing/extra fields,
+  lengths, hashes, path traversal, hard links and junctions; exact step catalog,
+  native exits/typed outcomes, source drift and dirty-candidate gating; file scenario
+  completeness, independently required crash exits, all sixteen benchmark rows and
+  resource bounds; read-only probe identity/binary provenance and pending gates.
+- Native Windows job regressions verify exit-code preservation, repeated short-lived
+  process drain, timeout of a real grandchild and rejection/termination of a child
+  surviving successful root exit. Literal named parameters/switches, paths with
+  quotes, output hashes and refusal to overwrite evidence are exercised.
+- `scripts/qualify-release.ps1`: serial full Debug/Release/format, stress/benchmark/
+  crash, read-only probes and archive-excluded package evidence. Every local pass
+  remains unqualified for real accounts, installed SCM/tasks, providers, actual x64
+  archive ABI and a reviewed performance baseline. No live machine installation.

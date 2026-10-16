@@ -45,6 +45,7 @@ $repoPath = Split-Path $PSScriptRoot -Parent
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 & (Join-Path $PSScriptRoot 'test-migration-cli.ps1') -Configuration $Configuration
 & (Join-Path $PSScriptRoot 'test-deployment.ps1') -Configuration $Configuration
+& (Join-Path $PSScriptRoot 'test-release-qualification.ps1')
 if ($HostOnly -or $focusedSuites.Count -eq 0) {
     & (Join-Path $PSScriptRoot 'test-host.ps1') -Configuration $Configuration -SkipBuild
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

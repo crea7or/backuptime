@@ -339,3 +339,12 @@ read-only activation/enrollment policy. The service must not replace privileged
 metadata through parent delete-child/ownership/DACL rights or poison tools that
 an elevated rollback can execute. Explicitly assign installer file ownership/ACLs
 at creation; do not rely on a token's default owner or request audit/SACL privilege.
+
+Phase 9 local evidence uses scripts/qualify-release.ps1 and scripts/release/.
+Required steps cannot be skipped; every script starts inside a bounded Windows
+job, and surviving children fail the step after a one-second normal-exit drain.
+Preserve native exits, hashes, repository-input drift checks and measurement cache
+limits. Local passes never qualify real accounts/providers/SCM/tasks, archive ABI
+or a matched performance baseline. scripts/test-release-qualification.ps1 covers
+evidence rejection and actual disposable process-tree termination; full tests run
+it automatically. Plans 49/57/62 remain pending until real evidence is reviewed.

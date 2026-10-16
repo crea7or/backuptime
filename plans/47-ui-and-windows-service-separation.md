@@ -60,6 +60,11 @@ are recorded in the child plans. No machine installation occurred. Plan 49 remai
 pending; phase 9 (57) must qualify actual accounts/SCM/providers/archive DLL and
 boot/logoff/crash/deployment behavior before release. The parent remains in progress.
 
+Phase 9 local harness work (plan 61) is complete; plan 62 retains real Windows,
+archive ABI and qualified-baseline evidence. The user confirmed that a disposable
+VM is still unavailable. Plan 49 stays unchanged and pending. Local evidence cannot
+complete phase 9 or qualify release on its own.
+
 ## Confirmed requirements
 
 - Keep the x64 Windows 10+/VS 2022 v143 baseline and existing backup safety rules.

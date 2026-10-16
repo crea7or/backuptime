@@ -1,7 +1,14 @@
 # Plan 57: phase 9 release qualification
 
-Status: pending qualification. Phase 8 engineering (56/59/60) is complete; actual
-service/account/provider and deployment evidence remains pending with plan 49.
+Status: in progress. Plan 61 completed the local qualification harness and evidence
+checks; plan 62 retains pending VM/account/provider/archive/baseline qualification.
+Phase 8 engineering is complete. Plan 49 remains pending without modification.
+
+Local Debug/Release, formatting, file stress/benchmark/crash, read-only probes and
+archive-excluded package gates passed; see plan 61 for commands and report. The
+user confirmed that the disposable VM remains unavailable. No development-host
+service/task/account/credential/startup installation was performed. Local success
+does not complete phase 9 or qualify release.
 
 Parent: plan 47. Dependencies: plan 56.
 

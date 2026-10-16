@@ -203,3 +203,10 @@ provisioning is implemented behind the explicit disposable-VM installer while VM
 qualification remains pending. Run `scripts/test.ps1 -ClientOnly` for hidden-dialog
 client tests; full runs include them. See [deployment and cutover](docs/deployment.md)
 for package creation, enrollment, upgrade, interrupted migration, rollback and removal.
+
+Phase 9's [release qualification harness](docs/release-qualification.md) collects
+full Debug/Release, formatting, file stress/crash, resource measurements and
+package evidence with hashes and bounded process trees. Run
+`scripts/qualify-release.ps1`; local success retains the pending VM/account,
+provider, archive DLL and performance-baseline gates. Plans 49 and 57 remain
+unqualified until that external evidence is reviewed.
