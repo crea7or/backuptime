@@ -80,7 +80,7 @@ bool AdvancedFilter::Load( picojson::object& entryObject )
 
 void AdvancedFilter::CalculateFullBackup( FILETIME* lp_stCurrentFileTime )
 {
-  DWORD l_dwordFullBackUpSeconds = 0;
+  uint64_t l_uint64FullBackUpSeconds = 0;
   // precalculate time of next backup
   m_boolNextFullBackup = FALSE;
   if ( m_dwordCopyFullSourceEveryValue != 0 )
@@ -94,24 +94,24 @@ void AdvancedFilter::CalculateFullBackup( FILETIME* lp_stCurrentFileTime )
         }
         break;
       case enTYPE_BACKUPS_MINUTES:
-        l_dwordFullBackUpSeconds = 1 * 60 * m_dwordCopyFullSourceEveryValue;
+        l_uint64FullBackUpSeconds = 60ull * m_dwordCopyFullSourceEveryValue;
         break;
       case enTYPE_BACKUPS_HOURS:
-        l_dwordFullBackUpSeconds = 60 * 60 * m_dwordCopyFullSourceEveryValue;
+        l_uint64FullBackUpSeconds = 3600ull * m_dwordCopyFullSourceEveryValue;
         break;
       case enTYPE_BACKUPS_DAYS:
-        l_dwordFullBackUpSeconds = 3600 * 60 * m_dwordCopyFullSourceEveryValue;
+        l_uint64FullBackUpSeconds = 24ull * 3600 * m_dwordCopyFullSourceEveryValue;
         break;
     }
 
-    if ( l_dwordFullBackUpSeconds > 0 )
+    if ( l_uint64FullBackUpSeconds > 0 )
     {
-
-      CTime l_mfcTimeOfNextBackup( m_stTimeOfLastBackup );
-      CTimeSpan l_mfcTimeSpan( l_dwordFullBackUpSeconds );
-      l_mfcTimeOfNextBackup = l_mfcTimeOfNextBackup + l_mfcTimeSpan;
-      CTime l_mfcTimeNow( *lp_stCurrentFileTime );
-      if ( l_mfcTimeOfNextBackup >= l_mfcTimeNow )
+      // FILETIME arithmetic: CTime rejects the never-backed-up time of 1601
+      const uint64_t last = ( uint64_t )m_stTimeOfLastBackup.dwHighDateTime << 32 | m_stTimeOfLastBackup.dwLowDateTime;
+      const uint64_t now = ( uint64_t )lp_stCurrentFileTime->dwHighDateTime << 32 | lp_stCurrentFileTime->dwLowDateTime;
+      const uint64_t interval = l_uint64FullBackUpSeconds * 10000000ull;
+      // a full copy is due once the interval since the last backup has passed
+      if ( now >= last && now - last >= interval )
       {
         m_boolNextFullBackup = TRUE;
       }

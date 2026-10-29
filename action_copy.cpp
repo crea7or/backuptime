@@ -82,7 +82,7 @@ BOOL ActionCopy::StartAction(const Job*)
   // precalculate time of next backup
 
   Logging::Info(L"Copy started. Only new and modified files: %s, full copy every %lu %s.", Logging::YesNo(GetOptionOnlyNewAndModified()),
-                GetOptionCopyFullSourceEveryValue(), GetOptionCopyFullSourceEveryType() == 0 ? L"days" : L"backups");
+                GetOptionCopyFullSourceEveryValue(), FullBackupUnitName(GetOptionCopyFullSourceEveryType()));
   GetSourceFolders()->LogFolders(L"Copy from");
   GetDestinationFolders()->LogFolders(L"Copy to");
 

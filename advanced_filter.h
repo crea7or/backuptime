@@ -9,6 +9,23 @@ enum TYPE_FULL_BACKUPS_AFTER
   enTYPE_BACKUPS_DAYS = 3,
 };
 
+// English unit of a full copy interval, for the log
+inline LPCWSTR FullBackupUnitName( DWORD type )
+{
+  switch ( type )
+  {
+    case enTYPE_BACKUPS_COUNT:
+      return L"backups";
+    case enTYPE_BACKUPS_MINUTES:
+      return L"minutes";
+    case enTYPE_BACKUPS_HOURS:
+      return L"hours";
+    case enTYPE_BACKUPS_DAYS:
+      return L"days";
+  }
+  return L"(unknown unit)";
+}
+
 class AdvancedFilter
 {
 public:

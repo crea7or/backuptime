@@ -62,6 +62,41 @@ TEST_F(FileActionsTest, CopyOnlyNewSkipsUnchangedFiles) {
   EXPECT_EQ("edited in target", ReadText(L"dst/a.txt"));
 }
 
+TEST_F(FileActionsTest, CopyOnlyNewFillsNewDestination) {
+  ActionCopy action;
+  action.GetSourceFolders()->AddEntry(Folder(L"src", TRUE));
+  action.GetDestinationFolders()->AddEntry(Folder(L"first", FALSE));
+  action.SetOptionOnlyNewAndModified(TRUE);
+  ASSERT_TRUE(action.StartAction(nullptr));
+
+  // the last backup time is newer than every source file, yet the new target has none of them
+  action.GetDestinationFolders()->AddEntry(Folder(L"second", FALSE));
+  ASSERT_TRUE(action.StartAction(nullptr)) << CStringA(LastMessage()).GetString();
+
+  EXPECT_EQ("alpha", ReadText(L"second/a.txt"));
+  EXPECT_EQ("beta", ReadText(L"second/sub/b.txt"));
+}
+
+TEST_F(FileActionsTest, CopyOnlyNewCopiesAddedFileWithOldDate) {
+  ActionCopy action;
+  action.GetSourceFolders()->AddEntry(Folder(L"src", TRUE));
+  action.GetDestinationFolders()->AddEntry(Folder(L"dst", FALSE));
+  action.SetOptionOnlyNewAndModified(TRUE);
+  ASSERT_TRUE(action.StartAction(nullptr));
+
+  // like a file moved or unpacked into the source: it keeps a modification time from the past
+  WriteText(L"src/old.txt", "old");
+  {
+    HANDLE file = CreateFile(Path(L"src/old.txt").c_str(), FILE_WRITE_ATTRIBUTES, 0, nullptr, OPEN_EXISTING, 0, nullptr);
+    FILETIME past = {0, 0x01D00000};  // 2015
+    SetFileTime(file, nullptr, nullptr, &past);
+    CloseHandle(file);
+  }
+  ASSERT_TRUE(action.StartAction(nullptr)) << CStringA(LastMessage()).GetString();
+
+  EXPECT_EQ("old", ReadText(L"dst/old.txt"));
+}
+
 TEST_F(FileActionsTest, DeleteRemovesFilesAndFolders) {
   ActionDelete action;
   action.GetSourceFolders()->AddEntry(Folder(L"src", TRUE));

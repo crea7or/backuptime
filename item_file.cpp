@@ -52,18 +52,15 @@ BOOL ItemFile::ActionCopy(ItemRoot* itemRootPtr, LPACTIONCOPY lp_ceAction)
   BOOL copy_file = TRUE;
   BOOL fixTargetAttributes = FALSE;
 
-  // only new or modified?
-  if (lp_ceAction->GetOptionOnlyNewAndModified())
+  // only new or modified? The last backup time belongs to the action, not to a destination:
+  // an older file is skipped only when the target has it, so a new destination or a file
+  // added with an old modification time (moved, unpacked, checked out) is still copied
+  if (lp_ceAction->GetOptionOnlyNewAndModified() && !lp_ceAction->DoFullBackup())
   {
-    if (CompareFileTime(&m_ftLastWriteTime, lp_ceAction->GetTimeOfLastBackUpPtr()) < 0)
+    if (CompareFileTime(&m_ftLastWriteTime, lp_ceAction->GetTimeOfLastBackUpPtr()) < 0 && CEFile::GetStatus(l_csToFile, &l_stToFile))
     {
-      // file is not so new
-      // maybe a full backup?
-      copy_file = lp_ceAction->DoFullBackup();
-      if (!copy_file)
-      {
-        Logging::Detail(L"Not changed since the last backup: %s", l_csFromFile.GetString());
-      }
+      Logging::Detail(L"Not changed since the last backup: %s", l_csFromFile.GetString());
+      copy_file = FALSE;
     }
   }
 
