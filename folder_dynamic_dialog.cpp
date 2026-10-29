@@ -1,5 +1,6 @@
 // Document modified at : Sunday, January 24, 2010 4:12:20 AM , by user : Pavel Sokolov , from computer : CREA7OR
 #include "stdafx.h"
+#include "time_utils.h"
 #include "folder_dynamic_dialog.h"
 
 #ifdef _DEBUG
@@ -115,12 +116,6 @@ void FolderDynamicDialog::OnButtonBrowse()
   }
 }
 
-// need to catch the erros in time formattiong CRT
-void emptyInvalidParameterHandler( const wchar_t* , const wchar_t* , const wchar_t* , unsigned int , uintptr_t  )
-{
-  // do nothing
-}
-
 void FolderDynamicDialog::ShowPreview()
 {
   UpdateData();
@@ -131,16 +126,7 @@ void FolderDynamicDialog::ShowPreview()
   CEHelper::CompleteSlash( &l_csPreview );
   //
   // _tcsftime
-  // set new handler to catch formatting errors
-  _invalid_parameter_handler oldHandler, newHandler;
-  newHandler = emptyInvalidParameterHandler;
-  oldHandler = _set_invalid_parameter_handler( newHandler );
-  //
-  l_csConfiguration = l_mfcTime.Format( m_csConfiguration );
-  //
-  // restore original handler
-  _set_invalid_parameter_handler( oldHandler );
-  //
+  l_csConfiguration = TimeUtils::FormatTime( l_mfcTime, m_csConfiguration );
   CEFile::ReplaceBadSymbols( &l_csConfiguration );
   l_csPreview += l_csConfiguration;
   SetDlgItemText( IDC_0D_STATIC_03, l_csPreview );

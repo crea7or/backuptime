@@ -84,7 +84,12 @@ BOOL ActionPower::StartAction( const Job* )
     {
       l_uintFlag = EWX_LOGOFF;
     }
-    result = ExitWindowsEx( l_uintFlag, IsForce() ? EWX_FORCE : 0 );
+    // EWX_FORCE belongs to the flags; the second argument is only the shutdown reason
+    if ( IsForce())
+    {
+      l_uintFlag |= EWX_FORCE;
+    }
+    result = ExitWindowsEx( l_uintFlag, SHTDN_REASON_MAJOR_OTHER | SHTDN_REASON_MINOR_OTHER | SHTDN_REASON_FLAG_PLANNED );
   }
   if ( !result )
   {

@@ -17,6 +17,23 @@ ItemFile::ItemFile(ItemFolder* lp_ceParentItemFolder) : Item(lp_ceParentItemFold
 
 ItemFile::~ItemFile() {}
 
+namespace
+{
+// CopyFileEx does not create folders; files of subfolders need their target folder chain
+BOOL CreateParentFolder(const CString& filePath)
+{
+  CString folder = filePath.Left(filePath.ReverseFind(L'\\'));
+  int error = SHCreateDirectoryEx(NULL, folder, NULL);
+  if (error == ERROR_SUCCESS || error == ERROR_ALREADY_EXISTS)
+  {
+    return TRUE;
+  }
+  SetLastError(DWORD(error));
+  CEFileError l_ceError(folder);
+  return FALSE;
+}
+}
+
 BOOL ItemFile::ActionCopy(ItemRoot* itemRootPtr, LPACTIONCOPY lp_ceAction)
 {
   BOOL result = TRUE;
@@ -110,7 +127,7 @@ BOOL ItemFile::ActionCopy(ItemRoot* itemRootPtr, LPACTIONCOPY lp_ceAction)
     if (copy_file)
     {
       // check if directory is exist, error reported in CreateLocaly
-      if (itemRootPtr->CreateLocaly(NULL))
+      if (itemRootPtr->CreateLocaly(NULL) && CreateParentFolder(l_csToFile))
       {
         // Now safe to copy
         if (l_dwordFromAttrBackUp & (FILE_ATTRIBUTE_REPARSE_POINT | FILE_ATTRIBUTE_SPARSE_FILE))

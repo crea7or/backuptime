@@ -160,7 +160,7 @@ void ActionsContainer::StartActions( const Job* jobPtr )
     m_dwordActionTime = l_ceTimer.GetTime() - m_dwordActionTime;
     Core()->GetLanguage()->GetString( 0x00, 0x2B, &l_csTemp );
     CEHelper::MakeTimeSizeString( &l_csTempT, m_dwordActionTime );
-    l_csString.Format( l_csTemp, actionPtr->GetAlias(), l_csTempT );
+    l_csString.Format( l_csTemp, actionPtr->GetAlias(), l_csTempT.GetString());
     Core()->GetMessages()->AddMessage( l_csString, MICON_INFO );
 
     actionPtr = dynamic_cast< LPACTION >( GetNextEntry());
@@ -170,7 +170,7 @@ void ActionsContainer::StartActions( const Job* jobPtr )
 
   Core()->GetLanguage()->GetString( 0x00, 0x2C, &l_csTemp );
   CEHelper::MakeTimeSizeString( &l_csTempT, m_dwordScheduleTime );
-  l_csString.Format( l_csTemp, jobPtr->GetScheduleName(), l_csTempT );
+  l_csString.Format( l_csTemp, jobPtr->GetScheduleName(), l_csTempT.GetString());
   Core()->GetMessages()->AddMessage( l_csString, MICON_INFO );
 
   l_ceTimer.StopTimer();

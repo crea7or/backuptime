@@ -1,5 +1,6 @@
 // Document modified at : Tuesday, May 04, 2010 3:19:58 AM , by user : Pavel Sokolov , from computer : CREA7OR
 #include "stdafx.h"
+#include "time_utils.h"
 #include "action_7zip.h"
 #include "action_7zip_dialog.h"
 #include "items_container.h"
@@ -85,7 +86,7 @@ BOOL Action7zip::StartAction( const Job* )
   CString l_csName;
   CTime l_mfcTime;
   l_mfcTime = CTime::GetCurrentTime();
-  l_csName = l_mfcTime.Format( info );
+  l_csName = TimeUtils::FormatTime( l_mfcTime, info );
   CEFile::ReplaceBadSymbols( &l_csName );
   if ( l_csName.IsEmpty())
   {
@@ -97,16 +98,21 @@ BOOL Action7zip::StartAction( const Job* )
   int dstCount = destinationItems.GetSize();
   int l_intSrcCount = sourceItems.GetSize();
 
-  CE7Zip archive7Zip;
-
   CString archivePath, l_csTemp, l_csError;
   for ( int l_intInd = 0; l_intInd < dstCount; l_intInd++ )
   {
     itemRootPtr = destinationItems.GetAt( l_intInd );
-    if ( itemRootPtr->CreateLocaly( itemRootPtr->GetName()))
+    // CreateLocaly reports its own error; a destination that cannot be created is a failed run
+    if ( !itemRootPtr->CreateLocaly( itemRootPtr->GetName()))
+    {
+      result = FALSE;
+    }
+    else
     {
       if ( itemRootPtr->IsAccessible())
       {
+        // a fresh archive per destination, it collects the files added for it
+        CE7Zip archive7Zip;
         m_dword64CopiedFiles = 0;
         m_dword64NotCopiedFiles = 0;
         m_dword64CopiedSize = 0;
@@ -130,8 +136,8 @@ BOOL Action7zip::StartAction( const Job* )
           Core()->GetLanguage()->GetString( 0x00, 0x17, &l_csTemp );
           l_csError.Format(l_csTemp.GetString(), archivePath.GetString());
           Core()->GetMessages()->AddMessage( l_csError, MICON_ERROR );
+          // the remaining destinations still get their archives
           result = FALSE;
-          break;
         }
         else
         {
@@ -157,10 +163,11 @@ BOOL Action7zip::StartAction( const Job* )
       else
       {
         result = FALSE;
-        CString l_csMessage;
+        // l_csName is the archive file name used for the next destinations, keep it
+        CString l_csMessage, l_csPath;
         Core()->GetLanguage()->GetString( 0, 0x30, &l_csTemp );
-        itemRootPtr->GetPath( &l_csName );
-        l_csMessage.Format(l_csTemp.GetString(), l_csName.GetString());
+        itemRootPtr->GetPath( &l_csPath );
+        l_csMessage.Format(l_csTemp.GetString(), l_csPath.GetString());
         Core()->GetMessages()->AddMessage( l_csMessage, MICON_ERROR );
       }
     }

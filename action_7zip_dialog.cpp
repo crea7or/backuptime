@@ -1,5 +1,6 @@
 // Document modified at : Thursday, April 20, 2017 3:50:09 AM , by user : Pavel , from computer : CREA7OR
 #include "stdafx.h"
+#include "time_utils.h"
 #include "action_7zip_dialog.h"
 
 #ifdef _DEBUG
@@ -139,7 +140,7 @@ void Action7zipDialog::ShowPreview()
   CTime l_mfcTime;
   l_mfcTime = CTime::GetCurrentTime();
   CString l_csPreview = _T( " " ), l_csConfiguration;
-  l_csConfiguration = l_mfcTime.Format( m_csInfo );
+  l_csConfiguration = TimeUtils::FormatTime( l_mfcTime, m_csInfo );
   CEFile::ReplaceBadSymbols( &l_csConfiguration );
   l_csPreview += l_csConfiguration;
   SetDlgItemText( IDC_16_STATIC_ZIP_PREVIEW, l_csPreview );

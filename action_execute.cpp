@@ -55,10 +55,14 @@ LPENTRY ActionExecute::GetNewCopy()
 
 BOOL ActionExecute::StartAction( const Job* )
 {
-  BOOL result = FALSE;
-  ShellExecute( NULL, _T( "open" ), info, m_csArguments.c_str(), NULL, SW_SHOWNORMAL );
-  result = TRUE;
-  return result;
+  // runs on a job thread: no error dialogs, a failure is reported through the result
+  SHELLEXECUTEINFO execute = { sizeof( execute ) };
+  execute.fMask = SEE_MASK_FLAG_NO_UI | SEE_MASK_NOASYNC;
+  execute.lpVerb = _T( "open" );
+  execute.lpFile = info;
+  execute.lpParameters = m_csArguments.c_str();
+  execute.nShow = SW_SHOWNORMAL;
+  return ::ShellExecuteEx( &execute );
 }
 
 BOOL ActionExecute::Edit( DWORD )

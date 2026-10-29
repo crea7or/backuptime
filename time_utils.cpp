@@ -3,6 +3,36 @@
 
 namespace TimeUtils
 {
+  CString FormatTime( const CTime& time, LPCWSTR pattern )
+  {
+    // conversions accepted by the CRT strftime, optionally after the '#' flag
+    static const wchar_t conversions[] = L"aAbBcCdDeFgGhHIjmMnprRStTuUVwWxXyYzZ%";
+    CString safe;
+    for ( LPCWSTR current = pattern != NULL ? pattern : L""; *current != 0; ++current )
+    {
+      if ( *current != L'%' )
+      {
+        safe += *current;
+        continue;
+      }
+      LPCWSTR conversion = current + 1;
+      if ( *conversion == L'#' )
+      {
+        ++conversion;
+      }
+      if ( *conversion != 0 && wcschr( conversions, *conversion ) != NULL )
+      {
+        safe.Append( current, int( conversion - current + 1 ));
+        current = conversion;
+      }
+      else
+      {
+        safe += L"%%";
+      }
+    }
+    return safe.IsEmpty() ? safe : time.Format( safe );
+  }
+
   void UnixTimeToFileTime( __time64_t t, LPFILETIME pft )
   {
     // January 1, 1970 is unix time start time

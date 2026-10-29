@@ -4,31 +4,7 @@
 #include "test_utils.h"
 
 namespace {
-class SevenZipArchiveTest : public TempFolderTest {
- protected:
-
-  // Runs the official 7z.exe from the repository and returns its exit code.
-  DWORD RunSevenZip(const std::wstring& arguments) {
-    wchar_t module[MAX_PATH];
-    GetModuleFileName(nullptr, module, MAX_PATH);
-    PathRemoveFileSpec(module);  // x64\<Configuration>
-    std::wstring tool = std::wstring(module) + L"\\..\\..\\7zip\\runtime\\x64\\7z.exe";
-    std::wstring command = L"\"" + tool + L"\" " + arguments;
-    STARTUPINFO startup = {sizeof(startup)};
-    startup.dwFlags = STARTF_USESHOWWINDOW;
-    startup.wShowWindow = SW_HIDE;
-    PROCESS_INFORMATION process = {};
-    if (!CreateProcess(nullptr, &command[0], nullptr, nullptr, FALSE, CREATE_NO_WINDOW, nullptr, nullptr, &startup, &process)) {
-      return DWORD(-1);
-    }
-    WaitForSingleObject(process.hProcess, INFINITE);
-    DWORD code = DWORD(-1);
-    GetExitCodeProcess(process.hProcess, &code);
-    CloseHandle(process.hThread);
-    CloseHandle(process.hProcess);
-    return code;
-  }
-};
+class SevenZipArchiveTest : public TempFolderTest {};
 }  // namespace
 
 TEST_F(SevenZipArchiveTest, CreatesArchiveThatExtractsIdentically) {

@@ -24,3 +24,7 @@ class TempFolderTest : public ::testing::Test {
 
 // Last message the application reported, for checking error and success texts.
 CString LastMessage();
+
+// Runs the official 7z.exe from the repository with the given arguments; returns its exit
+// code and, when output is not null, what it printed.
+DWORD RunSevenZip(const std::wstring& arguments, std::string* output = nullptr);

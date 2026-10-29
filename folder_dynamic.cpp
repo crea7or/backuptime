@@ -1,5 +1,6 @@
 // Document modified at : Thursday, May 13, 2010 9:18:09 PM , by user : Pavel Sokolov , from computer : CREA7OR
 #include "stdafx.h"
+#include "time_utils.h"
 #include "folder_dynamic.h"
 #include "folder_dynamic_dialog.h"
 #include "folder_dialog.h"
@@ -92,7 +93,7 @@ LPCWSTR FolderDynamic::GetAlias()
   l_mfcTime = CTime::GetCurrentTime();
   alias = description;
   CEHelper::CompleteSlash( &alias );
-  l_csConfiguration = l_mfcTime.Format( m_csConfiguration );
+  l_csConfiguration = TimeUtils::FormatTime( l_mfcTime, m_csConfiguration );
   CEFile::ReplaceBadSymbols( &l_csConfiguration );
   alias += l_csConfiguration;
   return Entry::GetAlias();

@@ -8,6 +8,10 @@ namespace TimeUtils
   void UnixTimeToSystemTime( __time64_t t, LPSYSTEMTIME pst );
   uint64_t SystemTimeToUnixTime( const SYSTEMTIME& st );
 
+  // CTime::Format for patterns typed by the user: a '%' that does not start a valid
+  // conversion is kept literally instead of making the CRT end the process.
+  CString FormatTime( const CTime& time, LPCWSTR pattern );
+
   /*
   void FileTimeToUnixTime( LPFILETIME pft, __time64_t t )
   {

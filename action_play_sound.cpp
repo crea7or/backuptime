@@ -25,10 +25,12 @@ LPENTRY ActionPlaySound::GetNewCopy()
 
 BOOL ActionPlaySound::StartAction( const Job* )
 {
-  BOOL result = FALSE;
-  PlaySound( info, NULL, SND_ASYNC | SND_FILENAME );
-  result = TRUE;
-  return result;
+  // a missing file would otherwise play the default system sound and count as success
+  if ( !CEFile::IsAccessible( info ))
+  {
+    return FALSE;
+  }
+  return PlaySound( info, NULL, SND_ASYNC | SND_FILENAME | SND_NODEFAULT );
 }
 
 BOOL ActionPlaySound::Edit( DWORD )

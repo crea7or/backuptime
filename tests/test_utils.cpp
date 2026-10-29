@@ -71,6 +71,48 @@ bool TempFolderTest::Exists(const std::wstring& relative) const {
   return GetFileAttributes(Path(relative).c_str()) != INVALID_FILE_ATTRIBUTES;
 }
 
+DWORD RunSevenZip(const std::wstring& arguments, std::string* output) {
+  wchar_t module[MAX_PATH];
+  GetModuleFileName(nullptr, module, MAX_PATH);
+  PathRemoveFileSpec(module);  // x64\<Configuration>
+  const std::wstring tool = std::wstring(module) + L"\\..\\..\\7zip\\runtime\\x64\\7z.exe";
+  std::wstring command = L"\"" + tool + L"\" " + arguments;
+
+  SECURITY_ATTRIBUTES inherit = {sizeof(inherit), nullptr, TRUE};
+  HANDLE read_end = nullptr, write_end = nullptr;
+  if (!CreatePipe(&read_end, &write_end, &inherit, 0)) {
+    return DWORD(-1);
+  }
+  SetHandleInformation(read_end, HANDLE_FLAG_INHERIT, 0);
+  STARTUPINFO startup = {sizeof(startup)};
+  startup.dwFlags = STARTF_USESTDHANDLES;
+  startup.hStdOutput = write_end;
+  startup.hStdError = write_end;
+  PROCESS_INFORMATION process = {};
+  const BOOL started =
+      CreateProcess(nullptr, &command[0], nullptr, nullptr, TRUE, CREATE_NO_WINDOW, nullptr, nullptr, &startup, &process);
+  CloseHandle(write_end);
+  std::string text;
+  char buffer[4096];
+  DWORD read = 0;
+  while (started && ReadFile(read_end, buffer, sizeof(buffer), &read, nullptr) && read > 0) {
+    text.append(buffer, read);
+  }
+  CloseHandle(read_end);
+  if (!started) {
+    return DWORD(-1);
+  }
+  WaitForSingleObject(process.hProcess, INFINITE);
+  DWORD code = DWORD(-1);
+  GetExitCodeProcess(process.hProcess, &code);
+  CloseHandle(process.hThread);
+  CloseHandle(process.hProcess);
+  if (output) {
+    *output = text;
+  }
+  return code;
+}
+
 CString LastMessage() {
   const int count = Core()->GetMessages()->GetEntriesCount();
   if (count == 0) {
