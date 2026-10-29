@@ -1,10 +1,11 @@
 // Document modified at : Wednesday, October 10, 2018 1:05:13 AM , by user : Pavel , from computer : CREA7OR
 // Document modified at : Wednesday, July 09, 2014 7:08:43 PM , by user : Pavel Sokolov , from computer : XPDEVELOPMENT
 #include "stdafx.h"
-#include "CEFile.h"
+#include "file.h"
 #include "item.h"
 #include "aclapi.h"
 #include <shlobj.h>
+#include <shlwapi.h>
 
 CEFile::CEFile()
 {
@@ -40,11 +41,14 @@ CEFile* CEFile::Duplicate()
   if ( ::DuplicateHandle( ::GetCurrentProcess(), m_hFile, ::GetCurrentProcess(), &l_hFile, 0, FALSE, DUPLICATE_SAME_ACCESS ))
   {
     lp_ceFile->m_hFile = l_hFile;
-    lp_ceFile->m_boolCloseOnDelete = m_boolCloseOnDelete;
+    lp_ceFile->m_csFileName = m_csFileName;
+    // the duplicated handle is owned by the new object
+    lp_ceFile->m_boolCloseOnDelete = TRUE;
   }
   else
   {
     delete lp_ceFile;
+    lp_ceFile = NULL;
     CEFileError l_ceError( GetFileName());
   }
   return lp_ceFile;
@@ -103,7 +107,8 @@ BOOL CEFile::Open( LPCWSTR lp_strFileName, DWORD l_dwordOpenFlags, HANDLE l_hTem
   SECURITY_ATTRIBUTES l_saAttr;
   l_saAttr.nLength = sizeof( l_saAttr );
   l_saAttr.lpSecurityDescriptor = NULL;
-  l_saAttr.bInheritHandle = ( l_dwordOpenFlags & eModeNoInherit ) == 0;
+  // never leak file handles into launched processes, they would keep backup files locked
+  l_saAttr.bInheritHandle = FALSE;
 
   // map creation flags
   DWORD l_dwordCreateFlag;
@@ -177,19 +182,12 @@ BOOL CEFile::Write( const LPVOID lp_voidBuffer, DWORD l_dwordCount, LPDWORD lp_d
 
 BOOL CEFile::Seek( LONG l_longOffset, DWORD l_dwordFrom, LPDWORD lp_dwordNew )
 {
-  BOOL result = FALSE;
-  DWORD l_dwordNew = ::SetFilePointer( m_hFile, l_longOffset, NULL, l_dwordFrom );
-  if ( l_dwordNew != INVALID_SET_FILE_POINTER )
+  // SetFilePointer without the high part fails when the new position is above 4GB
+  LARGE_INTEGER l_stResult;
+  BOOL result = SetPosition( l_longOffset, l_dwordFrom, &l_stResult );
+  if ( result && lp_dwordNew != NULL )
   {
-    result = TRUE;
-    if ( lp_dwordNew != NULL )
-    {
-      *lp_dwordNew = l_dwordNew;
-    }
-  }
-  else
-  {
-    CEFileError l_ceError( GetFileName());
+    *lp_dwordNew = l_stResult.LowPart;
   }
   return result;
 }
@@ -207,18 +205,13 @@ DWORD64 CEFile::GetPosition()
 
 BOOL CEFile::SetPosition( LONGLONG l_longlongNewPos, DWORD l_dwordMethod, LARGE_INTEGER*  lp_stPosResult )
 {
-  BOOL result = FALSE;
-  DWORD64 l_dword64Offset = 0;
   LARGE_INTEGER l_stResult, l_stOffset;
   l_stOffset.QuadPart = l_longlongNewPos;
-  result = ::SetFilePointerEx( m_hFile, l_stOffset, &l_stResult, l_dwordMethod );
+  l_stResult.QuadPart = 0;
+  BOOL result = ::SetFilePointerEx( m_hFile, l_stOffset, &l_stResult, l_dwordMethod );
   if ( result == FALSE )
   {
     CEFileError l_ceError( GetFileName());
-  }
-  else
-  {
-    l_dword64Offset = l_stResult.QuadPart;
   }
   if ( lp_stPosResult != NULL )
   {
@@ -260,20 +253,13 @@ BOOL CEFile::Close()
 
 DWORD64 CEFile::GetLength()
 {
-  DWORD64 l_dword64size = 0;
-  DWORD l_dwordHi, l_dwordLo;
-  l_dwordLo = ::GetFileSize( m_hFile, &l_dwordHi );
-  // If we failed ...
-  if ( l_dwordLo == INVALID_FILE_SIZE && ( GetLastError()) != NO_ERROR )
+  LARGE_INTEGER l_stSize;
+  l_stSize.QuadPart = 0;
+  if ( !::GetFileSizeEx( m_hFile, &l_stSize ))
   {
     CEFileError l_ceError( GetFileName());
   }
-  // End of error handler.
-  else
-  {
-    l_dword64size = CEHelper::MakeDword64( l_dwordLo, l_dwordHi );
-  }
-  return l_dword64size;
+  return DWORD64( l_stSize.QuadPart );
 }
 
 BOOL CEFile::GetLength( LPCWSTR lp_strFileName, DWORD64* lp_dword64Size )
@@ -326,7 +312,8 @@ BOOL CEFile::SetFileAttributes( LPCWSTR lp_strName, DWORD l_dwordAttr )
   }
   else
   {
-    if (( l_dwordAttr & FILE_ATTRIBUTE_ENCRYPTED ) > 0 )
+    // EncryptFile needs exclusive access and rewrites the file, skip it when the file is already encrypted
+    if (( l_dwordAttr & FILE_ATTRIBUTE_ENCRYPTED ) > 0 && ( ::GetFileAttributes( lp_strName ) & FILE_ATTRIBUTE_ENCRYPTED ) == 0 )
     {
       result = EncryptFile( lp_strName );
       if ( !result )
@@ -388,52 +375,62 @@ BOOL CEFile::GetStatus( WIN32_FIND_DATA* lp_stStatus )
 
 BOOL CEFile::GetStatus( LPCWSTR fileNamePtr, WIN32_FIND_DATA* statusPtr )
 {
-  BOOL result = FALSE;
-  statusPtr->dwFileAttributes = ::GetFileAttributes( fileNamePtr );
-  if ( INVALID_FILE_ATTRIBUTES != statusPtr->dwFileAttributes )
-  {
-    if (( statusPtr->dwFileAttributes & ( FILE_ATTRIBUTE_OFFLINE | FILE_ATTRIBUTE_RECALL_ON_DATA_ACCESS )) > 0 && ( statusPtr->dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY ) == 0 )
-    {
-      HANDLE file = CreateFile( fileNamePtr, 0, 0, NULL, OPEN_EXISTING, FILE_FLAG_OPEN_NO_RECALL, NULL );
-      if ( file != INVALID_HANDLE_VALUE )
-      {
-        LARGE_INTEGER size{ 0 };
-        if ( GetFileSizeEx( file, &size ) )
-        {
-          statusPtr->nFileSizeLow = size.LowPart;
-          statusPtr->nFileSizeHigh = size.HighPart;
-          result = ::GetFileTime( file, &statusPtr->ftCreationTime, &statusPtr->ftLastAccessTime, &statusPtr->ftLastWriteTime );
-        }
-        CloseHandle( file );
-      }
-    }
-    else
-    {
-      HANDLE findHandle = FindFirstFile( fileNamePtr, statusPtr );
-      if ( findHandle != INVALID_HANDLE_VALUE )
-      {
-        FindClose( findHandle );
-      }
-    }
+  memset( statusPtr, 0, sizeof( WIN32_FIND_DATA ));
 
-    result = TRUE;
+  // one metadata query: no directory enumeration, no recall of cloud files, works for drive roots
+  WIN32_FILE_ATTRIBUTE_DATA data;
+  if ( !::GetFileAttributesEx( fileNamePtr, GetFileExInfoStandard, &data ))
+  {
+    return FALSE;
   }
-  return result;
+  statusPtr->dwFileAttributes = data.dwFileAttributes;
+  statusPtr->ftCreationTime = data.ftCreationTime;
+  statusPtr->ftLastAccessTime = data.ftLastAccessTime;
+  statusPtr->ftLastWriteTime = data.ftLastWriteTime;
+  statusPtr->nFileSizeHigh = data.nFileSizeHigh;
+  statusPtr->nFileSizeLow = data.nFileSizeLow;
+  _tcsncpy_s( statusPtr->cFileName, _countof( statusPtr->cFileName ), ::PathFindFileName( fileNamePtr ), _TRUNCATE );
+
+  if (( statusPtr->dwFileAttributes & ( FILE_ATTRIBUTE_OFFLINE | FILE_ATTRIBUTE_RECALL_ON_DATA_ACCESS )) > 0 && ( statusPtr->dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY ) == 0 )
+  {
+    // must not block the sync engine or other readers, so share everything
+    HANDLE file = CreateFile( fileNamePtr, 0, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, NULL, OPEN_EXISTING, FILE_FLAG_OPEN_NO_RECALL, NULL );
+    if ( file != INVALID_HANDLE_VALUE )
+    {
+      LARGE_INTEGER size{ 0 };
+      FILETIME creationTime, lastAccessTime, lastWriteTime;
+      if ( GetFileSizeEx( file, &size ) && ::GetFileTime( file, &creationTime, &lastAccessTime, &lastWriteTime ))
+      {
+        statusPtr->nFileSizeLow = size.LowPart;
+        statusPtr->nFileSizeHigh = size.HighPart;
+        statusPtr->ftCreationTime = creationTime;
+        statusPtr->ftLastAccessTime = lastAccessTime;
+        statusPtr->ftLastWriteTime = lastWriteTime;
+      }
+      CloseHandle( file );
+    }
+  }
+  return TRUE;
 }
 
 BOOL CEFile::CopyFileAttributes( LPCWSTR lp_strFileFrom, LPCWSTR lp_strFileTo )
 {
   BOOL result = FALSE;
 
-  CEFile l_ceFileFrom, l_ceFileTo;
-  if ( l_ceFileFrom.Open( lp_strFileFrom, CEFile::eModeRead ))
+  // the source is only queried by name, opening it exclusively failed on files in use
+  WIN32_FIND_DATA l_stFromFile;
+  if ( GetStatus( lp_strFileFrom, &l_stFromFile ))
   {
+    CEFile l_ceFileTo;
     if ( l_ceFileTo.Open( lp_strFileTo, CEFile::eModeReadWrite | CEFile::eShareDenyWrite | CEFile::eModeNoTruncate ))
     {
-      result = CopyFileAttributes( &l_ceFileFrom, &l_ceFileTo );
+      result = CopyFileAttributes( &l_stFromFile, &l_ceFileTo );
       l_ceFileTo.Close();
     }
-    l_ceFileFrom.Close();
+  }
+  else
+  {
+    CEFileError l_ceError( lp_strFileFrom );
   }
 
   return result;
@@ -442,19 +439,28 @@ BOOL CEFile::CopyFileAttributes( LPCWSTR lp_strFileFrom, LPCWSTR lp_strFileTo )
 BOOL CEFile::CopyFileAttributes( CEFile* lp_ceFileFrom, CEFile* lp_ceFileTo )
 {
   BOOL result = FALSE;
-  DWORD l_dwordToFileAttr;
   WIN32_FIND_DATA l_stFromFile;
   if ( lp_ceFileFrom->GetStatus( &l_stFromFile ))
   {
-    l_dwordToFileAttr = lp_ceFileTo->GetFileAttributes();
+    result = CopyFileAttributes( &l_stFromFile, lp_ceFileTo );
+  }
+  return result;
+}
+
+BOOL CEFile::CopyFileAttributes( WIN32_FIND_DATA* lp_stFromFile, CEFile* lp_ceFileTo )
+{
+  BOOL result = FALSE;
+  DWORD l_dwordToFileAttr = lp_ceFileTo->GetFileAttributes();
+  if ( l_dwordToFileAttr != INVALID_FILE_ATTRIBUTES )
+  {
     if (( l_dwordToFileAttr & FILE_ATTRIBUTE_READONLY ) > 0 )
     {
       l_dwordToFileAttr &= ~FILE_ATTRIBUTE_READONLY;
       lp_ceFileTo->SetFileAttributes( l_dwordToFileAttr );
     }
-    if ( ::SetFileTime( lp_ceFileTo->GetHandle(), &l_stFromFile.ftCreationTime, &l_stFromFile.ftLastAccessTime, &l_stFromFile.ftLastWriteTime ))
+    if ( ::SetFileTime( lp_ceFileTo->GetHandle(), &lp_stFromFile->ftCreationTime, &lp_stFromFile->ftLastAccessTime, &lp_stFromFile->ftLastWriteTime ))
     {
-      if ( lp_ceFileTo->SetFileAttributes( l_stFromFile.dwFileAttributes ))
+      if ( lp_ceFileTo->SetFileAttributes( lp_stFromFile->dwFileAttributes ))
       {
         result = TRUE;
       }
@@ -472,20 +478,10 @@ BOOL CEFile::CopyFolderAttributes( LPCWSTR lp_strFileFrom, LPCWSTR lp_strFileTo 
   BOOL result = FALSE;
   DWORD l_dwordToFileAttr;
   l_dwordToFileAttr = GetFileAttributes( lp_strFileFrom );
+  // both helpers already report their errors, a second report would carry a stale error code
   if ( l_dwordToFileAttr != INVALID_FILE_ATTRIBUTES )
   {
-    if ( SetFileAttributes( lp_strFileTo, l_dwordToFileAttr ))
-    {
-      result = TRUE;
-    }
-    else
-    {
-      CEFileError l_ceError( lp_strFileTo );
-    }
-  }
-  else
-  {
-    CEFileError l_ceError( lp_strFileFrom );
+    result = SetFileAttributes( lp_strFileTo, l_dwordToFileAttr );
   }
   return result;
 }
@@ -525,7 +521,7 @@ BOOL CEFile::ShellCopy( LPCWSTR lp_strFileFrom, LPCWSTR lp_strFileTo )
   l_stFileOp.fFlags = FOF_SILENT | FOF_NOCONFIRMATION | FOF_NOERRORUI | FOF_NOCONFIRMMKDIR;
 
   int l_intResult = SHFileOperation( &l_stFileOp );
-  if ( l_intResult == 0 )
+  if ( l_intResult == 0 && !l_stFileOp.fAnyOperationsAborted )
   {
     result = TRUE;
   }
@@ -543,11 +539,15 @@ BOOL CEFile::IsAccessible( LPCWSTR lp_strFilename )
 
 BOOL CEFile::ApiCopy( LPCWSTR lp_strFileFrom, LPCWSTR lp_strFileTo )
 {
-  return CopyFileEx( lp_strFileFrom, lp_strFileTo, NULL, NULL, NULL, COPY_FILE_ALLOW_DECRYPTED_DESTINATION | 0x00000800 );
+  return CopyFileEx( lp_strFileFrom, lp_strFileTo, NULL, NULL, NULL, COPY_FILE_ALLOW_DECRYPTED_DESTINATION | 0x00000800 );  // 0x00000800 = COPY_FILE_COPY_SYMLINK
 }
 
 BOOL CEFile::IsSameFileTime( FILETIME* lp_strFileFirst, FILETIME* lp_strFileSecond, DWORD l_dwordResolution )
 {
+  if ( l_dwordResolution == 0 )
+  {
+    l_dwordResolution = 1;
+  }
   DWORD64 l_dword64fileTime1 = ( lp_strFileFirst->dwLowDateTime | ( DWORD64( lp_strFileFirst->dwHighDateTime ) << 32 )) / l_dwordResolution;
   DWORD64 l_dword64fileTime2 = ( lp_strFileSecond->dwLowDateTime | ( DWORD64( lp_strFileSecond->dwHighDateTime ) << 32 )) / l_dwordResolution;
   return ( l_dword64fileTime1 == l_dword64fileTime2 );
@@ -555,8 +555,7 @@ BOOL CEFile::IsSameFileTime( FILETIME* lp_strFileFirst, FILETIME* lp_strFileSeco
 
 BOOL CEFile::IsExist( LPCWSTR lp_strName )
 {
-  WIN32_FIND_DATA l_stStatus;
-  return ( GetStatus( lp_strName, &l_stStatus ));
+  return IsAccessible( lp_strName );
 }
 
 BOOL CEFile::DeleteExist( LPCWSTR lp_strName )
@@ -600,7 +599,8 @@ BOOL CEFile::UnlockRange( DWORD l_dwordPos, DWORD l_dwordCount )
 BOOL CEFile::SetLength( DWORD l_dwordNewLen )
 {
   BOOL result = FALSE;
-  if ( Seek( l_dwordNewLen, eFileBegin ))
+  // Seek takes a signed LONG, lengths above 2GB would turn negative
+  if ( SetPosition( LONGLONG( l_dwordNewLen ), FILE_BEGIN ))
   {
     if ( ::SetEndOfFile( m_hFile ))
     {
@@ -667,7 +667,11 @@ int CEFile::GetFilesByMask( CStringArray* lp_csaNames, LPCWSTR lp_strPath, BOOL 
   WIN32_FIND_DATA l_stFindFileData;
   HANDLE l_hHandle;
   l_hHandle = FindFirstFile( l_csCurrentDir, &l_stFindFileData );
-  while ( l_hHandle != INVALID_HANDLE_VALUE )  // First file find for enumeration
+  if ( l_hHandle == INVALID_HANDLE_VALUE )
+  {
+    return lp_csaNames->GetSize();
+  }
+  for ( ;; )
   {
     if (( l_stFindFileData.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY ) > 0 )
     {
@@ -812,17 +816,13 @@ BOOL CEFile::PickTheFile( CWnd* mfcWndPtr, CString *lp_csFolder, LPCWSTR lp_strM
   l_stOpenFile.hwndOwner = mfcWndPtr->GetSafeHwnd();
   l_stOpenFile.lpstrFilter = lp_strMask;
   l_stOpenFile.lpstrFile = l_tcharFilePath;
-  l_stOpenFile.nMaxFile = sizeof( l_tcharFilePath );
+  l_stOpenFile.nMaxFile = _countof( l_tcharFilePath );  // in characters, not bytes
   l_stOpenFile.Flags = OFN_ENABLESIZING | OFN_FILEMUSTEXIST | OFN_PATHMUSTEXIST;
   if ( GetOpenFileName( &l_stOpenFile ))
   {
-    DWORD l_dwordSizeFileName = _tcslen( l_tcharFilePath );
-    if ( l_dwordSizeFileName > 0 )
+    if ( l_tcharFilePath[ 0 ] != 0 )
     {
-      lp_csFolder->Empty();
-      _tcscpy( lp_csFolder->GetBufferSetLength( l_dwordSizeFileName ), l_tcharFilePath );
-      lp_csFolder->ReleaseBuffer();
-
+      *lp_csFolder = l_tcharFilePath;
       result = TRUE;
     }
   }

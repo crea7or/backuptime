@@ -114,13 +114,13 @@
     <ClCompile Include="CHyperLink.cpp">
       <Filter>Controls Classes</Filter>
     </ClCompile>
-    <ClCompile Include="CEError.cpp">
+    <ClCompile Include="error.cpp">
       <Filter>System Classes</Filter>
     </ClCompile>
-    <ClCompile Include="CEFile.cpp">
+    <ClCompile Include="file.cpp">
       <Filter>System Classes</Filter>
     </ClCompile>
-    <ClCompile Include="CEFileError.cpp">
+    <ClCompile Include="file_error.cpp">
       <Filter>System Classes</Filter>
     </ClCompile>
     <ClCompile Include="CEGetFromDll.cpp">
@@ -443,13 +443,13 @@
     <ClInclude Include="CECriticalSection.h">
       <Filter>System Classes</Filter>
     </ClInclude>
-    <ClInclude Include="CEError.h">
+    <ClInclude Include="error.h">
       <Filter>System Classes</Filter>
     </ClInclude>
-    <ClInclude Include="CEFile.h">
+    <ClInclude Include="file.h">
       <Filter>System Classes</Filter>
     </ClInclude>
-    <ClInclude Include="CEFileError.h">
+    <ClInclude Include="file_error.h">
       <Filter>System Classes</Filter>
     </ClInclude>
     <ClInclude Include="CEGetFromDll.h">
@@ -887,4 +887,4 @@
       <Filter>Resource Files</Filter>
     </CustomBuild>
   </ItemGroup>
-</Project>
+</Project>

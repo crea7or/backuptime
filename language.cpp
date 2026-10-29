@@ -1,7 +1,7 @@
 // Document modified at : Saturday, May 15, 2010 1:33:18 AM , by user : Pavel Sokolov , from computer : CREA7OR
 #include "stdafx.h"
 #include "language.h"
-#include "CEFile.h"
+#include "file.h"
 
 #ifdef _DEBUG
 #define new DEBUG_NEW

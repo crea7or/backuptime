@@ -90,6 +90,7 @@ public:
 // Static Operatiors
 	static BOOL CopyFileAttributes( LPCWSTR lp_strFileFrom, LPCWSTR lp_strFileTo );
 	static BOOL CopyFileAttributes( CEFile* lp_strFileFrom, CEFile* lp_strFileTo );
+	static BOOL CopyFileAttributes( WIN32_FIND_DATA* lp_stFromFile, CEFile* lp_ceFileTo );
 	static BOOL CopyFolderAttributes( LPCWSTR lp_strFileFrom, LPCWSTR lp_strFileTo );
 	static BOOL ShellCopy( LPCWSTR lp_strFileFrom, LPCWSTR lp_strFileTo );
 	static BOOL ApiCopy( LPCWSTR lp_strFileFrom, LPCWSTR lp_strFileTo );
@@ -104,7 +105,6 @@ public:
 	static BOOL Remove( LPCWSTR lp_strFileName );
 	static BOOL RemoveFolder( LPCWSTR lpszFolderName );
 	static BOOL GetStatus( LPCWSTR lp_strFileName , WIN32_FIND_DATA* lp_stStatus );
-	static BOOL GetLength( LPCWSTR lp_strFileName , LPDWORD lp_dwordSize );
 	static BOOL GetLength( LPCWSTR lp_strFileName , DWORD64* lp_dword64Size );
 	static BOOL IsExist( LPCWSTR lp_strName );
 	static BOOL DeleteExist( LPCWSTR lp_strName );

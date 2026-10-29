@@ -67,7 +67,7 @@ BOOL ItemFile::ActionCopy(ItemRoot* itemRootPtr, LPACTIONCOPY lp_ceAction)
         if (CEFile::IsSameFileTime(&m_ftLastWriteTime, &l_stToFile.ftLastWriteTime, resolution) == FALSE)
         {
           // we have newer file! backup it but check the read only flag first
-          if ((l_stToFile.dwFileAttributes & (FILE_ATTRIBUTE_READONLY | FILE_ATTRIBUTE_HIDDEN)) > 0)
+          if ((l_stToFile.dwFileAttributes & (FILE_ATTRIBUTE_READONLY | FILE_ATTRIBUTE_HIDDEN | FILE_ATTRIBUTE_SYSTEM)) > 0)
           {
             fixTargetAttributes = TRUE;
           }
@@ -97,8 +97,8 @@ BOOL ItemFile::ActionCopy(ItemRoot* itemRootPtr, LPACTIONCOPY lp_ceAction)
     //
     if (fixTargetAttributes)
     {
-      // readonly or hidden flag found, remove it
-      l_stToFile.dwFileAttributes &= ~(FILE_ATTRIBUTE_READONLY | FILE_ATTRIBUTE_HIDDEN);
+      // readonly, hidden or system flag found, remove it, CopyFileEx refuses to overwrite such a file
+      l_stToFile.dwFileAttributes &= ~(FILE_ATTRIBUTE_READONLY | FILE_ATTRIBUTE_HIDDEN | FILE_ATTRIBUTE_SYSTEM);
       if (CEFile::SetFileAttributes(l_csToFile, l_stToFile.dwFileAttributes) == FALSE)
       {
         copy_file = FALSE;
@@ -123,10 +123,15 @@ BOOL ItemFile::ActionCopy(ItemRoot* itemRootPtr, LPACTIONCOPY lp_ceAction)
             COPY_FILE_ALLOW_DECRYPTED_DESTINATION | 0x00000800);  // 0x00000800 = COPY_FILE_COPY_SYMLINK
           l_boolTransferAttributes = TRUE;
         }
+        else if ((l_dwordFromAttrBackUp | l_dwordToAttrBackUp) & (FILE_ATTRIBUTE_OFFLINE | FILE_ATTRIBUTE_RECALL_ON_DATA_ACCESS))
+        {
+          // cloud placeholders (OneDrive) are copied by the shell
+          result = CEFile::ShellCopy(l_csFromFile, l_csToFile);
+        }
         else
         {
-          // if (l_dwordToAttrBackUp & (FILE_ATTRIBUTE_OFFLINE | FILE_ATTRIBUTE_RECALL_ON_DATA_ACCESS)) {
-          result = CEFile::ShellCopy(l_csFromFile, l_csToFile);
+          // SHFileOperation is much slower per file, regular files go through CopyFileEx
+          result = CEFile::ApiCopy(l_csFromFile, l_csToFile);
         }
 
         if (result)

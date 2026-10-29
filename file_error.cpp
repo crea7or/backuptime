@@ -1,7 +1,7 @@
 // Document modified at : Thursday, December 25, 2008 1:24:14 AM , by user : Pavel Sokolov , from computer : CREA7OR
-// CEFileError.cpp: implementation of the CEFileError class.
+// file_error.cpp: implementation of the CEFileError class.
 #include "stdafx.h"
-#include "CEFileError.h"
+#include "file_error.h"
 
 #ifdef _DEBUG
 #undef THIS_FILE
@@ -12,8 +12,9 @@ static char THIS_FILE[] = __FILE__;
 CEFileError::CEFileError( LPCWSTR lp_strFile, LPCWSTR lp_strFunc )
 {
   CString l_csError, l_csTemp, l_csSystemError;
-  Core()->GetLanguage()->GetString( 0, 0x25, &l_csTemp );
+  // read the last error before any other call can overwrite it
   GetErrorString( &l_csSystemError );
+  Core()->GetLanguage()->GetString( 0, 0x25, &l_csTemp );
   l_csError.Format( l_csTemp, lp_strFile, l_csSystemError.GetString());
   if ( lp_strFunc != NULL )
   {

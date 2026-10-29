@@ -190,15 +190,15 @@
     <ClCompile Include="CEDialog.cpp" />
     <ClCompile Include="compact_time.cpp" />
     <ClCompile Include="entry.cpp" />
-    <ClCompile Include="CEError.cpp" />
+    <ClCompile Include="error.cpp" />
     <ClCompile Include="event.cpp" />
     <ClCompile Include="events_container.cpp" />
     <ClCompile Include="event_device_dialog.cpp" />
     <ClCompile Include="event_system.cpp" />
     <ClCompile Include="event_time.cpp" />
     <ClCompile Include="event_time_dialog.cpp" />
-    <ClCompile Include="CEFile.cpp" />
-    <ClCompile Include="CEFileError.cpp" />
+    <ClCompile Include="file.cpp" />
+    <ClCompile Include="file_error.cpp" />
     <ClCompile Include="name_filter.cpp" />
     <ClCompile Include="filter_dialog.cpp" />
     <ClCompile Include="filters_container.cpp" />
@@ -303,15 +303,15 @@
     <ClInclude Include="CEDialog.h" />
     <ClInclude Include="compact_time.h" />
     <ClInclude Include="entry.h" />
-    <ClInclude Include="CEError.h" />
+    <ClInclude Include="error.h" />
     <ClInclude Include="event.h" />
     <ClInclude Include="events_container.h" />
     <ClInclude Include="event_device_dialog.h" />
     <ClInclude Include="event_system.h" />
     <ClInclude Include="event_time.h" />
     <ClInclude Include="event_time_dialog.h" />
-    <ClInclude Include="CEFile.h" />
-    <ClInclude Include="CEFileError.h" />
+    <ClInclude Include="file.h" />
+    <ClInclude Include="file_error.h" />
     <ClInclude Include="name_filter.h" />
     <ClInclude Include="filter_dialog.h" />
     <ClInclude Include="filters_container.h" />
@@ -425,4 +425,4 @@
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
   </ImportGroup>
-</Project>
+</Project>

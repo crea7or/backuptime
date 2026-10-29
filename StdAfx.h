@@ -42,8 +42,8 @@ typedef CWinThread* LPWINTHREAD;
 #include "CECriticalSection.h"
 #include "CEGetFromDll.h"
 #include "CEHelper.h"
-#include "CEFileError.h"
-#include "CEFile.h"
+#include "file_error.h"
+#include "file.h"
 #include "CEOArray.h"
 #include "core_object.h"
 
