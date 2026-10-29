@@ -15,6 +15,7 @@ CESettingsWindows::CESettingsWindows() : CESettings( _T( "Windows Settings" ))
   memset( &m_stAddEntrys, 0, sizeof( WINDOW_SETTINGS ));
   memset( &m_stSchedulerEditor, 0, sizeof( WINDOW_SETTINGS ));
   memset( &m_stActionCopyEditor, 0, sizeof( WINDOW_SETTINGS ));
+  memset( &sync_editor, 0, sizeof( WINDOW_SETTINGS ));
   memset( &m_stActionDeleteEditor, 0, sizeof( WINDOW_SETTINGS ));
   memset( &m_stFolderEditor, 0, sizeof( WINDOW_SETTINGS ));
   memset( &m_stFolderDynamicEditor, 0, sizeof( WINDOW_SETTINGS ));
@@ -34,6 +35,7 @@ BOOL CESettingsWindows::SaveSettings()
   AfxGetApp()->WriteProfileBinary( m_csSection, _T( "m_stAddEntrys" ), LPBYTE( &m_stAddEntrys ), sizeof( WINDOW_SETTINGS ));
   AfxGetApp()->WriteProfileBinary( m_csSection, _T( "m_stSchedulerEditor" ), LPBYTE( &m_stSchedulerEditor ), sizeof( WINDOW_SETTINGS ));
   AfxGetApp()->WriteProfileBinary( m_csSection, _T( "m_stActionCopyEditor" ), LPBYTE( &m_stActionCopyEditor ), sizeof( WINDOW_SETTINGS ));
+  AfxGetApp()->WriteProfileBinary( m_csSection, _T( "sync_editor" ), LPBYTE( &sync_editor ), sizeof( WINDOW_SETTINGS ));
   AfxGetApp()->WriteProfileBinary( m_csSection, _T( "m_stActionDeleteEditor" ), LPBYTE( &m_stActionDeleteEditor ), sizeof( WINDOW_SETTINGS ));
   AfxGetApp()->WriteProfileBinary( m_csSection, _T( "m_stFolderEditor" ), LPBYTE( &m_stFolderEditor ), sizeof( WINDOW_SETTINGS ));
   AfxGetApp()->WriteProfileBinary( m_csSection, _T( "m_stFolderDynamicEditor" ), LPBYTE( &m_stFolderDynamicEditor ), sizeof( WINDOW_SETTINGS ));
@@ -51,6 +53,7 @@ BOOL CESettingsWindows::LoadSettings()
   CEHelper::GetProfileBinary( m_csSection, _T( "m_stAddEntrys" ), LPBYTE( &m_stAddEntrys ), sizeof( WINDOW_SETTINGS ));
   CEHelper::GetProfileBinary( m_csSection, _T( "m_stSchedulerEditor" ), LPBYTE( &m_stSchedulerEditor ), sizeof( WINDOW_SETTINGS ));
   CEHelper::GetProfileBinary( m_csSection, _T( "m_stActionCopyEditor" ), LPBYTE( &m_stActionCopyEditor ), sizeof( WINDOW_SETTINGS ));
+  CEHelper::GetProfileBinary( m_csSection, _T( "sync_editor" ), LPBYTE( &sync_editor ), sizeof( WINDOW_SETTINGS ));
   CEHelper::GetProfileBinary( m_csSection, _T( "m_stActionDeleteEditor" ), LPBYTE( &m_stActionDeleteEditor ), sizeof( WINDOW_SETTINGS ));
   CEHelper::GetProfileBinary( m_csSection, _T( "m_stFolderEditor" ), LPBYTE( &m_stFolderEditor ), sizeof( WINDOW_SETTINGS ));
   CEHelper::GetProfileBinary( m_csSection, _T( "m_stFolderDynamicEditor" ), LPBYTE( &m_stFolderDynamicEditor ), sizeof( WINDOW_SETTINGS ));

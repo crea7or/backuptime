@@ -88,6 +88,8 @@ BOOL CoreObject::Start()
   LPACTION lp_ceAction;
   lp_ceAction = new ActionCopy;
   GetActions()->AddEntry(lp_ceAction);
+  lp_ceAction = new ActionSync;
+  GetActions()->AddEntry(lp_ceAction);
   lp_ceAction = new Action7zip;
   GetActions()->AddEntry(lp_ceAction);
   lp_ceAction = new ActionExecute;

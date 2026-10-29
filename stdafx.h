@@ -10,8 +10,8 @@
 #pragma optimize("g",on)  // /Oy does not exist on x64
 #endif
 
-#define WINVER 0x0501
-#define _WIN32_WINNT 0x0501
+#define WINVER 0x0600  // Vista: the oldest x64 Windows with the file APIs sync uses
+#define _WIN32_WINNT 0x0600
 
 #define _AFX_NO_MFC_CONTROLS_IN_DIALOGS
 #pragma warning( disable : 4097 )  // 7zip

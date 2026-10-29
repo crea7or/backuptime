@@ -85,6 +85,10 @@
 			<param name="Name" value="Action &quot;Copy&quot; Editor">
 			<param name="Local" value="html\action-copy.html">
 			</OBJECT>
+<LI> <OBJECT type="text/sitemap">
+<param name="Name" value="Sync files">
+<param name="Local" value="html\action-sync.html">
+</OBJECT>
 		<LI> <OBJECT type="text/sitemap">
 			<param name="Name" value="Action &quot;Archive&quot; Editor">
 			<param name="Local" value="html\action-7zip.html">

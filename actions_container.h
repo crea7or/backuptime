@@ -10,6 +10,7 @@
 #include "action_7zip.h"
 #include "action_pause.h"
 #include "action_power.h"
+#include "action_sync.h"
 
 class Job;
 class Schedule;

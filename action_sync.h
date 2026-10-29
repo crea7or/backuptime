@@ -1,0 +1,44 @@
+#pragma once
+
+#include "action_copy.h"
+
+// A scheduled, one-way directory mirror. Inheriting copy's folder/progress model
+// also preserves the established worker event binding and deep-copy behavior.
+class ActionSync : public ActionCopy {
+ public:
+
+  ActionSync();
+  LPENTRY GetNewCopy() override;
+  BOOL StartAction(const Job*) override;
+  BOOL Edit(DWORD = 0) override;
+  bool Save(picojson::object& object) override;
+  bool Load(picojson::object& object) override;
+
+  BOOL GetDeleteExtra() const {
+    return delete_extra_;
+  }
+
+  void SetDeleteExtra(BOOL value) {
+    delete_extra_ = value;
+  }
+
+  BOOL GetReplaceReadOnly() const {
+    return replace_read_only_;
+  }
+
+  void SetReplaceReadOnly(BOOL value) {
+    replace_read_only_ = value;
+  }
+
+  bool HasSingleFolderPair() const;
+
+ protected:
+
+  virtual INT_PTR RunEditor(ActionSync* draft);
+
+ private:
+
+  void AssignKeepingParents(const ActionSync& other);
+  BOOL delete_extra_ = TRUE;
+  BOOL replace_read_only_ = FALSE;
+};

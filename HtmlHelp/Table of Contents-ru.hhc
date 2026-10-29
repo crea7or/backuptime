@@ -95,6 +95,10 @@
 			<param name="Name" value="&Auml;&aring;&eacute;&ntilde;&ograve;&acirc;&egrave;&aring; &quot;&Ecirc;&icirc;&iuml;&egrave;&eth;&icirc;&acirc;&agrave;&ograve;&uuml;&quot;">
 			<param name="Local" value="html-ru\action-copy.html">
 			</OBJECT>
+<LI> <OBJECT type="text/sitemap">
+<param name="Name" value="&#1057;&#1080;&#1085;&#1093;&#1088;&#1086;&#1085;&#1080;&#1079;&#1072;&#1094;&#1080;&#1103; &#1092;&#1072;&#1081;&#1083;&#1086;&#1074;">
+<param name="Local" value="html-ru\action-sync.html">
+</OBJECT>
 		<LI> <OBJECT type="text/sitemap">
 			<param name="Name" value="&Auml;&aring;&eacute;&ntilde;&ograve;&acirc;&egrave;&aring; &quot;&Agrave;&eth;&otilde;&egrave;&acirc;&egrave;&eth;&icirc;&acirc;&agrave;&ograve;&uuml;&quot;">
 			<param name="Local" value="html-ru\action-zip.html">

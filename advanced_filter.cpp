@@ -24,6 +24,9 @@ AdvancedFilter::AdvancedFilter()
 
   // local, isn't storable
   m_boolNextFullBackup = FALSE;
+
+  // set only for copies made to run; UpdateValues writes progress back through it
+  mp_ceAdvancedFilterParentCopy = NULL;
 }
 
 AdvancedFilter::~AdvancedFilter()

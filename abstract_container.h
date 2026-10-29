@@ -64,7 +64,7 @@ public:
     return m_boolUserAccess;
   };
 
-  int GetEntriesCount()
+  int GetEntriesCount() const
   {
     return entries.GetSize();
   };

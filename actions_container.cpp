@@ -37,6 +37,9 @@ LPENTRY ActionsContainer::GetNew( const TYPE_ENTRY entryType )
     case TYPE_ACTION_COPY:
       entryPtr = new ActionCopy;
       break;
+    case TYPE_ACTION_SYNC:
+      entryPtr = new ActionSync;
+      break;
     case TYPE_ACTION_EXECUTE:
       entryPtr = new ActionExecute;
       break;
