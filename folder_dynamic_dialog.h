@@ -2,7 +2,7 @@
 #pragma once
 
 #include "resource.h"
-#include "CEResizeDialog.h"
+#include "resize_dialog.h"
 #include "folder_dynamic.h"
 
 class FolderDynamicDialog : public CEResizeDialog

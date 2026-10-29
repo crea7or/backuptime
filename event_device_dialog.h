@@ -2,9 +2,9 @@
 #pragma once
 
 #include "resource.h"
-#include "CECheckStatic.h"
+#include "check_static.h"
 #include "event_device.h"
-#include "CEDialog.h"
+#include "dialog.h"
 
 class EventDeviceDialog : public CEDialog
 {

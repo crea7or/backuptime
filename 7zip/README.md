@@ -17,7 +17,7 @@ No forks, repackaged distributions or unofficial download sites are used.
   installer and extraction-tool hashes were also checked against the official
   GitHub release asset `digest` fields. These pins establish reproducible inputs;
   a locally calculated hash alone does not authenticate an upstream publisher.
-- `CE7Zip.*` and `com_support.h`: application-owned adapter, separate from the SDK.
+- `seven_zip_archive.*` and `com_support.h`: application-owned adapter, separate from the SDK.
 
 The application loads `7z.dll` with `LoadLibraryExW` and obtains the archive factory
 through `CreateObject`. The compression engine is a separate shared library;

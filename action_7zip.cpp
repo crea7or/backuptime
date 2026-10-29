@@ -3,7 +3,7 @@
 #include "action_7zip.h"
 #include "action_7zip_dialog.h"
 #include "items_container.h"
-#include "7zip/CE7Zip.h"
+#include "7zip/seven_zip_archive.h"
 
 #ifdef _DEBUG
 #undef THIS_FILE

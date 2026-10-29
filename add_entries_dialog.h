@@ -3,7 +3,7 @@
 
 #include "entry.h"
 #include "abstract_container.h"
-#include "CEResizeDialog.h"
+#include "resize_dialog.h"
 
 class AddEntriesDialog : public CEResizeDialog
 {

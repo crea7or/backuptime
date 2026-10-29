@@ -4,7 +4,7 @@
 class ItemFolder;
 class ItemRoot;
 
-#include "7zip/CE7Zip.h"
+#include "7zip/seven_zip_archive.h"
 
 enum TYPE_ITEM
 {

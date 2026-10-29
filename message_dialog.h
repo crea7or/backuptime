@@ -3,7 +3,7 @@
 
 #include "resource.h"
 #include "message.h"
-#include "CEResizeDialog.h"
+#include "resize_dialog.h"
 
 class MessageDialog : public CEResizeDialog
 {

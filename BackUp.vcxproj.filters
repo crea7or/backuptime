@@ -81,28 +81,28 @@
     </Filter>
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="BackUp.cpp">
+    <ClCompile Include="backup.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="BackUpDlg.cpp">
+    <ClCompile Include="backup_dialog.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="StdAfx.cpp">
+    <ClCompile Include="stdafx.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="CButtonST.cpp">
+    <ClCompile Include="button_st.cpp">
       <Filter>Controls Classes</Filter>
     </ClCompile>
-    <ClCompile Include="CEAdvButton.cpp">
+    <ClCompile Include="advanced_button.cpp">
       <Filter>Controls Classes</Filter>
     </ClCompile>
-    <ClCompile Include="CECheckStatic.cpp">
+    <ClCompile Include="check_static.cpp">
       <Filter>Controls Classes</Filter>
     </ClCompile>
-    <ClCompile Include="CEListCtrl.cpp">
+    <ClCompile Include="list_control.cpp">
       <Filter>Controls Classes</Filter>
     </ClCompile>
-    <ClCompile Include="CHyperLink.cpp">
+    <ClCompile Include="hyper_link.cpp">
       <Filter>Controls Classes</Filter>
     </ClCompile>
     <ClCompile Include="error.cpp">
@@ -114,61 +114,61 @@
     <ClCompile Include="file_error.cpp">
       <Filter>System Classes</Filter>
     </ClCompile>
-    <ClCompile Include="CEGetFromDll.cpp">
+    <ClCompile Include="get_from_dll.cpp">
       <Filter>System Classes</Filter>
     </ClCompile>
-    <ClCompile Include="CEHelper.cpp">
+    <ClCompile Include="helper.cpp">
       <Filter>System Classes</Filter>
     </ClCompile>
-    <ClCompile Include="CEMemoryBuffer.cpp">
+    <ClCompile Include="memory_buffer.cpp">
       <Filter>System Classes</Filter>
     </ClCompile>
-    <ClCompile Include="CEMMtimer.cpp">
+    <ClCompile Include="multimedia_timer.cpp">
       <Filter>System Classes</Filter>
     </ClCompile>
-    <ClCompile Include="AboutDlg.cpp">
+    <ClCompile Include="about_dialog.cpp">
       <Filter>Dialogs Files</Filter>
     </ClCompile>
-    <ClCompile Include="CEDialog.cpp">
+    <ClCompile Include="dialog.cpp">
       <Filter>Dialogs Files</Filter>
     </ClCompile>
-    <ClCompile Include="CEResizeDialog.cpp">
+    <ClCompile Include="resize_dialog.cpp">
       <Filter>Dialogs Files</Filter>
     </ClCompile>
-    <ClCompile Include="CEUpdaterDlg.cpp">
+    <ClCompile Include="updater_dialog.cpp">
       <Filter>Dialogs Files</Filter>
     </ClCompile>
-    <ClCompile Include="CESettings.cpp">
+    <ClCompile Include="settings.cpp">
       <Filter>Settings Classess</Filter>
     </ClCompile>
-    <ClCompile Include="CESettingsDlg.cpp">
+    <ClCompile Include="settings_dialog.cpp">
       <Filter>Settings Classess</Filter>
     </ClCompile>
-    <ClCompile Include="CESettingsInterface.cpp">
+    <ClCompile Include="settings_interface.cpp">
       <Filter>Settings Classess</Filter>
     </ClCompile>
-    <ClCompile Include="CESettingsRunTime.cpp">
+    <ClCompile Include="settings_run_time.cpp">
       <Filter>Settings Classess</Filter>
     </ClCompile>
-    <ClCompile Include="CESettingsSystem.cpp">
+    <ClCompile Include="settings_system.cpp">
       <Filter>Settings Classess</Filter>
     </ClCompile>
-    <ClCompile Include="CESettingsWindows.cpp">
+    <ClCompile Include="settings_windows.cpp">
       <Filter>Settings Classess</Filter>
     </ClCompile>
-    <ClCompile Include="CEHTTPReader.cpp">
+    <ClCompile Include="http_reader.cpp">
       <Filter>Services Classes</Filter>
     </ClCompile>
-    <ClCompile Include="CERichEditCtrl.cpp">
+    <ClCompile Include="rich_edit_control.cpp">
       <Filter>Services Classes</Filter>
     </ClCompile>
-    <ClCompile Include="CERichEditMemoryStorage.cpp">
+    <ClCompile Include="rich_edit_memory_storage.cpp">
       <Filter>Services Classes</Filter>
     </ClCompile>
-    <ClCompile Include="CEUpdaterService.cpp">
+    <ClCompile Include="updater_service.cpp">
       <Filter>Services Classes</Filter>
     </ClCompile>
-    <ClCompile Include="7zip\CE7Zip.cpp">
+    <ClCompile Include="7zip\seven_zip_archive.cpp">
       <Filter>7zip</Filter>
     </ClCompile>
     <ClCompile Include="string_utils.cpp">
@@ -359,40 +359,40 @@
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="BackUp.h">
+    <ClInclude Include="backup.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="BackUpDlg.h">
+    <ClInclude Include="backup_dialog.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="CEMemDC.h">
+    <ClInclude Include="memory_dc.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="Definitions.h">
+    <ClInclude Include="definitions.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="Resource.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="StdAfx.h">
+    <ClInclude Include="stdafx.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="CButtonST.h">
+    <ClInclude Include="button_st.h">
       <Filter>Controls Classes</Filter>
     </ClInclude>
-    <ClInclude Include="CEAdvButton.h">
+    <ClInclude Include="advanced_button.h">
       <Filter>Controls Classes</Filter>
     </ClInclude>
-    <ClInclude Include="CECheckStatic.h">
+    <ClInclude Include="check_static.h">
       <Filter>Controls Classes</Filter>
     </ClInclude>
-    <ClInclude Include="CEListCtrl.h">
+    <ClInclude Include="list_control.h">
       <Filter>Controls Classes</Filter>
     </ClInclude>
-    <ClInclude Include="CHyperLink.h">
+    <ClInclude Include="hyper_link.h">
       <Filter>Controls Classes</Filter>
     </ClInclude>
-    <ClInclude Include="CECriticalSection.h">
+    <ClInclude Include="critical_section.h">
       <Filter>System Classes</Filter>
     </ClInclude>
     <ClInclude Include="error.h">
@@ -404,70 +404,70 @@
     <ClInclude Include="file_error.h">
       <Filter>System Classes</Filter>
     </ClInclude>
-    <ClInclude Include="CEGetFromDll.h">
+    <ClInclude Include="get_from_dll.h">
       <Filter>System Classes</Filter>
     </ClInclude>
-    <ClInclude Include="CEHelper.h">
+    <ClInclude Include="helper.h">
       <Filter>System Classes</Filter>
     </ClInclude>
-    <ClInclude Include="CEMemoryBuffer.h">
+    <ClInclude Include="memory_buffer.h">
       <Filter>System Classes</Filter>
     </ClInclude>
-    <ClInclude Include="CEMMtimer.h">
+    <ClInclude Include="multimedia_timer.h">
       <Filter>System Classes</Filter>
     </ClInclude>
-    <ClInclude Include="CEOArray.h">
+    <ClInclude Include="object_array.h">
       <Filter>System Classes</Filter>
     </ClInclude>
-    <ClInclude Include="CEPtrArray.h">
+    <ClInclude Include="pointer_array.h">
       <Filter>System Classes</Filter>
     </ClInclude>
-    <ClInclude Include="CEPtrAutoArray.h">
+    <ClInclude Include="pointer_auto_array.h">
       <Filter>System Classes</Filter>
     </ClInclude>
-    <ClInclude Include="AboutDlg.h">
+    <ClInclude Include="about_dialog.h">
       <Filter>Dialogs Files</Filter>
     </ClInclude>
-    <ClInclude Include="CEDialog.h">
+    <ClInclude Include="dialog.h">
       <Filter>Dialogs Files</Filter>
     </ClInclude>
-    <ClInclude Include="CEResizeDialog.h">
+    <ClInclude Include="resize_dialog.h">
       <Filter>Dialogs Files</Filter>
     </ClInclude>
-    <ClInclude Include="CEUpdaterDlg.h">
+    <ClInclude Include="updater_dialog.h">
       <Filter>Dialogs Files</Filter>
     </ClInclude>
-    <ClInclude Include="CESettings.h">
+    <ClInclude Include="settings.h">
       <Filter>Settings Classess</Filter>
     </ClInclude>
-    <ClInclude Include="CESettingsDlg.h">
+    <ClInclude Include="settings_dialog.h">
       <Filter>Settings Classess</Filter>
     </ClInclude>
-    <ClInclude Include="CESettingsInterface.h">
+    <ClInclude Include="settings_interface.h">
       <Filter>Settings Classess</Filter>
     </ClInclude>
-    <ClInclude Include="CESettingsRunTime.h">
+    <ClInclude Include="settings_run_time.h">
       <Filter>Settings Classess</Filter>
     </ClInclude>
-    <ClInclude Include="CESettingsSystem.h">
+    <ClInclude Include="settings_system.h">
       <Filter>Settings Classess</Filter>
     </ClInclude>
-    <ClInclude Include="CESettingsWindows.h">
+    <ClInclude Include="settings_windows.h">
       <Filter>Settings Classess</Filter>
     </ClInclude>
-    <ClInclude Include="CEHTTPReader.h">
+    <ClInclude Include="http_reader.h">
       <Filter>Services Classes</Filter>
     </ClInclude>
-    <ClInclude Include="CERichEditCtrl.h">
+    <ClInclude Include="rich_edit_control.h">
       <Filter>Services Classes</Filter>
     </ClInclude>
-    <ClInclude Include="CERichEditMemoryStorage.h">
+    <ClInclude Include="rich_edit_memory_storage.h">
       <Filter>Services Classes</Filter>
     </ClInclude>
-    <ClInclude Include="CEUpdaterService.h">
+    <ClInclude Include="updater_service.h">
       <Filter>Services Classes</Filter>
     </ClInclude>
-    <ClInclude Include="7zip\CE7Zip.h">
+    <ClInclude Include="7zip\seven_zip_archive.h">
       <Filter>7zip</Filter>
     </ClInclude>
     <ClInclude Include="7zip\com_support.h">

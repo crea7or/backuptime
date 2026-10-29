@@ -2,7 +2,7 @@
 #pragma once
 
 #include "resource.h"
-#include "CEDialog.h"
+#include "dialog.h"
 #include "filter.h"
 
 class FilterDialog : public CEDialog

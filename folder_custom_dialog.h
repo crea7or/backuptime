@@ -2,9 +2,9 @@
 #pragma once
 
 #include "resource.h"
-#include "CEResizeDialog.h"
+#include "resize_dialog.h"
 #include "folder_custom.h"
-#include "CEAdvButton.h"
+#include "advanced_button.h"
 
 class FolderCustomDialog : public CEResizeDialog
 {

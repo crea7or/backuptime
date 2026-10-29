@@ -5,7 +5,7 @@ $repository = Split-Path $PSScriptRoot -Parent
 $namespaces = New-Object Xml.XmlNamespaceManager($project.NameTable)
 $namespaces.AddNamespace('m', 'http://schemas.microsoft.com/developer/msbuild/2003')
 foreach ($source in $project.SelectNodes('//m:ClCompile[@Include]', $namespaces)) {
-    if ($source.Include -match '^7zip[\\/]' -and $source.Include -cne '7zip\CE7Zip.cpp') { throw 'Only the application DLL adapter may compile from 7zip; no static engine.' }
+    if ($source.Include -match '^7zip[\\/]' -and $source.Include -cne '7zip\seven_zip_archive.cpp') { throw 'Only the application DLL adapter may compile from 7zip; no static engine.' }
 }
 if ($project.OuterXml -match '(?i)7z\.lib') { throw 'A static 7-Zip library must not be linked into the application.' }
 $manifest = Get-Content -LiteralPath (Join-Path $repository '7zip/provenance.json') -Raw | ConvertFrom-Json

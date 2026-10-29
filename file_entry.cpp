@@ -1,0 +1,26 @@
+// file_entry.cpp: implementation of the CEFileEntry class.
+//
+//////////////////////////////////////////////////////////////////////
+
+#include "stdafx.h"
+#include "file_entry.h"
+
+#ifdef _DEBUG
+#undef THIS_FILE
+static char THIS_FILE[]=__FILE__;
+#define new DEBUG_NEW
+#endif
+
+//////////////////////////////////////////////////////////////////////
+// Construction/Destruction
+//////////////////////////////////////////////////////////////////////
+
+CEFileEntry::CEFileEntry()
+{
+
+}
+
+CEFileEntry::~CEFileEntry()
+{
+
+}

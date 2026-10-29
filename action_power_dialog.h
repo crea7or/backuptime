@@ -3,8 +3,8 @@
 
 #include "action_dialog.h"
 #include "action_power.h"
-#include "CEAdvButton.h"
-#include "CButtonST.h"
+#include "advanced_button.h"
+#include "button_st.h"
 
 class ActionPowerDialog : public ActionDialog
 {

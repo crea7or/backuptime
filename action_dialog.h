@@ -3,7 +3,7 @@
 
 #include "resource.h"
 #include "action.h"
-#include "CEResizeDialog.h"
+#include "resize_dialog.h"
 
 enum ACTION_DLG_FLAG
 {

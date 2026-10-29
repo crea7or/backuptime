@@ -2,10 +2,10 @@
 #pragma once
 
 #include "resource.h"
-#include "CECheckStatic.h"
-#include "CEAdvButton.h"
-#include "CEListCtrl.h"
-#include "CEResizeDialog.h"
+#include "check_static.h"
+#include "advanced_button.h"
+#include "list_control.h"
+#include "resize_dialog.h"
 
 class ScheduleDialog : public CEResizeDialog
 {

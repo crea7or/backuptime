@@ -2,8 +2,8 @@
 #pragma once
 
 #include "resource.h"
-#include "CEListCtrl.h"
-#include "CEResizeDialog.h"
+#include "list_control.h"
+#include "resize_dialog.h"
 #include "files_folder.h"
 #include "folders_container.h"
 
