@@ -27,7 +27,7 @@ LPENTRY Schedule::GetNewCopy()
 
 bool Schedule::Save( picojson::object& entryObject )
 {
-  Entry::Save( entryObject, ( ENTRY_FIELDS )( FIELD_ALIAS | FIELD_ACTIVE | FIELD_INFO ) );
+  Entry::Save( entryObject, ( ENTRY_FIELDS )( FIELD_ALIAS | FIELD_DESCRIPTION | FIELD_ACTIVE | FIELD_INFO ) );
 
   entryObject[ "last_activation_time" ] = picojson::value(( int64_t )lastActivationTime.GetInMinutes());
   entryObject[ "delete_after_event" ] = picojson::value( m_boolDeleteAfterEvent ? true : false );

@@ -142,6 +142,11 @@ SYSTEMTIME CompactTime::ToSystemTime() const
 // get minutes since January 1, 1601 (UTC)
 uint64_t CompactTime::GetInMinutes() const
 {
+  // an unset time is stored as 0 and restored as unset, see SetFromMinutes
+  if ( IsEmpty())
+  {
+    return 0;
+  }
   SYSTEMTIME st( ToSystemTime() );
   uint64_t time = TimeUtils::SystemTimeToUnixTime( st );
   return ( time / 60 );
@@ -150,6 +155,12 @@ uint64_t CompactTime::GetInMinutes() const
 // set from minutes since January 1, 1601 (UTC)
 void CompactTime::SetFromMinutes( const uint64_t minutes )
 {
+  // 0 means never set ("never activated"), not 1 January 1970
+  if ( minutes == 0 )
+  {
+    data = 0;
+    return;
+  }
   // January 1, 1970 is unix time start time
   // January 1, 1601 is filetime start time
   // 116444736000000000 is the difference in nanoseconds from January 1, 1601 to January 1, 1970

@@ -58,7 +58,7 @@ bool AdvancedFilter::Save( picojson::object& entryObject )
   entryObject[ "copy_full_source_every_type" ] = picojson::value(( int64_t )m_dwordCopyFullSourceEveryType );
   entryObject[ "backups_since_full_source" ] = picojson::value(( int64_t )m_dwordBackupsSinceFullSource );
 
-  uint64_t fileTime = ( uint64_t )m_stTimeOfLastBackup.dwHighDateTime << 32 || m_stTimeOfLastBackup.dwLowDateTime;
+  uint64_t fileTime = ( uint64_t )m_stTimeOfLastBackup.dwHighDateTime << 32 | m_stTimeOfLastBackup.dwLowDateTime;
   entryObject[ "time_of_last_backup" ] = picojson::value(( int64_t )fileTime );
 
   return true;

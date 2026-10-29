@@ -269,6 +269,7 @@ bool AbstractContainer::Load( picojson::object& entryObject, const LPSTR name )
 {
   // true for empty array
   bool result = true;
+  bool loaded = true;
 
   auto filtersIter = entryObject.find( name );
   if ( filtersIter != entryObject.end() && filtersIter->second.is<picojson::array>() )
@@ -292,17 +293,17 @@ bool AbstractContainer::Load( picojson::object& entryObject, const LPSTR name )
           if ( entryPtr != NULL )
           {
             // valid entry
-            result = entryPtr->Load( entryObject );
-            if ( result )
+            loaded = entryPtr->Load( entryObject );
+            result = result && loaded;
+            if ( loaded )
             {
               // success load
               AddEntry( entryPtr );
             }
             else
             {
-              // delete bad object
+              // drop only the bad entry; the following ones are still loaded
               delete entryPtr;
-              break;
             }
           }
         }
@@ -314,22 +315,24 @@ bool AbstractContainer::Load( picojson::object& entryObject, const LPSTR name )
 
 bool AbstractContainer::Save( picojson::object& entryObject, const LPSTR name )
 {
-  bool result = FALSE;
+  bool result = true;
 
+  // by index: the internal iterator may be in use by the caller
   picojson::array jsonArray;
-  LPENTRY entryPtr = GetFirstEntry();
-  if ( entryPtr != NULL )
+  for ( int index = 0; index < GetEntriesCount(); ++index )
   {
-    do
+    LPENTRY entryPtr = GetEntry( index );
+    picojson::object entryObject;
+    entryObject[ "type" ] = picojson::value(( int64_t )entryPtr->GetType());
+    if ( entryPtr->Save( entryObject ))
     {
-      picojson::object entryObject;
-      entryObject[ "type" ] = picojson::value(( int64_t )entryPtr->GetType());
-      result = entryPtr->Save( entryObject );
-      if ( result )
-      {
-        jsonArray.push_back( picojson::value( entryObject ));
-      }
-    } while ( entryPtr = GetNextEntry(), ( entryPtr != NULL && result == true ));
+      jsonArray.push_back( picojson::value( entryObject ));
+    }
+    else
+    {
+      // an entry that cannot be saved must not cost the ones after it
+      result = false;
+    }
   }
 
   entryObject[ name ].set< picojson::value::array >( jsonArray );

@@ -125,3 +125,11 @@ void MessagesContainer::AddMessage( LPCWSTR lp_strMessage, const TYPE_MESSAGE_IC
   m_boolUpdated = TRUE;
   m_ceCriticalSection.Exit();
 }
+
+bool MessagesContainer::Save( picojson::object& entryObject, const LPSTR name )
+{
+  m_ceCriticalSection.Enter();
+  bool result = AbstractContainer::Save( entryObject, name );
+  m_ceCriticalSection.Exit();
+  return result;
+}

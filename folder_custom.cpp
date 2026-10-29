@@ -77,7 +77,7 @@ bool FolderCustom::Load( picojson::object& entryObject )
   customType = ( CUSTOM_FOLDER_TYPE )picojson::getInt64( entryObject, "custom_type", 0 );
   if ( customType == CUSTOM_FOLDER_TYPE::REGISTRY )
   {
-    m_byteHkey = ( BYTE ) picojson::getInt64( entryObject, "custom_type", 0 );
+    m_byteHkey = ( BYTE ) picojson::getInt64( entryObject, "hkey", 0 );
   }
 
   return true;

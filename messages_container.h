@@ -15,6 +15,9 @@ public:
   virtual void SetColumnsWidth( LPELISTCTRL, int = 0 );
   virtual LPENTRY GetNew( const TYPE_ENTRY );
 
+  // job threads add messages at any time
+  virtual bool Save( picojson::object& entryObject, const LPSTR name );
+
   CECriticalSection* GetCriticalSection()
   {
     return &m_ceCriticalSection;

@@ -148,38 +148,61 @@ BOOL CoreObject::SerializeContainer(LPCWSTR lp_strFilename, LPABSTRACTCONTAINER 
   if (l_boolStore)
   {
     containerPtr->Save(json_obj.get<picojson::object>(), "schedules");
-    HANDLE file = CreateFile(l_csNewFilePath.GetString(), GENERIC_READ | GENERIC_WRITE, 0, NULL, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
+    // Write a complete copy first and swap it in: a crash or a full disk while writing
+    // must leave the previous file intact instead of a truncated one.
+    CString temporaryPath = l_csNewFilePath + L".tmp";
+    HANDLE file = CreateFile(temporaryPath.GetString(), GENERIC_READ | GENERIC_WRITE, 0, NULL, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
     if (file != INVALID_HANDLE_VALUE)
     {
       DWORD written = 0;
       std::string jsonString(json_obj.serialize());
-      result = (WriteFile(file, jsonString.c_str(), jsonString.size(), &written, NULL) && written == jsonString.size());
+      result = WriteFile(file, jsonString.c_str(), DWORD(jsonString.size()), &written, NULL) && written == jsonString.size() &&
+               FlushFileBuffers(file);
       CloseHandle(file);
+      result = result && MoveFileEx(temporaryPath.GetString(), l_csNewFilePath.GetString(), MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH);
+      if (!result)
+      {
+        DeleteFile(temporaryPath.GetString());
+      }
     }
   }
   else
   {
-    HANDLE file = CreateFile(l_csNewFilePath.GetString(), GENERIC_READ, 0, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
+    HANDLE file = CreateFile(l_csNewFilePath.GetString(), GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
     if (file != INVALID_HANDLE_VALUE)
     {
       LARGE_INTEGER fileSize = {0};
-      if (GetFileSizeEx(file, &fileSize))
+      if (GetFileSizeEx(file, &fileSize) && fileSize.QuadPart < 0x40000000)
       {
-        std::string jsonString((size_t)fileSize.LowPart, 0);
+        std::string jsonString((size_t)fileSize.QuadPart, 0);
         DWORD readed = 0;
-        if (ReadFile(file, &jsonString[0], jsonString.size(), &readed, NULL) && readed == jsonString.size())
+        if (jsonString.empty() || (ReadFile(file, &jsonString[0], DWORD(jsonString.size()), &readed, NULL) && readed == jsonString.size()))
         {
           // process json
           picojson::value json;
           std::string err = picojson::parse(json, jsonString);
           if (err.empty() && json.is<picojson::object>())
           {
-            containerPtr->Load(json.get<picojson::object>(), "schedules");
+            // entries that cannot be restored are dropped one by one; say so
+            if (!containerPtr->Load(json.get<picojson::object>(), "schedules"))
+            {
+              Core()->GetMessages()->AddMessage(CString(l_csNewFilePath) + L": some entries could not be restored and were left out", MICON_WARNING);
+            }
             result = TRUE;
           }
         }
       }
       CloseHandle(file);
+      if (!result)
+      {
+        // The next save would replace the file with an empty list; keep the original
+        // for the user to recover and tell them where it is.
+        CString keptPath = l_csNewFilePath + L".unreadable";
+        if (MoveFileEx(l_csNewFilePath.GetString(), keptPath.GetString(), MOVEFILE_REPLACE_EXISTING))
+        {
+          Core()->GetMessages()->AddMessage(CString(l_csNewFilePath) + L" could not be read; it was kept as " + keptPath, MICON_ERROR);
+        }
+      }
     }
   }
   return result;
