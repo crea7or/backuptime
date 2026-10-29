@@ -185,7 +185,7 @@ void CHyperLink::PositionWindow()
 
 void CHyperLink::OnClicked()
 {
-  int result = ( int )GotoURL( m_strURL, SW_SHOW );
+  INT_PTR result = ( INT_PTR )GotoURL( m_strURL, SW_SHOW );
   m_boolVisited = ( result > HINSTANCE_ERROR );
   if ( !m_boolVisited )
   {

@@ -17,7 +17,7 @@ CERichEditMemoryStorage::CERichEditMemoryStorage( LPBYTE lp_byteBuffer, DWORD l_
   SetCopiedSize( 0 );
 
   dwError = 0;
-  dwCookie = DWORD( this );
+  dwCookie = DWORD_PTR( this );  // a DWORD would truncate the pointer on x64
 
   if ( l_dwordMode == enModeStreamIn )
   {
@@ -77,7 +77,7 @@ void CERichEditMemoryStorage::AddBuffer( LPBYTE lp_byteBufferToAdd, DWORD l_dwor
   }
 }
 
-DWORD CERichEditMemoryStorage::OutCallback( DWORD l_dwordCookie, LPBYTE lp_byteBuffer, LONG l_longBytes, LONG * lp_longWritten )
+DWORD CERichEditMemoryStorage::OutCallback( DWORD_PTR l_dwordCookie, LPBYTE lp_byteBuffer, LONG l_longBytes, LONG * lp_longWritten )
 {
   CERichEditMemoryStorage* lp_ceMemoryStorage = reinterpret_cast< CERichEditMemoryStorage* >( l_dwordCookie );
   lp_ceMemoryStorage->AddBuffer( lp_byteBuffer, l_longBytes );
@@ -85,7 +85,7 @@ DWORD CERichEditMemoryStorage::OutCallback( DWORD l_dwordCookie, LPBYTE lp_byteB
   return 0;
 }
 
-DWORD CERichEditMemoryStorage::InCallback( DWORD l_dwordCookie, LPBYTE lp_byteBuffer, LONG l_longBytes, LONG * lp_longWritten )
+DWORD CERichEditMemoryStorage::InCallback( DWORD_PTR l_dwordCookie, LPBYTE lp_byteBuffer, LONG l_longBytes, LONG * lp_longWritten )
 {
   CERichEditMemoryStorage* lp_ceMemoryStorage = reinterpret_cast< CERichEditMemoryStorage* >( l_dwordCookie );
   DWORD l_dwordCopied = lp_ceMemoryStorage->GetBufferSize() - lp_ceMemoryStorage->GetCopiedSize();

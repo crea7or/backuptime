@@ -1,1 +1,5 @@
 * text=auto eol=lf
+# Keep official vendored bytes identical to the pinned release on every clone.
+/7zip/sdk/** -text whitespace=cr-at-eol,-blank-at-eol,-blank-at-eof,-space-before-tab
+/7zip/runtime/** -text
+/7zip/upstream/** -text

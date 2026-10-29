@@ -17,6 +17,7 @@
 .vs/*
 release/*
 debug/*
+x64/*
 *.manifest
 *.dep
 *.ipch

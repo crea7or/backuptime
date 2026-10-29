@@ -2,9 +2,26 @@
 // CE7Zip.h: interface for the CE7Zip class.
 #pragma once
 
-#include "Common/MyVector.h"
+#include <string>
+#include <vector>
 
-struct CDirItem;
+#include "sdk/CPP/Common/MyTypes.h"
+
+struct CDirItem
+{
+  UInt64 Size;
+  FILETIME CTime;
+  FILETIME ATime;
+  FILETIME MTime;
+  std::wstring Name;
+  std::wstring FullPath;
+  UInt32 Attrib;
+
+  bool isDir() const
+  {
+    return ( Attrib & FILE_ATTRIBUTE_DIRECTORY ) != 0;
+  }
+};
 
 class CE7Zip
 {
@@ -27,7 +44,7 @@ public:
 private:
 
   CString m_csName;
-  CObjectVector<CDirItem> dirItems;
+  std::vector<CDirItem> dirItems;
 
 };
 

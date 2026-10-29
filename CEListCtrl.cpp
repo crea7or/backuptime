@@ -121,7 +121,7 @@ BOOL CEListCtrl::CtrlDeleteItem( const LPENTRY itemPtr )
   int l_intItem;
   BOOL result = FALSE;
 
-  l_intItem = FindByData( reinterpret_cast< DWORD >( itemPtr ));
+  l_intItem = FindByData( reinterpret_cast< DWORD_PTR >( itemPtr ));
   if ( l_intItem != -1 )
   {
     DeleteItem( l_intItem );
@@ -132,7 +132,7 @@ BOOL CEListCtrl::CtrlDeleteItem( const LPENTRY itemPtr )
   return result;
 }
 
-int CEListCtrl::FindByData( const DWORD lParam )
+int CEListCtrl::FindByData( const DWORD_PTR lParam )
 {
   //	int l_intItem = -1, l_intCounter;
 

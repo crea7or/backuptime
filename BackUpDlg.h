@@ -74,7 +74,7 @@ protected:
   afx_msg void OnButtonAbout();
   afx_msg void OnSelectChangeTab( NMHDR* pNMHDR, LRESULT* pResult );
   afx_msg void OnButtonEdit();
-  afx_msg void OnTimer( UINT nIDEvent );
+  afx_msg void OnTimer( UINT_PTR nIDEvent );
   afx_msg void OnDblClickList( NMHDR* pNMHDR, LRESULT* pResult );
   afx_msg void OnChangedListItem( NMHDR* pNMHDR, LRESULT* pResult );
   afx_msg void OnButtonDelete();

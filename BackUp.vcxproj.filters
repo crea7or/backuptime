@@ -76,15 +76,6 @@
     <Filter Include="7zip">
       <UniqueIdentifier>{cd898df7-3dcc-447d-bb27-904364c8b192}</UniqueIdentifier>
     </Filter>
-    <Filter Include="7zip\Windows">
-      <UniqueIdentifier>{8501f56a-3028-42b0-a7a5-4fc72fa23642}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="7zip\Common">
-      <UniqueIdentifier>{97928ad1-e628-4100-947d-d5f12bbb155b}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="7zip\7zip Common">
-      <UniqueIdentifier>{9bbd9208-fb18-4b85-99ae-34345bfdf9bb}</UniqueIdentifier>
-    </Filter>
     <Filter Include="Core Classes\Jobs classes">
       <UniqueIdentifier>{89260230-bee1-4437-b1ee-d1a2850a7d53}</UniqueIdentifier>
     </Filter>
@@ -176,45 +167,6 @@
     </ClCompile>
     <ClCompile Include="CEUpdaterService.cpp">
       <Filter>Services Classes</Filter>
-    </ClCompile>
-    <ClCompile Include="7zip\Windows\DLL.cpp">
-      <Filter>7zip\Windows</Filter>
-    </ClCompile>
-    <ClCompile Include="7zip\Windows\FileDir.cpp">
-      <Filter>7zip\Windows</Filter>
-    </ClCompile>
-    <ClCompile Include="7zip\Windows\FileFind.cpp">
-      <Filter>7zip\Windows</Filter>
-    </ClCompile>
-    <ClCompile Include="7zip\Windows\FileIO.cpp">
-      <Filter>7zip\Windows</Filter>
-    </ClCompile>
-    <ClCompile Include="7zip\Windows\FileName.cpp">
-      <Filter>7zip\Windows</Filter>
-    </ClCompile>
-    <ClCompile Include="7zip\Windows\PropVariant.cpp">
-      <Filter>7zip\Windows</Filter>
-    </ClCompile>
-    <ClCompile Include="7zip\Windows\PropVariantConversions.cpp">
-      <Filter>7zip\Windows</Filter>
-    </ClCompile>
-    <ClCompile Include="7zip\Common\IntToString.cpp">
-      <Filter>7zip\Common</Filter>
-    </ClCompile>
-    <ClCompile Include="7zip\Common\MyString.cpp">
-      <Filter>7zip\Common</Filter>
-    </ClCompile>
-    <ClCompile Include="7zip\Common\MyVector.cpp">
-      <Filter>7zip\Common</Filter>
-    </ClCompile>
-    <ClCompile Include="7zip\Common\StringConvert.cpp">
-      <Filter>7zip\Common</Filter>
-    </ClCompile>
-    <ClCompile Include="7zip\Common\Wildcard.cpp">
-      <Filter>7zip\Common</Filter>
-    </ClCompile>
-    <ClCompile Include="7zip\7zip\Common\FileStreams.cpp">
-      <Filter>7zip\7zip Common</Filter>
     </ClCompile>
     <ClCompile Include="7zip\CE7Zip.cpp">
       <Filter>7zip</Filter>
@@ -515,46 +467,13 @@
     <ClInclude Include="CEUpdaterService.h">
       <Filter>Services Classes</Filter>
     </ClInclude>
-    <ClInclude Include="7zip\Windows\DLL.h">
-      <Filter>7zip\Windows</Filter>
-    </ClInclude>
-    <ClInclude Include="7zip\Windows\FileDir.h">
-      <Filter>7zip\Windows</Filter>
-    </ClInclude>
-    <ClInclude Include="7zip\Windows\FileFind.h">
-      <Filter>7zip\Windows</Filter>
-    </ClInclude>
-    <ClInclude Include="7zip\Windows\FileIO.h">
-      <Filter>7zip\Windows</Filter>
-    </ClInclude>
-    <ClInclude Include="7zip\Windows\FileName.h">
-      <Filter>7zip\Windows</Filter>
-    </ClInclude>
-    <ClInclude Include="7zip\Windows\PropVariant.h">
-      <Filter>7zip\Windows</Filter>
-    </ClInclude>
-    <ClInclude Include="7zip\Windows\PropVariantConversions.h">
-      <Filter>7zip\Windows</Filter>
-    </ClInclude>
-    <ClInclude Include="7zip\Common\IntToString.h">
-      <Filter>7zip\Common</Filter>
-    </ClInclude>
-    <ClInclude Include="7zip\Common\MyString.h">
-      <Filter>7zip\Common</Filter>
-    </ClInclude>
-    <ClInclude Include="7zip\Common\MyVector.h">
-      <Filter>7zip\Common</Filter>
-    </ClInclude>
-    <ClInclude Include="7zip\Common\StringConvert.h">
-      <Filter>7zip\Common</Filter>
-    </ClInclude>
-    <ClInclude Include="7zip\Common\Wildcard.h">
-      <Filter>7zip\Common</Filter>
-    </ClInclude>
-    <ClInclude Include="7zip\7zip\Common\FileStreams.h">
-      <Filter>7zip\7zip Common</Filter>
-    </ClInclude>
     <ClInclude Include="7zip\CE7Zip.h">
+      <Filter>7zip</Filter>
+    </ClInclude>
+    <ClInclude Include="7zip\com_support.h">
+      <Filter>7zip</Filter>
+    </ClInclude>
+    <ClInclude Include="7zip\sdk\**\*.h">
       <Filter>7zip</Filter>
     </ClInclude>
     <ClInclude Include="picojson_utils.h">

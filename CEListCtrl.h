@@ -27,7 +27,7 @@ public:
   };
   void DeleteAllColumns();
   void CheckColumnsWidth();
-  int FindByData( const DWORD l_dwordData );
+  int FindByData( const DWORD_PTR l_dwordData );
   void CtrlSetContainer( AbstractContainer* containerPtr )
   {
     mp_ceContainer = containerPtr;

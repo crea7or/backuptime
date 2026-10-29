@@ -7,7 +7,7 @@
 #pragma once
 
 #ifdef NDEBUG // /Og (global optimizations), /Os (favor small code), /Oy (no frame pointers)
-#pragma optimize("gy",on)
+#pragma optimize("g",on)  // /Oy does not exist on x64
 #endif
 
 #define WINVER 0x0501

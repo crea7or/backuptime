@@ -36,7 +36,7 @@ BOOL CEMemoryBuffer::FreeBuffer()
   return result;
 }
 
-LPBYTE CEMemoryBuffer::AllocateBuffer( const SIZE_T l_dwordBufferSize )
+LPBYTE CEMemoryBuffer::AllocateBuffer( const DWORD l_dwordBufferSize )
 {
   FreeBuffer();
 
