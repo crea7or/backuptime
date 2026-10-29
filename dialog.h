@@ -42,6 +42,8 @@ protected:
 // Implementation
 protected:
 
+  virtual BOOL SendTrayNotification(DWORD message, PNOTIFYICONDATA data);
+
   BOOL	m_boolHiddenWindow;
   BOOL	systemTrayIcon;
   BOOL	m_boolAllowResize;

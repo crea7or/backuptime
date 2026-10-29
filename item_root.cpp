@@ -1,5 +1,6 @@
 // Document modified at : Sunday, May 09, 2010 4:28:11 AM , by user : Pavel Sokolov , from computer : CREA7OR
 #include "stdafx.h"
+#include "checked_conversion.h"
 #include "item_root.h"
 #include "item_folder.h"
 #include "item_file.h"
@@ -94,7 +95,7 @@ void ItemRoot::SetUp( LPFOLDER lp_ceFolder, BOOL l_boolEnumerate, bool l_boolUse
 DWORD64 ItemRoot::GetSize()
 {
   DWORD64 l_dword64Size = 0;
-  int l_intCount = m_caItems.GetSize();
+  int l_intCount = checked_conversion::Count<int>(m_caItems.GetSize());
   for ( int cnt = 0; cnt < l_intCount; cnt++ )
   {
     l_dword64Size += m_caItems[ cnt ]->GetSize();
@@ -105,7 +106,7 @@ DWORD64 ItemRoot::GetSize()
 DWORD64 ItemRoot::GetTypesCount( const TYPE_ITEM entryType )
 {
   DWORD64 l_dword64Count = 0;
-  int l_intCount = m_caItems.GetSize();
+  int l_intCount = checked_conversion::Count<int>(m_caItems.GetSize());
   for ( int cnt = 0; cnt < l_intCount; cnt++ )
   {
     if ( m_caItems[ cnt ]->GetType() == entryType )
@@ -119,7 +120,7 @@ DWORD64 ItemRoot::GetTypesCount( const TYPE_ITEM entryType )
 BOOL ItemRoot::RemoveItemsLocaly( const TYPE_ITEM entryType, BOOL l_boolRemoveReadOnly, ActionDelete* lp_ceActionDelete )
 {
   BOOL result = TRUE;
-  int l_intCount = m_caItems.GetSize();
+  int l_intCount = checked_conversion::Count<int>(m_caItems.GetSize());
   while ( l_intCount > 0 )
   {
     l_intCount--;
@@ -146,7 +147,7 @@ LPFILTERSCONTAINER ItemRoot::GetFilters()
 
 void ItemRoot::GetMostHighSize( DWORD64* lp_dword64size )
 {
-  int l_intCount = m_caItems.GetSize();
+  int l_intCount = checked_conversion::Count<int>(m_caItems.GetSize());
   for ( int cnt = 0; cnt < l_intCount; cnt++ )
   {
     if ( m_caItems[ cnt ]->GetSize() > *lp_dword64size )
@@ -173,7 +174,7 @@ BOOL ItemRoot::CreateLocaly(LPCWSTR folder_name_ptr)
 BOOL ItemRoot::ActionCopy( ItemRoot* itemRootPtr, LPACTIONCOPY lp_ceAction )
 {
   BOOL result = TRUE;
-  int l_intCount = m_caItems.GetSize();
+  int l_intCount = checked_conversion::Count<int>(m_caItems.GetSize());
   for ( int cnt = 0; cnt < l_intCount; cnt++ )
   {
     if ( !m_caItems[ cnt ]->ActionCopy( itemRootPtr, lp_ceAction ))
@@ -187,7 +188,7 @@ BOOL ItemRoot::ActionCopy( ItemRoot* itemRootPtr, LPACTIONCOPY lp_ceAction )
 BOOL ItemRoot::ActionZip( const LP7ZIP lp_ce7ZipFile, LPACTION7ZIP lp_ceAction )
 {
   BOOL result = TRUE;
-  int l_intCount = m_caItems.GetSize();
+  int l_intCount = checked_conversion::Count<int>(m_caItems.GetSize());
   for ( int cnt = 0; cnt < l_intCount; cnt++ )
   {
     if ( !m_caItems[ cnt ]->ActionZip( lp_ce7ZipFile, lp_ceAction ))

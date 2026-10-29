@@ -1,6 +1,9 @@
 // Document modified at : Wednesday, June 09, 2010 4:26:35 AM , by user : Pavel Sokolov , from computer : CREA7OR
 // helper.cpp: implementation of the CEHelper class.
 #include "stdafx.h"
+#include "checked_conversion.h"
+
+#include <algorithm>
 #include "helper.h"
 //#include <Shlobj.h>
 
@@ -21,11 +24,11 @@ CString CEHelper::ASCIItoUNICODE( LPCSTR lp_strASCII )
 {
   CString l_csWide;
 
-  int l_intSize = MultiByteToWideChar( CP_ACP, NULL, lp_strASCII, strlen( lp_strASCII ), NULL, NULL );
+  int l_intSize = MultiByteToWideChar( CP_ACP, NULL, lp_strASCII, checked_conversion::Count<int>(strlen( lp_strASCII )), NULL, NULL );
 
   if ( l_intSize > 0 )
   {
-    l_intSize = MultiByteToWideChar( CP_ACP, NULL, lp_strASCII, strlen( lp_strASCII ), l_csWide.GetBufferSetLength( l_intSize ), l_intSize );
+    l_intSize = MultiByteToWideChar( CP_ACP, NULL, lp_strASCII, checked_conversion::Count<int>(strlen( lp_strASCII )), l_csWide.GetBufferSetLength( l_intSize ), l_intSize );
     l_csWide.ReleaseBuffer();
   }
 
@@ -142,7 +145,7 @@ DWORD CEHelper::RecommendMemoryBufferSize()
 {
   MEMORYSTATUS l_stMemStat;
   GlobalMemoryStatus( &l_stMemStat );
-  DWORD l_dwordBufferSize = l_stMemStat.dwAvailPhys / 10;
+  DWORD l_dwordBufferSize = checked_conversion::Count<DWORD>((std::min<SIZE_T>)(l_stMemStat.dwAvailPhys / 10, MAXDWORD));
   if ( l_dwordBufferSize < 16384 )
   {
     l_dwordBufferSize = 16384;
@@ -171,7 +174,7 @@ void CEHelper::FreeBuffer( LPBYTE lp_byteBuffer )
 int CEHelper::CountTheSymbols( LPCWSTR lp_strString, TCHAR l_charSymbol )
 {
   int l_intResult = 0;
-  int l_intSize = _tcslen( lp_strString );
+  int l_intSize = checked_conversion::Count<int>(_tcslen( lp_strString ));
   if ( l_intSize > 0 )
   {
     for ( int cnt = 0; cnt < l_intSize; cnt++ )
@@ -192,9 +195,10 @@ void CEHelper::PlayBeep()
 
 void CEHelper::WriteStringToRegistry( HKEY l_hRootKey, LPCWSTR lp_strSubKey, LPCWSTR lp_strValueName, LPCWSTR lp_strValue )
 {
+  const DWORD byte_count = checked_conversion::Count<DWORD>(_tcslen( lp_strValue ) * sizeof( TCHAR ));
   HKEY l_hOpenKey = NULL;
   RegOpenKeyEx( l_hRootKey, lp_strSubKey, 0, KEY_WRITE | KEY_SET_VALUE, &l_hOpenKey );
-  RegSetValueEx( l_hOpenKey, lp_strValueName, NULL, REG_SZ, LPBYTE( lp_strValue ), _tcslen( lp_strValue ) * sizeof( TCHAR ));
+  RegSetValueEx( l_hOpenKey, lp_strValueName, NULL, REG_SZ, LPBYTE( lp_strValue ), byte_count);
   RegCloseKey( l_hOpenKey );
 }
 

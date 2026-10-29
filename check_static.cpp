@@ -1,6 +1,7 @@
 // Document modified at : Wednesday, June 12, 2002 02:34:09 AM , by user : Pavel Sokolov , from computer : CREA7OR
 // CheckStatic.cpp : implementation file
 #include "stdafx.h"
+#include "checked_conversion.h"
 #include "resource.h"
 #include "check_static.h"
 
@@ -97,7 +98,7 @@ void CECheckStatic::SetCheck( BOOL l_boolCheck )
   int l_intCounter;
   CWnd* lp_ctrlWnd;
   CRect l_cmRect;
-  l_intArraySize = m_caItemsList.GetSize();
+  l_intArraySize = checked_conversion::Count<int>(m_caItemsList.GetSize());
   if ( l_intArraySize > 0 )
   {
     for ( l_intCounter = 0; l_intCounter < l_intArraySize; l_intCounter++ )
@@ -107,7 +108,7 @@ void CECheckStatic::SetCheck( BOOL l_boolCheck )
   }
   else
   {
-    l_intArraySize = m_caIDsList.GetSize();
+    l_intArraySize = checked_conversion::Count<int>(m_caIDsList.GetSize());
     for ( l_intCounter = 0; l_intCounter < l_intArraySize; l_intCounter++ )
     {
       lp_ctrlWnd = GetParent()->GetDlgItem( m_caIDsList[ l_intCounter ] );

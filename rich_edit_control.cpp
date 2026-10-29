@@ -1,5 +1,6 @@
 // Document modified at : Sunday, March 21, 2010 4:31:24 AM , by user : Pavel Sokolov , from computer : CREA7OR
 #include "stdafx.h"
+#include "checked_conversion.h"
 #include "rich_edit_control.h"
 //#include "CEImageDataObject.h"
 //#include "CEnBitmap.h"
@@ -920,7 +921,7 @@ BOOL CERichEditCtrl::RtfToTxt( LPBYTE& lp_byteBuffer, DWORD& l_dwordBufferSize )
       }
     }
 
-    l_dwordBufferSize = lp_byteBufferLocal - lp_byteBuffer;
+    l_dwordBufferSize = checked_conversion::Count<DWORD>(lp_byteBufferLocal - lp_byteBuffer);
     if ( l_dwordBufferSizeLocal > 0 )
     {
       *lp_byteBufferLocal = 0;

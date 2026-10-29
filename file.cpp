@@ -1,6 +1,7 @@
 // Document modified at : Wednesday, October 10, 2018 1:05:13 AM , by user : Pavel , from computer : CREA7OR
 // Document modified at : Wednesday, July 09, 2014 7:08:43 PM , by user : Pavel Sokolov , from computer : XPDEVELOPMENT
 #include "stdafx.h"
+#include "checked_conversion.h"
 #include "file.h"
 #include "item.h"
 #include "aclapi.h"
@@ -498,7 +499,7 @@ BOOL CEFile::ShellCopy( LPCWSTR lp_strFileFrom, LPCWSTR lp_strFileTo )
     return result;
   }
 
-  int l_intSizeFrom = _tcslen( lp_strFileFrom );
+  size_t l_intSizeFrom = _tcslen( lp_strFileFrom );
   LPWSTR lp_strFrom = ( LPWSTR )malloc(( l_intSizeFrom + 2 ) * sizeof( TCHAR ));
   if (lp_strFrom == NULL) {
     return result;
@@ -506,7 +507,7 @@ BOOL CEFile::ShellCopy( LPCWSTR lp_strFileFrom, LPCWSTR lp_strFileTo )
   memset( lp_strFrom, 0, ( l_intSizeFrom + 2 ) * sizeof( TCHAR ));
   memcpy( lp_strFrom, lp_strFileFrom, l_intSizeFrom * sizeof( TCHAR ));
 
-  int l_intSizeTo = _tcslen( lp_strFileTo );
+  size_t l_intSizeTo = _tcslen( lp_strFileTo );
   LPWSTR lp_strTo = ( LPWSTR )malloc(( l_intSizeTo + 2 ) * sizeof( TCHAR ));
   if (lp_strTo == NULL) {
     free(lp_strFrom);
@@ -674,7 +675,7 @@ int CEFile::GetFilesByMask( CStringArray* lp_csaNames, LPCWSTR lp_strPath, BOOL 
   l_hHandle = FindFirstFile( l_csCurrentDir, &l_stFindFileData );
   if ( l_hHandle == INVALID_HANDLE_VALUE )
   {
-    return lp_csaNames->GetSize();
+    return checked_conversion::Count<int>(lp_csaNames->GetSize());
   }
   for ( ;; )
   {
@@ -699,7 +700,7 @@ int CEFile::GetFilesByMask( CStringArray* lp_csaNames, LPCWSTR lp_strPath, BOOL 
     }
   }
   FindClose( l_hHandle );
-  return lp_csaNames->GetSize();
+  return checked_conversion::Count<int>(lp_csaNames->GetSize());
 }
 
 BOOL CEFile::GetCurrentFolder( CString* lp_csString )
@@ -735,7 +736,7 @@ CString CEFile::GetCurrentFolder()
 BOOL CEFile::IsDriveName( LPCWSTR lp_strName )
 {
   BOOL result = FALSE;
-  int l_intSize = _tcslen( lp_strName );
+  size_t l_intSize = _tcslen( lp_strName );
   if ( l_intSize > 1 && l_intSize < 4 )
   {
     if ( lp_strName[ 1 ] == 0x3a )

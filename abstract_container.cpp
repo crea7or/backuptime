@@ -2,6 +2,10 @@
 // CEAbstractContainer.cpp: implementation of the CEAbstractContainer class.
 #include "stdafx.h"
 #include "abstract_container.h"
+#include "checked_conversion.h"
+
+#include <limits>
+#include <stdexcept>
 
 #ifdef _DEBUG
 #undef THIS_FILE
@@ -16,6 +20,17 @@ AbstractContainer::AbstractContainer()
 
 AbstractContainer::~AbstractContainer()
 {}
+
+int AbstractContainer::CheckedEntryCount(INT_PTR count) {
+  return checked_conversion::Count<int>(count);
+}
+
+int AbstractContainer::CheckedAppendIndex(INT_PTR count) {
+  const int index = CheckedEntryCount(count);
+  if (index == (std::numeric_limits<int>::max)())
+    throw std::length_error("Container cannot accept another entry");
+  return index;
+}
 
 AbstractContainer::AbstractContainer( const AbstractContainer &l_ceAbstractContainer )
 {
@@ -55,7 +70,7 @@ void AbstractContainer::AddListCtrlColumns( LPELISTCTRL listCtrlPtr, const BOOL 
 void AbstractContainer::AddItemsToListCtrl( const LPELISTCTRL listCtrlPtr, const BOOL l_boolOnlyNew )
 {
   listCtrlPtr->CtrlSetContainer( this );
-  int l_intSize = entries.GetSize();
+  int l_intSize = GetEntriesCount();
   LPENTRY entryPtr;
   for ( int cnt = 0; cnt < l_intSize; cnt++ )
   {
@@ -186,7 +201,7 @@ BOOL AbstractContainer::DeleteEntryPlus( const LPELISTCTRL listCtrlPtr )
 int AbstractContainer::SearchBy( const LPENTRY entryPtr )
 {
   int l_intResult = -1;
-  int l_intSize = entries.GetSize();
+  int l_intSize = GetEntriesCount();
   for ( int cnt = 0; cnt < l_intSize; cnt++ )
   {
     if ( entries[ cnt ] == entryPtr )
@@ -200,7 +215,7 @@ int AbstractContainer::SearchBy( const LPENTRY entryPtr )
 
 int AbstractContainer::SearchBy( LPCWSTR lp_strAlias )
 {
-  int l_intSize = entries.GetSize();
+  int l_intSize = GetEntriesCount();
   for ( int cnt = 0; cnt < l_intSize; cnt++ )
   {
     if ( entries[ cnt ]->CompareAlias( lp_strAlias ))
@@ -214,7 +229,7 @@ int AbstractContainer::SearchBy( LPCWSTR lp_strAlias )
 LPENTRY AbstractContainer::GetByAlias( LPCWSTR lp_strAlias )
 {
   LPENTRY entryPtr;
-  int l_intSize = entries.GetSize();
+  int l_intSize = GetEntriesCount();
   for ( int cnt = 0; cnt < l_intSize; cnt++ )
   {
     entryPtr = entries[ cnt ];
@@ -284,16 +299,16 @@ bool AbstractContainer::Load( picojson::object& entryObject, const LPSTR name )
       // should be object
       if ( objectIterator->is<picojson::object>() )
       {
-        picojson::object entryObject = objectIterator->get<picojson::object>();
+        picojson::object child_object = objectIterator->get<picojson::object>();
         // should contain numeric field type
-        entryType = picojson::getInt64( entryObject, "type", -1 );
+        entryType = picojson::getInt64( child_object, "type", -1 );
         if ( entryType != -1 )
         {
           entryPtr = entryPtr = GetNew( TYPE_ENTRY( entryType ) );
           if ( entryPtr != NULL )
           {
             // valid entry
-            loaded = entryPtr->Load( entryObject );
+            loaded = entryPtr->Load( child_object );
             result = result && loaded;
             if ( loaded )
             {
@@ -322,11 +337,11 @@ bool AbstractContainer::Save( picojson::object& entryObject, const LPSTR name )
   for ( int index = 0; index < GetEntriesCount(); ++index )
   {
     LPENTRY entryPtr = GetEntry( index );
-    picojson::object entryObject;
-    entryObject[ "type" ] = picojson::value(( int64_t )entryPtr->GetType());
-    if ( entryPtr->Save( entryObject ))
+    picojson::object child_object;
+    child_object[ "type" ] = picojson::value(( int64_t )entryPtr->GetType());
+    if ( entryPtr->Save( child_object ))
     {
-      jsonArray.push_back( picojson::value( entryObject ));
+      jsonArray.push_back( picojson::value( child_object ));
     }
     else
     {

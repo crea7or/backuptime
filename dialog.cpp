@@ -251,8 +251,12 @@ void CEDialog::Tray( const DWORD l_dwordMsgType, const HICON hIconAtIndex, LPCWS
   l_stIconData.uFlags = NIF_MESSAGE | NIF_ICON | NIF_TIP;
   l_stIconData.uCallbackMessage = MSG_NOTIFYICON;
   l_stIconData.hIcon = hIconAtIndex;
-  lstrcpyn( l_stIconData.szTip, lp_strToolTip, _tcslen( lp_strToolTip ) + 1 );
-  Shell_NotifyIcon( l_dwordMsgType, &l_stIconData );
+  lstrcpyn( l_stIconData.szTip, lp_strToolTip, _countof(l_stIconData.szTip) );
+  SendTrayNotification( l_dwordMsgType, &l_stIconData );
+}
+
+BOOL CEDialog::SendTrayNotification(DWORD message, PNOTIFYICONDATA data) {
+  return Shell_NotifyIcon(message, data);
 }
 
 LRESULT CEDialog::TrayIconNotify( WPARAM, LPARAM lParam )

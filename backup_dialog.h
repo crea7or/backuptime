@@ -67,7 +67,7 @@ protected:
 
   DWORD m_dwordSelectedListCtrl;
 
-  int m_intTimer;
+  UINT_PTR m_intTimer;
   BOOL m_boolAllowTimer;
   BOOL m_boolTrayIconType;
 

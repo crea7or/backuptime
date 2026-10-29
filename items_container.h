@@ -1,5 +1,6 @@
 // Document modified at : Wednesday, February 07, 2007 11:01:18 AM , by user : Pavel Sokolov , from computer : CREA7OR
 #pragma once
+#include "checked_conversion.h"
 
 #include "item_root.h"
 
@@ -24,7 +25,7 @@ public:
 
   int GetSize()
   {
-    return m_caRootFolders.GetSize();
+    return checked_conversion::Count<int>(m_caRootFolders.GetSize());
   }
 
 protected:

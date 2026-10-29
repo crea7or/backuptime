@@ -1,6 +1,7 @@
 // Document modified at : Tuesday, December 10, 2002 03:49:08 PM , by user : Pavel Sokolov , from computer : CREA7OR
 // resize_dialog.cpp : implementation file
 #include "stdafx.h"
+#include "checked_conversion.h"
 #include "resize_dialog.h"
 
 #ifdef _DEBUG
@@ -132,7 +133,7 @@ void CEResizeDialog::MoveSizeControl( UINT l_uintID, int l_intDx, int l_intDy, i
 
 void CEResizeDialog::InvalidateAllControls()
 {
-  int l_intSize = m_caWnds.GetSize();
+  int l_intSize = checked_conversion::Count<int>(m_caWnds.GetSize());
   for ( int l_intIndex = 0; l_intIndex < l_intSize; l_intIndex++ )
   {
     m_caWnds.GetAt( l_intIndex )->Invalidate();

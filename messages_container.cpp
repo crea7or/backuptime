@@ -59,7 +59,7 @@ void MessagesContainer::AutoAdd( const LPELISTCTRL lp_mfcList )
     }
     lp_mfcList->MakeLastVisible();
     ResetUpdated();
-    m_intLastIndex = entries.GetSize();
+    m_intLastIndex = GetEntriesCount();
   }
 
   m_ceCriticalSection.Exit();
@@ -103,7 +103,7 @@ void MessagesContainer::AddMessage( LPCWSTR lp_strMessage, const TYPE_MESSAGE_IC
   lp_ceMessage->SetIcon( entryType );
   if ( IsUpdated() == FALSE )
   {
-    m_intLastIndex = entries.GetSize();
+    m_intLastIndex = GetEntriesCount();
   }
   AddEntry( lp_ceMessage );
 

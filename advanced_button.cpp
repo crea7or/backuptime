@@ -1,6 +1,7 @@
 // Document modified at : Monday, March 22, 2010 2:54:07 AM , by user : Pavel Sokolov , from computer : CREA7OR
 // advanced_button.cpp : implementation file
 #include "stdafx.h"
+#include "checked_conversion.h"
 #include "advanced_button.h"
 
 #ifdef _DEBUG
@@ -69,7 +70,7 @@ void CEAdvButton::EnableList( BOOL l_boolEnable )
       l_boolEnable = TRUE;
     }
   }
-  int l_intSize = m_caIDs.GetSize();
+  int l_intSize = checked_conversion::Count<int>(m_caIDs.GetSize());
   for ( int cnt = 0; cnt < l_intSize; cnt++ )
   {
     mfcWndPtr = GetParent()->GetDlgItem( m_caIDs.GetAt( cnt ));

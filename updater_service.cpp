@@ -72,8 +72,8 @@ DWORD CEUpdaterService::DownloadUpdateThread( LPVOID /*lp_voidParam*/ )
         l_csDownloadPath += _T( ".download" );
 
 
-        CEHTTPReader l_ceHttpFile;
-        if ( l_ceHttpFile.SaveInternetFileToDisk( BACKUPTIME_URL_SETUP_FILE, l_csDownloadPath ) > 0 )
+        CEHTTPReader download_reader;
+        if ( download_reader.SaveInternetFileToDisk( BACKUPTIME_URL_SETUP_FILE, l_csDownloadPath ) > 0 )
         {
           if ( CEFile::IsExist( l_csUpdateName ))
           {

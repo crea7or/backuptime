@@ -36,7 +36,9 @@ public:
 
   virtual int AddEntry( const LPENTRY entryPtr )
   {
-    return entries.Add( entryPtr );
+    const int index = CheckedAppendIndex(entries.GetSize());
+    entries.Add(entryPtr);
+    return index;
   };
 
   BOOL DeleteEntry( const LPENTRY entryPtr );
@@ -66,7 +68,7 @@ public:
 
   int GetEntriesCount() const
   {
-    return entries.GetSize();
+    return CheckedEntryCount(entries.GetSize());
   };
 
   void DeleteAll()
@@ -79,6 +81,10 @@ public:
   static BOOL IsValid( AbstractContainer* );
 
 protected:
+
+  // The public API and UI indices are int even though MFC sizes are INT_PTR.
+  static int CheckedEntryCount(INT_PTR count);
+  static int CheckedAppendIndex(INT_PTR count);
 
   BOOL m_boolUserAccess;
   BOOL m_boolTwoColumns;

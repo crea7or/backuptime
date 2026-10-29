@@ -1,5 +1,6 @@
 // Document modified at : Thursday, March 25, 2010 2:04:20 AM , by user : Pavel Sokolov , from computer : CREA7OR
 #include "stdafx.h"
+#include "checked_conversion.h"
 #include "languages_container.h"
 #include "file.h"
 
@@ -134,7 +135,7 @@ BOOL LanguagesContainer::GetCombobox( const BYTE l_byteHigh, CComboBox* lp_mfcCo
   result = mp_ceLanguage->GetArray( l_byteHigh, NULL, &l_csArr );
   if ( result && l_csArr.GetSize() > 0 )
   {
-    int l_intSize = l_csArr.GetSize();
+    int l_intSize = checked_conversion::Count<int>(l_csArr.GetSize());
     for ( int l_intInd = 0; l_intInd < l_intSize; l_intInd++ )
     {
       lp_mfcCombobox->AddString( l_csArr.GetAt( l_intInd ));

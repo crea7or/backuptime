@@ -1,5 +1,6 @@
 // Document modified at : Saturday, May 15, 2010 1:33:18 AM , by user : Pavel Sokolov , from computer : CREA7OR
 #include "stdafx.h"
+#include "checked_conversion.h"
 #include "language.h"
 #include "file.h"
 
@@ -189,7 +190,7 @@ BOOL Language::HexTextToInt( LPCWSTR lp_strHexText, DWORD& l_dwordOutput, DWORD 
 {
   BOOL result = FALSE;
 
-  DWORD l_dwordTextLength = _tcslen( lp_strHexText );
+  DWORD l_dwordTextLength = checked_conversion::Count<DWORD>(_tcslen( lp_strHexText ));
   if ( l_dwordTextLength > 0 )
   {
 
