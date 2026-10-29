@@ -1,5 +1,6 @@
 // Document modified at : Friday, October 25, 2013 5:41:01 AM , by user : Pavel Sokolov , from computer : XPDEVELOPMENT
 #include "stdafx.h"
+#include "logging.h"
 #include "action_copy.h"
 #include "action_copy_dialog.h"
 #include "items_container.h"
@@ -79,6 +80,11 @@ BOOL ActionCopy::StartAction(const Job*)
   // precalculate time of next backup
   CalculateFullBackup(&l_stCurrentFileTime);
   // precalculate time of next backup
+
+  Logging::Info(L"Copy started. Only new and modified files: %s, full copy every %lu %s.", Logging::YesNo(GetOptionOnlyNewAndModified()),
+                GetOptionCopyFullSourceEveryValue(), GetOptionCopyFullSourceEveryType() == 0 ? L"days" : L"backups");
+  GetSourceFolders()->LogFolders(L"Copy from");
+  GetDestinationFolders()->LogFolders(L"Copy to");
 
   ItemsContainer sourceItems;
   ItemsContainer destinationItems;

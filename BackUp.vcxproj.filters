@@ -336,6 +336,9 @@
     <ClCompile Include="language.cpp">
       <Filter>Interface Casses</Filter>
     </ClCompile>
+    <ClCompile Include="logging.cpp">
+      <Filter>Interface Casses</Filter>
+    </ClCompile>
     <ClCompile Include="languages_container.cpp">
       <Filter>Interface Casses</Filter>
     </ClCompile>
@@ -651,6 +654,9 @@
       <Filter>Core Classes\Folders</Filter>
     </ClInclude>
     <ClInclude Include="language.h">
+      <Filter>Interface Casses</Filter>
+    </ClInclude>
+    <ClInclude Include="logging.h">
       <Filter>Interface Casses</Filter>
     </ClInclude>
     <ClInclude Include="languages_container.h">

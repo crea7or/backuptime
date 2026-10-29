@@ -1,5 +1,6 @@
 // Document modified at : Tuesday, May 04, 2010 3:19:58 AM , by user : Pavel Sokolov , from computer : CREA7OR
 #include "stdafx.h"
+#include "logging.h"
 #include "time_utils.h"
 #include "action_7zip.h"
 #include "action_7zip_dialog.h"
@@ -78,6 +79,11 @@ BOOL Action7zip::StartAction( const Job* )
   // precalculate time of next backup
   CalculateFullBackup( &l_stCurrentFileTime );
   // precalculate time of next backup
+
+  Logging::Info( L"Archive started. Name pattern: %s, only new and modified files: %s.", info.GetString(),
+                 Logging::YesNo( GetOptionOnlyNewAndModified()));
+  GetSourceFolders()->LogFolders( L"Archive from" );
+  GetDestinationFolders()->LogFolders( L"Archive to" );
 
   ItemsContainer sourceItems;
   ItemsContainer destinationItems;

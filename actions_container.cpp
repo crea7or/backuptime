@@ -3,6 +3,7 @@
 #include "actions_container.h"
 #include "schedule.h"
 #include "job.h"
+#include "logging.h"
 
 #ifdef _DEBUG
 #undef THIS_FILE
@@ -143,6 +144,7 @@ void ActionsContainer::StartActions( const Job* jobPtr )
   while ( actionPtr != NULL )
   {
     m_dwordActionTime = l_ceTimer.GetTime();
+    Logging::Info( L"Schedule: '%s' , Action: '%s' (%s) - started.", jobPtr->GetScheduleName(), actionPtr->GetAlias(), actionPtr->GetItemName());
     if ( actionPtr->StartAction( jobPtr ))
     {
       entryType = MICON_DONE;
@@ -160,7 +162,7 @@ void ActionsContainer::StartActions( const Job* jobPtr )
     m_dwordActionTime = l_ceTimer.GetTime() - m_dwordActionTime;
     Core()->GetLanguage()->GetString( 0x00, 0x2B, &l_csTemp );
     CEHelper::MakeTimeSizeString( &l_csTempT, m_dwordActionTime );
-    l_csString.Format( l_csTemp, actionPtr->GetAlias(), l_csTempT.GetString());
+    l_csString.Format( l_csTemp, jobPtr->GetScheduleName(), actionPtr->GetAlias(), l_csTempT.GetString());
     Core()->GetMessages()->AddMessage( l_csString, MICON_INFO );
 
     actionPtr = dynamic_cast< LPACTION >( GetNextEntry());

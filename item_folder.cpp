@@ -85,12 +85,35 @@ void ItemFolder::EnumLocalFolder( BOOL l_boolEnumerateSubFolders )
   CEHelper::CompleteSlash( &l_csDirectory );
 
   l_hHandle = FindFirstFile( l_csRequest, &l_stFindFileData );
-  while ( l_hHandle != INVALID_HANDLE_VALUE )  // First file find for enumeration
+  if ( l_hHandle == INVALID_HANDLE_VALUE )
   {
-    if ( !CEFile::IsDots( l_stFindFileData.cFileName ) &&
-         !itemRootPtr->IsGitIgnored( l_csDirectory + l_stFindFileData.cFileName, ( l_stFindFileData.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY ) != 0 ))
+    // e.g. "System Volume Information" on a drive root; reported, not silently empty
+    const DWORD code = GetLastError();
+    if ( code != ERROR_FILE_NOT_FOUND )
     {
-      if ( l_stFindFileData.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY )
+      itemRootPtr->CountUnreadable( l_csDirectory, code );
+    }
+    return;
+  }
+  for ( ;; )
+  {
+    const bool isFolder = ( l_stFindFileData.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY ) != 0;
+    if ( CEFile::IsDots( l_stFindFileData.cFileName ))
+    {
+      // nothing to do
+    }
+    else if ( itemRootPtr->IsGitIgnored( l_csDirectory + l_stFindFileData.cFileName, isFolder ))
+    {
+      itemRootPtr->CountGitIgnored( l_csDirectory + l_stFindFileData.cFileName );
+    }
+    else
+    {
+      if ( isFolder && ( l_stFindFileData.dwFileAttributes & FILE_ATTRIBUTE_REPARSE_POINT ))
+      {
+        // a junction or folder symlink can lead back up the tree and never end
+        itemRootPtr->CountLink( l_csDirectory + l_stFindFileData.cFileName );
+      }
+      else if ( isFolder )
       {
         if ( l_boolEnumerateSubFolders )
         {
@@ -104,10 +127,15 @@ void ItemFolder::EnumLocalFolder( BOOL l_boolEnumerateSubFolders )
           }
           if ( l_boolFilterPass )
           {
+            itemRootPtr->CountFolder();
             itemPtrFolder = new ItemFolder( this );
             itemPtrFolder->SetFindData( &l_stFindFileData );
             AddItem( itemPtrFolder );
             itemPtrFolder->EnumLocalFolder();
+          }
+          else
+          {
+            itemRootPtr->CountFiltered( l_csDirectory + l_stFindFileData.cFileName );
           }
         }
       }
@@ -120,14 +148,24 @@ void ItemFolder::EnumLocalFolder( BOOL l_boolEnumerateSubFolders )
         }
         if ( l_boolFilterPass )
         {
+          itemRootPtr->CountFile(( DWORD64( l_stFindFileData.nFileSizeHigh ) << 32 ) | l_stFindFileData.nFileSizeLow );
           itemPtrFile = new ItemFile( this );
           itemPtrFile->SetFindData( &l_stFindFileData );
           AddItem( itemPtrFile );
+        }
+        else
+        {
+          itemRootPtr->CountFiltered( l_csDirectory + l_stFindFileData.cFileName );
         }
       }
     }
     if ( !FindNextFile( l_hHandle, &l_stFindFileData ))
     {
+      const DWORD code = GetLastError();
+      if ( code != ERROR_NO_MORE_FILES )
+      {
+        itemRootPtr->CountUnreadable( l_csDirectory, code );
+      }
       break;
     }
   }

@@ -210,6 +210,7 @@
     <ClCompile Include="item_root.cpp" />
     <ClCompile Include="items_container.cpp" />
     <ClCompile Include="language.cpp" />
+    <ClCompile Include="logging.cpp" />
     <ClCompile Include="languages_container.cpp" />
     <ClCompile Include="list_control.cpp" />
     <ClCompile Include="memory_buffer.cpp" />
@@ -315,6 +316,7 @@
     <ClInclude Include="item_root.h" />
     <ClInclude Include="items_container.h" />
     <ClInclude Include="language.h" />
+    <ClInclude Include="logging.h" />
     <ClInclude Include="languages_container.h" />
     <ClInclude Include="list_control.h" />
     <ClInclude Include="memory_dc.h" />
@@ -410,6 +412,14 @@
   </ImportGroup>
   <Target Name="VerifyOfficial7Zip" BeforeTargets="PrepareForBuild">
     <Exec Command="powershell -NoProfile -ExecutionPolicy Bypass -File &quot;$(MSBuildProjectDirectory)\scripts\check-7zip.ps1&quot;" />
+  </Target>
+  <!-- languages\ holds the only copy of the language files; the application reads them
+       from a Languages folder next to it -->
+  <Target Name="CopyLanguages" AfterTargets="Build">
+    <ItemGroup>
+      <LanguageFile Include="$(MSBuildProjectDirectory)\languages\*.language" />
+    </ItemGroup>
+    <Copy SourceFiles="@(LanguageFile)" DestinationFolder="$(OutDir)Languages" SkipUnchangedFiles="true" />
   </Target>
   <Target Name="CopyOfficial7Zip" AfterTargets="Build">
     <Copy SourceFiles="$(MSBuildProjectDirectory)\7zip\runtime\x64\7z.dll" DestinationFolder="$(OutDir)" />

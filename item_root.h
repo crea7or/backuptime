@@ -29,6 +29,45 @@ public:
   {
     return error;
   }
+
+  // What one enumeration found and left out, for the log
+  struct ScanStatistics
+  {
+    DWORD64 files = 0;
+    DWORD64 folders = 0;
+    DWORD64 bytes = 0;
+    DWORD64 filtered = 0;      // left out by the folder's filters
+    DWORD64 gitIgnored = 0;    // left out by .gitignore rules
+    DWORD64 links = 0;         // folder links (junctions, symlinks) not followed
+    DWORD64 unreadable = 0;    // folders that could not be listed
+    std::vector<CString> unreadableExamples;  // the first few, with the reason
+  };
+
+  // the folder as the user selected it
+  CString GetSourcePath()
+  {
+    return mp_ceOwnerFolder != NULL ? CString( mp_ceOwnerFolder->GetAlias()) : CString();
+  }
+
+  const ScanStatistics& GetStatistics() const
+  {
+    return statistics;
+  }
+
+  // used by the folders while they enumerate
+  void CountFile( DWORD64 size )
+  {
+    ++statistics.files;
+    statistics.bytes += size;
+  }
+  void CountFolder()
+  {
+    ++statistics.folders;
+  }
+  void CountFiltered( LPCWSTR path );
+  void CountGitIgnored( LPCWSTR path );
+  void CountLink( LPCWSTR path );
+  void CountUnreadable( LPCWSTR path, DWORD error );
   virtual BOOL CreateLocaly( LPCWSTR lp_strFolderName );
   virtual BOOL ActionZip( const LP7ZIP lp_ce7ZipFile, LPACTION7ZIP lp_ceAction );
   virtual BOOL ActionCopy( ItemRoot* itemRootPtr, LPACTIONCOPY lp_ceAction );
@@ -59,6 +98,7 @@ protected:
   bool useGitIgnore = false;
   std::wstring gitIgnoreRoot;
   CString error;
+  ScanStatistics statistics;
 };
 
 typedef ItemRoot* LPITEMROOT;

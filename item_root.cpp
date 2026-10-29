@@ -2,6 +2,7 @@
 #include "stdafx.h"
 #include "checked_conversion.h"
 #include "item_root.h"
+#include "logging.h"
 #include "item_folder.h"
 #include "item_file.h"
 
@@ -20,6 +21,35 @@ ItemRoot::ItemRoot( LPFOLDER lp_ceOwnerFolder ) : ItemFolder( NULL )
 ItemRoot::~ItemRoot()
 {}
 
+void ItemRoot::CountFiltered( LPCWSTR path )
+{
+  ++statistics.filtered;
+  Logging::Detail( L"Left out by filters: %s", path );
+}
+
+void ItemRoot::CountGitIgnored( LPCWSTR path )
+{
+  ++statistics.gitIgnored;
+  Logging::Detail( L"Left out by .gitignore: %s", path );
+}
+
+void ItemRoot::CountLink( LPCWSTR path )
+{
+  ++statistics.links;
+  Logging::Detail( L"Folder link not followed: %s", path );
+}
+
+void ItemRoot::CountUnreadable( LPCWSTR path, DWORD code )
+{
+  ++statistics.unreadable;
+  if ( statistics.unreadableExamples.size() < 10 )
+  {
+    CString folder( path );
+    folder.TrimRight( L'\\' );
+    statistics.unreadableExamples.push_back( folder + L": " + Logging::WindowsError( code ));
+  }
+}
+
 bool ItemRoot::PrepareGitIgnore( LPCWSTR directory )
 {
   std::wstring relative, reason;
@@ -27,12 +57,22 @@ bool ItemRoot::PrepareGitIgnore( LPCWSTR directory )
   {
     return error.IsEmpty() != FALSE;
   }
-  if ( GitIgnore::RelativePath( gitIgnoreRoot, directory, &relative ) && gitIgnore.LoadDirectory( gitIgnoreRoot, relative, &reason ))
+  if ( !GitIgnore::RelativePath( gitIgnoreRoot, directory, &relative ))
   {
-    return true;
+    error.Format( L"the folder %s is not inside the source folder %s", directory, gitIgnoreRoot.c_str());
+    return false;
   }
-  error = reason.empty() ? CString( directory ) : CString( reason.c_str());
-  return false;
+  const size_t before = gitIgnore.GetRuleCount();
+  if ( !gitIgnore.LoadDirectory( gitIgnoreRoot, relative, &reason ))
+  {
+    error = reason.c_str();
+    return false;
+  }
+  if ( gitIgnore.GetRuleCount() != before )
+  {
+    Logging::Detail( L"Using %Iu .gitignore rules from %s", gitIgnore.GetRuleCount() - before, directory );
+  }
+  return true;
 }
 
 bool ItemRoot::IsGitIgnored( LPCWSTR path, bool directory ) const
@@ -47,6 +87,7 @@ void ItemRoot::SetUp( LPFOLDER lp_ceFolder, BOOL l_boolEnumerate, bool l_boolUse
   mp_ceOwnerFolder = lp_ceFolder;
   gitIgnore = GitIgnore();
   error.Empty();
+  statistics = ScanStatistics();
   useGitIgnore = l_boolUseGitIgnore && lp_ceFolder != NULL && lp_ceFolder->GetFilters()->GetRespectGitIgnore();
   if ( useGitIgnore )
   {

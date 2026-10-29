@@ -5,6 +5,7 @@
 #include <atomic>
 
 #include "job.h"
+#include "logging.h"
 #include "schedules_container.h"
 
 struct ScheduleRunner::RunningJob
@@ -61,6 +62,9 @@ int ScheduleRunner::HandleEvent( const EVENT_DATA& eventData )
     }
     if ( schedulePtr->Activate( schedulePtr->GetEventResult()))
     {
+      Logging::Info( L"Schedule: '%s' - started by event '%s'%s%s.", schedulePtr->GetAlias(), schedulePtr->GetEventResult().eventName.c_str(),
+                     schedulePtr->GetEventResult().eventData.empty() ? L"" : L", ",
+                     schedulePtr->GetEventResult().eventData.c_str());
       Start( schedulePtr, schedulePtr->GetEventResult());
       ++started;
     }
@@ -73,6 +77,7 @@ int ScheduleRunner::HandleEvent( const EVENT_DATA& eventData )
   // the started jobs hold their own copies, so the schedules can go right away
   for ( Schedule* schedulePtr : finishedOnes )
   {
+    Logging::Info( L"Schedule: '%s' - deleted after its event, as set.", schedulePtr->GetAlias());
     if ( host != NULL )
     {
       host->OnScheduleRemoving( schedulePtr );

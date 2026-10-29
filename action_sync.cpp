@@ -12,6 +12,7 @@
 
 #include "action_sync_dialog.h"
 #include "gitignore.h"
+#include "logging.h"
 
 namespace {
 class FileHandle {
@@ -300,6 +301,24 @@ bool ContainsExcluded(const std::wstring& directory, const Paths& exclusions) {
   return found != exclusions.end() && Within(*found, directory);
 }
 
+// Logs why sync stops and returns false. The Windows error is taken at the call, before
+// anything else can change it; pass 0 when the reason is not a Windows error.
+bool Fail(LPCWSTR what, const std::wstring& path, DWORD code = GetLastError()) {
+  if (code != 0) {
+    Logging::Error(L"Sync stopped: %s: %s. %s", what, path.c_str(), Logging::WindowsError(code).GetString());
+  } else {
+    Logging::Error(L"Sync stopped: %s: %s", what, path.c_str());
+  }
+  return false;
+}
+
+struct SyncCounts {
+  DWORD64 copied = 0;
+  DWORD64 unchanged = 0;
+  DWORD64 deleted = 0;
+  DWORD64 failed = 0;
+};
+
 // ignores: .gitignore rules of the source tree, or null. load_rules reads the rules of
 // each folder while scanning (the source); the target is checked with the same rules,
 // so ignored target items are neither replaced nor deleted.
@@ -316,12 +335,17 @@ bool Scan(const std::wstring& root,
     pending.pop_back();
     const std::wstring path = relative.empty() ? root : Join(root, relative);
     if (!guards->LockDirectory(path.c_str())) {
-      return false;
+      return Fail(L"the folder cannot be locked against changes (in use, or a link)", path);
     }
     std::wstring error;
-    if (ignores && load_rules && !ignores->LoadDirectory(root, relative, &error)) {
-      Core()->GetMessages()->AddMessage((L".gitignore: " + error).c_str(), MICON_ERROR);
-      return false;
+    if (ignores && load_rules) {
+      const size_t before = ignores->GetRuleCount();
+      if (!ignores->LoadDirectory(root, relative, &error)) {
+        return Fail(L"the .gitignore rules cannot be read", error, 0);
+      }
+      if (ignores->GetRuleCount() != before) {
+        Logging::Detail(L"Using %Iu .gitignore rules from %s", ignores->GetRuleCount() - before, path.c_str());
+      }
     }
     WIN32_FIND_DATA data = {};
     const HANDLE find = FindFirstFile(Join(path, L"*").c_str(), &data);
@@ -329,7 +353,7 @@ bool Scan(const std::wstring& root,
       if (GetLastError() == ERROR_FILE_NOT_FOUND) {
         continue;
       }
-      return false;
+      return Fail(L"the folder cannot be listed; exclude it with a filter if it is not needed", path);
     }
 
     struct FindCloser {
@@ -345,12 +369,12 @@ bool Scan(const std::wstring& root,
         continue;
       }
       const std::wstring name(data.cFileName);
-      if (name.back() == L'.' || name.back() == L' ') {
-        return false;
-      }
       const std::wstring key = relative.empty() ? name : Join(relative, name);
+      if (name.back() == L'.' || name.back() == L' ') {
+        return Fail(L"names ending with a dot or a space are not supported", Join(root, key), 0);
+      }
       if (Join(root, key).size() >= MAX_PATH) {
-        return false;
+        return Fail(L"the path is longer than 259 characters", Join(root, key), 0);
       }
       const bool directory = (data.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) != 0;
       const bool match = (!directory || settings->GetFilters()->GetFlags()->GetFlag(enFILTERS_FOLDERS))
@@ -359,23 +383,24 @@ bool Scan(const std::wstring& root,
       // folders are not entered when ignored, so only the entry itself needs checking
       const bool ignored = ignores && ignores->IsIgnoredEntry(key, directory);
       if (ignored || !match || (directory && !settings->GetSubFolders())) {
+        Logging::Detail(ignored ? L"Left out by .gitignore: %s" : L"Left out by filters: %s", Join(root, key).c_str());
         exclusions->insert(key);
         continue;
       }
       // Never follow a managed link, including file links and mount points. An
       // excluded link stays outside the mirror scope with its target untouched.
       if (data.dwFileAttributes & FILE_ATTRIBUTE_REPARSE_POINT) {
-        return false;
+        return Fail(L"links, junctions and mount points are not synchronized; exclude them with a filter", Join(root, key), 0);
       }
       if (!tree->emplace(key, Node{data}).second) {
-        return false;
+        return Fail(L"two entries have the same name", Join(root, key), 0);
       }
       if (directory) {
         pending.push_back(key);
       }
     } while (FindNextFile(find, &data));
     if (GetLastError() != ERROR_NO_MORE_FILES) {
-      return false;
+      return Fail(L"the folder cannot be listed completely", path);
     }
   }
   return true;
@@ -444,12 +469,22 @@ bool RenameGuarded(LPCWSTR temporary, const std::wstring& target, DirectoryGuard
   return renamed && relocked;
 }
 
-bool CopyRegular(const std::wstring& source, const std::wstring& target, BOOL only_changed, BOOL read_only, DirectoryGuards* guards) {
+// Leaves the reason of a failure in GetLastError; *copied tells a copy from an unchanged file.
+bool CopyRegular(const std::wstring& source,
+                 const std::wstring& target,
+                 BOOL only_changed,
+                 BOOL read_only,
+                 DirectoryGuards* guards,
+                 bool* copied) {
+  *copied = false;
   FileHandle input(
       CreateFile(source.c_str(), GENERIC_READ, FILE_SHARE_READ, nullptr, OPEN_EXISTING, FILE_FLAG_OPEN_REPARSE_POINT, nullptr));
   BY_HANDLE_FILE_INFORMATION info = {};
-  if (!GetFileInformationByHandle(input.get(), &info) ||
-      (info.dwFileAttributes & (FILE_ATTRIBUTE_DIRECTORY | FILE_ATTRIBUTE_REPARSE_POINT))) {
+  if (!GetFileInformationByHandle(input.get(), &info)) {
+    return false;
+  }
+  if (info.dwFileAttributes & (FILE_ATTRIBUTE_DIRECTORY | FILE_ATTRIBUTE_REPARSE_POINT)) {
+    SetLastError(ERROR_CANT_ACCESS_FILE);
     return false;
   }
   WIN32_FILE_ATTRIBUTE_DATA existing = {};
@@ -464,6 +499,7 @@ bool CopyRegular(const std::wstring& source, const std::wstring& target, BOOL on
   if (!GetTempFileName(target.substr(0, slash + 1).c_str(), L"bts", 0, temporary)) {
     return false;
   }
+  DWORD failure = 0;
   bool success = CopyFileEx(source.c_str(), temporary, nullptr, nullptr, nullptr, COPY_FILE_ALLOW_DECRYPTED_DESTINATION) != FALSE;
   const DWORD attributes = GetFileAttributes(temporary);
   if (success) {
@@ -474,11 +510,20 @@ bool CopyRegular(const std::wstring& source, const std::wstring& target, BOOL on
     }
     success = success && SetFileAttributes(temporary, attributes);
   }
+  if (!success && failure == 0) {
+    failure = GetLastError();
+  }
   DWORD original = INVALID_FILE_ATTRIBUTES;
   if (success) {
     success = AllowReadOnly(target, read_only, &original);
-    if (success) {
+    if (!success) {
+      // a read-only target needs "Replace/delete read-only target files"
+      failure = GetLastError() ? GetLastError() : ERROR_ACCESS_DENIED;
+    } else {
       success = RenameGuarded(temporary, target, guards);
+      if (!success) {
+        failure = GetLastError();
+      }
     }
     if (!success && original != INVALID_FILE_ATTRIBUTES) {
       SetFileAttributes(target.c_str(), original);
@@ -487,18 +532,30 @@ bool CopyRegular(const std::wstring& source, const std::wstring& target, BOOL on
   if (!success) {
     SetFileAttributes(temporary, FILE_ATTRIBUTE_NORMAL);
     DeleteFile(temporary);
+    SetLastError(failure);
   }
+  *copied = success;
   return success;
 }
 
-bool Synchronize(ActionSync* action, FilesFolder* settings, const std::wstring& source, const std::wstring& target) {
+bool Synchronize(ActionSync* action, FilesFolder* settings, const std::wstring& source, const std::wstring& target, SyncCounts* counts) {
   DirectoryGuards source_guards, target_guards;
   const DWORD attributes = GetFileAttributes(source.c_str());
   std::wstring source_name, target_name;
-  if (attributes == INVALID_FILE_ATTRIBUTES || !(attributes & FILE_ATTRIBUTE_DIRECTORY) ||
-      !ResolveGuarded(source, &source_guards, &source_name) || !ResolveGuarded(target, &target_guards, &target_name) ||
-      Within(source_name, target_name) || Within(target_name, source_name)) {
-    return false;
+  if (attributes == INVALID_FILE_ATTRIBUTES) {
+    return Fail(L"the source folder cannot be found", source);
+  }
+  if (!(attributes & FILE_ATTRIBUTE_DIRECTORY)) {
+    return Fail(L"the source is not a folder", source, 0);
+  }
+  if (!ResolveGuarded(source, &source_guards, &source_name)) {
+    return Fail(L"the source folder cannot be resolved or locked", source);
+  }
+  if (!ResolveGuarded(target, &target_guards, &target_name)) {
+    return Fail(L"the target folder or its nearest existing parent cannot be resolved or locked", target);
+  }
+  if (Within(source_name, target_name) || Within(target_name, source_name)) {
+    return Fail(L"source and target overlap (one is inside the other)", source + L" / " + target, 0);
   }
   Tree sources, targets;
   Paths excluded_sources, excluded_targets;
@@ -513,35 +570,55 @@ bool Synchronize(ActionSync* action, FilesFolder* settings, const std::wstring& 
       return false;
     }
   } else if (GetLastError() != ERROR_FILE_NOT_FOUND && GetLastError() != ERROR_PATH_NOT_FOUND) {
-    return false;
+    return Fail(L"the target folder cannot be read", target);
   }
   for (const auto& node : sources) {
     const auto existing = targets.find(node.first);
-    if (Protected(node.first, excluded_targets) || (existing != targets.end() && existing->second.directory() != node.second.directory())) {
-      return false;
+    if (Protected(node.first, excluded_targets)) {
+      return Fail(L"a source entry is excluded in the target by filters or .gitignore", Join(target, node.first), 0);
+    }
+    if (existing != targets.end() && existing->second.directory() != node.second.directory()) {
+      return Fail(L"a file in one folder is a folder in the other", Join(target, node.first), 0);
     }
   }
   if (!EnsureDirectory(target, &target_guards)) {
-    return false;
+    return Fail(L"the target folder cannot be created", target);
   }
   bool success = true;
   for (const auto& node : sources) {
     const std::wstring destination = Join(target, node.first);
     if (node.second.directory()) {
       if (!EnsureDirectory(destination, &target_guards)) {
-        return false;
+        return Fail(L"a target folder cannot be created", destination);
       }
-    } else if (!CopyRegular(Join(source, node.first),
-                            destination,
-                            action->GetOptionOnlyNewAndModified(),
-                            action->GetReplaceReadOnly(),
-                            &target_guards)) {
+      continue;
+    }
+    bool copied = false;
+    if (!CopyRegular(Join(source, node.first),
+                     destination,
+                     action->GetOptionOnlyNewAndModified(),
+                     action->GetReplaceReadOnly(),
+                     &target_guards,
+                     &copied)) {
+      const DWORD code = GetLastError();
+      Logging::Error(L"Sync: cannot copy %s to %s. %s", Join(source, node.first).c_str(), destination.c_str(), Logging::WindowsError(code).GetString());
+      ++counts->failed;
       success = false;
+    } else if (copied) {
+      Logging::Detail(L"Copied: %s", destination.c_str());
+      ++counts->copied;
+    } else {
+      Logging::Detail(L"Unchanged: %s", destination.c_str());
+      ++counts->unchanged;
     }
   }
   // Incomplete copies must not cause destructive pruning of the old target.
-  if (!success || !action->GetDeleteExtra()) {
-    return success;
+  if (!success) {
+    Logging::Warning(L"Sync: items only in the target were not deleted because some files could not be copied.");
+    return false;
+  }
+  if (!action->GetDeleteExtra()) {
+    return true;
   }
   for (auto node = targets.rbegin(); node != targets.rend(); ++node) {
     if (sources.count(node->first) || Protected(node->first, excluded_sources)) {
@@ -554,15 +631,26 @@ bool Synchronize(ActionSync* action, FilesFolder* settings, const std::wstring& 
     if (node->second.directory()) {
       target_guards.UnlockDirectory(path.c_str());
       if (!RemoveDirectory(path.c_str())) {
+        Logging::Error(L"Sync: cannot delete folder %s. %s", path.c_str(), Logging::LastWindowsError().GetString());
+        ++counts->failed;
         success = false;
+      } else {
+        Logging::Detail(L"Deleted: %s", path.c_str());
+        ++counts->deleted;
       }
     } else {
       DWORD original = INVALID_FILE_ATTRIBUTES;
       if (!AllowReadOnly(path, action->GetReplaceReadOnly(), &original) || !DeleteFile(path.c_str())) {
+        const DWORD code = GetLastError() ? GetLastError() : ERROR_ACCESS_DENIED;
         if (original != INVALID_FILE_ATTRIBUTES) {
           SetFileAttributes(path.c_str(), original);
         }
+        Logging::Error(L"Sync: cannot delete %s. %s", path.c_str(), Logging::WindowsError(code).GetString());
+        ++counts->failed;
         success = false;
+      } else {
+        Logging::Detail(L"Deleted: %s", path.c_str());
+        ++counts->deleted;
       }
     }
   }
@@ -622,11 +710,23 @@ BOOL ActionSync::StartAction(const Job*) {
   GetSystemTimeAsFileTime(&started);
   std::wstring source, target;
   bool success = false;
-  if (HasSingleFolderPair()) {
+  SyncCounts counts;
+  if (!HasSingleFolderPair()) {
+    Logging::Error(L"Sync needs exactly one source and one target folder.");
+  } else {
     FilesFolder* settings = dynamic_cast<FilesFolder*>(GetSourceFolders()->GetEntry(0));
     FilesFolder* destination = dynamic_cast<FilesFolder*>(GetDestinationFolders()->GetEntry(0));
-    if (settings && destination && OrdinaryPath(settings->GetAlias(), &source) && OrdinaryPath(destination->GetAlias(), &target)) {
-      success = Synchronize(this, settings, source, target);
+    if (!settings || !destination || !OrdinaryPath(settings->GetAlias(), &source)) {
+      Logging::Error(L"Sync: the source must be a full local or network path: %s", settings ? settings->GetAlias() : L"");
+    } else if (!OrdinaryPath(destination->GetAlias(), &target)) {
+      Logging::Error(L"Sync: the target must be a full local or network path: %s", destination->GetAlias());
+    } else {
+      Logging::Info(L"Sync %s to %s. Only changed files: %s, delete items only in target: %s, replace read-only: %s, .gitignore: %s.",
+                    source.c_str(), target.c_str(), Logging::YesNo(GetOptionOnlyNewAndModified()), Logging::YesNo(GetDeleteExtra()),
+                    Logging::YesNo(GetReplaceReadOnly()), Logging::YesNo(settings->GetFilters()->GetRespectGitIgnore()));
+      success = Synchronize(this, settings, source, target, &counts);
+      Logging::Info(L"Sync %s: %I64u copied, %I64u unchanged, %I64u deleted, %I64u failed.", target.c_str(), counts.copied, counts.unchanged,
+                    counts.deleted, counts.failed);
     }
   }
   CString format, message;

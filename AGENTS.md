@@ -50,6 +50,26 @@ applies the source rules to both trees so ignored target items are kept.
 - The matcher must stay linear (tokens x name length) without shared budgets; add a
   test with large rule sets when changing it.
 
+## Build output and language files
+
+The build is x64 only and lands in `x64\Debug` and `x64\Release` (`BackUp.exe`,
+`backup_tests.exe`, `7z.dll`, `Languages\`, `licenses\`). Edit language files only in
+`languages\`; both projects copy them into `x64\<Configuration>\Languages` after building.
+They are UTF-16 LE with a BOM and CRLF line ends.
+
+## Logging
+
+Use `Logging` (`logging.h`) for diagnostics; it is thread safe and writes to the log
+(Messages tab, `messages.json`).
+
+- Every action logs what it is about to do (folders, options), a summary when it ends,
+  and every failure with the path and `Logging::WindowsError` reason. Read
+  `GetLastError()` right after the failing call, before cleanup calls replace it.
+- Never stop or fail without a log line saying why.
+- Per file and per rule lines go through `Logging::Detail`; they appear only with
+  "Include successful operations in log".
+- New diagnostic texts are English; user-facing texts stay in the language files.
+
 ## Tests
 
 Tests use GoogleTest and live in `tests/` (`backup_tests.vcxproj`, part of

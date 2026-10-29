@@ -1,6 +1,7 @@
 // Document modified at : Friday, March 19, 2010 2:19:13 AM , by user : Pavel Sokolov , from computer : CREA7OR
 #include "stdafx.h"
 #include "items_container.h"
+#include "logging.h"
 #include "7zip/seven_zip_archive.h"
 
 #ifdef _DEBUG
@@ -76,11 +77,31 @@ BOOL ItemsContainer::ReportErrors()
   BOOL result = TRUE;
   for ( int index = 0; index < GetSize(); ++index )
   {
-    CString error( GetAt( index )->GetError());
+    LPITEMROOT root = GetAt( index );
+    const CString path = root->GetSourcePath();
+    CString error( root->GetError());
     if ( !error.IsEmpty())
     {
-      Core()->GetMessages()->AddMessage( L".gitignore: " + error, MICON_ERROR );
+      Logging::Error( L"Source %s was not used: its .gitignore rules could not be read. %s", path.GetString(), error.GetString());
       result = FALSE;
+      continue;
+    }
+    const ItemRoot::ScanStatistics& found = root->GetStatistics();
+    CString size;
+    CEHelper::MakeBytesSizeString( &size, found.bytes );
+    Logging::Info( L"Source %s: %I64u files in %I64u folders, %s. Left out: %I64u by filters, %I64u by .gitignore, %I64u folder links.",
+                   path.GetString(), found.files, found.folders, size.GetString(), found.filtered, found.gitIgnored, found.links );
+    if ( found.unreadable > 0 )
+    {
+      Logging::Warning( L"Source %s: %I64u folders could not be read and were skipped.", path.GetString(), found.unreadable );
+      for ( const CString& example : found.unreadableExamples )
+      {
+        Logging::Warning( L"  Not readable: %s", example.GetString());
+      }
+      if ( found.unreadable > found.unreadableExamples.size())
+      {
+        Logging::Warning( L"  ... and %I64u more", found.unreadable - found.unreadableExamples.size());
+      }
     }
   }
   return result;

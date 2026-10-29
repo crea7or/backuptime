@@ -50,7 +50,7 @@ BOOL CESettingsSystem::LoadSettings()
   {
     entriesInLog = 1048900;
   }
-  beepOnErrors = AfxGetApp()->GetProfileInt( m_csSection, _T( "beepOnErrors" ), TRUE );
+  beepOnErrors = AfxGetApp()->GetProfileInt( m_csSection, _T( "beepOnErrors" ), FALSE );
   beepOnSpeaker = AfxGetApp()->GetProfileInt( m_csSection, _T( "beepOnSpeaker" ), FALSE );
   m_csUpdateSavePath = AfxGetApp()->GetProfileString( m_csSection, _T( "m_csUpdateSavePath" ), _T( "" ));
   m_dwordCheckedTime = AfxGetApp()->GetProfileInt( m_csSection, _T( "m_dwordCheckedTime" ), 0 );

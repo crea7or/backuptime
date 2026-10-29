@@ -1,5 +1,6 @@
 // Document modified at : Wednesday, February 07, 2007 01:11:36 PM , by user : Pavel Sokolov , from computer : CREA7OR
 #include "stdafx.h"
+#include "logging.h"
 #include "action_delete.h"
 #include "action_delete_dialog.h"
 #include "items_container.h"
@@ -53,8 +54,12 @@ LPENTRY ActionDelete::GetNewCopy()
 BOOL ActionDelete::StartAction( const Job* )
 {
   BOOL result = TRUE;
+  Logging::Info( L"Delete started. Delete folders: %s, delete read-only files: %s.", Logging::YesNo( m_boolDeleteFolders ),
+                 Logging::YesNo( m_boolDeleteReadOnly ));
+  GetSourceFolders()->LogFolders( L"Delete in" );
   ItemsContainer l_ceItemsContainerSrc;
   l_ceItemsContainerSrc.AddFoldersContainer( GetSourceFolders());
+  l_ceItemsContainerSrc.ReportErrors();
   LPITEMROOT itemRootPtr;
   int l_intCount = l_ceItemsContainerSrc.GetSize();
   for ( int cnt = 0; cnt < l_intCount; cnt++ )

@@ -1,6 +1,7 @@
 // Document modified at : Sunday, December 01, 2002 03:28:02 AM , by user : Pavel Sokolov , from computer : CREA7OR
 #include "stdafx.h"
 #include "folders_container.h"
+#include "logging.h"
 #include "folder_dialog.h"
 #include "folder_custom.h"
 #include "folder_dynamic.h"
@@ -169,5 +170,24 @@ void FoldersContainer::ContextMenu( const LPELISTCTRL listCtrlPtr, CWnd* mfcWndP
           break;
       }
     }
+  }
+}
+
+void FoldersContainer::LogFolders( LPCWSTR role )
+{
+  if ( GetEntriesCount() == 0 )
+  {
+    Logging::Warning( L"%s: no folders selected.", role );
+  }
+  for ( int index = 0; index < GetEntriesCount(); ++index )
+  {
+    LPFOLDER folder = dynamic_cast< LPFOLDER >( GetEntry( index ));
+    if ( folder == NULL )
+    {
+      continue;
+    }
+    Logging::Info( L"%s: %s (subfolders: %s, only the content: %s, filters: %d, .gitignore: %s)", role, folder->GetAlias(),
+                   Logging::YesNo( folder->GetSubFolders()), Logging::YesNo( folder->GetContent()), folder->GetFilters()->GetEntriesCount(),
+                   Logging::YesNo( folder->GetFilters()->GetRespectGitIgnore()));
   }
 }

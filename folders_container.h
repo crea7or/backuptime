@@ -22,6 +22,9 @@ public:
   // passed on to the folders, see FilesFolder::IsGitIgnoreAvailable
   void SetGitIgnoreAvailable( bool available );
 
+  // Logs one line per folder with its options, e.g. before an action runs
+  void LogFolders( LPCWSTR role );
+
 private:
 
   bool gitIgnoreAvailable = true;

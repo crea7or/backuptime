@@ -1,6 +1,7 @@
 // Document modified at : Thursday, November 07, 2013 9:48:44 PM , by user : Pavel Sokolov , from computer: XPDEVELOPMENT
 // CEItemFile.cpp: implementation of the CEItemFile class.
 #include "stdafx.h"
+#include "logging.h"
 #include "item_file.h"
 #include "item_root.h"
 
@@ -59,6 +60,10 @@ BOOL ItemFile::ActionCopy(ItemRoot* itemRootPtr, LPACTIONCOPY lp_ceAction)
       // file is not so new
       // maybe a full backup?
       copy_file = lp_ceAction->DoFullBackup();
+      if (!copy_file)
+      {
+        Logging::Detail(L"Not changed since the last backup: %s", l_csFromFile.GetString());
+      }
     }
   }
 
@@ -96,13 +101,17 @@ BOOL ItemFile::ActionCopy(ItemRoot* itemRootPtr, LPACTIONCOPY lp_ceAction)
         }
         else
         {
+          Logging::Detail(L"Unchanged, not copied: %s", l_csFromFile.GetString());
           copy_file = FALSE;
         }
       }
     }
     else
     {
-      CEFileError l_ceError(l_csFromFile.GetString());
+      // the source disappeared or cannot be read: not copied, so not a success
+      Logging::Error(L"Cannot read %s. %s", l_csFromFile.GetString(), Logging::LastWindowsError().GetString());
+      lp_ceAction->CountFileNotCopied();
+      result = FALSE;
       copy_file = FALSE;
     }
   }
@@ -151,6 +160,8 @@ BOOL ItemFile::ActionCopy(ItemRoot* itemRootPtr, LPACTIONCOPY lp_ceAction)
           result = CEFile::ApiCopy(l_csFromFile, l_csToFile);
         }
 
+        // the reason is read before cleanup calls can replace it
+        const DWORD copyError = result ? 0 : GetLastError();
         if (result)
         {
           // Stats
@@ -177,8 +188,16 @@ BOOL ItemFile::ActionCopy(ItemRoot* itemRootPtr, LPACTIONCOPY lp_ceAction)
           {
             CEFile::SetFileAttributes(l_csToFile.GetString(), l_dwordToAttrBackUp);
           }
-          CEFileError l_ceError(l_csFromFile);
+          Logging::Error(L"Cannot copy %s to %s. %s", l_csFromFile.GetString(), l_csToFile.GetString(), Logging::WindowsError(copyError).GetString());
+          copy_file = FALSE;  // reported here with its reason
         }
+      }
+      else
+      {
+        // the folder creation reported its error; the file was not copied
+        lp_ceAction->CountFileNotCopied();
+        result = FALSE;
+        copy_file = FALSE;
       }
     }
   }

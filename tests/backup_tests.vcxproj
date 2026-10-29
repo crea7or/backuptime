@@ -99,7 +99,7 @@
   <!-- The tests need the archive engine and the language files next to the executable -->
   <Target Name="CopyTestRuntime" AfterTargets="Build">
     <ItemGroup>
-      <TestLanguage Include="$(RepositoryRoot)Release\Languages\*.language" />
+      <TestLanguage Include="$(RepositoryRoot)languages\*.language" />
     </ItemGroup>
     <Copy SourceFiles="$(RepositoryRoot)7zip\runtime\x64\7z.dll" DestinationFolder="$(OutDir)" SkipUnchangedFiles="true" />
     <Copy SourceFiles="@(TestLanguage)" DestinationFolder="$(OutDir)Languages" SkipUnchangedFiles="true" />

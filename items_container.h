@@ -15,7 +15,8 @@ public:
   DWORD64 GetMostHighSize();
   void AddFolder( LPFOLDER, BOOL l_boolEnum = TRUE, bool useGitIgnore = false );
   void AddFoldersContainer( LPFOLDERSCONTAINER containerPtr, BOOL l_boolEnum = TRUE, bool useGitIgnore = false );
-  // Logs every folder that could not be enumerated; FALSE when there was one
+  // Logs what each folder enumeration found, left out and could not read; FALSE when
+  // a folder could not be used at all (its .gitignore rules could not be read)
   BOOL ReportErrors();
 
   LPITEMROOT GetAt( const int l_intIndex )

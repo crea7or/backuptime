@@ -1,6 +1,7 @@
 #include "stdafx.h"
 
 #include "gitignore.h"
+#include "logging.h"
 
 #include <algorithm>
 
@@ -391,7 +392,7 @@ bool GitIgnore::LoadDirectory( const std::wstring& root, const std::wstring& dir
   {
     if ( error != NULL )
     {
-      *error = path + L": cannot be opened";
+      *error = path + L" cannot be opened: " + Logging::LastWindowsError().GetString();
     }
     return false;
   }
@@ -409,7 +410,7 @@ bool GitIgnore::LoadDirectory( const std::wstring& root, const std::wstring& dir
   {
     if ( error != NULL )
     {
-      *error = path + L": cannot be read or is larger than 1 MB";
+      *error = path + L" cannot be read or is larger than 1 MB";
     }
     return false;
   }
@@ -417,7 +418,7 @@ bool GitIgnore::LoadDirectory( const std::wstring& root, const std::wstring& dir
   {
     if ( error != NULL )
     {
-      *error = path + L": is not UTF-8 text or the rules are too large";
+      *error = path + L" is not UTF-8 text, contains a NUL character or the rules exceed 8 MB";
     }
     return false;
   }
@@ -559,11 +560,17 @@ bool GitIgnore::IsIgnored( const std::wstring& relativePath, bool directory ) co
 
 bool GitIgnore::RelativePath( const std::wstring& root, const std::wstring& path, std::wstring* relative )
 {
+  // Both sides without trailing separators: a drive root arrives as "E:\" from one
+  // caller and "E:" or "E:\\" from another, and must still equal itself.
   std::wstring prefix = Fold( Slashes( root ));
-  const std::wstring folded = Fold( Slashes( path ));
+  std::wstring folded = Fold( Slashes( path ));
   while ( prefix.size() > 1 && prefix.back() == L'/' )
   {
     prefix.pop_back();
+  }
+  while ( folded.size() > 1 && folded.back() == L'/' )
+  {
+    folded.pop_back();
   }
   if ( prefix.empty())
   {

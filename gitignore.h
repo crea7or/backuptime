@@ -34,6 +34,11 @@ public:
     return rules.empty();
   }
 
+  size_t GetRuleCount() const
+  {
+    return rules.size();
+  }
+
   // `path` relative to `root`; FALSE when it is not inside it. Ignores case.
   static bool RelativePath( const std::wstring& root, const std::wstring& path, std::wstring* relative );
 

@@ -305,36 +305,22 @@ void CEHelper::MakeBytesSizeString( CString* lp_csString, DWORD64 l_dword64 )
 
 void CEHelper::MakeTimeSizeString( CString* lp_csString, DWORD l_dwordTime )
 {
-  lp_csString->Empty();
-  DWORD l_dwordSec = l_dwordTime / 1000;
-  DWORD l_dwordVal;
-  CString l_csValue, l_csTmp;
-  if ( l_dwordSec > 3600 )
+  // milliseconds as [h:]mm:ss.hh or s.hh, e.g. 0.10, 59.99, 1:05.42, 2:00:07.00
+  const DWORD hours = l_dwordTime / 3600000;
+  const DWORD minutes = ( l_dwordTime / 60000 ) % 60;
+  const DWORD seconds = ( l_dwordTime / 1000 ) % 60;
+  const DWORD hundredths = ( l_dwordTime % 1000 ) / 10;
+  if ( hours > 0 )
   {
-    l_dwordVal = l_dwordSec / 3600;
-    l_dwordSec = l_dwordSec - ( l_dwordVal * 3600 );
-    l_csValue.Format( _T( "%d:" ), l_dwordVal );
-    *lp_csString += l_csValue;
+    lp_csString->Format( _T( "%u:%02u:%02u.%02u" ), hours, minutes, seconds, hundredths );
   }
-
-  if (( l_dwordSec > 60 ) || ( l_csValue.IsEmpty() == FALSE ))
+  else if ( minutes > 0 )
   {
-    l_dwordVal = l_dwordSec / 60;
-    l_dwordSec = l_dwordSec - ( l_dwordVal * 60 );
-    l_csValue.Format( _T( "%d:" ), l_dwordVal );
-    *lp_csString += l_csValue;
+    lp_csString->Format( _T( "%u:%02u.%02u" ), minutes, seconds, hundredths );
   }
-
-  l_csValue.Format( _T( "%d" ), l_dwordSec );
-  *lp_csString += l_csValue;
-  float l_fl = float( l_dwordTime - (( l_dwordTime / 1000 ) * 1000 ));
-  l_csValue.Format( _T( ".%f" ), l_fl );
-
-  if ( l_csValue.GetLength() > 3 )
+  else
   {
-    l_csTmp = l_csValue.Left( 3 );
-    l_csValue = l_csTmp;
-    *lp_csString += l_csValue;
+    lp_csString->Format( _T( "%u.%02u" ), seconds, hundredths );
   }
 }
 
