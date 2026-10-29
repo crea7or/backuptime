@@ -2,6 +2,7 @@
 #include "stdafx.h"
 #include "action_show_message.h"
 #include "action_show_message_dialog.h"
+#include "job.h"
 
 #ifdef _DEBUG
 #undef THIS_FILE
@@ -22,14 +23,11 @@ LPENTRY ActionShowMessage::GetNewCopy()
   return entryPtr;
 }
 
-BOOL ActionShowMessage::StartAction( const Job* )
+BOOL ActionShowMessage::StartAction( const Job* jobPtr )
 {
-  BOOL result = FALSE;
-  CWnd* mfcWndPtr = AfxGetMainWnd();
-  PostMessage( mfcWndPtr->m_hWnd, MSG_SHOWWINDOW, 0, 0 );
-  AfxMessageBox( info );
-  result = TRUE;
-  return result;
+  // the host decides how to reach the user; a service has no desktop of its own
+  jobPtr->ShowUserMessage( info );
+  return TRUE;
 }
 
 BOOL ActionShowMessage::Edit( DWORD )

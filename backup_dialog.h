@@ -4,8 +4,11 @@
 
 #include "resize_dialog.h"
 #include "updater_service.h"
+#include "schedule_runner.h"
 
-class CBackUpDlg : public CEResizeDialog
+// The main window hosts the schedule runner: it feeds it time and device events and
+// shows what the runner reports. Scheduling itself lives in ScheduleRunner.
+class CBackUpDlg : public CEResizeDialog, public ScheduleRunnerHost
 {
   // Construction
 public:
@@ -42,6 +45,10 @@ protected:
 
 public:
   virtual void TrayRightClick();
+
+  // ScheduleRunnerHost
+  void OnScheduleRemoving( Schedule* schedulePtr ) override;
+  void ShowUserMessage( LPCWSTR text ) override;
 
   // Implementation
 protected:

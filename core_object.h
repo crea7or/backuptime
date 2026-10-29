@@ -10,7 +10,7 @@
 #include "settings_interface.h"
 #include "settings_system.h"
 #include "settings_windows.h"
-#include "jobs_container.h"
+#include "schedule_runner.h"
 #include "images.h"
 
 class CoreObject
@@ -81,12 +81,12 @@ public:
 
   int GetActiveWorksCount()
   {
-    return jobsContainer.GetSize();
+    return mp_ceRunner->GetRunningJobsCount();
   };
 
-  LPJOBSCONTAINER GetJobs()
+  ScheduleRunner* GetRunner()
   {
-    return &jobsContainer;
+    return mp_ceRunner;
   };
 
 protected:
@@ -104,7 +104,7 @@ protected:
   LPEVENTSCONTAINER mp_ceEvents;
   LPMESSAGESCONTAINER mp_ceMessages;
 
-  JobsContainer jobsContainer;
+  ScheduleRunner* mp_ceRunner;
 };
 
 typedef CoreObject* LPCORE;

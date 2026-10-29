@@ -20,10 +20,12 @@ CoreObject::CoreObject()
   mp_ceActions = new ActionsContainer;
   mp_ceEvents = new EventsContainer;
   mp_ceSchedules = new SchedulesContainer;
+  mp_ceRunner = new ScheduleRunner( mp_ceSchedules );
 }
 
 CoreObject::~CoreObject()
 {
+  delete mp_ceRunner;
   delete mp_ceSchedules;
   delete mp_ceActions;
   delete mp_ceMessages;

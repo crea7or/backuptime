@@ -16,9 +16,10 @@ public:
   virtual int GetImage();
   LPENTRY GetNewCopy();
   BOOL Edit( DWORD l_dwordValue = 0 );
+  // TRUE when one of the events matches; the result is kept for Activate
   BOOL Check( const EVENT_DATA& eventData );
-
-  void StartActions();
+  // Records an activation; FALSE for an inactive schedule, which must not run
+  BOOL Activate( const EVENT_RESULT& trigger );
 
   LPACTIONSCONTAINER GetActions();
   LPEVENTSCONTAINER GetEvents();

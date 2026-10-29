@@ -3,14 +3,22 @@
 #include "stdafx.h"
 #include "entry.h"
 
+#include <atomic>
+
 #ifdef _DEBUG
 #undef THIS_FILE
 static char THIS_FILE[] = __FILE__;
 #define new DEBUG_NEW
 #endif
 
+namespace
+{
+std::atomic<uint64_t> lastRuntimeId( 0 );
+}
+
 Entry::Entry( TYPE_ENTRY entryType )
 {
+  runtimeId = ++lastRuntimeId;
   readOnly = FALSE;
   active = FALSE;
   listItemIndex = -1;
@@ -99,6 +107,8 @@ void Entry::SetListItem( const int l_intListItem )
 
 Entry::Entry( const Entry &l_ceListEntry ) // copy
 {
+  runtimeId = ++lastRuntimeId;
+  listItemIndex = -1;
   *this = l_ceListEntry;
 }
 

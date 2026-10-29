@@ -303,7 +303,7 @@
     <ClCompile Include="job.cpp">
       <Filter>Core Classes\Jobs classes</Filter>
     </ClCompile>
-    <ClCompile Include="jobs_container.cpp">
+    <ClCompile Include="schedule_runner.cpp">
       <Filter>Core Classes\Jobs classes</Filter>
     </ClCompile>
     <ClCompile Include="name_filter.cpp">
@@ -617,7 +617,7 @@
     <ClInclude Include="job.h">
       <Filter>Core Classes\Jobs classes</Filter>
     </ClInclude>
-    <ClInclude Include="jobs_container.h">
+    <ClInclude Include="schedule_runner.h">
       <Filter>Core Classes\Jobs classes</Filter>
     </ClInclude>
     <ClInclude Include="name_filter.h">

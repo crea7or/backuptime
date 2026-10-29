@@ -103,25 +103,21 @@ BOOL Schedule::GetListDispInfo( LVITEM* listItemPtr )
 BOOL Schedule::Check( const EVENT_DATA& eventData )
 {
   triggerResult.Reset();
-  BOOL result = m_ceEvents.Check( eventData, triggerResult );
-  if ( result )
-  {
-    // start action if any event match
-    StartActions();
-  }
-  return result;
+  return m_ceEvents.Check( eventData, triggerResult );
 }
 
-void  Schedule::StartActions()
+BOOL Schedule::Activate( const EVENT_RESULT& trigger )
 {
-  if ( IsActive())
+  if ( !IsActive())
   {
-    lastActivationTime = triggerResult.time;
-    SYSTEMTIME st( lastActivationTime.ToSystemTime());
-    info.Empty();
-    CEHelper::GetTimeDateFormat( &st, NULL, NULL, &info, LOCALE_SSHORTDATE, FALSE );
-    Core()->GetJobs()->StartNew( this );
+    return FALSE;
   }
+  triggerResult = trigger;
+  lastActivationTime = triggerResult.time;
+  SYSTEMTIME st( lastActivationTime.ToSystemTime());
+  info.Empty();
+  CEHelper::GetTimeDateFormat( &st, NULL, NULL, &info, LOCALE_SSHORTDATE, FALSE );
+  return TRUE;
 }
 
 EVENT_RESULT Schedule::GetEventResult() const

@@ -75,6 +75,13 @@ public:
 
   TYPE_ENTRY GetType();
 
+  // Unique for every object in this process and never copied, so a running job can
+  // find the original of an action after the user edited or deleted others.
+  uint64_t GetRuntimeId() const
+  {
+    return runtimeId;
+  }
+
   BOOL IsReadOnly();
   void SetReadOnly( const BOOL l_boolReadOnly );
 
@@ -100,6 +107,9 @@ protected:
 
   int listItemIndex;
 
+private:
+
+  uint64_t runtimeId;
 };
 
 typedef Entry* LPENTRY;

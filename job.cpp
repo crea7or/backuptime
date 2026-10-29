@@ -2,6 +2,7 @@
 #include "stdafx.h"
 #include "job.h"
 #include "schedule.h"
+#include "schedule_runner.h"
 #include "actions_container.h"
 
 #ifdef _DEBUG
@@ -10,35 +11,37 @@ static char THIS_FILE[] = __FILE__;
 #define new DEBUG_NEW
 #endif
 
-Job::Job()
+Job::Job( Schedule* schedulePtr, const EVENT_RESULT& trigger, std::shared_ptr<ScheduleRunnerHostLink> hostPtr )
 {
-  m_boolActive = FALSE;
-  mp_mfcWinThread = NULL;
+  m_csName = schedulePtr->GetAlias();
+  scheduleId = schedulePtr->GetRuntimeId();
+  triggerResult = trigger;
+  host = hostPtr;
+
+  LPACTIONSCONTAINER actions = schedulePtr->GetActions();
+  for ( int index = 0; index < actions->GetEntriesCount(); ++index )
+  {
+    LPENTRY original = actions->GetEntry( index );
+    LPENTRY copy = original->GetNewCopy();
+    ActionOrigin origin = { original->GetRuntimeId(), {}, 0 };
+    AdvancedFilter* progress = dynamic_cast< AdvancedFilter* >( copy );
+    if ( progress != NULL )
+    {
+      progress->DetachParentCopy();
+      origin.lastBackupAtStart = *progress->GetTimeOfLastBackUpPtr();
+      origin.backupsSinceFullAtStart = progress->GetBackupsSinceFullSource();
+    }
+    m_ceActionsContainer.AddEntry( copy );
+    origins.push_back( origin );
+  }
 }
 
 Job::~Job()
 {}
 
-void Job::SetSchedule( Schedule* schedulePtr )
+void Job::Run()
 {
-  m_ceActionsContainer = *schedulePtr->GetActions();
-  m_csName = schedulePtr->GetAlias();
-  triggerResult = schedulePtr->GetEventResult();
-}
-
-const ActionsContainer* Job::GetActions() const
-{
-  return &m_ceActionsContainer;
-}
-
-void Job::SetActive( const BOOL l_boolActive )
-{
-  m_boolActive = l_boolActive;
-}
-
-BOOL Job::GetActive()
-{
-  return m_boolActive;
+  m_ceActionsContainer.StartActions( this );
 }
 
 LPCWSTR Job::GetScheduleName() const
@@ -46,22 +49,60 @@ LPCWSTR Job::GetScheduleName() const
   return m_csName;
 }
 
-void Job::StartActions()
+uint64_t Job::GetScheduleId() const
 {
-  m_ceActionsContainer.StartActions( this );
+  return scheduleId;
 }
 
-void Job::SetThreadClass( CWinThread* lp_mfcThread )
+const EVENT_RESULT& Job::GetEventResult() const
 {
-  mp_mfcWinThread = lp_mfcThread;
+  return triggerResult;
 }
 
-CWinThread* Job::GetThreadClass()
+const ActionsContainer* Job::GetActions() const
 {
-  return mp_mfcWinThread;
+  return &m_ceActionsContainer;
 }
 
-EVENT_RESULT* Job::GetEventResult()
+void Job::ShowUserMessage( LPCWSTR text ) const
 {
-  return &triggerResult;
+  // without a host (no window, a service) the text at least reaches the log
+  if ( host == NULL || !host->ShowUserMessage( text ))
+  {
+    Core()->GetMessages()->AddMessage( text, MICON_INFO );
+  }
+}
+
+void Job::ApplyProgress( Schedule* schedulePtr ) const
+{
+  LPACTIONSCONTAINER originals = schedulePtr->GetActions();
+  ActionsContainer* copies = const_cast< ActionsContainer* >( &m_ceActionsContainer );
+  for ( size_t index = 0; index < origins.size(); ++index )
+  {
+    AdvancedFilter* copy = dynamic_cast< AdvancedFilter* >( copies->GetEntry( int( index )));
+    if ( copy == NULL )
+    {
+      continue;
+    }
+    // unchanged progress means the action failed; the original may have been edited since
+    const FILETIME* last = copy->GetTimeOfLastBackUpPtr();
+    if ( CompareFileTime( last, &origins[ index ].lastBackupAtStart ) == 0 &&
+         copy->GetBackupsSinceFullSource() == origins[ index ].backupsSinceFullAtStart )
+    {
+      continue;
+    }
+    for ( int candidate = 0; candidate < originals->GetEntriesCount(); ++candidate )
+    {
+      if ( originals->GetEntry( candidate )->GetRuntimeId() == origins[ index ].runtimeId )
+      {
+        AdvancedFilter* original = dynamic_cast< AdvancedFilter* >( originals->GetEntry( candidate ));
+        if ( original != NULL )
+        {
+          original->SetTimeOfLastBackup( const_cast< FILETIME* >( last ));
+          original->SetBackupsSinceFullSource( copy->GetBackupsSinceFullSource());
+        }
+        break;
+      }
+    }
+  }
 }

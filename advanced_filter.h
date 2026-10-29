@@ -72,6 +72,18 @@ public:
     m_dwordBackupsSinceFullSource = l_dwordCount;
   }
 
+  DWORD GetBackupsSinceFullSource() const
+  {
+    return m_dwordBackupsSinceFullSource;
+  }
+
+  // A job works on copies; it hands their progress back itself instead of writing
+  // through this pointer into an original that may be gone by then.
+  void DetachParentCopy()
+  {
+    mp_ceAdvancedFilterParentCopy = NULL;
+  }
+
   virtual bool Save( picojson::object& entryObject );
   virtual bool Load( picojson::object& entryObject );
 

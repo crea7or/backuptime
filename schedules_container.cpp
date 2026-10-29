@@ -66,27 +66,16 @@ void SchedulesContainer::SetColumnsWidth( LPELISTCTRL listCtrlPtr, int l_intWidt
   listCtrlPtr->SetColumnWidth( 3, l_intWidth - ( l_intListCtrlSize * 3 ));
 }
 
-void SchedulesContainer::Check( const EVENT_DATA& eventData )
+LPSCHEDULE SchedulesContainer::FindByRuntimeId( uint64_t runtimeId )
 {
-  LPSCHEDULE schedulePtr;
-  schedulePtr = dynamic_cast< LPSCHEDULE >( GetFirstEntry() );
-  while ( schedulePtr != NULL )
+  for ( int index = 0; index < GetEntriesCount(); ++index )
   {
-    if ( schedulePtr->IsActive() )
+    if ( GetEntry( index )->GetRuntimeId() == runtimeId )
     {
-      if ( schedulePtr->Check( eventData ) )
-      {
-        if ( schedulePtr->IsDeleteAfterEvent() )
-        {
-          if ( AfxGetMainWnd()->SendMessage( MSG_MESSAGE_DELETE_ENRTY, 0, LPARAM( schedulePtr ) ) == 1 )
-          {
-            GetBackIterator();
-          }
-        }
-      }
+      return dynamic_cast< LPSCHEDULE >( GetEntry( index ));
     }
-    schedulePtr = dynamic_cast< LPSCHEDULE >( GetNextEntry() );
   }
+  return NULL;
 }
 
 BOOL SchedulesContainer::IsActive( const LPELISTCTRL listCtrlPtr )

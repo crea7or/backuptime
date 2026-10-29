@@ -128,6 +128,7 @@ END_MESSAGE_MAP()
 BOOL CBackUpDlg::OnInitDialog()
 {
   CEResizeDialog::OnInitDialog();
+  Core()->GetRunner()->SetHost( this );
 
   m_ctrlButtonSettings.SetIcon( IDI_TOOLBAR_SETTINGS );
   m_ctrlButtonRun.SetIcon( IDI_TOOLBAR_RUN );
@@ -405,10 +406,13 @@ void CBackUpDlg::OnTimer( UINT_PTR nIDEvent )
     EVENT_DATA data;
     data.type = TYPE_EVENT_TIME;
     // data.time contains current time
-    Core()->GetSchedules()->Check( data );
-
-    //Core()->GetSchedules()->Check( &l_mfcTimeCheck );
-    Core()->GetJobs()->FreeMemory();
+    BOOL changed = Core()->GetRunner()->HandleEvent( data ) > 0;
+    // finished jobs bring back the time of the last backup; keep it on disk at once
+    changed = Core()->GetRunner()->CollectFinishedJobs() || changed;
+    if ( changed )
+    {
+      Core()->SaveSettings();
+    }
 
     CString l_csTemp, l_csMessage;
     Core()->GetLanguage()->GetString( 0x00, 0x0E, &l_csTemp ); // Status bar info
@@ -475,9 +479,21 @@ void CBackUpDlg::OnButtonRunnow()
     Core()->GetLanguage()->GetString( 0x00, 0x0D, &l_csText );
     l_csMessage.Format( l_csText, lp_ceSchedule->GetAlias());
     Core()->GetMessages()->AddMessage( l_csMessage, MICON_WARNING );
-    lp_ceSchedule->StartActions();
+    Core()->GetRunner()->RunNow( lp_ceSchedule );
     Core()->SaveSettings();
   }
+}
+
+void CBackUpDlg::OnScheduleRemoving( Schedule* schedulePtr )
+{
+  m_mfcListCtrlSchedules.CtrlDeleteItem( schedulePtr );
+}
+
+void CBackUpDlg::ShowUserMessage( LPCWSTR text )
+{
+  // called on a job thread; the message box blocks only that job
+  PostMessage( MSG_SHOWWINDOW, 0, 0 );
+  AfxMessageBox( text );
 }
 
 void CBackUpDlg::OnButtonSetting()
@@ -581,7 +597,10 @@ LRESULT CBackUpDlg::OnDeviceChange( WPARAM wParam, LPARAM lParam )
               Core()->GetMessages()->AddMessage( messageString, MICON_DEVICE );
 
               // check events
-              Core()->GetSchedules()->Check( data );
+              if ( Core()->GetRunner()->HandleEvent( data ) > 0 )
+              {
+                Core()->SaveSettings();
+              }
             }
           }
           ++driveLetter;
@@ -624,6 +643,8 @@ BOOL CBackUpDlg::OnExitDialog()
   }
 
   KillTimer( m_intTimer );
+  // jobs still running after exit must not reach this window any more
+  Core()->GetRunner()->SetHost( NULL );
 
   if ( Core()->GetInterfaceSet()->systemTrayIcon )
   {
@@ -705,7 +726,7 @@ void CBackUpDlg::OnRclickList( NMHDR* /*pNMHDR*/, LRESULT* pResult )
                 Core()->GetLanguage()->GetString( 0x00, 0x0D, &l_csText );
                 l_csMessage.Format( l_csText, lp_ceSchedule->GetAlias());
                 Core()->GetMessages()->AddMessage( l_csMessage, MICON_WARNING );
-                lp_ceSchedule->StartActions();
+                Core()->GetRunner()->RunNow( lp_ceSchedule );
                 lp_ceSchedule = dynamic_cast< LPSCHEDULE >( Core()->GetSchedules()->GetNextEntry());
               }
               Core()->SaveSettings();

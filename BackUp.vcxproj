@@ -231,7 +231,7 @@
     <ClCompile Include="updater_dialog.cpp" />
     <ClCompile Include="updater_service.cpp" />
     <ClCompile Include="job.cpp" />
-    <ClCompile Include="jobs_container.cpp" />
+    <ClCompile Include="schedule_runner.cpp" />
     <ClCompile Include="hyper_link.cpp" />
     <ClCompile Include="event_device.cpp" />
     <ClCompile Include="picojson_utils.cpp" />
@@ -339,7 +339,7 @@
     <ClInclude Include="updater_dialog.h" />
     <ClInclude Include="updater_service.h" />
     <ClInclude Include="job.h" />
-    <ClInclude Include="jobs_container.h" />
+    <ClInclude Include="schedule_runner.h" />
     <ClInclude Include="hyper_link.h" />
     <ClInclude Include="definitions.h" />
     <ClInclude Include="event_device.h" />
