@@ -10,7 +10,7 @@ static char THIS_FILE[] = __FILE__;
 #define new DEBUG_NEW
 #endif
 
-CESettingsSystem::CESettingsSystem() : CESettings( _T( "System Settings" ))
+CESettingsSystem::CESettingsSystem() : CESettings( _T( "System Settings" )), beepOnErrors(FALSE), beepOnSpeaker(FALSE)
 {
   m_dwordBuild = AfxGetApp()->GetProfileInt( m_csSection, _T( "m_dwordBuild" ), BUILDCOUNT_NUM );
   // should be read at creation
