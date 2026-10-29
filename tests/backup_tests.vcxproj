@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|x64">
+      <Configuration>Debug</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|x64">
+      <Configuration>Release</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <Keyword>MFCProj</Keyword>
+    <ProjectGuid>{6E0B1C52-3F4A-4D8B-9C21-7A5D2E8F4B10}</ProjectGuid>
+    <RootNamespace>backup_tests</RootNamespace>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <!-- GoogleTest comes prebuilt for the VS 2015+ ABI, so the tests need v140 or newer -->
+    <PlatformToolset>v143</PlatformToolset>
+    <UseOfMfc>Dynamic</UseOfMfc>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <PropertyGroup>
+    <RepositoryRoot>$([System.IO.Path]::GetFullPath('$(MSBuildProjectDirectory)\..'))\</RepositoryRoot>
+    <GoogleTestRoot>$(RepositoryRoot)build\googletest\</GoogleTestRoot>
+    <GoogleTestLibraries>$(GoogleTestRoot)lib\native\v140\windesktop\msvcstl\static\rt-dyn\x64\$(Configuration)\</GoogleTestLibraries>
+    <OutDir>$(RepositoryRoot)x64\$(Configuration)\</OutDir>
+    <IntDir>$(RepositoryRoot)x64\$(Configuration)\tests\</IntDir>
+    <TargetName>backup_tests</TargetName>
+    <LinkIncremental>false</LinkIncremental>
+  </PropertyGroup>
+  <ItemDefinitionGroup>
+    <ClCompile>
+      <WarningLevel>Level3</WarningLevel>
+      <PreprocessorDefinitions>WIN32;VCNEW;_WINDOWS;UNICODE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>$(RepositoryRoot);$(GoogleTestRoot)build\native\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <PrecompiledHeaderFile>stdafx.h</PrecompiledHeaderFile>
+      <RuntimeTypeInfo>true</RuntimeTypeInfo>
+      <MultiProcessorCompilation>true</MultiProcessorCompilation>
+      <DebugInformationFormat>ProgramDatabase</DebugInformationFormat>
+    </ClCompile>
+    <Link>
+      <SubSystem>Console</SubSystem>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <EntryPointSymbol>wmainCRTStartup</EntryPointSymbol>
+      <AdditionalLibraryDirectories>$(GoogleTestLibraries);%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalDependencies>Winmm.lib;htmlhelp.lib;Shlwapi.lib;%(AdditionalDependencies)</AdditionalDependencies>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)'=='Debug'">
+    <ClCompile>
+      <Optimization>Disabled</Optimization>
+      <PreprocessorDefinitions>_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <RuntimeLibrary>MultiThreadedDebugDLL</RuntimeLibrary>
+    </ClCompile>
+    <Link>
+      <AdditionalDependencies>gtestd.lib;%(AdditionalDependencies)</AdditionalDependencies>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)'=='Release'">
+    <ClCompile>
+      <Optimization>MaxSpeed</Optimization>
+      <PreprocessorDefinitions>NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <RuntimeLibrary>MultiThreadedDLL</RuntimeLibrary>
+    </ClCompile>
+    <Link>
+      <AdditionalDependencies>gtest.lib;%(AdditionalDependencies)</AdditionalDependencies>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <!-- Everything the application builds except its CWinApp, which test_main.cpp replaces.
+         The other exclusions are old sources that BackUp.vcxproj does not compile either. -->
+    <ClCompile Include="..\*.cpp" Exclude="..\backup.cpp;..\stdafx.cpp;..\file_entry.cpp;..\files_list.cpp;..\help_dialog.cpp;..\mail_slot.cpp;..\mail_slot_message.cpp;..\new_schedule_dialog.cpp" />
+    <ClCompile Include="..\stdafx.cpp">
+      <PrecompiledHeader>Create</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="..\7zip\seven_zip_archive.cpp" />
+    <ClCompile Include="*.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="*.h" />
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <!-- GoogleTest ships with the VS "Test Adapter for Google Test" component as a NuGet package;
+       unpack it once into the gitignored build folder instead of committing binaries. -->
+  <Target Name="RestoreGoogleTest" BeforeTargets="PrepareForBuild" Condition="!Exists('$(GoogleTestRoot)build\native\include\gtest\gtest.h')">
+    <ItemGroup>
+      <GoogleTestPackage Include="$(VsInstallRoot)\Common7\IDE\Extensions\*\Packages\Microsoft.googletest.v140.windesktop.msvcstl.static.rt-dyn.*.nupkg" />
+    </ItemGroup>
+    <Error Condition="'@(GoogleTestPackage)'==''" Text="GoogleTest package not found. Install the 'Test Adapter for Google Test' component of Visual Studio." />
+    <Unzip SourceFiles="@(GoogleTestPackage)" DestinationFolder="$(GoogleTestRoot)" />
+  </Target>
+  <!-- The tests need the archive engine and the language files next to the executable -->
+  <Target Name="CopyTestRuntime" AfterTargets="Build">
+    <ItemGroup>
+      <TestLanguage Include="$(RepositoryRoot)Release\Languages\*.language" />
+    </ItemGroup>
+    <Copy SourceFiles="$(RepositoryRoot)7zip\runtime\x64\7z.dll" DestinationFolder="$(OutDir)" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="@(TestLanguage)" DestinationFolder="$(OutDir)Languages" SkipUnchangedFiles="true" />
+  </Target>
+</Project>

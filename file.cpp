@@ -36,6 +36,11 @@ CEFile::~CEFile()
 
 CEFile* CEFile::Duplicate()
 {
+  // INVALID_HANDLE_VALUE is also the current-process pseudo handle, DuplicateHandle would accept it
+  if ( m_hFile == INVALID_HANDLE_VALUE )
+  {
+    return NULL;
+  }
   CEFile* lp_ceFile = new CEFile( INVALID_HANDLE_VALUE );
   HANDLE l_hFile;
   if ( ::DuplicateHandle( ::GetCurrentProcess(), m_hFile, ::GetCurrentProcess(), &l_hFile, 0, FALSE, DUPLICATE_SAME_ACCESS ))

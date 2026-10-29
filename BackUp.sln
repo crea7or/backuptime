@@ -5,6 +5,8 @@ VisualStudioVersion = 15.0.28010.2046
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "BackUp", "BackUp.vcxproj", "{230A4968-5864-4644-8AFD-126982F8B589}"
 EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "backup_tests", "tests\backup_tests.vcxproj", "{6E0B1C52-3F4A-4D8B-9C21-7A5D2E8F4B10}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|x64 = Debug|x64
@@ -15,6 +17,10 @@ Global
 		{230A4968-5864-4644-8AFD-126982F8B589}.Debug|x64.Build.0 = Debug|x64
 		{230A4968-5864-4644-8AFD-126982F8B589}.Release|x64.ActiveCfg = Release|x64
 		{230A4968-5864-4644-8AFD-126982F8B589}.Release|x64.Build.0 = Release|x64
+		{6E0B1C52-3F4A-4D8B-9C21-7A5D2E8F4B10}.Debug|x64.ActiveCfg = Debug|x64
+		{6E0B1C52-3F4A-4D8B-9C21-7A5D2E8F4B10}.Debug|x64.Build.0 = Debug|x64
+		{6E0B1C52-3F4A-4D8B-9C21-7A5D2E8F4B10}.Release|x64.ActiveCfg = Release|x64
+		{6E0B1C52-3F4A-4D8B-9C21-7A5D2E8F4B10}.Release|x64.Build.0 = Release|x64
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
