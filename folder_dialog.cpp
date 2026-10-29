@@ -26,6 +26,7 @@ DWORD gControls009[] =
   0x0906, IDC_09_CHECK_FILTER_HIDDEN_FILES,
   0x0907, IDC_09_CHECK_FILTER_FOLDER_NAMES,
   0x0908, IDC_09_CHECK_FILTER_SYMLINKS,
+  0x0909, IDC_09_CHECK_GITIGNORE,
   0
 };
 
@@ -56,6 +57,7 @@ FolderDialog::FolderDialog( LPFOLDER lp_ceFolder, CWnd* pParent /*=NULL*/ ) : CE
   m_boolFilterHidden = mp_ceFolder->GetFilters()->GetFlags()->GetFlag( enFILTERS_HIDDEN );
   m_boolFilterSystem = mp_ceFolder->GetFilters()->GetFlags()->GetFlag( enFILTERS_SYSTEM );
   m_boolFilterSymLinks = mp_ceFolder->GetFilters()->GetFlags()->GetFlag( enFILTERS_SYMLINK );
+  m_boolGitIgnore = mp_ceFolder->GetFilters()->GetRespectGitIgnore();
 }
 
 void FolderDialog::DoDataExchange( CDataExchange* pDX )
@@ -72,6 +74,7 @@ void FolderDialog::DoDataExchange( CDataExchange* pDX )
   DDX_Check( pDX, IDC_09_CHECK_FILTER_HIDDEN_FILES, m_boolFilterHidden );
   DDX_Check( pDX, IDC_09_CHECK_FILTER_SYSTEM_FILES, m_boolFilterSystem );
   DDX_Check( pDX, IDC_09_CHECK_FILTER_SYMLINKS, m_boolFilterSymLinks );
+  DDX_Check( pDX, IDC_09_CHECK_GITIGNORE, m_boolGitIgnore );
   //}}AFX_DATA_MAP
 }
 
@@ -92,6 +95,7 @@ BEGIN_MESSAGE_MAP( FolderDialog, CEResizeDialog )
   ON_BN_CLICKED( IDC_09_CHECK_FILTER_HIDDEN_FILES, OnCheckFilterHiddenFiles )
   ON_BN_CLICKED( IDC_09_CHECK_FILTER_SYSTEM_FILES, OnCheckFilterSystemFiles )
   ON_BN_CLICKED( IDC_09_CHECK_FILTER_SYMLINKS, OnCheckFilterSymLinks )
+  ON_BN_CLICKED( IDC_09_CHECK_GITIGNORE, OnCheckGitIgnore )
   //}}AFX_MSG_MAP
 END_MESSAGE_MAP()
 
@@ -100,6 +104,7 @@ BOOL FolderDialog::OnInitDialog()
   CEResizeDialog::OnInitDialog();
 
   Core()->GetLanguage()->OnInitWindow( this, gControls009 );
+  EnableControl( mp_ceFolder->IsGitIgnoreAvailable(), IDC_09_CHECK_GITIGNORE );
 
 
   m_ceFolders.AddListCtrlColumns( &m_ctrlFolderList, TRUE );
@@ -163,6 +168,8 @@ void FolderDialog::OnOK()
   mp_ceFolder->GetFilters()->GetFlags()->SetFlag( enFILTERS_FOLDERS, m_boolFilterFolders );
   mp_ceFolder->GetFilters()->GetFlags()->SetFlag( enFILTERS_HIDDEN, m_boolFilterHidden );
   mp_ceFolder->GetFilters()->GetFlags()->SetFlag( enFILTERS_SYSTEM, m_boolFilterSystem );
+  mp_ceFolder->GetFilters()->GetFlags()->SetFlag( enFILTERS_SYMLINK, m_boolFilterSymLinks );
+  mp_ceFolder->GetFilters()->SetRespectGitIgnore( m_boolGitIgnore != FALSE );
 
   CEResizeDialog::OnOK();
 }
@@ -237,6 +244,7 @@ void  FolderDialog::ReCalculateLayout()
   MoveSizeTop( IDC_09_CHECK_FILTER_HIDDEN_FILES, l_intDy );
   MoveSizeTop( IDC_09_CHECK_FILTER_FOLDER_NAMES, l_intDy );
   MoveSizeTop( IDC_09_CHECK_FILTER_SYMLINKS, l_intDy );
+  MoveSizeTopWidth( IDC_09_CHECK_GITIGNORE, l_intDy, l_intDx );
 
   InvalidateAllControls();
 }
@@ -253,7 +261,7 @@ void FolderDialog::OnCheckFilterFolderNames()
 void FolderDialog::OnCheckFilterSymLinks()
 {
   UpdateData();
-  mp_ceFolder->GetFilters()->GetFlags()->SetFlag( enFILTERS_SYMLINK, m_boolFilterFolders );
+  mp_ceFolder->GetFilters()->GetFlags()->SetFlag( enFILTERS_SYMLINK, m_boolFilterSymLinks );
   mp_ceFolder->Calculate();
   m_ctrlFolderList.RedrawItems( 0, 1 );
 }
@@ -270,6 +278,14 @@ void FolderDialog::OnCheckFilterSystemFiles()
 {
   UpdateData();
   mp_ceFolder->GetFilters()->GetFlags()->SetFlag( enFILTERS_SYSTEM, m_boolFilterSystem );
+  mp_ceFolder->Calculate();
+  m_ctrlFolderList.RedrawItems( 0, 1 );
+}
+
+void FolderDialog::OnCheckGitIgnore()
+{
+  UpdateData();
+  mp_ceFolder->GetFilters()->SetRespectGitIgnore( m_boolGitIgnore != FALSE );
   mp_ceFolder->Calculate();
   m_ctrlFolderList.RedrawItems( 0, 1 );
 }

@@ -37,6 +37,8 @@ ActionDeleteDialog::ActionDeleteDialog( LPACTIONDELETE lp_ceAction, CWnd* pParen
 {
   SetWindowSettingsStructure( &Core()->GetWindowsSet()->m_stActionDeleteEditor );
   mp_ceAction = lp_ceAction;
+  // deleting by .gitignore rules is not offered
+  mp_ceAction->GetSourceFolders()->SetGitIgnoreAvailable( false );
   mp_dwordToolTips = gToolTips018;
   //{{AFX_DATA_INIT(ActionDeleteDialog)
   //}}AFX_DATA_INIT

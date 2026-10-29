@@ -19,9 +19,38 @@ ItemRoot::ItemRoot( LPFOLDER lp_ceOwnerFolder ) : ItemFolder( NULL )
 ItemRoot::~ItemRoot()
 {}
 
-void ItemRoot::SetUp( LPFOLDER lp_ceFolder, BOOL l_boolEnumerate )
+bool ItemRoot::PrepareGitIgnore( LPCWSTR directory )
+{
+  std::wstring relative, reason;
+  if ( !useGitIgnore || !error.IsEmpty())
+  {
+    return error.IsEmpty() != FALSE;
+  }
+  if ( GitIgnore::RelativePath( gitIgnoreRoot, directory, &relative ) && gitIgnore.LoadDirectory( gitIgnoreRoot, relative, &reason ))
+  {
+    return true;
+  }
+  error = reason.empty() ? CString( directory ) : CString( reason.c_str());
+  return false;
+}
+
+bool ItemRoot::IsGitIgnored( LPCWSTR path, bool directory ) const
+{
+  std::wstring relative;
+  return useGitIgnore && !gitIgnore.IsEmpty() && GitIgnore::RelativePath( gitIgnoreRoot, path, &relative ) &&
+         gitIgnore.IsIgnoredEntry( relative, directory );
+}
+
+void ItemRoot::SetUp( LPFOLDER lp_ceFolder, BOOL l_boolEnumerate, bool l_boolUseGitIgnore )
 {
   mp_ceOwnerFolder = lp_ceFolder;
+  gitIgnore = GitIgnore();
+  error.Empty();
+  useGitIgnore = l_boolUseGitIgnore && lp_ceFolder != NULL && lp_ceFolder->GetFilters()->GetRespectGitIgnore();
+  if ( useGitIgnore )
+  {
+    gitIgnoreRoot = lp_ceFolder->GetAlias();
+  }
   if ( mp_ceOwnerFolder != NULL )
   {
     SetName( mp_ceOwnerFolder->GetAlias());
@@ -54,6 +83,11 @@ void ItemRoot::SetUp( LPFOLDER lp_ceFolder, BOOL l_boolEnumerate )
         EnumLocalFolder( mp_ceOwnerFolder->GetSubFolders());
       }
     }
+  }
+  if ( !error.IsEmpty())
+  {
+    // without all rules the result could include ignored files; use nothing
+    RemoveAll();
   }
 }
 

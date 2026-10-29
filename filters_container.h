@@ -43,11 +43,23 @@ public:
   virtual bool Save( picojson::object& entryObject, const LPSTR name );
   virtual bool Load( picojson::object& entryObject, const LPSTR name );
 
+  // Leave out what the .gitignore files of the source tree ignore (copy, sync, archive)
+  bool GetRespectGitIgnore() const
+  {
+    return respectGitIgnore;
+  }
+
+  void SetRespectGitIgnore( bool enabled )
+  {
+    respectGitIgnore = enabled;
+  }
+
 protected:
 
   int m_intMode;
 
   NET_BIT_FLAGS m_stFlags;
+  bool respectGitIgnore;
 
   // 0 - Include
   // 1 - Exclude

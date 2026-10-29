@@ -49,6 +49,8 @@ ActionSyncDialog::ActionSyncDialog(ActionSync* action, CWnd* parent)
       delete_extra_(action->GetDeleteExtra()),
       read_only_(action->GetReplaceReadOnly()) {
   SetWindowSettingsStructure(&Core()->GetWindowsSet()->sync_editor);
+  action_->GetSourceFolders()->SetGitIgnoreAvailable(true);
+  action_->GetDestinationFolders()->SetGitIgnoreAvailable(false);
 }
 
 void ActionSyncDialog::DoDataExchange(CDataExchange* data) {
@@ -87,6 +89,7 @@ void ActionSyncDialog::ReplaceFolder(BOOL source, std::unique_ptr<FilesFolder> f
   list->DeleteAllItems();
   folders->DeleteAll();
   folder->SetContent(TRUE);
+  folder->SetGitIgnoreAvailable(source != FALSE);
   folders->AddAndList(folder.release(), list);
   if (source) {
     EnableControl(TRUE, IDC_10_BUTTON_SOURCE_EDIT);

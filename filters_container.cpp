@@ -7,6 +7,7 @@ FiltersContainer::FiltersContainer()
 {
   m_intMode = 0;
   m_stFlags.SetFlags( 0 );
+  respectGitIgnore = false;
 }
 
 FiltersContainer::~FiltersContainer()
@@ -17,6 +18,7 @@ FiltersContainer& FiltersContainer::operator=( const FiltersContainer& l_ceConta
   AbstractContainer::operator =( l_ceContainer );
   m_intMode = l_ceContainer.m_intMode;
   m_stFlags = l_ceContainer.m_stFlags;
+  respectGitIgnore = l_ceContainer.respectGitIgnore;
   return *this;
 }
 
@@ -176,6 +178,7 @@ bool FiltersContainer::Save( picojson::object& entryObject, const LPSTR name )
   DWORD l_dwordFlags = GetFlags()->GetFlags();
   entryObject[ "filters_exclude_mode" ] = picojson::value( ( bool )(m_intMode == 0 ));
   entryObject[ "filters_flags" ] = picojson::value( ( int64_t )l_dwordFlags );
+  entryObject[ "respect_gitignore" ] = picojson::value( respectGitIgnore );
 
   return true;
 }
@@ -186,6 +189,7 @@ bool FiltersContainer::Load( picojson::object& entryObject, const LPSTR name )
 
   m_intMode = picojson::getBool( entryObject, "filters_exclude_mode", true ) ? 0 : 1;
   GetFlags()->SetFlags(( DWORD )picojson::getInt64( entryObject, "filters_flags", 0 ));
+  respectGitIgnore = picojson::getBool( entryObject, "respect_gitignore", false );
 
   return true;
 }

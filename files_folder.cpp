@@ -86,7 +86,7 @@ void FilesFolder::Calculate()
   {
     CWaitCursor l_mfcCursor;
     ItemsContainer l_ceItemsContainer;
-    l_ceItemsContainer.AddFolder( this );
+    l_ceItemsContainer.AddFolder( this, TRUE, gitIgnoreAvailable );
     m_dword64Size = l_ceItemsContainer.GetFilesSize();
     m_dword64Folders = l_ceItemsContainer.GetTypesCount( TYPE_ITEM_FOLDER );
     m_dword64Files = l_ceItemsContainer.GetTypesCount( TYPE_ITEM_FILE );

@@ -12,8 +12,10 @@ public:
   DWORD64 GetFilesSize();
   DWORD64 GetTypesCount( const TYPE_ITEM entryType );
   DWORD64 GetMostHighSize();
-  void AddFolder( LPFOLDER, BOOL l_boolEnum = TRUE );
-  void AddFoldersContainer( LPFOLDERSCONTAINER containerPtr, BOOL l_boolEnum = TRUE );
+  void AddFolder( LPFOLDER, BOOL l_boolEnum = TRUE, bool useGitIgnore = false );
+  void AddFoldersContainer( LPFOLDERSCONTAINER containerPtr, BOOL l_boolEnum = TRUE, bool useGitIgnore = false );
+  // Logs every folder that could not be enumerated; FALSE when there was one
+  BOOL ReportErrors();
 
   LPITEMROOT GetAt( const int l_intIndex )
   {

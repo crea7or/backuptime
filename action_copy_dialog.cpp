@@ -58,6 +58,8 @@ ActionCopyDialog::ActionCopyDialog( LPACTIONCOPY lp_ceFolder, CWnd* pParent /*=N
   //}}AFX_DATA_INIT
 
   mp_ceAction = lp_ceFolder;
+  mp_ceAction->GetSourceFolders()->SetGitIgnoreAvailable( true );
+  mp_ceAction->GetDestinationFolders()->SetGitIgnoreAvailable( false );
 
   m_boolOnlyNewModified = mp_ceAction->GetOptionOnlyNewAndModified();
   m_dwordFullEveryValue = mp_ceAction->GetOptionCopyFullSourceEveryValue();

@@ -81,8 +81,12 @@ BOOL Action7zip::StartAction( const Job* )
 
   ItemsContainer sourceItems;
   ItemsContainer destinationItems;
-  sourceItems.AddFoldersContainer( GetSourceFolders(), TRUE );
+  sourceItems.AddFoldersContainer( GetSourceFolders(), TRUE, true );
   destinationItems.AddFoldersContainer( GetDestinationFolders(), FALSE );
+  if ( !sourceItems.ReportErrors())
+  {
+    result = FALSE;
+  }
   CString l_csName;
   CTime l_mfcTime;
   l_mfcTime = CTime::GetCurrentTime();

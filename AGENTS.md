@@ -34,6 +34,22 @@ Still tied to the application before a service can host the runner: the `Core()`
 singleton (settings, language, log, images), action editors (`Edit`) living in the
 model classes, and the power action saving settings through `Core()`.
 
+## .gitignore filter
+
+"Respect .gitignore" (`FiltersContainer::GetRespectGitIgnore`, JSON key
+`respect_gitignore`, off by default) leaves out what the `.gitignore` files inside a
+source folder ignore, for copy, sync and archive actions. `GitIgnore` (`gitignore.*`)
+parses and matches; `ItemRoot`/`ItemFolder` apply it while enumerating, the sync scanner
+applies the source rules to both trees so ignored target items are kept.
+
+- Folder walks do not enter ignored folders, so they call `IsIgnoredEntry`; use
+  `IsIgnored` when parents were not checked.
+- A `.gitignore` that cannot be read stops the action for that folder: copying without
+  all rules could publish files the user wanted left out.
+- `.gitignore` files are read and closed at once; never keep them open during a run.
+- The matcher must stay linear (tokens x name length) without shared budgets; add a
+  test with large rule sets when changing it.
+
 ## Tests
 
 Tests use GoogleTest and live in `tests/` (`backup_tests.vcxproj`, part of

@@ -26,6 +26,7 @@ public:
   BOOL	m_boolContentOnly;
   BOOL	m_boolSubFolders;
   BOOL	m_boolFilterSymLinks;
+  BOOL	m_boolGitIgnore;
   BOOL	m_boolFilterFolders;
   BOOL	m_boolFilterHidden;
   BOOL	m_boolFilterSystem;
@@ -66,6 +67,7 @@ protected:
   afx_msg void OnCheckFilterHiddenFiles();
   afx_msg void OnCheckFilterSystemFiles();
   afx_msg void OnCheckFilterSymLinks();
+  afx_msg void OnCheckGitIgnore();
   //}}AFX_MSG
   DECLARE_MESSAGE_MAP()
 };

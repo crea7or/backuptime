@@ -56,6 +56,8 @@ Action7zipDialog::Action7zipDialog( LPACTION7ZIP lp_ceAction, CWnd* pParent /*=N
   //{{AFX_DATA_INIT(Action7zipDialog)
   //}}AFX_DATA_INIT
   mp_ceAction = lp_ceAction;
+  mp_ceAction->GetSourceFolders()->SetGitIgnoreAvailable( true );
+  mp_ceAction->GetDestinationFolders()->SetGitIgnoreAvailable( false );
 
   m_boolOnlyNewModified = mp_ceAction->GetOptionOnlyNewAndModified();
   m_dwordFullEveryValue = mp_ceAction->GetOptionCopyFullSourceEveryValue();

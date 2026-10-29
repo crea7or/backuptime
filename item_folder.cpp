@@ -76,11 +76,19 @@ void ItemFolder::EnumLocalFolder( BOOL l_boolEnumerateSubFolders )
 
   LPITEMROOT itemRootPtr = dynamic_cast< LPITEMROOT >( GetRoot());
   LPFILTERSCONTAINER lp_ceFilters = itemRootPtr->GetFilters();
+  CString l_csDirectory;
+  GetPath( &l_csDirectory );
+  if ( !itemRootPtr->PrepareGitIgnore( l_csDirectory ))
+  {
+    return;
+  }
+  CEHelper::CompleteSlash( &l_csDirectory );
 
   l_hHandle = FindFirstFile( l_csRequest, &l_stFindFileData );
   while ( l_hHandle != INVALID_HANDLE_VALUE )  // First file find for enumeration
   {
-    if ( !CEFile::IsDots( l_stFindFileData.cFileName ))
+    if ( !CEFile::IsDots( l_stFindFileData.cFileName ) &&
+         !itemRootPtr->IsGitIgnored( l_csDirectory + l_stFindFileData.cFileName, ( l_stFindFileData.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY ) != 0 ))
     {
       if ( l_stFindFileData.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY )
       {

@@ -26,6 +26,18 @@ public:
   void SetSubFolders( const BOOL l_boolSubFolders );
   BOOL GetSubFolders();
 
+  // Editor only: .gitignore rules apply to source folders of copy, sync and archive
+  // actions, so the folder editor offers the option only there.
+  bool IsGitIgnoreAvailable() const
+  {
+    return gitIgnoreAvailable;
+  }
+
+  void SetGitIgnoreAvailable( bool available )
+  {
+    gitIgnoreAvailable = available;
+  }
+
   virtual bool Save( picojson::object& entryObject );
   virtual bool Load( picojson::object& entryObject );
 
@@ -37,6 +49,7 @@ protected:
   DWORD64 m_dword64Files;
   BOOL m_boolContentOnly;
   BOOL m_boolSubFolders;
+  bool gitIgnoreAvailable = true;
 
 };
 

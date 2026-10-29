@@ -28,7 +28,25 @@ LPENTRY FoldersContainer::GetNew( const TYPE_ENTRY entryType )
       entryPtr = new FolderCustom;
       break;
   }
+  LPFOLDER folderPtr = dynamic_cast< LPFOLDER >( entryPtr );
+  if ( folderPtr != NULL )
+  {
+    folderPtr->SetGitIgnoreAvailable( gitIgnoreAvailable );
+  }
   return entryPtr;
+}
+
+void FoldersContainer::SetGitIgnoreAvailable( bool available )
+{
+  gitIgnoreAvailable = available;
+  for ( int index = 0; index < GetEntriesCount(); ++index )
+  {
+    LPFOLDER folderPtr = dynamic_cast< LPFOLDER >( GetEntry( index ));
+    if ( folderPtr != NULL )
+    {
+      folderPtr->SetGitIgnoreAvailable( available );
+    }
+  }
 }
 
 void FoldersContainer::AddListCtrlColumns( LPELISTCTRL listCtrlPtr, const BOOL )

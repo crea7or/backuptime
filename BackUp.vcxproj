@@ -193,6 +193,7 @@
     <ClCompile Include="filter_dialog.cpp" />
     <ClCompile Include="filters_container.cpp" />
     <ClCompile Include="files_folder.cpp" />
+    <ClCompile Include="gitignore.cpp" />
     <ClCompile Include="folder_custom.cpp" />
     <ClCompile Include="folder_custom_dialog.cpp" />
     <ClCompile Include="folder_dialog.cpp" />
@@ -297,6 +298,7 @@
     <ClInclude Include="filter_dialog.h" />
     <ClInclude Include="filters_container.h" />
     <ClInclude Include="files_folder.h" />
+    <ClInclude Include="gitignore.h" />
     <ClInclude Include="folder_custom.h" />
     <ClInclude Include="folder_custom_dialog.h" />
     <ClInclude Include="folder_dialog.h" />

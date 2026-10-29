@@ -48,7 +48,7 @@ DWORD64 ItemsContainer::GetTypesCount( const TYPE_ITEM entryType )
   return l_dword64Count;
 }
 
-void ItemsContainer::AddFoldersContainer( LPFOLDERSCONTAINER containerPtr, BOOL l_boolEnum )
+void ItemsContainer::AddFoldersContainer( LPFOLDERSCONTAINER containerPtr, BOOL l_boolEnum, bool useGitIgnore )
 {
   LPENTRY entryPtr;
   LPFOLDER lp_ceFolder;
@@ -58,16 +58,31 @@ void ItemsContainer::AddFoldersContainer( LPFOLDERSCONTAINER containerPtr, BOOL 
     lp_ceFolder = dynamic_cast< LPFOLDER >( entryPtr );
     if ( lp_ceFolder != NULL )
     {
-      AddFolder( lp_ceFolder, l_boolEnum );
+      AddFolder( lp_ceFolder, l_boolEnum, useGitIgnore );
     }
     entryPtr = containerPtr->GetNextEntry();
   }
 }
 
-void ItemsContainer::AddFolder( LPFOLDER lp_ceFolder, BOOL l_boolEnum )
+void ItemsContainer::AddFolder( LPFOLDER lp_ceFolder, BOOL l_boolEnum, bool useGitIgnore )
 {
   LPITEMROOT itemRootPtr = new ItemRoot;
   m_caRootFolders.Add( itemRootPtr );
-  itemRootPtr->SetUp( lp_ceFolder, l_boolEnum );
+  itemRootPtr->SetUp( lp_ceFolder, l_boolEnum, useGitIgnore );
+}
+
+BOOL ItemsContainer::ReportErrors()
+{
+  BOOL result = TRUE;
+  for ( int index = 0; index < GetSize(); ++index )
+  {
+    CString error( GetAt( index )->GetError());
+    if ( !error.IsEmpty())
+    {
+      Core()->GetMessages()->AddMessage( L".gitignore: " + error, MICON_ERROR );
+      result = FALSE;
+    }
+  }
+  return result;
 }
 

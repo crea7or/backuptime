@@ -82,8 +82,12 @@ BOOL ActionCopy::StartAction(const Job*)
 
   ItemsContainer sourceItems;
   ItemsContainer destinationItems;
-  sourceItems.AddFoldersContainer(GetSourceFolders(), TRUE);
+  sourceItems.AddFoldersContainer(GetSourceFolders(), TRUE, true);
   destinationItems.AddFoldersContainer(GetDestinationFolders(), FALSE);
+  if (!sourceItems.ReportErrors())
+  {
+    result = FALSE;
+  }
 
   CString l_csTemp, l_csMessage;
   LPITEMROOT itemRootPtr;

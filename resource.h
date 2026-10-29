@@ -14,6 +14,7 @@
 #define IDD_08_ADD_ENTRYS               105
 #define IDD_08_ADD_ENTRIES              105
 #define IDD_09_FOLDER                   106
+#define IDC_09_CHECK_GITIGNORE          544
 #define IDD_0A_FILTER                   107
 #define IDD_0B_MESSAGE                  108
 #define IDD_0C_SETTINGS                 109
@@ -409,7 +410,7 @@
 #define _APS_3D_CONTROLS                     1
 #define _APS_NEXT_RESOURCE_VALUE        177
 #define _APS_NEXT_COMMAND_VALUE         0
-#define _APS_NEXT_CONTROL_VALUE         544
+#define _APS_NEXT_CONTROL_VALUE         545
 #define _APS_NEXT_SYMED_VALUE           502
 #endif
 #endif

@@ -11,6 +11,7 @@
 #include <vector>
 
 #include "action_sync_dialog.h"
+#include "gitignore.h"
 
 namespace {
 class FileHandle {
@@ -299,13 +300,27 @@ bool ContainsExcluded(const std::wstring& directory, const Paths& exclusions) {
   return found != exclusions.end() && Within(*found, directory);
 }
 
-bool Scan(const std::wstring& root, FilesFolder* settings, DirectoryGuards* guards, Tree* tree, Paths* exclusions) {
+// ignores: .gitignore rules of the source tree, or null. load_rules reads the rules of
+// each folder while scanning (the source); the target is checked with the same rules,
+// so ignored target items are neither replaced nor deleted.
+bool Scan(const std::wstring& root,
+          FilesFolder* settings,
+          DirectoryGuards* guards,
+          Tree* tree,
+          Paths* exclusions,
+          GitIgnore* ignores = nullptr,
+          bool load_rules = false) {
   std::vector<std::wstring> pending(1, L"");
   while (!pending.empty()) {
     const std::wstring relative = pending.back();
     pending.pop_back();
     const std::wstring path = relative.empty() ? root : Join(root, relative);
     if (!guards->LockDirectory(path.c_str())) {
+      return false;
+    }
+    std::wstring error;
+    if (ignores && load_rules && !ignores->LoadDirectory(root, relative, &error)) {
+      Core()->GetMessages()->AddMessage((L".gitignore: " + error).c_str(), MICON_ERROR);
       return false;
     }
     WIN32_FIND_DATA data = {};
@@ -341,7 +356,9 @@ bool Scan(const std::wstring& root, FilesFolder* settings, DirectoryGuards* guar
       const bool match = (!directory || settings->GetFilters()->GetFlags()->GetFlag(enFILTERS_FOLDERS))
                              ? settings->GetFilters()->CheckThePath(&data) != FALSE
                              : true;
-      if (!match || (directory && !settings->GetSubFolders())) {
+      // folders are not entered when ignored, so only the entry itself needs checking
+      const bool ignored = ignores && ignores->IsIgnoredEntry(key, directory);
+      if (ignored || !match || (directory && !settings->GetSubFolders())) {
         exclusions->insert(key);
         continue;
       }
@@ -485,12 +502,14 @@ bool Synchronize(ActionSync* action, FilesFolder* settings, const std::wstring& 
   }
   Tree sources, targets;
   Paths excluded_sources, excluded_targets;
-  if (!Scan(source, settings, &source_guards, &sources, &excluded_sources)) {
+  GitIgnore rules;
+  GitIgnore* ignores = settings->GetFilters()->GetRespectGitIgnore() ? &rules : nullptr;
+  if (!Scan(source, settings, &source_guards, &sources, &excluded_sources, ignores, true)) {
     return false;
   }
   const DWORD target_attributes = GetFileAttributes(target.c_str());
   if (target_attributes != INVALID_FILE_ATTRIBUTES) {
-    if (!Scan(target, settings, &target_guards, &targets, &excluded_targets)) {
+    if (!Scan(target, settings, &target_guards, &targets, &excluded_targets, ignores)) {
       return false;
     }
   } else if (GetLastError() != ERROR_FILE_NOT_FOUND && GetLastError() != ERROR_PATH_NOT_FOUND) {

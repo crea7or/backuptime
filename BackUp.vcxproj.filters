@@ -330,6 +330,9 @@
     <ClCompile Include="files_folder.cpp">
       <Filter>Core Classes\Folders</Filter>
     </ClCompile>
+    <ClCompile Include="gitignore.cpp">
+      <Filter>Core Classes\Folders</Filter>
+    </ClCompile>
     <ClCompile Include="language.cpp">
       <Filter>Interface Casses</Filter>
     </ClCompile>
@@ -642,6 +645,9 @@
       <Filter>Core Classes\Folders\Folders Dialogs</Filter>
     </ClInclude>
     <ClInclude Include="files_folder.h">
+      <Filter>Core Classes\Folders</Filter>
+    </ClInclude>
+    <ClInclude Include="gitignore.h">
       <Filter>Core Classes\Folders</Filter>
     </ClInclude>
     <ClInclude Include="language.h">

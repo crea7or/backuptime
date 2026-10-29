@@ -19,7 +19,12 @@ public:
   virtual LPENTRY GetNew( const TYPE_ENTRY );
 
   void SetEventData( const EVENT_RESULT& value );
+  // passed on to the folders, see FilesFolder::IsGitIgnoreAvailable
+  void SetGitIgnoreAvailable( bool available );
 
+private:
+
+  bool gitIgnoreAvailable = true;
 };
 
 typedef FoldersContainer* LPFOLDERSCONTAINER;
