@@ -136,6 +136,31 @@ TEST_F(LoggingTest, UnreadableFolderIsReportedNotFatal) {
   EXPECT_TRUE(Logged(from, L"locked: Access is denied"));
 }
 
+TEST_F(LoggingTest, FilteredSystemFolderIsNotOpened) {
+  // "System Volume Information" was opened, then reported as unreadable, despite "filter system"
+  MakeFolder(L"src");
+  MakeFolder(L"src/locked");
+  WriteText(L"src/ok.txt", "ok");
+  ASSERT_EQ(0u, RunCommand(L"icacls \"" + Path(L"src/locked") + L"\" /deny *S-1-1-0:(RD) >nul"));
+  ASSERT_TRUE(SetFileAttributes(Path(L"src/locked").c_str(), FILE_ATTRIBUTE_SYSTEM | FILE_ATTRIBUTE_HIDDEN));
+
+  ActionCopy action;
+  FilesFolder* source = Folder(Path(L"src"), TRUE);
+  source->GetFilters()->GetFlags()->SetFlag(enFILTERS_SYSTEM, TRUE);
+  action.GetSourceFolders()->AddEntry(source);
+  action.GetDestinationFolders()->AddEntry(Folder(Path(L"dst"), FALSE));
+  const int from = LogPosition();
+  const BOOL result = action.StartAction(nullptr);
+  SetFileAttributes(Path(L"src/locked").c_str(), FILE_ATTRIBUTE_NORMAL);
+  RunCommand(L"icacls \"" + Path(L"src/locked") + L"\" /remove:d *S-1-1-0 >nul");
+
+  EXPECT_TRUE(result);
+  EXPECT_EQ("ok", ReadText(L"dst/ok.txt"));
+  EXPECT_FALSE(Logged(from, L"could not be read"));
+  EXPECT_TRUE(Logged(from, L"Left out: 1 by filters"));
+  EXPECT_TRUE(Logged(from, L"exclude filters: 0, system,"));
+}
+
 TEST_F(LoggingTest, FolderLinksAreNotFollowed) {
   // A junction back to its own parent made the scan endless.
   MakeFolder(L"src");

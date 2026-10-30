@@ -1,185 +1,212 @@
-<?xml version="1.0" encoding="utf-8"?>
-<mxfile host="app.diagrams.net" type="device">
+<mxfile host="app.diagrams.net" pages="2">
   <diagram name="Components" id="components">
-    <mxGraphModel fold="1" pageWidth="1900" dx="1900" tooltips="1" guides="1" connect="1" grid="1" shadow="0" math="0" pageHeight="1150" dy="1150" gridSize="10" pageScale="1" page="1" arrows="1">
+    <mxGraphModel grid="1" page="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" pageScale="1" pageWidth="1900" pageHeight="1150" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
-        <mxCell id="title" value="&lt;b&gt;BackUpTime - current component architecture&lt;/b&gt;&lt;br&gt;Windows x64 desktop application | arrows indicate calls or dependencies; dashed arrows indicate callbacks or progress" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#64748b;fontFamily=Helvetica;fontSize=15;spacing=12;strokeColor=none;fontSize=22;" vertex="1" parent="1">
-          <mxGeometry y="20" width="1820" as="geometry" height="75" x="40" />
+        <mxCell id="title" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#64748b;fontFamily=Helvetica;fontSize=15;spacing=12;strokeColor=none;fontSize=22;" value="&lt;b&gt;BackUpTime - current component architecture&lt;/b&gt;&lt;br&gt;Windows x64 desktop application | arrows indicate calls or dependencies; dashed arrows indicate callbacks or progress" vertex="1">
+          <mxGeometry height="75" width="1820" x="20" y="-1130" as="geometry" />
         </mxCell>
-        <mxCell id="ui" value="&lt;b&gt;Desktop UI / controlling thread&lt;/b&gt;&lt;br&gt;CBackUpApp; CBackUpDlg&lt;br&gt;backup.*; backup_dialog.*&lt;br&gt;Time ticks, device notifications, Run now" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#64748b;fontFamily=Helvetica;fontSize=15;spacing=12;" vertex="1" parent="1">
-          <mxGeometry y="160" width="380" as="geometry" height="130" x="40" />
+        <mxCell id="ui" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#64748b;fontFamily=Helvetica;fontSize=15;spacing=12;" value="&lt;b&gt;Desktop UI / controlling thread&lt;/b&gt;&lt;br&gt;CBackUpApp; CBackUpDlg&lt;br&gt;backup.*; backup_dialog.*&lt;br&gt;Time ticks, device notifications, Run now" vertex="1">
+          <mxGeometry height="130" width="380" x="40" y="-1040" as="geometry" />
         </mxCell>
-        <mxCell id="editors" value="&lt;b&gt;Editors and presentation&lt;/b&gt;&lt;br&gt;schedule_dialog.*; action_*_dialog.*&lt;br&gt;folder_*_dialog.*; filter_dialog.*&lt;br&gt;Messages tab, settings and tray UI" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#64748b;fontFamily=Helvetica;fontSize=15;spacing=12;" vertex="1" parent="1">
-          <mxGeometry y="390" width="380" as="geometry" height="130" x="40" />
+        <mxCell id="editors" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#64748b;fontFamily=Helvetica;fontSize=15;spacing=12;" value="&lt;b&gt;Editors and presentation&lt;/b&gt;&lt;br&gt;schedule_dialog.*; action_*_dialog.*&lt;br&gt;folder_*_dialog.*; filter_dialog.*&lt;br&gt;Messages tab, settings and tray UI" vertex="1">
+          <mxGeometry height="130" width="380" x="40" y="-810" as="geometry" />
         </mxCell>
-        <mxCell id="models" value="&lt;b&gt;Schedule and configuration model&lt;/b&gt;&lt;br&gt;Schedule; Entry; AbstractContainer&lt;br&gt;SchedulesContainer; ActionsContainer&lt;br&gt;EventsContainer; EventTime; EventDevice&lt;br&gt;FoldersContainer; FiltersContainer" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#64748b;fontFamily=Helvetica;fontSize=15;spacing=12;" vertex="1" parent="1">
-          <mxGeometry y="650" width="380" as="geometry" height="170" x="40" />
+        <mxCell id="models" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#64748b;fontFamily=Helvetica;fontSize=15;spacing=12;" value="&lt;b&gt;Schedule and configuration model&lt;/b&gt;&lt;br&gt;Schedule; Entry; AbstractContainer&lt;br&gt;SchedulesContainer; ActionsContainer&lt;br&gt;EventsContainer; EventTime; EventDevice&lt;br&gt;FoldersContainer; FiltersContainer" vertex="1">
+          <mxGeometry height="120" width="380" x="130" y="-530" as="geometry" />
         </mxCell>
-        <mxCell id="core" value="&lt;b&gt;Application composition / Core()&lt;/b&gt;&lt;br&gt;CoreObject - core_object.*&lt;br&gt;Owns runner, containers, settings,&lt;br&gt;languages and images; startup / save" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#64748b;fontFamily=Helvetica;fontSize=15;spacing=12;" vertex="1" parent="1">
-          <mxGeometry y="160" width="380" as="geometry" height="130" x="530" />
+        <mxCell id="core" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#64748b;fontFamily=Helvetica;fontSize=15;spacing=12;" value="&lt;b&gt;Application composition / Core()&lt;/b&gt;&lt;br&gt;CoreObject - core_object.*&lt;br&gt;Owns runner, containers, settings,&lt;br&gt;languages and images; startup / save" vertex="1">
+          <mxGeometry height="130" width="380" x="760" y="-1040" as="geometry" />
         </mxCell>
-        <mxCell id="runner" value="&lt;b&gt;Scheduling coordinator&lt;/b&gt;&lt;br&gt;ScheduleRunner - schedule_runner.*&lt;br&gt;HandleEvent / RunNow&lt;br&gt;CollectFinishedJobs applies progress" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#64748b;fontFamily=Helvetica;fontSize=15;spacing=12;" vertex="1" parent="1">
-          <mxGeometry y="390" width="380" as="geometry" height="130" x="530" />
+        <mxCell id="runner" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#64748b;fontFamily=Helvetica;fontSize=15;spacing=12;" value="&lt;b&gt;Scheduling coordinator&lt;/b&gt;&lt;br&gt;ScheduleRunner - schedule_runner.*&lt;br&gt;HandleEvent / RunNow&lt;br&gt;CollectFinishedJobs applies progress" vertex="1">
+          <mxGeometry height="130" width="380" x="480" y="-800" as="geometry" />
         </mxCell>
-        <mxCell id="jobs" value="&lt;b&gt;Worker threads&lt;/b&gt;&lt;br&gt;Job - job.*&lt;br&gt;Runs copied actions in order&lt;br&gt;Progress matched by runtime IDs" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#64748b;fontFamily=Helvetica;fontSize=15;spacing=12;" vertex="1" parent="1">
-          <mxGeometry y="650" width="380" as="geometry" height="130" x="530" />
+        <mxCell id="jobs" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#64748b;fontFamily=Helvetica;fontSize=15;spacing=12;" value="&lt;b&gt;Worker threads&lt;/b&gt;&lt;br&gt;Job - job.*&lt;br&gt;Runs copied actions in order&lt;br&gt;Progress matched by runtime IDs" vertex="1">
+          <mxGeometry height="130" width="380" x="710" y="-360" as="geometry" />
         </mxCell>
-        <mxCell id="actions" value="&lt;b&gt;Action implementations&lt;/b&gt;&lt;br&gt;Copy; Sync; Archive; Delete&lt;br&gt;Execute; Show message; Play sound&lt;br&gt;Pause; Power - action_*.cpp" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#64748b;fontFamily=Helvetica;fontSize=15;spacing=12;" vertex="1" parent="1">
-          <mxGeometry y="890" width="380" as="geometry" height="130" x="530" />
+        <mxCell id="actions" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#64748b;fontFamily=Helvetica;fontSize=15;spacing=12;" value="&lt;b&gt;Action implementations&lt;/b&gt;&lt;br&gt;Copy; Sync; Archive; Delete&lt;br&gt;Execute; Show message; Play sound&lt;br&gt;Pause; Power - action_*.cpp" vertex="1">
+          <mxGeometry height="130" width="380" x="80" y="-360" as="geometry" />
         </mxCell>
-        <mxCell id="settings" value="&lt;b&gt;Shared application services&lt;/b&gt;&lt;br&gt;CESettings* - settings_*.cpp&lt;br&gt;LanguagesContainer / Language; Images&lt;br&gt;MFC profile preferences; languages/" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#64748b;fontFamily=Helvetica;fontSize=15;spacing=12;" vertex="1" parent="1">
-          <mxGeometry y="160" width="380" as="geometry" height="130" x="1020" />
+        <mxCell id="settings" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#64748b;fontFamily=Helvetica;fontSize=15;spacing=12;" value="&lt;b&gt;Shared application services&lt;/b&gt;&lt;br&gt;CESettings* - settings_*.cpp&lt;br&gt;LanguagesContainer / Language; Images&lt;br&gt;MFC profile preferences; languages/" vertex="1">
+          <mxGeometry height="130" width="340" x="920" y="-800" as="geometry" />
         </mxCell>
-        <mxCell id="host" value="&lt;b&gt;Host callback boundary&lt;/b&gt;&lt;br&gt;ScheduleRunnerHost / HostLink&lt;br&gt;CBackUpDlg implements callbacks&lt;br&gt;Remove schedule UI; show user message" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#64748b;fontFamily=Helvetica;fontSize=15;spacing=12;" vertex="1" parent="1">
-          <mxGeometry y="390" width="380" as="geometry" height="130" x="1020" />
+        <mxCell id="host" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#64748b;fontFamily=Helvetica;fontSize=15;spacing=12;" value="&lt;b&gt;Host callback boundary&lt;/b&gt;&lt;br&gt;ScheduleRunnerHost / HostLink&lt;br&gt;CBackUpDlg implements callbacks&lt;br&gt;Remove schedule UI; show user message" vertex="1">
+          <mxGeometry height="130" width="340" x="940" y="-640" as="geometry" />
         </mxCell>
-        <mxCell id="logging" value="&lt;b&gt;Diagnostics and message model&lt;/b&gt;&lt;br&gt;Logging - logging.*&lt;br&gt;MessagesContainer - messages_container.*&lt;br&gt;Thread-safe message collection" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#64748b;fontFamily=Helvetica;fontSize=15;spacing=12;" vertex="1" parent="1">
-          <mxGeometry y="650" width="380" as="geometry" height="130" x="1020" />
+        <mxCell id="logging" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#64748b;fontFamily=Helvetica;fontSize=15;spacing=12;" value="&lt;b&gt;Diagnostics and message model&lt;/b&gt;&lt;br&gt;Logging - logging.*&lt;br&gt;MessagesContainer - messages_container.*&lt;br&gt;Thread-safe message collection" vertex="1">
+          <mxGeometry height="130" width="380" x="1190" y="-400" as="geometry" />
         </mxCell>
-        <mxCell id="files" value="&lt;b&gt;File operation pipelines&lt;/b&gt;&lt;br&gt;ItemRoot / ItemFolder / ItemFile; CEFile&lt;br&gt;Sync scanner; GitIgnore; CE7Zip adapter&lt;br&gt;See File operations page" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#64748b;fontFamily=Helvetica;fontSize=15;spacing=12;" vertex="1" parent="1">
-          <mxGeometry y="890" width="380" as="geometry" height="130" x="1020" />
+        <mxCell id="files" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#64748b;fontFamily=Helvetica;fontSize=15;spacing=12;" value="&lt;b&gt;File operation pipelines&lt;/b&gt;&lt;br&gt;ItemRoot / ItemFolder / ItemFile; CEFile&lt;br&gt;Sync scanner; GitIgnore; CE7Zip adapter&lt;br&gt;See File operations page" vertex="1">
+          <mxGeometry height="130" width="380" x="80" y="-140" as="geometry" />
         </mxCell>
-        <mxCell id="data" value="&lt;b&gt;Persistent application data&lt;/b&gt;&lt;br&gt;schedules.json; messages.json&lt;br&gt;CoreObject::SerializeContainer&lt;br&gt;picojson; temporary file then replacement" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#64748b;fontFamily=Helvetica;fontSize=15;spacing=12;" vertex="1" parent="1">
-          <mxGeometry y="160" width="350" as="geometry" height="130" x="1510" />
+        <mxCell id="data" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#64748b;fontFamily=Helvetica;fontSize=15;spacing=12;" value="&lt;b&gt;Persistent application data&lt;/b&gt;&lt;br&gt;schedules.json; messages.json&lt;br&gt;CoreObject::SerializeContainer&lt;br&gt;picojson; temporary file then replacement" vertex="1">
+          <mxGeometry height="130" width="350" x="1500" y="-970" as="geometry" />
         </mxCell>
-        <mxCell id="os" value="&lt;b&gt;Windows runtime and filesystem&lt;/b&gt;&lt;br&gt;File / process / power / audio APIs&lt;br&gt;Local and network folders&lt;br&gt;Separate 7z.dll archive engine" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#64748b;fontFamily=Helvetica;fontSize=15;spacing=12;" vertex="1" parent="1">
-          <mxGeometry y="890" width="350" as="geometry" height="130" x="1510" />
+        <mxCell id="os" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#64748b;fontFamily=Helvetica;fontSize=15;spacing=12;" value="&lt;b&gt;Windows runtime and filesystem&lt;/b&gt;&lt;br&gt;File / process / power / audio APIs&lt;br&gt;Local and network folders&lt;br&gt;Separate 7z.dll archive engine" vertex="1">
+          <mxGeometry height="130" width="350" x="1420" y="-140" as="geometry" />
         </mxCell>
-        <mxCell id="note" value="&lt;b&gt;Current boundary&lt;/b&gt;&lt;br&gt;One desktop process; no Windows service in this diagram.&lt;br&gt;Runner / jobs use host callbacks for UI, but Core(), MFC types and model Edit() methods still couple execution to the application." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#64748b;fontFamily=Helvetica;fontSize=15;spacing=12;dashed=1;" vertex="1" parent="1">
-          <mxGeometry y="430" width="390" as="geometry" height="240" x="1470" />
+        <mxCell id="note" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#64748b;fontFamily=Helvetica;fontSize=15;spacing=12;dashed=1;" value="&lt;b&gt;Current boundary&lt;/b&gt;&lt;br&gt;One desktop process; no Windows service in this diagram.&lt;br&gt;Runner / jobs use host callbacks for UI, but Core(), MFC types and model Edit() methods still couple execution to the application." vertex="1">
+          <mxGeometry height="180" width="290" x="1335" y="-800" as="geometry" />
         </mxCell>
-        <mxCell id="e1" source="ui" value="startup / access" edge="1" parent="1" target="core" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#475569;fontFamily=Helvetica;fontSize=13;labelBackgroundColor=#ffffff;">
+        <mxCell id="e1" edge="1" parent="1" source="ui" style="rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#475569;fontFamily=Helvetica;fontSize=13;labelBackgroundColor=#ffffff;exitX=1;exitY=0.25;exitDx=0;exitDy=0;edgeStyle=orthogonalEdgeStyle;entryX=0;entryY=0.5;entryDx=0;entryDy=0;strokeWidth=3;" target="core" value="startup / access">
+          <mxGeometry relative="1" x="0.1951" as="geometry" />
+        </mxCell>
+        <mxCell id="e2" edge="1" parent="1" source="ui" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#475569;fontFamily=Helvetica;fontSize=13;labelBackgroundColor=#ffffff;strokeWidth=3;exitX=0.75;exitY=1;exitDx=0;exitDy=0;" target="runner" value="events / RunNow">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e2" source="ui" value="events / RunNow" edge="1" parent="1" target="runner" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#475569;fontFamily=Helvetica;fontSize=13;labelBackgroundColor=#ffffff;">
+        <mxCell id="e3" edge="1" parent="1" source="editors" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#475569;fontFamily=Helvetica;fontSize=13;labelBackgroundColor=#ffffff;entryX=0.25;entryY=0;entryDx=0;entryDy=0;strokeWidth=3;" target="models" value="edit / display">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e3" source="editors" value="edit / display" edge="1" parent="1" target="models" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#475569;fontFamily=Helvetica;fontSize=13;labelBackgroundColor=#ffffff;">
+        <mxCell id="e4" edge="1" parent="1" source="core" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#475569;fontFamily=Helvetica;fontSize=13;labelBackgroundColor=#ffffff;exitX=0.75;exitY=1;exitDx=0;exitDy=0;strokeWidth=3;" target="settings" value="owns">
+          <mxGeometry relative="1" x="-0.1545" as="geometry" />
+        </mxCell>
+        <mxCell id="e5" edge="1" parent="1" source="core" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#475569;fontFamily=Helvetica;fontSize=13;labelBackgroundColor=#ffffff;exitX=1;exitY=0.25;entryX=0.5;entryY=0;exitDx=0;exitDy=0;strokeWidth=3;" target="data" value="load / save">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e4" source="core" value="owns" edge="1" parent="1" target="settings" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#475569;fontFamily=Helvetica;fontSize=13;labelBackgroundColor=#ffffff;">
+        <mxCell id="e6" edge="1" parent="1" source="core" style="rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#475569;fontFamily=Helvetica;fontSize=13;labelBackgroundColor=#ffffff;entryX=0.75;entryY=0;entryDx=0;entryDy=0;strokeWidth=3;edgeStyle=orthogonalEdgeStyle;" target="runner" value="owns">
+          <mxGeometry relative="1" x="0.1453" as="geometry" />
+        </mxCell>
+        <mxCell id="e7" edge="1" parent="1" source="runner" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#475569;fontFamily=Helvetica;fontSize=13;labelBackgroundColor=#ffffff;strokeWidth=3;exitX=0.25;exitY=1;exitDx=0;exitDy=0;" target="models" value="evaluate schedules">
+          <mxGeometry relative="1" x="-0.118" as="geometry" />
+        </mxCell>
+        <mxCell id="e8" edge="1" parent="1" source="runner" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#475569;fontFamily=Helvetica;fontSize=13;labelBackgroundColor=#ffffff;strokeWidth=3;exitX=0.632;exitY=1;exitDx=0;exitDy=0;exitPerimeter=0;" target="jobs" value="start job">
+          <mxGeometry relative="1" x="-0.0707" as="geometry" />
+        </mxCell>
+        <mxCell id="e9" edge="1" parent="1" source="jobs" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#475569;fontFamily=Helvetica;fontSize=13;labelBackgroundColor=#ffffff;strokeWidth=3;" target="actions" value="StartAction">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e5" source="core" value="load / save" edge="1" parent="1" target="data" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#475569;fontFamily=Helvetica;fontSize=13;labelBackgroundColor=#ffffff;exitX=1;exitY=0;entryX=0.5;entryY=0;">
+        <mxCell id="e10" edge="1" parent="1" source="actions" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#475569;fontFamily=Helvetica;fontSize=13;labelBackgroundColor=#ffffff;exitX=0;exitY=0.5;exitDx=0;exitDy=0;strokeWidth=3;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="files" value="file actions">
+          <mxGeometry relative="1" x="0.1238" as="geometry">
+            <Array as="points">
+              <mxPoint x="40" y="-295" />
+              <mxPoint x="40" y="-75" />
+            </Array>
+            <mxPoint x="520" y="445" as="sourcePoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e11" edge="1" parent="1" source="files" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#475569;fontFamily=Helvetica;fontSize=13;labelBackgroundColor=#ffffff;strokeWidth=3;" target="os" value="I/O / dynamic DLL">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e6" source="core" value="owns" edge="1" parent="1" target="runner" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#475569;fontFamily=Helvetica;fontSize=13;labelBackgroundColor=#ffffff;">
+        <mxCell id="e12" edge="1" parent="1" source="jobs" style="rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#475569;fontFamily=Helvetica;fontSize=13;labelBackgroundColor=#ffffff;dashed=1;exitX=0.25;exitY=0;entryX=0.372;entryY=1.006;strokeWidth=3;entryDx=0;entryDy=0;entryPerimeter=0;exitDx=0;exitDy=0;edgeStyle=orthogonalEdgeStyle;" target="runner" value="completed progress">
+          <mxGeometry relative="1" x="0.0059" as="geometry">
+            <Array as="points">
+              <mxPoint x="845" y="-400" />
+              <mxPoint x="621.4" y="-400" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e13" edge="1" parent="1" source="runner" style="rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#475569;fontFamily=Helvetica;fontSize=13;labelBackgroundColor=#ffffff;dashed=1;strokeWidth=3;edgeStyle=orthogonalEdgeStyle;entryX=0;entryY=0.5;entryDx=0;entryDy=0;exitX=0.75;exitY=1;exitDx=0;exitDy=0;" target="host" value="OnScheduleRemoving">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e7" source="runner" value="evaluate schedules" edge="1" parent="1" target="models" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#475569;fontFamily=Helvetica;fontSize=13;labelBackgroundColor=#ffffff;">
-          <mxGeometry relative="1" as="geometry" />
+        <mxCell id="e14" edge="1" parent="1" source="jobs" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#475569;fontFamily=Helvetica;fontSize=13;labelBackgroundColor=#ffffff;dashed=1;strokeWidth=3;exitX=0.75;exitY=0;exitDx=0;exitDy=0;" target="host" value="ShowUserMessage via HostLink">
+          <mxGeometry relative="1" x="-0.2289" as="geometry" />
         </mxCell>
-        <mxCell id="e8" source="runner" value="start job" edge="1" parent="1" target="jobs" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#475569;fontFamily=Helvetica;fontSize=13;labelBackgroundColor=#ffffff;">
-          <mxGeometry relative="1" as="geometry" />
+        <mxCell id="e15" edge="1" parent="1" source="actions" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#475569;fontFamily=Helvetica;fontSize=13;labelBackgroundColor=#ffffff;strokeWidth=3;exitX=0.75;exitY=1;exitDx=0;exitDy=0;" target="logging" value="diagnostics">
+          <mxGeometry relative="1" x="-0.1577" as="geometry">
+            <Array as="points">
+              <mxPoint x="365" y="-160" />
+              <mxPoint x="1360" y="-160" />
+            </Array>
+            <mxPoint x="320" y="-200" as="sourcePoint" />
+          </mxGeometry>
         </mxCell>
-        <mxCell id="e9" source="jobs" value="StartAction" edge="1" parent="1" target="actions" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#475569;fontFamily=Helvetica;fontSize=13;labelBackgroundColor=#ffffff;">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="e10" source="actions" value="file actions" edge="1" parent="1" target="files" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#475569;fontFamily=Helvetica;fontSize=13;labelBackgroundColor=#ffffff;">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="e11" source="files" value="I/O / dynamic DLL" edge="1" parent="1" target="os" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#475569;fontFamily=Helvetica;fontSize=13;labelBackgroundColor=#ffffff;">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="e12" source="jobs" value="completed progress" edge="1" parent="1" target="runner" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#475569;fontFamily=Helvetica;fontSize=13;labelBackgroundColor=#ffffff;dashed=1;exitX=0;exitY=0.2;entryX=0;entryY=0.8;">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="e13" source="runner" value="OnScheduleRemoving" edge="1" parent="1" target="host" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#475569;fontFamily=Helvetica;fontSize=13;labelBackgroundColor=#ffffff;dashed=1;">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="e14" source="jobs" value="ShowUserMessage via HostLink" edge="1" parent="1" target="host" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#475569;fontFamily=Helvetica;fontSize=13;labelBackgroundColor=#ffffff;dashed=1;">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="e15" source="actions" value="diagnostics" edge="1" parent="1" target="logging" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#475569;fontFamily=Helvetica;fontSize=13;labelBackgroundColor=#ffffff;">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="e16" source="logging" value="saved by Core()" edge="1" parent="1" target="data" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#475569;fontFamily=Helvetica;fontSize=13;labelBackgroundColor=#ffffff;exitX=1;exitY=0;entryX=1;entryY=1;">
-          <mxGeometry relative="1" as="geometry" />
+        <mxCell id="e16" edge="1" parent="1" source="logging" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#475569;fontFamily=Helvetica;fontSize=13;labelBackgroundColor=#ffffff;exitX=0.5;exitY=0;entryX=0.5;entryY=1;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeWidth=3;" target="data" value="saved by Core()">
+          <mxGeometry relative="1" x="-0.1387" as="geometry">
+            <Array as="points">
+              <mxPoint x="1380" y="-520" />
+              <mxPoint x="1675" y="-520" />
+            </Array>
+          </mxGeometry>
         </mxCell>
       </root>
     </mxGraphModel>
   </diagram>
   <diagram name="File operations" id="file-operations">
-    <mxGraphModel fold="1" pageWidth="1900" dx="1900" tooltips="1" guides="1" connect="1" grid="1" shadow="0" math="0" pageHeight="1150" dy="1150" gridSize="10" pageScale="1" page="1" arrows="1">
+    <mxGraphModel dx="2116" dy="1139" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1900" pageHeight="1150" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
-        <mxCell id="title" value="&lt;b&gt;BackUpTime - file operation components&lt;/b&gt;&lt;br&gt;Execution paths inside the desktop process; independent sync scanner and shared filtering policies" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#64748b;fontFamily=Helvetica;fontSize=15;spacing=12;strokeColor=none;fontSize=22;" vertex="1" parent="1">
-          <mxGeometry y="20" width="1820" as="geometry" height="75" x="40" />
+        <mxCell id="title" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#64748b;fontFamily=Helvetica;fontSize=15;spacing=12;strokeColor=none;fontSize=22;" value="&lt;b&gt;BackUpTime - file operation components&lt;/b&gt;&lt;br&gt;Execution paths inside the desktop process; independent sync scanner and shared filtering policies" vertex="1">
+          <mxGeometry height="75" width="1820" x="40" y="20" as="geometry" />
         </mxCell>
-        <mxCell id="policy" value="&lt;b&gt;Folder selection and filtering&lt;/b&gt;&lt;br&gt;FoldersContainer / custom and dynamic folders; FiltersContainer / NameFilter; GitIgnore&lt;br&gt;Respect .gitignore is optional for copy, sync and archive. Rule files are read and closed during scanning; unreadable rules stop the affected scan." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#64748b;fontFamily=Helvetica;fontSize=15;spacing=12;" vertex="1" parent="1">
-          <mxGeometry y="130" width="1010" as="geometry" height="110" x="440" />
+        <mxCell id="policy" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#64748b;fontFamily=Helvetica;fontSize=15;spacing=12;" value="&lt;b&gt;Folder selection and filtering&lt;/b&gt;&lt;br&gt;FoldersContainer / custom and dynamic folders; FiltersContainer / NameFilter; GitIgnore&lt;br&gt;Respect .gitignore is optional for copy, sync and archive. Rule files are read and closed during scanning; unreadable rules stop the affected scan." vertex="1">
+          <mxGeometry height="110" width="1010" x="440" y="130" as="geometry" />
         </mxCell>
-        <mxCell id="copy" value="&lt;b&gt;ActionCopy&lt;/b&gt;&lt;br&gt;action_copy.*&lt;br&gt;Source and destination folders&lt;br&gt;Full / incremental options" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#64748b;fontFamily=Helvetica;fontSize=15;spacing=12;" vertex="1" parent="1">
-          <mxGeometry y="330" width="330" as="geometry" height="130" x="40" />
+        <mxCell id="copy" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#64748b;fontFamily=Helvetica;fontSize=15;spacing=12;" value="&lt;b&gt;ActionCopy&lt;/b&gt;&lt;br&gt;action_copy.*&lt;br&gt;Source and destination folders&lt;br&gt;Full / incremental options" vertex="1">
+          <mxGeometry height="130" width="330" x="40" y="330" as="geometry" />
         </mxCell>
-        <mxCell id="tree" value="&lt;b&gt;Shared item tree&lt;/b&gt;&lt;br&gt;ItemRoot / ItemFolder / ItemFile&lt;br&gt;items_container.*; item_*.cpp&lt;br&gt;Enumerate and apply filters" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#64748b;fontFamily=Helvetica;fontSize=15;spacing=12;" vertex="1" parent="1">
-          <mxGeometry y="330" width="390" as="geometry" height="130" x="500" />
+        <mxCell id="tree" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#64748b;fontFamily=Helvetica;fontSize=15;spacing=12;" value="&lt;b&gt;Shared item tree&lt;/b&gt;&lt;br&gt;ItemRoot / ItemFolder / ItemFile&lt;br&gt;items_container.*; item_*.cpp&lt;br&gt;Enumerate and apply filters" vertex="1">
+          <mxGeometry height="130" width="390" x="500" y="330" as="geometry" />
         </mxCell>
-        <mxCell id="copyio" value="&lt;b&gt;Copy execution&lt;/b&gt;&lt;br&gt;ItemFile::ActionCopy; CEFile&lt;br&gt;CopyFileEx / shell copy options&lt;br&gt;Create destination directories" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#64748b;fontFamily=Helvetica;fontSize=15;spacing=12;" vertex="1" parent="1">
-          <mxGeometry y="330" width="390" as="geometry" height="130" x="1020" />
+        <mxCell id="copyio" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#64748b;fontFamily=Helvetica;fontSize=15;spacing=12;" value="&lt;b&gt;Copy execution&lt;/b&gt;&lt;br&gt;ItemFile::ActionCopy; CEFile&lt;br&gt;CopyFileEx / shell copy options&lt;br&gt;Create destination directories" vertex="1">
+          <mxGeometry height="130" width="390" x="1020" y="330" as="geometry" />
         </mxCell>
-        <mxCell id="target" value="&lt;b&gt;Target filesystem&lt;/b&gt;&lt;br&gt;Copied files and directories&lt;br&gt;Sync writes / target-only deletion&lt;br&gt;Archive output files" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#64748b;fontFamily=Helvetica;fontSize=15;spacing=12;" vertex="1" parent="1">
-          <mxGeometry y="550" width="330" as="geometry" height="170" x="1530" />
+        <mxCell id="target" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#64748b;fontFamily=Helvetica;fontSize=15;spacing=12;" value="&lt;b&gt;Target filesystem&lt;/b&gt;&lt;br&gt;Copied files and directories&lt;br&gt;Sync writes / target-only deletion&lt;br&gt;Archive output files" vertex="1">
+          <mxGeometry height="170" width="330" x="1530" y="310" as="geometry" />
         </mxCell>
-        <mxCell id="archive" value="&lt;b&gt;Action7zip&lt;/b&gt;&lt;br&gt;action_7zip.*&lt;br&gt;Archive options / backup interval" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#64748b;fontFamily=Helvetica;fontSize=15;spacing=12;" vertex="1" parent="1">
-          <mxGeometry y="570" width="330" as="geometry" height="130" x="40" />
+        <mxCell id="archive" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#64748b;fontFamily=Helvetica;fontSize=15;spacing=12;" value="&lt;b&gt;Action7zip&lt;/b&gt;&lt;br&gt;action_7zip.*&lt;br&gt;Archive options / backup interval" vertex="1">
+          <mxGeometry height="130" width="330" x="40" y="570" as="geometry" />
         </mxCell>
-        <mxCell id="adapter" value="&lt;b&gt;Archive adapter&lt;/b&gt;&lt;br&gt;CE7Zip - 7zip/seven_zip_archive.*&lt;br&gt;SDK COM interfaces / callbacks&lt;br&gt;Loads DLL and obtains CreateObject" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#64748b;fontFamily=Helvetica;fontSize=15;spacing=12;" vertex="1" parent="1">
-          <mxGeometry y="570" width="390" as="geometry" height="130" x="500" />
+        <mxCell id="adapter" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#64748b;fontFamily=Helvetica;fontSize=15;spacing=12;" value="&lt;b&gt;Archive adapter&lt;/b&gt;&lt;br&gt;CE7Zip - 7zip/seven_zip_archive.*&lt;br&gt;SDK COM interfaces / callbacks&lt;br&gt;Loads DLL and obtains CreateObject" vertex="1">
+          <mxGeometry height="130" width="390" x="500" y="570" as="geometry" />
         </mxCell>
-        <mxCell id="dll" value="&lt;b&gt;7-Zip engine - external DLL&lt;/b&gt;&lt;br&gt;7zip/runtime/x64/7z.dll&lt;br&gt;Copied beside BackUp.exe&lt;br&gt;Compression engine is not statically linked" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#64748b;fontFamily=Helvetica;fontSize=15;spacing=12;" vertex="1" parent="1">
-          <mxGeometry y="570" width="390" as="geometry" height="130" x="1020" />
+        <mxCell id="dll" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#64748b;fontFamily=Helvetica;fontSize=15;spacing=12;" value="&lt;b&gt;7-Zip engine - external DLL&lt;/b&gt;&lt;br&gt;7zip/runtime/x64/7z.dll&lt;br&gt;Copied beside BackUp.exe&lt;br&gt;Compression engine is not statically linked" vertex="1">
+          <mxGeometry height="130" width="390" x="1020" y="570" as="geometry" />
         </mxCell>
-        <mxCell id="sync" value="&lt;b&gt;ActionSync&lt;/b&gt;&lt;br&gt;action_sync.* (inherits ActionCopy)&lt;br&gt;Exactly one source and one target&lt;br&gt;One-way source to target" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#64748b;fontFamily=Helvetica;fontSize=15;spacing=12;" vertex="1" parent="1">
-          <mxGeometry y="820" width="330" as="geometry" height="130" x="40" />
+        <mxCell id="sync" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#64748b;fontFamily=Helvetica;fontSize=15;spacing=12;" value="&lt;b&gt;ActionSync&lt;/b&gt;&lt;br&gt;action_sync.* (inherits ActionCopy)&lt;br&gt;Exactly one source and one target&lt;br&gt;One-way source to target" vertex="1">
+          <mxGeometry height="130" width="330" x="40" y="820" as="geometry" />
         </mxCell>
-        <mxCell id="scanner" value="&lt;b&gt;Sync scan and comparison&lt;/b&gt;&lt;br&gt;Private scanner in action_sync.cpp&lt;br&gt;Scans both trees; compares entries&lt;br&gt;Source ignore rules apply to both trees" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#64748b;fontFamily=Helvetica;fontSize=15;spacing=12;" vertex="1" parent="1">
-          <mxGeometry y="820" width="390" as="geometry" height="130" x="500" />
+        <mxCell id="scanner" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#64748b;fontFamily=Helvetica;fontSize=15;spacing=12;" value="&lt;b&gt;Sync scan and comparison&lt;/b&gt;&lt;br&gt;Private scanner in action_sync.cpp&lt;br&gt;Scans both trees; compares entries&lt;br&gt;Source ignore rules apply to both trees" vertex="1">
+          <mxGeometry height="130" width="390" x="500" y="820" as="geometry" />
         </mxCell>
-        <mxCell id="syncio" value="&lt;b&gt;Sync execution&lt;/b&gt;&lt;br&gt;Copy changed files to target&lt;br&gt;Optional deletion of target-only items&lt;br&gt;Ignored target items are retained" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#64748b;fontFamily=Helvetica;fontSize=15;spacing=12;" vertex="1" parent="1">
-          <mxGeometry y="820" width="390" as="geometry" height="130" x="1020" />
+        <mxCell id="syncio" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#64748b;fontFamily=Helvetica;fontSize=15;spacing=12;" value="&lt;b&gt;Sync execution&lt;/b&gt;&lt;br&gt;Copy changed files to target&lt;br&gt;Optional deletion of target-only items&lt;br&gt;Ignored target items are retained" vertex="1">
+          <mxGeometry height="130" width="390" x="1020" y="820" as="geometry" />
         </mxCell>
-        <mxCell id="note" value="&lt;b&gt;Other actions&lt;/b&gt;&lt;br&gt;ActionDelete uses the item tree for deletion. Execute, Show message, Play sound, Pause and Power use their own action implementations.&lt;br&gt;All actions report through the application logging/message model; UI requests pass through the job host boundary." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#64748b;fontFamily=Helvetica;fontSize=15;spacing=12;" vertex="1" parent="1">
-          <mxGeometry y="1020" width="1820" as="geometry" height="90" x="40" />
+        <mxCell id="note" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#64748b;fontFamily=Helvetica;fontSize=15;spacing=12;" value="&lt;b&gt;Other actions&lt;/b&gt;&lt;br&gt;ActionDelete uses the item tree for deletion. Execute, Show message, Play sound, Pause and Power use their own action implementations.&lt;br&gt;All actions report through the application logging/message model; UI requests pass through the job host boundary." vertex="1">
+          <mxGeometry height="90" width="1820" x="40" y="1020" as="geometry" />
         </mxCell>
-        <mxCell id="e1" source="copy" value="enumerate" edge="1" parent="1" target="tree" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#475569;fontFamily=Helvetica;fontSize=13;labelBackgroundColor=#ffffff;">
+        <mxCell id="e1" edge="1" parent="1" source="copy" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#475569;fontFamily=Helvetica;fontSize=13;labelBackgroundColor=#ffffff;" target="tree" value="enumerate">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e2" source="tree" value="copy selected items" edge="1" parent="1" target="copyio" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#475569;fontFamily=Helvetica;fontSize=13;labelBackgroundColor=#ffffff;">
+        <mxCell id="e2" edge="1" parent="1" source="tree" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#475569;fontFamily=Helvetica;fontSize=13;labelBackgroundColor=#ffffff;" target="copyio" value="copy selected items">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e3" source="copyio" value="write" edge="1" parent="1" target="target" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#475569;fontFamily=Helvetica;fontSize=13;labelBackgroundColor=#ffffff;">
+        <mxCell id="e3" edge="1" parent="1" source="copyio" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#475569;fontFamily=Helvetica;fontSize=13;labelBackgroundColor=#ffffff;" target="target" value="write">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e4" source="archive" value="enumerate" edge="1" parent="1" target="tree" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#475569;fontFamily=Helvetica;fontSize=13;labelBackgroundColor=#ffffff;">
+        <mxCell id="e4" edge="1" parent="1" source="archive" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#475569;fontFamily=Helvetica;fontSize=13;labelBackgroundColor=#ffffff;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.25;entryY=1;entryDx=0;entryDy=0;" target="tree" value="enumerate">
+          <mxGeometry relative="1" x="0.194" as="geometry" />
+        </mxCell>
+        <mxCell id="e5" edge="1" parent="1" source="tree" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#475569;fontFamily=Helvetica;fontSize=13;labelBackgroundColor=#ffffff;" target="adapter" value="archive selected items">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e5" source="tree" value="archive selected items" edge="1" parent="1" target="adapter" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#475569;fontFamily=Helvetica;fontSize=13;labelBackgroundColor=#ffffff;">
+        <mxCell id="e6" edge="1" parent="1" source="adapter" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#475569;fontFamily=Helvetica;fontSize=13;labelBackgroundColor=#ffffff;" target="dll" value="LoadLibraryExW / CreateObject">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e6" source="adapter" value="LoadLibraryExW / CreateObject" edge="1" parent="1" target="dll" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#475569;fontFamily=Helvetica;fontSize=13;labelBackgroundColor=#ffffff;">
+        <mxCell id="e7" edge="1" parent="1" source="dll" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#475569;fontFamily=Helvetica;fontSize=13;labelBackgroundColor=#ffffff;entryX=0.25;entryY=1;entryDx=0;entryDy=0;" target="target" value="write archive via adapter streams">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e7" source="dll" value="write archive via adapter streams" edge="1" parent="1" target="target" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#475569;fontFamily=Helvetica;fontSize=13;labelBackgroundColor=#ffffff;">
+        <mxCell id="e8" edge="1" parent="1" source="sync" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#475569;fontFamily=Helvetica;fontSize=13;labelBackgroundColor=#ffffff;" target="scanner" value="enumerate both trees">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e8" source="sync" value="enumerate both trees" edge="1" parent="1" target="scanner" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#475569;fontFamily=Helvetica;fontSize=13;labelBackgroundColor=#ffffff;">
+        <mxCell id="e9" edge="1" parent="1" source="scanner" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#475569;fontFamily=Helvetica;fontSize=13;labelBackgroundColor=#ffffff;" target="syncio" value="changes / target-only items">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e9" source="scanner" value="changes / target-only items" edge="1" parent="1" target="syncio" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#475569;fontFamily=Helvetica;fontSize=13;labelBackgroundColor=#ffffff;">
+        <mxCell id="e10" edge="1" parent="1" source="syncio" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#475569;fontFamily=Helvetica;fontSize=13;labelBackgroundColor=#ffffff;" target="target" value="write / delete">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e10" source="syncio" value="write / delete" edge="1" parent="1" target="target" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#475569;fontFamily=Helvetica;fontSize=13;labelBackgroundColor=#ffffff;">
+        <mxCell id="e11" edge="1" parent="1" source="tree" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#475569;fontFamily=Helvetica;fontSize=13;labelBackgroundColor=#ffffff;dashed=1;" target="policy" value="uses rules">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e11" source="tree" value="uses rules" edge="1" parent="1" target="policy" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#475569;fontFamily=Helvetica;fontSize=13;labelBackgroundColor=#ffffff;dashed=1;">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="e12" source="scanner" value="uses rules" edge="1" parent="1" target="policy" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#475569;fontFamily=Helvetica;fontSize=13;labelBackgroundColor=#ffffff;dashed=1;exitX=1;exitY=0;entryX=1;entryY=1;">
-          <mxGeometry relative="1" as="geometry" />
+        <mxCell id="e12" edge="1" parent="1" source="scanner" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#475569;fontFamily=Helvetica;fontSize=13;labelBackgroundColor=#ffffff;dashed=1;exitX=0.5;exitY=1;entryX=1;entryY=1;exitDx=0;exitDy=0;" target="policy" value="uses rules">
+          <mxGeometry relative="1" x="-0.3489" as="geometry">
+            <Array as="points">
+              <mxPoint x="695" y="1000" />
+              <mxPoint x="1870" y="1000" />
+              <mxPoint x="1870" y="240" />
+            </Array>
+          </mxGeometry>
         </mxCell>
       </root>
     </mxGraphModel>

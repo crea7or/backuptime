@@ -377,9 +377,7 @@ bool Scan(const std::wstring& root,
         return Fail(L"the path is longer than 259 characters", Join(root, key), 0);
       }
       const bool directory = (data.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) != 0;
-      const bool match = (!directory || settings->GetFilters()->GetFlags()->GetFlag(enFILTERS_FOLDERS))
-                             ? settings->GetFilters()->CheckThePath(&data) != FALSE
-                             : true;
+      const bool match = (directory ? settings->GetFilters()->CheckTheFolder(&data) : settings->GetFilters()->CheckThePath(&data)) != FALSE;
       // folders are not entered when ignored, so only the entry itself needs checking
       const bool ignored = ignores && ignores->IsIgnoredEntry(key, directory);
       if (ignored || !match || (directory && !settings->GetSubFolders())) {

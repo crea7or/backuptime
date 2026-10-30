@@ -21,9 +21,13 @@ public:
 
   BOOL CheckThePath( LPCWSTR lp_strPath );
   BOOL CheckThePath( WIN32_FIND_DATA* lp_stFindData );
+  // whether a folder walk enters a folder: the system, hidden and symlink flags always
+  // apply to folders, name filters only with "Apply name filters to folders"
+  BOOL CheckTheFolder( WIN32_FIND_DATA* lp_stFindData );
 
   BOOL MatchBy( LPCWSTR lp_strAlias );
   BOOL MatchBy( WIN32_FIND_DATA* lp_stFindData );
+  BOOL MatchByAttributes( DWORD l_dwordAttributes );
 
   int GetMode()
   {

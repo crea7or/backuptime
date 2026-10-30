@@ -135,28 +135,31 @@ BOOL FiltersContainer::CheckThePath( WIN32_FIND_DATA* lp_stFindData )
   }
 }
 
+BOOL FiltersContainer::CheckTheFolder( WIN32_FIND_DATA* lp_stFindData )
+{
+  if ( GetFlags()->GetFlag( enFILTERS_FOLDERS ))
+  {
+    return CheckThePath( lp_stFindData );
+  }
+  // in include mode a folder without the flagged attribute would stop the walk at the root,
+  // so without "Apply name filters to folders" attributes only leave folders out
+  if ( !GetModeBool() && MatchByAttributes( lp_stFindData->dwFileAttributes ))
+  {
+    return FALSE;
+  }
+  return TRUE;
+}
+
+BOOL FiltersContainer::MatchByAttributes( DWORD l_dwordAttributes )
+{
+  return (( GetFlags()->GetFlag( enFILTERS_HIDDEN ) == TRUE ) && (( l_dwordAttributes & FILE_ATTRIBUTE_HIDDEN ) > 0 )) ||
+         (( GetFlags()->GetFlag( enFILTERS_SYSTEM ) == TRUE ) && (( l_dwordAttributes & FILE_ATTRIBUTE_SYSTEM ) > 0 )) ||
+         (( GetFlags()->GetFlag( enFILTERS_SYMLINK ) == TRUE ) && (( l_dwordAttributes & FILE_ATTRIBUTE_REPARSE_POINT ) > 0 ));
+}
+
 BOOL FiltersContainer::MatchBy( WIN32_FIND_DATA* lp_stFindData )
 {
-  BOOL result = FALSE;
-
-  if (( GetFlags()->GetFlag( enFILTERS_HIDDEN ) == TRUE ) && (( lp_stFindData->dwFileAttributes & FILE_ATTRIBUTE_HIDDEN ) > 0 ))
-  {
-    result = TRUE;
-  }
-  else if (( GetFlags()->GetFlag( enFILTERS_SYSTEM ) == TRUE ) && (( lp_stFindData->dwFileAttributes & FILE_ATTRIBUTE_SYSTEM ) > 0 ))
-  {
-    result = TRUE;
-  }
-  else if (( GetFlags()->GetFlag( enFILTERS_SYMLINK ) == TRUE ) && (( lp_stFindData->dwFileAttributes & FILE_ATTRIBUTE_REPARSE_POINT ) > 0 ))
-  {
-    result = TRUE;
-  }
-  else
-  {
-    result = MatchBy( lp_stFindData->cFileName );
-  }
-
-  return result;
+  return MatchByAttributes( lp_stFindData->dwFileAttributes ) || MatchBy( lp_stFindData->cFileName );
 }
 
 BOOL FiltersContainer::GetModeBool()

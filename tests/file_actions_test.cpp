@@ -62,6 +62,48 @@ TEST_F(FileActionsTest, CopyOnlyNewSkipsUnchangedFiles) {
   EXPECT_EQ("edited in target", ReadText(L"dst/a.txt"));
 }
 
+TEST_F(FileActionsTest, CopyLeavesOutSystemFolders) {
+  // like "System Volume Information": the system flag alone must keep the walk out of it
+  MakeFolder(L"src/sys");
+  WriteText(L"src/sys/c.txt", "system");
+  ASSERT_TRUE(SetFileAttributes(Path(L"src/sys").c_str(), FILE_ATTRIBUTE_SYSTEM | FILE_ATTRIBUTE_HIDDEN));
+  ActionCopy action;
+  FilesFolder* source = Folder(L"src", TRUE);
+  source->GetFilters()->GetFlags()->SetFlag(enFILTERS_SYSTEM, TRUE);
+  action.GetSourceFolders()->AddEntry(source);
+  action.GetDestinationFolders()->AddEntry(Folder(L"dst", FALSE));
+
+  ASSERT_TRUE(action.StartAction(nullptr)) << CStringA(LastMessage()).GetString();
+
+  EXPECT_EQ("alpha", ReadText(L"dst/a.txt"));
+  EXPECT_EQ("beta", ReadText(L"dst/sub/b.txt"));
+  EXPECT_FALSE(Exists(L"dst/sys"));
+  SetFileAttributes(Path(L"src/sys").c_str(), FILE_ATTRIBUTE_NORMAL);
+}
+
+TEST(FiltersContainer, AttributeFlagsApplyToFolders) {
+  FiltersContainer filters;
+  WIN32_FIND_DATA system = {};
+  system.dwFileAttributes = FILE_ATTRIBUTE_DIRECTORY | FILE_ATTRIBUTE_SYSTEM;
+  wcscpy_s(system.cFileName, L"System Volume Information");
+  WIN32_FIND_DATA plain = {};
+  plain.dwFileAttributes = FILE_ATTRIBUTE_DIRECTORY;
+  wcscpy_s(plain.cFileName, L"src");
+
+  EXPECT_TRUE(filters.CheckTheFolder(&system));  // no flags: everything is entered
+  filters.GetFlags()->SetFlag(enFILTERS_SYSTEM, TRUE);
+  EXPECT_FALSE(filters.CheckTheFolder(&system));  // was entered unless folders were filtered by name
+  EXPECT_TRUE(filters.CheckTheFolder(&plain));
+  filters.GetFlags()->SetFlag(enFILTERS_FOLDERS, TRUE);
+  EXPECT_FALSE(filters.CheckTheFolder(&system));
+  EXPECT_TRUE(filters.CheckTheFolder(&plain));
+
+  // include mode: without name filters on folders, attributes do not stop the walk
+  filters.SetMode(1);
+  filters.GetFlags()->SetFlag(enFILTERS_FOLDERS, FALSE);
+  EXPECT_TRUE(filters.CheckTheFolder(&plain));
+}
+
 TEST_F(FileActionsTest, CopyOnlyNewFillsNewDestination) {
   ActionCopy action;
   action.GetSourceFolders()->AddEntry(Folder(L"src", TRUE));

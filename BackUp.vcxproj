@@ -20,13 +20,14 @@
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'" Label="Configuration">
     <ConfigurationType>Application</ConfigurationType>
-    <PlatformToolset>v120</PlatformToolset>
+    <PlatformToolset>v143</PlatformToolset>
     <UseOfMfc>Static</UseOfMfc>
     <CharacterSet>Unicode</CharacterSet>
+    <WholeProgramOptimization>true</WholeProgramOptimization>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" Label="Configuration">
     <ConfigurationType>Application</ConfigurationType>
-    <PlatformToolset>v120</PlatformToolset>
+    <PlatformToolset>v143</PlatformToolset>
     <UseOfMfc>Dynamic</UseOfMfc>
     <CharacterSet>Unicode</CharacterSet>
   </PropertyGroup>
@@ -135,6 +136,8 @@
       <OutputFile>.\x64\Release\BackUp.exe</OutputFile>
       <AdditionalDependencies>Winmm.lib;htmlhelp.lib;Shlwapi.lib;%(AdditionalDependencies)</AdditionalDependencies>
       <EntryPointSymbol>wWinMainCRTStartup</EntryPointSymbol>
+      <OptimizeReferences>true</OptimizeReferences>
+      <LinkTimeCodeGeneration>UseLinkTimeCodeGeneration</LinkTimeCodeGeneration>
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
@@ -418,4 +421,4 @@
     <Copy SourceFiles="$(MSBuildProjectDirectory)\7zip\runtime\x64\7z.dll" DestinationFolder="$(OutDir)" />
     <Copy SourceFiles="$(MSBuildProjectDirectory)\7zip\NOTICE.txt;$(MSBuildProjectDirectory)\7zip\sdk\License.txt;$(MSBuildProjectDirectory)\7zip\sdk\copying.txt;$(MSBuildProjectDirectory)\7zip\sdk\unRarLicense.txt;$(MSBuildProjectDirectory)\7zip\upstream\7z2605-src.tar.xz" DestinationFolder="$(OutDir)licenses\7zip" />
   </Target>
-</Project>
+</Project>

@@ -186,8 +186,27 @@ void FoldersContainer::LogFolders( LPCWSTR role )
     {
       continue;
     }
-    Logging::Info( L"%s: %s (subfolders: %s, only the content: %s, filters: %d, .gitignore: %s)", role, folder->GetAlias(),
-                   Logging::YesNo( folder->GetSubFolders()), Logging::YesNo( folder->GetContent()), folder->GetFilters()->GetEntriesCount(),
-                   Logging::YesNo( folder->GetFilters()->GetRespectGitIgnore()));
+    LPFILTERSCONTAINER filters = folder->GetFilters();
+    CString flags;
+    if ( filters->GetFlags()->GetFlag( enFILTERS_SYSTEM ))
+    {
+      flags += L", system";
+    }
+    if ( filters->GetFlags()->GetFlag( enFILTERS_HIDDEN ))
+    {
+      flags += L", hidden";
+    }
+    if ( filters->GetFlags()->GetFlag( enFILTERS_SYMLINK ))
+    {
+      flags += L", symlinks";
+    }
+    if ( filters->GetFlags()->GetFlag( enFILTERS_FOLDERS ))
+    {
+      flags += L", names on folders";
+    }
+    Logging::Info( L"%s: %s (subfolders: %s, only the content: %s, %s filters: %d%s, .gitignore: %s)", role, folder->GetAlias(),
+                   Logging::YesNo( folder->GetSubFolders()), Logging::YesNo( folder->GetContent()),
+                   filters->GetModeBool() ? L"include" : L"exclude", filters->GetEntriesCount(), flags.GetString(),
+                   Logging::YesNo( filters->GetRespectGitIgnore()));
   }
 }

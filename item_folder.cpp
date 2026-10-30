@@ -120,10 +120,7 @@ void ItemFolder::EnumLocalFolder( BOOL l_boolEnumerateSubFolders )
           l_boolFilterPass = TRUE;
           if ( lp_ceFilters != NULL )
           {
-            if ( lp_ceFilters->GetFlags()->GetFlag( enFILTERS_FOLDERS ))
-            {
-              l_boolFilterPass = lp_ceFilters->CheckThePath( &l_stFindFileData );
-            }
+            l_boolFilterPass = lp_ceFilters->CheckTheFolder( &l_stFindFileData );
           }
           if ( l_boolFilterPass )
           {
