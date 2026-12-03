@@ -21,8 +21,6 @@ DWORD gControls004[] =
   0x0401, IDC_04_STATIC_01,
   0x0402, IDC_04_STATIC_02,
   0x0403, IDC_04_STATIC_03,
-  0x0404, IDC_04_STATIC_PURCHASE,
-  0x0405, IDC_04_STATIC_05,
   0
 };
 
@@ -51,7 +49,6 @@ void CAboutDlg::DoDataExchange( CDataExchange* pDX )
   //}}AFX_DATA_MAP
   DDX_Control( pDX, IDC_04_STATIC_WEB, m_ctrlWebPage );
   DDX_Control( pDX, IDC_04_STATIC_EMAIL, m_ctrlSupportEmail );
-  DDX_Control( pDX, IDC_04_STATIC_PURCHASE, m_ctrlPurchasePage );
   DDX_Control( pDX, IDC_04_STATIC_INFO, m_ctrlInfoPage );
 }
 
@@ -73,9 +70,6 @@ BOOL CAboutDlg::OnInitDialog()
 
   m_ctrlWebPage.SetURL( BACKUPTIME_CORP_PAGE );
   m_ctrlWebPage.SetLinkCursor( LoadCursor( AfxGetInstanceHandle(), MAKEINTRESOURCE( IDC_CURSOR_HAND )));
-
-  m_ctrlPurchasePage.SetURL( BACKUPTIME_REG_PAGE );
-  m_ctrlPurchasePage.SetLinkCursor( LoadCursor( AfxGetInstanceHandle(), MAKEINTRESOURCE( IDC_CURSOR_HAND )));
 
   m_ctrlInfoPage.SetURL( BACKUPTIME_INFO_PAGE );
   m_ctrlInfoPage.SetLinkCursor( LoadCursor( AfxGetInstanceHandle(), MAKEINTRESOURCE( IDC_CURSOR_HAND )));

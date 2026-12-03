@@ -79,11 +79,11 @@ inline LPCORE Core()
 void NewCore();
 void DeleteCore();
 
-#define BACKUPTIME _T("BackUpTime v2.0")
+#define BACKUPTIME _T("BackUpTime v3.0")
 
-#define BACKUPTIME_INFO_PAGE _T("http://www.cezeo.com/products/backuptime/?r3=backuptime20")
-#define BACKUPTIME_REG_PAGE _T("http://www.cezeo.com/purchase/backuptime/?r3=backuptime20")
-#define BACKUPTIME_CORP_PAGE _T("http://www.cezeo.com/?r3=backuptime20")
+#define BACKUPTIME_INFO_PAGE _T("http://www.cezeo.com/products/backuptime/")
+#define BACKUPTIME_REG_PAGE _T("http://www.cezeo.com/purchase/backuptime")
+#define BACKUPTIME_CORP_PAGE _T("http://www.cezeo.com/")
 #define BACKUPTIME_SUPPORT _T("mailto:support@cezeo.com?subject=About %s")
 #define BACKUPTIME_URL_CORP _T("www.cezeo.com")
 #define BACKUPTIME_URL_EMAIL _T("support@cezeo.com")

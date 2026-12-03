@@ -11,7 +11,6 @@ public:
   CAboutDlg();
 
   CHyperLink m_ctrlWebPage;
-  CHyperLink m_ctrlPurchasePage;
   CHyperLink m_ctrlSupportEmail;
   CHyperLink m_ctrlInfoPage;
 

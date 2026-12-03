@@ -14,7 +14,6 @@
 #define IDD_08_ADD_ENTRYS               105
 #define IDD_08_ADD_ENTRIES              105
 #define IDD_09_FOLDER                   106
-#define IDC_09_CHECK_GITIGNORE          544
 #define IDD_0A_FILTER                   107
 #define IDD_0B_MESSAGE                  108
 #define IDD_0C_SETTINGS                 109
@@ -67,16 +66,12 @@
 #define IDD_0F_CUSTOM_FOLDER            157
 #define IDD_19_ACTION_POWER             159
 #define IDD_3F_UPDATER                  162
-#define IDD_40_ACTION_SYNC              176
-#define IDC_40_TARGET_CUSTOM            540
-#define IDC_40_DELETE_EXTRA             541
-#define IDC_40_READ_ONLY                542
-#define IDC_40_EXPLANATION              543
 #define IDD_1A_ACTION_CREATE_LIST       165
 #define IDI_ICON_EVENT_DEVICE           167
 #define IDD_20_EVENT_DEVICE             168
 #define IDI_ICON_DONE                   172
 #define IDI_ICON_FAILED                 173
+#define IDD_40_ACTION_SYNC              176
 #define IDC_03_BUTTON_ABOUT             200
 #define IDC_03_BUTTON_DELETE            201
 #define IDC_03_BUTTON_EDIT              202
@@ -402,6 +397,11 @@
 #define IDC_0F_RADIO_ENVIRONMENT        507
 #define IDC_0F_RADIO_REGISTRY           508
 #define IDC_0F_RADIO_EVENT              509
+#define IDC_40_TARGET_CUSTOM            540
+#define IDC_40_DELETE_EXTRA             541
+#define IDC_40_READ_ONLY                542
+#define IDC_40_EXPLANATION              543
+#define IDC_09_CHECK_GITIGNORE          544
 
 // Next default values for new objects
 // 
