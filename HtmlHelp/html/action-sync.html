@@ -1,0 +1,28 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0//EN">
+<html><head><meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<title>BackUpTime - Sync files</title><link rel="stylesheet" href="styles.css" type="text/css"></head>
+<body><h1>Sync files</h1>
+<p>Add this action to a schedule to synchronize the contents of one source directory
+to one target directory when the schedule runs. Target changes never propagate to
+the source. Browse or configure exactly one folder on each side. Source Settings
+provides the existing subfolder, name, hidden/system and folder-filter options.
+Custom event paths require a device event; dynamic target folders are supported.</p>
+<ul><li><b>Copy only new or modified files:</b> compare file size and write time.
+Clear this option to copy every eligible file, including files whose content was
+edited without changing their size or write time.</li>
+<li><b>Delete target items absent from source:</b> enabled by default. Removes
+eligible target-only files and empty directories. Disable it to keep target-only
+items. Excluded files, excluded folders and nonrecursive subtrees are preserved.</li>
+<li><b>Replace/delete read-only target files:</b> disabled by default. Read-only
+hard links require manual resolution to avoid changing their other names.</li></ul>
+<p>Always select separate, non-overlapping folders. The source must exist and be
+readable; an existing empty source is valid and removes eligible target contents
+when mirroring is enabled. File/directory type conflicts and managed reparse points
+(junctions, mount points or symbolic links) fail before copying. Resolve conflicts
+or exclude links using source folder filters. Paths use the application's ordinary
+Windows path limits.</p>
+<p>Files are replaced through temporary copies. If copying fails, target-only
+deletion is skipped and successful-run progress stays unchanged. A run is not a
+transaction across all files: successful copies or deletions can remain after a
+later failure. Review the log and retry after resolving access or path errors.</p>
+</body></html>

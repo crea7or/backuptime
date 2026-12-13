@@ -1,0 +1,109 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0//EN">
+<html>
+	<head>
+		<title>BackUpTime - Редактор задания</title>
+		<meta name="keywords" content="BackUpTime, BackUp, Scheduling, tool, about">
+		<meta http-equiv="Content-Type" content="text/html; charset=windows-1251">
+		<link rel="stylesheet" href="styles.css" type="text/css">
+	</head>
+	<body text="#000000" bgcolor="#FFFFFF" link="#000000" vlink="#000000" alink="#000000" marginwidth="5" marginheight="5" topmargin="5" leftmargin="5">
+
+		<table cellspacing="0" cellpadding="0" border="0" width="100%">
+			<tr>
+				<td class="tab-header" height="25">&nbsp;<img src="images/schedulesmall.png" width="16" height="16" align="middle">&nbsp;Редактор
+					задания</td>
+			</tr>
+		</table>
+		<br>
+		<!--BackupTimeStartMenu-->
+		<br>
+		&nbsp;&nbsp;&nbsp;В этом окне редактируются и создаются задания, это и есть
+		основной объект программы.<br><br>
+		<center><img src="images/schedule.png" width="401" height="439"></center><br><br>
+		&nbsp;&nbsp;&nbsp;Как уже говорилось раньше, основа задания это два списка:
+		cписок <b>Действий</b> и список <b>Событий</b>. <br><br>
+		<b class="color-three">&nbsp;Список действий для исполнения&nbsp;</b> -
+		Список действий которые будет выполненны по активации события (по активации
+		любого события из списка).<br>
+		<br>
+
+		<table cellspacing="2" cellpadding="4" border="0" width="100%">
+			<tr class="color-two">
+				<td width="80"><b>Кнопка</b></td><td><b>Значение</b></td>
+			</tr>
+			<tr class="color-one">
+				<td width="80"><a href="add-actions.html" class="anorm"><img src="images/btn_add.png" width="78" height="23" border="0"></a></td><td><a href="add-actions.html" class="anorm">Добавить
+						новое действие в конец списка</a>.</td>
+			</tr>
+			<tr class="color-one">
+				<td><img src="images/btn_delete.png" width="78" height="23" border="0"></td><td>Удалить
+					выбранное действие.</td>
+			</tr>
+			<tr class="color-one">
+				<td><img src="images/btn_setup.png" width="78" height="23" border="0"></td><td> Настроить
+					действие, так как после добавления действие фактически пустое - его необходимо
+					настроить.</td>
+			</tr>
+			<tr class="color-one">
+				<td><img src="images/btn_moveup.png" width="78" height="23" border="0"></td><td>Так
+					как действия выполняются по порядку (с верху вниз), то есть возможность
+					переместить выбранное действие вверх.</td>
+			</tr>
+		</table>
+
+		<br>
+		<img src="images/attn.png" width="16" height="16" align="top"> - Двойной щелчок
+		по элементу в списке действий, правой кнопой мыши, приведёт к редактированию
+		выбранного действия.<br>
+		<a href="actions-menu.html">У этого списка есть контекстное меню</a>.<br>
+		<br><br>
+
+		<b class="color-three">&nbsp;Список событий для активации&nbsp;</b> - Список
+		событий, по активации которых будут выполняться действия (по активации любого
+		события из списка).<br><br>
+		<table cellspacing="2" cellpadding="4" border="0" width="100%">
+			<tr class="color-two">
+				<td width="80"><b>Кнопка</b></td><td><b>Значение</b></td>
+			</tr>
+			<tr class="color-one">
+				<td width="80"><a href="event-time-editor.html" class="anorm"><img src="images/btn_add.png" width="78" height="23" border="0"></a></td><td><a href="event-time-editor.html" class="anorm">Добавить
+						новое событие</a>.</td>
+			</tr>
+			<tr class="color-one">
+				<td><img src="images/btn_delete.png" width="78" height="23" border="0"></td><td>Удалить
+					выбранное событие.</td>
+			</tr>
+			<tr class="color-one">
+				<td><img src="images/btn_setup.png" width="78" height="23" border="0"></td>
+				<td> Настроить событие.</td>
+			</tr>
+		</table>
+		<br>
+		<img src="images/attn.png" width="16" height="16" align="top"> - Двойной щелчок
+		по элементу в списке событий, правой кнопой мыши, приведёт к <a href="event-time-editor.html">
+			редактированию выбранного события</a>.<br><br>
+		<b class="color-three">&nbsp;Активное задание&nbsp;</b> - Этот флаг отражает
+		состояние данного задания, если его убрать, то задание будет видно в списке
+		но не будет выполняться по приходу событий. Учтите, флаг действует в реальном
+		времени, то есть если вы меняете его состояние - то оно сразу же меняется
+		и в задании.<br>
+		<b class="color-three">&nbsp;Алиас&nbsp;</b> - Любое имя для задания.<br>
+		<b class="color-three">&nbsp;Описание&nbsp;</b> - Небольшое описание, которое
+		потом, возможно, поможет вам понять, для чего это.<br><br>
+		<img src="images/helpsmall.png" width="16" height="16" align="top">&nbsp;- Эта
+		кнопка открывает подсказку для данного окна.<br><br>
+		Теперь мы расшифруем, как будет работать задание изображённое на скриншоте
+		:<br>
+		По активации события "Перед работой", будут выполнены действия (по порядку) :
+		Копироване, Проигрывание звука, Посылка сообщения.<br>
+		<br>
+		<!--BackUpTimeEndMenu-->
+		<br>
+		<center><a href="contact.html">Хотите отправить нам свой комментарий?</a></center>
+		<br>
+		<center>(c) 1995 - 2003 <a href="http://www.cezeo.ru/">CEZEO software</a> , <a href="http://www.lantalk.ru/">
+				LanTalk Network</a> , <a href="http://www.backuptime.ru/">BackUpTime website</a>,
+			<a href="http://www.cezeo.ru/secureword.php">SecureWord webpage</a><br>
+			Все права защищены.</center>
+	</body>
+</html>

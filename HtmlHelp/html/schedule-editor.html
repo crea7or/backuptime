@@ -1,0 +1,102 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0//EN">
+<html>
+<head>
+<title>BackUpTime - Schedule Editor</title>
+<meta name="keywords" content="BackUpTime, BackUp, Scheduling, tool, about">
+<link rel="stylesheet" href="styles.css" type="text/css">
+</head>
+<body text="#000000" bgcolor="#ffffff" link="#000000" vlink="#000000" alink="#000000" marginwidth="5" marginheight="5" topmargin="5" leftmargin="5">
+<table cellspacing="0" cellpadding="0" border="0" width="100%">
+<tr>
+<td class="tab-header" height="25">Schedule Editor </td>
+</tr>
+</table>
+<br>
+<!--BackupTimeStartMenu-->
+<br>Use this window to create or edit a schedule. This window is the main part of the program.<br>
+<br>
+<center><img height="473" src="images/schedule.png" width="404"></center><br><br>A schedule consists of two lists: the <b>Actions</b> list and the <b>Events</b> list.<br>
+<br>
+<b>List of the schedule actions</b> is the list of actions to be performed on occurrence of an event from the "list of events for a schedule activation".<br>
+<br>
+<table cellspacing="2" cellpadding="4" border="0" width="100%">
+<tr class="color-two">
+<td width="80"><b>Button</b></td>
+<td><b>Description</b></td>
+</tr>
+<tr class="color-one">
+<td width="80"><a  href="add-actions.html"><img height="23" src="images/btn_add.png" width="78" border="0"></a></td>
+<td><a  href="add-actions.html">Add a new action to the end of the list</a>.</td>
+</tr>
+<tr class="color-one">
+<td><img height="23" src="images/btn_delete.png" width="78" border="0"></td>
+<td>Delete the selected action.</td>
+</tr>
+<tr class="color-one">
+<td><img height="23" src="images/btn_setup.png" width="78" border="0"></td>
+<td> Adjust action settings. In fact, you need to press this at least once for each newly created action.</td>
+</tr>
+<tr class="color-one">
+<td><img height="23" src="images/btn_moveup.png" width="78" border="0"></td>
+<td> The actions are performed in the top-to-bottom order. This button allows you to move an action up in the list.</td>
+</tr>
+</table>
+<br>Double-click an action in the list to edit its settings. This list also has a <a href="actions-menu.html">context menu</a>.<br>
+<br>
+<b>List of events for a schedule activation</b> is the list of events which will trigger the actions to be performed.<br>
+<br>
+
+<table cellspacing="2" cellpadding="4" border="0" width="100%">
+<tr class="color-two">
+<td width="80"><b>Button</b></td>
+<td><b>Description</b></td>
+</tr>
+<tr class="color-one">
+<td width="80"><a  href="event-time-editor.html"><img height="23" src="images/btn_add.png" width="78" border="0"></a></td>
+<td><a  href="event-time-editor.html">Add a new event</a>.</td>
+</tr>
+<tr class="color-one">
+<td><img height="23" src="images/btn_delete.png" width="78" border="0"></td>
+<td>Delete the selected event.</td>
+</tr>
+<tr class="color-one">
+<td><img height="23" src="images/btn_setup.png" width="78" border="0"></td>
+<td> Adjust event settings.</td>
+</tr>
+</table>
+<br>
+Double-click an event in the list to <a href="event-time-editor.html">edit its settings</a>.<br>
+<br>
+
+<table cellspacing="2" cellpadding="4" border="0" width="100%">
+<tr class="color-two">
+<td><b>Option</b></td>
+<td><b>Description</b></td>
+</tr>
+<tr class="color-one">
+<td><nobr>Active schedule</nobr></td>
+<td>Determines whether the scheduled actions will be performed when an event occurs. If the checkbox is clear, then the schedule will still be present in the list, but it won't be executed. Please note that this option affects the schedule in real-time, i.e. its state is saved immediately, even before you press the <b>OK</b> button.</td>
+</tr>
+<tr class="color-one">
+<td><nobr>Delete schedule after the event</nobr></td>
+<td>This option allow you to delete schedule after the first event. Schedule will be deleted in any case and doesn't depend from a success or failed state of the actions.</td>
+</tr>
+<tr class="color-one">
+<td><nobr>Alias</nobr></td>
+<td>Specify a name here or keep the default one.</td>
+</tr>
+<tr class="color-one">
+<td><nobr>Description</nobr></td>
+<td>A brief memo.</td>
+</tr>
+</table>
+
+<br>
+<br>
+<!--BackUpTimeEndMenu-->
+<br>
+<center><a href="contact.html">Do you want to send us a comment?</a></center>
+<br>
+<center>1999 - 2010 <a href="http://www.cezeo.com/">CEZEO software  Ltd.</a> , <a href="http://www.lantalk.net/">LanTalk LAN Messenger</a><br>All rights reserved.</center>
+</body>
+</html>

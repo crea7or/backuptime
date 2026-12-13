@@ -1,0 +1,65 @@
+<table cellspacing="0" cellpadding="0" border="0" width="100%">
+<tr>
+<td width="220" valign="top">
+<table cellpadding="0" cellspacing="0" border="0">
+<tr><td colspan="2"><img src="images\folder.gif" width="16" height="16" border="0" hspace="3" align="top"><b>Introduction</b></td></tr>
+<tr><td>&nbsp;&nbsp;&nbsp;</td><td>
+<a href="index.html"><img src="images\topic.gif" width="16" height="16" border="0" hspace="3" align="top">About BackUpTime</a><br>
+<a href="create-schedule.html"><img src="images\topic.gif" width="16" height="16" border="0" hspace="3" align="top">How to Create a Schedule</a><br>
+</td></tr><tr><td colspan="2">
+<img src="images\folder.gif" width="16" height="16" border="0" hspace="3" align="top"><b>Program Description</b>
+</td></tr><tr><td>&nbsp;&nbsp;&nbsp;</td><td>
+<a href="main-window.html"><img src="images\topic.gif" width="16" height="16" border="0" hspace="3" align="top">Main Window</a><br>
+<a href="tabs.html"><img src="images\topic.gif" width="16" height="16" border="0" hspace="3" align="top">Tabs Containing Lists</a><br>
+<a href="toolbar.html"><img src="images\topic.gif" width="16" height="16" border="0" hspace="3" align="top">Toolbar and Controls</a><br>
+<a href="statusbar.html"><img src="images\topic.gif" width="16" height="16" border="0" hspace="3" align="top">Status Bar</a><br>
+<a href="settings.html"><img src="images\topic.gif" width="16" height="16" border="0" hspace="3" align="top">Program Settings</a><br>
+<a href="about.html"><img src="images\topic.gif" width="16" height="16" border="0" hspace="3" align="top">About the Program</a><br>
+</td></tr><tr><td colspan="2">
+<img src="images\folder.gif" width="16" height="16" border="0" hspace="3" align="top"><b>Basic Controls</b>
+</td></tr><tr><td>&nbsp;&nbsp;&nbsp;</td><td>
+<a href="schedule-editor.html"><img src="images\topic.gif" width="16" height="16" border="0" hspace="3" align="top">Schedule Editor</a><br>
+<a href="event-time-editor.html"><img src="images\topic.gif" width="16" height="16" border="0" hspace="3" align="top">Time Event Editor</a><br>
+<a href="folder-editor.html"><img src="images\topic.gif" width="16" height="16" border="0" hspace="3" align="top">Folder Editor</a><br>
+<a href="folder-dynamic-editor.html"><img src="images\topic.gif" width="16" height="16" border="0" hspace="3" align="top">Dynamic Folder Editor</a><br>
+<a href="folder-custom-editor.html"><img src="images\topic.gif" width="16" height="16" border="0" hspace="3" align="top">Custom Folder Editor</a><br>
+<a href="filter-editor.html"><img src="images\topic.gif" width="16" height="16" border="0" hspace="3" align="top">Filter Editor</a><br>
+<a href="action-copy.html"><img src="images\topic.gif" width="16" height="16" border="0" hspace="3" align="top">Action "Copy" Editor</a><br>
+<a href="action-7zip.html"><img src="images\topic.gif" width="16" height="16" border="0" hspace="3" align="top">Action "Archive" Editor</a><br>
+<a href="action-execute.html"><img src="images\topic.gif" width="16" height="16" border="0" hspace="3" align="top">Action "Execute" Editor</a><br>
+<a href="action-play-sound.html"><img src="images\topic.gif" width="16" height="16" border="0" hspace="3" align="top">Action "Play Sound" Editor</a><br>
+<a href="action-show-message.html"><img src="images\topic.gif" width="16" height="16" border="0" hspace="3" align="top">Action "Show Message" Editor</a><br>
+<a href="action-send-message.html"><img src="images\topic.gif" width="16" height="16" border="0" hspace="3" align="top">Action "Send Message" Editor</a><br>
+<a href="action-pause.html"><img src="images\topic.gif" width="16" height="16" border="0" hspace="3" align="top">Action "Pause" Editor</a><br>
+<a href="action-delete.html"><img src="images\topic.gif" width="16" height="16" border="0" hspace="3" align="top">Action "Delete" Editor</a><br>
+<a href="add-actions.html"><img src="images\topic.gif" width="16" height="16" border="0" hspace="3" align="top">Adding Actions</a><br>
+<a href="add-folder.html"><img src="images\topic.gif" width="16" height="16" border="0" hspace="3" align="top">Browse For Folder</a><br>
+<a href="view-message.html"><img src="images\topic.gif" width="16" height="16" border="0" hspace="3" align="top">Message Viewer</a><br>
+</td></tr><tr><td colspan="2">
+<img src="images\folder.gif" width="16" height="16" border="0" hspace="3" align="top"><b>Context menus</b>
+</td></tr><tr><td>&nbsp;&nbsp;&nbsp;</td><td>
+<a href="schedules-menu.html"><img src="images\topic.gif" width="16" height="16" border="0" hspace="3" align="top">Schedules List Menu</a><br>
+<a href="actions-menu.html"><img src="images\topic.gif" width="16" height="16" border="0" hspace="3" align="top">Actions List Menu</a><br>
+<a href="folders-menu.html"><img src="images\topic.gif" width="16" height="16" border="0" hspace="3" align="top">Folders List Menu</a><br>
+</td></tr><tr><td colspan="2">
+<img src="images\folder.gif" width="16" height="16" border="0" hspace="3" align="top"><b>Additional Information</b>
+</td></tr><tr><td>&nbsp;&nbsp;&nbsp;</td><td>
+<a href="strftime.html"><img src="images\topic.gif" width="16" height="16" border="0" hspace="3" align="top">Strftime Formatting Notation</a><br>
+<a href="environment-variables.html"><img src="images\topic.gif" width="16" height="16" border="0" hspace="3" align="top">Environment Variables</a><br>
+<a href="translate.html"><img src="images\topic.gif" width="16" height="16" border="0" hspace="3" align="top">Translating the Interface</a><br>
+</td></tr><tr><td colspan="2">
+<img src="images\folder.gif" width="16" height="16" border="0" hspace="3" align="top"><b>Information</b>
+</td></tr><tr><td>&nbsp;&nbsp;&nbsp;</td><td>
+<a href="http://www.cezeo.com/contact-us/"><img src="images\topic.gif" width="16" height="16" border="0" hspace="3" align="top">How to Contact Us</a><br>
+<a href="license.html"><img src="images\topic.gif" width="16" height="16" border="0" hspace="3" align="top">Licence Agreement</a><br>
+<a href="http://www.cezeo.com/purchase/backuptime/"><img src="images\topic.gif" width="16" height="16" border="0" hspace="3" align="top">How to Buy</a><br>
+</td></tr>
+</table></td><td valign="top">
+
+
+<!-- TEXT -->
+
+
+</td>
+</tr>
+</table>

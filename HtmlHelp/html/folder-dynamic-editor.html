@@ -1,0 +1,51 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0//EN">
+<html>
+<head>
+<title>BackUpTime - Dynamic Folder Editor</title>
+<meta name="keywords" content="BackUpTime, BackUp, Scheduling, tool">
+<link rel="stylesheet" href="styles.css" type="text/css">
+</head>
+<body text="#000000" bgcolor="#ffffff" link="#000000" vlink="#000000" alink="#000000" marginwidth="5" marginheight="5" topmargin="5" leftmargin="5">
+<table cellspacing="0" cellpadding="0" border="0" width="100%">
+<tr>
+<td class="tab-header" height="25">Dynamic Folder Editor</td>
+</tr>
+</table>
+<br>
+<!--BackupTimeStartMenu-->
+<br>
+The picture below shows the Dynamic Folder Editor. The editor allows you to change the name of the folder as well as its configuration string.<br>
+<br>
+<center><img src="images/folderdynamiceditor.png" width="323" height="231"></center><br><br>
+Dynamic folders are created at the moment they are used. Their names can have date or time included. This is achieved by using the <a href="strftime.html">special codes</a>.<br>
+<br>
+<br>
+<table cellspacing="2" cellpadding="4" border="0" width="100%">
+<tr class="color-two">
+<td><b>Option</b></td>
+<td><b>Description</b></td>
+</tr>
+<tr class="color-one">
+<td><nobr>Please select the root folder for the dynamic folder</nobr></td>
+<td>Specifies a root folder the dynamic folder will be created in. Please specify a folder that already exists, an error will occur otherwise. It is recommended to press the <a href="add-folder.html">Browse</a> button and use the <a href="add-folder.html">Browse for folder</a> window to select the folder.</td>
+</tr>
+<tr class="color-one">
+<td><nobr>Please type a configuration string</nobr></td>
+<td>This string determines how the name of the dynamic folder will be constructed. You can include any of the special <a href="strftime.html">strftime</a> codes here as well as any characters that are allowed for folder names.</td>
+</tr>
+<tr class="color-one">
+<td><nobr>Dynamic name preview</nobr></td>
+<td>This field displays the result of processing <a href="strftime.html">strftime</a> codes for your current date and time. This is useful to see what your dynamic folder will be named like when itis created.</td>
+</tr>
+</table>
+
+
+<br>
+<br>
+<!--BackUpTimeEndMenu-->
+<br>
+<center><a href="contact.html">Do you want to send us a comment?</a></center>
+<br>
+<center>1999 - 2010 <a href="http://www.cezeo.com/">CEZEO software  Ltd.</a> , <a href="http://www.lantalk.net/">LanTalk LAN Messenger</a><br>All rights reserved.</center>
+</body>
+</html>

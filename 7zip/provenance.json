@@ -1,0 +1,112 @@
+{
+    "version":  "26.05",
+    "release_date":  "2026-10-21",
+    "official_index":  "https://www.7-zip.org/download.html",
+    "source_url":  "https://github.com/ip7z/7zip/releases/download/26.05/7z2605-src.tar.xz",
+    "installer_url":  "https://github.com/ip7z/7zip/releases/download/26.05/7z2605-x64.exe",
+    "installer_sha256":  "fd99e86f57d8f429ef5ed045bf98315af962e2309b0f1ba87a147a44c71647d0",
+    "extractor_url":  "https://github.com/ip7z/7zip/releases/download/26.05/7zr.exe",
+    "extractor_sha256":  "9bf582b894dfa665f852d7e9112b02290a1c303c2d95a21fcdc41ffcb03143b7",
+    "files":  [
+                  {
+                      "path":  "7zip/runtime/x64/7z.dll",
+                      "sha256":  "78bf6b668d75801e3aa180b4ccb16e6d8395fba80dec8a065055bb6f8dfabb82"
+                  },
+                  {
+                      "path":  "7zip/runtime/x64/7z.exe",
+                      "sha256":  "94205cfc054dd3bbeb978905bc619a65b3f04e9e73bb2717841110b6f46d962e"
+                  },
+                  {
+                      "path":  "7zip/sdk/C/7zTypes.h",
+                      "sha256":  "126c3ce886391042443fcc82764d26be7aacda2298588c6ec9bb7ce8c7b47732"
+                  },
+                  {
+                      "path":  "7zip/sdk/C/7zWindows.h",
+                      "sha256":  "228be01470e87c8cee44ee2e6c1cc2a431ed26ec3a325edfbaa166b7ef4f492e"
+                  },
+                  {
+                      "path":  "7zip/sdk/C/Compiler.h",
+                      "sha256":  "cfafaa89ba98a7f4f38cc589533fc03facb98ae1176dfe29d58217767ed5f149"
+                  },
+                  {
+                      "path":  "7zip/sdk/C/Threads.h",
+                      "sha256":  "4be4cd31b572e1c823137e20dff1ad3f479dc2dcbc30d058fb59cc531179a171"
+                  },
+                  {
+                      "path":  "7zip/sdk/copying.txt",
+                      "sha256":  "1e7e6bae5a5bde32f1ae5a7c37a082d1ab03cf89354f7f936ac40be9e39a6531"
+                  },
+                  {
+                      "path":  "7zip/sdk/CPP/7zip/Archive/IArchive.h",
+                      "sha256":  "a10f38d599dad4926e2f219a577e3b11aa7214d1b4a02fa88ed9c71a5047caec"
+                  },
+                  {
+                      "path":  "7zip/sdk/CPP/7zip/IDecl.h",
+                      "sha256":  "12fe252528026ab6676e6ffd94c6cea7af3ebf0df0cc80a142ec526ba6f85ee5"
+                  },
+                  {
+                      "path":  "7zip/sdk/CPP/7zip/IPassword.h",
+                      "sha256":  "2e84e7c3c0f83fd968c1c01df8a0f0153b2af4548a40d837e4d6b001c7e34cb9"
+                  },
+                  {
+                      "path":  "7zip/sdk/CPP/7zip/IProgress.h",
+                      "sha256":  "ada30dbfd40a0433d2b0bac75dd4fb0e323789292503397d806b39c71281d639"
+                  },
+                  {
+                      "path":  "7zip/sdk/CPP/7zip/IStream.h",
+                      "sha256":  "c0c8f8df90ec555b5fb73658638edcaf2029c684d7e0a341d048008b5b25bd47"
+                  },
+                  {
+                      "path":  "7zip/sdk/CPP/7zip/PropID.h",
+                      "sha256":  "9a818538a047edf80583a479436b49575dd0c18b5ed7148574a24c5b67bfc53d"
+                  },
+                  {
+                      "path":  "7zip/sdk/CPP/Common/Common0.h",
+                      "sha256":  "10710339da1d415fbae04f9555908ba302f95bbf821d3f8970428374c733ca44"
+                  },
+                  {
+                      "path":  "7zip/sdk/CPP/Common/MyCom.h",
+                      "sha256":  "6dea15b95f66427cf468c91137a23dbdc5f4638a90e06d5b53e5fbcbe36fa58f"
+                  },
+                  {
+                      "path":  "7zip/sdk/CPP/Common/MyGuidDef.h",
+                      "sha256":  "3753ceb20565adb88122e17c673f9656571b048fc5f7d731bab063bbd7a361ca"
+                  },
+                  {
+                      "path":  "7zip/sdk/CPP/Common/MyInitGuid.h",
+                      "sha256":  "a0f5edd2c0b52fe3f24d5d71d415ef62c3fd855513228a6538736db81516540d"
+                  },
+                  {
+                      "path":  "7zip/sdk/CPP/Common/MyTypes.h",
+                      "sha256":  "597c9a1d40430f28295054954c696a683152975967055d799efb0333d74c486d"
+                  },
+                  {
+                      "path":  "7zip/sdk/CPP/Common/MyUnknown.h",
+                      "sha256":  "f48b88ba839907c657aed27b0879e3117a47962136a0f1b0774b68f760588a8c"
+                  },
+                  {
+                      "path":  "7zip/sdk/CPP/Common/MyWindows.h",
+                      "sha256":  "460e2dbf702b7ef78a7bf45c6590cec52fbb1f5863eff09765268b788e85ed53"
+                  },
+                  {
+                      "path":  "7zip/sdk/CPP/Common/NewHandler.h",
+                      "sha256":  "3dbfffb27dccf5d4fb839aa570b984abfdb8656d0cc830e8cdf7446602790a46"
+                  },
+                  {
+                      "path":  "7zip/sdk/License.txt",
+                      "sha256":  "9ac2b4a97ab5d523965534d8b2d5868e511b39096d51fff458ab72c38b80fccc"
+                  },
+                  {
+                      "path":  "7zip/sdk/readme.txt",
+                      "sha256":  "14868b2827a77f9d5ee493cc2b7d40cf1c68273bc0399726a7e0f4ee0f09a1a0"
+                  },
+                  {
+                      "path":  "7zip/sdk/unRarLicense.txt",
+                      "sha256":  "17bd9fa4399092c777536fff045b41df76ec9d2ac4c9b8e7345d3b8b6ccc7976"
+                  },
+                  {
+                      "path":  "7zip/upstream/7z2605-src.tar.xz",
+                      "sha256":  "0b6080b8c3e7a579161d2d495224c0e51c467576cb4c7048b0ab485ef44cc22e"
+                  }
+              ]
+}

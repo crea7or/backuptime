@@ -1,0 +1,884 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="Source Files">
+      <UniqueIdentifier>{cb91c69d-97e1-431a-aa6f-f46f10788fbc}</UniqueIdentifier>
+      <Extensions>cpp;c;cxx;rc;def;r;odl;idl;hpj;bat</Extensions>
+    </Filter>
+    <Filter Include="Header Files">
+      <UniqueIdentifier>{150a7a2f-1731-4847-ade3-523fb0f45b4f}</UniqueIdentifier>
+      <Extensions>h;hpp;hxx;hm;inl</Extensions>
+    </Filter>
+    <Filter Include="Resource Files">
+      <UniqueIdentifier>{43489078-0c6d-4c99-bb25-997c21daf214}</UniqueIdentifier>
+      <Extensions>ico;cur;bmp;dlg;rc2;rct;bin;rgs;gif;jpg;jpeg;jpe</Extensions>
+    </Filter>
+    <Filter Include="Core Classes">
+      <UniqueIdentifier>{38ed17ad-037d-4a47-94a9-386e825c9f86}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Core Classes\Actions">
+      <UniqueIdentifier>{9874e8d5-2a44-49ac-ac44-a8cc2b1bfbfc}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Core Classes\Actions\Actions Dialogs">
+      <UniqueIdentifier>{69966fea-886e-49fe-8947-3e4d2e19493b}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Core Classes\Schedules">
+      <UniqueIdentifier>{de9be531-5787-4a1d-a7e2-e9dd82370010}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Core Classes\Schedules\Schedules Dialogs">
+      <UniqueIdentifier>{23aee29c-59fe-405d-854c-7c2fa1dc5fa3}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Core Classes\Events">
+      <UniqueIdentifier>{1434362c-b404-499a-a5f2-f124e0b5820b}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Core Classes\Events\Events Dialogs">
+      <UniqueIdentifier>{8918e4be-b71b-419a-bd22-e1ecf885f479}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Core Classes\Messages">
+      <UniqueIdentifier>{9ea88427-20b4-42e1-b5d3-a7d3ad52cc90}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Core Classes\Messages\Messages Dialogs">
+      <UniqueIdentifier>{1006e486-7bca-4b22-aabe-dfac9fa3d76e}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Core Classes\Folders">
+      <UniqueIdentifier>{2a7e7041-7a1f-4a94-b0fc-f1d0116a353c}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Core Classes\Folders\Folders Dialogs">
+      <UniqueIdentifier>{4a11727f-9c2d-452a-b2e8-7d063f2a1c34}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Core Classes\Filters">
+      <UniqueIdentifier>{79c19341-5668-4b1f-9c22-0c4b1e13aac4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Core Classes\Filters\Filters Dialogs">
+      <UniqueIdentifier>{edee64eb-a24e-4cc4-b142-1e3394528c6c}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Core Classes\Items">
+      <UniqueIdentifier>{d63b05fb-4b87-4ae6-b726-270a08fd683e}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Controls Classes">
+      <UniqueIdentifier>{0815ec47-97ba-484c-b56b-23b609151fcf}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="System Classes">
+      <UniqueIdentifier>{102b3145-ed77-43e7-9611-dddd5ef8d9bc}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Interface Casses">
+      <UniqueIdentifier>{1f26354d-821b-4c1d-83b4-2e87f627894b}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Dialogs Files">
+      <UniqueIdentifier>{6d945cd8-32f7-43b4-bfe5-c8fbfb029174}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Settings Classess">
+      <UniqueIdentifier>{d759e13f-7aa6-4285-add7-28acb49472e7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Services Classes">
+      <UniqueIdentifier>{157daa96-5fdd-44bb-8315-bd12647f3fb2}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="7zip">
+      <UniqueIdentifier>{cd898df7-3dcc-447d-bb27-904364c8b192}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Core Classes\Jobs classes">
+      <UniqueIdentifier>{89260230-bee1-4437-b1ee-d1a2850a7d53}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="backup.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="backup_dialog.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="stdafx.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="button_st.cpp">
+      <Filter>Controls Classes</Filter>
+    </ClCompile>
+    <ClCompile Include="advanced_button.cpp">
+      <Filter>Controls Classes</Filter>
+    </ClCompile>
+    <ClCompile Include="check_static.cpp">
+      <Filter>Controls Classes</Filter>
+    </ClCompile>
+    <ClCompile Include="list_control.cpp">
+      <Filter>Controls Classes</Filter>
+    </ClCompile>
+    <ClCompile Include="hyper_link.cpp">
+      <Filter>Controls Classes</Filter>
+    </ClCompile>
+    <ClCompile Include="error.cpp">
+      <Filter>System Classes</Filter>
+    </ClCompile>
+    <ClCompile Include="file.cpp">
+      <Filter>System Classes</Filter>
+    </ClCompile>
+    <ClCompile Include="file_error.cpp">
+      <Filter>System Classes</Filter>
+    </ClCompile>
+    <ClCompile Include="get_from_dll.cpp">
+      <Filter>System Classes</Filter>
+    </ClCompile>
+    <ClCompile Include="helper.cpp">
+      <Filter>System Classes</Filter>
+    </ClCompile>
+    <ClCompile Include="memory_buffer.cpp">
+      <Filter>System Classes</Filter>
+    </ClCompile>
+    <ClCompile Include="multimedia_timer.cpp">
+      <Filter>System Classes</Filter>
+    </ClCompile>
+    <ClCompile Include="about_dialog.cpp">
+      <Filter>Dialogs Files</Filter>
+    </ClCompile>
+    <ClCompile Include="dialog.cpp">
+      <Filter>Dialogs Files</Filter>
+    </ClCompile>
+    <ClCompile Include="resize_dialog.cpp">
+      <Filter>Dialogs Files</Filter>
+    </ClCompile>
+    <ClCompile Include="updater_dialog.cpp">
+      <Filter>Dialogs Files</Filter>
+    </ClCompile>
+    <ClCompile Include="settings.cpp">
+      <Filter>Settings Classess</Filter>
+    </ClCompile>
+    <ClCompile Include="settings_dialog.cpp">
+      <Filter>Settings Classess</Filter>
+    </ClCompile>
+    <ClCompile Include="settings_interface.cpp">
+      <Filter>Settings Classess</Filter>
+    </ClCompile>
+    <ClCompile Include="settings_run_time.cpp">
+      <Filter>Settings Classess</Filter>
+    </ClCompile>
+    <ClCompile Include="settings_system.cpp">
+      <Filter>Settings Classess</Filter>
+    </ClCompile>
+    <ClCompile Include="settings_windows.cpp">
+      <Filter>Settings Classess</Filter>
+    </ClCompile>
+    <ClCompile Include="http_reader.cpp">
+      <Filter>Services Classes</Filter>
+    </ClCompile>
+    <ClCompile Include="rich_edit_control.cpp">
+      <Filter>Services Classes</Filter>
+    </ClCompile>
+    <ClCompile Include="rich_edit_memory_storage.cpp">
+      <Filter>Services Classes</Filter>
+    </ClCompile>
+    <ClCompile Include="updater_service.cpp">
+      <Filter>Services Classes</Filter>
+    </ClCompile>
+    <ClCompile Include="7zip\seven_zip_archive.cpp">
+      <Filter>7zip</Filter>
+    </ClCompile>
+    <ClCompile Include="string_utils.cpp">
+      <Filter>System Classes</Filter>
+    </ClCompile>
+    <ClCompile Include="picojson_utils.cpp">
+      <Filter>System Classes</Filter>
+    </ClCompile>
+    <ClCompile Include="action.cpp">
+      <Filter>Core Classes\Actions</Filter>
+    </ClCompile>
+    <ClCompile Include="entry.cpp">
+      <Filter>Core Classes</Filter>
+    </ClCompile>
+    <ClCompile Include="advanced_filter.cpp">
+      <Filter>Core Classes\Actions</Filter>
+    </ClCompile>
+    <ClCompile Include="event.cpp">
+      <Filter>Core Classes\Events</Filter>
+    </ClCompile>
+    <ClCompile Include="event_device.cpp">
+      <Filter>Core Classes\Events</Filter>
+    </ClCompile>
+    <ClCompile Include="events_container.cpp">
+      <Filter>Core Classes\Events</Filter>
+    </ClCompile>
+    <ClCompile Include="event_time.cpp">
+      <Filter>Core Classes\Events</Filter>
+    </ClCompile>
+    <ClCompile Include="event_system.cpp">
+      <Filter>Core Classes\Events</Filter>
+    </ClCompile>
+    <ClCompile Include="images.cpp">
+      <Filter>Interface Casses</Filter>
+    </ClCompile>
+    <ClCompile Include="schedule.cpp">
+      <Filter>Core Classes\Schedules</Filter>
+    </ClCompile>
+    <ClCompile Include="schedules_container.cpp">
+      <Filter>Core Classes\Schedules</Filter>
+    </ClCompile>
+    <ClCompile Include="abstract_container.cpp">
+      <Filter>Core Classes</Filter>
+    </ClCompile>
+    <ClCompile Include="compact_time.cpp">
+      <Filter>System Classes</Filter>
+    </ClCompile>
+    <ClCompile Include="time_utils.cpp">
+      <Filter>System Classes</Filter>
+    </ClCompile>
+    <ClCompile Include="event_time_dialog.cpp">
+      <Filter>Core Classes\Events\Events Dialogs</Filter>
+    </ClCompile>
+    <ClCompile Include="event_device_dialog.cpp">
+      <Filter>Core Classes\Events\Events Dialogs</Filter>
+    </ClCompile>
+    <ClCompile Include="add_entries_dialog.cpp">
+      <Filter>Core Classes</Filter>
+    </ClCompile>
+    <ClCompile Include="schedule_dialog.cpp">
+      <Filter>Core Classes\Schedules\Schedules Dialogs</Filter>
+    </ClCompile>
+    <ClCompile Include="core_object.cpp">
+      <Filter>Core Classes</Filter>
+    </ClCompile>
+    <ClCompile Include="action_show_message_dialog.cpp">
+      <Filter>Core Classes\Actions\Actions Dialogs</Filter>
+    </ClCompile>
+    <ClCompile Include="action_power_dialog.cpp">
+      <Filter>Core Classes\Actions\Actions Dialogs</Filter>
+    </ClCompile>
+    <ClCompile Include="action_play_sound_dialog.cpp">
+      <Filter>Core Classes\Actions\Actions Dialogs</Filter>
+    </ClCompile>
+    <ClCompile Include="action_pause_dialog.cpp">
+      <Filter>Core Classes\Actions\Actions Dialogs</Filter>
+    </ClCompile>
+    <ClCompile Include="action_execute_dialog.cpp">
+      <Filter>Core Classes\Actions\Actions Dialogs</Filter>
+    </ClCompile>
+    <ClCompile Include="action_dialog.cpp">
+      <Filter>Core Classes\Actions\Actions Dialogs</Filter>
+    </ClCompile>
+    <ClCompile Include="action_delete_dialog.cpp">
+      <Filter>Core Classes\Actions\Actions Dialogs</Filter>
+    </ClCompile>
+    <ClCompile Include="action_copy_dialog.cpp">
+      <Filter>Core Classes\Actions\Actions Dialogs</Filter>
+    </ClCompile>
+    <ClCompile Include="action_sync_dialog.cpp">
+      <Filter>Core Classes\Actions\Actions Dialogs</Filter>
+    </ClCompile>
+    <ClCompile Include="action_7zip_dialog.cpp">
+      <Filter>Core Classes\Actions\Actions Dialogs</Filter>
+    </ClCompile>
+    <ClCompile Include="action_7zip.cpp">
+      <Filter>Core Classes\Actions</Filter>
+    </ClCompile>
+    <ClCompile Include="action_copy.cpp">
+      <Filter>Core Classes\Actions</Filter>
+    </ClCompile>
+    <ClCompile Include="action_sync.cpp">
+      <Filter>Core Classes\Actions</Filter>
+    </ClCompile>
+    <ClCompile Include="action_delete.cpp">
+      <Filter>Core Classes\Actions</Filter>
+    </ClCompile>
+    <ClCompile Include="action_execute.cpp">
+      <Filter>Core Classes\Actions</Filter>
+    </ClCompile>
+    <ClCompile Include="action_pause.cpp">
+      <Filter>Core Classes\Actions</Filter>
+    </ClCompile>
+    <ClCompile Include="action_play_sound.cpp">
+      <Filter>Core Classes\Actions</Filter>
+    </ClCompile>
+    <ClCompile Include="action_power.cpp">
+      <Filter>Core Classes\Actions</Filter>
+    </ClCompile>
+    <ClCompile Include="actions_container.cpp">
+      <Filter>Core Classes\Actions</Filter>
+    </ClCompile>
+    <ClCompile Include="action_show_message.cpp">
+      <Filter>Core Classes\Actions</Filter>
+    </ClCompile>
+    <ClCompile Include="filters_container.cpp">
+      <Filter>Core Classes\Filters</Filter>
+    </ClCompile>
+    <ClCompile Include="filter_dialog.cpp">
+      <Filter>Core Classes\Filters\Filters Dialogs</Filter>
+    </ClCompile>
+    <ClCompile Include="job.cpp">
+      <Filter>Core Classes\Jobs classes</Filter>
+    </ClCompile>
+    <ClCompile Include="schedule_runner.cpp">
+      <Filter>Core Classes\Jobs classes</Filter>
+    </ClCompile>
+    <ClCompile Include="name_filter.cpp">
+      <Filter>Core Classes\Filters</Filter>
+    </ClCompile>
+    <ClCompile Include="folders_container.cpp">
+      <Filter>Core Classes\Folders</Filter>
+    </ClCompile>
+    <ClCompile Include="folder_dynamic.cpp">
+      <Filter>Core Classes\Folders</Filter>
+    </ClCompile>
+    <ClCompile Include="folder_custom.cpp">
+      <Filter>Core Classes\Folders</Filter>
+    </ClCompile>
+    <ClCompile Include="folder_dynamic_dialog.cpp">
+      <Filter>Core Classes\Folders\Folders Dialogs</Filter>
+    </ClCompile>
+    <ClCompile Include="folder_dialog.cpp">
+      <Filter>Core Classes\Folders\Folders Dialogs</Filter>
+    </ClCompile>
+    <ClCompile Include="folder_custom_dialog.cpp">
+      <Filter>Core Classes\Folders\Folders Dialogs</Filter>
+    </ClCompile>
+    <ClCompile Include="files_folder.cpp">
+      <Filter>Core Classes\Folders</Filter>
+    </ClCompile>
+    <ClCompile Include="gitignore.cpp">
+      <Filter>Core Classes\Folders</Filter>
+    </ClCompile>
+    <ClCompile Include="language.cpp">
+      <Filter>Interface Casses</Filter>
+    </ClCompile>
+    <ClCompile Include="logging.cpp">
+      <Filter>Interface Casses</Filter>
+    </ClCompile>
+    <ClCompile Include="languages_container.cpp">
+      <Filter>Interface Casses</Filter>
+    </ClCompile>
+    <ClCompile Include="messages_container.cpp">
+      <Filter>Core Classes\Messages</Filter>
+    </ClCompile>
+    <ClCompile Include="message.cpp">
+      <Filter>Core Classes\Messages</Filter>
+    </ClCompile>
+    <ClCompile Include="message_dialog.cpp">
+      <Filter>Core Classes\Messages\Messages Dialogs</Filter>
+    </ClCompile>
+    <ClCompile Include="items_container.cpp">
+      <Filter>Core Classes\Items</Filter>
+    </ClCompile>
+    <ClCompile Include="item_root.cpp">
+      <Filter>Core Classes\Items</Filter>
+    </ClCompile>
+    <ClCompile Include="item_file.cpp">
+      <Filter>Core Classes\Items</Filter>
+    </ClCompile>
+    <ClCompile Include="item_folder.cpp">
+      <Filter>Core Classes\Items</Filter>
+    </ClCompile>
+    <ClCompile Include="item.cpp">
+      <Filter>Core Classes\Items</Filter>
+    </ClCompile>
+    <ClCompile Include="system_utils.cpp">
+      <Filter>System Classes</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="backup.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="backup_dialog.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="memory_dc.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="definitions.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Resource.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="stdafx.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="button_st.h">
+      <Filter>Controls Classes</Filter>
+    </ClInclude>
+    <ClInclude Include="advanced_button.h">
+      <Filter>Controls Classes</Filter>
+    </ClInclude>
+    <ClInclude Include="check_static.h">
+      <Filter>Controls Classes</Filter>
+    </ClInclude>
+    <ClInclude Include="list_control.h">
+      <Filter>Controls Classes</Filter>
+    </ClInclude>
+    <ClInclude Include="hyper_link.h">
+      <Filter>Controls Classes</Filter>
+    </ClInclude>
+    <ClInclude Include="critical_section.h">
+      <Filter>System Classes</Filter>
+    </ClInclude>
+    <ClInclude Include="error.h">
+      <Filter>System Classes</Filter>
+    </ClInclude>
+    <ClInclude Include="file.h">
+      <Filter>System Classes</Filter>
+    </ClInclude>
+    <ClInclude Include="file_error.h">
+      <Filter>System Classes</Filter>
+    </ClInclude>
+    <ClInclude Include="get_from_dll.h">
+      <Filter>System Classes</Filter>
+    </ClInclude>
+    <ClInclude Include="helper.h">
+      <Filter>System Classes</Filter>
+    </ClInclude>
+    <ClInclude Include="memory_buffer.h">
+      <Filter>System Classes</Filter>
+    </ClInclude>
+    <ClInclude Include="multimedia_timer.h">
+      <Filter>System Classes</Filter>
+    </ClInclude>
+    <ClInclude Include="object_array.h">
+      <Filter>System Classes</Filter>
+    </ClInclude>
+    <ClInclude Include="pointer_array.h">
+      <Filter>System Classes</Filter>
+    </ClInclude>
+    <ClInclude Include="pointer_auto_array.h">
+      <Filter>System Classes</Filter>
+    </ClInclude>
+    <ClInclude Include="about_dialog.h">
+      <Filter>Dialogs Files</Filter>
+    </ClInclude>
+    <ClInclude Include="dialog.h">
+      <Filter>Dialogs Files</Filter>
+    </ClInclude>
+    <ClInclude Include="resize_dialog.h">
+      <Filter>Dialogs Files</Filter>
+    </ClInclude>
+    <ClInclude Include="updater_dialog.h">
+      <Filter>Dialogs Files</Filter>
+    </ClInclude>
+    <ClInclude Include="settings.h">
+      <Filter>Settings Classess</Filter>
+    </ClInclude>
+    <ClInclude Include="settings_dialog.h">
+      <Filter>Settings Classess</Filter>
+    </ClInclude>
+    <ClInclude Include="settings_interface.h">
+      <Filter>Settings Classess</Filter>
+    </ClInclude>
+    <ClInclude Include="settings_run_time.h">
+      <Filter>Settings Classess</Filter>
+    </ClInclude>
+    <ClInclude Include="settings_system.h">
+      <Filter>Settings Classess</Filter>
+    </ClInclude>
+    <ClInclude Include="settings_windows.h">
+      <Filter>Settings Classess</Filter>
+    </ClInclude>
+    <ClInclude Include="http_reader.h">
+      <Filter>Services Classes</Filter>
+    </ClInclude>
+    <ClInclude Include="rich_edit_control.h">
+      <Filter>Services Classes</Filter>
+    </ClInclude>
+    <ClInclude Include="rich_edit_memory_storage.h">
+      <Filter>Services Classes</Filter>
+    </ClInclude>
+    <ClInclude Include="updater_service.h">
+      <Filter>Services Classes</Filter>
+    </ClInclude>
+    <ClInclude Include="7zip\seven_zip_archive.h">
+      <Filter>7zip</Filter>
+    </ClInclude>
+    <ClInclude Include="7zip\com_support.h">
+      <Filter>7zip</Filter>
+    </ClInclude>
+    <ClInclude Include="7zip\sdk\**\*.h">
+      <Filter>7zip</Filter>
+    </ClInclude>
+    <ClInclude Include="picojson_utils.h">
+      <Filter>System Classes</Filter>
+    </ClInclude>
+    <ClInclude Include="picojson.h">
+      <Filter>System Classes</Filter>
+    </ClInclude>
+    <ClInclude Include="string_utils.h">
+      <Filter>System Classes</Filter>
+    </ClInclude>
+    <ClInclude Include="action.h">
+      <Filter>Core Classes\Actions</Filter>
+    </ClInclude>
+    <ClInclude Include="entry.h">
+      <Filter>Core Classes</Filter>
+    </ClInclude>
+    <ClInclude Include="advanced_filter.h">
+      <Filter>Core Classes\Actions</Filter>
+    </ClInclude>
+    <ClInclude Include="event.h">
+      <Filter>Core Classes\Events</Filter>
+    </ClInclude>
+    <ClInclude Include="event_device.h">
+      <Filter>Core Classes\Events</Filter>
+    </ClInclude>
+    <ClInclude Include="events_container.h">
+      <Filter>Core Classes\Events</Filter>
+    </ClInclude>
+    <ClInclude Include="event_time.h">
+      <Filter>Core Classes\Events</Filter>
+    </ClInclude>
+    <ClInclude Include="event_system.h">
+      <Filter>Core Classes\Events</Filter>
+    </ClInclude>
+    <ClInclude Include="images.h">
+      <Filter>Interface Casses</Filter>
+    </ClInclude>
+    <ClInclude Include="schedule.h">
+      <Filter>Core Classes\Schedules</Filter>
+    </ClInclude>
+    <ClInclude Include="schedules_container.h">
+      <Filter>Core Classes\Schedules</Filter>
+    </ClInclude>
+    <ClInclude Include="abstract_container.h">
+      <Filter>Core Classes</Filter>
+    </ClInclude>
+    <ClInclude Include="time_utils.h">
+      <Filter>System Classes</Filter>
+    </ClInclude>
+    <ClInclude Include="compact_time.h">
+      <Filter>System Classes</Filter>
+    </ClInclude>
+    <ClInclude Include="event_time_dialog.h">
+      <Filter>Core Classes\Events\Events Dialogs</Filter>
+    </ClInclude>
+    <ClInclude Include="event_device_dialog.h">
+      <Filter>Core Classes\Events\Events Dialogs</Filter>
+    </ClInclude>
+    <ClInclude Include="add_entries_dialog.h">
+      <Filter>Core Classes</Filter>
+    </ClInclude>
+    <ClInclude Include="schedule_dialog.h">
+      <Filter>Core Classes\Schedules\Schedules Dialogs</Filter>
+    </ClInclude>
+    <ClInclude Include="core_object.h">
+      <Filter>Core Classes</Filter>
+    </ClInclude>
+    <ClInclude Include="action_show_message_dialog.h">
+      <Filter>Core Classes\Actions\Actions Dialogs</Filter>
+    </ClInclude>
+    <ClInclude Include="action_power_dialog.h">
+      <Filter>Core Classes\Actions\Actions Dialogs</Filter>
+    </ClInclude>
+    <ClInclude Include="action_play_sound_dialog.h">
+      <Filter>Core Classes\Actions\Actions Dialogs</Filter>
+    </ClInclude>
+    <ClInclude Include="action_pause_dialog.h">
+      <Filter>Core Classes\Actions\Actions Dialogs</Filter>
+    </ClInclude>
+    <ClInclude Include="action_execute_dialog.h">
+      <Filter>Core Classes\Actions\Actions Dialogs</Filter>
+    </ClInclude>
+    <ClInclude Include="action_dialog.h">
+      <Filter>Core Classes\Actions\Actions Dialogs</Filter>
+    </ClInclude>
+    <ClInclude Include="action_delete_dialog.h">
+      <Filter>Core Classes\Actions\Actions Dialogs</Filter>
+    </ClInclude>
+    <ClInclude Include="action_copy_dialog.h">
+      <Filter>Core Classes\Actions\Actions Dialogs</Filter>
+    </ClInclude>
+    <ClInclude Include="action_sync_dialog.h">
+      <Filter>Core Classes\Actions\Actions Dialogs</Filter>
+    </ClInclude>
+    <ClInclude Include="action_7zip_dialog.h">
+      <Filter>Core Classes\Actions\Actions Dialogs</Filter>
+    </ClInclude>
+    <ClInclude Include="action_7zip.h">
+      <Filter>Core Classes\Actions</Filter>
+    </ClInclude>
+    <ClInclude Include="action_copy.h">
+      <Filter>Core Classes\Actions</Filter>
+    </ClInclude>
+    <ClInclude Include="action_sync.h">
+      <Filter>Core Classes\Actions</Filter>
+    </ClInclude>
+    <ClInclude Include="action_delete.h">
+      <Filter>Core Classes\Actions</Filter>
+    </ClInclude>
+    <ClInclude Include="action_execute.h">
+      <Filter>Core Classes\Actions</Filter>
+    </ClInclude>
+    <ClInclude Include="action_pause.h">
+      <Filter>Core Classes\Actions</Filter>
+    </ClInclude>
+    <ClInclude Include="action_play_sound.h">
+      <Filter>Core Classes\Actions</Filter>
+    </ClInclude>
+    <ClInclude Include="action_power.h">
+      <Filter>Core Classes\Actions</Filter>
+    </ClInclude>
+    <ClInclude Include="actions_container.h">
+      <Filter>Core Classes\Actions</Filter>
+    </ClInclude>
+    <ClInclude Include="action_show_message.h">
+      <Filter>Core Classes\Actions</Filter>
+    </ClInclude>
+    <ClInclude Include="filters_container.h">
+      <Filter>Core Classes\Filters</Filter>
+    </ClInclude>
+    <ClInclude Include="filter_dialog.h">
+      <Filter>Core Classes\Filters\Filters Dialogs</Filter>
+    </ClInclude>
+    <ClInclude Include="job.h">
+      <Filter>Core Classes\Jobs classes</Filter>
+    </ClInclude>
+    <ClInclude Include="schedule_runner.h">
+      <Filter>Core Classes\Jobs classes</Filter>
+    </ClInclude>
+    <ClInclude Include="name_filter.h">
+      <Filter>Core Classes\Filters</Filter>
+    </ClInclude>
+    <ClInclude Include="folders_container.h">
+      <Filter>Core Classes\Folders</Filter>
+    </ClInclude>
+    <ClInclude Include="folder_dynamic.h">
+      <Filter>Core Classes\Folders</Filter>
+    </ClInclude>
+    <ClInclude Include="folder_custom.h">
+      <Filter>Core Classes\Folders</Filter>
+    </ClInclude>
+    <ClInclude Include="folder_dynamic_dialog.h">
+      <Filter>Core Classes\Folders\Folders Dialogs</Filter>
+    </ClInclude>
+    <ClInclude Include="folder_dialog.h">
+      <Filter>Core Classes\Folders\Folders Dialogs</Filter>
+    </ClInclude>
+    <ClInclude Include="folder_custom_dialog.h">
+      <Filter>Core Classes\Folders\Folders Dialogs</Filter>
+    </ClInclude>
+    <ClInclude Include="files_folder.h">
+      <Filter>Core Classes\Folders</Filter>
+    </ClInclude>
+    <ClInclude Include="gitignore.h">
+      <Filter>Core Classes\Folders</Filter>
+    </ClInclude>
+    <ClInclude Include="language.h">
+      <Filter>Interface Casses</Filter>
+    </ClInclude>
+    <ClInclude Include="logging.h">
+      <Filter>Interface Casses</Filter>
+    </ClInclude>
+    <ClInclude Include="languages_container.h">
+      <Filter>Interface Casses</Filter>
+    </ClInclude>
+    <ClInclude Include="messages_container.h">
+      <Filter>Core Classes\Messages</Filter>
+    </ClInclude>
+    <ClInclude Include="message.h">
+      <Filter>Core Classes\Messages</Filter>
+    </ClInclude>
+    <ClInclude Include="message_dialog.h">
+      <Filter>Core Classes\Messages\Messages Dialogs</Filter>
+    </ClInclude>
+    <ClInclude Include="items_container.h">
+      <Filter>Core Classes\Items</Filter>
+    </ClInclude>
+    <ClInclude Include="item_root.h">
+      <Filter>Core Classes\Items</Filter>
+    </ClInclude>
+    <ClInclude Include="item_file.h">
+      <Filter>Core Classes\Items</Filter>
+    </ClInclude>
+    <ClInclude Include="item_folder.h">
+      <Filter>Core Classes\Items</Filter>
+    </ClInclude>
+    <ClInclude Include="item.h">
+      <Filter>Core Classes\Items</Filter>
+    </ClInclude>
+    <ClInclude Include="system_utils.h">
+      <Filter>System Classes</Filter>
+    </ClInclude>
+    <ClInclude Include="7zip\sdk\**\*.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="7zip\sdk\**\*.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="7zip\sdk\**\*.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="7zip\sdk\**\*.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="7zip\sdk\**\*.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="7zip\sdk\**\*.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="7zip\sdk\**\*.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="7zip\sdk\**\*.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="7zip\sdk\**\*.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="7zip\sdk\**\*.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="7zip\sdk\**\*.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="7zip\sdk\**\*.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="7zip\sdk\**\*.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="7zip\sdk\**\*.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="7zip\sdk\**\*.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="7zip\sdk\**\*.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="7zip\sdk\**\*.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <Image Include="res\Action.ico">
+      <Filter>Resource Files</Filter>
+    </Image>
+    <Image Include="res\Actions.ico">
+      <Filter>Resource Files</Filter>
+    </Image>
+    <Image Include="res\BackUp.ico">
+      <Filter>Resource Files</Filter>
+    </Image>
+    <Image Include="res\error.ico">
+      <Filter>Resource Files</Filter>
+    </Image>
+    <Image Include="res\error_big.ico">
+      <Filter>Resource Files</Filter>
+    </Image>
+    <Image Include="res\event_system.ico">
+      <Filter>Resource Files</Filter>
+    </Image>
+    <Image Include="res\event_time.ico">
+      <Filter>Resource Files</Filter>
+    </Image>
+    <Image Include="res\events.ico">
+      <Filter>Resource Files</Filter>
+    </Image>
+    <Image Include="res\filter.ico">
+      <Filter>Resource Files</Filter>
+    </Image>
+    <Image Include="res\folder.ico">
+      <Filter>Resource Files</Filter>
+    </Image>
+    <Image Include="res\folder_custom.ico">
+      <Filter>Resource Files</Filter>
+    </Image>
+    <Image Include="res\folder_dynamic.ico">
+      <Filter>Resource Files</Filter>
+    </Image>
+    <Image Include="res\ftp_file.ico">
+      <Filter>Resource Files</Filter>
+    </Image>
+    <Image Include="res\ftp_folder.ico">
+      <Filter>Resource Files</Filter>
+    </Image>
+    <Image Include="res\ftp_folder_look.ico">
+      <Filter>Resource Files</Filter>
+    </Image>
+    <Image Include="res\ftp_server.ico">
+      <Filter>Resource Files</Filter>
+    </Image>
+    <Image Include="res\help_small.ico">
+      <Filter>Resource Files</Filter>
+    </Image>
+    <Image Include="res\info.ico">
+      <Filter>Resource Files</Filter>
+    </Image>
+    <Image Include="res\info_big.ico">
+      <Filter>Resource Files</Filter>
+    </Image>
+    <Image Include="res\logotype.bmp">
+      <Filter>Resource Files</Filter>
+    </Image>
+    <Image Include="res\Messages.ico">
+      <Filter>Resource Files</Filter>
+    </Image>
+    <Image Include="res\question.ico">
+      <Filter>Resource Files</Filter>
+    </Image>
+    <Image Include="res\question_big.ico">
+      <Filter>Resource Files</Filter>
+    </Image>
+    <Image Include="res\schedule.ico">
+      <Filter>Resource Files</Filter>
+    </Image>
+    <Image Include="res\schedule_gray.ico">
+      <Filter>Resource Files</Filter>
+    </Image>
+    <Image Include="res\schedules.ico">
+      <Filter>Resource Files</Filter>
+    </Image>
+    <Image Include="res\toolbar_about.ico">
+      <Filter>Resource Files</Filter>
+    </Image>
+    <Image Include="res\toolbar_delete.ico">
+      <Filter>Resource Files</Filter>
+    </Image>
+    <Image Include="res\toolbar_edit.ico">
+      <Filter>Resource Files</Filter>
+    </Image>
+    <Image Include="res\toolbar_help.ico">
+      <Filter>Resource Files</Filter>
+    </Image>
+    <Image Include="res\toolbar_new.ico">
+      <Filter>Resource Files</Filter>
+    </Image>
+    <Image Include="res\toolbar_run.ico">
+      <Filter>Resource Files</Filter>
+    </Image>
+    <Image Include="res\toolbar_settings.ico">
+      <Filter>Resource Files</Filter>
+    </Image>
+    <Image Include="res\tray_off.ico">
+      <Filter>Resource Files</Filter>
+    </Image>
+    <Image Include="res\tray_on.ico">
+      <Filter>Resource Files</Filter>
+    </Image>
+    <Image Include="res\warning.ico">
+      <Filter>Resource Files</Filter>
+    </Image>
+    <Image Include="res\warning_big.ico">
+      <Filter>Resource Files</Filter>
+    </Image>
+    <Image Include="res\event_device.ico">
+      <Filter>Resource Files</Filter>
+    </Image>
+    <Image Include="res\done.ico">
+      <Filter>Resource Files</Filter>
+    </Image>
+    <Image Include="res\failed.ico">
+      <Filter>Resource Files</Filter>
+    </Image>
+  </ItemGroup>
+  <ItemGroup>
+    <ResourceCompile Include="BackUp.rc">
+      <Filter>Resource Files</Filter>
+    </ResourceCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <Manifest Include="res\backuptime.exe.manifest">
+      <Filter>Resource Files</Filter>
+    </Manifest>
+  </ItemGroup>
+  <ItemGroup>
+    <CustomBuild Include="res\BackUp.rc2">
+      <Filter>Resource Files</Filter>
+    </CustomBuild>
+    <CustomBuild Include="res\handy.cur">
+      <Filter>Resource Files</Filter>
+    </CustomBuild>
+  </ItemGroup>
+</Project>

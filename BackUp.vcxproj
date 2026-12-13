@@ -1,0 +1,428 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|x64">
+      <Configuration>Debug</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|x64">
+      <Configuration>Release</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <SccProjectName />
+    <SccLocalPath />
+    <Keyword>MFCProj</Keyword>
+    <ProjectGuid>{230A4968-5864-4644-8AFD-126982F8B589}</ProjectGuid>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <PlatformToolset>v143</PlatformToolset>
+    <UseOfMfc>Static</UseOfMfc>
+    <CharacterSet>Unicode</CharacterSet>
+    <WholeProgramOptimization>true</WholeProgramOptimization>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <PlatformToolset>v143</PlatformToolset>
+    <UseOfMfc>Dynamic</UseOfMfc>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <ImportGroup Label="ExtensionSettings">
+  </ImportGroup>
+  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'" Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+    <Import Project="$(VCTargetsPath)Microsoft.Cpp.UpgradeFromVC60.props" />
+  </ImportGroup>
+  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+    <Import Project="$(VCTargetsPath)Microsoft.Cpp.UpgradeFromVC60.props" />
+  </ImportGroup>
+  <PropertyGroup Label="UserMacros" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <OutDir>.\x64\Debug\</OutDir>
+    <IntDir>.\x64\Debug\</IntDir>
+    <LinkIncremental>true</LinkIncremental>
+    <IncludePath>$(SolutionDir);$(IncludePath)</IncludePath>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <OutDir>.\x64\Release\</OutDir>
+    <IntDir>.\x64\Release\</IntDir>
+    <LinkIncremental>false</LinkIncremental>
+    <IncludePath>$(SolutionDir);$(IncludePath)</IncludePath>
+  </PropertyGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <ClCompile>
+      <RuntimeLibrary>MultiThreadedDebugDLL</RuntimeLibrary>
+      <BrowseInformation>false</BrowseInformation>
+      <InlineFunctionExpansion>Default</InlineFunctionExpansion>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <Optimization>Disabled</Optimization>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <WarningLevel>Level4</WarningLevel>
+      <MinimalRebuild>false</MinimalRebuild>
+      <RuntimeTypeInfo>true</RuntimeTypeInfo>
+      <DebugInformationFormat>ProgramDatabase</DebugInformationFormat>
+      <PreprocessorDefinitions>WIN32;VCNEW;_DEBUG;_WINDOWS;UNICODE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AssemblerListingLocation>.\x64\Debug\</AssemblerListingLocation>
+      <PrecompiledHeaderOutputFile>.\x64\Debug\BackUp.pch</PrecompiledHeaderOutputFile>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <PrecompiledHeaderFile>stdafx.h</PrecompiledHeaderFile>
+      <ObjectFileName>.\x64\Debug\</ObjectFileName>
+      <ProgramDataBaseFileName>.\x64\Debug\</ProgramDataBaseFileName>
+      <BasicRuntimeChecks>EnableFastChecks</BasicRuntimeChecks>
+    </ClCompile>
+    <Midl>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <PreprocessorDefinitions>_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <TypeLibraryName>.\x64\Debug\BackUp.tlb</TypeLibraryName>
+      <MkTypLibCompatible>true</MkTypLibCompatible>
+      <TargetEnvironment>X64</TargetEnvironment>
+    </Midl>
+    <ResourceCompile>
+      <Culture>0x0419</Culture>
+      <PreprocessorDefinitions>_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ResourceCompile>
+    <Link>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <SubSystem>Windows</SubSystem>
+      <TargetMachine>MachineX64</TargetMachine>
+      <OutputFile>.\x64\Debug\BackUp.exe</OutputFile>
+      <AdditionalDependencies>Winmm.lib;htmlhelp.lib;Shlwapi.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <EntryPointSymbol>wWinMainCRTStartup</EntryPointSymbol>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <ClCompile>
+      <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
+      <InlineFunctionExpansion>Default</InlineFunctionExpansion>
+      <StringPooling>true</StringPooling>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <Optimization>MinSpace</Optimization>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <WarningLevel>Level4</WarningLevel>
+      <RuntimeTypeInfo>true</RuntimeTypeInfo>
+      <!-- _USE_STD_VECTOR_ALGORITHMS=0: no vectorized STL search helpers (~15 KB), nothing here needs them -->
+      <PreprocessorDefinitions>WIN32;VCNEW;NDEBUG;_WINDOWS;UNICODE;_USE_STD_VECTOR_ALGORITHMS=0;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AssemblerListingLocation>.\x64\Release\</AssemblerListingLocation>
+      <BrowseInformation>false</BrowseInformation>
+      <PrecompiledHeaderOutputFile>.\x64\Release\BackUp.pch</PrecompiledHeaderOutputFile>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <PrecompiledHeaderFile>stdafx.h</PrecompiledHeaderFile>
+      <ObjectFileName>.\x64\Release\</ObjectFileName>
+      <ProgramDataBaseFileName>.\x64\Release\</ProgramDataBaseFileName>
+      <TreatWarningAsError>true</TreatWarningAsError>
+    </ClCompile>
+    <Midl>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <PreprocessorDefinitions>NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <TypeLibraryName>.\x64\Release\BackUp.tlb</TypeLibraryName>
+      <MkTypLibCompatible>true</MkTypLibCompatible>
+      <TargetEnvironment>X64</TargetEnvironment>
+    </Midl>
+    <ResourceCompile>
+      <Culture>0x0419</Culture>
+      <PreprocessorDefinitions>NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ResourceCompile>
+    <Link>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <SubSystem>Windows</SubSystem>
+      <TargetMachine>MachineX64</TargetMachine>
+      <IgnoreAllDefaultLibraries>false</IgnoreAllDefaultLibraries>
+      <OutputFile>.\x64\Release\BackUp.exe</OutputFile>
+      <!-- hybrid CRT: the C runtime comes from Windows (ucrtbase via api-ms-win-crt-*), the VC runtime
+           and MFC stay static, so no redistributable is needed; saves ~160 KB -->
+      <AdditionalDependencies>Winmm.lib;htmlhelp.lib;Shlwapi.lib;ucrt.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <IgnoreSpecificDefaultLibraries>libucrt.lib;%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
+      <EntryPointSymbol>wWinMainCRTStartup</EntryPointSymbol>
+      <OptimizeReferences>true</OptimizeReferences>
+      <LinkTimeCodeGeneration>UseLinkTimeCodeGeneration</LinkTimeCodeGeneration>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <ClCompile Include="7zip\seven_zip_archive.cpp" />
+    <ClCompile Include="about_dialog.cpp" />
+    <ClCompile Include="backup.cpp" />
+    <ClCompile Include="backup_dialog.cpp" />
+    <ClCompile Include="button_st.cpp" />
+    <ClCompile Include="abstract_container.cpp" />
+    <ClCompile Include="action.cpp" />
+    <ClCompile Include="action_7zip.cpp" />
+    <ClCompile Include="action_7zip_dialog.cpp" />
+    <ClCompile Include="action_copy.cpp" />
+    <ClCompile Include="action_sync.cpp" />
+    <ClCompile Include="action_sync_dialog.cpp" />
+    <ClCompile Include="action_copy_dialog.cpp" />
+    <ClCompile Include="action_delete.cpp" />
+    <ClCompile Include="action_delete_dialog.cpp" />
+    <ClCompile Include="action_dialog.cpp" />
+    <ClCompile Include="action_execute.cpp" />
+    <ClCompile Include="action_execute_dialog.cpp" />
+    <ClCompile Include="action_pause.cpp" />
+    <ClCompile Include="action_pause_dialog.cpp" />
+    <ClCompile Include="action_play_sound.cpp" />
+    <ClCompile Include="action_play_sound_dialog.cpp" />
+    <ClCompile Include="action_power.cpp" />
+    <ClCompile Include="action_power_dialog.cpp" />
+    <ClCompile Include="actions_container.cpp" />
+    <ClCompile Include="action_show_message.cpp" />
+    <ClCompile Include="action_show_message_dialog.cpp" />
+    <ClCompile Include="add_entries_dialog.cpp" />
+    <ClCompile Include="advanced_filter.cpp" />
+    <ClCompile Include="advanced_button.cpp" />
+    <ClCompile Include="check_static.cpp" />
+    <ClCompile Include="core_object.cpp" />
+    <ClCompile Include="dialog.cpp" />
+    <ClCompile Include="compact_time.cpp" />
+    <ClCompile Include="entry.cpp" />
+    <ClCompile Include="error.cpp" />
+    <ClCompile Include="event.cpp" />
+    <ClCompile Include="events_container.cpp" />
+    <ClCompile Include="event_device_dialog.cpp" />
+    <ClCompile Include="event_system.cpp" />
+    <ClCompile Include="event_time.cpp" />
+    <ClCompile Include="event_time_dialog.cpp" />
+    <ClCompile Include="file.cpp" />
+    <ClCompile Include="file_error.cpp" />
+    <ClCompile Include="name_filter.cpp" />
+    <ClCompile Include="filter_dialog.cpp" />
+    <ClCompile Include="filters_container.cpp" />
+    <ClCompile Include="files_folder.cpp" />
+    <ClCompile Include="gitignore.cpp" />
+    <ClCompile Include="folder_custom.cpp" />
+    <ClCompile Include="folder_custom_dialog.cpp" />
+    <ClCompile Include="folder_dialog.cpp" />
+    <ClCompile Include="folder_dynamic.cpp" />
+    <ClCompile Include="folder_dynamic_dialog.cpp" />
+    <ClCompile Include="folders_container.cpp" />
+    <ClCompile Include="get_from_dll.cpp" />
+    <ClCompile Include="helper.cpp" />
+    <ClCompile Include="http_reader.cpp" />
+    <ClCompile Include="images.cpp" />
+    <ClCompile Include="item.cpp" />
+    <ClCompile Include="item_file.cpp" />
+    <ClCompile Include="item_folder.cpp" />
+    <ClCompile Include="item_root.cpp" />
+    <ClCompile Include="items_container.cpp" />
+    <ClCompile Include="language.cpp" />
+    <ClCompile Include="logging.cpp" />
+    <ClCompile Include="languages_container.cpp" />
+    <ClCompile Include="list_control.cpp" />
+    <ClCompile Include="memory_buffer.cpp" />
+    <ClCompile Include="message.cpp" />
+    <ClCompile Include="message_dialog.cpp" />
+    <ClCompile Include="messages_container.cpp" />
+    <ClCompile Include="multimedia_timer.cpp" />
+    <ClCompile Include="resize_dialog.cpp" />
+    <ClCompile Include="rich_edit_control.cpp" />
+    <ClCompile Include="rich_edit_memory_storage.cpp" />
+    <ClCompile Include="schedule.cpp" />
+    <ClCompile Include="schedule_dialog.cpp" />
+    <ClCompile Include="schedules_container.cpp" />
+    <ClCompile Include="settings.cpp" />
+    <ClCompile Include="settings_dialog.cpp" />
+    <ClCompile Include="settings_interface.cpp" />
+    <ClCompile Include="settings_run_time.cpp" />
+    <ClCompile Include="settings_system.cpp" />
+    <ClCompile Include="settings_windows.cpp" />
+    <ClCompile Include="updater_dialog.cpp" />
+    <ClCompile Include="updater_service.cpp" />
+    <ClCompile Include="job.cpp" />
+    <ClCompile Include="schedule_runner.cpp" />
+    <ClCompile Include="hyper_link.cpp" />
+    <ClCompile Include="event_device.cpp" />
+    <ClCompile Include="picojson_utils.cpp" />
+    <ClCompile Include="stdafx.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Create</PrecompiledHeader>
+      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">stdafx.h</PrecompiledHeaderFile>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Create</PrecompiledHeader>
+      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Release|x64'">stdafx.h</PrecompiledHeaderFile>
+    </ClCompile>
+    <ClCompile Include="string_utils.cpp" />
+    <ClCompile Include="system_utils.cpp" />
+    <ClCompile Include="time_utils.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="7zip\seven_zip_archive.h" />
+    <ClInclude Include="7zip\com_support.h" />
+    <ClInclude Include="7zip\sdk\**\*.h" />
+    <ClInclude Include="about_dialog.h" />
+    <ClInclude Include="backup.h" />
+    <ClInclude Include="backup_dialog.h" />
+    <ClInclude Include="button_st.h" />
+    <ClInclude Include="abstract_container.h" />
+    <ClInclude Include="action.h" />
+    <ClInclude Include="action_7zip.h" />
+    <ClInclude Include="action_7zip_dialog.h" />
+    <ClInclude Include="action_copy.h" />
+    <ClInclude Include="action_sync.h" />
+    <ClInclude Include="action_sync_dialog.h" />
+    <ClInclude Include="action_copy_dialog.h" />
+    <ClInclude Include="action_delete.h" />
+    <ClInclude Include="action_delete_dialog.h" />
+    <ClInclude Include="action_dialog.h" />
+    <ClInclude Include="action_execute.h" />
+    <ClInclude Include="action_execute_dialog.h" />
+    <ClInclude Include="action_pause.h" />
+    <ClInclude Include="action_pause_dialog.h" />
+    <ClInclude Include="action_play_sound.h" />
+    <ClInclude Include="action_play_sound_dialog.h" />
+    <ClInclude Include="action_power.h" />
+    <ClInclude Include="action_power_dialog.h" />
+    <ClInclude Include="actions_container.h" />
+    <ClInclude Include="action_show_message.h" />
+    <ClInclude Include="action_show_message_dialog.h" />
+    <ClInclude Include="add_entries_dialog.h" />
+    <ClInclude Include="advanced_filter.h" />
+    <ClInclude Include="advanced_button.h" />
+    <ClInclude Include="check_static.h" />
+    <ClInclude Include="core_object.h" />
+    <ClInclude Include="critical_section.h" />
+    <ClInclude Include="dialog.h" />
+    <ClInclude Include="compact_time.h" />
+    <ClInclude Include="entry.h" />
+    <ClInclude Include="error.h" />
+    <ClInclude Include="event.h" />
+    <ClInclude Include="events_container.h" />
+    <ClInclude Include="event_device_dialog.h" />
+    <ClInclude Include="event_system.h" />
+    <ClInclude Include="event_time.h" />
+    <ClInclude Include="event_time_dialog.h" />
+    <ClInclude Include="file.h" />
+    <ClInclude Include="file_error.h" />
+    <ClInclude Include="name_filter.h" />
+    <ClInclude Include="filter_dialog.h" />
+    <ClInclude Include="filters_container.h" />
+    <ClInclude Include="files_folder.h" />
+    <ClInclude Include="gitignore.h" />
+    <ClInclude Include="folder_custom.h" />
+    <ClInclude Include="folder_custom_dialog.h" />
+    <ClInclude Include="folder_dialog.h" />
+    <ClInclude Include="folder_dynamic.h" />
+    <ClInclude Include="folder_dynamic_dialog.h" />
+    <ClInclude Include="folders_container.h" />
+    <ClInclude Include="get_from_dll.h" />
+    <ClInclude Include="helper.h" />
+    <ClInclude Include="http_reader.h" />
+    <ClInclude Include="images.h" />
+    <ClInclude Include="item.h" />
+    <ClInclude Include="item_file.h" />
+    <ClInclude Include="item_folder.h" />
+    <ClInclude Include="item_root.h" />
+    <ClInclude Include="items_container.h" />
+    <ClInclude Include="language.h" />
+    <ClInclude Include="logging.h" />
+    <ClInclude Include="languages_container.h" />
+    <ClInclude Include="list_control.h" />
+    <ClInclude Include="memory_dc.h" />
+    <ClInclude Include="memory_buffer.h" />
+    <ClInclude Include="message.h" />
+    <ClInclude Include="message_dialog.h" />
+    <ClInclude Include="messages_container.h" />
+    <ClInclude Include="multimedia_timer.h" />
+    <ClInclude Include="object_array.h" />
+    <ClInclude Include="pointer_array.h" />
+    <ClInclude Include="pointer_auto_array.h" />
+    <ClInclude Include="resize_dialog.h" />
+    <ClInclude Include="rich_edit_control.h" />
+    <ClInclude Include="rich_edit_memory_storage.h" />
+    <ClInclude Include="schedule.h" />
+    <ClInclude Include="schedule_dialog.h" />
+    <ClInclude Include="schedules_container.h" />
+    <ClInclude Include="settings.h" />
+    <ClInclude Include="settings_dialog.h" />
+    <ClInclude Include="settings_interface.h" />
+    <ClInclude Include="settings_run_time.h" />
+    <ClInclude Include="settings_system.h" />
+    <ClInclude Include="settings_windows.h" />
+    <ClInclude Include="updater_dialog.h" />
+    <ClInclude Include="updater_service.h" />
+    <ClInclude Include="job.h" />
+    <ClInclude Include="schedule_runner.h" />
+    <ClInclude Include="hyper_link.h" />
+    <ClInclude Include="definitions.h" />
+    <ClInclude Include="event_device.h" />
+    <ClInclude Include="picojson.h" />
+    <ClInclude Include="picojson_utils.h" />
+    <ClInclude Include="Resource.h" />
+    <ClInclude Include="stdafx.h" />
+    <ClInclude Include="string_utils.h" />
+    <ClInclude Include="system_utils.h" />
+    <ClInclude Include="time_utils.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <Image Include="res\Action.ico" />
+    <Image Include="res\Actions.ico" />
+    <Image Include="res\BackUp.ico" />
+    <Image Include="res\done.ico" />
+    <Image Include="res\error.ico" />
+    <Image Include="res\error_big.ico" />
+    <Image Include="res\events.ico" />
+    <Image Include="res\event_device.ico" />
+    <Image Include="res\event_system.ico" />
+    <Image Include="res\event_time.ico" />
+    <Image Include="res\failed.ico" />
+    <Image Include="res\filter.ico" />
+    <Image Include="res\folder.ico" />
+    <Image Include="res\folder_custom.ico" />
+    <Image Include="res\folder_dynamic.ico" />
+    <Image Include="res\ftp_file.ico" />
+    <Image Include="res\ftp_folder.ico" />
+    <Image Include="res\ftp_folder_look.ico" />
+    <Image Include="res\ftp_server.ico" />
+    <Image Include="res\help_small.ico" />
+    <Image Include="res\info.ico" />
+    <Image Include="res\info_big.ico" />
+    <Image Include="res\logotype.bmp" />
+    <Image Include="res\Messages.ico" />
+    <Image Include="res\question.ico" />
+    <Image Include="res\question_big.ico" />
+    <Image Include="res\schedule.ico" />
+    <Image Include="res\schedules.ico" />
+    <Image Include="res\schedule_gray.ico" />
+    <Image Include="res\toolbar_about.ico" />
+    <Image Include="res\toolbar_delete.ico" />
+    <Image Include="res\toolbar_edit.ico" />
+    <Image Include="res\toolbar_help.ico" />
+    <Image Include="res\toolbar_new.ico" />
+    <Image Include="res\toolbar_run.ico" />
+    <Image Include="res\toolbar_settings.ico" />
+    <Image Include="res\tray_off.ico" />
+    <Image Include="res\tray_on.ico" />
+    <Image Include="res\warning.ico" />
+    <Image Include="res\warning_big.ico" />
+  </ItemGroup>
+  <ItemGroup>
+    <ResourceCompile Include="BackUp.rc" />
+  </ItemGroup>
+  <ItemGroup>
+    <CustomBuild Include="res\BackUp.rc2" />
+    <CustomBuild Include="res\handy.cur" />
+  </ItemGroup>
+  <ItemGroup>
+    <Manifest Include="res\backuptime.exe.manifest" />
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <ImportGroup Label="ExtensionTargets">
+  </ImportGroup>
+  <Target Name="VerifyOfficial7Zip" BeforeTargets="PrepareForBuild">
+    <Exec Command="powershell -NoProfile -ExecutionPolicy Bypass -File &quot;$(MSBuildProjectDirectory)\scripts\check-7zip.ps1&quot;" />
+  </Target>
+  <!-- languages\ holds the only copy of the language files; the application reads them
+       from a Languages folder next to it -->
+  <Target Name="CopyLanguages" AfterTargets="Build">
+    <ItemGroup>
+      <LanguageFile Include="$(MSBuildProjectDirectory)\languages\*.language" />
+    </ItemGroup>
+    <Copy SourceFiles="@(LanguageFile)" DestinationFolder="$(OutDir)Languages" SkipUnchangedFiles="true" />
+  </Target>
+  <Target Name="CopyOfficial7Zip" AfterTargets="Build">
+    <Copy SourceFiles="$(MSBuildProjectDirectory)\7zip\runtime\x64\7z.dll" DestinationFolder="$(OutDir)" />
+    <Copy SourceFiles="$(MSBuildProjectDirectory)\7zip\NOTICE.txt;$(MSBuildProjectDirectory)\7zip\sdk\License.txt;$(MSBuildProjectDirectory)\7zip\sdk\copying.txt;$(MSBuildProjectDirectory)\7zip\sdk\unRarLicense.txt;$(MSBuildProjectDirectory)\7zip\upstream\7z2605-src.tar.xz" DestinationFolder="$(OutDir)licenses\7zip" />
+  </Target>
+</Project>

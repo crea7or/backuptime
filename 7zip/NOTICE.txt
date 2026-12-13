@@ -1,0 +1,12 @@
+BackUpTime uses the separate 7z.dll shared library from 7-Zip 26.05.
+7-Zip Copyright (C) 1999-2026 Igor Pavlov.
+
+7-Zip is licensed under the GNU LGPL, with additional BSD terms and the unRAR
+restriction for parts of 7z.dll. See License.txt, copying.txt and unRarLicense.txt
+provided in this directory. The DLL is unmodified. BackUp.exe does not contain
+a statically linked compression engine. The official 7z.exe is a test tool only.
+
+Official website and source access: https://www.7-zip.org/
+Exact corresponding official source for this version:
+https://github.com/ip7z/7zip/releases/download/26.05/7z2605-src.tar.xz
+A copy of that complete source archive is provided in this directory.

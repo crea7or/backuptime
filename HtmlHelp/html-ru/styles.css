@@ -1,0 +1,81 @@
+table
+	{        
+	font-family: Tahoma;
+	line-height: 1.5em;
+	font-size: 8pt;
+	}
+body
+	{        
+	font-family: Tahoma;
+	line-height: 1.5em;
+	font-size: 8pt;
+	}
+
+a
+	{
+	font-weight: bold;
+	text-decoration: underline;
+	border: solid thin #FFFFFF;
+	}
+a:hover
+	{
+	font-weight: bold;
+	background-color:#BBFFBB;
+	text-decoration: none;
+	border: solid thin #BBFFBB;
+	}
+a:active
+	{
+	font-weight: bold;
+	background-color:#EE0000;
+	color:#FFFFFF;
+	text-decoration: none;
+	border: solid thin #EE0000;
+	}
+a.anorm
+	{
+	font-weight: bold;
+	text-decoration: underline;
+	border: none;
+	}
+a.anorm:hover
+	{
+	font-weight: bold;
+	background-color:#BBFFBB;
+	text-decoration: none;
+	border: none;
+	}
+a.anorm:active
+	{
+	font-weight: bold;
+	background-color:#EE0000;
+	color:#FFFFFF;
+	text-decoration: none;
+	border: none;
+	}
+.tab-header
+	{
+	border: solid thick #1A2CB0;
+	background-color:#2436BB;
+	font-family: Tahoma;
+	color:#FFFFFF;
+	font-size : 14pt;
+	font-weight: bold;
+	}
+.color-one
+	{
+	background-color:#EEEAE0;
+	}
+.color-two
+	{
+	background-color:#BBFFBB;
+	}
+.color-two-border
+	{
+	background-color:#BBFFBB;
+	border: solid thin #BBFFBB;
+	}
+.color-three
+	{
+	color:#0000FF;
+	}

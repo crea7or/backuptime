@@ -1,0 +1,64 @@
+<table cellspacing="0" cellpadding="0" border="0" width="100%">
+<tr>
+<td width="240" valign="top">
+<table cellpadding="0" cellspacing="0" border="0">
+<tr><td colspan="2">
+<img src="images\folder.gif" width="16" height="16" border="0" hspace="3" align="top"><b>Вступление</b>
+</td></tr>
+<tr><td>&nbsp;&nbsp;&nbsp;</td><td>
+<a href="index.html"><img src="images\topic.gif" width="16" height="16" border="0" hspace="3" align="top">О программе BackUpTime</a><br>
+</td></tr>
+<tr><td colspan="2">
+<img src="images\folder.gif" width="16" height="16" border="0" hspace="3" align="top"><b>Начинаем работу</b>
+</td></tr><tr><td>&nbsp;&nbsp;&nbsp;</td><td>
+<a href="create-schedule.html"><img src="images\topic.gif" width="16" height="16" border="0" hspace="3" align="top">Как создать задание</a><br>
+</td></tr><tr><td colspan="2">
+<img src="images\folder.gif" width="16" height="16" border="0" hspace="3" align="top"><b>Описание программы</b>
+</td></tr><tr><td>&nbsp;&nbsp;&nbsp;</td><td>
+<a href="main-window.html"><img src="images\topic.gif" width="16" height="16" border="0" hspace="3" align="top">Основное окно</a><br>
+<a href="tabs.html"><img src="images\topic.gif" width="16" height="16" border="0" hspace="3" align="top">Закладки со списками</a><br>
+<a href="toolbar.html"><img src="images\topic.gif" width="16" height="16" border="0" hspace="3" align="top">Панель инструментов</a><br>
+<a href="statusbar.html"><img src="images\topic.gif" width="16" height="16" border="0" hspace="3" align="top">Строка статуса</a><br>
+<a href="settings.html"><img src="images\topic.gif" width="16" height="16" border="0" hspace="3" align="top">Настройки программы</a><br>
+<a href="about.html"><img src="images\topic.gif" width="16" height="16" border="0" hspace="3" align="top">Окно "Опрограмме"</a><br>
+</td></tr><tr><td colspan="2">
+<img src="images\folder.gif" width="16" height="16" border="0" hspace="3" align="top"><b>Основные функции</b>
+</td></tr><tr><td>&nbsp;&nbsp;&nbsp;</td><td>
+<a href="schedule-editor.html"><img src="images\topic.gif" width="16" height="16" border="0" hspace="3" align="top">Редактор задания</a><br>
+<a href="event-time-editor.html"><img src="images\topic.gif" width="16" height="16" border="0" hspace="3" align="top">Редактор временного события</a><br>
+<a href="folder-editor.html"><img src="images\topic.gif" width="16" height="16" border="0" hspace="3" align="top">Редактор папки</a><br>
+<a href="folder-dynamic-editor.html"><img src="images\topic.gif" width="16" height="16" border="0" hspace="3" align="top">Редактор динамической папки</a><br>
+<a href="filter-editor.html"><img src="images\topic.gif" width="16" height="16" border="0" hspace="3" align="top">Редактор фильтра</a><br>
+<a href="action-copy.html"><img src="images\topic.gif" width="16" height="16" border="0" hspace="3" align="top">Действие "Копировать"</a><br>
+<a href="action-zip.html"><img src="images\topic.gif" width="16" height="16" border="0" hspace="3" align="top">Действие "Архивировать"</a><br>
+<a href="action-execute.html"><img src="images\topic.gif" width="16" height="16" border="0" hspace="3" align="top">Действие "Открыть"</a><br>
+<a href="action-play-sound.html"><img src="images\topic.gif" width="16" height="16" border="0" hspace="3" align="top">Действие "Проиграть звук"</a><br>
+<a href="action-show-message.html"><img src="images\topic.gif" width="16" height="16" border="0" hspace="3" align="top">Действие "Показать сообщение"</a><br>
+<a href="action-send-message.html"><img src="images\topic.gif" width="16" height="16" border="0" hspace="3" align="top">Действие "Послать сообщение"</a><br>
+<a href="action-pause.html"><img src="images\topic.gif" width="16" height="16" border="0" hspace="3" align="top">Действие "Пауза"</a><br>
+<a href="add-actions.html"><img src="images\topic.gif" width="16" height="16" border="0" hspace="3" align="top">Добавление действий</a><br>
+<a href="add-folder.html"><img src="images\topic.gif" width="16" height="16" border="0" hspace="3" align="top">Выбор папки</a><br>
+<a href="view-message.html"><img src="images\topic.gif" width="16" height="16" border="0" hspace="3" align="top">Просмотрщик сообщений</a><br>
+</td></tr><tr><td colspan="2">
+<img src="images\folder.gif" width="16" height="16" border="0" hspace="3" align="top"><b>Дополнительно</b>
+</td></tr><tr><td>&nbsp;&nbsp;&nbsp;</td><td>
+<a href="strftime.html"><img src="images\topic.gif" width="16" height="16" border="0" hspace="3" align="top">Нотация Strftime</a><br>
+<a href="translate.html"><img src="images\topic.gif" width="16" height="16" border="0" hspace="3" align="top">Перевод интерфейса</a><br>
+</td></tr><tr><td colspan="2">
+<img src="images\folder.gif" width="16" height="16" border="0" hspace="3" align="top"><b>Информация</b>
+</td></tr><tr><td>&nbsp;&nbsp;&nbsp;</td><td>
+<a href="contact.html"><img src="images\topic.gif" width="16" height="16" border="0" hspace="3" align="top">Как с нами связаться</a><br>
+<a href="license.html"><img src="images\topic.gif" width="16" height="16" border="0" hspace="3" align="top">Лицензионное соглашение</a><br>
+<a href="purchase.html"><img src="images\topic.gif" width="16" height="16" border="0" hspace="3" align="top">Как купить</a><br>
+</td></tr>
+</table></td><td valign="top">
+
+
+<!-- TEXT -->
+
+
+</td>
+</tr>
+</table>
+
+

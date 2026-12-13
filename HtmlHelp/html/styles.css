@@ -1,0 +1,39 @@
+body
+{	
+	font-family: tahoma,verdana;	font-size: 8pt;
+}
+table
+{	
+	font-family: tahoma,verdana;	font-size: 8pt;
+}
+a
+{	
+	font-weight: bold; font-family: tahoma,verdana; font-size: 8pt;
+}
+a:hover
+{	
+	font-weight: bold; font-family: tahoma,verdana; font-size: 8pt;
+}
+a:active
+{	
+	font-weight: bold; font-family: tahoma,verdana; font-size: 8pt;
+}
+.tab-header
+	{
+	border: 1px solid #98987c;
+	text-indent:10px;
+	background-color: #f7f3e9;
+	font-weight: bold;
+	}
+.color-one
+	{
+	background-color:#EEEAE0;
+	}
+.color-two
+	{
+	background-color:#d2cec6;
+	}
+.color-three
+	{
+	color:#0000FF;
+	}

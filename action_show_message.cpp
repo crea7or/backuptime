@@ -1,0 +1,42 @@
+// Document modified at : Wednesday, November 20, 2002 11:00:31 PM , by user : Pavel Sokolov , from computer : CREA7OR
+#include "stdafx.h"
+#include "action_show_message.h"
+#include "action_show_message_dialog.h"
+#include "job.h"
+
+#ifdef _DEBUG
+#undef THIS_FILE
+static char THIS_FILE[] = __FILE__;
+#define new DEBUG_NEW
+#endif
+
+ActionShowMessage::ActionShowMessage() : Action( TYPE_ACTION_SHOWMESSAGE )
+{}
+
+ActionShowMessage::~ActionShowMessage()
+{}
+
+LPENTRY ActionShowMessage::GetNewCopy()
+{
+  LPACTIONSHOWMESSAGE entryPtr = new ActionShowMessage;
+  *entryPtr = *this;
+  return entryPtr;
+}
+
+BOOL ActionShowMessage::StartAction( const Job* jobPtr )
+{
+  // the host decides how to reach the user; a service has no desktop of its own
+  jobPtr->ShowUserMessage( info );
+  return TRUE;
+}
+
+BOOL ActionShowMessage::Edit( DWORD )
+{
+  BOOL result = FALSE;
+  ActionShowMessageDialog l_mfcDialog( this );
+  if ( l_mfcDialog.DoModal() == IDOK )
+  {
+    result = TRUE;
+  }
+  return result;
+}
