@@ -24,6 +24,7 @@ public:
   virtual void TrayRightClick();
   virtual void TrayLeftClick();
   LRESULT TrayIconNotify( WPARAM, LPARAM lParam );
+  LRESULT OnTaskbarCreated( WPARAM, LPARAM );
   BOOL IsOnScreen();
   BOOL IsScreenSaver();
 
@@ -46,6 +47,8 @@ protected:
 
   BOOL	m_boolHiddenWindow;
   BOOL	systemTrayIcon;
+  HICON trayIcon = NULL; // the last icon and tooltip shown, to restore them
+  CString trayToolTip;
   BOOL	m_boolAllowResize;
   LPDWORD mp_dwordToolTips;
   CRect m_mfcMainWindowRect;

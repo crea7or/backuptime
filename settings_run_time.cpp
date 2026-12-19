@@ -80,8 +80,6 @@ BOOL CESettingsRunTime::LoadSettings()
 
   CEHelper::CompleteSlash( &m_csUserDataFolder );
 
-  m_hSystemTrayWnd = ::FindWindow( _T( "Shell_TrayWnd" ), _T( "" ));
-
   m_boolPrivelegiesForShutdown = FALSE;
   HANDLE hToken;
   TOKEN_PRIVILEGES tkp;

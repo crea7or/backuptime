@@ -603,14 +603,6 @@ void CBackUpDlg::OnTimer( UINT_PTR nIDEvent )
 
     if ( Core()->GetInterfaceSet()->systemTrayIcon )
     {
-      HWND l_hWndTray = ::FindWindow( _T( "Shell_TrayWnd" ), _T( "" ));
-      if ( Core()->GetRunTimeSet()->m_hSystemTrayWnd != l_hWndTray )
-      {
-        m_boolTrayIconType = FALSE;
-        systemTrayIcon = FALSE;
-        Tray( NIM_ADD, Core()->GetImages()->GetIconTray( m_boolTrayIconType ), BACKUPTIME );
-        Core()->GetRunTimeSet()->m_hSystemTrayWnd = l_hWndTray;
-      }
       if ( Core()->GetActiveWorksCount() > 0 )
       {
         if ( !m_boolTrayIconType )

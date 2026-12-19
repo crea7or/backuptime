@@ -22,7 +22,6 @@ public:
   CString m_csComputerName;
   CString m_csUserName;
   CString m_csUserDataFolder;
-  HWND m_hSystemTrayWnd;
   CString m_csExePath;
   CString m_csMyDocumentsPath;
   BOOL m_boolPrivelegiesForShutdown;

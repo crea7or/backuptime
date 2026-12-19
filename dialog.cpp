@@ -3,6 +3,7 @@
 #include "stdafx.h"
 #include "dialog.h"
 #include "about_dialog.h"
+#include "logging.h"
 #include <afxpriv.h>
 
 #ifdef _DEBUG
@@ -10,6 +11,10 @@
 #undef THIS_FILE
 static char THIS_FILE[] = __FILE__;
 #endif
+
+// Explorer broadcasts this when it creates the taskbar: after a restart, or when the
+// DPI of the primary display changes
+static const UINT MSG_TASKBAR_CREATED = ::RegisterWindowMessage( L"TaskbarCreated" );
 
 CEDialog::CEDialog( UINT l_uintDlgID, CWnd* pParent /*=NULL*/ ) : CDialog( l_uintDlgID, pParent )
 {
@@ -37,6 +42,7 @@ BEGIN_MESSAGE_MAP( CEDialog, CDialog )
   ON_WM_SYSCOMMAND()
   ON_WM_QUERYDRAGICON()
   ON_MESSAGE( MSG_NOTIFYICON, TrayIconNotify ) 	 //message mapped to function
+  ON_REGISTERED_MESSAGE( MSG_TASKBAR_CREATED, OnTaskbarCreated )
   //}}AFX_MSG_MAP
 END_MESSAGE_MAP()
 
@@ -163,6 +169,12 @@ BOOL CEDialog::OnInitDialog()
   {
     CenterWindow( GetOwner());
   }
+  else if ( !::ChangeWindowMessageFilter( MSG_TASKBAR_CREATED, MSGFLT_ADD ))
+  {
+    // Without this Windows blocks the message when the application runs as administrator
+    const CString reason = Logging::LastWindowsError();
+    Logging::Warning( L"Cannot allow the TaskbarCreated message: %s", LPCWSTR( reason ));
+  }
   SendMessage( DM_REPOSITION );
   return TRUE;
 }
@@ -244,6 +256,9 @@ void CEDialog::Tray( const DWORD l_dwordMsgType, const HICON hIconAtIndex, LPCWS
   {
     systemTrayIcon = FALSE;
   }
+  trayIcon = hIconAtIndex;
+  trayToolTip = lp_strToolTip;
+
   NOTIFYICONDATA l_stIconData;
   l_stIconData.cbSize = sizeof( NOTIFYICONDATA );
   l_stIconData.hWnd = GetSafeHwnd();
@@ -252,7 +267,24 @@ void CEDialog::Tray( const DWORD l_dwordMsgType, const HICON hIconAtIndex, LPCWS
   l_stIconData.uCallbackMessage = MSG_NOTIFYICON;
   l_stIconData.hIcon = hIconAtIndex;
   lstrcpyn( l_stIconData.szTip, lp_strToolTip, _countof(l_stIconData.szTip) );
-  SendTrayNotification( l_dwordMsgType, &l_stIconData );
+  if ( !SendTrayNotification( l_dwordMsgType, &l_stIconData ) && l_dwordMsgType == NIM_ADD )
+  {
+    const CString reason = Logging::LastWindowsError();
+    Logging::Warning( L"Cannot add the tray icon: %s", LPCWSTR( reason ));
+  }
+}
+
+LRESULT CEDialog::OnTaskbarCreated( WPARAM, LPARAM )
+{
+  if ( systemTrayIcon )
+  {
+    // After a DPI change the old icon still exists and adding it again would fail
+    const HICON icon = trayIcon;
+    const CString toolTip = trayToolTip;
+    Tray( NIM_DELETE, icon, toolTip );
+    Tray( NIM_ADD, icon, toolTip );
+  }
+  return 0;
 }
 
 BOOL CEDialog::SendTrayNotification(DWORD message, PNOTIFYICONDATA data) {
